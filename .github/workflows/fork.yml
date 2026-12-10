@@ -13,7 +13,8 @@ on:
   push:
     branches: [master]
   pull_request:
-    branches: [master]
+    # `demo` only until the rename to `master`, so this PR runs CI; dropped before it merges.
+    branches: [master, demo]
   # Scheduled runs use the default branch's copy of this file, so this needs `master` as default.
   schedule:
     - cron: "23 4 * * *"
