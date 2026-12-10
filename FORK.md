@@ -12,16 +12,19 @@ the fork's owner.
 
 | Branch | What it is | How it moves |
 |---|---|---|
-| `main` | An exact mirror of upstream `main` | Fast-forwarded to upstream, never committed to directly |
-| `demo` (default) | Upstream `main` plus our core changes | Upstream `main` is merged in by `core/sync-upstream` pull requests; our pull requests merge with a merge commit. Never rebased or force-pushed |
+| `upstream` | An exact mirror of upstream `main` | Fast-forwarded to upstream, never committed to directly |
+| `master` (default) | Upstream `main` plus our core changes | `upstream` is merged in by `core/sync-upstream` pull requests; our pull requests merge with a merge commit. Never rebased or force-pushed |
 
-nat20-table depends on `nat20_core` as a git dependency pinned by commit (`rev`) on `demo`, which
-is why `demo`'s history is never rewritten.
+nat20-table depends on `nat20_core` as a git dependency pinned by commit (`rev`) on `master`, which
+is why `master`'s history is never rewritten.
+
+Until 2026-12-10 `upstream` was called `main` and `master` was called `demo` (nat20-table decision
+0120); GitHub sends the old names to the new ones, and older records keep the old names.
 
 We take nothing from upstream branches other than `main`. Work on an unmerged upstream branch
 reaches this fork only after it lands on upstream `main` and the next sync merges it.
 
-## What `demo` adds
+## What `master` adds
 
 - **Rules and content** from SRD 5.2.1 that the table needs and upstream does not have yet: monster
   stat blocks as a registry kind, more classes, species, feats, items, conditions and actions, and
@@ -32,10 +35,10 @@ reaches this fork only after it lands on upstream `main` and the next sync merge
   consumers build against exactly the versions core uses.
 
 The record of what changed is the
-[merged pull requests into `demo`](https://github.com/StGerman/nat20/pulls?q=is%3Apr+is%3Amerged+base%3Ademo);
+[merged pull requests into `master`](https://github.com/StGerman/nat20/pulls?q=is%3Apr+is%3Amerged+base%3Amaster);
 [`docs/PROGRESS.md`](docs/PROGRESS.md) lists the implemented features it covers.
 
-## Upstream's README, read against `demo`
+## Upstream's README, read against `master`
 
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) is not a comprehensive overview of the engine; several
   registry kinds have no section in it.
@@ -44,10 +47,10 @@ The record of what changed is the
 
 ## Checks
 
-`demo` runs its own CI ([`.github/workflows/demo.yml`](.github/workflows/demo.yml)) on
+`master` runs its own CI ([`.github/workflows/fork.yml`](.github/workflows/fork.yml)) on
 `nat20_core` only; `ci-ok` is the check a pull request needs. The GUI (`nat20_gui`) is upstream's;
 it is not maintained or licence-checked here. Upstream's own workflow is left as he wrote it.
-Dependabot keeps dependencies current on `demo`.
+Dependabot keeps dependencies current on `master`.
 
 ## Contributing
 

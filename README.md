@@ -1,10 +1,10 @@
 > **This is a fork.** [StGerman/nat20](https://github.com/StGerman/nat20) is a long-lived fork of
-> [MadsWedendahlKruse/nat20](https://github.com/MadsWedendahlKruse/nat20). Its default branch, `demo`, is
+> [MadsWedendahlKruse/nat20](https://github.com/MadsWedendahlKruse/nat20). Its default branch, `master`, is
 > upstream `main` plus our own core changes; everything below this note is upstream's text. What differs,
 > and why, is in [`FORK.md`](FORK.md). Upstream's maintainer does not review or endorse this fork.
 >
 > **Contributing AI-assisted code?** Upstream does not accept AI-generated contributions, so please
-> don't send them there. This fork does: open a pull request against `demo` here (see
+> don't send them there. This fork does: open a pull request against `master` here (see
 > [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 # Nat20

@@ -1,6 +1,6 @@
-# Dependabot for fork branch `demo` (nat20-table decision 0024, TASKS.md UPS-14). Dependabot reads
-# this file from the default branch only, so it runs once `demo` is the fork's default branch, and
-# its PRs then target `demo`. CI on `demo` is the gate (demo.yml, `ci-ok`).
+# Dependabot for fork branch `master` (nat20-table decision 0024, TASKS.md UPS-14). Dependabot reads
+# this file from the default branch only, so it runs because `master` is the fork's default branch, and
+# its PRs target `master`. CI on `master` is the gate (fork.yml, `ci-ok`).
 #
 # Cooldown: 3 days after a patch release, 7 after a minor or major one. Security updates skip it.
 version: 2
