@@ -27,6 +27,8 @@ pub enum ArmorType {
     Light,
     Medium,
     Heavy,
+    // UPSTREAM(CON-57): upstream a8bb172 makes the shield its own item type (Shield,
+    // armor_class_bonus) with no Armor Training check; keep the check when merging.
     /// Carried in the off hand. Its `armor_class` is the bonus it adds to the
     /// wearer's Armor Class, and Dexterity plays no part in it.
     Shield,
