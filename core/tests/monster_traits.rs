@@ -1,6 +1,7 @@
 //! The SRD 5.2.1 monster traits the stat blocks carry: Pack Tactics, the
 //! goblins' extra 1d4 on an attack roll with Advantage, the Wolf's Bite
-//! knocking its target Prone, Nimble Escape and the Goblin Boss's Multiattack.
+//! knocking its target Prone, Nimble Escape and the Goblin Boss's Multiattack,
+//! plus how a stat block's gear is carried and equipped.
 
 extern crate nat20_core;
 
@@ -386,6 +387,59 @@ fn every_goblin_stands_with_the_others() {
             mutual_attitude(world, scenario.entity("boss"), scenario.entity(other)),
             Attitude::Friendly,
             "boss and {other}"
+        );
+    }
+}
+
+#[test]
+fn monster_gear_fills_free_slots_and_carries_the_rest() {
+    // A scimitar and a shield take both hands; the dagger after them finds no free
+    // slot and the potion never fits one: both are carried, nothing is displaced.
+    use nat20_core::{
+        components::id::ItemId,
+        systems::{inventory::item_count, loadout::loadout, monsters::equip_gear},
+    };
+
+    let mut scenario = scenario();
+    spawn_at(
+        &mut scenario,
+        "dummy",
+        "monster.training_dummy",
+        [1.0, 0.0, 0.0],
+    );
+    let dummy = scenario.entity("dummy");
+    let gear = [
+        "item.scimitar",
+        "item.shield",
+        "item.dagger",
+        "item.potion_of_healing",
+    ]
+    .map(ItemId::from);
+    equip_gear(
+        &mut scenario.engine_state,
+        dummy,
+        &gear,
+        &ModifierSource::Custom("test gear".to_string()),
+    )
+    .expect("all four items exist");
+
+    let world = &scenario.engine_state.world;
+    let hands = loadout(world, dummy);
+    assert_eq!(
+        hands.item_in_slot(&EquipmentSlot::MeleeMainHand),
+        Some(&gear[0])
+    );
+    assert_eq!(
+        hands.item_in_slot(&EquipmentSlot::MeleeOffHand),
+        Some(&gear[1])
+    );
+    drop(hands);
+    for (item, carried) in [(0, 0), (1, 0), (2, 1), (3, 1)] {
+        assert_eq!(
+            item_count(world, dummy, &gear[item]),
+            carried,
+            "{}",
+            gear[item]
         );
     }
 }
