@@ -23,5 +23,7 @@ instead. Please don't report this fork's behaviour upstream.
    green.
 4. Describe the change as **Before / After / How**, and say which parts an AI tool wrote.
 5. Pull requests merge with a merge commit. Never rebase or force-push `master`.
+6. A bug you find in upstream's code goes into [`KNOWN-UPSTREAM-BUGS.md`](KNOWN-UPSTREAM-BUGS.md)
+   in the same pull request, fixed or not; a `core/sync-upstream` pull request re-checks every row.
 
 By contributing you agree that your work is licensed under the MIT licence in [`LICENSE`](LICENSE).
