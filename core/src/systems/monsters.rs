@@ -55,7 +55,7 @@ impl fmt::Display for SpawnMonsterError {
 impl std::error::Error for SpawnMonsterError {}
 
 /// Spawns the monster with the stat block `monster_id` from the registry: its
-/// numbers, its gear equipped (with training and proficiency in all of it), its
+/// numbers, its gear (see [`equip_gear`]), its
 /// skill and saving throw proficiencies and its permanent effects, at full Hit
 /// Points. It is controlled by the stat block's AI (the random one if it names
 /// none) until the caller says otherwise. Nothing is left in the world if
@@ -157,7 +157,9 @@ fn fill_in(
 /// and proficiency with each weapon. Each item is carried, then equipped into a free
 /// slot when one fits it: an item that finds no free slot never displaces one
 /// equipped before it, and one that can't be equipped at all stays carried. An
-/// unknown item id fails.
+/// unknown item id fails, leaving the items before it in place: [`spawn`] then
+/// despawns the monster, a direct caller rolls nothing back. `entity` must be a
+/// creature (inventory, loadout, training and proficiency maps), or this panics.
 pub fn equip_gear(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -165,23 +167,32 @@ pub fn equip_gear(
     source: &ModifierSource,
 ) -> Result<(), SpawnMonsterError> {
     for item_id in gear {
-        // Monsters are trained in their armour and proficient with their weapons.
-        match ItemsRegistry::get(item_id) {
-            Some(ItemInstance::Armor(armor)) => {
+        let Some(item) = ItemsRegistry::get(item_id) else {
+            return Err(SpawnMonsterError::Equip {
+                item: item_id.clone(),
+                error: TryEquipError::ItemDoesNotExist {
+                    item: item_id.clone(),
+                },
+            });
+        };
+        // Monsters are trained in their armour and proficient with their weapons,
+        // the carried ones too: the stat block lists them.
+        match item {
+            ItemInstance::Armor(armor) => {
                 systems::helpers::get_component_mut::<ArmorTrainingMap>(
                     &mut engine_state.world,
                     entity,
                 )
                 .set_proficient(armor.armor_type.clone(), source.clone());
             }
-            Some(ItemInstance::Shield(_)) => {
+            ItemInstance::Shield(_) => {
                 systems::helpers::get_component_mut::<ArmorTrainingMap>(
                     &mut engine_state.world,
                     entity,
                 )
                 .set_proficient(ArmorType::Shield, source.clone());
             }
-            Some(ItemInstance::Weapon(weapon)) => {
+            ItemInstance::Weapon(weapon) => {
                 systems::helpers::get_component_mut::<WeaponProficiencyMap>(
                     &mut engine_state.world,
                     entity,
@@ -194,14 +205,6 @@ pub fn equip_gear(
         // Carried first, then equipped from the inventory when a slot is free: an
         // item with no free slot left (a third dagger) never displaces one equipped
         // before it, and one that can't be equipped at all (a potion) stays carried
-        if ItemsRegistry::get(item_id).is_none() {
-            return Err(SpawnMonsterError::Equip {
-                item: item_id.clone(),
-                error: TryEquipError::ItemDoesNotExist {
-                    item: item_id.clone(),
-                },
-            });
-        }
         let index = systems::inventory::add_item(&mut engine_state.world, entity, item_id.clone());
         if !systems::loadout::can_equip(&engine_state.world, entity, item_id) {
             continue;

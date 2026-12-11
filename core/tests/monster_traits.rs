@@ -1,6 +1,7 @@
 //! The SRD 5.2.1 monster traits the stat blocks carry: Pack Tactics, the
 //! goblins' extra 1d4 on an attack roll with Advantage, the Wolf's Bite
-//! knocking its target Prone, Nimble Escape and the Goblin Boss's Multiattack.
+//! knocking its target Prone, Nimble Escape and the Goblin Boss's Multiattack,
+//! plus how a stat block's gear is carried and equipped.
 
 extern crate nat20_core;
 
