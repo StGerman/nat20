@@ -134,7 +134,37 @@ fn fill_in(
         }
     }
 
-    for item_id in &definition.gear {
+    equip_gear(engine_state, entity, &definition.gear, &source)?;
+
+    for action in &definition.actions {
+        systems::actions::add_action(&mut engine_state.world, entity, action);
+    }
+
+    systems::effects::add_permanent_effects(
+        engine_state,
+        entity,
+        &definition.effects,
+        &source,
+        None,
+    );
+
+    let _ = systems::health::heal_full(&mut engine_state.world, entity);
+
+    Ok(())
+}
+
+/// Gives a monster its stat block's `gear`, in order, with training in each armour
+/// and proficiency with each weapon. Each item is carried, then equipped into a free
+/// slot when one fits it: an item that finds no free slot never displaces one
+/// equipped before it, and one that can't be equipped at all stays carried. An
+/// unknown item id fails.
+pub fn equip_gear(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    gear: &[ItemId],
+    source: &ModifierSource,
+) -> Result<(), SpawnMonsterError> {
+    for item_id in gear {
         // Monsters are trained in their armour and proficient with their weapons.
         match ItemsRegistry::get(item_id) {
             Some(ItemInstance::Armor(armor)) => {
@@ -191,20 +221,5 @@ fn fill_in(
             Err(error) => unreachable!("{item_id} was just added at {index}: {error:?}"),
         }
     }
-
-    for action in &definition.actions {
-        systems::actions::add_action(&mut engine_state.world, entity, action);
-    }
-
-    systems::effects::add_permanent_effects(
-        engine_state,
-        entity,
-        &definition.effects,
-        &source,
-        None,
-    );
-
-    let _ = systems::health::heal_full(&mut engine_state.world, entity);
-
     Ok(())
 }
