@@ -17,7 +17,7 @@ use nat20_core::{
         id::{FeatId, Name, ResourceId, SpeciesId, SpellId, SubspeciesId},
         items::{
             equipment::{
-                armor::{Armor, ArmorClass, ArmorDexterityBonus, ArmorType},
+                armor::{Armor, ArmorClass, ArmorDexterityBonus, ArmorType, Shield},
                 loadout::Loadout,
                 weapon::Weapon,
             },
@@ -36,7 +36,7 @@ use nat20_core::{
         time::{TimeDuration, TimeMode},
     },
     engine::engine_state::EngineState,
-    registry::registry::FeatsRegistry,
+    registry::registry::{FeatsRegistry, rules},
     systems::{self, geometry::DisplacementTemplate},
 };
 use strum::IntoEnumIterator;
@@ -81,10 +81,62 @@ impl ImguiRenderable for CharacterLevels {
     }
 }
 
+impl ImguiRenderableWithContext<bool> for CharacterLevels {
+    fn render_with_context(&self, ui: &imgui::Ui, render_xp: bool) {
+        self.render(ui);
+
+        if render_xp {
+            // Only render the XP from level n to n+1
+            let xp_current_level = rules()
+                .experience_per_level
+                .get(&(self.total_level()))
+                .copied()
+                .unwrap_or(0);
+            let xp_next_level = self.experience_for_next_level().unwrap_or(u32::MAX);
+            let xp_progress = self.experience() - xp_current_level;
+            let xp_total_needed = xp_next_level - xp_current_level;
+
+            render_progress_bar(
+                ui,
+                xp_progress,
+                xp_total_needed,
+                None,
+                xp_progress as f32 / xp_total_needed as f32,
+                150.0,
+                "XP",
+                None,
+                Some(ProgressBarColor {
+                    color_full: [0.5, 0.0, 1.0, 1.0],
+                    color_empty: [0.5, 0.0, 1.0, 1.0],
+                    color_full_bg: [0.25, 0.0, 0.5, 1.0],
+                    color_empty_bg: [0.25, 0.0, 0.5, 1.0],
+                }),
+            );
+
+            if ui.is_item_hovered() {
+                ui.tooltip(|| {
+                    ui.separator_with_text("Experience");
+                    ui.text(format!("Total XP: {}", self.experience()));
+                    ui.text(format!(
+                        "Total XP required for next level: {}",
+                        xp_next_level
+                    ));
+                    ui.text(format!(
+                        "Progress to next level: {}/{} ({:.2}%)",
+                        xp_progress,
+                        xp_total_needed,
+                        xp_progress as f32 / xp_total_needed as f32 * 100.0
+                    ));
+                });
+            }
+        }
+    }
+}
+
 impl ImguiRenderable for ChallengeRating {
     fn render(&self, ui: &imgui::Ui) {
         // TODO: Not sure if we should write level or challenge rating
-        ui.text(format!("Level {}", self.total_level()));
+        ui.text(format!("Challenge Rating {}", self));
     }
 }
 
@@ -753,6 +805,16 @@ impl ImguiRenderableWithContext<(&World, Entity)> for Armor {
     }
 }
 
+impl ImguiRenderable for Shield {
+    fn render(&self, ui: &imgui::Ui) {
+        render_item_name(ui, &self.item);
+        self.item.rarity.render(ui);
+        ui.text(format!("+{} Armor Class", self.armor_class_bonus));
+        ui.separator();
+        render_item_misc(ui, &self.item);
+    }
+}
+
 impl ImguiRenderable for ArmorDexterityBonus {
     fn render(&self, ui: &imgui::Ui) {
         if self != &ArmorDexterityBonus::Unlimited {
@@ -1081,15 +1143,6 @@ pub fn new_life_state_text(
             } else {
                 vec![entity_component, ("died".to_string(), TextKind::Normal)]
             }
-        }
-    }
-}
-
-impl ImguiRenderableWithContext<(&str, Option<&str>)> for Option<LifeState> {
-    // This is used to render a LifeState which is being transitioned to
-    fn render_with_context(&self, ui: &imgui::Ui, (entity, actor): (&str, Option<&str>)) {
-        if let Some(life_state) = self {
-            TextSegments::new(new_life_state_text(entity, life_state, actor)).render(ui);
         }
     }
 }

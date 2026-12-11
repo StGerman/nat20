@@ -10,6 +10,7 @@ use nat20_core::{
         modifier::{Modifiable, ModifierSource},
         skill::Skill,
     },
+    entities::common::EntityTemplate,
     systems,
     test_utils::fixtures,
 };
@@ -17,7 +18,9 @@ use nat20_core::{
 #[test]
 fn passive_perception_is_ten_plus_the_check_bonus() {
     let mut engine_state = fixtures::engine::engine_state();
-    let entity = fixtures::creatures::heroes::fighter(&mut engine_state, 2, None).id();
+    let entity = fixtures::creatures::heroes::fighter(2)
+        .spawn(&mut engine_state, None)
+        .unwrap();
     systems::helpers::get_component_mut::<AbilityScoreMap>(&mut engine_state.world, entity)
         .set(Ability::Wisdom, AbilityScore::new(Ability::Wisdom, 14));
 
@@ -38,7 +41,9 @@ fn passive_perception_is_ten_plus_the_check_bonus() {
 #[test]
 fn advantage_adds_five_and_disadvantage_takes_five() {
     let mut engine_state = fixtures::engine::engine_state();
-    let entity = fixtures::creatures::heroes::fighter(&mut engine_state, 2, None).id();
+    let entity = fixtures::creatures::heroes::fighter(2)
+        .spawn(&mut engine_state, None)
+        .unwrap();
     let plain = systems::d20::passive_score(&engine_state, entity, Skill::Insight);
 
     let source = ModifierSource::Custom("test".to_string());
@@ -69,7 +74,9 @@ fn advantage_adds_five_and_disadvantage_takes_five() {
 #[test]
 fn dice_bonuses_do_not_count_toward_a_passive_score() {
     let mut engine_state = fixtures::engine::engine_state();
-    let entity = fixtures::creatures::heroes::fighter(&mut engine_state, 2, None).id();
+    let entity = fixtures::creatures::heroes::fighter(2)
+        .spawn(&mut engine_state, None)
+        .unwrap();
     let plain = systems::d20::passive_score(&engine_state, entity, Skill::Perception);
 
     systems::d20::get_mut(

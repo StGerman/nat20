@@ -33,18 +33,18 @@ fn engines_on_several_threads_run_scripts_without_deadlock() {
             for _ in 0..ROUNDS {
                 let mut scenario = Scenario::new();
                 scenario
-                    .spawn("fighter", "hero.fighter")
+                    .spawn_hero("fighter", "hero.fighter")
                     .level(5)
                     .time_mode(TimeMode::TurnBased { encounter_id: None })
                     .spawn();
                 scenario
-                    .spawn("cleric", "hero.cleric")
+                    .spawn_hero("cleric", "hero.cleric")
                     .level(2)
                     .position([-1.0, 0.0, 0.0], false)
                     .time_mode(TimeMode::TurnBased { encounter_id: None })
                     .spawn();
                 scenario
-                    .spawn("wolf", "stat_block.wolf")
+                    .spawn_monster("wolf", "monster.wolf")
                     .position([1.0, 0.0, 0.0], false)
                     .time_mode(TimeMode::TurnBased { encounter_id: None })
                     .spawn();

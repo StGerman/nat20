@@ -8,17 +8,17 @@ use nat20_core::components::level::{ChallengeRating, Level};
 fn fractional_challenge_ratings_parse() {
     assert_eq!(
         ChallengeRating::from_str("1/8"),
-        Ok(ChallengeRating::EIGHTH)
+        Ok(ChallengeRating::Eighth)
     );
     assert_eq!(
         ChallengeRating::from_str("1/4"),
-        Ok(ChallengeRating::QUARTER)
+        Ok(ChallengeRating::Quarter)
     );
-    assert_eq!(ChallengeRating::from_str("1/2"), Ok(ChallengeRating::HALF));
-    assert_eq!(ChallengeRating::from_str("0"), Ok(ChallengeRating::new(0)));
+    assert_eq!(ChallengeRating::from_str("1/2"), Ok(ChallengeRating::Half));
+    assert_eq!(ChallengeRating::from_str("0"), Ok(ChallengeRating::Full(0)));
     assert_eq!(
         ChallengeRating::from_str("30"),
-        Ok(ChallengeRating::new(30))
+        Ok(ChallengeRating::Full(30))
     );
 }
 
@@ -42,11 +42,11 @@ fn challenge_rating_round_trips_through_display() {
 
 #[test]
 fn fractional_challenge_ratings_give_srd_experience() {
-    assert_eq!(ChallengeRating::EIGHTH.experience(), 25);
-    assert_eq!(ChallengeRating::QUARTER.experience(), 50);
-    assert_eq!(ChallengeRating::HALF.experience(), 100);
-    assert_eq!(ChallengeRating::new(1).experience(), 200);
-    assert_eq!(ChallengeRating::new(30).experience(), 155000);
+    assert_eq!(ChallengeRating::Eighth.experience(), 25);
+    assert_eq!(ChallengeRating::Quarter.experience(), 50);
+    assert_eq!(ChallengeRating::Half.experience(), 100);
+    assert_eq!(ChallengeRating::Full(1).experience(), 200);
+    assert_eq!(ChallengeRating::Full(30).experience(), 155000);
 }
 
 #[test]

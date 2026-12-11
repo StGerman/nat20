@@ -17,12 +17,12 @@ const RAY_OF_FROST: &str = "effect.spell.ray_of_frost";
 fn an_effect_ends_at_its_appliers_turn_on_a_creature_outside_the_encounter() {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("wizard", "hero.wizard")
+        .spawn_hero("wizard", "hero.wizard")
         .level(1)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(1)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
@@ -33,7 +33,7 @@ fn an_effect_ends_at_its_appliers_turn_on_a_creature_outside_the_encounter() {
     // Spawned after the encounter started, so it isn't a participant, and its
     // time passes in turns rather than in real time
     scenario
-        .spawn("bystander", "hero.fighter")
+        .spawn_hero("bystander", "hero.fighter")
         .level(1)
         .position([0.0, 1.0, 0.0], false)
         .time_mode(TimeMode::TurnBased { encounter_id: None })

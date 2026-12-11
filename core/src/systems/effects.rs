@@ -62,8 +62,12 @@ pub fn add_effect_template(
     context: Option<&ActionContext>,
     action_resolution: ActionConditionResolution,
 ) -> EffectApplicationResult {
-    let (parent_id, mut effect_instances) =
-        template.instantiate(applier, target, source, action_resolution);
+    let (parent_id, mut effect_instances) = template.instantiate(
+        EntityIdentifier::from_world(&engine_state.world, applier),
+        target,
+        source,
+        action_resolution,
+    );
 
     {
         let applier_effects = effects(&engine_state.world, applier);
@@ -101,6 +105,44 @@ pub fn add_effect_template(
     }
 
     result
+}
+
+/// Registers the end conditions of every effect on `entity`, for an entity whose
+/// effects didn't arrive through `add_effect_template` (loaded from a save)
+pub fn register_all_end_conditions(engine_state: &mut EngineState, entity: Entity) {
+    // A departed applier still has its effects end on their other conditions, while
+    // conditions about the applier can no longer match anyone
+    let parents: Vec<_> = effects(&engine_state.world, entity)
+        .effects
+        .iter()
+        .filter(|(_, instance)| instance.is_parent())
+        .map(|(id, instance)| {
+            let applier = instance
+                .applier(&engine_state.world)
+                .unwrap_or(Entity::DANGLING);
+            (*id, applier)
+        })
+        .collect();
+
+    for (instance, applier) in parents {
+        register_end_conditions(engine_state, applier, entity, &instance);
+    }
+}
+
+/// Counterpart to `register_all_end_conditions`, for an entity leaving the world with
+/// its effects still on it. Entities without effects (projectiles) are skipped.
+pub fn unregister_all_end_conditions(engine_state: &mut EngineState, entity: Entity) {
+    let Ok(effect_manager) = engine_state.world.get::<&EffectManager>(entity) else {
+        return;
+    };
+    let instances: Vec<_> = effect_manager.effects.keys().copied().collect();
+    drop(effect_manager);
+
+    for id in instances {
+        engine_state
+            .event_dispatcher
+            .remove_listeners_by_source(&ListenerSource::EffectInstance { id, entity });
+    }
 }
 
 pub(crate) fn register_end_conditions(
@@ -323,7 +365,7 @@ pub fn remove_effect(
 
         // An effect the applier concentrates on no longer holds its concentration
         // once it's gone, whether it ran out or was removed
-        if let Some(applier) = effect_instance.applier
+        if let Some(applier) = effect_instance.applier(&engine_state.world)
             && let Ok(spellbook) = engine_state.world.query_one_mut::<&mut Spellbook>(applier)
         {
             spellbook

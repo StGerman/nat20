@@ -28,7 +28,7 @@ const MELEE_ATTACK_ROLL: D20CheckKind =
 fn scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(5)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();
@@ -37,7 +37,7 @@ fn scenario() -> Scenario {
 
 fn spawn_at(scenario: &mut Scenario, handle: &str, template: &str, position: [f32; 3]) {
     scenario
-        .spawn(handle, template)
+        .spawn_monster(handle, template)
         .position(position, false)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();
@@ -84,11 +84,11 @@ fn rider_count(scenario: &Scenario, attacker: &str) -> usize {
 #[test]
 fn pack_tactics_needs_an_ally_beside_the_target() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     spawn_at(
         &mut scenario,
         "packmate",
-        "stat_block.wolf",
+        "monster.wolf",
         [-1.0, 0.0, 0.0],
     );
 
@@ -113,11 +113,11 @@ fn pack_tactics_needs_an_ally_beside_the_target() {
 #[test]
 fn pack_tactics_ignores_an_ally_far_from_the_target() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     spawn_at(
         &mut scenario,
         "packmate",
-        "stat_block.wolf",
+        "monster.wolf",
         [10.0, 0.0, 0.0],
     );
 
@@ -130,7 +130,7 @@ fn an_attacker_alone_beside_the_target_is_not_its_own_ally() {
     spawn_at(
         &mut scenario,
         "rat",
-        "stat_block.giant_rat",
+        "monster.giant_rat",
         [1.0, 0.0, 0.0],
     );
 
@@ -140,11 +140,11 @@ fn an_attacker_alone_beside_the_target_is_not_its_own_ally() {
 #[test]
 fn pack_tactics_ignores_an_incapacitated_ally() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     spawn_at(
         &mut scenario,
         "packmate",
-        "stat_block.wolf",
+        "monster.wolf",
         [-1.0, 0.0, 0.0],
     );
     scenario
@@ -157,11 +157,11 @@ fn pack_tactics_ignores_an_incapacitated_ally() {
 #[test]
 fn pack_tactics_ignores_an_ally_at_0_hit_points() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     spawn_at(
         &mut scenario,
         "packmate",
-        "stat_block.wolf",
+        "monster.wolf",
         [-1.0, 0.0, 0.0],
     );
     scenario.probe("packmate").kill();
@@ -172,9 +172,9 @@ fn pack_tactics_ignores_an_ally_at_0_hit_points() {
 #[test]
 fn pack_tactics_doesnt_count_the_targets_friends() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     scenario
-        .spawn("cleric", "hero.cleric")
+        .spawn_hero("cleric", "hero.cleric")
         .position([-1.0, 0.0, 0.0], false)
         .spawn();
 
@@ -187,7 +187,7 @@ fn the_goblin_rider_needs_advantage() {
     spawn_at(
         &mut scenario,
         "goblin",
-        "stat_block.goblin_warrior",
+        "monster.goblin_warrior",
         [1.0, 0.0, 0.0],
     );
 
@@ -207,7 +207,7 @@ fn the_goblin_rider_doesnt_fire_when_advantage_and_disadvantage_cancel() {
     spawn_at(
         &mut scenario,
         "goblin",
-        "stat_block.goblin_warrior",
+        "monster.goblin_warrior",
         [1.0, 0.0, 0.0],
     );
     scenario.probe("fighter").apply_effect(PRONE);
@@ -226,7 +226,7 @@ fn the_goblin_rider_doesnt_fire_when_advantage_and_disadvantage_cancel() {
 #[test]
 fn a_bite_knocks_a_medium_target_prone() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
 
     scenario.probe("fighter").assert_no_effect(PRONE);
     hit(&mut scenario, "wolf", "fighter");
@@ -236,7 +236,7 @@ fn a_bite_knocks_a_medium_target_prone() {
 #[test]
 fn a_mastiffs_bite_knocks_a_medium_target_prone() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "mastiff", "stat_block.mastiff", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "mastiff", "monster.mastiff", [1.0, 0.0, 0.0]);
 
     scenario.probe("fighter").assert_no_effect(PRONE);
     hit(&mut scenario, "mastiff", "fighter");
@@ -246,7 +246,7 @@ fn a_mastiffs_bite_knocks_a_medium_target_prone() {
 #[test]
 fn a_bite_doesnt_knock_a_large_target_prone() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
     let fighter = scenario.entity("fighter");
     *scenario
         .engine_state
@@ -261,7 +261,7 @@ fn a_bite_doesnt_knock_a_large_target_prone() {
 #[test]
 fn a_missed_bite_doesnt_knock_prone() {
     let mut scenario = scenario();
-    spawn_at(&mut scenario, "wolf", "stat_block.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
 
     scenario
         .probe("wolf")
@@ -278,7 +278,7 @@ fn nimble_escape_disengages_for_a_bonus_action() {
     spawn_at(
         &mut scenario,
         "goblin",
-        "stat_block.goblin_warrior",
+        "monster.goblin_warrior",
         [1.0, 0.0, 0.0],
     );
 
@@ -301,7 +301,7 @@ fn the_goblin_boss_attacks_twice() {
     spawn_at(
         &mut scenario,
         "boss",
-        "stat_block.goblin_boss",
+        "monster.goblin_boss",
         [1.0, 0.0, 0.0],
     );
 
@@ -323,12 +323,40 @@ fn the_goblin_boss_attacks_twice() {
 }
 
 #[test]
+fn an_unused_multiattack_attack_lapses_at_the_end_of_the_turn() {
+    // SRD 5.2.1, Goblin Boss: Multiattack is two attacks in one action. An attack
+    // left unused this turn is not a third one on the next.
+    let mut scenario = scenario();
+    spawn_at(
+        &mut scenario,
+        "boss",
+        "monster.goblin_boss",
+        [1.0, 0.0, 0.0],
+    );
+
+    hit(&mut scenario, "boss", "fighter");
+    scenario
+        .probe("boss")
+        .assert_resource("resource.extra_attack", Operator::Equal(1))
+        .end_turn()
+        .assert_resource("resource.action", Operator::Equal(1))
+        .assert_no_resource("resource.extra_attack");
+
+    hit(&mut scenario, "boss", "fighter");
+    hit(&mut scenario, "boss", "fighter");
+    scenario
+        .probe("boss")
+        .assert_resource("resource.extra_attack", Operator::Equal(0))
+        .assert_action_unavailable("action.melee_attack");
+}
+
+#[test]
 fn the_goblin_warrior_attacks_once() {
     let mut scenario = scenario();
     spawn_at(
         &mut scenario,
         "goblin",
-        "stat_block.goblin_warrior",
+        "monster.goblin_warrior",
         [1.0, 0.0, 0.0],
     );
 
@@ -346,7 +374,7 @@ fn the_guard_captain_attacks_twice() {
     spawn_at(
         &mut scenario,
         "captain",
-        "stat_block.guard_captain",
+        "monster.guard_captain",
         [1.0, 0.0, 0.0],
     );
 

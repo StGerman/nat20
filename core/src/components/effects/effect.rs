@@ -4,7 +4,7 @@ use std::{
     hash::Hash,
 };
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use indexmap::IndexMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -23,7 +23,7 @@ use crate::{
             PreDamageMitigationHook, PreDeathHook, ResourceCostHook, RestHook, SpeedHook,
             TurnStartHook, UnapplyEffectHook,
         },
-        id::{ActionId, EffectId, IdProvider, ScriptId, SpellId},
+        id::{ActionId, EffectId, EntityIdentifier, IdProvider, ScriptId, SpellId},
         modifier::ModifierSource,
         saving_throw::SavingThrowKind,
         skill::Skill,
@@ -157,7 +157,7 @@ pub struct EffectInstance {
     pub instance_id: EffectInstanceId,
     pub effect_id: EffectId,
     pub source: ModifierSource,
-    pub applier: Option<Entity>,
+    applier: Option<EntityIdentifier>,
     pub action_resolution: ActionConditionResolution,
     pub lifetime: EffectLifetime,
     pub parent: Option<EffectInstanceId>,
@@ -170,7 +170,7 @@ impl EffectInstance {
         effect_id: EffectId,
         source: ModifierSource,
         lifetime: EffectLifetime,
-        applier: Option<Entity>,
+        applier: Option<EntityIdentifier>,
         action_resolution: ActionConditionResolution,
         end_condition: Option<EffectEndCondition>,
     ) -> Self {
@@ -185,6 +185,10 @@ impl EffectInstance {
             children: HashSet::new(),
             end_condition,
         }
+    }
+
+    pub fn applier(&self, world: &World) -> Option<Entity> {
+        self.applier?.live_entity(world)
     }
 
     pub fn effect(&self) -> &Effect {
@@ -217,6 +221,20 @@ impl EffectInstance {
                 }
                 remaining.decrement(&time_step);
             }
+        }
+    }
+
+    pub fn handover_lifetime(&mut self, from: Entity, boundary: TurnBoundary, to: Entity) {
+        if let EffectLifetime::TurnBoundary {
+            entity,
+            boundary: lifetime_boundary,
+            ..
+        } = &mut self.lifetime
+            && *entity == from
+            && *lifetime_boundary == boundary
+        {
+            *entity = to;
+            *lifetime_boundary = TurnBoundary::Start;
         }
     }
 
@@ -281,12 +299,12 @@ impl EffectInstanceTemplate {
     /// Return multiple instantiated effects in case the effect spawns child effects.
     pub fn instantiate(
         &self,
-        applier: Entity,
+        applier: EntityIdentifier,
         target: Entity,
         source: ModifierSource,
         action_resolution: ActionConditionResolution,
     ) -> (EffectInstanceId, EffectsMap) {
-        let parent_lifetime = self.lifetime.instantiate(applier, target);
+        let parent_lifetime = self.lifetime.instantiate(applier.id(), target);
         let mut parent_instance = EffectInstance::new(
             self.effect_id.clone(),
             source.clone(),

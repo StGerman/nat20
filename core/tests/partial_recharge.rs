@@ -9,7 +9,7 @@ use nat20_core::{
 fn hero(class: &str, level: u8) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("hero", format!("hero.{class}"))
+        .spawn_hero("hero", &format!("hero.{class}"))
         .level(level)
         .spawn();
     scenario

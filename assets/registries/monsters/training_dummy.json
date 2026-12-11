@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::monster.training_dummy",
+    "name": "Training Dummy",
+    "size": "medium",
+    "creature_type": "construct",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 1000,
+        "dice": "1000"
+    },
+    "speed": "0 ft",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 10,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "factions": []
+}

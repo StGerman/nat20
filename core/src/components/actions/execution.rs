@@ -1,7 +1,7 @@
 use core::panic;
 use std::{collections::VecDeque, fmt::Debug, sync::Arc};
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
 use tracing::{debug, error};
 
@@ -18,6 +18,7 @@ use crate::{
             targeting::TargetInstance,
         },
         activity::ActivityState,
+        d20::D20CheckDC,
         damage::DamageRollResult,
         effects::effect::EffectInstanceTemplate,
         health::life_state::LifeStateChange,
@@ -30,9 +31,13 @@ use crate::{
         engine_state::EngineState,
         event::{CallbackResult, Event, EventCallback, EventKind},
     },
+    entities::{
+        common::EntityTemplate,
+        projectile::{ProjectileData, ProjectileTemplate},
+    },
     registry::registry::SpellsRegistry,
-    systems,
     systems::{
+        self,
         effects::EffectApplicationResult,
         geometry::{Displacement, DisplacementTemplate},
     },
@@ -108,7 +113,19 @@ impl ActionExecution {
     }
 
     fn run(&mut self, engine_state: &mut EngineState, mut phase: PhaseState) {
-        match phase.perform(engine_state) {
+        let result = phase.perform(engine_state);
+
+        for (from, to) in phase.redirects.drain(..) {
+            for pending in self
+                .pending
+                .iter_mut()
+                .filter(|pending| pending.target_index == phase.target_index)
+            {
+                pending.retarget(&engine_state.world, from, to);
+            }
+        }
+
+        match result {
             PhasePerformResult::Applied => {
                 self.status = if self.pending.is_empty() {
                     ExecutionStatus::Done
@@ -140,6 +157,9 @@ pub struct PhaseState {
     pub phase_index: usize,
     pub target_index: usize,
     pub outcomes: Arc<PhaseOutcomes>,
+    /// Attacks redirected while resolving this phase, as (from, to), for the
+    /// execution to carry over to the phases that follow it
+    redirects: Vec<(Entity, Entity)>,
 }
 
 impl PhaseState {
@@ -181,6 +201,7 @@ impl PhaseState {
             phase_index,
             target_index,
             outcomes,
+            redirects: Vec::new(),
         }
     }
 
@@ -209,7 +230,7 @@ impl PhaseState {
                 PhasePerformResult::Applied
             }
 
-            PayloadDelivery::Projectile { template } => {
+            PayloadDelivery::Projectile { trajectory } => {
                 match self.condition {
                     ActionConditionKind::None
                     | ActionConditionKind::AttackRoll
@@ -224,23 +245,34 @@ impl PhaseState {
                     ActionConditionKind::SavingThrow => { /* Don't resolve anything in advance */ }
                 }
 
-                let projectile = template.instantiate(engine_state, &self.action, &self.target);
+                let template = ProjectileTemplate {
+                    trajectory,
+                    actor: self.action.actor.id(),
+                    target: self.target.clone(),
+                };
 
-                if let Ok(projectile) = projectile {
-                    debug!("Instantiated projectile {:?}", projectile);
-                    engine_state.world.spawn(projectile);
-                    // The steps are applied when the projectile lands and the
-                    // execution resumes this phase
-                    self.delivery = PayloadDelivery::Immediate;
-                    PhasePerformResult::ProjectileLaunched
-                } else {
-                    error!(
-                        "Failed to instantiate projectile for action instance {:?}: {:?}",
-                        self.action.instance_id,
-                        projectile.err()
-                    );
-                    self.steps.clear();
-                    PhasePerformResult::Applied
+                match template.spawn(engine_state, None) {
+                    Ok(entity) => {
+                        debug!(
+                            "Instantiated projectile {:?}",
+                            systems::helpers::get_component::<ProjectileData>(
+                                &engine_state.world,
+                                entity
+                            )
+                        );
+                        // The steps are applied when the projectile lands and the
+                        // execution resumes this phase
+                        self.delivery = PayloadDelivery::Immediate;
+                        PhasePerformResult::ProjectileLaunched
+                    }
+                    Err(error) => {
+                        error!(
+                            "Failed to instantiate projectile for action instance {:?}: {:?}",
+                            self.action.instance_id, error
+                        );
+                        self.steps.clear();
+                        PhasePerformResult::Applied
+                    }
                 }
             }
         }
@@ -248,9 +280,15 @@ impl PhaseState {
 
     /// Returns false while a step is waiting on an event round-trip
     fn resolve_condition(&mut self, engine_state: &mut EngineState) -> bool {
-        for step in self.steps.iter_mut() {
-            if !step.resolve_condition(engine_state, &self.action) {
+        for index in 0..self.steps.len() {
+            let original = self.steps[index].target;
+            if !self.steps[index].resolve_condition(engine_state, &self.action) {
                 return false;
+            }
+            let redirected = self.steps[index].target;
+            if redirected != original {
+                self.retarget(&engine_state.world, original, redirected);
+                self.redirects.push((original, redirected));
             }
         }
 
@@ -262,6 +300,20 @@ impl PhaseState {
         self.outcomes
             .record(self.phase_index, self.target_index, success);
         true
+    }
+
+    /// Points this phase at `to` wherever it was aimed at `from`
+    fn retarget(&mut self, world: &World, from: Entity, to: Entity) {
+        if let TargetInstance::Entity { entity, .. } = &self.target
+            && entity.id() == from
+        {
+            self.target = TargetInstance::entity(EntityIdentifier::from_world(world, to));
+        }
+        for step in self.steps.iter_mut() {
+            if step.target == from {
+                step.target = to;
+            }
+        }
     }
 
     /// Returns false while a step is waiting on an event round-trip
@@ -395,6 +447,15 @@ impl StepState {
         .take()
         {
             Some(ResumePayload::Condition(resolution)) => {
+                // A reaction can redirect the attack (Redirect Attack), and the
+                // resolved check is the record of who was actually attacked
+                if let ActionConditionResolution::Conditional {
+                    dc: D20CheckDC::AttackRoll { target, .. },
+                    ..
+                } = &resolution
+                {
+                    self.target = target.id();
+                }
                 self.resolution = Awaitable::Ready(resolution);
                 true
             }

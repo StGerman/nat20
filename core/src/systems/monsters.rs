@@ -1,7 +1,3 @@
-// UPSTREAM(CON-57): upstream 6487f7a has its own monster registry (MonsterDefinition,
-// EntityTemplate, fractional CR) with the same goblin ids; 572d6df, 5c3be99 and 4d9ea61 add
-// Nimble Escape, the goblin bonus damage, monster inventories and the Goblin Boss's Redirect
-// Attack. One of the two stays (nat20-table tasks/rust-table/CON-57.md).
 use std::fmt;
 
 use hecs::Entity;
@@ -13,9 +9,11 @@ use crate::{
         id::{ItemId, MonsterId, Name},
         items::{
             equipment::{
-                armor::ArmorTrainingMap, loadout::TryEquipError, weapon::WeaponProficiencyMap,
+                armor::{ArmorTrainingMap, ArmorType},
+                loadout::TryEquipError,
+                weapon::WeaponProficiencyMap,
             },
-            inventory::ItemInstance,
+            inventory::{InventoryItemIdentifier, ItemInstance},
         },
         modifier::ModifierSource,
         proficiency::Proficiency,
@@ -24,32 +22,20 @@ use crate::{
         speed::Speed,
     },
     engine::engine_state::EngineState,
-    entities::creature::Monster,
+    entities::{common::spawn_bundle, creature::Monster},
     registry::{
         self,
         registry::{ItemsRegistry, MonstersRegistry},
         serialize::monster::MonsterDefinition,
     },
-    systems,
+    systems::{self, inventory::InventoryEquipError},
 };
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SpawnMonsterError {
     UnknownMonster(MonsterId),
-    InvalidSpeed {
-        monster: MonsterId,
-        message: String,
-    },
-    Equip {
-        item: ItemId,
-        error: TryEquipError,
-    },
-    /// Equipping `item` took `displaced` off again, so the stat block's gear
-    /// doesn't fit together.
-    GearConflict {
-        item: ItemId,
-        displaced: Vec<ItemId>,
-    },
+    InvalidSpeed { monster: MonsterId, message: String },
+    Equip { item: ItemId, error: TryEquipError },
 }
 
 impl fmt::Display for SpawnMonsterError {
@@ -62,9 +48,6 @@ impl fmt::Display for SpawnMonsterError {
             SpawnMonsterError::Equip { item, error } => {
                 write!(f, "Failed to equip {}: {:?}", item, error)
             }
-            SpawnMonsterError::GearConflict { item, displaced } => {
-                write!(f, "Equipping {} unequipped {:?}", item, displaced)
-            }
         }
     }
 }
@@ -74,11 +57,22 @@ impl std::error::Error for SpawnMonsterError {}
 /// Spawns the monster with the stat block `monster_id` from the registry: its
 /// numbers, its gear equipped (with training and proficiency in all of it), its
 /// skill and saving throw proficiencies and its permanent effects, at full Hit
-/// Points. It is controlled by the random AI until the caller says otherwise.
-/// Nothing is left in the world if spawning fails.
+/// Points. It is controlled by the stat block's AI (the random one if it names
+/// none) until the caller says otherwise. Nothing is left in the world if
+/// spawning fails.
 pub fn spawn(
     engine_state: &mut EngineState,
     monster_id: &MonsterId,
+) -> Result<Entity, SpawnMonsterError> {
+    spawn_at(engine_state, monster_id, None)
+}
+
+/// [`spawn`], into the reserved entity `id` when there is one
+/// ([`EntityTemplate`](crate::entities::common::EntityTemplate)).
+pub fn spawn_at(
+    engine_state: &mut EngineState,
+    monster_id: &MonsterId,
+    id: Option<Entity>,
 ) -> Result<Entity, SpawnMonsterError> {
     let definition = MonstersRegistry::get(monster_id)
         .ok_or_else(|| SpawnMonsterError::UnknownMonster(monster_id.clone()))?;
@@ -93,8 +87,11 @@ pub fn spawn(
 
     let monster = Monster::new(
         Name::new(definition.name.clone()),
-        registry::ai::RANDOM_CONTROLLER_ID.clone(),
-        definition.challenge_rating.0,
+        definition
+            .brain
+            .clone()
+            .unwrap_or_else(|| registry::ai::RANDOM_CONTROLLER_ID.clone()),
+        definition.challenge_rating.clone(),
         HitPoints::new(definition.hit_points.average),
         definition.size.clone(),
         definition.creature_type.clone(),
@@ -102,7 +99,7 @@ pub fn spawn(
         (&definition.abilities).into(),
         definition.factions.iter().cloned().collect::<FactionSet>(),
     );
-    let entity = engine_state.world.spawn(monster);
+    let entity = spawn_bundle(engine_state, monster, id);
 
     if let Err(error) = fill_in(engine_state, entity, definition) {
         let _ = engine_state.despawn(entity);
@@ -147,6 +144,13 @@ fn fill_in(
                 )
                 .set_proficient(armor.armor_type.clone(), source.clone());
             }
+            Some(ItemInstance::Shield(_)) => {
+                systems::helpers::get_component_mut::<ArmorTrainingMap>(
+                    &mut engine_state.world,
+                    entity,
+                )
+                .set_proficient(ArmorType::Shield, source.clone());
+            }
             Some(ItemInstance::Weapon(weapon)) => {
                 systems::helpers::get_component_mut::<WeaponProficiencyMap>(
                     &mut engine_state.world,
@@ -157,19 +161,27 @@ fn fill_in(
             _ => {}
         }
 
-        let displaced =
-            systems::loadout::equip(engine_state, entity, item_id).map_err(|error| {
-                SpawnMonsterError::Equip {
+        // Carried first, then equipped from the inventory: what has no free slot
+        // left (a third dagger) stays carried
+        let index = systems::inventory::add_item(&mut engine_state.world, entity, item_id.clone());
+        match systems::inventory::equip(
+            engine_state,
+            entity,
+            &InventoryItemIdentifier::Index(index),
+        ) {
+            Ok(()) => {}
+            Err(InventoryEquipError::TryEquipError(error)) => {
+                return Err(SpawnMonsterError::Equip {
                     item: item_id.clone(),
                     error,
-                }
-            })?;
-        if !displaced.is_empty() {
-            return Err(SpawnMonsterError::GearConflict {
-                item: item_id.clone(),
-                displaced,
-            });
+                });
+            }
+            Err(error) => unreachable!("{item_id} was just added at {index}: {error:?}"),
         }
+    }
+
+    for action in &definition.actions {
+        systems::actions::add_action(&mut engine_state.world, entity, action);
     }
 
     systems::effects::add_permanent_effects(

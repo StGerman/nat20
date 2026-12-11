@@ -12,16 +12,16 @@ mod tests {
             saving_throw::{SavingThrowKind, SavingThrowSet},
             skill::{Skill, SkillSet},
         },
-        entities::creature::Character,
+        entities::{self, creature::Character},
         systems::{self},
-        test_utils::fixtures,
+        test_utils::{creature_builder::CreatureBuilder, fixtures},
     };
 
     #[test]
     fn character_saving_throw_modifier() {
         let mut engine_state = fixtures::engine::engine_state();
 
-        let entity = engine_state.world.spawn(Character::default());
+        let entity = entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
         {
             let ability_scores = systems::helpers::get_component_mut::<AbilityScoreMap>(
@@ -53,7 +53,11 @@ mod tests {
         // Default character is level 0, meaning it has no proficieny bonus, so
         // if we want to test that we need a character with at least one level.
         // Easiest way is to use one of the fixtures.
-        let entity = fixtures::creatures::heroes::wizard(&mut engine_state, 5, None).id();
+        // TODO: Migrate to Scenario API
+        let entity = CreatureBuilder::hero("hero.wizard")
+            .level(5)
+            .spawn(&mut engine_state)
+            .id();
 
         systems::helpers::get_component_mut::<AbilityScoreMap>(&mut engine_state.world, entity)
             .set(Ability::Strength, AbilityScore::new(Ability::Strength, 17));
@@ -79,7 +83,11 @@ mod tests {
         // Default character is level 0, meaning it has no proficieny bonus, so
         // if we want to test that we need a character with at least one level.
         // Easiest way is to use one of the fixtures.
-        let entity = fixtures::creatures::heroes::wizard(&mut engine_state, 5, None).id();
+        // TODO: Migrate to Scenario API
+        let entity = CreatureBuilder::hero("hero.wizard")
+            .level(5)
+            .spawn(&mut engine_state)
+            .id();
 
         systems::helpers::get_component_mut::<AbilityScoreMap>(&mut engine_state.world, entity)
             .set(Ability::Strength, AbilityScore::new(Ability::Strength, 17));
@@ -101,12 +109,13 @@ mod tests {
     #[test]
     fn character_skill_disadvantage() {
         let mut engine_state = fixtures::engine::engine_state();
-        let character = engine_state.world.spawn(Character::default());
+        let character =
+            entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
         let _ = systems::loadout::equip(
             &mut engine_state,
             character,
-            &ItemId::new("nat20_core", "item.chainmail"),
+            &ItemId::new("nat20_core", "item.chain_mail"),
         );
 
         let result = systems::helpers::get_component::<SkillSet>(&engine_state.world, character)

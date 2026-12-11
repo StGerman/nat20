@@ -27,16 +27,16 @@ const GOBLIN_X: f32 = 8.0;
 fn walk_scenario(blocker_x: Option<f32>) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([GOBLIN_X, 0.0, 0.0], true)
         .spawn();
     if let Some(x) = blocker_x {
         scenario
-            .spawn("cleric", "hero.cleric")
+            .spawn_hero("cleric", "hero.cleric")
             .position([x, 0.0, 0.0], true)
             .spawn();
     }
@@ -128,6 +128,29 @@ fn a_walk_into_reach_goes_around_a_creature_standing_where_it_would_stop() {
     );
 }
 
+#[test]
+fn a_creature_in_reach_but_in_another_creatures_space_still_moves_to_a_free_spot() {
+    // The cleric shares the fighter's spot, already in the goblin's reach
+    let mut scenario = walk_scenario(Some(GOBLIN_X - RANGE + 0.5));
+    let fighter = scenario.entity("fighter");
+    systems::geometry::teleport_to(
+        &mut scenario.engine_state.world,
+        fighter,
+        &Point3::new(GOBLIN_X - RANGE + 0.5, 0.0, 0.0),
+    );
+
+    let (end, centre) = walk_to_goblin(&mut scenario);
+
+    assert!(
+        (end - centre).norm() <= RANGE + 0.01,
+        "{end} is out of reach"
+    );
+    assert!(
+        systems::movement::is_free_spot(&scenario.engine_state, fighter, &end),
+        "{end} is in another creature's space"
+    );
+}
+
 /// The fighter's reach in meters (radius + 5 ft), as in `opportunity_attack.rs`.
 const FIGHTER_REACH: f32 = 1.974;
 /// The cleric stands where the goblin leaves the fighter's reach.
@@ -139,15 +162,15 @@ const GOBLIN_START_X: f32 = 1.0;
 fn walk_away_scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([GOBLIN_START_X, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("cleric", "hero.cleric")
+        .spawn_hero("cleric", "hero.cleric")
         .position([CLERIC_X, 0.0, 0.0], true)
         .spawn();
     scenario

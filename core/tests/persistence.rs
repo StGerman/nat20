@@ -1,40 +1,50 @@
-use hecs::{DynamicBundle, Entity, TypeInfo};
+use std::any::TypeId;
+
+use hecs::Entity;
 use nat20_core::{
     components::{
         ability::Ability,
         d20::{D20CheckKind, D20CheckOutcome},
-        id::{EffectId, ResourceId, SpeciesId},
+        damage::AttackSource,
+        id::{EffectId, EntityIdentifier, ResourceId, SpeciesId},
         modifier::ModifierSource,
         resource::{ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
         saving_throw::SavingThrowKind,
     },
     engine::event::{EventKindTag, ListenerSource},
-    entities::creature::{Character, Monster},
+    entities,
     persistence::{
         engine::{EngineLoadBlocker, SaveFile, SaveFileSource, SaveFileTarget},
         registry::LoadPolicy,
-        world::should_save,
+        world::{should_save, snapshot},
     },
+    systems,
     test_utils::scenario::Scenario,
 };
 
-/// A little sanity check to make sure we didn't forget to save any creature components
+/// A little sanity check to make sure we didn't forget to save any creature components.
+/// Checks the live entities rather than the bundles, since components can be added
+/// after spawning (uid, experience awarded). hecs only knows names of bundle types, so
+/// on failure, compare the `Character`/`Monster` bundles against the list.
 #[test]
 fn save_all_creature_components() {
     let mut scenario = Scenario::new();
-    scenario.spawn("hero", "hero.wizard").spawn();
-    scenario.spawn("goblin", "monster.goblin_warrior").spawn();
+    scenario.spawn_hero("hero", "hero.wizard").spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
 
     let world = &scenario.engine_state.world;
-    let bundles = [
-        Character::from_world(world, scenario.entity("hero")).type_info(),
-        Monster::from_world(world, scenario.entity("goblin")).type_info(),
-    ];
-
-    let unsaved: Vec<TypeInfo> = bundles
+    let unsaved: Vec<(&str, TypeId)> = ["hero", "goblin"]
         .into_iter()
-        .flatten()
-        .filter(|type_info| !should_save(type_info.id()))
+        .flat_map(|handle| {
+            world
+                .entity(scenario.entity(handle))
+                .unwrap()
+                .component_types()
+                .filter(|type_id| !should_save(*type_id))
+                .map(move |type_id| (handle, type_id))
+        })
         .collect();
     assert!(
         unsaved.is_empty(),
@@ -45,8 +55,10 @@ fn save_all_creature_components() {
 #[test]
 fn save_blocked_by_action() {
     let mut scenario = Scenario::new();
-    scenario.spawn("fighter", "hero.fighter").spawn();
-    scenario.spawn("goblin", "monster.goblin_warrior").spawn();
+    scenario.spawn_hero("fighter", "hero.fighter").spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
 
     scenario
         .probe("fighter")
@@ -65,15 +77,18 @@ fn save_blocked_by_action() {
 fn load_rebuilds_effect_end_condition() {
     let mut scenario = Scenario::new();
     // Spawn a Warlock with Hold Person, which uses repeat save end condition
-    scenario.spawn("warlock", "hero.warlock").level(5).spawn();
+    scenario
+        .spawn_hero("warlock", "hero.warlock")
+        .level(5)
+        .spawn();
     // Spawn a target for Hold Person
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .position([1.0, 0.0, 0.0], true)
         .spawn();
     // Spawn a Barbarian with Rage, which ends on equipping heavy armor
     scenario
-        .spawn("barbarian", "hero.barbarian")
+        .spawn_hero("barbarian", "hero.barbarian")
         .level(5)
         .position([0.0, 0.0, 1.0], true)
         .spawn();
@@ -199,8 +214,116 @@ fn load_droppable() {
         .assert_no_resource("resource.that_does_not_exist");
 }
 
+/// After a load hecs hands out the slots of despawned entities again, so an old
+/// event's `Entity` can name a newcomer. The uid keeps them apart.
+#[test]
+fn departed_entity_keeps_its_name() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
+    let goblin = scenario.entity_identifier("goblin");
+    let name = scenario.engine_state.entity_name(&goblin);
+    scenario.despawn("goblin");
+
+    let save_file = scenario.save_to_target(SaveFileTarget::String).unwrap();
+    scenario
+        .load_from_source(save_file, LoadPolicy::Strict, true)
+        .unwrap();
+    assert_eq!(scenario.engine_state.entity_name(&goblin), name);
+
+    scenario.spawn_hero("newcomer", "hero.wizard").spawn();
+    let newcomer = scenario.entity_identifier("newcomer");
+    assert_eq!(
+        newcomer.id(),
+        goblin.id(),
+        "The case this guards against: the newcomer took the goblin's slot"
+    );
+    assert_ne!(newcomer, goblin);
+    assert_eq!(scenario.engine_state.entity_name(&goblin), name);
+    assert_ne!(scenario.engine_state.entity_name(&newcomer), name);
+}
+
+/// An effect outliving its applier mustn't take whoever gets the applier's slot after
+/// a load for its applier
+#[test]
+fn departed_applier_is_not_a_newcomer() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("wizard", "hero.wizard")
+        .level(4)
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
+    scenario
+        .probe("wizard")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Spell),
+            D20CheckOutcome::Success,
+        )
+        .act("action.ray_of_frost")
+        .target_entity("goblin")
+        .perform();
+    let wizard = scenario.entity("wizard");
+    scenario.despawn("wizard");
+
+    let save_file = scenario.save_to_target(SaveFileTarget::String).unwrap();
+    scenario
+        .load_from_source(save_file, LoadPolicy::Strict, true)
+        .unwrap();
+    scenario.spawn_hero("newcomer", "hero.fighter").spawn();
+    assert_eq!(
+        scenario.entity("newcomer"),
+        wizard,
+        "The case this guards against: the newcomer took the wizard's slot"
+    );
+
+    // Manually dig out the applier
+    let world = &scenario.engine_state.world;
+    let effects = systems::effects::effects(world, scenario.entity("goblin"));
+    let ray_of_frost = effects
+        .effects
+        .values()
+        .find(|instance| instance.effect_id.to_string().contains("ray_of_frost"))
+        .expect("Ray of Frost should outlive its caster");
+    assert_eq!(ray_of_frost.applier(world), None);
+}
+
+/// Copying an entity into another engine state (the GUI's spawn window) mints a new
+/// uid there, since uids are only unique per engine state
+#[test]
+fn snapshot_into_other_engine_gets_new_uid() {
+    let mut source = Scenario::new();
+    source.spawn_hero("hero", "hero.wizard").spawn();
+    let mut target = Scenario::new();
+    target
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
+    assert_eq!(
+        source.entity_identifier("hero").uid(),
+        target.entity_identifier("goblin").uid(),
+        "The case this guards against: both engines handed out the same uid"
+    );
+
+    let hero = snapshot(&source.engine_state.world, source.entity("hero"));
+    let copy = entities::common::spawn_bundle(&mut target.engine_state, &hero, None);
+    let copy = EntityIdentifier::from_world(&target.engine_state.world, copy);
+
+    assert_ne!(copy, target.entity_identifier("goblin"));
+    assert_eq!(
+        target.engine_state.entity_name(&copy),
+        source
+            .engine_state
+            .entity_name(&source.entity_identifier("hero"))
+    );
+}
+
 fn spawn_entity_and_save(scenario: &mut Scenario) -> (SaveFile, Entity) {
-    scenario.spawn("fighter", "hero.fighter").level(5).spawn();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .spawn();
     let entity = scenario.entity("fighter");
 
     let save_file = scenario.save_to_target(SaveFileTarget::Struct).unwrap();

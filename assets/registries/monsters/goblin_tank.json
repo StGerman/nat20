@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::monster.goblin_tank",
+    "name": "Goblin Tank",
+    "size": "small",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 100,
+        "dice": "100"
+    },
+    "speed": "30 ft",
+    "abilities": {
+        "strength": 8,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 8
+    },
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.scimitar",
+        "nat20_core::item.shield",
+        "nat20_core::item.shortbow"
+    ],
+    "factions": [
+        "nat20_core::faction.goblins"
+    ]
+}

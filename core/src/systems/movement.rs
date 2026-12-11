@@ -158,7 +158,12 @@ pub fn path_in_range_of_target(
         &line_of_sight,
     );
 
-    if distance_to_target <= range && line_of_sight_result.has_line_of_sight {
+    // A creature in range but in another's space still has to move: it can't end
+    // its move there (SRD 5.2.1, Moving Around Other Creatures)
+    let on_free_spot = systems::geometry::get_foot_position(&engine_state.world, entity)
+        .is_none_or(|position| is_free_spot(engine_state, entity, &position));
+
+    if distance_to_target <= range && line_of_sight_result.has_line_of_sight && on_free_spot {
         // Already in range
         trace!("Entity is already in range of target point.");
         return Ok(PathInRangeOfTargetResult {

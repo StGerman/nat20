@@ -3,13 +3,17 @@ use core::f32;
 use hecs::{Entity, World};
 use imgui::MouseButton;
 use nat20_core::{
-    components::id::{EntityIdentifier, Name},
+    components::id::{MonsterId, Name},
     engine::{
         engine_state::EngineState,
         geometry::{WorldGeometry, WorldGeometrySource},
     },
-    entities::creature::{Character, Monster},
-    systems::{self, entities::EntityKind, time::RestKind},
+    entities::{
+        common::EntityTemplate,
+        creature::{CharacterTemplate, MonsterTemplate},
+    },
+    registry::registry::MonstersRegistry,
+    systems::{self, time::RestKind},
     test_utils::fixtures::{self},
 };
 use parry3d::na::Point3;
@@ -25,39 +29,66 @@ use crate::{
 };
 
 struct Spawner {
-    spawn_fn: Box<dyn Fn(&mut EngineState, u8, Option<Entity>) -> EntityIdentifier>,
-    max_level: u8,
-    current_level: u8,
-    spawned_entity: Option<Entity>,
+    kind: SpawnerKind,
+    /// The entity shown in this window, spawned into its own `EngineState`
+    preview: Option<Entity>,
 }
 
 impl Spawner {
-    fn new<F>(spawn_fn: F, max_level: u8) -> Self
-    where
-        F: Fn(&mut EngineState, u8, Option<Entity>) -> EntityIdentifier + 'static,
-    {
+    fn character(template: CharacterTemplate, max_level: u8) -> Self {
         Self {
-            spawn_fn: Box::new(spawn_fn),
-            max_level,
-            current_level: max_level,
-            spawned_entity: None,
+            kind: SpawnerKind::Character {
+                template,
+                max_level,
+            },
+            preview: None,
         }
     }
 
-    fn spawn(&mut self, engine_state: &mut EngineState, id: Option<Entity>) -> EntityIdentifier {
-        let entity = (self.spawn_fn)(engine_state, self.current_level, id);
-        self.spawned_entity = Some(entity.id());
+    fn monster(monster_id: MonsterId) -> Self {
+        Self {
+            kind: SpawnerKind::Monster {
+                template: MonsterTemplate { monster_id },
+            },
+            preview: None,
+        }
+    }
+
+    /// Builds the creature from its template, so everything referring to it (effect
+    /// appliers, end condition listeners, its uid) belongs to `engine_state`
+    fn spawn(&self, engine_state: &mut EngineState, id: Option<Entity>) -> Entity {
+        let entity = match &self.kind {
+            SpawnerKind::Character { template, .. } => template.spawn(engine_state, id).unwrap(),
+            SpawnerKind::Monster { template } => template.spawn(engine_state, id).unwrap(),
+        };
+
         // Ensure all resources are fully recharged
-        systems::time::on_rest_end(engine_state, &[entity.id()], &RestKind::Long);
+        systems::time::on_rest_end(engine_state, &[entity], &RestKind::Long, None);
+
         entity
     }
+
+    fn spawn_preview(&mut self, engine_state: &mut EngineState, id: Option<Entity>) {
+        self.preview = Some(self.spawn(engine_state, id));
+    }
+}
+
+enum SpawnerKind {
+    Character {
+        template: CharacterTemplate,
+        max_level: u8,
+    },
+    Monster {
+        template: MonsterTemplate,
+    },
 }
 
 pub struct SpawnPredefinedWindow {
     /// Dummy World used to store the predefined entities. Once an entity has been
     /// selected from this window, it will be spawned into the actual game world.
     engine_state: EngineState,
-    entity_to_spawn: Option<Entity>,
+    /// Index into `spawners`
+    spawner_to_spawn: Option<usize>,
     current_entity: Option<Entity>,
     spawning_completed: bool,
     spawners: Vec<Spawner>,
@@ -74,21 +105,24 @@ impl SpawnPredefinedWindow {
         );
 
         let mut spawners = vec![
-            Spawner::new(fixtures::creatures::heroes::barbarian, 17),
-            Spawner::new(fixtures::creatures::heroes::fighter, 18),
-            Spawner::new(fixtures::creatures::heroes::wizard, 7),
-            Spawner::new(fixtures::creatures::heroes::warlock, 5),
-            Spawner::new(fixtures::creatures::monsters::goblin_warrior, 1),
+            Spawner::character(fixtures::creatures::heroes::barbarian(17), 17),
+            Spawner::character(fixtures::creatures::heroes::fighter(18), 18),
+            Spawner::character(fixtures::creatures::heroes::wizard(7), 7),
+            Spawner::character(fixtures::creatures::heroes::warlock(5), 5),
         ];
 
+        spawners.extend(
+            MonstersRegistry::keys().map(|monster_id| Spawner::monster(monster_id.clone())),
+        );
+
         for spawner in &mut spawners {
-            let entity = spawner.spawn(&mut engine_state, None);
-            info!("Spawned predefined entity: {:?}", entity);
+            spawner.spawn_preview(&mut engine_state, None);
+            info!("Spawned predefined entity: {:?}", spawner.preview);
         }
 
         Self {
             engine_state,
-            entity_to_spawn: None,
+            spawner_to_spawn: None,
             current_entity: None,
             spawning_completed: false,
             spawners,
@@ -120,8 +154,8 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
             AUTO_RESIZE,
             &mut opened,
             || {
-                for spawner in &mut self.spawners {
-                    if let Some(entity) = spawner.spawned_entity
+                for (index, spawner) in self.spawners.iter_mut().enumerate() {
+                    if let Some(entity) = spawner.preview
                         && ui.collapsing_header(
                             format!(
                                 "{}##{:?}",
@@ -136,9 +170,9 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
                         )
                     {
                         if ui.button(format!("Spawn##{:?}", entity)) {
-                            self.entity_to_spawn = Some(entity);
+                            self.spawner_to_spawn = Some(index);
                             if let Some(entity) = self.current_entity {
-                                engine_state.world.despawn(entity).unwrap();
+                                engine_state.despawn(entity).unwrap();
                                 self.current_entity = None;
                             }
                         }
@@ -148,15 +182,17 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
                         let mut updated_level = false;
 
                         // TODO: Level slider probably doesn't make sense for monsters?
-                        if let Ok(entity_kind) = self.engine_state.world.get::<&EntityKind>(entity)
-                            && *entity_kind == EntityKind::Character
+                        if let SpawnerKind::Character {
+                            template,
+                            max_level,
+                        } = &mut spawner.kind
                         {
                             ui.set_next_item_width(150.0);
                             if ui.slider(
                                 format!("Level##{:?}", entity),
                                 1,
-                                spawner.max_level,
-                                &mut spawner.current_level,
+                                *max_level,
+                                &mut template.levels,
                             ) {
                                 updated_level = true;
                             }
@@ -170,33 +206,15 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
                         );
 
                         if updated_level {
-                            self.engine_state.world.despawn(entity).unwrap();
-                            spawner.spawn(&mut self.engine_state, Some(entity));
+                            self.engine_state.despawn(entity).unwrap();
+                            spawner.spawn_preview(&mut self.engine_state, Some(entity));
                         }
                     }
                 }
 
-                if let Some(entity) = self.entity_to_spawn {
+                if let Some(index) = self.spawner_to_spawn {
                     if self.current_entity.is_none() {
-                        let spawned_entity = if let Ok(entity_kind) =
-                            self.engine_state.world.get::<&EntityKind>(entity)
-                        {
-                            match *entity_kind {
-                                EntityKind::Projectile => {
-                                    panic!("Cannot spawn a projectile directly")
-                                }
-
-                                EntityKind::Character => engine_state
-                                    .world
-                                    .spawn(Character::from_world(&self.engine_state.world, entity)),
-
-                                EntityKind::Monster => engine_state
-                                    .world
-                                    .spawn(Monster::from_world(&self.engine_state.world, entity)),
-                            }
-                        } else {
-                            panic!("Entity {:?} does not have an EntityKind component", entity);
-                        };
+                        let spawned_entity = self.spawners[index].spawn(engine_state, None);
 
                         // Spawn it somewhere we can't see it, we'll move it later
                         systems::geometry::teleport_to(
@@ -220,9 +238,9 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
 
                         if ui.is_mouse_clicked(MouseButton::Right) {
                             gui_state.cursor_ray_result.take();
-                            engine_state.world.despawn(entity).unwrap();
+                            engine_state.despawn(entity).unwrap();
                             self.current_entity = None;
-                            self.entity_to_spawn = None;
+                            self.spawner_to_spawn = None;
                         }
 
                         if let Some(raycast) = gui_state.cursor_ray_result.take()
@@ -255,9 +273,9 @@ impl RenderableMutWithContext<&mut EngineState> for SpawnPredefinedWindow {
 
         if self.spawning_completed {
             if let Some(entity) = self.current_entity {
-                engine_state.world.despawn(entity).unwrap();
+                engine_state.despawn(entity).unwrap();
                 self.current_entity = None;
-                self.entity_to_spawn = None;
+                self.spawner_to_spawn = None;
             }
         } else {
             self.spawning_completed = !opened;

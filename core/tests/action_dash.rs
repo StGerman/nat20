@@ -11,7 +11,7 @@ const DASH: &str = "effect.dash";
 fn scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(2)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();

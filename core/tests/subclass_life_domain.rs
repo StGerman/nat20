@@ -22,9 +22,9 @@ const WISDOM_MODIFIER: u32 = 3;
 /// A level 3 Life Domain Cleric with a Fighter ally next to her.
 fn chapel() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn("cleric", "hero.cleric").level(3).spawn();
+    scenario.spawn_hero("cleric", "hero.cleric").level(3).spawn();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(2)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
@@ -131,7 +131,7 @@ fn preserve_life_heals_up_to_half_the_hit_point_maximum() {
 fn preserve_life_divides_its_pool_evenly() {
     let mut scenario = chapel();
     scenario
-        .spawn("ally", "hero.barbarian")
+        .spawn_hero("ally", "hero.barbarian")
         .level(4)
         .position([-1.0, 0.0, 0.0], false)
         .spawn();
@@ -162,7 +162,7 @@ fn preserve_life_only_heals_bloodied_creatures() {
 #[test]
 fn a_level_2_cleric_has_no_life_domain_yet() {
     let mut scenario = Scenario::new();
-    scenario.spawn("cleric", "hero.cleric").level(2).spawn();
+    scenario.spawn_hero("cleric", "hero.cleric").level(2).spawn();
     scenario.act("cleric", PRESERVE_LIFE).assert_perform_fails();
 }
 

@@ -13,7 +13,10 @@ use crate::{
         modifier::{FlatModifiable, FlatModifierMap, ModifierSource},
         proficiency::BinaryProficiencyMap,
     },
-    registry::serialize::{item::ArmorDefinition, schema::impl_schema_via},
+    registry::serialize::{
+        item::{ArmorDefinition, ShieldDefinition},
+        schema::impl_schema_via,
+    },
 };
 
 pub const DEFAULT_ARMOR_CLASS: i32 = 10;
@@ -27,10 +30,7 @@ pub enum ArmorType {
     Light,
     Medium,
     Heavy,
-    // UPSTREAM(CON-57): upstream a8bb172 makes the shield its own item type (Shield,
-    // armor_class_bonus) with no Armor Training check; keep the check when merging.
-    /// Carried in the off hand. Its `armor_class` is the bonus it adds to the
-    /// wearer's Armor Class, and Dexterity plays no part in it.
+    /// Only a training key: a shield is its own item type, never an `Armor`
     Shield,
 }
 
@@ -106,7 +106,7 @@ impl FlatModifiable for ArmorClass {
 impl_schema_via!(Armor, ArmorDefinition);
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(from = "ArmorDefinition")]
+#[serde(try_from = "ArmorDefinition")]
 pub struct Armor {
     pub item: Item,
     pub armor_type: ArmorType,
@@ -213,10 +213,23 @@ impl Armor {
 
 impl SlotProvider for Armor {
     fn valid_slots(&self) -> &'static [EquipmentSlot] {
-        match self.armor_type {
-            ArmorType::Shield => &[EquipmentSlot::MeleeOffHand],
-            _ => &[EquipmentSlot::Armor],
-        }
+        &[EquipmentSlot::Armor]
+    }
+}
+
+impl_schema_via!(Shield, ShieldDefinition);
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(from = "ShieldDefinition")]
+pub struct Shield {
+    pub item: Item,
+    pub armor_class_bonus: i32,
+    pub effects: Vec<EffectId>,
+}
+
+impl SlotProvider for Shield {
+    fn valid_slots(&self) -> &'static [EquipmentSlot] {
+        &[EquipmentSlot::MeleeOffHand]
     }
 }
 
@@ -239,6 +252,25 @@ mod tests {
 
         armor_class.remove_modifier(&ModifierSource::Custom("Test".to_string()));
         assert_eq!(armor_class.total(), 10);
+    }
+
+    #[test]
+    fn armor_rejects_shield_armor_type() {
+        let json = r#"{
+            "item": {
+                "id": "nat20_core::item.test_shield",
+                "name": "Test Shield",
+                "description": "",
+                "weight": "6 lb",
+                "value": "10 GP",
+                "rarity": "common"
+            },
+            "armor_type": "shield",
+            "armor_class": 2,
+            "dexterity_bonus": "unlimited"
+        }"#;
+        let error = serde_json::from_str::<Armor>(json).unwrap_err();
+        assert!(error.to_string().contains("shields are their own item type"));
     }
 
     #[test]

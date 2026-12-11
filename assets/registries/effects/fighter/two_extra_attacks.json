@@ -12,5 +12,10 @@
             "script": "nat20_core::script.effect.fighter.two_extra_attacks"
         }
     ],
+    "on_turn_start": [
+        {
+            "script": "nat20_core::script.effect.fighter.two_extra_attacks"
+        }
+    ],
     "replaces": "nat20_core::effect.extra_attack"
 }

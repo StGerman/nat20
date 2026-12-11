@@ -24,7 +24,7 @@ use crate::{
             hit_points::HitPoints,
             life_state::{DeathPolicy, LifeState},
         },
-        id::{AIControllerId, BackgroundId, FeatId, Name, SpeciesId, SubspeciesId},
+        id::{AIControllerId, BackgroundId, FeatId, MonsterId, Name, SpeciesId, SubspeciesId},
         items::{
             equipment::{armor::ArmorTrainingMap, loadout::Loadout, weapon::WeaponProficiencyMap},
             inventory::Inventory,
@@ -40,65 +40,68 @@ use crate::{
         time::{EntityClock, TimeStep},
     },
     engine::engine_state::EngineState,
-    from_world,
+    entities::{
+        self,
+        common::{EntityTemplate, EntityUpdater},
+    },
     registry::{self, registry::rules},
+    systems::monsters::SpawnMonsterError,
     systems::{
         self,
         combat::CombatState,
         entities::EntityKind,
         geometry::Pose,
+        level_up::LevelUpDecision,
         movement::{MOVEMENT_SPEED, MoveMode},
         time::RestKind,
     },
 };
 
-from_world!(
-    #[derive(Bundle, Clone)]
-    pub struct Character {
-        pub entity_kind: EntityKind,
-        /// By default, characters are player controlled. In case the player gets
-        /// possessed or mind controlled, this component can be removed from the
-        /// entity to make it AI controlled.
-        pub player_controlled: PlayerControlledTag,
-        /// AI controller for this character. Ignored if `player_controlled` is present.
-        pub brain: AIControllerId,
-        pub pose: Pose,
-        pub time: EntityClock,
-        pub activity_state: ActivityState,
-        pub combat_state: CombatState,
-        pub name: Name,
-        pub species: SpeciesId,
-        pub subspecies: Option<SubspeciesId>,
-        pub size: CreatureSize,
-        pub creature_type: CreatureType,
-        pub speed: Speed,
-        pub background: BackgroundId,
-        pub levels: CharacterLevels,
-        pub hit_points: HitPoints,
-        pub hit_point_dice: HitPointDice,
-        pub life_state: LifeState,
-        pub death_policy: DeathPolicy,
-        pub ability_scores: AbilityScoreMap,
-        pub skills: SkillSet,
-        pub saving_throws: SavingThrowSet,
-        pub resistances: DamageResistances,
-        pub weapon_proficiencies: WeaponProficiencyMap,
-        pub armor_training: ArmorTrainingMap,
-        pub inventory: Inventory,
-        pub loadout: Loadout,
-        pub spellbook: Spellbook,
-        pub resources: ResourceMap,
-        pub effects: EffectManager,
-        pub feats: Vec<FeatId>,
-        pub actions: ActionMap,
-        pub action_execution: Option<ActionExecution>,
-        pub execution_mailbox: ExecutionMailbox,
-        pub cooldowns: ActionCooldownMap,
-        pub factions: FactionSet,
-        pub scratchpad: Scratchpad,
-        pub resting: Option<RestKind>,
-    }
-);
+#[derive(Bundle, Clone)]
+pub struct Character {
+    pub entity_kind: EntityKind,
+    /// By default, characters are player controlled. In case the player gets
+    /// possessed or mind controlled, this component can be removed from the
+    /// entity to make it AI controlled.
+    pub player_controlled: PlayerControlledTag,
+    /// AI controller for this character. Ignored if `player_controlled` is present.
+    pub brain: AIControllerId,
+    pub pose: Pose,
+    pub time: EntityClock,
+    pub activity_state: ActivityState,
+    pub combat_state: CombatState,
+    pub name: Name,
+    pub species: SpeciesId,
+    pub subspecies: Option<SubspeciesId>,
+    pub size: CreatureSize,
+    pub creature_type: CreatureType,
+    pub speed: Speed,
+    pub background: BackgroundId,
+    pub levels: CharacterLevels,
+    pub hit_points: HitPoints,
+    pub hit_point_dice: HitPointDice,
+    pub life_state: LifeState,
+    pub death_policy: DeathPolicy,
+    pub ability_scores: AbilityScoreMap,
+    pub skills: SkillSet,
+    pub saving_throws: SavingThrowSet,
+    pub resistances: DamageResistances,
+    pub weapon_proficiencies: WeaponProficiencyMap,
+    pub armor_training: ArmorTrainingMap,
+    pub inventory: Inventory,
+    pub loadout: Loadout,
+    pub spellbook: Spellbook,
+    pub resources: ResourceMap,
+    pub effects: EffectManager,
+    pub feats: Vec<FeatId>,
+    pub actions: ActionMap,
+    pub action_execution: Option<ActionExecution>,
+    pub execution_mailbox: ExecutionMailbox,
+    pub cooldowns: ActionCooldownMap,
+    pub factions: FactionSet,
+    pub scratchpad: Scratchpad,
+    pub resting: Option<RestKind>,
+}
 
 impl Character {
     pub fn new(name: Name) -> Self {
@@ -152,45 +155,94 @@ impl Default for Character {
     }
 }
 
-from_world!(
-    #[derive(Bundle, Clone)]
-    pub struct Monster {
-        pub entity_kind: EntityKind,
-        pub name: Name,
-        // Monsters can be player controlled e.g. if they're Mind Controlled
-        pub brain: AIControllerId,
-        pub pose: Pose,
-        pub time: EntityClock,
-        pub activity_state: ActivityState,
-        pub combat_state: CombatState,
-        pub challenge_rating: ChallengeRating,
-        pub hit_points: HitPoints,
-        pub life_state: LifeState,
-        pub death_policy: DeathPolicy,
-        pub size: CreatureSize,
-        pub creature_type: CreatureType,
-        pub speed: Speed,
-        pub abilities: AbilityScoreMap,
-        pub skills: SkillSet,
-        pub saving_throws: SavingThrowSet,
-        pub resistances: DamageResistances,
-        // TODO: alignment?
-        // TODO: ArmorClass or just Loadout?
-        pub loadout: Loadout,
-        pub spellbook: Spellbook,
-        pub resources: ResourceMap,
-        pub effects: EffectManager,
-        pub actions: ActionMap,
-        pub action_execution: Option<ActionExecution>,
-        pub execution_mailbox: ExecutionMailbox,
-        pub cooldowns: ActionCooldownMap,
-        pub weapon_proficiencies: WeaponProficiencyMap,
-        pub armor_training: ArmorTrainingMap,
-        pub factions: FactionSet,
-        pub scratchpad: Scratchpad,
-        pub resting: Option<RestKind>,
+pub struct CharacterUpdater;
+
+impl EntityUpdater for CharacterUpdater {
+    fn should_update(&self, engine_state: &EngineState, entity: Entity) -> bool {
+        should_update(engine_state, entity)
     }
-);
+
+    fn update(&self, engine_state: &mut EngineState, delta_time: f32, entity: Entity) {
+        update(engine_state, delta_time, entity);
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CharacterTemplate {
+    pub name: Name,
+    pub levels: u8,
+    // TODO: Should these be stored somewhere else?
+    pub level_up_decisions: Vec<LevelUpDecision>,
+}
+
+impl EntityTemplate for CharacterTemplate {
+    type TemplateError = ();
+
+    fn spawn(
+        &self,
+        engine_state: &mut EngineState,
+        id: Option<Entity>,
+    ) -> Result<Entity, Self::TemplateError> {
+        let character = Character::new(self.name.clone());
+        let entity = entities::common::spawn_bundle(engine_state, character, id);
+        systems::level_up::apply_level_up_decision(
+            engine_state,
+            entity,
+            self.levels,
+            &self.level_up_decisions,
+        );
+
+        systems::helpers::get_component_mut::<CharacterLevels>(&mut engine_state.world, entity)
+            .add_experience(
+                rules()
+                    .experience_per_level
+                    .get(&self.levels)
+                    .cloned()
+                    .unwrap_or(0),
+            );
+
+        Ok(entity)
+    }
+}
+
+#[derive(Bundle, Clone)]
+pub struct Monster {
+    pub entity_kind: EntityKind,
+    pub name: Name,
+    // Monsters can be player controlled e.g. if they're Mind Controlled
+    pub brain: AIControllerId,
+    pub pose: Pose,
+    pub time: EntityClock,
+    pub activity_state: ActivityState,
+    pub combat_state: CombatState,
+    pub challenge_rating: ChallengeRating,
+    pub hit_points: HitPoints,
+    pub life_state: LifeState,
+    pub death_policy: DeathPolicy,
+    pub size: CreatureSize,
+    pub creature_type: CreatureType,
+    pub speed: Speed,
+    pub abilities: AbilityScoreMap,
+    pub skills: SkillSet,
+    pub saving_throws: SavingThrowSet,
+    pub resistances: DamageResistances,
+    // TODO: alignment?
+    // TODO: ArmorClass or just Loadout?
+    pub loadout: Loadout,
+    pub inventory: Inventory,
+    pub spellbook: Spellbook,
+    pub resources: ResourceMap,
+    pub effects: EffectManager,
+    pub actions: ActionMap,
+    pub action_execution: Option<ActionExecution>,
+    pub execution_mailbox: ExecutionMailbox,
+    pub cooldowns: ActionCooldownMap,
+    pub weapon_proficiencies: WeaponProficiencyMap,
+    pub armor_training: ArmorTrainingMap,
+    pub factions: FactionSet,
+    pub scratchpad: Scratchpad,
+    pub resting: Option<RestKind>,
+}
 
 impl Monster {
     pub fn new(
@@ -224,6 +276,7 @@ impl Monster {
             saving_throws: SavingThrowSet::default(),
             resistances: DamageResistances::default(),
             loadout: Loadout::default(),
+            inventory: Inventory::default(),
             spellbook: Spellbook::new(),
             resources: ResourceMap::default(),
             effects: EffectManager::new(),
@@ -240,7 +293,46 @@ impl Monster {
     }
 }
 
-pub fn should_update(engine_state: &EngineState, entity: Entity) -> bool {
+pub struct MonsterUpdater;
+
+impl EntityUpdater for MonsterUpdater {
+    fn should_update(&self, engine_state: &EngineState, entity: Entity) -> bool {
+        should_update(engine_state, entity)
+    }
+
+    fn update(&self, engine_state: &mut EngineState, delta_time: f32, entity: Entity) {
+        update(engine_state, delta_time, entity);
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct MonsterTemplate {
+    pub monster_id: MonsterId,
+}
+
+#[derive(Debug, Clone)]
+pub enum MonsterTemplateError {
+    MonsterNotFound(MonsterId),
+    Spawn(SpawnMonsterError),
+}
+
+impl EntityTemplate for MonsterTemplate {
+    type TemplateError = MonsterTemplateError;
+
+    fn spawn(
+        &self,
+        engine_state: &mut EngineState,
+        id: Option<Entity>,
+    ) -> Result<Entity, Self::TemplateError> {
+        systems::monsters::spawn_at(engine_state, &self.monster_id, id).map_err(|error| match error
+        {
+            SpawnMonsterError::UnknownMonster(id) => MonsterTemplateError::MonsterNotFound(id),
+            error => MonsterTemplateError::Spawn(error),
+        })
+    }
+}
+
+fn should_update(engine_state: &EngineState, entity: Entity) -> bool {
     if let Some(scope) = engine_state.scope_for_entity(entity)
         && let Some(pending_event) = scope.pending_events().front()
     {
@@ -250,7 +342,7 @@ pub fn should_update(engine_state: &EngineState, entity: Entity) -> bool {
     }
 }
 
-pub fn update(engine_state: &mut EngineState, delta_time: f32, entity: Entity) {
+fn update(engine_state: &mut EngineState, delta_time: f32, entity: Entity) {
     let time_step = TimeStep::RealTime {
         delta_seconds: delta_time,
     };
