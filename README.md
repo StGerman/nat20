@@ -3,6 +3,9 @@
 > upstream `main` plus our own core changes; everything below this note is upstream's text. What differs,
 > and why, is in [`FORK.md`](FORK.md). Upstream's maintainer does not review or endorse this fork.
 >
+> **Known bugs from upstream** that `master` still carries, or fixed here first:
+> [`KNOWN-UPSTREAM-BUGS.md`](KNOWN-UPSTREAM-BUGS.md).
+>
 > **Contributing AI-assisted code?** Upstream does not accept AI-generated contributions, so please
 > don't send them there. This fork does: open a pull request against `master` here (see
 > [`CONTRIBUTING.md`](CONTRIBUTING.md)).
