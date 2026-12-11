@@ -15,13 +15,13 @@ instead. Please don't report this fork's behaviour upstream.
 
 ## Pull requests
 
-1. Branch from `demo` as `core/<topic>` and open the pull request against `demo`. One concern per
+1. Branch from `master` as `core/<topic>` and open the pull request against `master`. One concern per
    pull request.
 2. Follow upstream's patterns: registry JSON over code, Lua only where a rule needs logic, a test
    in `core/tests/`, and regenerated schemas in `assets/registries/.schemas`.
 3. Run `cargo test --locked -p nat20_core` and `cargo deny check` before you push. `ci-ok` must be
    green.
 4. Describe the change as **Before / After / How**, and say which parts an AI tool wrote.
-5. Pull requests merge with a merge commit. Never rebase or force-push `demo`.
+5. Pull requests merge with a merge commit. Never rebase or force-push `master`.
 
 By contributing you agree that your work is licensed under the MIT licence in [`LICENSE`](LICENSE).

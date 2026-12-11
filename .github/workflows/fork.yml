@@ -1,20 +1,20 @@
-# Our CI for fork branch `demo` (nat20-table decision 0024, TASKS.md UPS-13). Upstream's rust.yml
-# is left as he wrote it; it runs only on `main`, where it checks his code.
+# Our CI for fork branch `master` (nat20-table decision 0024, TASKS.md UPS-13). Upstream's rust.yml
+# is left as he wrote it; it runs only on `main`, a branch this fork no longer has: his code is mirrored on `upstream`.
 #
-#   test ─┬─ ci-ok   (the one check to require on `demo`)
+#   test ─┬─ ci-ok   (the one check to require on `master`)
 #   deny ─┘
 #   advisories       (not gating, as in nat20-table's decision 0022; also daily)
 #
 # Scoped to nat20_core, the crate nat20-table builds. His GUI adds about 90 s of X11 and imgui
 # builds and fails the licence policy, and nothing of ours depends on it.
-name: demo-ci
+name: fork-ci
 
 on:
   push:
-    branches: [demo]
+    branches: [master]
   pull_request:
-    branches: [demo]
-  # Scheduled runs use the default branch's copy of this file, so this needs `demo` as default.
+    branches: [master]
+  # Scheduled runs use the default branch's copy of this file, so this needs `master` as default.
   schedule:
     - cron: "23 4 * * *"
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: core-test
-          save-if: ${{ github.ref == 'refs/heads/demo' }}
+          save-if: ${{ github.ref == 'refs/heads/master' }}
       - name: Build core's tests
         run: cargo test --locked -p nat20_core --no-run
       - name: Core tests, including the registry schema freshness test
