@@ -4,6 +4,9 @@
 //! The caller decides when XP is earned (a fight won, a goal met); core counts it. Levelling
 //! up stays the separate level-up choice (`systems::level_up`).
 
+// UPSTREAM(CON-57): upstream 2bea6ab has its own experience system that awards XP when a
+// monster is defeated (award_for_defeat, ExperienceDistribution) and fb1a2d7 moves the XP
+// tables into the registry rules; one of the two stays (nat20-table tasks/rust-table/CON-57.md).
 use hecs::{Entity, World};
 
 use crate::{

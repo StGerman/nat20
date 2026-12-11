@@ -1,3 +1,7 @@
+// UPSTREAM(CON-57): upstream 6487f7a has its own monster registry (MonsterDefinition,
+// EntityTemplate, fractional CR) with the same goblin ids; 572d6df, 5c3be99 and 4d9ea61 add
+// Nimble Escape, the goblin bonus damage, monster inventories and the Goblin Boss's Redirect
+// Attack. One of the two stays (nat20-table tasks/rust-table/CON-57.md).
 use std::fmt;
 
 use hecs::Entity;
