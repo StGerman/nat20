@@ -27,16 +27,16 @@ const GOBLIN_X: f32 = 8.0;
 fn walk_scenario(blocker_x: Option<f32>) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([GOBLIN_X, 0.0, 0.0], true)
         .spawn();
     if let Some(x) = blocker_x {
         scenario
-            .spawn("cleric", "hero.cleric")
+            .spawn_hero("cleric", "hero.cleric")
             .position([x, 0.0, 0.0], true)
             .spawn();
     }
@@ -139,15 +139,15 @@ const GOBLIN_START_X: f32 = 1.0;
 fn walk_away_scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([GOBLIN_START_X, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("cleric", "hero.cleric")
+        .spawn_hero("cleric", "hero.cleric")
         .position([CLERIC_X, 0.0, 0.0], true)
         .spawn();
     scenario

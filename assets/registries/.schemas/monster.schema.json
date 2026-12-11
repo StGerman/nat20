@@ -6,13 +6,36 @@
         "abilities": {
             "$ref": "#/definitions/MonsterAbilityScores"
         },
+        "actions": {
+            "description": "Actions the monster has besides the default ones and those its gear and\neffects give it.",
+            "type": "array",
+            "default": [],
+            "items": {
+                "$ref": "#/definitions/ActionId"
+            }
+        },
+        "brain": {
+            "description": "The AI that controls the monster; the random one when left out.",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/AIControllerId"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null
+        },
         "challenge_rating": {
-            "description": "Challenge Rating: `0`, `1/8`, `1/4`, `1/2` or a whole number up to `30`.",
+            "description": "The challenge rating of a creature, representing its relative difficulty.",
             "type": "string",
-            "examples": [
+            "example": [
+                "1/8",
                 "1/4",
+                "1/2",
                 "1",
-                "5"
+                "2",
+                "3"
             ]
         },
         "creature_type": {
@@ -33,7 +56,7 @@
             }
         },
         "gear": {
-            "description": "Items equipped in this order, each in the slot core picks for it. The\nmonster is trained in all of its armour and proficient with all of its\nweapons.",
+            "description": "Items carried and equipped in this order, each in the slot core picks for\nit; one with no free slot left stays carried. The monster is trained in\nall of its armour and shields and proficient with all of its weapons.",
             "type": "array",
             "default": [],
             "items": {
@@ -142,6 +165,16 @@
         "factions"
     ],
     "definitions": {
+        "AIControllerId": {
+            "description": "Registry id `[namespace::]ai_controller.<name>`, e.g. `nat20_core::ai_controller.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?ai_controller[A-Za-z0-9_.]*$"
+        },
+        "ActionId": {
+            "description": "Registry id `[namespace::]action.<name>`, e.g. `nat20_core::action.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?action[A-Za-z0-9_.]*$"
+        },
         "CreatureSize": {
             "type": "string",
             "enum": [
@@ -192,27 +225,39 @@
             "properties": {
                 "charisma": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 },
                 "constitution": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 },
                 "dexterity": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 },
                 "intelligence": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 },
                 "strength": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 },
                 "wisdom": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 }
             },
             "required": [

@@ -1,153 +1,93 @@
-use std::{collections::BTreeMap, sync::LazyLock};
+use std::{collections::BTreeMap, fmt::Debug, sync::LazyLock};
 
 use hecs::Entity;
 use parry3d::na::Point3;
 
 use crate::{
     components::{
-        id::{EntityIdentifier, MonsterId},
+        ai::PlayerControlledTag,
+        faction::FactionSet,
+        id::{EntityIdentifier, FactionId},
         resource::RechargeRule,
         time::{EntityClock, TimeMode},
     },
     engine::engine_state::EngineState,
+    entities::{
+        common::EntityTemplate,
+        creature::{CharacterTemplate, MonsterTemplate},
+    },
+    registry::registry::MonstersRegistry,
     systems,
-    test_utils::fixtures::creatures::{heroes, monsters},
+    test_utils::fixtures::creatures::heroes,
 };
 
-/// `(engine_state, level/challenge_rating, optional_entity_to_spawn_at) -> spawned`
-pub type CreatureTemplateFunction = fn(&mut EngineState, u8, Option<Entity>) -> EntityIdentifier;
-
-pub static CREATURE_TEMPLATES: LazyLock<BTreeMap<&'static str, CreatureTemplateFunction>> =
+pub static HERO_TEMPLATES: LazyLock<BTreeMap<&'static str, CharacterTemplate>> =
     LazyLock::new(|| {
         BTreeMap::from([
-            (
-                "hero.barbarian",
-                heroes::barbarian as CreatureTemplateFunction,
-            ),
-            ("hero.cleric", heroes::cleric as CreatureTemplateFunction),
-            ("hero.fighter", heroes::fighter as CreatureTemplateFunction),
-            ("hero.wizard", heroes::wizard as CreatureTemplateFunction),
-            ("hero.warlock", heroes::warlock as CreatureTemplateFunction),
-            (
-                "monster.goblin_warrior",
-                monsters::goblin_warrior as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.goblin_warrior",
-                stat_block_goblin_warrior as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.goblin_boss",
-                stat_block_goblin_boss as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.wolf",
-                stat_block_wolf as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.giant_rat",
-                stat_block_giant_rat as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.guard_captain",
-                stat_block_guard_captain as CreatureTemplateFunction,
-            ),
-            (
-                "stat_block.mastiff",
-                stat_block_mastiff as CreatureTemplateFunction,
-            ),
+            ("hero.barbarian", heroes::barbarian(1)),
+            ("hero.cleric", heroes::cleric(1)),
+            ("hero.fighter", heroes::fighter(1)),
+            ("hero.wizard", heroes::wizard(1)),
+            ("hero.warlock", heroes::warlock(1)),
         ])
     });
 
-/// Spawns a monster from its registry stat block, so the level is ignored
-fn stat_block(
-    engine_state: &mut EngineState,
-    id: &str,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    assert!(
-        entity.is_none(),
-        "A stat block monster can't be spawned at a given entity"
-    );
-    let monster_id = MonsterId::new("nat20_core", id);
-    let entity = systems::monsters::spawn(engine_state, &monster_id)
-        .unwrap_or_else(|error| panic!("Failed to spawn {monster_id}: {error}"));
-    EntityIdentifier::from_world(&engine_state.world, entity)
-}
-
-fn stat_block_goblin_warrior(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.goblin_warrior", entity)
-}
-
-fn stat_block_goblin_boss(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.goblin_boss", entity)
-}
-
-fn stat_block_wolf(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.wolf", entity)
-}
-
-fn stat_block_giant_rat(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.giant_rat", entity)
-}
-
-fn stat_block_guard_captain(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.guard_captain", entity)
-}
-
-fn stat_block_mastiff(
-    engine_state: &mut EngineState,
-    _: u8,
-    entity: Option<Entity>,
-) -> EntityIdentifier {
-    stat_block(engine_state, "monster.mastiff", entity)
-}
-
 // TODO: Not sure where this should live
-pub struct CreatureBuilder {
-    template: CreatureTemplateFunction,
-    level: u8,
+pub struct CreatureBuilder<T> {
+    template: T,
     position: Option<(Point3<f32>, bool)>,
     time_mode: TimeMode,
     entity_id: Option<Entity>,
+    faction: Option<FactionId>,
+    player_controlled: bool,
 }
 
-impl CreatureBuilder {
-    pub fn new(template: &str) -> Self {
-        Self {
-            template: *CREATURE_TEMPLATES
+impl CreatureBuilder<CharacterTemplate> {
+    #[track_caller]
+    pub fn hero(template: &str) -> Self {
+        Self::new(
+            HERO_TEMPLATES
                 .get(template)
-                .unwrap_or_else(|| panic!("No creature template with name {template}")),
-            level: 1,
-            time_mode: TimeMode::RealTime,
-            position: None,
-            entity_id: None,
-        }
+                .unwrap_or_else(|| panic!("No hero template with name {template}"))
+                .clone(),
+        )
     }
 
     pub fn level(&mut self, level: u8) -> &mut Self {
-        self.level = level;
+        self.template.levels = level;
         self
+    }
+}
+
+impl CreatureBuilder<MonsterTemplate> {
+    #[track_caller]
+    pub fn monster(id: &str) -> Self {
+        let monster_id = MonstersRegistry::keys()
+            .find(|key| key.id == id)
+            .unwrap_or_else(|| panic!("No monster with id {id}"))
+            .clone();
+        Self::new(MonsterTemplate { monster_id })
+    }
+
+    pub fn player_controlled(&mut self) -> &mut Self {
+        self.player_controlled = true;
+        self
+    }
+}
+
+impl<T: EntityTemplate> CreatureBuilder<T>
+where
+    T::TemplateError: Debug,
+{
+    fn new(template: T) -> Self {
+        Self {
+            template,
+            time_mode: TimeMode::RealTime,
+            position: None,
+            entity_id: None,
+            faction: None,
+            player_controlled: false,
+        }
     }
 
     pub fn position(&mut self, position: impl Into<Point3<f32>>, on_ground: bool) -> &mut Self {
@@ -160,14 +100,21 @@ impl CreatureBuilder {
         self
     }
 
+    pub fn faction(&mut self, faction: FactionId) -> &mut Self {
+        self.faction = Some(faction);
+        self
+    }
+
     pub fn with_id(&mut self, entity: Entity) -> &mut Self {
         self.entity_id = Some(entity);
         self
     }
 
     pub fn spawn(&mut self, engine_state: &mut EngineState) -> EntityIdentifier {
-        let entity_id = (self.template)(engine_state, self.level, self.entity_id);
-        let entity = entity_id.id();
+        let entity = match self.template.spawn(engine_state, self.entity_id) {
+            Ok(entity) => entity,
+            Err(err) => panic!("Failed to spawn creature: {:?}", err),
+        };
 
         if let Some((position, on_ground)) = self.position {
             if on_ground {
@@ -185,10 +132,22 @@ impl CreatureBuilder {
         systems::helpers::get_component_mut::<EntityClock>(&mut engine_state.world, entity)
             .set_mode(self.time_mode);
 
+        if let Some(faction) = &self.faction {
+            systems::helpers::set_component(
+                &mut engine_state.world,
+                entity,
+                FactionSet::from([faction.clone()]),
+            );
+        }
+
+        if self.player_controlled {
+            systems::helpers::set_component(&mut engine_state.world, entity, PlayerControlledTag);
+        }
+
         let _ = systems::health::heal_full(&mut engine_state.world, entity);
 
         systems::resources::recharge(&mut engine_state.world, entity, &RechargeRule::Daily);
 
-        entity_id
+        EntityIdentifier::from_world(&engine_state.world, entity)
     }
 }

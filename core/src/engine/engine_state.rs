@@ -10,6 +10,10 @@ use crate::{
         actions::targeting::EntityFilter,
         activity::{Activity, ActivityError, ActivityState},
         d20::D20CheckDC,
+        effects::effect_manager::EffectManager,
+        health::life_state::LifeState,
+        id::{EntityIdentifier, Name},
+        spells::spellbook::Spellbook,
         scratchpad::Scratchpad,
     },
     engine::{
@@ -18,6 +22,7 @@ use crate::{
             ActionPromptId, ActionPromptKind,
         },
         encounter::{Encounter, EncounterId},
+        entity_census::EntityCensus,
         event::{
             Event, EventCallback, EventDispatcher, EventFilter, EventKind, EventListener, EventLog,
             EventScope, ListenerSource,
@@ -37,6 +42,7 @@ pub struct EngineState {
     pub prompts: PromptManager,
     pub event_log: EventLog,
     pub event_dispatcher: EventDispatcher,
+    pub entity_census: EntityCensus,
 }
 
 impl EngineState {
@@ -48,7 +54,12 @@ impl EngineState {
             prompts: PromptManager::default(),
             event_log: EventLog::new(),
             event_dispatcher: EventDispatcher::new(),
+            entity_census: EntityCensus::default(),
         }
+    }
+
+    pub fn entity_name(&self, identifier: &EntityIdentifier) -> Name {
+        self.entity_census.name(&self.world, identifier)
     }
 
     pub fn encounter(&self, encounter_id: &EncounterId) -> Option<&Encounter> {
@@ -584,7 +595,7 @@ impl EngineState {
                 systems::actions::perform_action(self, action);
             }
 
-            EventKind::ActionResult { result, .. } => {
+            EventKind::ActionResult { result, actor, .. } => {
                 if let Some(parent) = event.parent.as_ref()
                     && let Some(parent_event) = self.event_log.get(parent)
                     && let EventKind::ActionRequested { action } = &parent_event.kind
@@ -596,6 +607,25 @@ impl EngineState {
                         hook(self, &action, result);
                     }
                 }
+
+                for new_state in result.new_life_states() {
+                    self.process_event(
+                        Event::new(EventKind::LifeStateChanged {
+                            entity: result.target.clone(),
+                            new_state,
+                            actor: actor.clone(),
+                        })
+                        .with_parent(Some(&event.id)),
+                    );
+                }
+            }
+
+            EventKind::LifeStateChanged {
+                entity,
+                new_state: LifeState::Dead,
+                ..
+            } => {
+                systems::experience::award_for_defeat(self, entity.id(), &event.id);
             }
 
             EventKind::D20CheckPerformed { actor, result, dc } => {
@@ -688,6 +718,28 @@ impl EngineState {
             None
         };
 
+        // Break any concentration the entity is maintaining
+        if self.world.satisfies::<&Spellbook>(entity) {
+            systems::spells::break_concentration(self, entity);
+        }
+
+        // Release any concentration on this entity by other casters
+        let appliers: Vec<_> = self
+            .world
+            .get::<&EffectManager>(entity)
+            .map(|effects| {
+                effects
+                    .effects
+                    .values()
+                    .map(|effect| effect.applier(&self.world))
+                    .collect()
+            })
+            .unwrap_or_default();
+        systems::spells::release_concentration_on(&mut self.world, entity, appliers);
+
+        systems::effects::unregister_all_end_conditions(self, entity);
+
+        self.entity_census.record_departure(&self.world, entity);
         self.world.despawn(entity)?;
 
         if let Some(encounter_id) = encounter_id {

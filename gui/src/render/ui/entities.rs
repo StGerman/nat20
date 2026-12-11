@@ -5,7 +5,7 @@ use nat20_core::{
         damage::DamageResistances,
         effects::{effect::EffectLifetime, effect_manager::EffectManager},
         health::{hit_points::HitPoints, life_state::LifeState},
-        id::{FeatId, Name, SpeciesId, SubspeciesId},
+        id::{EntityIdentifier, FeatId, Name, SpeciesId, SubspeciesId},
         level::{ChallengeRating, CharacterLevels},
         resource::ResourceMap,
         skill::SkillSet,
@@ -54,7 +54,10 @@ impl ImguiRenderableWithContext<(&EngineState, &CreatureRenderMode)> for Entity 
         match mode {
             CreatureRenderMode::Full => {
                 let entity = *self;
-                ui.text(format!("ID: {:?}", entity));
+                ui.text(format!(
+                    "ID: {:?}",
+                    EntityIdentifier::from_world(&engine_state.world, entity)
+                ));
 
                 if let Some(tab_bar) = ui.tab_bar(format!("CharacterTabs{:?}", entity)) {
                     if let Some(tab) = ui.tab_item("Overview") {
@@ -163,7 +166,9 @@ fn render_overview(
             ui.same_line();
             render_if_present::<CreatureType>(ui, world, entity);
 
-            render_if_present::<CharacterLevels>(ui, world, entity);
+            if let Ok(levels) = world.get::<&CharacterLevels>(entity) {
+                levels.render_with_context(ui, true);
+            }
             render_if_present::<ChallengeRating>(ui, world, entity);
             render_if_present::<LifeState>(ui, world, entity);
             render_if_present::<HitPoints>(ui, world, entity);
@@ -217,7 +222,10 @@ fn render_effects_compact(ui: &imgui::Ui, world: &World, entity: Entity) {
 impl ImguiRenderableMutWithContext<&mut EngineState> for Entity {
     fn render_mut_with_context(&mut self, ui: &imgui::Ui, engine_state: &mut EngineState) {
         let entity = *self;
-        ui.text(format!("ID: {:?}", entity));
+        ui.text(format!(
+            "ID: {:?}",
+            EntityIdentifier::from_world(&engine_state.world, entity)
+        ));
 
         if let Some(tab_bar) = ui.tab_bar(format!("CharacterTabs{:?}", entity)) {
             if let Some(tab) = ui.tab_item("Overview") {

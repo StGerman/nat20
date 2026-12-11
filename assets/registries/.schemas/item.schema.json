@@ -9,6 +9,9 @@
             "$ref": "#/definitions/ArmorDefinition"
         },
         {
+            "$ref": "#/definitions/ShieldDefinition"
+        },
+        {
             "$ref": "#/definitions/WeaponDefinition"
         },
         {
@@ -92,7 +95,7 @@
                     ]
                 },
                 {
-                    "description": "Carried in the off hand. Its `armor_class` is the bonus it adds to the\nwearer's Armor Class, and Dexterity plays no part in it.",
+                    "description": "Only a training key: a shield is its own item type, never an `Armor`",
                     "type": "string",
                     "const": "shield"
                 }
@@ -220,6 +223,29 @@
                 "rare",
                 "very_rare",
                 "legendary"
+            ]
+        },
+        "ShieldDefinition": {
+            "type": "object",
+            "properties": {
+                "armor_class_bonus": {
+                    "type": "integer",
+                    "format": "int32"
+                },
+                "effects": {
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/EffectId"
+                    }
+                },
+                "item": {
+                    "$ref": "#/definitions/ItemDefinition"
+                }
+            },
+            "required": [
+                "item",
+                "armor_class_bonus"
             ]
         },
         "WeaponCategory": {

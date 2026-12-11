@@ -1,11 +1,17 @@
-use std::{collections::HashMap, fmt, str::FromStr, sync::LazyLock};
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    fmt,
+    str::FromStr,
+};
 
 use serde::{Deserialize, Serialize};
-use serde_with::{DeserializeFromStr, SerializeDisplay};
 
 use crate::{
     components::id::{ClassId, SubclassId},
-    registry::registry::ClassesRegistry,
+    registry::{
+        registry::{self, ClassesRegistry, rules},
+        serialize::schema::impl_string_schema,
+    },
 };
 
 pub trait Level {
@@ -13,8 +19,8 @@ pub trait Level {
 
     fn proficiency_bonus(&self) -> u8 {
         let total_level = self.total_level();
-        if total_level == 0 {
-            return 0;
+        if total_level < 4 {
+            return 2;
         }
         // Proficiency bonus is typically calculated as (total level - 1) / 4 + 2
         // This is a common rule in many RPG systems, including D&D 5e
@@ -22,106 +28,22 @@ pub trait Level {
     }
 }
 
-// TODO: Not sure if hardcoding this is the best approach, but it works for now
-static EXPERIENCE_BY_CHALLENGE_RATING: LazyLock<HashMap<u8, u32>> = LazyLock::new(|| {
-    HashMap::from([
-        (0, 0),
-        (1, 200),
-        (2, 450),
-        (3, 700),
-        (4, 1100),
-        (5, 1800),
-        (6, 2300),
-        (7, 2900),
-        (8, 3900),
-        (9, 5000),
-        (10, 5900),
-        (11, 7200),
-        (12, 8400),
-        (13, 10000),
-        (14, 11500),
-        (15, 13000),
-        (16, 15000),
-        (17, 18000),
-        (18, 20000),
-        (19, 22000),
-        (20, 25000),
-        (21, 33000),
-        (22, 41000),
-        (23, 50000),
-        (24, 62000),
-        (25, 75000),
-        (26, 90000),
-        (27, 105000),
-        (28, 120000),
-        (29, 135000),
-        (30, 155000),
-    ])
-});
-
-/// A monster's Challenge Rating: 0, 1/8, 1/4, 1/2 or a whole number. Stat
-/// blocks write it as `"1/4"` or `"3"`, which is what [`FromStr`] and
-/// [`fmt::Display`] use.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, SerializeDisplay, DeserializeFromStr)]
-pub struct ChallengeRating {
-    // `numerator / denominator`; the denominator is 1, 2, 4 or 8
-    numerator: u8,
-    denominator: u8,
+#[derive(Debug, Clone, Hash, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum ChallengeRating {
+    Eighth,
+    Quarter,
+    Half,
+    Full(u8),
 }
 
 impl ChallengeRating {
-    /// A whole-number Challenge Rating, 0 included.
-    pub fn new(level: u8) -> Self {
-        Self {
-            numerator: level,
-            denominator: 1,
-        }
-    }
-
-    /// Challenge Rating 1/8.
-    pub const EIGHTH: Self = Self {
-        numerator: 1,
-        denominator: 8,
-    };
-    /// Challenge Rating 1/4.
-    pub const QUARTER: Self = Self {
-        numerator: 1,
-        denominator: 4,
-    };
-    /// Challenge Rating 1/2.
-    pub const HALF: Self = Self {
-        numerator: 1,
-        denominator: 2,
-    };
-
-    /// The XP the monster is worth, per the SRD's Experience Points by
-    /// Challenge Rating table. CR 0 is worth 0 (the table allows 0 or 10).
     pub fn experience(&self) -> u32 {
-        match self.denominator {
-            8 => 25,
-            4 => 50,
-            2 => 100,
-            _ => *EXPERIENCE_BY_CHALLENGE_RATING
-                .get(&self.numerator)
-                .unwrap_or(&0),
-        }
-    }
-}
-
-impl Level for ChallengeRating {
-    /// The whole part of the Challenge Rating, so 0 for CR 0 to 1/2.
-    fn total_level(&self) -> u8 {
-        self.numerator / self.denominator
-    }
-
-    /// The SRD gives every monster from CR 0 to 4 a Proficiency Bonus of +2;
-    /// from CR 5 up it follows the same steps as character level.
-    fn proficiency_bonus(&self) -> u8 {
-        let challenge_rating = self.total_level();
-        if challenge_rating < 5 {
-            return 2;
-        }
-        (challenge_rating - 1) / 4 + 2
+        rules()
+            .experience_by_challenge_rating
+            .get(self)
+            .cloned()
+            .unwrap_or(0)
     }
 }
 
@@ -129,63 +51,71 @@ impl FromStr for ChallengeRating {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.trim() {
-            "1/8" => Ok(Self::EIGHTH),
-            "1/4" => Ok(Self::QUARTER),
-            "1/2" => Ok(Self::HALF),
-            whole => whole
-                .parse::<u8>()
-                .ok()
-                .filter(|cr| EXPERIENCE_BY_CHALLENGE_RATING.contains_key(cr))
-                .map(Self::new)
-                .ok_or_else(|| format!("Invalid challenge rating: {s}")),
+        match s {
+            "1/8" => Ok(ChallengeRating::Eighth),
+            "1/4" => Ok(ChallengeRating::Quarter),
+            "1/2" => Ok(ChallengeRating::Half),
+            _ => {
+                // The SRD's Challenge Ratings stop at 30
+                if let Ok(value) = s.parse::<u8>()
+                    && value <= 30
+                {
+                    Ok(ChallengeRating::Full(value))
+                } else {
+                    Err(format!("Invalid challenge rating: {}", s))
+                }
+            }
         }
+    }
+}
+
+impl TryFrom<String> for ChallengeRating {
+    type Error = String;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::from_str(&value)
     }
 }
 
 impl fmt::Display for ChallengeRating {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.denominator == 1 {
-            write!(f, "{}", self.numerator)
-        } else {
-            write!(f, "{}/{}", self.numerator, self.denominator)
+        match self {
+            ChallengeRating::Eighth => write!(f, "1/8"),
+            ChallengeRating::Quarter => write!(f, "1/4"),
+            ChallengeRating::Half => write!(f, "1/2"),
+            ChallengeRating::Full(value) => write!(f, "{}", value),
         }
     }
 }
 
-// TODO: Not sure if hardcoding this is the best approach, but it works for now
-static EXPERIENCE_PER_LEVEL: LazyLock<Vec<u32>> = LazyLock::new(|| {
-    vec![
-        0,      // dummy for level 0
-        0,      // level 1
-        300,    // level 2
-        900,    // level 3
-        2700,   // level 4
-        6500,   // level 5
-        14000,  // level 6
-        23000,  // level 7
-        34000,  // level 8
-        48000,  // level 9
-        64000,  // level 10
-        85000,  // level 11
-        100000, // level 12
-        120000, // level 13
-        140000, // level 14
-        165000, // level 15
-        195000, // level 16
-        225000, // level 17
-        265000, // level 18
-        305000, // level 19
-        355000, // level 20
-    ]
-});
-
-static MAX_LEVEL: u8 = 20;
-
-/// The XP a character needs for `level` (SRD 5.2.1, Character Advancement); 0 off the table.
-pub fn experience_for_level(level: u8) -> u32 {
-    *EXPERIENCE_PER_LEVEL.get(level as usize).unwrap_or(&0)
+impl From<ChallengeRating> for String {
+    fn from(value: ChallengeRating) -> Self {
+        value.to_string()
+    }
 }
+
+impl Level for ChallengeRating {
+    fn total_level(&self) -> u8 {
+        match self {
+            ChallengeRating::Eighth => 0,
+            ChallengeRating::Quarter => 0,
+            ChallengeRating::Half => 0,
+            ChallengeRating::Full(value) => *value,
+        }
+    }
+}
+
+impl_string_schema!(
+    ChallengeRating,
+    "ChallengeRating",
+    "description": "The challenge rating of a creature, representing its relative difficulty.",
+    "example": ["1/8", "1/4", "1/2", "1", "2", "3"],
+);
+
+/// Marks a creature whose experience has been awarded, so it's never awarded twice,
+/// e.g. if it's revived and defeated again
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct ExperienceAwarded;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClassLevelProgression {
@@ -207,6 +137,12 @@ impl ClassLevelProgression {
 
     pub fn subclass(&self) -> Option<&SubclassId> {
         self.subclass.as_ref()
+    }
+}
+
+impl Default for ClassLevelProgression {
+    fn default() -> Self {
+        Self::new(1, None)
     }
 }
 
@@ -238,66 +174,6 @@ impl CharacterLevels {
         }
     }
 
-    pub fn class_level(&self, class: &ClassId) -> Option<&ClassLevelProgression> {
-        self.class_levels.get(class)
-    }
-
-    pub fn all_classes(&self) -> &HashMap<ClassId, ClassLevelProgression> {
-        &self.class_levels
-    }
-
-    /// Adds a level in `class`. Panics at total level 20, whatever the classes.
-    pub fn level_up(&mut self, class: ClassId) -> u8 {
-        if self.total_level() >= MAX_LEVEL {
-            panic!("Cannot level up beyond maximum level of {}", MAX_LEVEL);
-        }
-        if !self.class_levels.contains_key(&class) {
-            self.class_levels
-                .insert(class.clone(), ClassLevelProgression::new(1, None));
-        } else {
-            let level = self.class_levels.get_mut(&class).unwrap();
-            level.level += 1;
-        }
-
-        if self.first_class.is_none() {
-            self.first_class = Some(class.clone());
-        }
-        self.latest_class = Some(class.clone());
-        // A character of a level has at least that level's XP (SRD 5.2.1, Character
-        // Advancement), so one built straight to level 2 starts at 300.
-        self.experience = self
-            .experience
-            .max(experience_for_level(self.total_level()));
-
-        self.class_levels.get(&class).unwrap().level
-    }
-
-    pub fn subclass(&self, class: &ClassId) -> Option<&SubclassId> {
-        self.class_levels
-            .get(class)
-            .and_then(|progression| progression.subclass())
-    }
-
-    pub fn set_subclass(&mut self, class_id: &ClassId, subclass: &SubclassId) {
-        if !self.class_levels.contains_key(class_id) {
-            panic!("Cannot set subclass for a class that has not been leveled up");
-        }
-        if let Some(class) = ClassesRegistry::get(class_id) {
-            if !class.subclasses.contains(subclass) {
-                panic!(
-                    "Subclass {:?} does not exist for class {:?}",
-                    subclass, class_id
-                );
-            }
-        } else {
-            panic!("Class {:?} does not exist", class_id);
-        }
-
-        if let Some(progression) = self.class_levels.get_mut(class_id) {
-            progression.subclass = Some(subclass.clone());
-        }
-    }
-
     pub fn total_level(&self) -> u8 {
         self.class_levels.values().map(|p| p.level()).sum()
     }
@@ -306,23 +182,87 @@ impl CharacterLevels {
         self.experience
     }
 
-    /// Adds XP. The level doesn't change: levelling up is a separate choice.
-    pub fn add_experience(&mut self, experience: u32) {
-        self.experience = self.experience.saturating_add(experience);
-    }
-
-    /// Whether the character has the XP for its next level (SRD 5.2.1, Character
-    /// Advancement) and is below level 20.
-    pub fn can_level_up(&self) -> bool {
-        self.total_level() < MAX_LEVEL && self.experience >= self.experience_for_next_level()
-    }
-
-    pub fn experience_for_next_level(&self) -> u32 {
+    pub fn experience_for_next_level(&self) -> Option<u32> {
         let next_level = self.total_level() + 1;
-        if next_level > MAX_LEVEL {
-            // TODO: Handle max level case, maybe return a special value or error
+        if next_level > registry::rules().max_level() {
+            return None;
         }
-        *EXPERIENCE_PER_LEVEL.get(next_level as usize).unwrap_or(&0)
+        registry::rules()
+            .experience_per_level
+            .get(&next_level)
+            .cloned()
+            .or(None)
+    }
+
+    pub fn add_experience(&mut self, amount: u32) {
+        self.experience = self.experience.saturating_add(amount);
+    }
+
+    pub fn class_level(&self, class: &ClassId) -> Option<&ClassLevelProgression> {
+        self.class_levels.get(class)
+    }
+
+    pub fn all_classes(&self) -> &HashMap<ClassId, ClassLevelProgression> {
+        &self.class_levels
+    }
+
+    pub fn can_level_up(&self) -> bool {
+        if self.total_level() >= registry::rules().max_level() {
+            return false;
+        }
+        self.experience >= self.experience_for_next_level().unwrap_or(u32::MAX)
+    }
+
+    pub fn level_up(&mut self, class: &ClassId) -> Result<u8, LevelUpError> {
+        if self.total_level() >= registry::rules().max_level() {
+            return Err(LevelUpError::MaxLevelReached);
+        }
+
+        match self.class_levels.entry(class.clone()) {
+            Entry::Occupied(occupied_entry) => {
+                occupied_entry.into_mut().level += 1;
+            }
+            Entry::Vacant(vacant_entry) => {
+                vacant_entry.insert(ClassLevelProgression::new(1, None));
+            }
+        }
+
+        if self.first_class.is_none() {
+            self.first_class = Some(class.clone());
+        }
+        self.latest_class = Some(class.clone());
+
+        Ok(self.class_levels.get(class).unwrap().level)
+    }
+
+    pub fn subclass(&self, class: &ClassId) -> Option<&SubclassId> {
+        self.class_levels
+            .get(class)
+            .and_then(|progression| progression.subclass())
+    }
+
+    pub fn set_subclass(
+        &mut self,
+        class_id: &ClassId,
+        subclass: &SubclassId,
+    ) -> Result<(), SubclassError> {
+        if !self.class_levels.contains_key(class_id) {
+            return Err(SubclassError::ClassNotLeveled(class_id.clone()));
+        }
+
+        let Some(class) = ClassesRegistry::get(class_id) else {
+            return Err(SubclassError::ClassDoesNotExist(class_id.clone()));
+        };
+
+        if !class.subclasses.contains(subclass) {
+            return Err(SubclassError::SubclassDoesNotExist(subclass.clone()));
+        }
+
+        if let Some(progression) = self.class_levels.get_mut(class_id) {
+            progression.subclass = Some(subclass.clone());
+        }
+
+        Ok(())
     }
 
     pub fn first_class(&self) -> Option<&ClassId> {
@@ -340,13 +280,25 @@ impl Level for CharacterLevels {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LevelUpError {
+    MaxLevelReached,
+}
+
+#[derive(Debug, Clone)]
+pub enum SubclassError {
+    ClassNotLeveled(ClassId),
+    ClassDoesNotExist(ClassId),
+    SubclassDoesNotExist(SubclassId),
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn challenge_rating_zero() {
-        let cr = ChallengeRating::new(0);
+        let cr = ChallengeRating::Full(0);
         assert_eq!(cr.total_level(), 0);
         assert_eq!(cr.proficiency_bonus(), 2);
         assert_eq!(cr.experience(), 0);
@@ -354,7 +306,7 @@ mod tests {
 
     #[test]
     fn creature_level_new_and_total_level() {
-        let lvl = ChallengeRating::new(5);
+        let lvl = ChallengeRating::Full(5);
         assert_eq!(lvl.total_level(), 5);
     }
 
@@ -383,31 +335,31 @@ mod tests {
     fn character_level_level_up_and_class_level() {
         let mut cl = CharacterLevels::new();
         let class = ClassId::new("nat20_core", "class.fighter");
-        cl.level_up(class.clone());
+        assert!(cl.level_up(&class).is_ok());
         assert_eq!(cl.class_level(&class).unwrap().level(), 1);
-        cl.level_up(class.clone());
+        assert!(cl.level_up(&class).is_ok());
         assert_eq!(cl.class_level(&class).unwrap().level(), 2);
     }
 
     #[test]
-    #[should_panic(expected = "Cannot level up beyond maximum level")]
-    fn character_level_level_up_beyond_max_panics() {
+    fn character_level_level_up_beyond_max_error() {
         let mut cl = CharacterLevels::new();
         let class = ClassId::new("nat20_core", "class.wizard");
-        for _ in 0..MAX_LEVEL {
-            cl.level_up(class.clone());
+        for _ in 0..registry::rules().max_level() {
+            assert!(cl.level_up(&class).is_ok());
         }
         // This should panic
-        cl.level_up(class);
+        assert_eq!(cl.level_up(&class), Err(LevelUpError::MaxLevelReached));
     }
 
+    /// TODO: This is basically an integration test and should be moved
     #[test]
     fn character_level_set_and_get_subclass() {
         let mut cl = CharacterLevels::new();
         let class = ClassId::new("nat20_core", "class.warlock");
-        cl.level_up(class.clone());
+        assert!(cl.level_up(&class).is_ok());
         let subclass = SubclassId::new("nat20_core", "subclass.warlock.fiend_patron");
-        cl.set_subclass(&class, &subclass);
+        assert!(cl.set_subclass(&class, &subclass).is_ok());
         assert_eq!(cl.subclass(&class), Some(&subclass));
     }
 
@@ -415,20 +367,37 @@ mod tests {
     fn character_level_experience_for_next_level() {
         let mut cl = CharacterLevels::new();
         let class = ClassId::new("nat20_core", "class.wizard");
-        cl.level_up(class.clone()); // level 1
-        assert_eq!(cl.experience_for_next_level(), 300);
-        cl.level_up(class.clone()); // level 2
-        assert_eq!(cl.experience_for_next_level(), 900);
+        assert!(cl.level_up(&class).is_ok()); // level 1
+        assert_eq!(cl.experience_for_next_level(), Some(300));
+        assert!(cl.level_up(&class).is_ok()); // level 2
+        assert_eq!(cl.experience_for_next_level(), Some(900));
     }
 
     #[test]
     fn character_level_experience_for_next_level_at_max() {
         let mut cl = CharacterLevels::new();
         let class = ClassId::new("nat20_core", "class.warlock");
-        for _ in 0..MAX_LEVEL {
-            cl.level_up(class.clone());
+        for _ in 0..registry::rules().max_level() {
+            assert!(cl.level_up(&class).is_ok());
         }
-        // Should return 0 or handle gspeciesfully
-        assert_eq!(cl.experience_for_next_level(), 0);
+        assert_eq!(cl.experience_for_next_level(), None);
+    }
+
+    #[test]
+    fn character_level_can_level_up() {
+        let mut cl = CharacterLevels::new();
+        let class = ClassId::new("nat20_core", "class.wizard");
+        assert!(cl.can_level_up());
+        assert!(cl.level_up(&class).is_ok());
+        assert!(!cl.can_level_up());
+        cl.add_experience(300);
+        assert!(cl.can_level_up());
+
+        cl.add_experience(u32::MAX);
+        for _ in 0..(registry::rules().max_level() - 1) {
+            assert!(cl.level_up(&class).is_ok());
+        }
+
+        assert!(!cl.can_level_up());
     }
 }

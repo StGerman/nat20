@@ -52,10 +52,9 @@ fn seq_is_set_when_an_event_is_logged() {
 #[test]
 fn a_fight_numbers_every_event() {
     let mut scenario = Scenario::new();
-    scenario.spawn("fighter", "hero.fighter").level(1).spawn();
+    scenario.spawn_hero("fighter", "hero.fighter").level(1).spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     let (fighter, goblin) = (scenario.entity("fighter"), scenario.entity("goblin"));

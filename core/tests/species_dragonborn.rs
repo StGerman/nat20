@@ -24,13 +24,12 @@ const DEX_SAVE: D20CheckKind =
 fn breath_scenario(goblin_save: D20CheckOutcome) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("wizard", "hero.wizard")
+        .spawn_hero("wizard", "hero.wizard")
         .level(2)
         .position([0.0, 0.0, 0.0], true)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(2)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], true)
         .spawn();
     scenario
@@ -75,7 +74,7 @@ fn every_dragonborn_ancestry_has_a_cone_and_a_line() {
         ("fighter", "hero.fighter", "white"),
         ("warlock", "hero.warlock", "black"),
     ] {
-        scenario.spawn(handle, hero).level(2).spawn();
+        scenario.spawn_hero(handle, hero).level(2).spawn();
         scenario
             .probe(handle)
             .assert_has_action(format!("action.dragonborn.breath_weapon.{ancestry}.cone").as_str())

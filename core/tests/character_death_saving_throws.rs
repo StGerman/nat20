@@ -18,7 +18,7 @@ use nat20_core::{
 fn stable_fighter() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(1)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();

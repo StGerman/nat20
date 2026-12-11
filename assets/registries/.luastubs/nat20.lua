@@ -73,7 +73,12 @@ function DamageResult:damage_taken_total() end
 ---@class EffectInstance
 ---@field effect_id string
 ---@field source string
----@field applier ScriptEntity?
+local EffectInstance = {}
+
+---Who applied the effect, or nil if they've left the world
+---@param engine_state EngineState
+---@return ScriptEntity?
+function EffectInstance:applier(engine_state) end
 
 ------------------------------------------------------------
 -- Action context / views
@@ -107,6 +112,7 @@ function ActionContext:spell_level() end
 ---@field action_id string
 ---@field actor ScriptEntity
 ---@field action_context ActionContext
+---@field targets ScriptEntity[] entity targets (points are left out)
 ---@field conditions ActionCondition[]
 local ActionData = {}
 ---@param resource_id string
@@ -161,6 +167,9 @@ function ActionConditionResolution:is_crit() end
 ---@return boolean
 function ActionConditionResolution:had_advantage() end
 
+---@return D20CheckResult|nil
+function ActionConditionResolution:as_attack_roll() end
+
 ---@class ActionResult
 ---@field target ScriptEntity
 local ActionResult = {}
@@ -198,7 +207,6 @@ function D20CheckKind:attack_roll() end
 ---@field kind D20CheckKind
 ---@field ability string?
 ---@field modifiers ModifierMap
----@field roll_mode string -- normal/advantage/disadvantage
 ---@field action_id string?
 ---@field target ScriptEntity? -- the creature an attack roll is made against
 local D20Check = {}
@@ -212,6 +220,9 @@ function D20Check:remove_advantage(source) end
 ---@param source string
 ---@return string? -- advantage/disadvantage
 function D20Check:get_advantage(source) end
+
+---@return string -- normal/advantage/disadvantage
+function D20Check:roll_mode() end
 
 --- Give up any Advantage on this roll. The entries stay in the breakdown, but stop
 --- counting towards the roll mode
@@ -257,10 +268,18 @@ function D20CheckResult:get_advantage(source) end
 ---@param force_use_new boolean
 function D20CheckResult:reroll_bonus(bonus, source, force_use_new) end
 
+---@return string -- normal/advantage/disadvantage
+function D20CheckResult:roll_mode() end
+
 ---@class D20CheckDC
 ---@field kind D20CheckKind
 ---@field target ScriptEntity?
 local D20CheckDC = {}
+
+--- Errors if the check is not an attack roll.
+---@param engine_state EngineState
+---@param target ScriptEntity
+function D20CheckDC:set_attack_target(engine_state, target) end
 
 ------------------------------------------------------------
 -- Events
@@ -430,7 +449,7 @@ function EngineState:attitude(entity, other) end
 function EngineState:ability_modifier(entity, ability_name) end
 
 ---@param entity ScriptEntity
----@return string  -- "None" | "Clothing" | "Light" | "Medium" | "Heavy" | "Shield"
+---@return string  -- "None" | "Clothing" | "Light" | "Medium" | "Heavy"
 function EngineState:armor_type(entity) end
 
 ---@param entity ScriptEntity
@@ -473,6 +492,12 @@ function EngineState:has_effect(target, effect_id) end
 ---@param target ScriptEntity
 ---@param effect_id string
 function EngineState:remove_effect(target, effect_id) end
+
+--- Teleports the two creatures to each other's positions.
+--- Not movement, so it provokes no Opportunity Attacks.
+---@param a ScriptEntity
+---@param b ScriptEntity
+function EngineState:swap_positions(a, b) end
 
 ---@param entity ScriptEntity
 ---@param effect_id string

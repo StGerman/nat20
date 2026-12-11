@@ -26,12 +26,12 @@ fn life_state(scenario: &Scenario, handle: &str) -> LifeState {
 fn dying_wizard_rolls(outcome: D20CheckOutcome) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(1)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("wizard", "hero.wizard")
+        .spawn_hero("wizard", "hero.wizard")
         .level(2)
         .position([1.0, 0.0, 0.0], false)
         .spawn();

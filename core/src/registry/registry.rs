@@ -381,6 +381,7 @@ impl RegistrySet {
             factions_directory.as_path(),
             feats_directory.as_path(),
             items_directory.as_path(),
+            monsters_directory.as_path(),
             resources_directory.as_path(),
             species_directory.as_path(),
             spells_directory.as_path(),
@@ -481,6 +482,19 @@ impl RegistrySet {
                 &definition.targeting,
                 &set.action_variants,
             );
+        }
+        for entry in set.monsters.entries.values() {
+            let definition = &entry.definition;
+            if !set
+                .rules
+                .experience_by_challenge_rating
+                .contains_key(&definition.challenge_rating)
+            {
+                panic!(
+                    "Monster {} has challenge rating {}, which has no entry in the rules' experience_by_challenge_rating",
+                    definition.id, definition.challenge_rating
+                );
+            }
         }
 
         Ok(set)

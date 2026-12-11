@@ -19,7 +19,7 @@ use crate::{
         resource::{RechargeRule, ResourceAmountMap},
         skill::{Skill, SkillSet},
     },
-    entities::projectile::ProjectileTemplate,
+    entities::projectile::ProjectileTrajectory,
     registry::{
         registry::Registry,
         serialize::{
@@ -164,6 +164,10 @@ impl From<ActionDefinition> for Action {
             value.contexts
         };
 
+        if let Some(reaction_trigger) = &value.reaction_trigger {
+            reaction_trigger.validate_targets(&value.id, &value.targeting);
+        }
+
         Action {
             id: value.id,
             description: value.description,
@@ -253,11 +257,11 @@ impl From<PayloadDeliveryDefinition> for PayloadDelivery {
                 trajectory,
                 velocity,
             } => PayloadDelivery::Projectile {
-                template: match trajectory {
-                    TrajectoryTemplateDefinition::Ray => ProjectileTemplate::Ray {
+                trajectory: match trajectory {
+                    TrajectoryTemplateDefinition::Ray => ProjectileTrajectory::Ray {
                         velocity: velocity.evaluate_without_variables().unwrap(),
                     },
-                    TrajectoryTemplateDefinition::Parabola => ProjectileTemplate::Parabola {
+                    TrajectoryTemplateDefinition::Parabola => ProjectileTrajectory::Parabola {
                         launch_velocity: velocity.evaluate_without_variables().unwrap(),
                     },
                 },

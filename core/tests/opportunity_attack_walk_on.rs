@@ -22,10 +22,17 @@ const FIGHTER_REACH: f32 = 1.974;
 fn scenario_with(creatures: &[(&str, &str, f32)]) -> Scenario {
     let mut scenario = Scenario::new();
     for (handle, id, x) in creatures {
-        scenario
-            .spawn(*handle, *id)
-            .position([*x, 0.0, 0.0], true)
-            .spawn();
+        if id.starts_with("hero.") {
+            scenario
+                .spawn_hero(*handle, id)
+                .position([*x, 0.0, 0.0], true)
+                .spawn();
+        } else {
+            scenario
+                .spawn_monster(*handle, id)
+                .position([*x, 0.0, 0.0], true)
+                .spawn();
+        }
     }
     scenario
 }
@@ -159,12 +166,12 @@ fn two_creatures_whose_reach_ends_at_the_same_point_each_get_a_window() {
     let mut scenario = Scenario::new();
     for (handle, z) in [("fighter_a", 1.0), ("fighter_b", -1.0)] {
         scenario
-            .spawn(handle, "hero.fighter")
+            .spawn_hero(handle, "hero.fighter")
             .position([0.0, 0.0, z], true)
             .spawn();
     }
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
 
@@ -201,7 +208,7 @@ fn a_mover_that_casts_shield_against_the_opportunity_attack_walks_on() {
     let mut scenario = scenario_with(&[("fighter", "hero.fighter", 0.0)]);
     // Level 5 so the wizard knows Shield and the attack can't drop it.
     scenario
-        .spawn("wizard", "hero.wizard")
+        .spawn_hero("wizard", "hero.wizard")
         .level(5)
         .position([1.0, 0.0, 0.0], true)
         .spawn();

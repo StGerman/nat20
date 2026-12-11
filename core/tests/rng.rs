@@ -8,11 +8,13 @@ mod tests {
         components::{
             d20::{D20Check, D20CheckKind},
             dice::{DiceSet, DieSize},
+            id::MonsterId,
             modifier::ModifierSource,
             proficiency::{Proficiency, ProficiencyLevel},
             rng,
             skill::Skill,
         },
+        entities::{common::EntityTemplate, creature::MonsterTemplate},
         test_utils::fixtures,
     };
 
@@ -64,11 +66,16 @@ mod tests {
     fn seeded_initiative(seed: u64) -> Vec<(Entity, Vec<u8>)> {
         let mut engine_state = fixtures::engine::engine_state();
         let mut participants = HashSet::new();
-        participants.insert(fixtures::creatures::heroes::fighter(&mut engine_state, 1, None).id());
+        participants.insert(
+            fixtures::creatures::heroes::fighter(1)
+                .spawn(&mut engine_state, None)
+                .unwrap(),
+        );
+        let goblin = MonsterTemplate {
+            monster_id: MonsterId::new("nat20_core", "monster.goblin_warrior"),
+        };
         for _ in 0..4 {
-            participants.insert(
-                fixtures::creatures::monsters::goblin_warrior(&mut engine_state, 1, None).id(),
-            );
+            participants.insert(goblin.spawn(&mut engine_state, None).unwrap());
         }
 
         rng::seed(seed);

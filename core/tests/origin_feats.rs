@@ -88,7 +88,8 @@ fn human_fighter_decisions() -> Vec<LevelUpDecision> {
 #[test]
 fn human_asks_for_a_skill_and_an_origin_feat() {
     let mut engine_state = fixtures::engine::engine_state();
-    let character = engine_state.world.spawn(Character::default());
+    let character =
+        nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
     let prompts = systems::species::set_species(
         &mut engine_state,
@@ -121,13 +122,14 @@ fn human_asks_for_a_skill_and_an_origin_feat() {
 #[test]
 fn human_fighter_with_skilled() {
     let mut engine_state = fixtures::engine::engine_state();
-    let character = engine_state.world.spawn(Character::default());
+    let character =
+        nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
     systems::level_up::apply_level_up_decision(
         &mut engine_state,
         character,
         1,
-        human_fighter_decisions(),
+        &human_fighter_decisions(),
     );
 
     let world = &engine_state.world;
@@ -255,13 +257,12 @@ fn reroll_never_lowers_the_weapon_dice() {
 fn duel() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(5)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario

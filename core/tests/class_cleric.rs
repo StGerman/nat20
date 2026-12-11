@@ -24,15 +24,14 @@ const WISDOM_MODIFIER: u32 = 3;
 /// A level 2 Cleric with a Fighter ally and a Goblin Warrior next to her.
 fn chapel() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn("cleric", "hero.cleric").level(2).spawn();
+    scenario.spawn_hero("cleric", "hero.cleric").level(2).spawn();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(2)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([-1.0, 0.0, 0.0], false)
         .spawn();
     scenario
@@ -72,7 +71,7 @@ fn a_level_2_cleric_has_the_srd_numbers() {
 #[test]
 fn a_level_1_cleric_has_no_channel_divinity_yet() {
     let mut scenario = Scenario::new();
-    scenario.spawn("cleric", "hero.cleric").level(1).spawn();
+    scenario.spawn_hero("cleric", "hero.cleric").level(1).spawn();
     scenario
         .probe("cleric")
         .assert_no_resource(CHANNEL_DIVINITY)
@@ -345,7 +344,7 @@ fn guiding_bolt_gives_the_next_attack_against_the_target_advantage() {
     // A sturdy target, so the bolt doesn't drop it
     let mut scenario = chapel();
     scenario
-        .spawn("brute", "hero.barbarian")
+        .spawn_hero("brute", "hero.barbarian")
         .level(10)
         // Off the line from the Cleric to the Fighter, within the Fighter's reach
         .position([1.0, 0.0, 1.2], false)
@@ -392,7 +391,7 @@ fn guiding_bolt_gives_the_next_attack_against_the_target_advantage() {
 fn guiding_bolt_lasts_until_the_end_of_the_casters_next_turn() {
     let mut scenario = chapel();
     scenario
-        .spawn("brute", "hero.barbarian")
+        .spawn_hero("brute", "hero.barbarian")
         .level(10)
         .position([1.0, 0.0, 1.2], false)
         .spawn();

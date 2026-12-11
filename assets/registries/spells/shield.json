@@ -44,7 +44,8 @@
         "events": [
             "action_requested",
             "d20_check_performed"
-        ]
+        ],
+        "targets": "reactor"
     },
     "timeline": {
         "total_duration": 0.5,

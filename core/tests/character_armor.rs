@@ -8,7 +8,7 @@ mod tests {
             items::equipment::slots::EquipmentSlot,
             modifier::{FlatModifiable, KeyedFlatModifiable, ModifierSource},
         },
-        entities::creature::Character,
+        entities::{self, creature::Character},
         systems,
         test_utils::fixtures,
     };
@@ -16,12 +16,13 @@ mod tests {
     #[test]
     fn character_armor_class_no_dex() {
         let mut engine_state = fixtures::engine::engine_state();
-        let character = engine_state.world.spawn(Character::default());
+        let character =
+            entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
         let _ = systems::loadout::equip(
             &mut engine_state,
             character,
-            &ItemId::new("nat20_core", "item.chainmail"),
+            &ItemId::new("nat20_core", "item.chain_mail"),
         );
 
         let armor_class = systems::loadout::armor_class(&engine_state, character);
@@ -43,7 +44,8 @@ mod tests {
     fn character_armor_class_dex_and_bonus() {
         // Create a character with a Dexterity modifier of +3
         let mut engine_state = fixtures::engine::engine_state();
-        let character = engine_state.world.spawn(Character::default());
+        let character =
+            entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
         {
             let ability_scores = systems::helpers::get_component_mut::<AbilityScoreMap>(
