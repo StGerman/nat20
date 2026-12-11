@@ -85,12 +85,7 @@ fn rider_count(scenario: &Scenario, attacker: &str) -> usize {
 fn pack_tactics_needs_an_ally_beside_the_target() {
     let mut scenario = scenario();
     spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
-    spawn_at(
-        &mut scenario,
-        "packmate",
-        "monster.wolf",
-        [-1.0, 0.0, 0.0],
-    );
+    spawn_at(&mut scenario, "packmate", "monster.wolf", [-1.0, 0.0, 0.0]);
 
     assert_eq!(
         pack_tactics_advantage(&mut scenario, "wolf"),
@@ -114,12 +109,7 @@ fn pack_tactics_needs_an_ally_beside_the_target() {
 fn pack_tactics_ignores_an_ally_far_from_the_target() {
     let mut scenario = scenario();
     spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
-    spawn_at(
-        &mut scenario,
-        "packmate",
-        "monster.wolf",
-        [10.0, 0.0, 0.0],
-    );
+    spawn_at(&mut scenario, "packmate", "monster.wolf", [10.0, 0.0, 0.0]);
 
     assert_eq!(pack_tactics_advantage(&mut scenario, "wolf"), None);
 }
@@ -127,12 +117,7 @@ fn pack_tactics_ignores_an_ally_far_from_the_target() {
 #[test]
 fn an_attacker_alone_beside_the_target_is_not_its_own_ally() {
     let mut scenario = scenario();
-    spawn_at(
-        &mut scenario,
-        "rat",
-        "monster.giant_rat",
-        [1.0, 0.0, 0.0],
-    );
+    spawn_at(&mut scenario, "rat", "monster.giant_rat", [1.0, 0.0, 0.0]);
 
     assert_eq!(pack_tactics_advantage(&mut scenario, "rat"), None);
 }
@@ -141,12 +126,7 @@ fn an_attacker_alone_beside_the_target_is_not_its_own_ally() {
 fn pack_tactics_ignores_an_incapacitated_ally() {
     let mut scenario = scenario();
     spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
-    spawn_at(
-        &mut scenario,
-        "packmate",
-        "monster.wolf",
-        [-1.0, 0.0, 0.0],
-    );
+    spawn_at(&mut scenario, "packmate", "monster.wolf", [-1.0, 0.0, 0.0]);
     scenario
         .probe("packmate")
         .apply_effect("effect.condition.incapacitated");
@@ -158,12 +138,7 @@ fn pack_tactics_ignores_an_incapacitated_ally() {
 fn pack_tactics_ignores_an_ally_at_0_hit_points() {
     let mut scenario = scenario();
     spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
-    spawn_at(
-        &mut scenario,
-        "packmate",
-        "monster.wolf",
-        [-1.0, 0.0, 0.0],
-    );
+    spawn_at(&mut scenario, "packmate", "monster.wolf", [-1.0, 0.0, 0.0]);
     scenario.probe("packmate").kill();
 
     assert_eq!(pack_tactics_advantage(&mut scenario, "wolf"), None);
@@ -388,4 +363,29 @@ fn the_guard_captain_attacks_twice() {
         .actor("captain")
         .action_performed("action.melee_attack")
         .assert_event_count(2);
+}
+
+#[test]
+fn every_goblin_stands_with_the_others() {
+    // The Goblin Boss's Redirect Attack swaps it with a friendly ally, and Pack
+    // Tactics counts allies: every goblin stat block is in one faction.
+    use nat20_core::{components::faction::Attitude, systems::factions::mutual_attitude};
+
+    let mut scenario = scenario();
+    for (handle, template, x) in [
+        ("boss", "monster.goblin_boss", 1.0),
+        ("warrior", "monster.goblin_warrior", 2.0),
+        ("minion", "monster.goblin_minion", 3.0),
+        ("tank", "monster.goblin_tank", 4.0),
+    ] {
+        spawn_at(&mut scenario, handle, template, [x, 0.0, 0.0]);
+    }
+    let world = &scenario.engine_state.world;
+    for other in ["warrior", "minion", "tank"] {
+        assert_eq!(
+            mutual_attitude(world, scenario.entity("boss"), scenario.entity(other)),
+            Attitude::Friendly,
+            "boss and {other}"
+        );
+    }
 }
