@@ -161,9 +161,21 @@ fn fill_in(
             _ => {}
         }
 
-        // Carried first, then equipped from the inventory: what has no free slot
-        // left (a third dagger) stays carried
+        // Carried first, then equipped from the inventory when a slot is free: an
+        // item with no free slot left (a third dagger) never displaces one equipped
+        // before it, and one that can't be equipped at all (a potion) stays carried
+        if ItemsRegistry::get(item_id).is_none() {
+            return Err(SpawnMonsterError::Equip {
+                item: item_id.clone(),
+                error: TryEquipError::ItemDoesNotExist {
+                    item: item_id.clone(),
+                },
+            });
+        }
         let index = systems::inventory::add_item(&mut engine_state.world, entity, item_id.clone());
+        if !systems::loadout::can_equip(&engine_state.world, entity, item_id) {
+            continue;
+        }
         match systems::inventory::equip(
             engine_state,
             entity,
