@@ -979,6 +979,16 @@ impl UserData for EngineState {
         );
 
         methods.add_method_mut(
+            "remove_resource",
+            |_, this, (entity, resource_id): (ScriptEntity, String)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity.into())
+                    .remove(&id);
+                Ok(())
+            },
+        );
+
+        methods.add_method_mut(
             "add_resource",
             |_, this, (entity, resource_id, amount, source): (ScriptEntity, String, Value, String)| {
                 let id = parse_id::<ResourceId>(&resource_id)?;

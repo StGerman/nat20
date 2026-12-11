@@ -371,6 +371,11 @@ function EngineState:can_afford_resource(entity, resource_id, amount) end
 ---@param source string
 function EngineState:add_resource(entity, resource_id, amount, source) end
 
+--- Removes the resource and every use of it the entity has left.
+---@param entity ScriptEntity
+---@param resource_id string
+function EngineState:remove_resource(entity, resource_id) end
+
 --- Note that the callback runs immediately and inline, before this function returns.
 ---@param entity ScriptEntity
 ---@param saving_throw string  -- "constitution" | "dexterity" | "death" | ...

@@ -323,6 +323,34 @@ fn the_goblin_boss_attacks_twice() {
 }
 
 #[test]
+fn an_unused_multiattack_attack_lapses_at_the_end_of_the_turn() {
+    // SRD 5.2.1, Goblin Boss: Multiattack is two attacks in one action. An attack
+    // left unused this turn is not a third one on the next.
+    let mut scenario = scenario();
+    spawn_at(
+        &mut scenario,
+        "boss",
+        "monster.goblin_boss",
+        [1.0, 0.0, 0.0],
+    );
+
+    hit(&mut scenario, "boss", "fighter");
+    scenario
+        .probe("boss")
+        .assert_resource("resource.extra_attack", Operator::Equal(1))
+        .end_turn()
+        .assert_resource("resource.action", Operator::Equal(1))
+        .assert_no_resource("resource.extra_attack");
+
+    hit(&mut scenario, "boss", "fighter");
+    hit(&mut scenario, "boss", "fighter");
+    scenario
+        .probe("boss")
+        .assert_resource("resource.extra_attack", Operator::Equal(0))
+        .assert_action_unavailable("action.melee_attack");
+}
+
+#[test]
 fn the_goblin_warrior_attacks_once() {
     let mut scenario = scenario();
     spawn_at(

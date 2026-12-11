@@ -55,4 +55,11 @@ function M.resource_cost_hook(engine_state, entity, action, cost)
     end
 end
 
+--- Attacks of the Extra Attack family that were not made this turn lapse: they
+--- come with an Attack action and last only for the turn it was taken in.
+---@type TurnStartHookFn
+function M.turn_start_hook(engine_state, entity)
+    engine_state:remove_resource(entity, M.EXTRA_ATTACK_RESOURCE_ID)
+end
+
 return M
