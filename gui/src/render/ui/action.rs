@@ -17,6 +17,7 @@ use nat20_core::{
         resource::{RechargeRule, ResourceAmountMap},
         spells::concentration::ConcentrationError,
     },
+    engine::engine_state::EngineState,
     registry::registry::{ActionVariantsRegistry, SpellsRegistry},
     systems,
     systems::{actions::ActionUsabilityError, geometry::Displacement, time::RestKind},
@@ -24,6 +25,7 @@ use nat20_core::{
 use uom::si::{angle::degree, length::meter};
 
 use crate::render::ui::{
+    components::new_life_state_text,
     engine::render_event_description,
     modifier::modifiers_to_string,
     text::{TextKind, TextSegment, TextSegments},
@@ -403,11 +405,13 @@ impl ImguiRenderable for ActionUsabilityError {
     }
 }
 
-impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionResultComponent {
+impl ImguiRenderableWithContext<(&EngineState, Option<&EntityIdentifier>, &str)>
+    for ActionResultComponent
+{
     fn render_with_context(
         &self,
         ui: &imgui::Ui,
-        (actor, target_name): (&Option<&EntityIdentifier>, &str),
+        (engine_state, actor, target_name): (&EngineState, Option<&EntityIdentifier>, &str),
     ) {
         match self {
             ActionResultComponent::Damage(damage) => {
@@ -421,10 +425,6 @@ impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionRe
                     damage
                         .damage_taken
                         .render_with_context(ui, (target_name, no_damage_text, None));
-                    damage.new_life_state.render_with_context(
-                        ui,
-                        (target_name, actor.as_ref().map(|p| p.name().as_str())),
-                    );
                 });
 
                 if ui.is_item_hovered() {
@@ -459,10 +459,6 @@ impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionRe
                         ),
                     ])
                     .render(ui);
-                    healing.new_life_state.render_with_context(
-                        ui,
-                        (target_name, actor.as_ref().map(|p| p.name().as_str())),
-                    );
                 });
 
                 if ui.is_item_hovered() {
@@ -487,14 +483,14 @@ impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionRe
                     ReactionResult::ModifyEvent { before, after: _ } => {
                         TextSegments::new(vec![
                             (
-                                format!("{}'s", actor.name().as_str()).as_str(),
+                                format!("{}'s", engine_state.entity_name(&actor).as_str()).as_str(),
                                 TextKind::Actor,
                             ),
                             ("reaction modified", TextKind::Normal),
                         ])
                         .render(ui);
                         ui.same_line();
-                        render_event_description(ui, before);
+                        render_event_description(ui, engine_state, before);
 
                         if ui.is_item_hovered() {
                             ui.tooltip(|| {
@@ -512,20 +508,20 @@ impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionRe
                     } => {
                         TextSegments::new(vec![
                             (
-                                format!("{}'s", actor.name().as_str()).as_str(),
+                                format!("{}'s", engine_state.entity_name(&actor).as_str()).as_str(),
                                 TextKind::Actor,
                             ),
                             ("reaction canceled", TextKind::Normal),
                         ])
                         .render(ui);
                         ui.same_line();
-                        render_event_description(ui, event);
+                        render_event_description(ui, engine_state, event);
                     }
 
                     ReactionResult::NoEffect => {
                         TextSegments::new(vec![
                             (
-                                format!("{}'s", actor.name().as_str()).as_str(),
+                                format!("{}'s", engine_state.entity_name(&actor).as_str()).as_str(),
                                 TextKind::Actor,
                             ),
                             ("reaction had no effect on", TextKind::Normal),
@@ -548,11 +544,14 @@ impl ImguiRenderableWithContext<(&Option<&EntityIdentifier>, &str)> for ActionRe
                 TextSegment::new(target_name, TextKind::Target).render(ui);
             }
             ActionResultComponent::LifeState(life_state) => {
-                if life_state.new_life_state.is_some() {
-                    life_state.new_life_state.render_with_context(
-                        ui,
-                        (target_name, actor.as_ref().map(|p| p.name().as_str())),
-                    );
+                if let Some(new_life_state) = &life_state.new_life_state {
+                    let actor_name = actor.map(|actor| engine_state.entity_name(actor));
+                    TextSegments::new(new_life_state_text(
+                        target_name,
+                        new_life_state,
+                        actor_name.as_ref().map(|name| name.as_str()),
+                    ))
+                    .render(ui);
                 } else {
                     TextSegments::new(vec![
                         (target_name, TextKind::Target),

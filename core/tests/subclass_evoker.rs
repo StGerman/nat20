@@ -15,10 +15,9 @@ use nat20_core::{
 /// A Wizard of `level` misses a Goblin Warrior with Fire Bolt; returns the damage rolled, if any.
 fn missed_fire_bolt(level: u8) -> Option<DamageRollResult> {
     let mut scenario = Scenario::new();
-    scenario.spawn("wizard", "hero.wizard").level(level).spawn();
+    scenario.spawn_hero("wizard", "hero.wizard").level(level).spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario.probe("wizard").d20_force_outcome(
@@ -67,10 +66,9 @@ fn a_level_2_wizard_deals_nothing_on_a_miss() {
 /// throw; returns the damage rolled, if any.
 fn saved_acid_splash(level: u8) -> Option<DamageRollResult> {
     let mut scenario = Scenario::new();
-    scenario.spawn("wizard", "hero.wizard").level(level).spawn();
+    scenario.spawn_hero("wizard", "hero.wizard").level(level).spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([3.0, 0.0, 0.5], false)
         .spawn();
     scenario.probe("goblin").d20_force_outcome(

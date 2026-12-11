@@ -4,7 +4,7 @@
 //! only from those references. [`systems::monsters::spawn`](crate::systems::monsters::spawn)
 //! builds the creature from it.
 
-use std::{collections::HashMap, fmt, str::FromStr};
+use std::collections::HashMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -12,15 +12,13 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        id::{EffectId, FactionId, IdProvider, ItemId, MonsterId},
+        id::{AIControllerId, ActionId, EffectId, FactionId, IdProvider, ItemId, MonsterId},
         level::ChallengeRating,
         proficiency::ProficiencyLevel,
         skill::Skill,
         species::{CreatureSize, CreatureType},
     },
-    registry::{
-        serialize::{quantity::LengthExpressionDefinition, schema::impl_string_schema},
-    },
+    registry::serialize::quantity::LengthExpressionDefinition,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -29,7 +27,7 @@ pub struct MonsterDefinition {
     pub name: String,
     pub size: CreatureSize,
     pub creature_type: CreatureType,
-    pub challenge_rating: ChallengeRatingDefinition,
+    pub challenge_rating: ChallengeRating,
     pub hit_points: MonsterHitPoints,
     pub speed: LengthExpressionDefinition,
     pub abilities: MonsterAbilityScores,
@@ -39,14 +37,21 @@ pub struct MonsterDefinition {
     /// Saving throw proficiencies, e.g. `"dexterity": "proficient"`.
     #[serde(default)]
     pub saving_throws: HashMap<Ability, ProficiencyLevel>,
-    /// Items equipped in this order, each in the slot core picks for it. The
-    /// monster is trained in all of its armour and proficient with all of its
-    /// weapons.
+    /// Items carried and equipped in this order, each in the slot core picks for
+    /// it; one with no free slot left stays carried. The monster is trained in
+    /// all of its armour and shields and proficient with all of its weapons.
     #[serde(default)]
     pub gear: Vec<ItemId>,
     /// Permanent effects, e.g. traits.
     #[serde(default)]
     pub effects: Vec<EffectId>,
+    /// Actions the monster has besides the default ones and those its gear and
+    /// effects give it.
+    #[serde(default)]
+    pub actions: Vec<ActionId>,
+    /// The AI that controls the monster; the random one when left out.
+    #[serde(default)]
+    pub brain: Option<AIControllerId>,
     pub factions: Vec<FactionId>,
 }
 
@@ -69,55 +74,23 @@ pub struct MonsterHitPoints {
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct MonsterAbilityScores {
-    pub strength: i32,
-    pub dexterity: i32,
-    pub constitution: i32,
-    pub intelligence: i32,
-    pub wisdom: i32,
-    pub charisma: i32,
+    pub strength: u8,
+    pub dexterity: u8,
+    pub constitution: u8,
+    pub intelligence: u8,
+    pub wisdom: u8,
+    pub charisma: u8,
 }
 
 impl From<&MonsterAbilityScores> for AbilityScoreMap {
     fn from(value: &MonsterAbilityScores) -> Self {
-        AbilityScoreMap::from([
+        AbilityScoreMap::from(HashMap::from([
             (Ability::Strength, value.strength),
             (Ability::Dexterity, value.dexterity),
             (Ability::Constitution, value.constitution),
             (Ability::Intelligence, value.intelligence),
             (Ability::Wisdom, value.wisdom),
             (Ability::Charisma, value.charisma),
-        ])
-    }
-}
-
-/// A [`ChallengeRating`] written as a string, e.g. `"1/4"` or `"3"`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(try_from = "String", into = "String")]
-pub struct ChallengeRatingDefinition(pub ChallengeRating);
-
-impl_string_schema!(
-    ChallengeRatingDefinition,
-    "ChallengeRating",
-    "description": "Challenge Rating: `0`, `1/8`, `1/4`, `1/2` or a whole number up to `30`.",
-    "examples": ["1/4", "1", "5"]
-);
-
-impl TryFrom<String> for ChallengeRatingDefinition {
-    type Error = String;
-
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        ChallengeRating::from_str(&value).map(Self)
-    }
-}
-
-impl From<ChallengeRatingDefinition> for String {
-    fn from(value: ChallengeRatingDefinition) -> Self {
-        value.to_string()
-    }
-}
-
-impl fmt::Display for ChallengeRatingDefinition {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
+        ]))
     }
 }

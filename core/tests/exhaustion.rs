@@ -24,7 +24,7 @@ const POUND: u32 = 4;
 
 fn fighter() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn("fighter", "hero.fighter").level(2).spawn();
+    scenario.spawn_hero("fighter", "hero.fighter").level(2).spawn();
     scenario
 }
 

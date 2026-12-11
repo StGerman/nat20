@@ -63,7 +63,7 @@ mod tests {
         assert_eq!((hit_points.current(), hit_points.max()), (10, 10));
 
         let challenge_rating = systems::helpers::get_component::<ChallengeRating>(world, goblin);
-        assert_eq!(*challenge_rating, ChallengeRating::QUARTER);
+        assert_eq!(*challenge_rating, ChallengeRating::Quarter);
         assert_eq!(challenge_rating.experience(), 50);
         assert_eq!(challenge_rating.proficiency_bonus(), 2);
 

@@ -224,7 +224,7 @@
                     ]
                 },
                 {
-                    "description": "Carried in the off hand. Its `armor_class` is the bonus it adds to the\nwearer's Armor Class, and Dexterity plays no part in it.",
+                    "description": "Only a training key: a shield is its own item type, never an `Armor`",
                     "type": "string",
                     "const": "shield"
                 }

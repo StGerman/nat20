@@ -25,10 +25,9 @@ fn set_initiative_bonus(scenario: &mut Scenario, entity: Entity, bonus: i32) {
 /// arrives after it started with the given Initiative bonus
 fn fight_with_reinforcement(bonus: i32) -> (Scenario, EncounterId, [Entity; 3]) {
     let mut scenario = Scenario::new();
-    scenario.spawn("fighter", "hero.fighter").level(1).spawn();
+    scenario.spawn_hero("fighter", "hero.fighter").level(1).spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     let (fighter, goblin) = (scenario.entity("fighter"), scenario.entity("goblin"));
@@ -39,8 +38,7 @@ fn fight_with_reinforcement(bonus: i32) -> (Scenario, EncounterId, [Entity; 3]) 
     );
 
     scenario
-        .spawn("goblin_2", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin_2", "monster.goblin_warrior")
         .position([2.0, 0.0, 0.0], false)
         .spawn();
     let goblin_2 = scenario.entity("goblin_2");
@@ -119,13 +117,12 @@ fn joining_twice_changes_nothing() {
 fn a_creature_in_another_fight_cannot_join() {
     let (mut scenario, first, [fighter, goblin, goblin_2]) = fight_with_reinforcement(50);
     scenario
-        .spawn("fighter_2", "hero.fighter")
+        .spawn_hero("fighter_2", "hero.fighter")
         .level(1)
         .position([10.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("goblin_3", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin_3", "monster.goblin_warrior")
         .position([11.0, 0.0, 0.0], false)
         .spawn();
     let (fighter_2, goblin_3) = (scenario.entity("fighter_2"), scenario.entity("goblin_3"));

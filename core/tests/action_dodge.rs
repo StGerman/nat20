@@ -23,13 +23,12 @@ const DODGE: &str = "effect.dodge";
 fn scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(2)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(1)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario

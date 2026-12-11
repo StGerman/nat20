@@ -1,4 +1,4 @@
-use std::{collections::HashSet, fs, path::Path, u32};
+use std::{collections::HashSet, fmt::Debug, fs, path::Path, u32};
 
 use hecs::{Component, Entity, World};
 use parry3d::{na::Point3, utils::hashmap::HashMap};
@@ -19,9 +19,15 @@ use crate::{
         damage::{
             DamageComponent, DamageComponentResult, DamageResistances, DamageRollResult, DamageType,
         },
-        health::hit_points::HitPoints,
-        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, ItemId, ResourceId},
-        items::equipment::slots::EquipmentSlot,
+        health::{hit_points::HitPoints, life_state::LifeState},
+        id::{
+            ActionId, ActionVariantId, EffectId, EntityIdentifier, FactionId, ItemId, ResourceId,
+        },
+        items::{
+            equipment::{loadout::Loadout, slots::EquipmentSlot},
+            inventory::{Inventory, InventoryItemIdentifier},
+        },
+        level::CharacterLevels,
         modifier::{
             FlatModifiable, FlatModifierMap, Modifiable, ModifierKind, ModifierKindResult,
             ModifierMap, ModifierResult, ModifierSource,
@@ -35,14 +41,18 @@ use crate::{
         action_prompt::{ActionData, ActionDecision, ActionDecisionKind},
         encounter::EncounterId,
         engine_state::EngineState,
-        event::{Event, EventCallback, EventFilter, EventKind, EventScope},
+        event::{Event, EventCallback, EventFilter, EventKind, EventKindTag, EventScope},
+    },
+    entities::{
+        common::EntityTemplate,
+        creature::{CharacterTemplate, MonsterTemplate},
     },
     persistence::{
         self,
         engine::{EngineLoadBlocker, EngineSaveBlocker, SaveFileSource, SaveFileTarget},
         registry::LoadPolicy,
     },
-    systems::{self, time::RestKind},
+    systems::{self, inventory::InventoryEquipError, time::RestKind},
     test_utils::{creature_builder::CreatureBuilder, fixtures},
 };
 
@@ -108,18 +118,23 @@ impl Scenario {
         self.entity_identifier(handle).id()
     }
 
-    pub fn spawn(
+    #[track_caller]
+    pub fn spawn_hero(
         &mut self,
         handle: impl Into<String>,
-        template: impl Into<String>,
-    ) -> ScenarioCreatureBuilder<'_> {
-        let handle = handle.into();
-        let template = template.into();
-        if self.creatures.contains_key(&handle) {
-            panic!("Creature with handle {handle} already exists in scenario");
-        }
+        template: &str,
+    ) -> ScenarioCreatureBuilder<'_, CharacterTemplate> {
+        let builder = CreatureBuilder::hero(template);
+        ScenarioCreatureBuilder::new(self, handle, builder)
+    }
 
-        let builder = CreatureBuilder::new(&template);
+    #[track_caller]
+    pub fn spawn_monster(
+        &mut self,
+        handle: impl Into<String>,
+        monster_id: &str,
+    ) -> ScenarioCreatureBuilder<'_, MonsterTemplate> {
+        let builder = CreatureBuilder::monster(monster_id);
         ScenarioCreatureBuilder::new(self, handle, builder)
     }
 
@@ -227,6 +242,7 @@ impl Scenario {
             scenario: self,
             actor: None,
             scope: None,
+            parent: None,
             kind: None,
         }
     }
@@ -275,30 +291,48 @@ impl Scenario {
     }
 }
 
-pub struct ScenarioCreatureBuilder<'s> {
+#[must_use = "ScenarioCreatureBuilder must be used by calling spawn()"]
+pub struct ScenarioCreatureBuilder<'s, T> {
     scenario: &'s mut Scenario,
     handle: String,
-    builder: CreatureBuilder,
+    builder: CreatureBuilder<T>,
     spawned: bool,
 }
 
-impl<'s> ScenarioCreatureBuilder<'s> {
-    pub fn new(
-        scenario: &'s mut Scenario,
-        handle: impl Into<String>,
-        builder: CreatureBuilder,
-    ) -> Self {
-        Self {
-            scenario,
-            handle: handle.into(),
-            builder,
-            spawned: false,
-        }
-    }
-
+impl<'s> ScenarioCreatureBuilder<'s, CharacterTemplate> {
     pub fn level(mut self, level: u8) -> Self {
         self.builder.level(level);
         self
+    }
+}
+
+impl<'s> ScenarioCreatureBuilder<'s, MonsterTemplate> {
+    pub fn player_controlled(mut self) -> Self {
+        self.builder.player_controlled();
+        self
+    }
+}
+
+impl<'s, T: EntityTemplate> ScenarioCreatureBuilder<'s, T>
+where
+    T::TemplateError: Debug,
+{
+    #[track_caller]
+    fn new(
+        scenario: &'s mut Scenario,
+        handle: impl Into<String>,
+        builder: CreatureBuilder<T>,
+    ) -> Self {
+        let handle = handle.into();
+        if scenario.creatures.contains_key(&handle) {
+            panic!("Creature with handle {handle} already exists in scenario");
+        }
+        Self {
+            scenario,
+            handle,
+            builder,
+            spawned: false,
+        }
     }
 
     pub fn position(mut self, position: impl Into<Point3<f32>>, on_ground: bool) -> Self {
@@ -311,6 +345,11 @@ impl<'s> ScenarioCreatureBuilder<'s> {
         self
     }
 
+    pub fn faction(mut self, faction: impl Into<FactionId>) -> Self {
+        self.builder.faction(faction.into());
+        self
+    }
+
     pub fn spawn(mut self) {
         let creature = self.builder.spawn(&mut self.scenario.engine_state);
         self.scenario
@@ -320,9 +359,9 @@ impl<'s> ScenarioCreatureBuilder<'s> {
     }
 }
 
-impl Drop for ScenarioCreatureBuilder<'_> {
+impl<T> Drop for ScenarioCreatureBuilder<'_, T> {
     fn drop(&mut self) {
-        if !self.spawned {
+        if !self.spawned && !std::thread::panicking() {
             panic!(
                 "ScenarioCreatureBuilder for handle {} was dropped without calling spawn()",
                 self.handle
@@ -625,6 +664,42 @@ impl ScenarioProbe<'_> {
         self
     }
 
+    pub fn give_item(&mut self, item: impl Into<ItemId>) -> &mut Self {
+        let entity = self.entity();
+        systems::inventory::add_item(&mut self.scenario.engine_state.world, entity, item.into());
+        self
+    }
+
+    pub fn try_equip_from_inventory(
+        &mut self,
+        item: InventoryItemIdentifier,
+    ) -> Result<(), InventoryEquipError> {
+        let entity = self.entity();
+        systems::inventory::equip(&mut self.scenario.engine_state, entity, &item)
+    }
+
+    #[track_caller]
+    pub fn equip_from_inventory(&mut self, item: InventoryItemIdentifier) -> &mut Self {
+        if let Err(error) = self.try_equip_from_inventory(item.clone()) {
+            panic!(
+                "Failed to equip {item:?} from the inventory of {:?}: {error:?}",
+                self.creature()
+            );
+        }
+        self
+    }
+
+    #[track_caller]
+    pub fn unequip_to_inventory(&mut self, slot: &EquipmentSlot) -> &mut Self {
+        let entity = self.entity();
+        if let Err(error) =
+            systems::inventory::unequip(&mut self.scenario.engine_state, entity, slot)
+        {
+            panic!("Failed to unequip {slot:?} on {:?}: {error:?}", self.creature());
+        }
+        self
+    }
+
     pub fn damage(&mut self, amount: u32, damage_type: DamageType) -> &mut Self {
         let mut damage = DamageRollResult {
             components: vec![DamageComponentResult {
@@ -653,6 +728,16 @@ impl ScenarioProbe<'_> {
 
     pub fn kill(&mut self) -> &mut Self {
         self.damage(1_000_000, DamageType::default())
+    }
+
+    /// Stands in for a revive payload, which doesn't exist yet: back to full HP
+    /// and `LifeState::Normal`, whatever state the creature was in
+    pub fn revive(&mut self) -> &mut Self {
+        let entity = self.entity();
+        let world = &mut self.scenario.engine_state.world;
+        systems::helpers::set_component(world, entity, LifeState::Normal);
+        let _ = systems::health::heal_full(world, entity);
+        self
     }
 
     #[track_caller]
@@ -716,6 +801,10 @@ impl ScenarioProbe<'_> {
 
     pub fn hp(&self) -> u32 {
         systems::helpers::get_component::<HitPoints>(self.world(), self.entity()).current()
+    }
+
+    pub fn armor_class(&self) -> i32 {
+        systems::loadout::armor_class(&self.scenario.engine_state, self.entity()).total()
     }
 
     pub fn max_hp(&self) -> u32 {
@@ -1053,6 +1142,21 @@ impl ScenarioProbe<'_> {
     }
 
     #[track_caller]
+    pub fn assert_experience(&mut self, operator: Operator<u32>) -> &mut Self {
+        let current =
+            systems::helpers::get_component::<CharacterLevels>(self.world(), self.entity())
+                .experience();
+        assert!(
+            operator.evaluate(&current),
+            "Expected creature {:?} to have experience satisfying condition {:?}, but it was {:?}",
+            self.creature(),
+            operator,
+            current
+        );
+        self
+    }
+
+    #[track_caller]
     pub fn assert_hp(&mut self, operator: Operator<u32>) -> &mut Self {
         let current = self.hp();
         assert!(
@@ -1260,6 +1364,34 @@ impl ScenarioProbe<'_> {
     }
 
     #[track_caller]
+    pub fn assert_inventory(&mut self, items: &[&str]) -> &mut Self {
+        let expected = items.iter().map(|&item| ItemId::from(item)).collect::<Vec<_>>();
+        let inventory = systems::helpers::get_component::<Inventory>(self.world(), self.entity());
+        assert_eq!(
+            inventory.items(),
+            expected.as_slice(),
+            "Unexpected inventory for creature {:?}",
+            self.creature()
+        );
+        drop(inventory);
+        self
+    }
+
+    #[track_caller]
+    pub fn assert_equipped(&mut self, slot: &EquipmentSlot, item: Option<&str>) -> &mut Self {
+        let expected = item.map(ItemId::from);
+        let loadout = systems::helpers::get_component::<Loadout>(self.world(), self.entity());
+        assert_eq!(
+            loadout.item_in_slot(slot),
+            expected.as_ref(),
+            "Unexpected item in {slot:?} for creature {:?}",
+            self.creature()
+        );
+        drop(loadout);
+        self
+    }
+
+    #[track_caller]
     pub fn assert_activity_state(&mut self, expected: ActivityStateTag) -> &mut Self {
         let activity_state =
             systems::helpers::get_component::<ActivityState>(self.world(), self.entity());
@@ -1305,6 +1437,7 @@ pub struct ScenarioEventFilterBuilder<'s> {
     actor: Option<Entity>,
     scope: Option<EventScope>,
     kind: Option<EventFilterKind>,
+    parent: Option<EventKindTag>,
 }
 
 impl ScenarioEventFilterBuilder<'_> {
@@ -1328,6 +1461,12 @@ impl ScenarioEventFilterBuilder<'_> {
             .encounter_id
             .expect("Scenario has no encounter");
         self.scope = Some(EventScope::Encounter(encounter_id));
+        self
+    }
+
+    /// Only events that are children of an event of this kind
+    pub fn parent(mut self, parent: EventKindTag) -> Self {
+        self.parent = Some(parent);
         self
     }
 
@@ -1414,6 +1553,12 @@ impl ScenarioEventFilterBuilder<'_> {
         self
     }
 
+    pub fn life_state_changed(mut self, entity: impl Into<String>, new_state: LifeState) -> Self {
+        let entity = self.scenario.entity(&entity.into());
+        self.kind = Some(EventFilterKind::LifeStateChanged { entity, new_state });
+        self
+    }
+
     fn build(&self) -> EventFilter {
         EventFilter::new({
             let actor = self.actor;
@@ -1441,7 +1586,23 @@ impl ScenarioEventFilterBuilder<'_> {
     }
 
     pub fn filter(&self) -> Vec<&Event> {
-        self.scenario.filter_events(self.build())
+        let event_log = &self.scenario.engine_state.event_log;
+        self.scenario
+            .filter_events(self.build())
+            .into_iter()
+            .filter(|event| {
+                let Some(expected_parent) = self.parent else {
+                    return true;
+                };
+                event
+                    .parent
+                    .and_then(|parent| event_log.get(&parent))
+                    .is_some_and(|parent| {
+                        EventKindTag::from(&parent.kind) == expected_parent
+                            && parent.children.contains(&event.id)
+                    })
+            })
+            .collect()
     }
 
     #[track_caller]
@@ -1502,6 +1663,7 @@ impl std::fmt::Debug for ScenarioEventFilterBuilder<'_> {
         f.debug_struct("ScenarioEventFilterBuilder")
             .field("actor", &self.actor)
             .field("scope", &self.scope)
+            .field("parent", &self.parent)
             .field("kind", &self.kind)
             .finish()
     }
@@ -1528,6 +1690,10 @@ pub enum EventFilterKind {
     DamageDealt {
         target: Entity,
         damage: DamageComponent,
+    },
+    LifeStateChanged {
+        entity: Entity,
+        new_state: LifeState,
     },
 }
 
@@ -1648,6 +1814,16 @@ impl EventFilterKind {
 
                 false
             }
+
+            (
+                EventFilterKind::LifeStateChanged {
+                    entity: expected_entity,
+                    new_state: expected_state,
+                },
+                EventKind::LifeStateChanged {
+                    entity, new_state, ..
+                },
+            ) => entity.id() == *expected_entity && new_state == expected_state,
 
             _ => false,
         }

@@ -11,7 +11,7 @@ use nat20_core::{
 
 fn fighter() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn("fighter", "hero.fighter").level(2).spawn();
+    scenario.spawn_hero("fighter", "hero.fighter").level(2).spawn();
     scenario
 }
 

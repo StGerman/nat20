@@ -20,7 +20,7 @@ const FRENZY: &str = "effect.barbarian.berserker.frenzy";
 fn reckless_hit(rage: bool) -> Vec<DamageRollResult> {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("barbarian", "hero.barbarian")
+        .spawn_hero("barbarian", "hero.barbarian")
         .level(3)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();
@@ -30,7 +30,7 @@ fn reckless_hit(rage: bool) -> Vec<DamageRollResult> {
 
 fn spawn_target(scenario: &mut Scenario) {
     scenario
-        .spawn("target", "hero.fighter")
+        .spawn_hero("target", "hero.fighter")
         .level(10)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
@@ -40,7 +40,7 @@ fn spawn_target(scenario: &mut Scenario) {
 fn berserker_turn() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("barbarian", "hero.barbarian")
+        .spawn_hero("barbarian", "hero.barbarian")
         .level(5)
         .spawn();
     spawn_target(&mut scenario);

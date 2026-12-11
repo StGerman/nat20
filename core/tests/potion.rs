@@ -24,14 +24,14 @@ const DRINK: &str = "action.potion_of_healing";
 /// Two Fighters side by side and a third out of reach, each 19 HP short.
 fn camp(potions: usize) -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn("bren", "hero.fighter").level(2).spawn();
+    scenario.spawn_hero("bren", "hero.fighter").level(2).spawn();
     scenario
-        .spawn("ally", "hero.fighter")
+        .spawn_hero("ally", "hero.fighter")
         .level(2)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("far", "hero.fighter")
+        .spawn_hero("far", "hero.fighter")
         .level(2)
         .position([4.0, 0.0, 0.0], false)
         .spawn();

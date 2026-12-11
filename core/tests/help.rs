@@ -52,12 +52,12 @@ fn party() -> Scenario {
 fn party_with_fighter_level(level: u8) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(level)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("wizard", "hero.wizard")
+        .spawn_hero("wizard", "hero.wizard")
         .level(2)
         .position([1.0, 0.0, 0.0], false)
         .spawn();
@@ -127,7 +127,7 @@ fn help_ability_check_expires_at_the_start_of_the_helpers_next_turn() {
 fn help_ability_check_from_two_helpers_lasts_until_the_later_helpers_turn() {
     let mut scenario = party();
     scenario
-        .spawn("fighter_2", "hero.fighter")
+        .spawn_hero("fighter_2", "hero.fighter")
         .level(1)
         .position([0.0, 0.0, 1.0], false)
         .spawn();
@@ -191,23 +191,21 @@ fn help_ability_check_requires_proficiency_in_the_skill() {
 fn help_attack_roll_gives_the_next_attack_by_an_ally_advantage() {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(2)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("ally", "hero.fighter")
+        .spawn_hero("ally", "hero.fighter")
         .level(1)
         .position([0.0, 0.0, 1.0], false)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("goblin_2", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin_2", "monster.goblin_warrior")
         .position([1.0, 0.0, 1.0], false)
         .spawn();
     scenario
@@ -280,18 +278,17 @@ fn help_attack_roll_gives_the_next_attack_by_an_ally_advantage() {
 fn help_attack_roll_spent_by_an_ally_leaves_that_allys_own_help() {
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(1)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("ally", "hero.fighter")
+        .spawn_hero("ally", "hero.fighter")
         .level(2)
         .position([0.0, 0.0, 1.0], false)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario
@@ -513,13 +510,12 @@ fn random_ai_skips_help_with_nobody_to_help() {
     // Stabilize have no targets; attacking the goblin does
     let mut scenario = Scenario::new();
     scenario
-        .spawn("fighter", "hero.fighter")
+        .spawn_hero("fighter", "hero.fighter")
         .level(1)
         .position([0.0, 0.0, 0.0], false)
         .spawn();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)
         .spawn();
     scenario
@@ -546,8 +542,7 @@ fn random_ai_helps_only_with_skills_it_is_proficient_in() {
     // proficient in would fail to build, so the AI would give up its turn
     let mut scenario = party();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([0.0, 1.0, 0.0], false)
         .spawn();
     scenario
@@ -572,8 +567,7 @@ fn random_ai_helps_only_with_skills_it_is_proficient_in() {
 fn random_ai_finds_the_ally_and_the_enemy_a_help_can_target() {
     let mut scenario = party();
     scenario
-        .spawn("goblin", "monster.goblin_warrior")
-        .level(5)
+        .spawn_monster("goblin", "monster.goblin_warrior")
         .position([0.0, 1.0, 0.0], false)
         .spawn();
     scenario

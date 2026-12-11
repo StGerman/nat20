@@ -18,7 +18,9 @@ use crate::{
         id::ItemId,
         items::{
             equipment::{
-                armor::{Armor, ArmorClass, ArmorDexterityBonus, ArmorTrainingMap, ArmorType},
+                armor::{
+                    Armor, ArmorClass, ArmorDexterityBonus, ArmorTrainingMap, ArmorType, Shield,
+                },
                 slots::{EquipmentSlot, SlotProvider},
                 weapon::{
                     MELEE_RANGE_DEFAULT, Weapon, WeaponKind, WeaponProficiencyMap, WeaponProperties,
@@ -226,11 +228,9 @@ impl Loadout {
     }
 
     /// The Shield carried in the off hand, if any.
-    pub fn shield(&self) -> Option<&Armor> {
+    pub fn shield(&self) -> Option<&Shield> {
         if let Some(shield_id) = self.equipment.get(&EquipmentSlot::MeleeOffHand)
-            && let Some(shield) = ItemsRegistry::get(shield_id)
-            && let ItemInstance::Armor(shield) = shield
-            && shield.armor_type == ArmorType::Shield
+            && let Some(ItemInstance::Shield(shield)) = ItemsRegistry::get(shield_id)
         {
             Some(shield)
         } else {
@@ -266,7 +266,7 @@ impl Loadout {
         {
             armor_class.add_modifier(
                 ModifierSource::Item(shield.item.id.clone()),
-                shield.armor_class,
+                shield.armor_class_bonus,
             );
         }
 
@@ -573,18 +573,18 @@ mod tests {
 
         let unequipped = loadout.equip_in_slot(
             &EquipmentSlot::Armor,
-            &ItemId::new("nat20_core", "item.chainmail"),
+            &ItemId::new("nat20_core", "item.chain_mail"),
         );
         assert!(unequipped.unwrap().is_empty());
         assert_eq!(
             loadout.armor().unwrap().item.id,
-            ItemId::new("nat20_core", "item.chainmail")
+            ItemId::new("nat20_core", "item.chain_mail")
         );
 
         let unequipped = loadout.unequip(&EquipmentSlot::Armor);
         assert_eq!(
             unequipped.unwrap(),
-            ItemId::new("nat20_core", "item.chainmail")
+            ItemId::new("nat20_core", "item.chain_mail")
         );
         assert!(loadout.armor().is_none());
 
@@ -597,13 +597,13 @@ mod tests {
     fn equip_armor_twice() {
         let mut loadout = Loadout::new();
 
-        let armor1 = &ItemId::new("nat20_core", "item.chainmail");
+        let armor1 = &ItemId::new("nat20_core", "item.chain_mail");
         let slot = EquipmentSlot::Armor;
         let unequipped1 = loadout.equip_in_slot(&slot, armor1);
         assert!(unequipped1.unwrap().is_empty());
         assert_eq!(
             loadout.armor().unwrap().item.id,
-            ItemId::new("nat20_core", "item.chainmail")
+            ItemId::new("nat20_core", "item.chain_mail")
         );
         let armor2 = &ItemId::new("nat20_core", "item.studded_leather_armor");
         let unequipped2 = loadout.equip_in_slot(&slot, armor2);

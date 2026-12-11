@@ -2,7 +2,8 @@ use std::{collections::BTreeMap, str::FromStr};
 
 use hecs::{Entity, World};
 use mlua::{
-    FromLua, Function, IntoLua, Lua, MetaMethod, Table, UserData, UserDataFields, UserDataMethods,
+    AnyUserData, FromLua, Function, IntoLua, Lua, MetaMethod, Table, UserData, UserDataFields,
+    UserDataMethods,
     Value::{self},
     prelude::{LuaError, LuaResult},
 };
@@ -312,8 +313,13 @@ impl UserData for EffectInstance {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_field_method_get("effect_id", |_, this| Ok(this.effect_id.to_string()));
         fields.add_field_method_get("source", |_, this| Ok(this.source.to_string()));
-        fields.add_field_method_get("applier", |_, this| {
-            Ok(this.applier.map(ScriptEntity::from))
+    }
+
+    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method("applier", |_, this, engine_state: AnyUserData| {
+            engine_state.borrow_scoped(|engine_state: &EngineState| {
+                this.applier(&engine_state.world).map(ScriptEntity::from)
+            })
         });
     }
 }
@@ -371,6 +377,14 @@ where
             .get_advantage(&parse_source(&source)?)
             .map(|advantage| advantage.to_string().to_lowercase()))
     });
+
+    methods.add_method("roll_mode", |_, this, ()| {
+        Ok(match this.roll_mode() {
+            RollMode::Normal => "normal",
+            RollMode::Advantage => "advantage",
+            RollMode::Disadvantage => "disadvantage",
+        })
+    });
 }
 
 impl UserData for D20Check {
@@ -382,13 +396,6 @@ impl UserData for D20Check {
                 .map(|ability| ability.to_string().to_lowercase()))
         });
         fields.add_field_method_get("modifiers", |_, this| Ok(this.modifiers().clone()));
-        fields.add_field_method_get("roll_mode", |_, this| {
-            Ok(match this.roll_mode() {
-                RollMode::Normal => "normal",
-                RollMode::Advantage => "advantage",
-                RollMode::Disadvantage => "disadvantage",
-            })
-        });
         fields.add_field_method_get("action_id", |_, this| {
             Ok(this.action().map(|action| action.to_string()))
         });
@@ -566,6 +573,27 @@ impl UserData for D20CheckDC {
             })
         });
     }
+
+    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method_mut(
+            "set_attack_target",
+            |_, this, (engine_state, target): (AnyUserData, ScriptEntity)| {
+                let D20CheckDC::AttackRoll {
+                    target: attack_target,
+                    ..
+                } = this
+                else {
+                    return Err(LuaError::RuntimeError(
+                        "set_attack_target: the check is not an attack roll".to_string(),
+                    ));
+                };
+                *attack_target = engine_state.borrow_scoped(|engine_state: &EngineState| {
+                    EntityIdentifier::from_world(&engine_state.world, target.into())
+                })?;
+                Ok(())
+            },
+        );
+    }
 }
 
 impl UserData for ModifierSource {}
@@ -688,6 +716,16 @@ impl UserData for ActionData {
         fields.add_field_method_get("action_id", |_, this| Ok(this.action_id.to_string()));
         fields.add_field_method_get("actor", |_, this| Ok(ScriptEntity::from(this.actor.id())));
         fields.add_field_method_get("action_context", |_, this| Ok(this.context.clone()));
+        fields.add_field_method_get("targets", |_, this| {
+            Ok(this
+                .targets
+                .iter()
+                .filter_map(|target| match target {
+                    TargetInstance::Entity { entity, .. } => Some(ScriptEntity::from(entity.id())),
+                    TargetInstance::Point(_) => None,
+                })
+                .collect::<Vec<_>>())
+        });
         fields.add_field_method_get("conditions", |_, this| {
             let action = ActionsRegistry::get(&this.action_id).ok_or_else(|| {
                 LuaError::RuntimeError(format!(
@@ -755,6 +793,15 @@ impl UserData for ActionConditionResolution {
                 }
                 ActionConditionResolution::Unconditional => false,
             })
+        });
+        methods.add_method("as_attack_roll", |_, this, ()| {
+            if let ActionConditionResolution::Conditional { dc, result } = this
+                && let D20CheckDC::AttackRoll { .. } = dc
+            {
+                Ok(Some(result.clone()))
+            } else {
+                Ok(None)
+            }
         });
     }
 }
@@ -928,6 +975,16 @@ impl UserData for EngineState {
                     systems::helpers::get_component::<ResourceMap>(&this.world, entity.into())
                         .can_afford(&id, &amount),
                 )
+            },
+        );
+
+        methods.add_method_mut(
+            "remove_resource",
+            |_, this, (entity, resource_id): (ScriptEntity, String)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity.into())
+                    .remove(&id);
+                Ok(())
             },
         );
 
@@ -1159,6 +1216,14 @@ impl UserData for EngineState {
             |_, this, (target, effect_id): (ScriptEntity, String)| {
                 let id = parse_id::<EffectId>(&effect_id)?;
                 Ok(systems::effects::has_effect(this, target.into(), &id))
+            },
+        );
+
+        methods.add_method_mut(
+            "swap_positions",
+            |_, this, (a, b): (ScriptEntity, ScriptEntity)| {
+                systems::geometry::swap_positions(&mut this.world, a.into(), b.into());
+                Ok(())
             },
         );
 

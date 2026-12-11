@@ -13,7 +13,7 @@ use crate::{
     },
     engine::{
         engine_state::EngineState,
-        event::{Event, EventKind},
+        event::{Event, EventId, EventKind},
     },
     systems,
 };
@@ -257,16 +257,17 @@ pub fn finish_rest(
         });
     }
 
-    let event = Event::new(EventKind::RestFinished {
+    let rest_finished = Event::new(EventKind::RestFinished {
         kind: *first_kind,
         participants: participants
             .iter()
             .map(|&entity| EntityIdentifier::from_world(&engine_state.world, entity))
             .collect(),
     });
-    engine_state.process_event(event);
+    let rest_finished_id = rest_finished.id;
+    engine_state.process_event(rest_finished);
 
-    on_rest_end(engine_state, &participants, first_kind);
+    on_rest_end(engine_state, &participants, first_kind, Some(&rest_finished_id));
 
     Ok(())
 }
@@ -280,19 +281,25 @@ fn entities_in_combat(engine_state: &EngineState, participants: &[Entity]) -> Ve
         .collect()
 }
 
-pub fn on_rest_end(engine_state: &mut EngineState, participants: &[Entity], kind: &RestKind) {
+pub fn on_rest_end(
+    engine_state: &mut EngineState,
+    participants: &[Entity],
+    kind: &RestKind,
+    parent: Option<&EventId>,
+) {
     for &entity in participants {
         let world = &mut engine_state.world;
-        match kind {
+        let new_life_state = match kind {
             RestKind::Short => {
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Short));
                 // Healing comes from the Hit Point Dice spent during the rest,
                 // see `systems::health::spend_hit_point_die`
+                None
             }
 
             RestKind::Long => {
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Long));
-                systems::health::heal_full(world, entity);
+                let new_life_state = systems::health::heal_full(world, entity);
                 if let Ok(mut hit_point_dice) = world.get::<&mut HitPointDice>(entity) {
                     hit_point_dice.restore_all();
                 }
@@ -301,7 +308,19 @@ pub fn on_rest_end(engine_state: &mut EngineState, participants: &[Entity], kind
                 // the SRD ends nothing else at the end of a Long Rest.
                 let at_seconds = local_time(world, entity);
                 let _ = world.insert_one(entity, LongRestFinished { at_seconds });
+                new_life_state
             }
+        };
+
+        if let Some(new_state) = new_life_state {
+            engine_state.process_event(
+                Event::new(EventKind::LifeStateChanged {
+                    entity: EntityIdentifier::from_world(&engine_state.world, entity),
+                    new_state,
+                    actor: None,
+                })
+                .with_parent(parent),
+            );
         }
 
         // Finishing a Long Rest removes one Exhaustion level (SRD 5.2.1)

@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.goblin_minion",
+    "name": "Goblin Minion",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goblin Minion, upstream's stat block in this registry's format. Stealth +6 = Dex 2 + Expertise.",
+    "size": "small",
+    "creature_type": "fey",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 7,
+        "dice": "2d6"
+    },
+    "speed": "30 ft",
+    "abilities": {
+        "strength": 8,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 8
+    },
+    "skills": {
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger"
+    ],
+    "actions": [
+        "nat20_core::action.monster.nimble_escape"
+    ],
+    "factions": [
+        "nat20_core::faction.goblins"
+    ]
+}

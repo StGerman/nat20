@@ -7,7 +7,7 @@ local function attacked_hook(engine_state, effect, victim, attacker, check)
         return
     end
 
-    local helper = effect.applier
+    local helper = effect:applier(engine_state)
     if not helper or attacker == helper then
         return
     end
