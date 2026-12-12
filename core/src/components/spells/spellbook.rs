@@ -239,6 +239,21 @@ pub enum SpellbookError {
     NotFound,
 }
 
+/// Adds a feat's extra cost for a spell it grants to the spell's own cost. A
+/// feat's costs are flat (checked when it loads), so a resource both name is
+/// summed when the spell's is flat too, and the feat's amount wins otherwise
+pub(crate) fn add_granted_spell_cost(cost: &mut ResourceAmountMap, extra: &ResourceAmountMap) {
+    for (resource, amount) in extra.iter() {
+        let total = match (cost.get(resource), amount) {
+            (Some(ResourceAmount::Flat(own)), ResourceAmount::Flat(extra)) => {
+                ResourceAmount::Flat(own + extra)
+            }
+            _ => amount.clone(),
+        };
+        cost.insert(resource.clone(), total);
+    }
+}
+
 fn granted_as_pairs<S: serde::Serializer>(
     granted: &HashMap<GrantedSpellSource, GrantedSpellMap>,
     serializer: S,
@@ -968,13 +983,7 @@ impl ActionProvider for Spellbook {
                         && let Some(cost) = FeatsRegistry::get(feat_id)
                             .and_then(|feat| feat.granted_spell_cost(*level))
                     {
-                        for (resource, amount) in cost.iter() {
-                            let total = match resource_cost.get(resource) {
-                                Some(own) => own.clone() + amount.clone(),
-                                None => amount.clone(),
-                            };
-                            resource_cost.insert(resource.clone(), total);
-                        }
+                        add_granted_spell_cost(&mut resource_cost, cost);
                     }
 
                     // Added beside, not over, the class's contexts for the same spell
@@ -1039,5 +1048,28 @@ impl ActionProvider for Spellbook {
         }
 
         actions
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_feats_granted_spell_cost_adds_to_the_spells_own() {
+        let action: ResourceId = "nat20_core::resource.action".parse().unwrap();
+        let free_cast: ResourceId = "nat20_core::resource.feat.magic_initiate.cleric"
+            .parse()
+            .unwrap();
+        let mut cost = ResourceAmountMap::from_iter([(action.clone(), ResourceAmount::Flat(1))]);
+        let extra = ResourceAmountMap::from_iter([
+            (action.clone(), ResourceAmount::Flat(1)),
+            (free_cast.clone(), ResourceAmount::Flat(1)),
+        ]);
+
+        add_granted_spell_cost(&mut cost, &extra);
+
+        assert_eq!(cost.get(&action), Some(&ResourceAmount::Flat(2)));
+        assert_eq!(cost.get(&free_cast), Some(&ResourceAmount::Flat(1)));
     }
 }

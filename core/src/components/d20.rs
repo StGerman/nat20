@@ -451,6 +451,10 @@ impl D20Check {
         if let Some((source, forced_outcome)) = &other.forced_outcome {
             self.set_forced_outcome(source.clone(), *forced_outcome);
         }
+
+        for proficiency in &other.granted_proficiencies {
+            self.add_granted_proficiency(proficiency.clone());
+        }
     }
 
     /// Expects a check that has been through `apply_pre_roll_hooks`, which is where
@@ -817,6 +821,23 @@ mod tests {
             Some(&ProficiencyLevel::Proficient)
         );
         check.clear_proficiency_from(&effect);
+        assert_eq!(
+            check.proficiency().map(Proficiency::level),
+            Some(&ProficiencyLevel::Proficient)
+        );
+    }
+
+    /// A weapon attack is built fresh and takes its template's modifiers, so an
+    /// effect's proficiency on the template has to come along
+    #[test]
+    fn merge_from_carries_a_granted_proficiency() {
+        let effect = ModifierSource::Custom("Effect".to_string());
+        let mut template = D20Check::new(D20CheckKind::Skill(Skill::Athletics), None);
+        template.add_granted_proficiency(Proficiency::new(ProficiencyLevel::Proficient, effect));
+
+        let mut check = D20Check::new(D20CheckKind::Skill(Skill::Athletics), None);
+        check.merge_from(&template);
+
         assert_eq!(
             check.proficiency().map(Proficiency::level),
             Some(&ProficiencyLevel::Proficient)

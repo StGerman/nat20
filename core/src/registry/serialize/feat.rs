@@ -13,7 +13,7 @@ use crate::{
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
-        resource::ResourceAmountMap,
+        resource::{ResourceAmount, ResourceAmountMap},
     },
     systems,
 };
@@ -72,6 +72,19 @@ pub struct FeatDefinition {
 
 impl From<FeatDefinition> for Feat {
     fn from(value: FeatDefinition) -> Self {
+        for (level, cost) in &value.granted_spell_costs {
+            for (resource, amount) in cost.iter() {
+                assert!(
+                    matches!(amount, ResourceAmount::Flat(_)),
+                    "{}: granted_spell_costs for level {} spends {} as {:?}; use a flat amount",
+                    value.id,
+                    level,
+                    resource,
+                    amount
+                );
+            }
+        }
+
         Feat::new(
             value.id,
             value.description,
