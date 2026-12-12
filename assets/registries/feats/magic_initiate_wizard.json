@@ -1,0 +1,230 @@
+{
+    "id": "nat20_core::feat.magic_initiate.wizard",
+    "description": "Two Cantrips: you learn two cantrips of your choice from the Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat). Level 1 Spell: choose a level 1 spell from the same list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have. Spell Change: whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list. Repeatable: you can take this feat more than once, but you must choose a different spell list each time.",
+    "_comment": "Magic Initiate with the Wizard list, the one the SRD's Sage grants; one feat per list, so taking it again means a different list. Not modelled: choosing the spellcasting ability (granted spells use the highest of Intelligence, Wisdom and Charisma, the choice anyone would make), casting the level 1 spell with spell slots, and Spell Change.",
+    "effects": [
+        "nat20_core::effect.feat.magic_initiate.wizard"
+    ],
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.magic_initiate.wizard.cantrips",
+                "label": "Magic Initiate (Wizard): two cantrips",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.acid_splash",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.fire_bolt",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.poison_spray",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.prestidigitation",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.ray_of_frost",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 2,
+                "allow_duplicates": false
+            }
+        },
+        {
+            "choice": {
+                "id": "choice.magic_initiate.wizard.spell",
+                "label": "Magic Initiate (Wizard): a level 1 spell",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.burning_hands",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.expeditious_retreat",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.false_life",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.ice_knife",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.longstrider",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.magic_missile",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.ray_of_sickness",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.shield",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.thunderwave",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 1,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "granted_spell_costs": {
+        "1": {
+            "nat20_core::resource.feat.magic_initiate.wizard": 1
+        }
+    }
+}

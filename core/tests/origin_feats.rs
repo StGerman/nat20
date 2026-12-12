@@ -14,16 +14,23 @@ use nat20_core::{
         proficiency::ProficiencyLevel,
         skill::{Skill, SkillSet},
         species::CreatureSize,
+        spells::spellbook::{GrantedSpellSource, SpellSource},
     },
     entities::creature::Character,
-    registry::registry::{BackgroundsRegistry, ClassesRegistry},
-    systems::{self, level_up::LevelUpDecision},
-    test_utils::{fixtures, scenario::Scenario},
+    registry::registry::{BackgroundsRegistry, ClassesRegistry, SpellsRegistry},
+    systems::{self, level_up::LevelUpDecision, time::RestKind},
+    test_utils::{
+        fixtures,
+        scenario::{Operator, Scenario},
+    },
 };
 use uom::si::{f32::Length, length::foot};
 
 const SAVAGE_ATTACKER: &str = "nat20_core::feat.savage_attacker";
 const SKILLED: &str = "nat20_core::feat.skilled";
+const ALERT: &str = "nat20_core::feat.alert";
+const MAGIC_INITIATE_CLERIC: &str = "nat20_core::feat.magic_initiate.cleric";
+const MAGIC_INITIATE_WIZARD: &str = "nat20_core::feat.magic_initiate.wizard";
 
 fn id<T: std::str::FromStr>(id: &str) -> T
 where
@@ -179,17 +186,17 @@ fn backgrounds_match_the_srd() {
         (
             "nat20_core::background.sage",
             [Constitution, Intelligence, Wisdom],
-            None,
+            Some(MAGIC_INITIATE_WIZARD),
         ),
         (
             "nat20_core::background.criminal",
             [Dexterity, Constitution, Intelligence],
-            None,
+            Some(ALERT),
         ),
         (
             "nat20_core::background.acolyte",
             [Intelligence, Wisdom, Charisma],
-            None,
+            Some(MAGIC_INITIATE_CLERIC),
         ),
     ] {
         let definition = BackgroundsRegistry::get(&id(background)).unwrap();
@@ -329,4 +336,167 @@ fn once_per_turn_is_always_available_out_of_combat() {
     let scenario = duel();
     assert!(savage_attacker_unused(&scenario));
     assert!(savage_attacker_unused(&scenario));
+}
+
+#[test]
+fn alert_adds_the_proficiency_bonus_to_initiative() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .spawn();
+    let fighter = scenario.entity("fighter");
+
+    let initiative = |scenario: &Scenario| {
+        systems::helpers::get_component::<SkillSet>(&scenario.engine_state.world, fighter)
+            .get(&Skill::Initiative)
+            .clone()
+    };
+    assert_eq!(initiative(&scenario).proficiency(), None);
+
+    let prompts =
+        systems::feats::add_feat(&mut scenario.engine_state, fighter, &id(ALERT)).unwrap();
+    assert!(prompts.is_empty(), "{prompts:#?}");
+
+    let check = initiative(&scenario);
+    let proficiency = check
+        .proficiency()
+        .expect("Alert grants Initiative proficiency");
+    assert_eq!(proficiency.level(), &ProficiencyLevel::Proficient);
+    // Level 5: a Proficiency Bonus of 3 on top of the Dexterity modifier
+    let roll = check.roll_hooks(&scenario.engine_state, fighter);
+    assert_eq!(
+        roll.modifiers()
+            .get(&ModifierSource::Proficiency(ProficiencyLevel::Proficient)),
+        Some(&ModifierKindResult::Flat(3)),
+        "{roll:#?}"
+    );
+}
+
+#[test]
+fn magic_initiate_asks_for_two_cantrips_and_a_level_1_spell_from_its_list() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let character =
+        nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
+
+    let prompts =
+        systems::feats::add_feat(&mut engine_state, character, &id(MAGIC_INITIATE_CLERIC)).unwrap();
+
+    assert_eq!(prompts.len(), 2, "{prompts:#?}");
+    for (prompt, choice_id, picks, level) in [
+        (&prompts[0], "choice.magic_initiate.cleric.cantrips", 2, 0),
+        (&prompts[1], "choice.magic_initiate.cleric.spell", 1, 1),
+    ] {
+        let LevelUpPrompt::Choice(choice) = prompt else {
+            panic!("Expected a choice: {prompt:#?}");
+        };
+        assert_eq!(choice.id, choice_id);
+        assert_eq!(choice.picks, picks);
+        for option in &choice.options {
+            let ChoiceItem::Spell(spell, source) = option else {
+                panic!("Expected a spell: {option:#?}");
+            };
+            let cleric = ClassesRegistry::get(&id::<ClassId>("nat20_core::class.cleric")).unwrap();
+            assert!(
+                cleric
+                    .spellcasting_rules(&None)
+                    .unwrap()
+                    .spell_list
+                    .contains(spell),
+                "{spell} is not on the Cleric list"
+            );
+            assert_eq!(
+                SpellsRegistry::get(spell).unwrap().base_level(),
+                level,
+                "{spell}"
+            );
+            assert_eq!(
+                source,
+                &SpellSource::Granted {
+                    source: GrantedSpellSource::Feat(id(MAGIC_INITIATE_CLERIC)),
+                    level,
+                }
+            );
+        }
+    }
+}
+
+/// The Acolyte cleric of the fixtures took Thaumaturgy, Mending and Command
+#[test]
+fn magic_initiate_casts_its_level_1_spell_once_per_long_rest() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(1)
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .spawn();
+
+    let free_cast = "nat20_core::resource.feat.magic_initiate.cleric";
+    let slots_before = scenario
+        .probe("cleric")
+        .resource_tiered("nat20_core::resource.spell_slot", 1);
+
+    scenario
+        .probe("cleric")
+        .assert_action_available("action.thaumaturgy")
+        .assert_action_available("action.mending")
+        .assert_resource(free_cast, Operator::Equal(1))
+        .act("action.command")
+        .variant("variant.command.halt")
+        .target_entity("goblin")
+        .perform();
+
+    scenario
+        .probe("cleric")
+        .assert_resource(free_cast, Operator::Equal(0))
+        .assert_resource_tiered(
+            "nat20_core::resource.spell_slot",
+            1,
+            Operator::Equal(slots_before),
+        )
+        .assert_action_unavailable("action.command");
+
+    scenario.probe("cleric").rest(RestKind::Long);
+    scenario
+        .probe("cleric")
+        .assert_resource(free_cast, Operator::Equal(1))
+        .assert_action_available("action.command");
+}
+
+/// A spell the cleric prepares and also took with Magic Initiate keeps its slot
+/// casts beside the free one
+#[test]
+fn magic_initiate_adds_a_free_cast_beside_the_class_casts_of_the_same_spell() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(3)
+        .spawn();
+    let cleric = scenario.entity("cleric");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        cleric,
+        &id("nat20_core::spell.bless"),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Feat(id(MAGIC_INITIATE_CLERIC)),
+            level: 1,
+        },
+    )
+    .unwrap();
+
+    let actions = systems::actions::all_actions(&scenario.engine_state, cleric);
+    let bless = &actions[&id("nat20_core::action.bless")];
+    let granted = bless
+        .iter()
+        .filter(|(context, _)| {
+            matches!(
+                context.spell.as_ref().map(|spell| &spell.source),
+                Some(SpellSource::Granted { .. })
+            )
+        })
+        .count();
+    assert_eq!(granted, 1, "{bless:#?}");
+    assert!(bless.len() > granted, "no slot casts left: {bless:#?}");
 }

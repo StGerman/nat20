@@ -38,7 +38,7 @@ use crate::{
         saving_throw::SavingThrowKind,
         spells::concentration::ConcentrationTracker,
     },
-    registry::registry::{ClassesRegistry, SpellsRegistry},
+    registry::registry::{ClassesRegistry, FeatsRegistry, SpellsRegistry},
     systems,
 };
 
@@ -193,7 +193,7 @@ pub enum GrantedSpellSource {
 }
 
 /// A class-independent spell source (items/feats/race/boons).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GrantedSpellMap {
     /// Spells that are castable without being prepared/known by any class state.
     /// These do not consume spell slots. The value is the level at which they are
@@ -239,11 +239,58 @@ pub enum SpellbookError {
     NotFound,
 }
 
+/// Adds a feat's extra cost for a spell it grants to the spell's own cost. A
+/// feat's costs are flat (checked when it loads), so a resource both name is
+/// summed when the spell's is flat too, and the feat's amount wins otherwise
+pub(crate) fn add_granted_spell_cost(cost: &mut ResourceAmountMap, extra: &ResourceAmountMap) {
+    for (resource, amount) in extra.iter() {
+        let total = match (cost.get(resource), amount) {
+            (Some(ResourceAmount::Flat(own)), ResourceAmount::Flat(extra)) => {
+                ResourceAmount::Flat(own.saturating_add(*extra))
+            }
+            _ => amount.clone(),
+        };
+        cost.insert(resource.clone(), total);
+    }
+}
+
+fn granted_as_pairs<S: serde::Serializer>(
+    granted: &HashMap<GrantedSpellSource, GrantedSpellMap>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.collect_seq(granted.iter())
+}
+
+fn granted_from_pairs_or_map<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<HashMap<GrantedSpellSource, GrantedSpellMap>, D::Error> {
+    use serde::de::Error;
+
+    match serde_json::Value::deserialize(deserializer)? {
+        pairs @ serde_json::Value::Array(_) => {
+            serde_json::from_value::<Vec<(GrantedSpellSource, GrantedSpellMap)>>(pairs)
+                .map(|pairs| pairs.into_iter().collect())
+                .map_err(D::Error::custom)
+        }
+        // Saves written before the pairs could only hold an empty map
+        serde_json::Value::Object(map) if map.is_empty() => Ok(HashMap::new()),
+        other => Err(D::Error::custom(format!(
+            "granted spells: expected a list of pairs, got {other}"
+        ))),
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spellbook {
     /// Per-class spellcasting state.
     class_states: HashMap<ClassAndSubclass, ClassSpellcastingState>,
-    /// External sources (items/feats/race).
+    /// External sources (items/feats/race). Saved as a list of pairs, since a
+    /// source is not a string and JSON map keys have to be; an older save's
+    /// `{}` still loads
+    #[serde(
+        serialize_with = "granted_as_pairs",
+        deserialize_with = "granted_from_pairs_or_map"
+    )]
     granted: HashMap<GrantedSpellSource, GrantedSpellMap>,
     concentration: ConcentrationTracker,
 
@@ -925,12 +972,26 @@ impl ActionProvider for Spellbook {
             }
 
             match source {
-                SpellSource::Granted { level, .. } => {
+                SpellSource::Granted {
+                    source: granted_source,
+                    level,
+                } => {
                     let context = ActionContext::spell(spell_id.clone(), source.clone(), *level);
 
-                    actions.insert(
-                        spell.action().id().clone(),
-                        vec![(context, spell.action().resource_cost().clone())],
+                    let mut resource_cost = spell.action().resource_cost().clone();
+                    if let GrantedSpellSource::Feat(feat_id) = granted_source
+                        && let Some(cost) = FeatsRegistry::get(feat_id)
+                            .and_then(|feat| feat.granted_spell_cost(*level))
+                    {
+                        add_granted_spell_cost(&mut resource_cost, cost);
+                    }
+
+                    // Added beside, not over, the class's contexts for the same spell
+                    systems::actions::add_action_to_map(
+                        &mut actions,
+                        spell.action().id(),
+                        &context,
+                        &resource_cost,
                     );
                     continue;
                 }
@@ -987,5 +1048,28 @@ impl ActionProvider for Spellbook {
         }
 
         actions
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_feats_granted_spell_cost_adds_to_the_spells_own() {
+        let action: ResourceId = "nat20_core::resource.action".parse().unwrap();
+        let free_cast: ResourceId = "nat20_core::resource.feat.magic_initiate.cleric"
+            .parse()
+            .unwrap();
+        let mut cost = ResourceAmountMap::from_iter([(action.clone(), ResourceAmount::Flat(1))]);
+        let extra = ResourceAmountMap::from_iter([
+            (action.clone(), ResourceAmount::Flat(1)),
+            (free_cast.clone(), ResourceAmount::Flat(1)),
+        ]);
+
+        add_granted_spell_cost(&mut cost, &extra);
+
+        assert_eq!(cost.get(&action), Some(&ResourceAmount::Flat(2)));
+        assert_eq!(cost.get(&free_cast), Some(&ResourceAmount::Flat(1)));
     }
 }

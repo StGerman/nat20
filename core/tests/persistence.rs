@@ -349,3 +349,37 @@ fn serialize_and_load(
         scenario.load_from_source(SaveFileSource::String(save_file_string), policy, true);
     load_result
 }
+
+/// Granted spells save as a list of pairs; a save written before that holds an
+/// empty map, and still loads
+#[test]
+fn spellbook_granted_spells_save_as_pairs_and_old_empty_maps_load() {
+    use nat20_core::components::{
+        id::{FeatId, SpellId},
+        spells::spellbook::{GrantedSpellMap, GrantedSpellSource, Spellbook},
+    };
+
+    let mut spellbook = Spellbook::new();
+    let mut granted = GrantedSpellMap::new();
+    granted
+        .spells
+        .insert("nat20_core::spell.mending".parse::<SpellId>().unwrap(), 0);
+    spellbook.insert_granted_spell_source(
+        GrantedSpellSource::Feat(
+            "nat20_core::feat.magic_initiate.cleric"
+                .parse::<FeatId>()
+                .unwrap(),
+        ),
+        granted,
+    );
+
+    let saved = serde_json::to_value(&spellbook).unwrap();
+    assert!(saved["granted"].is_array(), "{saved:#}");
+    let loaded: Spellbook = serde_json::from_value(saved).unwrap();
+    assert_eq!(loaded.granted_spells(), spellbook.granted_spells());
+
+    let mut old = serde_json::to_value(Spellbook::new()).unwrap();
+    old["granted"] = serde_json::json!({});
+    let loaded: Spellbook = serde_json::from_value(old).unwrap();
+    assert!(loaded.granted_spells().is_empty());
+}

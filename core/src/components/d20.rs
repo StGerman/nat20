@@ -169,6 +169,10 @@ pub struct D20Check {
     ability: Option<Ability>,
     modifiers: ModifierMap,
     proficiency: Option<Proficiency>,
+    /// Proficiencies effects grant on top of `proficiency` (e.g. Alert's in
+    /// Initiative); the best of them all applies, and each leaves with its source
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    granted_proficiencies: Vec<Proficiency>,
     advantage_tracker: AdvantageTracker,
     forced_outcome: Option<(ModifierSource, D20CheckOutcome)>,
     crit_threshold_reduction: FlatModifierMap,
@@ -184,6 +188,7 @@ impl D20Check {
             ability: None,
             modifiers: ModifierMap::default(),
             proficiency,
+            granted_proficiencies: Vec::new(),
             advantage_tracker: AdvantageTracker::new(),
             forced_outcome: None,
             crit_threshold_reduction: FlatModifierMap::default(),
@@ -270,12 +275,37 @@ impl D20Check {
         self.forced_outcome.as_ref()
     }
 
+    /// The best proficiency the check has, its own or one an effect grants
     pub fn proficiency(&self) -> Option<&Proficiency> {
-        self.proficiency.as_ref()
+        self.proficiency
+            .iter()
+            .chain(self.granted_proficiencies.iter())
+            .max_by(|a, b| a.level().multiplier().total_cmp(&b.level().multiplier()))
     }
 
     pub fn set_proficiency(&mut self, proficiency: Proficiency) {
         self.proficiency = Some(proficiency);
+    }
+
+    /// Adds a proficiency from `proficiency.source()`, replacing an earlier one
+    /// from the same source; the check uses the best it has
+    pub fn add_granted_proficiency(&mut self, proficiency: Proficiency) {
+        self.granted_proficiencies
+            .retain(|granted| granted.source() != proficiency.source());
+        self.granted_proficiencies.push(proficiency);
+    }
+
+    /// Removes the proficiency `source` granted, leaving any other
+    pub fn clear_proficiency_from(&mut self, source: &ModifierSource) {
+        self.granted_proficiencies
+            .retain(|granted| granted.source() != source);
+        if self
+            .proficiency
+            .as_ref()
+            .is_some_and(|proficiency| proficiency.source() == source)
+        {
+            self.proficiency = None;
+        }
     }
 
     pub fn roll(&self) -> D20CheckResult {
@@ -340,7 +370,7 @@ impl D20Check {
             .unwrap()
             .proficiency_bonus();
 
-        if let Some(proficiency) = &self.proficiency {
+        if let Some(proficiency) = self.proficiency().cloned() {
             self.replace_modifier(
                 ModifierSource::Proficiency(*proficiency.level()),
                 proficiency.bonus(proficiency_bonus) as i32,
@@ -406,8 +436,9 @@ impl D20Check {
 
     /// Folds another check's persistent state (modifiers, advantage, crit
     /// threshold, forced outcome) into this one — used to combine a stored
-    /// attack roll template with the weapon-derived check. Proficiency is
-    /// deliberately left alone.
+    /// attack roll template with the weapon-derived check. Proficiencies
+    /// granted by effects are carried over; the check's own proficiency is
+    /// kept.
     pub fn merge_from(&mut self, other: &D20Check) {
         self.modifiers.add_modifier_map(&other.modifiers);
 
@@ -420,6 +451,10 @@ impl D20Check {
 
         if let Some((source, forced_outcome)) = &other.forced_outcome {
             self.set_forced_outcome(source.clone(), *forced_outcome);
+        }
+
+        for proficiency in &other.granted_proficiencies {
+            self.add_granted_proficiency(proficiency.clone());
         }
     }
 
@@ -750,6 +785,65 @@ mod tests {
     use crate::components::{id::ItemId, proficiency::ProficiencyLevel};
 
     use super::*;
+
+    #[test]
+    fn a_granted_proficiency_applies_while_better_and_leaves_the_own_one() {
+        let mut check = D20Check::new(
+            D20CheckKind::Skill(Skill::Stealth),
+            Some(Proficiency::new(
+                ProficiencyLevel::Proficient,
+                ModifierSource::Base,
+            )),
+        );
+        let effect = ModifierSource::Custom("Expertise effect".to_string());
+
+        check.add_granted_proficiency(Proficiency::new(
+            ProficiencyLevel::Expertise,
+            effect.clone(),
+        ));
+        assert_eq!(
+            check.proficiency().map(Proficiency::level),
+            Some(&ProficiencyLevel::Expertise)
+        );
+
+        check.clear_proficiency_from(&effect);
+        assert_eq!(
+            check.proficiency(),
+            Some(&Proficiency::new(
+                ProficiencyLevel::Proficient,
+                ModifierSource::Base
+            ))
+        );
+
+        // A lower one never hides the better one, and leaves without taking it along
+        check.add_granted_proficiency(Proficiency::new(ProficiencyLevel::Half, effect.clone()));
+        assert_eq!(
+            check.proficiency().map(Proficiency::level),
+            Some(&ProficiencyLevel::Proficient)
+        );
+        check.clear_proficiency_from(&effect);
+        assert_eq!(
+            check.proficiency().map(Proficiency::level),
+            Some(&ProficiencyLevel::Proficient)
+        );
+    }
+
+    /// A weapon attack is built fresh and takes its template's modifiers, so an
+    /// effect's proficiency on the template has to come along
+    #[test]
+    fn merge_from_carries_a_granted_proficiency() {
+        let effect = ModifierSource::Custom("Effect".to_string());
+        let mut template = D20Check::new(D20CheckKind::Skill(Skill::Athletics), None);
+        template.add_granted_proficiency(Proficiency::new(ProficiencyLevel::Proficient, effect));
+
+        let mut check = D20Check::new(D20CheckKind::Skill(Skill::Athletics), None);
+        check.merge_from(&template);
+
+        assert_eq!(
+            check.proficiency().map(Proficiency::level),
+            Some(&ProficiencyLevel::Proficient)
+        );
+    }
 
     #[test]
     fn d20_check() {

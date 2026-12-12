@@ -5,8 +5,7 @@
         "constitution",
         "intelligence"
     ],
-    "_comment": "Placeholder feat",
-    "feat": "nat20_core::feat.fighting_style.archery",
+    "feat": "nat20_core::feat.alert",
     "skill_proficiencies": [
         "stealth",
         "sleight_of_hand"
