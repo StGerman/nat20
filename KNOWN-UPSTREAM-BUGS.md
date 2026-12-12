@@ -16,6 +16,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | A `Choose` reaction's broad phase measures from the reactor's centre, so an ally within reach surface to surface can be left out | `systems/actions.rs` with `systems/geometry.rs`, `entities_in_range_of_entity` | Read | Open |
 | Turn-boundary lifetimes are handed over to encounter participants only; an outsider's effect can wait for a turn that never comes | `systems/combat.rs`, `handover_lifetimes` | Read | Open |
 | A redirect also rewrites later area phases: an ally already in the area takes it twice and the boss none (Ice Knife) | `components/actions/execution.rs`, `run` and `PhaseState::retarget` | Read | Open |
+| Two instances of one Stack-policy effect (Restrained from a net and from Web) key their modifiers on the same effect id, so ending one removes the Speed and roll modifiers while the other stays | `registry/serialize/effect.rs`, `EffectModifier::evaluate` | Read | Open |
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
 
 ## Keeping it current

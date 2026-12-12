@@ -826,7 +826,12 @@ impl ScenarioProbe<'_> {
         slot: EquipmentSlot,
     ) -> D20Check {
         let (entity, target) = (self.entity(), self.scenario.entity(&target.into()));
-        let context = ActionContext::melee_weapon(slot);
+        let context = match slot {
+            EquipmentSlot::RangedMainHand | EquipmentSlot::RangedOffHand => {
+                ActionContext::ranged_weapon(slot)
+            }
+            _ => ActionContext::melee_weapon(slot),
+        };
 
         let (_, mut check) = systems::loadout::loadout(self.world(), entity).attack_roll(
             self.world(),
