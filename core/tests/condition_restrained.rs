@@ -21,7 +21,7 @@ use uom::si::length::foot;
 const RESTRAINED: &str = "effect.condition.restrained";
 const RESTRAINED_TARGET: &str = "effect.condition.restrained.target";
 
-/// A Fighter with a goblin beside it and one 30 feet away.
+/// A Fighter with a goblin beside it and one 10 meters (about 33 feet) away.
 fn scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario
@@ -107,6 +107,12 @@ fn attacks_against_a_restrained_creature_have_advantage_at_any_distance() {
         "fighter",
         "action.ranged_attack",
         EquipmentSlot::RangedMainHand,
+    );
+    assert_eq!(
+        far.advantage_tracker()
+            .summary()
+            .get(&ModifierSource::Effect(EffectId::from(RESTRAINED_TARGET))),
+        Some(&AdvantageType::Advantage)
     );
     assert_eq!(far.advantage_tracker().roll_mode(), RollMode::Advantage);
 }

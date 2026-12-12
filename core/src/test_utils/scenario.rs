@@ -695,10 +695,7 @@ impl ScenarioProbe<'_> {
         if let Err(error) =
             systems::inventory::unequip(&mut self.scenario.engine_state, entity, slot)
         {
-            panic!(
-                "Failed to unequip {slot:?} on {:?}: {error:?}",
-                self.creature()
-            );
+            panic!("Failed to unequip {slot:?} on {:?}: {error:?}", self.creature());
         }
         self
     }
@@ -1373,10 +1370,7 @@ impl ScenarioProbe<'_> {
 
     #[track_caller]
     pub fn assert_inventory(&mut self, items: &[&str]) -> &mut Self {
-        let expected = items
-            .iter()
-            .map(|&item| ItemId::from(item))
-            .collect::<Vec<_>>();
+        let expected = items.iter().map(|&item| ItemId::from(item)).collect::<Vec<_>>();
         let inventory = systems::helpers::get_component::<Inventory>(self.world(), self.entity());
         assert_eq!(
             inventory.items(),
