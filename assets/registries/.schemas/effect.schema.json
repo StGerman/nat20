@@ -363,7 +363,7 @@
                             "default": null
                         },
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`) or a lowered crit threshold (`crit(-N)`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -689,12 +689,13 @@
                     "type": "object",
                     "properties": {
                         "skill": {
-                            "description": "`<check kind or `all`> <modifier>` where the modifier is `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced outcome (`success`, ..., `critical_failure`) or `crit(-N)`.",
+                            "description": "`<check kind or `all`> <modifier>` where the modifier is `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced outcome (`success`, ..., `critical_failure`), `crit(-N)` or a proficiency (`proficiency`, `expertise`, `half_proficiency`).",
                             "type": "string",
                             "examples": [
                                 "perception advantage",
                                 "stealth+2",
-                                "all disadvantage"
+                                "all disadvantage",
+                                "initiative proficiency"
                             ]
                         }
                     },
@@ -706,12 +707,13 @@
                     "type": "object",
                     "properties": {
                         "saving_throw": {
-                            "description": "`<check kind or `all`> <modifier>` where the modifier is `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced outcome (`success`, ..., `critical_failure`) or `crit(-N)`.",
+                            "description": "`<check kind or `all`> <modifier>` where the modifier is `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced outcome (`success`, ..., `critical_failure`), `crit(-N)` or a proficiency (`proficiency`, `expertise`, `half_proficiency`).",
                             "type": "string",
                             "examples": [
                                 "perception advantage",
                                 "stealth+2",
-                                "all disadvantage"
+                                "all disadvantage",
+                                "initiative proficiency"
                             ]
                         }
                     },
@@ -723,7 +725,7 @@
                     "type": "object",
                     "properties": {
                         "attack_roll_modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`) or a lowered crit threshold (`crit(-N)`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
                             "type": "string",
                             "examples": [
                                 "advantage",

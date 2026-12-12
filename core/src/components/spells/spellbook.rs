@@ -20,6 +20,7 @@ use std::{
 use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use serde_with::serde_as;
 use strum::Display;
 
 use crate::{
@@ -38,7 +39,7 @@ use crate::{
         saving_throw::SavingThrowKind,
         spells::concentration::ConcentrationTracker,
     },
-    registry::registry::{ClassesRegistry, SpellsRegistry},
+    registry::registry::{ClassesRegistry, FeatsRegistry, SpellsRegistry},
     systems,
 };
 
@@ -239,11 +240,14 @@ pub enum SpellbookError {
     NotFound,
 }
 
+#[serde_as]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spellbook {
     /// Per-class spellcasting state.
     class_states: HashMap<ClassAndSubclass, ClassSpellcastingState>,
-    /// External sources (items/feats/race).
+    /// External sources (items/feats/race). Saved as a list of pairs, since a
+    /// source is not a string and JSON map keys have to be
+    #[serde_as(as = "Vec<(_, _)>")]
     granted: HashMap<GrantedSpellSource, GrantedSpellMap>,
     concentration: ConcentrationTracker,
 
@@ -925,13 +929,23 @@ impl ActionProvider for Spellbook {
             }
 
             match source {
-                SpellSource::Granted { level, .. } => {
+                SpellSource::Granted {
+                    source: granted_source,
+                    level,
+                } => {
                     let context = ActionContext::spell(spell_id.clone(), source.clone(), *level);
 
-                    actions.insert(
-                        spell.action().id().clone(),
-                        vec![(context, spell.action().resource_cost().clone())],
-                    );
+                    let mut resource_cost = spell.action().resource_cost().clone();
+                    if let GrantedSpellSource::Feat(feat_id) = granted_source
+                        && let Some(cost) = FeatsRegistry::get(feat_id)
+                            .and_then(|feat| feat.granted_spell_cost(*level))
+                    {
+                        for (resource, amount) in cost.iter() {
+                            resource_cost.insert(resource.clone(), amount.clone());
+                        }
+                    }
+
+                    actions.insert(spell.action().id().clone(), vec![(context, resource_cost)]);
                     continue;
                 }
 

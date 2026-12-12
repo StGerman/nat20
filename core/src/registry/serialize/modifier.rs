@@ -11,6 +11,7 @@ use crate::{
         dice::DiceSet,
         items::equipment::weapon::WeaponKind,
         modifier::{Modifiable, ModifierSource},
+        proficiency::{Proficiency, ProficiencyLevel},
         saving_throw::SavingThrowKind,
         skill::Skill,
     },
@@ -69,6 +70,10 @@ pub enum D20Modifier {
     Dice(DiceSet),
     ForceOutcome(D20CheckOutcome),
     CritThreshold(u8),
+    /// Proficiency in the check, adding the Proficiency Bonus (e.g. Alert's
+    /// `initiative proficiency`). Never lowers a better proficiency the check
+    /// already has
+    Proficiency(ProficiencyLevel),
 }
 
 impl Display for D20Modifier {
@@ -87,6 +92,9 @@ impl Display for D20Modifier {
                 write!(f, "{}", serde_plain::to_string(o).unwrap())
             }
             D20Modifier::CritThreshold(n) => write!(f, "crit(-{})", n),
+            D20Modifier::Proficiency(ProficiencyLevel::Expertise) => write!(f, "expertise"),
+            D20Modifier::Proficiency(ProficiencyLevel::Half) => write!(f, "half_proficiency"),
+            D20Modifier::Proficiency(ProficiencyLevel::Proficient) => write!(f, "proficiency"),
         }
     }
 }
@@ -116,7 +124,8 @@ impl_string_schema!(
     "D20Modifier",
     "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty \
          (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, \
-         `critical_failure`) or a lowered crit threshold (`crit(-N)`).",
+         `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check \
+         (`proficiency`, `expertise`, `half_proficiency`).",
     "examples": ["advantage", "+2", "+1d4", "crit(-1)"]
 );
 
@@ -136,6 +145,14 @@ impl D20Modifier {
             D20Modifier::CritThreshold(reduction) => {
                 check.add_crit_threshold_reduction(source, *reduction)
             }
+            D20Modifier::Proficiency(level) => {
+                let better = check
+                    .proficiency()
+                    .is_none_or(|current| current.level().multiplier() < level.multiplier());
+                if better {
+                    check.set_proficiency(Proficiency::new(*level, source));
+                }
+            }
         }
     }
 
@@ -147,6 +164,7 @@ impl D20Modifier {
             D20Modifier::Advantage(_) => check.advantage_tracker_mut().remove(source),
             D20Modifier::ForceOutcome(_) => check.clear_forced_outcome(),
             D20Modifier::CritThreshold(_) => check.remove_crit_threshold_reduction(source),
+            D20Modifier::Proficiency(_) => check.clear_proficiency_from(source),
         }
     }
 }
@@ -237,8 +255,9 @@ where
             "type": "string",
             "description": "`<check kind or `all`> <modifier>` where the modifier is \
                  `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced \
-                 outcome (`success`, ..., `critical_failure`) or `crit(-N)`.",
-            "examples": ["perception advantage", "stealth+2", "all disadvantage"]
+                 outcome (`success`, ..., `critical_failure`), `crit(-N)` or a proficiency \
+                 (`proficiency`, `expertise`, `half_proficiency`).",
+            "examples": ["perception advantage", "stealth+2", "all disadvantage", "initiative proficiency"]
         })
     }
 }
@@ -459,6 +478,9 @@ fn parse_d20_modifier(modifier_str: &str, full_input: &str) -> Result<D20Modifie
         "failure" => Ok(D20Modifier::ForceOutcome(D20CheckOutcome::Failure)),
         "critical_success" => Ok(D20Modifier::ForceOutcome(D20CheckOutcome::CriticalSuccess)),
         "critical_failure" => Ok(D20Modifier::ForceOutcome(D20CheckOutcome::CriticalFailure)),
+        "proficiency" => Ok(D20Modifier::Proficiency(ProficiencyLevel::Proficient)),
+        "expertise" => Ok(D20Modifier::Proficiency(ProficiencyLevel::Expertise)),
+        "half_proficiency" => Ok(D20Modifier::Proficiency(ProficiencyLevel::Half)),
         _ if modifier_str.contains('d') => modifier_str
             .trim_start_matches('+')
             .trim()

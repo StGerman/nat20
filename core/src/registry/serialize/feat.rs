@@ -1,4 +1,7 @@
-use std::{collections::HashSet, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashSet},
+    sync::Arc,
+};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -10,6 +13,7 @@ use crate::{
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
+        resource::ResourceAmountMap,
     },
     systems,
 };
@@ -59,6 +63,11 @@ pub struct FeatDefinition {
     /// Weapon proficiencies the feat grants.
     #[serde(default, skip_serializing_if = "HashSet::is_empty")]
     pub weapon_proficiencies: HashSet<WeaponCategory>,
+    /// What casting a levelled spell this feat grants costs on top of the
+    /// spell's own cost, keyed by spell level, e.g. Magic Initiate's level 1
+    /// spell spending its once-per-Long-Rest use. Cantrips are always free
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
 }
 
 impl From<FeatDefinition> for Feat {
@@ -72,5 +81,6 @@ impl From<FeatDefinition> for Feat {
             value.repeatable,
         )
         .with_training(value.armor_training, value.weapon_proficiencies)
+        .with_granted_spell_costs(value.granted_spell_costs)
     }
 }

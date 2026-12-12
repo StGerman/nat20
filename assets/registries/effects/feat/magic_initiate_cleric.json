@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.feat.magic_initiate.cleric",
+    "kind": "buff",
+    "description": "You can cast this feat's level 1 spell once without a spell slot, and regain the use when you finish a Long Rest.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.feat.magic_initiate.cleric",
+            "amount": 1
+        }
+    ]
+}

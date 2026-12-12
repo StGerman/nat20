@@ -1,4 +1,7 @@
-use std::{collections::HashSet, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashSet},
+    sync::Arc,
+};
 
 use hecs::{Entity, World};
 use serde::Deserialize;
@@ -8,6 +11,7 @@ use crate::{
         id::{EffectId, FeatId, IdProvider},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::LevelUpPrompt,
+        resource::ResourceAmountMap,
     },
     registry::serialize::feat::FeatDefinition,
 };
@@ -33,6 +37,8 @@ pub struct Feat {
     armor_training: HashSet<ArmorType>,
     /// Weapon proficiencies the feat grants, e.g. Martial weapons for the Protector.
     weapon_proficiencies: HashSet<WeaponCategory>,
+    /// Extra cost of casting a levelled spell this feat grants, by spell level
+    granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
 }
 
 impl Feat {
@@ -53,6 +59,7 @@ impl Feat {
             repeatable,
             armor_training: HashSet::new(),
             weapon_proficiencies: HashSet::new(),
+            granted_spell_costs: BTreeMap::new(),
         }
     }
 
@@ -65,6 +72,20 @@ impl Feat {
         self.armor_training = armor_training;
         self.weapon_proficiencies = weapon_proficiencies;
         self
+    }
+
+    /// Sets the extra cost of casting the levelled spells the feat grants.
+    pub fn with_granted_spell_costs(
+        mut self,
+        granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
+    ) -> Self {
+        self.granted_spell_costs = granted_spell_costs;
+        self
+    }
+
+    /// The extra cost of casting a spell of `level` that this feat grants
+    pub fn granted_spell_cost(&self, level: u8) -> Option<&ResourceAmountMap> {
+        self.granted_spell_costs.get(&level)
     }
 
     pub fn armor_training(&self) -> &HashSet<ArmorType> {

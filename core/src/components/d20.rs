@@ -278,6 +278,17 @@ impl D20Check {
         self.proficiency = Some(proficiency);
     }
 
+    /// Removes the proficiency if `source` granted it
+    pub fn clear_proficiency_from(&mut self, source: &ModifierSource) {
+        if self
+            .proficiency
+            .as_ref()
+            .is_some_and(|proficiency| proficiency.source() == source)
+        {
+            self.proficiency = None;
+        }
+    }
+
     pub fn roll(&self) -> D20CheckResult {
         let check: D20Check = self.clone();
 

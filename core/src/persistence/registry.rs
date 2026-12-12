@@ -381,6 +381,7 @@ fn remove_d20_check_modifiers(d20_check: &mut D20Check, source: &ModifierSource)
     d20_check.remove_modifier(source);
     d20_check.remove_crit_threshold_reduction(source);
     d20_check.remove_advantage(source);
+    d20_check.clear_proficiency_from(source);
     if let Some((outcome_source, _forced_outcome)) = d20_check.forced_outcome() {
         if outcome_source == source {
             d20_check.clear_forced_outcome();
