@@ -100,6 +100,7 @@
         "spell_list": [
             "nat20_core::spell.aid",
             "nat20_core::spell.bless",
+            "nat20_core::spell.command",
             "nat20_core::spell.cure_wounds",
             "nat20_core::spell.guidance",
             "nat20_core::spell.guiding_bolt",

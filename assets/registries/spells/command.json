@@ -1,0 +1,60 @@
+{
+    "id": "nat20_core::spell.command",
+    "description": "You speak a one-word command to a creature you can see within range. The target must succeed on a Wisdom saving throw or follow the command on its next turn. Choose the command from these options: Approach, Drop, Flee, Grovel, Halt. Using a Higher-Level Spell Slot: you can affect one additional creature for each spell slot level above 1.",
+    "summary": "One word to a creature within 60 feet (approach, drop, flee, grovel or halt): unless it makes a Wisdom save, it obeys on its next turn. One more creature for each slot level above 1.",
+    "_comment": "The Wisdom save is rolled and recorded; Grovel's Prone is applied. Following the command on the target's next turn (moving, dropping what it holds, ending its turn) is narrated, not enforced.",
+    "base_level": 1,
+    "school": "enchantment",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "variant": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ],
+            "variants": [
+                "nat20_core::variant.command.approach",
+                "nat20_core::variant.command.drop",
+                "nat20_core::variant.command.flee",
+                "nat20_core::variant.command.grovel",
+                "nat20_core::variant.command.halt"
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "spell_level",
+                "allow_duplicates": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
