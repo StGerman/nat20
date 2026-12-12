@@ -42,6 +42,10 @@ pub struct HitPoints {
     temp: Option<TemporaryHitPoints>,
     /// Bonuses to the maximum from effects, e.g. the Aid spell
     max_bonuses: Vec<(ModifierSource, u32)>,
+    /// Hit Points gained at every character level from effects, e.g. Dwarven
+    /// Toughness; counted into `max` when it is worked out from the levels
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    per_level_bonuses: Vec<(ModifierSource, u32)>,
 }
 
 impl HitPoints {
@@ -51,6 +55,7 @@ impl HitPoints {
             max,
             temp: None,
             max_bonuses: Vec::new(),
+            per_level_bonuses: Vec::new(),
         }
     }
 
@@ -60,6 +65,7 @@ impl HitPoints {
             max,
             temp: None,
             max_bonuses: Vec::new(),
+            per_level_bonuses: Vec::new(),
         }
     }
 
@@ -69,6 +75,7 @@ impl HitPoints {
             max,
             temp: Some(temp),
             max_bonuses: Vec::new(),
+            per_level_bonuses: Vec::new(),
         }
     }
 
@@ -96,6 +103,24 @@ impl HitPoints {
     pub fn add_max_bonus(&mut self, source: &ModifierSource, amount: u32) {
         self.remove_max_bonus(source);
         self.max_bonuses.push((source.clone(), amount));
+    }
+
+    /// Hit Points gained at every character level, summed over every source
+    pub fn per_level_bonus(&self) -> u32 {
+        self.per_level_bonuses.iter().map(|(_, bonus)| bonus).sum()
+    }
+
+    /// Adds `amount` Hit Points per character level from `source`, replacing an earlier
+    /// one from the same source. The maximum changes at the next `update_hit_points`.
+    pub fn add_per_level_bonus(&mut self, source: &ModifierSource, amount: u32) {
+        self.remove_per_level_bonus(source);
+        self.per_level_bonuses.push((source.clone(), amount));
+    }
+
+    /// Drops the per-level bonus from `source`
+    pub fn remove_per_level_bonus(&mut self, source: &ModifierSource) {
+        self.per_level_bonuses
+            .retain(|(bonus_source, _)| bonus_source != source);
     }
 
     /// Drops the bonus from `source`; current Hit Points above the new maximum are lost.

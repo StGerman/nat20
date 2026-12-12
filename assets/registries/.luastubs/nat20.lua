@@ -245,6 +245,7 @@ function D20Check:replace_modifier(new_modifier, source) end
 ---@field total integer
 ---@field modifiers ModifierResult
 ---@field action_id string?
+---@field selected_roll integer -- the d20 the result kept, before modifiers
 local D20CheckResult = {}
 
 ---@param dc D20CheckDC
@@ -267,6 +268,9 @@ function D20CheckResult:get_advantage(source) end
 ---@param source string
 ---@param force_use_new boolean
 function D20CheckResult:reroll_bonus(bonus, source, force_use_new) end
+
+--- Rolls the d20 again with the same modifiers and keeps the new roll.
+function D20CheckResult:reroll_d20() end
 
 ---@return string -- normal/advantage/disadvantage
 function D20CheckResult:roll_mode() end
@@ -370,6 +374,13 @@ function EngineState:can_afford_resource(entity, resource_id, amount) end
 ---@param amount string|integer
 ---@param source string
 function EngineState:add_resource(entity, resource_id, amount, source) end
+
+--- Spends `amount` of the resource; false, and nothing spent, if the entity can't afford it.
+---@param entity ScriptEntity
+---@param resource_id string
+---@param amount string|integer
+---@return boolean
+function EngineState:spend_resource(entity, resource_id, amount) end
 
 --- Removes the resource and every use of it the entity has left.
 ---@param entity ScriptEntity

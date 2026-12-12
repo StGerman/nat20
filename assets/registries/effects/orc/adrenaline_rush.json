@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.orc.adrenaline_rush",
+    "kind": "buff",
+    "description": "Temporary Hit Points equal to your Proficiency Bonus, from Adrenaline Rush.",
+    "modifiers": [
+        {
+            "temporary_hit_points": "proficiency_bonus"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.dwarf.dwarven_resilience",
+    "kind": "buff",
+    "description": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.",
+    "_comment": "The Advantage against the Poisoned condition is not implemented: a saving throw does not know which condition it guards against.",
+    "modifiers": [
+        {
+            "resistance": "poison resistance"
+        }
+    ]
+}

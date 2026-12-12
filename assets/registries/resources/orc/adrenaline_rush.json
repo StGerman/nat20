@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.orc.adrenaline_rush",
+    "kind": "flat",
+    "recharge": "short_rest"
+}

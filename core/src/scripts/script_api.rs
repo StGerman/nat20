@@ -443,11 +443,17 @@ impl UserData for D20CheckResult {
         fields.add_field_method_get("action_id", |_, this| {
             Ok(this.check.action().map(|action| action.to_string()))
         });
+        fields.add_field_method_get("selected_roll", |_, this| Ok(this.selected_roll));
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method("is_success", |_, this, dc: D20CheckDC| {
             Ok(this.is_success(&dc))
+        });
+
+        methods.add_method_mut("reroll_d20", |_, this, ()| {
+            *this = this.reroll();
+            Ok(())
         });
 
         methods.add_method_mut(
@@ -975,6 +981,20 @@ impl UserData for EngineState {
                     systems::helpers::get_component::<ResourceMap>(&this.world, entity.into())
                         .can_afford(&id, &amount),
                 )
+            },
+        );
+
+        methods.add_method_mut(
+            "spend_resource",
+            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                let amount = parse_resource_amount(amount)?;
+                Ok(systems::helpers::get_component_mut::<ResourceMap>(
+                    &mut this.world,
+                    entity.into(),
+                )
+                .spend(&id, &amount)
+                .is_ok())
             },
         );
 

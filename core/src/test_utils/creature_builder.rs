@@ -7,7 +7,8 @@ use crate::{
     components::{
         ai::PlayerControlledTag,
         faction::FactionSet,
-        id::{EntityIdentifier, FactionId},
+        id::{EntityIdentifier, FactionId, SpeciesId, SubspeciesId},
+        level_up::ChoiceItem,
         resource::RechargeRule,
         time::{EntityClock, TimeMode},
     },
@@ -17,7 +18,7 @@ use crate::{
         creature::{CharacterTemplate, MonsterTemplate},
     },
     registry::registry::MonstersRegistry,
-    systems,
+    systems::{self, level_up::LevelUpDecision},
     test_utils::fixtures::creatures::heroes,
 };
 
@@ -55,6 +56,39 @@ impl CreatureBuilder<CharacterTemplate> {
 
     pub fn level(&mut self, level: u8) -> &mut Self {
         self.template.levels = level;
+        self
+    }
+
+    /// Swaps the template's species (and subspecies, dropped when `None`), e.g.
+    /// `species("species.dwarf", None)`
+    pub fn species(&mut self, species: &str, subspecies: Option<&str>) -> &mut Self {
+        let species = LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+            "nat20_core",
+            species,
+        )));
+        let subspecies = subspecies.map(|subspecies| {
+            LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                "nat20_core",
+                subspecies,
+            )))
+        });
+        let mut decisions = Vec::new();
+        for decision in self.template.level_up_decisions.drain(..) {
+            match &decision {
+                LevelUpDecision::Choice { selected, .. }
+                    if matches!(selected.as_slice(), [ChoiceItem::Species(_)]) =>
+                {
+                    decisions.push(species.clone());
+                }
+                LevelUpDecision::Choice { selected, .. }
+                    if matches!(selected.as_slice(), [ChoiceItem::Subspecies(_)]) =>
+                {
+                    decisions.extend(subspecies.clone());
+                }
+                _ => decisions.push(decision),
+            }
+        }
+        self.template.level_up_decisions = decisions;
         self
     }
 }

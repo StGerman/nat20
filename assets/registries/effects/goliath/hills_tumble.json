@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.goliath.hills_tumble",
+    "kind": "buff",
+    "description": "When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "_comment": "Used on the first hit it can be: the engine has no moment to ask. A target already Prone does not spend a use.",
+    "on_action_result": [
+        {
+            "script": "nat20_core::script.effect.goliath.hills_tumble"
+        }
+    ]
+}

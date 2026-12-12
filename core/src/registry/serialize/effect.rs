@@ -460,6 +460,11 @@ pub enum EffectModifier {
     HitPointMaximum {
         hit_point_maximum: HealEquation,
     },
+    /// Raises the Hit Point maximum by the amount at every character level while
+    /// the effect lasts, levels gained later included (e.g. Dwarven Toughness)
+    HitPointsPerLevel {
+        hit_points_per_level: u32,
+    },
     Concentration {
         #[serde(default)]
         break_concentration: bool,
@@ -707,6 +712,31 @@ impl EffectModifier {
                     .remove_max_bonus(&source);
                 }
             },
+
+            EffectModifier::HitPointsPerLevel {
+                hit_points_per_level,
+            } => {
+                let max_before =
+                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
+                {
+                    let mut hit_points = systems::helpers::get_component_mut::<HitPoints>(
+                        &mut engine_state.world,
+                        entity,
+                    );
+                    match phase {
+                        EffectPhase::Apply => {
+                            hit_points.add_per_level_bonus(&source, *hit_points_per_level)
+                        }
+                        EffectPhase::Unapply => hit_points.remove_per_level_bonus(&source),
+                    }
+                }
+                systems::health::update_hit_points(&mut engine_state.world, entity);
+                let max_after =
+                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
+                if max_after > max_before {
+                    systems::health::heal(&mut engine_state.world, entity, max_after - max_before);
+                }
+            }
 
             EffectModifier::Concentration {
                 break_concentration,
