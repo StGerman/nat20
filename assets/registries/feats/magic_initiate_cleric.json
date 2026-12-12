@@ -1,0 +1,178 @@
+{
+    "id": "nat20_core::feat.magic_initiate.cleric",
+    "description": "Two Cantrips: you learn two cantrips of your choice from the Cleric spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat). Level 1 Spell: choose a level 1 spell from the same list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have. Spell Change: whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list. Repeatable: you can take this feat more than once, but you must choose a different spell list each time.",
+    "_comment": "Magic Initiate with the Cleric list, the one the SRD's Acolyte grants; one feat per list, so taking it again means a different list. Not modelled: choosing the spellcasting ability (granted spells use the highest of Intelligence, Wisdom and Charisma, the choice anyone would make), casting the level 1 spell with spell slots, and Spell Change.",
+    "effects": [
+        "nat20_core::effect.feat.magic_initiate.cleric"
+    ],
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.magic_initiate.cleric.cantrips",
+                "label": "Magic Initiate (Cleric): two cantrips",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.guidance",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.sacred_flame",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.spare_the_dying",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.thaumaturgy",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 2,
+                "allow_duplicates": false
+            }
+        },
+        {
+            "choice": {
+                "id": "choice.magic_initiate.cleric.spell",
+                "label": "Magic Initiate (Cleric): a level 1 spell",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.bless",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.command",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.cure_wounds",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.guiding_bolt",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.healing_word",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.shield_of_faith",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 1,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "granted_spell_costs": {
+        "1": {
+            "nat20_core::resource.feat.magic_initiate.cleric": 1
+        }
+    }
+}

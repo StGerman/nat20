@@ -107,6 +107,41 @@ pub fn set_subspecies(engine_state: &mut EngineState, entity: Entity, subspecies
     );
 }
 
+/// Traits the species and subspecies grant at a character level after the first, e.g.
+/// an Elf's lineage spells at levels 3 and 5 (level 1's come with the species itself)
+pub fn apply_species_level(engine_state: &mut EngineState, entity: Entity, level: u8) {
+    let Ok(species_id) = engine_state
+        .world
+        .get::<&SpeciesId>(entity)
+        .map(|id| (*id).clone())
+    else {
+        return;
+    };
+    if let Some(species) = SpeciesRegistry::get(&species_id) {
+        apply_species_base(
+            engine_state,
+            entity,
+            &species.base,
+            SpeciesIdentifier::Species(species.id.clone()),
+            level,
+        );
+    }
+    let subspecies_id = engine_state
+        .world
+        .get::<&Option<SubspeciesId>>(entity)
+        .ok()
+        .and_then(|id| (*id).clone());
+    if let Some(subspecies) = subspecies_id.and_then(|id| SubspeciesRegistry::get(&id)) {
+        apply_species_base(
+            engine_state,
+            entity,
+            &subspecies.base,
+            SpeciesIdentifier::Subspecies(subspecies.id.clone()),
+            level,
+        );
+    }
+}
+
 fn apply_species_base(
     engine_state: &mut EngineState,
     entity: Entity,

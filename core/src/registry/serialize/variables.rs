@@ -55,6 +55,15 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
                     as i32
             }) as Arc<VariableFunction>,
         ),
+        (
+            "proficiency_bonus".to_string(),
+            Arc::new(|world: &World, entity: Entity, _context: &ActionContext| {
+                // A monster's comes from its Challenge Rating; an entity with neither
+                // levels nor a Challenge Rating has no Proficiency Bonus
+                systems::helpers::level(world, entity)
+                    .map_or(0, |level| level.proficiency_bonus() as i32)
+            }) as Arc<VariableFunction>,
+        ),
     ]);
 
     let classes = ClassesRegistry::keys();

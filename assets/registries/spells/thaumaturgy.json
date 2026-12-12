@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::spell.thaumaturgy",
+    "description": "You manifest a minor wonder within range. You create one of the effects below within range. If you cast this spell multiple times, you can have up to three of its 1-minute effects active at a time. Altered Eyes: You alter the appearance of your eyes for 1 minute. Booming Voice: Your voice booms up to three times as loud as normal for 1 minute. For the duration, you have Advantage on Charisma (Intimidation) checks. Fire Play: You cause flames to flicker, brighten, dim, or change color for 1 minute. Invisible Hand: You instantaneously cause an unlocked door or window to fly open or slam shut. Phantom Sound: You create an instantaneous sound that originates from a point of your choice within range, such as a rumble of thunder, the cry of a raven, or ominous whispers. Tremors: You cause harmless tremors in the ground for 1 minute.",
+    "summary": "A minor wonder within 30 feet: a booming voice that helps you intimidate, changed eyes, dancing flames, a slammed door, a phantom sound or a tremor.",
+    "_comment": "Narrated but for Booming Voice, whose Advantage on Intimidation is an effect on the caster for 1 minute. The wonder is recorded on the caster; the cap of three 1-minute effects is not modelled.",
+    "base_level": 0,
+    "school": "transmutation",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "variant": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ],
+            "variants": [
+                "nat20_core::variant.thaumaturgy.altered_eyes",
+                "nat20_core::variant.thaumaturgy.booming_voice",
+                "nat20_core::variant.thaumaturgy.fire_play",
+                "nat20_core::variant.thaumaturgy.invisible_hand",
+                "nat20_core::variant.thaumaturgy.phantom_sound",
+                "nat20_core::variant.thaumaturgy.tremors"
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

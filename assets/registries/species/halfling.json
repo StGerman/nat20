@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::species.halfling",
+    "creature_type": "humanoid",
+    "size": "small",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Halfling. Brave, Halfling Nimbleness and Naturally Stealthy are written on the sheet in words and do nothing: core has no Frightened condition, already lets every creature move through another's space, and has no Hide action.",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.halfling.brave",
+            "nat20_core::effect.halfling.nimbleness",
+            "nat20_core::effect.halfling.luck",
+            "nat20_core::effect.halfling.naturally_stealthy"
+        ]
+    },
+    "actions_by_level": {},
+    "subspecies": [],
+    "speed": "30 feet"
+}

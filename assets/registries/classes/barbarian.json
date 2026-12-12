@@ -133,6 +133,14 @@
                                     [
                                         4,
                                         "nat20_core::item.handaxe"
+                                    ],
+                                    [
+                                        10,
+                                        "nat20_core::item.torch"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.oil"
                                     ]
                                 ],
                                 "money": "15 GP"

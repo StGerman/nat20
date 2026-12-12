@@ -15,6 +15,7 @@ use crate::{
         id::{EntityIdentifier, Name},
         spells::spellbook::Spellbook,
         scratchpad::Scratchpad,
+        vision::LightLevel,
     },
     engine::{
         action_prompt::{
@@ -43,6 +44,9 @@ pub struct EngineState {
     pub event_log: EventLog,
     pub event_dispatcher: EventDispatcher,
     pub entity_census: EntityCensus,
+    /// The light where the creatures are, before any light they carry (SRD 5.2.1,
+    /// "Vision and Light"); Bright unless the place says otherwise
+    pub ambient_light: LightLevel,
 }
 
 impl EngineState {
@@ -55,6 +59,7 @@ impl EngineState {
             event_log: EventLog::new(),
             event_dispatcher: EventDispatcher::new(),
             entity_census: EntityCensus::default(),
+            ambient_light: LightLevel::default(),
         }
     }
 

@@ -55,10 +55,13 @@ entry does; and the blocks already in the registry, for how a part is written (`
   `godmother`, or `none` when no box will.
 - **B4.** So is every other speed (`Climb Speed`), sense (`Darkvision`), damage resistance,
   immunity and vulnerability (`Resistance: Fire`, `Immunity: Poison`) and condition immunity
-  (`Immunity: Poisoned`). Today other speeds and senses are always dropped.
+  (`Immunity: Poisoned`). Darkvision 60 ft. is carried by `effect.senses.darkvision_60`; other
+  speeds and senses are dropped today.
 - **B5.** `stat_blocks_match_the_srd` compares the block, as the engine spawns it, with its seed
   row: Armor Class, Hit Points and hit dice, Speed, size, type, Challenge Rating, XP, Proficiency
-  Bonus, the six scores and every save and skill bonus. A CR 0 block states its XP
+  Bonus, Initiative, the six scores and every save and skill bonus. It does not yet compare attack
+  bonuses, damage or DCs: the seed holds them (`attacks`, `saves`, `escape_dcs`, `check_dcs`) for
+  the test that adds that comparison with the first batch of blocks. A CR 0 block states its XP
   (`"experience": 10`) when the SRD gives 10.
 - **B6.** Each action or trait that lays a condition or uses a rule of the box gets its own test
   in the batch's test file.

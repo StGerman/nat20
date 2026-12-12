@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.tiefling.infernal_resistance",
+    "kind": "buff",
+    "description": "You have Resistance to Fire damage.",
+    "modifiers": [
+        {
+            "resistance": "fire resistance"
+        }
+    ]
+}

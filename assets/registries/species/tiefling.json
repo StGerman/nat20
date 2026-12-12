@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::species.tiefling",
+    "creature_type": "humanoid",
+    "size": "medium",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Tiefling. Size is Medium only (the Small option is not offered). Fiendish Legacy is the subspecies; its spells come at character levels 3 and 5.",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.senses.darkvision_60",
+            "nat20_core::effect.tiefling.otherworldly_presence"
+        ]
+    },
+    "actions_by_level": {},
+    "subspecies": [
+        "nat20_core::subspecies.tiefling.abyssal",
+        "nat20_core::subspecies.tiefling.chthonic",
+        "nat20_core::subspecies.tiefling.infernal"
+    ],
+    "speed": "30 feet"
+}

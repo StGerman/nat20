@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.detect_magic",
+    "description": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell's school of magic. The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead. Concentration, up to 10 minutes.",
+    "summary": "You sense magic within 30 feet and can see its aura. Concentration, up to 10 minutes.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. Casting it as a Ritual is not offered; concentration is not tracked for a narrated spell.",
+    "base_level": 1,
+    "school": "divination",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

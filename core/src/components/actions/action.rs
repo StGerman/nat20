@@ -531,11 +531,16 @@ pub enum ActionPayloadComponent {
 pub struct ActionPayload {
     components: Vec<ActionPayloadComponent>,
     delivery: PayloadDelivery,
+    narrated: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum ActionPayloadError {
+    /// A payload with no components that isn't marked narrated, most likely a
+    /// mistake in the definition
     EmptyPayload,
+    /// A narrated payload has no mechanical effect, so it can't carry components
+    NarratedWithComponents,
 }
 
 impl ActionPayload {
@@ -546,6 +551,7 @@ impl ActionPayload {
         let payload = ActionPayload {
             components,
             delivery,
+            narrated: false,
         };
 
         if payload.is_empty() {
@@ -553,6 +559,31 @@ impl ActionPayload {
         } else {
             Ok(payload)
         }
+    }
+
+    /// A payload whose effect the engine records but doesn't model: the phase
+    /// still resolves its condition and reports a `Narrated` result with that
+    /// resolution for each target, and whoever tells the story narrates what
+    /// happened (e.g. Prestidigitation's harmless sensory effect). Takes the
+    /// components like `new` does, so a definition that lists any is refused
+    /// rather than silently dropped
+    pub fn narrated(
+        components: Vec<ActionPayloadComponent>,
+        delivery: PayloadDelivery,
+    ) -> Result<Self, ActionPayloadError> {
+        if !components.is_empty() {
+            return Err(ActionPayloadError::NarratedWithComponents);
+        }
+
+        Ok(ActionPayload {
+            components,
+            delivery,
+            narrated: true,
+        })
+    }
+
+    pub fn is_narrated(&self) -> bool {
+        self.narrated
     }
 
     pub fn is_empty(&self) -> bool {
@@ -740,6 +771,13 @@ pub struct LifeStateResult {
     pub new_life_state: Option<LifeState>,
 }
 
+/// The result of a narrated payload: nothing the engine models happened, only
+/// whether the phase's condition (if any) succeeded, for the story to tell
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NarratedResult {
+    pub resolution: ActionConditionResolution,
+}
+
 #[derive(Debug, Clone, PartialEq, Kinded, Serialize, Deserialize)]
 pub enum ActionResultComponent {
     Damage(DamageResult),
@@ -748,6 +786,7 @@ pub enum ActionResultComponent {
     Reaction(ReactionResult),
     Displacement(Option<Displacement>),
     LifeState(LifeStateResult),
+    Narrated(NarratedResult),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -778,6 +817,7 @@ impl ActionResult {
                 ActionResultComponent::Damage(damage) => return &damage.resolution,
                 ActionResultComponent::Effect(effect) => return &effect.resolution,
                 ActionResultComponent::LifeState(life_state) => return &life_state.resolution,
+                ActionResultComponent::Narrated(narrated) => return &narrated.resolution,
                 _ => {}
             }
         }

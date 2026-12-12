@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.elf.trance",
+    "kind": "buff",
+    "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness.",
+    "_comment": "Words only: the engine has no sleep, and a Long Rest takes no time it counts."
+}

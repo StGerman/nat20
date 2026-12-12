@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::subspecies.tiefling.abyssal",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.tiefling.abyssal_resistance",
+            "nat20_core::effect.tiefling.abyssal_cantrip"
+        ],
+        "3": [
+            "nat20_core::effect.tiefling.abyssal_ray_of_sickness"
+        ],
+        "5": [
+            "nat20_core::effect.tiefling.abyssal_hold_person"
+        ]
+    },
+    "resources_by_level": {
+        "3": [
+            {
+                "id": "nat20_core::resource.tiefling.abyssal_ray_of_sickness",
+                "budget": "1"
+            }
+        ],
+        "5": [
+            {
+                "id": "nat20_core::resource.tiefling.abyssal_hold_person",
+                "budget": "1"
+            }
+        ]
+    }
+}

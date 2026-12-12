@@ -77,6 +77,8 @@ mod tests {
                             (1, ItemId::new("nat20_core", "item.greatsword")),
                             (1, ItemId::new("nat20_core", "item.flail")),
                             (8, ItemId::new("nat20_core", "item.javelin")),
+                            (10, ItemId::new("nat20_core", "item.torch")),
+                            (2, ItemId::new("nat20_core", "item.oil")),
                         ],
                         money: "4 GP".to_string(),
                     },

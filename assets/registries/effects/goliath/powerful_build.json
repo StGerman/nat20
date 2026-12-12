@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.goliath.powerful_build",
+    "kind": "buff",
+    "description": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.",
+    "_comment": "Words only: core has no grappling and no carrying capacity."
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.orc.relentless_endurance",
+    "kind": "buff",
+    "description": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
+    "_comment": "Always used when it is available: dropping to 1 Hit Point is never worse than to 0.",
+    "pre_death": [
+        {
+            "script": "nat20_core::script.effect.orc.relentless_endurance"
+        }
+    ]
+}

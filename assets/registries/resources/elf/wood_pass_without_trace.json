@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.elf.wood_pass_without_trace",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

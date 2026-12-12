@@ -8,7 +8,7 @@ use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    components::effects::effect_manager::EffectManager,
+    components::{effects::effect_manager::EffectManager, vision::LightLevel},
     engine::{
         encounter::{Encounter, EncounterId},
         engine_state::EngineState,
@@ -42,6 +42,7 @@ pub fn save_engine_state<'engine>(
         encounters: &engine_state.encounters,
         prompts: &engine_state.prompts,
         geometry: engine_state.geometry.identifier.clone(),
+        ambient_light: engine_state.ambient_light,
     };
 
     match target.into() {
@@ -90,6 +91,7 @@ pub fn load_engine_state(
         event_log: save_file.event_log,
         event_dispatcher: EventDispatcher::default(),
         entity_census: save_file.entity_directory,
+        ambient_light: save_file.ambient_light,
     };
 
     // End condition listeners are closures, so the dispatcher can't be saved
@@ -118,6 +120,7 @@ struct SaveFileRef<'engine> {
     event_log: &'engine EventLog,
     entity_directory: &'engine EntityCensus,
     geometry: String,
+    ambient_light: LightLevel,
 }
 
 pub enum SaveFileTarget {
@@ -175,6 +178,9 @@ pub struct SaveFile {
     pub event_log: EventLog,
     pub entity_directory: EntityCensus,
     pub geometry: String,
+    /// Older saves have none: Bright
+    #[serde(default)]
+    pub ambient_light: LightLevel,
 
     #[serde(skip)]
     pub path: PathBuf,

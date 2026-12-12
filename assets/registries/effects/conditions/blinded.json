@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.condition.blinded",
+    "kind": "debuff",
+    "description": "Blinded: you can't see and automatically fail any ability check that requires sight. Attack rolls against you have Advantage, and your attack rolls have Disadvantage.",
+    "_comment": "SRD 5.2.1, Conditions > Blinded. The vision system (systems::vision) gives the attack-roll Disadvantage and the Advantage against you, the same way it does for a creature in Darkness, so two blind sides cancel. The automatic failure of an ability check that requires sight is left to the narrator: a check doesn't say whether it needs sight.",
+    "modifiers": []
+}

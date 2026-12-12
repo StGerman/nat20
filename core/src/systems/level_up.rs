@@ -313,6 +313,16 @@ fn resolve_level_up_prompt(
                             systems::class::increment_class_level(engine_state, entity, class_id)
                                 .map_err(LevelUpPromptError::ClassLevelUpError)?,
                         );
+
+                        // Level 1's species traits come when the species is set
+                        let level = systems::helpers::get_component::<CharacterLevels>(
+                            &engine_state.world,
+                            entity,
+                        )
+                        .total_level();
+                        if level > 1 {
+                            systems::species::apply_species_level(engine_state, entity, level);
+                        }
                     }
                     ChoiceItem::Subclass(subclass_id) => {
                         systems::class::set_subclass(engine_state, entity, subclass_id)

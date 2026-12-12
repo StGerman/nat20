@@ -245,6 +245,7 @@ function D20Check:replace_modifier(new_modifier, source) end
 ---@field total integer
 ---@field modifiers ModifierResult
 ---@field action_id string?
+---@field selected_roll integer -- the d20 the result kept, before modifiers
 local D20CheckResult = {}
 
 ---@param dc D20CheckDC
@@ -267,6 +268,12 @@ function D20CheckResult:get_advantage(source) end
 ---@param source string
 ---@param force_use_new boolean
 function D20CheckResult:reroll_bonus(bonus, source, force_use_new) end
+
+--- Rolls again the one d20 that shows `face` and keeps the new die in its place; the
+--- kept roll follows the roll mode, the modifiers stay. False when no die shows `face`.
+---@param face integer
+---@return boolean
+function D20CheckResult:reroll_die_showing(face) end
 
 ---@return string -- normal/advantage/disadvantage
 function D20CheckResult:roll_mode() end
@@ -371,6 +378,13 @@ function EngineState:can_afford_resource(entity, resource_id, amount) end
 ---@param source string
 function EngineState:add_resource(entity, resource_id, amount, source) end
 
+--- Spends `amount` of the resource; false, and nothing spent, if the entity can't afford it.
+---@param entity ScriptEntity
+---@param resource_id string
+---@param amount string|integer
+---@return boolean
+function EngineState:spend_resource(entity, resource_id, amount) end
+
 --- Removes the resource and every use of it the entity has left.
 ---@param entity ScriptEntity
 ---@param resource_id string
@@ -382,6 +396,13 @@ function EngineState:remove_resource(entity, resource_id) end
 ---@param dc table
 ---@param callback fun(engine_state: EngineState, success: boolean, result: D20CheckResult)
 function EngineState:saving_throw(entity, saving_throw, dc, callback) end
+
+--- Whether `viewer` can see `target`: not Blinded, and the target not in Darkness as the
+--- viewer sees it (Darkvision included)
+---@param viewer ScriptEntity
+---@param target ScriptEntity
+---@return boolean
+function EngineState:can_see(viewer, target) end
 
 --- Whether it is `entity`'s turn; always true outside combat
 ---@param entity ScriptEntity

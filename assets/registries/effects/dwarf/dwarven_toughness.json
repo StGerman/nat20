@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.dwarf.dwarven_toughness",
+    "kind": "buff",
+    "description": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.",
+    "modifiers": [
+        {
+            "hit_points_per_level": 1
+        }
+    ]
+}

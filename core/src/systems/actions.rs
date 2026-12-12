@@ -243,7 +243,12 @@ pub fn action_usable(
     }
 
     if let Some(item) = &action_context.item
-        && systems::inventory::item_count(&engine_state.world, actor, item) == 0
+        && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
+            || systems::inventory::item_count(
+                &engine_state.world,
+                actor,
+                &systems::inventory::spent_item(item),
+            ) == 0)
     {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
@@ -463,7 +468,8 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
 
     // A consumable is used up as its action starts
     if let Some(item) = &action_data.context.item {
-        systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), item);
+        let spent = systems::inventory::spent_item(item);
+        systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &spent);
     }
 
     let phases = action.perform(engine_state, action_data);

@@ -23,7 +23,7 @@ use crate::{
             PreDamageMitigationHook, PreDeathHook, ResourceCostHook, RestHook, SpeedHook,
             TurnStartHook, UnapplyEffectHook,
         },
-        id::{ActionId, EffectId, EntityIdentifier, IdProvider, ScriptId, SpellId},
+        id::{ActionId, EffectId, EntityIdentifier, IdProvider, ResourceId, ScriptId, SpellId},
         modifier::ModifierSource,
         saving_throw::SavingThrowKind,
         skill::Skill,
@@ -642,9 +642,19 @@ fn repeat_apply_condition_callback() -> EventCallback {
 }
 
 /// Represents an action that is granted by an effect, such as a spell or a special action.
+/// A spell comes first: an untagged action entry would also match a spell's `id`
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum EffectGrantedAction {
-    Action { id: ActionId },
-    Spell { id: SpellId, level: u8 },
+    Spell {
+        id: SpellId,
+        level: u8,
+        /// A resource the spell spends one of when cast this way, e.g. a species'
+        /// "once without a spell slot, regained on a Long Rest"
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        uses: Option<ResourceId>,
+    },
+    Action {
+        id: ActionId,
+    },
 }

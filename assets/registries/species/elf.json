@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::species.elf",
+    "creature_type": "humanoid",
+    "size": "medium",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elf. Elven Lineage is the subspecies; its spells come at character levels 3 and 5. Fey Ancestry and Trance are words only.",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.senses.darkvision_60",
+            "nat20_core::effect.elf.fey_ancestry",
+            "nat20_core::effect.elf.trance"
+        ]
+    },
+    "actions_by_level": {},
+    "subspecies": [
+        "nat20_core::subspecies.elf.drow",
+        "nat20_core::subspecies.elf.high",
+        "nat20_core::subspecies.elf.wood"
+    ],
+    "speed": "30 feet",
+    "prompts": [
+        {
+            "skill_proficiency": {
+                "skills": [
+                    "insight",
+                    "perception",
+                    "survival"
+                ],
+                "choices": 1,
+                "source": "nat20_core::species.elf"
+            }
+        }
+    ]
+}

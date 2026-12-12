@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.light.hooded_lantern",
+    "kind": "buff",
+    "stacking_policy": "replace",
+    "description": "A lit Hooded Lantern: Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 30,
+                "dim_feet": 30
+            }
+        }
+    ]
+}

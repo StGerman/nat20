@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::subspecies.gnome.rock",
+    "_comment": "The clockwork devices (10 minutes of Prestidigitation, three at a time) are not implemented; the narrator may tell them.",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.gnome.rock_mending",
+            "nat20_core::effect.gnome.rock_prestidigitation"
+        ]
+    }
+}

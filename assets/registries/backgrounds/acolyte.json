@@ -5,8 +5,7 @@
         "intelligence",
         "wisdom"
     ],
-    "_comment": "Placeholder feat",
-    "feat": "nat20_core::feat.fighting_style.archery",
+    "feat": "nat20_core::feat.magic_initiate.cleric",
     "skill_proficiencies": [
         "insight",
         "religion"

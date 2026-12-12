@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.thaumaturgy.booming_voice",
+    "kind": "buff",
+    "description": "Your voice booms up to three times as loud as normal. You have Advantage on Charisma (Intimidation) checks.",
+    "modifiers": [
+        {
+            "skill": "intimidation advantage"
+        }
+    ]
+}

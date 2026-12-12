@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::variant.command.halt",
+    "description": "On its turn, the target doesn't move and takes no action or Bonus Action.",
+    "phases": []
+}

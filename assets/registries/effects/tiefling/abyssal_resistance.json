@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.tiefling.abyssal_resistance",
+    "kind": "buff",
+    "description": "You have Resistance to Poison damage.",
+    "modifiers": [
+        {
+            "resistance": "poison resistance"
+        }
+    ]
+}

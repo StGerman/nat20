@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.gnome.rock_prestidigitation",
+    "kind": "buff",
+    "description": "You know the Prestidigitation cantrip.",
+    "_comment": "Casting it with a spell slot is not offered; the spellcasting ability is the highest of Intelligence, Wisdom and Charisma.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.prestidigitation",
+            "level": 0
+        }
+    ]
+}

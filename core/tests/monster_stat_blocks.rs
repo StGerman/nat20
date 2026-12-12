@@ -201,9 +201,14 @@ mod tests {
                         .get(&skill)
                         .proficiency()
                         .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
-                let stated = expected["skills"]
-                    .get(key)
-                    .map_or_else(|| modifier(&skill.ability()), as_i32);
+                // The seed holds Initiative on the AC line, not among the skills.
+                let stated = if skill == Skill::Initiative {
+                    as_i32(&expected["initiative"])
+                } else {
+                    expected["skills"]
+                        .get(key)
+                        .map_or_else(|| modifier(&skill.ability()), as_i32)
+                };
                 assert_eq!(bonus, stated, "{id} {key}");
             }
         }

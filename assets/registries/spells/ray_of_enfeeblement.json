@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.ray_of_enfeeblement",
+    "description": "A beam of enervating energy shoots from you toward a creature within range. The target must make a Constitution saving throw. On a successful save, the target has Disadvantage on the next attack roll it makes until the start of your next turn. On a failed save, the target has Disadvantage on Strength-based D20 Tests for the duration. During that time, it also subtracts 1d8 from all its damage rolls. The target repeats the save at the end of each of its turns, ending the spell on a success. Concentration, up to 1 minute.",
+    "summary": "A creature within 60 feet is weakened unless it makes a Constitution save: Disadvantage on Strength rolls and 1d8 less damage. Concentration, up to 1 minute.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. The save, the Disadvantage on Strength-based tests and the 1d8 off damage are not modelled yet; the spell is cast at the caster and the narrator names the target.",
+    "base_level": 2,
+    "school": "necromancy",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

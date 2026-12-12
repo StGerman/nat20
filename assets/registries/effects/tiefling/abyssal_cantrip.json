@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.tiefling.abyssal_cantrip",
+    "kind": "buff",
+    "description": "You know the Poison Spray cantrip.",
+    "_comment": "Casting it with a spell slot is not offered; the spellcasting ability is the highest of Intelligence, Wisdom and Charisma.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.poison_spray",
+            "level": 0
+        }
+    ]
+}

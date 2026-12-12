@@ -100,15 +100,18 @@
         "spell_list": [
             "nat20_core::spell.aid",
             "nat20_core::spell.bless",
+            "nat20_core::spell.command",
             "nat20_core::spell.cure_wounds",
             "nat20_core::spell.guidance",
             "nat20_core::spell.guiding_bolt",
             "nat20_core::spell.healing_word",
             "nat20_core::spell.hold_person",
             "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.mending",
             "nat20_core::spell.sacred_flame",
             "nat20_core::spell.shield_of_faith",
-            "nat20_core::spell.spare_the_dying"
+            "nat20_core::spell.spare_the_dying",
+            "nat20_core::spell.thaumaturgy"
         ]
     },
     "effects_by_level": {},
@@ -162,6 +165,10 @@
                                     [
                                         1,
                                         "nat20_core::item.mace"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lamp"
                                     ]
                                 ],
                                 "money": "7 GP"

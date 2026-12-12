@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::variant.command.flee",
+    "description": "The target spends its turn moving away from you by the fastest available means.",
+    "phases": []
+}

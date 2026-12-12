@@ -1,0 +1,12 @@
+{
+    "item": {
+        "id": "nat20_core::item.hooded_lantern",
+        "name": "Hooded Lantern",
+        "description": "A Hooded Lantern burns Oil as fuel, casting Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. Lighting it burns one flask of Oil.",
+        "weight": "2 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.light_hooded_lantern",
+    "uses_up": "nat20_core::item.oil"
+}

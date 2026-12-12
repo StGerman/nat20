@@ -19,12 +19,46 @@ pub mod creatures {
                 level_up::ChoiceItem,
                 modifier::KeyedModifiable,
                 skill::SkillSet,
+                spells::spellbook::{GrantedSpellSource, SpellSource},
             },
             entities::creature::CharacterTemplate,
             registry::registry::ClassesRegistry,
         };
 
         use super::*;
+
+        /// A spell the Magic Initiate feat for `list` ("cleric" or "wizard") grants
+        fn magic_initiate_spell(list: &str, id: &str, level: u8) -> ChoiceItem {
+            ChoiceItem::Spell(
+                SpellId::new("nat20_core", id),
+                SpellSource::Granted {
+                    source: GrantedSpellSource::Feat(FeatId::new(
+                        "nat20_core",
+                        &format!("feat.magic_initiate.{list}"),
+                    )),
+                    level,
+                },
+            )
+        }
+
+        /// Magic Initiate's two cantrips from `list`
+        pub fn magic_initiate_cantrips(list: &str, cantrips: [&str; 2]) -> LevelUpDecision {
+            LevelUpDecision::from_choice(
+                format!("choice.magic_initiate.{list}.cantrips"),
+                cantrips
+                    .iter()
+                    .map(|id| magic_initiate_spell(list, id, 0))
+                    .collect(),
+            )
+        }
+
+        /// Magic Initiate's level 1 spell from `list`
+        pub fn magic_initiate_level_1(list: &str, spell: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice_with_id(
+                format!("choice.magic_initiate.{list}.spell"),
+                magic_initiate_spell(list, spell, 1),
+            )
+        }
 
         pub fn add_initiative(world: &mut World, entity: Entity) {
             systems::helpers::get_component_mut::<SkillSet>(world, entity).add_modifier(
@@ -72,6 +106,8 @@ pub mod creatures {
                             items: vec![
                                 (1, ItemId::new("nat20_core", "item.greataxe")),
                                 (4, ItemId::new("nat20_core", "item.handaxe")),
+                                (10, ItemId::new("nat20_core", "item.torch")),
+                                (2, ItemId::new("nat20_core", "item.oil")),
                             ],
                             money: "15 GP".to_string(),
                         },
@@ -252,6 +288,8 @@ pub mod creatures {
                                 (1, ItemId::new("nat20_core", "item.greatsword")),
                                 (1, ItemId::new("nat20_core", "item.flail")),
                                 (8, ItemId::new("nat20_core", "item.javelin")),
+                                (10, ItemId::new("nat20_core", "item.torch")),
+                                (2, ItemId::new("nat20_core", "item.oil")),
                             ],
                             money: "4 GP".to_string(),
                         },
@@ -432,6 +470,8 @@ pub mod creatures {
                         "nat20_core",
                         "background.sage",
                     ))),
+                    magic_initiate_cantrips("wizard", ["spell.prestidigitation", "spell.mending"]),
+                    magic_initiate_level_1("wizard", "spell.longstrider"),
                     LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                         "nat20_core",
                         "class.wizard",
@@ -590,6 +630,8 @@ pub mod creatures {
                         "nat20_core",
                         "background.acolyte",
                     ))),
+                    magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.mending"]),
+                    magic_initiate_level_1("cleric", "spell.command"),
                     LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
                     LevelUpDecision::AbilityScores(
                         ClassesRegistry::get(&cleric)
@@ -611,6 +653,7 @@ pub mod creatures {
                             items: vec![
                                 (1, ItemId::new("nat20_core", "item.shield")),
                                 (1, ItemId::new("nat20_core", "item.mace")),
+                                (1, ItemId::new("nat20_core", "item.lamp")),
                             ],
                             money: "7 GP".to_string(),
                         },
@@ -686,6 +729,8 @@ pub mod creatures {
                         "nat20_core",
                         "background.acolyte",
                     ))),
+                    magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.mending"]),
+                    magic_initiate_level_1("cleric", "spell.command"),
                     LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                         "nat20_core",
                         "class.warlock",

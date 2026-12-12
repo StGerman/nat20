@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.pass_without_trace",
+    "description": "You radiate a concealing aura in a 30-foot Emanation for the duration. While in the aura, you and each creature you choose have a +10 bonus to Dexterity (Stealth) checks and leave no tracks. Concentration, up to 1 hour.",
+    "summary": "You and those you choose within 30 feet get +10 to Stealth and leave no tracks. Concentration, up to 1 hour.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. Hide and Stealth are out of the engine's scope, so the +10 is not applied; concentration is not tracked for a narrated spell.",
+    "base_level": 2,
+    "school": "abjuration",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -363,6 +363,8 @@ pub fn update_hit_points(world: &mut World, entity: Entity) {
             }
         }
 
+        new_hp += hit_points.per_level_bonus() * total_level as u32;
+
         hit_points.update_max(new_hp);
     }
 

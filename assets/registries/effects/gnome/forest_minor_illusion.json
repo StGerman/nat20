@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.gnome.forest_minor_illusion",
+    "kind": "buff",
+    "description": "You know the Minor Illusion cantrip.",
+    "_comment": "Casting it with a spell slot is not offered; the spellcasting ability is the highest of Intelligence, Wisdom and Charisma.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.minor_illusion",
+            "level": 0
+        }
+    ]
+}

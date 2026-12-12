@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.halfling.luck",
+    "kind": "buff",
+    "description": "When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.",
+    "_comment": "Always rerolls: a 1 is never the better roll. Covers attack rolls, saving throws and every check core rolls as a skill (Initiative included).",
+    "on_attack_roll": [
+        {
+            "script": "nat20_core::script.effect.halfling.luck"
+        }
+    ],
+    "on_saving_throw": [
+        {
+            "script": "nat20_core::script.effect.halfling.luck"
+        }
+    ],
+    "on_skill_check": [
+        {
+            "script": "nat20_core::script.effect.halfling.luck"
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.feat.alert",
+    "kind": "buff",
+    "description": "Initiative Proficiency: you add your Proficiency Bonus to Initiative rolls.",
+    "modifiers": [
+        {
+            "skill": "initiative proficiency"
+        }
+    ]
+}

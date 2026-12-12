@@ -5,11 +5,12 @@ use crate::{
         id::ItemId,
         items::{
             equipment::{loadout::TryEquipError, slots::EquipmentSlot},
-            inventory::{Inventory, InventoryItemIdentifier},
+            inventory::{Inventory, InventoryItemIdentifier, ItemInstance},
             money::{MonetaryValue, MonetaryValueError},
         },
     },
     engine::engine_state::EngineState,
+    registry::registry::ItemsRegistry,
     systems,
 };
 
@@ -123,6 +124,15 @@ pub fn item_count(world: &World, entity: Entity, item: &ItemId) -> usize {
     world
         .get::<&Inventory>(entity)
         .map_or(0, |inventory| inventory.count(item))
+}
+
+/// The item an action in `item`'s context uses up: the item itself, or what it burns
+/// (a Lamp's Oil)
+pub fn spent_item(item: &ItemId) -> ItemId {
+    match ItemsRegistry::get(item) {
+        Some(ItemInstance::Consumable(consumable)) => consumable.spent_item().clone(),
+        _ => item.clone(),
+    }
 }
 
 pub fn use_up_item(world: &mut World, entity: Entity, item: &ItemId) -> bool {

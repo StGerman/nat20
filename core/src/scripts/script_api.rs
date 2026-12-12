@@ -443,11 +443,16 @@ impl UserData for D20CheckResult {
         fields.add_field_method_get("action_id", |_, this| {
             Ok(this.check.action().map(|action| action.to_string()))
         });
+        fields.add_field_method_get("selected_roll", |_, this| Ok(this.selected_roll));
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method("is_success", |_, this, dc: D20CheckDC| {
             Ok(this.is_success(&dc))
+        });
+
+        methods.add_method_mut("reroll_die_showing", |_, this, face: u8| {
+            Ok(this.reroll_die_showing(face))
         });
 
         methods.add_method_mut(
@@ -457,6 +462,13 @@ impl UserData for D20CheckResult {
                 new_result.add_modifier(parse_source(&source)?, parse_modifier(&modifier)?);
 
                 if force_use_new || new_result.total() > this.total() {
+                    // The dice thrown before stay on the record
+                    new_result.rerolled = this
+                        .rerolled
+                        .iter()
+                        .chain(this.rolls.iter())
+                        .copied()
+                        .collect();
                     *this = new_result;
                 }
 
@@ -979,6 +991,20 @@ impl UserData for EngineState {
         );
 
         methods.add_method_mut(
+            "spend_resource",
+            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                let amount = parse_resource_amount(amount)?;
+                Ok(systems::helpers::get_component_mut::<ResourceMap>(
+                    &mut this.world,
+                    entity.into(),
+                )
+                .spend(&id, &amount)
+                .is_ok())
+            },
+        );
+
+        methods.add_method_mut(
             "remove_resource",
             |_, this, (entity, resource_id): (ScriptEntity, String)| {
                 let id = parse_id::<ResourceId>(&resource_id)?;
@@ -1315,6 +1341,13 @@ impl UserData for EngineState {
                     let engine_state = scope.create_userdata_ref_mut(this)?;
                     callback.call::<()>((engine_state, success, result.clone()))
                 })
+            },
+        );
+
+        methods.add_method(
+            "can_see",
+            |_, this, (viewer, target): (ScriptEntity, ScriptEntity)| {
+                Ok(systems::vision::can_see(this, viewer.into(), target.into()))
             },
         );
 

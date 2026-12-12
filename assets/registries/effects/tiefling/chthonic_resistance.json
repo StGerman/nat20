@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.tiefling.chthonic_resistance",
+    "kind": "buff",
+    "description": "You have Resistance to Necrotic damage.",
+    "modifiers": [
+        {
+            "resistance": "necrotic resistance"
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.druidcraft",
+    "description": "Whispering to the spirits of nature, you create one of the following effects within range. Weather Sensor: you create a Tiny, harmless sensory effect that predicts what the weather will be at your location for the next 24 hours. Bloom: you instantly make a flower blossom, a seed pod open, or a leaf bud bloom. Sensory Effect: you create a harmless sensory effect, such as falling leaves, spectral dancing fairies, a gentle breeze, the sound of an animal, or the faint odor of skunk; it must fit in a 5-foot Cube. Fire Play: you light or snuff out a candle, a torch, or a campfire.",
+    "summary": "A small trick of nature within 30 feet: tomorrow's weather, a bloom, a breeze or a smell, a candle lit or snuffed.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. Lighting a Torch this way does not light the engine's Torch item.",
+    "base_level": 0,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

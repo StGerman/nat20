@@ -38,6 +38,7 @@ use crate::{
         speed::Speed,
         spells::spellbook::Spellbook,
         time::TimeDuration,
+        vision::{Darkvision, LightRadius, LightSources},
     },
     engine::{action_prompt::ActionData, engine_state::EngineState},
     registry::{
@@ -460,6 +461,21 @@ pub enum EffectModifier {
     HitPointMaximum {
         hit_point_maximum: HealEquation,
     },
+    /// Raises the Hit Point maximum by the amount at every character level while
+    /// the effect lasts, levels gained later included (e.g. Dwarven Toughness).
+    /// Characters only: a monster's maximum does not come from levels
+    HitPointsPerLevel {
+        hit_points_per_level: u32,
+    },
+    /// Light the creature casts around itself while the effect lasts (a lit Torch,
+    /// Lamp or Lantern)
+    Light {
+        light: LightRadius,
+    },
+    /// Darkvision to this range in feet while the effect lasts; the longest range counts
+    Darkvision {
+        darkvision_feet: u32,
+    },
     Concentration {
         #[serde(default)]
         break_concentration: bool,
@@ -707,6 +723,61 @@ impl EffectModifier {
                     .remove_max_bonus(&source);
                 }
             },
+
+            EffectModifier::Light { light } => {
+                if engine_state.world.get::<&LightSources>(entity).is_err() {
+                    let _ = engine_state
+                        .world
+                        .insert_one(entity, LightSources::default());
+                }
+                let sources = systems::helpers::get_component_mut::<LightSources>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                match phase {
+                    EffectPhase::Apply => sources.add(source.clone(), *light),
+                    EffectPhase::Unapply => sources.remove(&source),
+                }
+            }
+
+            EffectModifier::Darkvision { darkvision_feet } => {
+                if engine_state.world.get::<&Darkvision>(entity).is_err() {
+                    let _ = engine_state.world.insert_one(entity, Darkvision::default());
+                }
+                let darkvision = systems::helpers::get_component_mut::<Darkvision>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                match phase {
+                    EffectPhase::Apply => darkvision.add(source.clone(), *darkvision_feet),
+                    EffectPhase::Unapply => darkvision.remove(&source),
+                }
+            }
+
+            EffectModifier::HitPointsPerLevel {
+                hit_points_per_level,
+            } => {
+                let max_before =
+                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
+                {
+                    let mut hit_points = systems::helpers::get_component_mut::<HitPoints>(
+                        &mut engine_state.world,
+                        entity,
+                    );
+                    match phase {
+                        EffectPhase::Apply => {
+                            hit_points.add_per_level_bonus(&source, *hit_points_per_level)
+                        }
+                        EffectPhase::Unapply => hit_points.remove_per_level_bonus(&source),
+                    }
+                }
+                systems::health::update_hit_points(&mut engine_state.world, entity);
+                let max_after =
+                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
+                if max_after > max_before {
+                    systems::health::heal(&mut engine_state.world, entity, max_after - max_before);
+                }
+            }
 
             EffectModifier::Concentration {
                 break_concentration,

@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::species.goliath",
+    "creature_type": "humanoid",
+    "size": "medium",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goliath. One giant ancestry, Hill's Tumble. Large Form comes at level 5, past where species traits are applied (level 1 only).",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.goliath.powerful_build"
+        ]
+    },
+    "actions_by_level": {},
+    "_todo_species": [
+        "nat20_core::subspecies.goliath.cloud",
+        "nat20_core::subspecies.goliath.fire",
+        "nat20_core::subspecies.goliath.frost",
+        "nat20_core::subspecies.goliath.stone",
+        "nat20_core::subspecies.goliath.storm"
+    ],
+    "subspecies": [
+        "nat20_core::subspecies.goliath.hill"
+    ],
+    "speed": "35 feet"
+}

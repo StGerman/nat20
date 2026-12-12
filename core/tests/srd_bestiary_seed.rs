@@ -37,8 +37,9 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
                 "Redirect Attack",
                 "nat20_core::action.monster.redirect_attack",
             ),
+            ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[("Darkvision", "own-hero")],
+        &[],
     ),
     (
         "goblin_minion",
@@ -46,8 +47,9 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
         &[
             ("Dagger", "nat20_core::item.dagger"),
             ("Nimble Escape", "nat20_core::action.monster.nimble_escape"),
+            ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[("Darkvision", "own-hero")],
+        &[],
     ),
     (
         "goblin_warrior",
@@ -56,8 +58,9 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
             ("Scimitar", "nat20_core::item.scimitar"),
             ("Shortbow", "nat20_core::item.shortbow"),
             ("Nimble Escape", "nat20_core::effect.monster.nimble_escape"),
+            ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[("Darkvision", "own-hero")],
+        &[],
     ),
 ];
 

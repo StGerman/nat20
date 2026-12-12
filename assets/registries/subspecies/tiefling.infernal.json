@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::subspecies.tiefling.infernal",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.tiefling.infernal_resistance",
+            "nat20_core::effect.tiefling.infernal_cantrip"
+        ],
+        "3": [
+            "nat20_core::effect.tiefling.infernal_hellish_rebuke"
+        ],
+        "5": [
+            "nat20_core::effect.tiefling.infernal_darkness"
+        ]
+    },
+    "resources_by_level": {
+        "3": [
+            {
+                "id": "nat20_core::resource.tiefling.infernal_hellish_rebuke",
+                "budget": "1"
+            }
+        ],
+        "5": [
+            {
+                "id": "nat20_core::resource.tiefling.infernal_darkness",
+                "budget": "1"
+            }
+        ]
+    }
+}

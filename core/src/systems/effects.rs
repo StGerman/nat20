@@ -303,7 +303,7 @@ fn apply_and_replace(
                 // TODO: Might need some work under the hood
                 systems::actions::add_action(&mut engine_state.world, entity, id);
             }
-            EffectGrantedAction::Spell { id, level } => {
+            EffectGrantedAction::Spell { id, level, .. } => {
                 let _ = systems::spells::add_spell(
                     engine_state,
                     entity,
@@ -349,7 +349,7 @@ pub fn remove_effect(
                 EffectGrantedAction::Action { id } => {
                     systems::actions::remove_action(&mut engine_state.world, entity, id);
                 }
-                EffectGrantedAction::Spell { id, level } => {
+                EffectGrantedAction::Spell { id, level, .. } => {
                     let _ = systems::spells::remove_spell(
                         engine_state,
                         entity,

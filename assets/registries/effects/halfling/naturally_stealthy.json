@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.halfling.naturally_stealthy",
+    "kind": "buff",
+    "description": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you.",
+    "_comment": "Words only: Hide and Stealth are not in core."
+}

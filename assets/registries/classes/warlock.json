@@ -147,7 +147,8 @@
             "nat20_core::spell.hex",
             "nat20_core::spell.hold_person",
             "nat20_core::spell.misty_step",
-            "nat20_core::spell.poison_spray"
+            "nat20_core::spell.poison_spray",
+            "nat20_core::spell.prestidigitation"
         ]
     },
     "effects_by_level": {},
