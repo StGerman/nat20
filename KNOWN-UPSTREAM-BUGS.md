@@ -17,7 +17,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | Turn-boundary lifetimes are handed over to encounter participants only; an outsider's effect can wait for a turn that never comes | `systems/combat.rs`, `handover_lifetimes` | Read | Open |
 | A redirect also rewrites later area phases: an ally already in the area takes it twice and the boss none (Ice Knife) | `components/actions/execution.rs`, `run` and `PhaseState::retarget` | Read | Open |
 | Two instances of one Stack-policy effect (Restrained from a net and from Web) key their modifiers on the same effect id, so ending one removes the Speed and roll modifiers while the other stays | `registry/serialize/effect.rs`, `EffectModifier::evaluate` | Read | Open |
-| The test scenario forces initiative order with +20 a place, which a d20 roll plus a Dexterity gap can beat, so a test can start with the wrong creature (`concentration_expiry` failed once in CI on core #103) | `test_utils/scenario.rs`, `ScenarioEncounterBuilder::build` | Seen | Fixed, core #104 |
+| The test scenario forces initiative order with +20 a place, which a d20 roll plus a Dexterity gap can beat, so a test can start with the wrong creature (`concentration_expiry` failed once in CI on core #103) | `test_utils/scenario.rs`, `ScenarioEncounterBuilder::build` | Seen | Fixed, `354b1b5` (core #104) |
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
 
 ## Keeping it current

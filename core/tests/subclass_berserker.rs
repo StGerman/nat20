@@ -1,6 +1,5 @@
 extern crate nat20_core;
 
-use hecs::Entity;
 use nat20_core::{
     components::{
         d20::{D20CheckKind, D20CheckOutcome},
@@ -48,22 +47,7 @@ fn berserker_turn() -> Scenario {
         .encounter()
         .initiative_order(vec!["barbarian", "target"])
         .build();
-    let barbarian = scenario.entity("barbarian");
-    // Initiative is rolled, so the Fighter may still go first
-    while current(&scenario) != barbarian {
-        let entity = current(&scenario);
-        nat20_core::systems::combat::end_turn(&mut scenario.engine_state, entity);
-        scenario.engine_state.update(0.0);
-    }
     scenario
-}
-
-fn current(scenario: &Scenario) -> Entity {
-    scenario
-        .engine_state
-        .encounter_for_entity(scenario.entity("barbarian"))
-        .unwrap()
-        .current_entity()
 }
 
 /// The Berserker, raging or not, hits the target `hits` times in one turn, the first

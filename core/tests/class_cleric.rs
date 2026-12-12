@@ -399,8 +399,6 @@ fn guiding_bolt_lasts_until_the_end_of_the_casters_next_turn() {
         .encounter()
         .initiative_order(vec!["cleric", "brute", "fighter", "goblin"])
         .build();
-    // The forced order spaces initiative by 20, which a level 10 Barbarian's Advantage and
-    // Dexterity can still overtake, so the turns follow the encounter's real order.
     let current = |scenario: &Scenario| {
         scenario
             .engine_state
@@ -413,9 +411,6 @@ fn guiding_bolt_lasts_until_the_end_of_the_casters_next_turn() {
         nat20_core::systems::combat::end_turn(&mut scenario.engine_state, entity);
         scenario.engine_state.update(0.0);
     };
-    while current(&scenario) != scenario.entity("cleric") {
-        end_current_turn(&mut scenario);
-    }
     scenario.probe("cleric").d20_force_outcome(
         D20CheckKind::AttackRoll(AttackSource::Spell),
         D20CheckOutcome::Success,
