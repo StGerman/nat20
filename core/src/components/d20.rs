@@ -335,6 +335,7 @@ impl D20Check {
         D20CheckResult {
             check,
             rolls,
+            rerolled: Vec::new(),
             selected_roll,
             outcome,
             crit_threshold,
@@ -538,6 +539,10 @@ pub enum D20Error {
 pub struct D20CheckResult {
     pub check: D20Check,
     pub rolls: Vec<u8>,
+    /// Faces rolled and then rerolled away (e.g. a 1 under the Halfling's Luck), in
+    /// order, so the record keeps every d20 that was thrown
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rerolled: Vec<u8>,
     pub selected_roll: u8,
     pub outcome: Option<D20CheckOutcome>,
     pub crit_threshold: u8,
@@ -598,6 +603,7 @@ impl D20CheckResult {
         let Some(index) = self.rolls.iter().position(|roll| *roll == face) else {
             return false;
         };
+        self.rerolled.push(face);
         self.rolls[index] = rng::rng().random_range(1..=20) as u8;
         self.selected_roll = match self.check.advantage_tracker.roll_mode() {
             RollMode::Advantage => *self.rolls.iter().max().unwrap(),

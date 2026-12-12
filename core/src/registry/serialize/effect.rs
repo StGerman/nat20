@@ -668,23 +668,31 @@ impl EffectModifier {
             EffectModifier::TemporaryHitPoints {
                 temporary_hit_points,
             } => {
-                if let Some(context) = context {
-                    let amount =
-                        (temporary_hit_points.function)(&mut engine_state.world, entity, context)
+                let source = ModifierSource::Effect(effect_id.clone());
+                match phase {
+                    EffectPhase::Apply => {
+                        if let Some(context) = context {
+                            let amount = (temporary_hit_points.function)(
+                                &mut engine_state.world,
+                                entity,
+                                context,
+                            )
                             .evaluate()
                             .total() as u32;
-                    let hit_points = systems::helpers::get_component_mut::<HitPoints>(
-                        &mut engine_state.world,
-                        entity,
-                    );
-                    let source = ModifierSource::Effect(effect_id.clone());
-                    match phase {
-                        EffectPhase::Apply => {
-                            hit_points.set_temp(TemporaryHitPoints::new(amount, &source));
+                            systems::helpers::get_component_mut::<HitPoints>(
+                                &mut engine_state.world,
+                                entity,
+                            )
+                            .set_temp(TemporaryHitPoints::new(amount, &source));
                         }
-                        EffectPhase::Unapply => {
-                            hit_points.clear_temp(&source);
-                        }
+                    }
+                    // An effect ends with no action context, and its Temporary Hit Points end with it
+                    EffectPhase::Unapply => {
+                        systems::helpers::get_component_mut::<HitPoints>(
+                            &mut engine_state.world,
+                            entity,
+                        )
+                        .clear_temp(&source);
                     }
                 }
             }

@@ -85,6 +85,20 @@ fn luck_rerolls_a_1_and_keeps_the_new_roll() {
     rng::seed(seed);
     scenario.probe("halfling").d20_check(&athletics());
     assert_eq!(last_d20(&scenario, "halfling"), second);
+    let rerolled = scenario
+        .event_filter()
+        .actor("halfling")
+        .filter()
+        .iter()
+        .find_map(|event| match &event.kind {
+            EventKind::D20CheckPerformed { result, .. } => Some(result.rerolled.clone()),
+            _ => None,
+        });
+    assert_eq!(
+        rerolled,
+        Some(vec![1]),
+        "the record keeps the 1 that was thrown"
+    );
 }
 
 #[test]

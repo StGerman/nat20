@@ -1,8 +1,16 @@
 extern crate nat20_core;
 
 use nat20_core::{
-    components::{damage::DamageType, health::hit_points::HitPoints},
-    systems::time::RestKind,
+    components::{
+        ability::Ability,
+        d20::{D20CheckKind, D20CheckOutcome},
+        damage::DamageType,
+        health::hit_points::HitPoints,
+        id::EffectId,
+        saving_throw::SavingThrowKind,
+        time::TimeMode,
+    },
+    systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -78,4 +86,54 @@ fn relentless_endurance_drops_the_orc_to_1_hit_point_once_per_long_rest() {
         .revive()
         .rest(RestKind::Long)
         .assert_resource(ENDURANCE_USES, Operator::Equal(1));
+}
+
+#[test]
+fn adrenaline_rush_temporary_hit_points_end_with_its_effect() {
+    let mut scenario = Scenario::new();
+    orc(&mut scenario);
+    scenario.act("orc", ADRENALINE_RUSH).perform();
+    assert_eq!(temp_hp(&mut scenario), 2);
+    let entity = scenario.entity("orc");
+    systems::effects::remove_effects_by_id(
+        &mut scenario.engine_state,
+        entity,
+        &EffectId::from("effect.orc.adrenaline_rush"),
+    );
+    assert_eq!(temp_hp(&mut scenario), 0);
+}
+
+#[test]
+fn an_orc_barbarian_spends_one_of_relentless_endurance_and_relentless_rage_per_drop() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("orc", "hero.barbarian")
+        .species("species.orc", None)
+        .level(11)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario.probe("orc").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution)),
+        D20CheckOutcome::Success,
+    );
+    scenario.act("orc", "action.barbarian.rage").perform();
+    // Force, since Rage resists Slashing
+    let hp = scenario.probe("orc").hp();
+    scenario.probe("orc").damage(hp, DamageType::Force);
+
+    // Whichever runs first saves the orc, and the other one is not spent
+    let saves = scenario
+        .event_filter()
+        .actor("orc")
+        .d20_dc(
+            D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution)),
+            10,
+        )
+        .filter()
+        .len();
+    let endurance_left = scenario.probe("orc").resource(ENDURANCE_USES);
+    match (scenario.probe("orc").hp(), endurance_left, saves) {
+        (1, 0, 0) | (22, 1, 1) => {}
+        other => panic!("both features spent on one drop: (hp, endurance uses, saves) = {other:?}"),
+    }
 }
