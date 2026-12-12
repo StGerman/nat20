@@ -71,8 +71,8 @@ pub enum D20Modifier {
     ForceOutcome(D20CheckOutcome),
     CritThreshold(u8),
     /// Proficiency in the check, adding the Proficiency Bonus (e.g. Alert's
-    /// `initiative proficiency`). Never lowers a better proficiency the check
-    /// already has
+    /// `initiative proficiency`). The check uses the best proficiency it has,
+    /// and removing this one leaves the others
     Proficiency(ProficiencyLevel),
 }
 
@@ -257,7 +257,7 @@ where
                  `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), a forced \
                  outcome (`success`, ..., `critical_failure`), `crit(-N)` or a proficiency \
                  (`proficiency`, `expertise`, `half_proficiency`).",
-            "examples": ["perception advantage", "stealth+2", "all disadvantage", "initiative proficiency"]
+            "examples": ["perception advantage", "stealth+2", "all disadvantage"]
         })
     }
 }

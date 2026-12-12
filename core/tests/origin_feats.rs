@@ -464,3 +464,39 @@ fn magic_initiate_casts_its_level_1_spell_once_per_long_rest() {
         .assert_resource(free_cast, Operator::Equal(1))
         .assert_action_available("action.command");
 }
+
+/// A spell the cleric prepares and also took with Magic Initiate keeps its slot
+/// casts beside the free one
+#[test]
+fn magic_initiate_adds_a_free_cast_beside_the_class_casts_of_the_same_spell() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(3)
+        .spawn();
+    let cleric = scenario.entity("cleric");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        cleric,
+        &id("nat20_core::spell.bless"),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Feat(id(MAGIC_INITIATE_CLERIC)),
+            level: 1,
+        },
+    )
+    .unwrap();
+
+    let actions = systems::actions::all_actions(&scenario.engine_state, cleric);
+    let bless = &actions[&id("nat20_core::action.bless")];
+    let granted = bless
+        .iter()
+        .filter(|(context, _)| {
+            matches!(
+                context.spell.as_ref().map(|spell| &spell.source),
+                Some(SpellSource::Granted { .. })
+            )
+        })
+        .count();
+    assert_eq!(granted, 1, "{bless:#?}");
+    assert!(bless.len() > granted, "no slot casts left: {bless:#?}");
+}

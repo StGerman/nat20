@@ -20,7 +20,6 @@ use std::{
 use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use serde_with::serde_as;
 use strum::Display;
 
 use crate::{
@@ -194,7 +193,7 @@ pub enum GrantedSpellSource {
 }
 
 /// A class-independent spell source (items/feats/race/boons).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GrantedSpellMap {
     /// Spells that are castable without being prepared/known by any class state.
     /// These do not consume spell slots. The value is the level at which they are
@@ -240,14 +239,44 @@ pub enum SpellbookError {
     NotFound,
 }
 
-#[serde_as]
+fn granted_as_pairs<S: serde::Serializer>(
+    granted: &HashMap<GrantedSpellSource, GrantedSpellMap>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.collect_seq(granted.iter())
+}
+
+fn granted_from_pairs_or_map<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<HashMap<GrantedSpellSource, GrantedSpellMap>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Granted {
+        Pairs(Vec<(GrantedSpellSource, GrantedSpellMap)>),
+        /// Saves written before the pairs could only hold an empty map
+        Map(HashMap<String, GrantedSpellMap>),
+    }
+
+    match Granted::deserialize(deserializer)? {
+        Granted::Pairs(pairs) => Ok(pairs.into_iter().collect()),
+        Granted::Map(map) if map.is_empty() => Ok(HashMap::new()),
+        Granted::Map(_) => Err(serde::de::Error::custom(
+            "granted spells saved as a map with keys; expected a list of pairs",
+        )),
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spellbook {
     /// Per-class spellcasting state.
     class_states: HashMap<ClassAndSubclass, ClassSpellcastingState>,
     /// External sources (items/feats/race). Saved as a list of pairs, since a
-    /// source is not a string and JSON map keys have to be
-    #[serde_as(as = "Vec<(_, _)>")]
+    /// source is not a string and JSON map keys have to be; an older save's
+    /// `{}` still loads
+    #[serde(
+        serialize_with = "granted_as_pairs",
+        deserialize_with = "granted_from_pairs_or_map"
+    )]
     granted: HashMap<GrantedSpellSource, GrantedSpellMap>,
     concentration: ConcentrationTracker,
 
