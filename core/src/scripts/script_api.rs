@@ -470,9 +470,6 @@ impl UserData for D20CheckResult {
                         .copied()
                         .collect();
                     *this = new_result;
-                } else {
-                    // The dice thrown and not kept stay on the record too
-                    this.rerolled.extend(new_result.rolls);
                 }
 
                 Ok(())

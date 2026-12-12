@@ -2,7 +2,7 @@
     "id": "nat20_core::action.orc.adrenaline_rush",
     "description": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus. You can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
     "summary": "Dash as a Bonus Action and gain Temporary Hit Points equal to your Proficiency Bonus.",
-    "_comment": "The Temporary Hit Points last until spent, as core keeps every source's; the effect that granted them leaves the sheet after 8 hours, the length of a Long Rest.",
+    "_comment": "The Temporary Hit Points last until spent or a Long Rest ends; the effect that granted them leaves the sheet after 8 hours, and a second use replaces it.",
     "kind": {
         "standard": {
             "phases": [

@@ -121,3 +121,14 @@ fn an_orc_barbarian_spends_one_of_relentless_endurance_and_relentless_rage_per_d
         other => panic!("both features spent on one drop: (hp, endurance uses, saves) = {other:?}"),
     }
 }
+
+#[test]
+fn adrenaline_rush_temporary_hit_points_last_until_a_long_rest() {
+    let mut scenario = Scenario::new();
+    orc(&mut scenario);
+    scenario.act("orc", ADRENALINE_RUSH).perform();
+    scenario.probe("orc").rest(RestKind::Short);
+    assert_eq!(temp_hp(&mut scenario), 2, "a Short Rest leaves them");
+    scenario.probe("orc").rest(RestKind::Long);
+    assert_eq!(temp_hp(&mut scenario), 0, "a Long Rest ends them");
+}

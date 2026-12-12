@@ -196,6 +196,11 @@ impl HitPoints {
         }
     }
 
+    /// Drops the Temporary Hit Points, whatever their source, e.g. at the end of a Long Rest
+    pub fn clear_all_temp(&mut self) {
+        self.temp = None;
+    }
+
     pub fn clear_temp(&mut self, source: &ModifierSource) {
         if let Some(temp) = &self.temp
             && &temp.source == source

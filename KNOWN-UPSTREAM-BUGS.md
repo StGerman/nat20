@@ -20,6 +20,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | The test scenario forces initiative order with +20 a place, which a d20 roll plus a Dexterity gap can beat, so a test can start with the wrong creature (`concentration_expiry` failed once in CI on core #103) | `test_utils/scenario.rs`, `ScenarioEncounterBuilder::build` | Seen | Fixed, `354b1b5` (core #104) |
 | A creature with a granted spell (from an item, feat, species or effect) can't be saved: the spellbook's granted spells are a map keyed by an enum, and JSON map keys must be strings | `components/spells/spellbook.rs`, `Spellbook::granted` | Seen | Fixed, `bb534b8` (core #106) |
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
+| Temporary Hit Points never end: nothing clears them at the end of a Long Rest, and the effect modifier's Unapply arm can't run (it waits for an action context an ending effect never has), so False Life's outlast every rest | `systems/time.rs`, `on_rest_end`; `registry/serialize/effect.rs`, `EffectModifier::TemporaryHitPoints` | Seen | Fixed for the Long Rest (core #107); the dead Unapply arm is left as upstream wrote it, since the SRD keeps them past their effect |
 
 ## Keeping it current
 

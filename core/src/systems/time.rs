@@ -6,7 +6,7 @@ use tracing::{debug, error, info};
 
 use crate::{
     components::{
-        health::hit_point_dice::HitPointDice,
+        health::{hit_point_dice::HitPointDice, hit_points::HitPoints},
         id::EntityIdentifier,
         resource::RechargeRule,
         time::{EntityClock, TimeMode, TimeStep, TurnBoundary},
@@ -302,6 +302,10 @@ pub fn on_rest_end(
                 let new_life_state = systems::health::heal_full(world, entity);
                 if let Ok(mut hit_point_dice) = world.get::<&mut HitPointDice>(entity) {
                     hit_point_dice.restore_all();
+                }
+                // Temporary Hit Points last until spent or a Long Rest ends (SRD 5.2.1)
+                if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
+                    hit_points.clear_all_temp();
                 }
                 // The 16-hour wait before the next Long Rest counts from here. Effects
                 // with a duration end as the rest's hours pass, which the caller advances;
