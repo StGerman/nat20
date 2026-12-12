@@ -1,12 +1,11 @@
 //! Seeing by the light (SRD 5.2.1, "Vision and Light", "Blinded" and "Unseen Attackers
-//! and Targets"). A place's light is the engine's ambient light raised by any light a
-//! creature carries; Darkvision sees one step brighter within its range. A creature
+//! and Targets"). A creature's light is the engine's ambient light raised by any light a
+//! creature carries near it; Darkvision sees one step brighter within its range. A creature
 //! trying to see something in Darkness is Blinded: its attack rolls against what it
 //! can't see have Disadvantage, and attacks against it by what it can't see have
 //! Advantage, so when neither side sees the other the two cancel.
 
 use hecs::Entity;
-use parry3d::na::Point3;
 use uom::si::length::foot;
 
 use crate::{
@@ -33,19 +32,25 @@ fn source(id: &str) -> ModifierSource {
     ModifierSource::Effect(EffectId::from(id))
 }
 
-/// The light at `point`: the ambient light, or the brightest light a creature casts there
-pub fn light_at(engine_state: &EngineState, point: Point3<f32>) -> LightLevel {
+/// The light on `target`: the ambient light, or the brightest light a creature casts on
+/// it, measured between the two creatures' spaces (as Darkvision's range is)
+pub fn light_on(engine_state: &EngineState, target: Entity) -> LightLevel {
     let mut light = engine_state.ambient_light;
-    for (entity, sources) in engine_state.world.query::<(Entity, &LightSources)>().iter() {
+    for (carrier, sources) in engine_state.world.query::<(Entity, &LightSources)>().iter() {
         if sources.is_empty() {
             continue;
         }
-        let Some(distance) =
-            systems::geometry::distance_entity_point(&engine_state.world, entity, point)
-        else {
-            continue;
+        let feet = if carrier == target {
+            0.0
+        } else {
+            let Some(distance) =
+                systems::geometry::distance_between_entities(&engine_state.world, carrier, target)
+            else {
+                continue;
+            };
+            distance.get::<foot>()
         };
-        if let Some(cast) = sources.light_at(distance.get::<foot>()) {
+        if let Some(cast) = sources.light_at(feet) {
             light = light.max(cast);
         }
     }
@@ -62,10 +67,7 @@ pub fn darkvision_feet(engine_state: &EngineState, entity: Entity) -> u32 {
 
 /// The light at `target` as `viewer` sees it, Darkvision included
 pub fn light_seen(engine_state: &EngineState, viewer: Entity, target: Entity) -> LightLevel {
-    let Some(position) = systems::geometry::get_foot_position(&engine_state.world, target) else {
-        return engine_state.ambient_light;
-    };
-    let light = light_at(engine_state, position);
+    let light = light_on(engine_state, target);
     let darkvision = darkvision_feet(engine_state, viewer);
     if light < LightLevel::Bright && darkvision > 0 {
         let within = if viewer == target {
@@ -109,12 +111,18 @@ pub fn apply_to_attack(
 }
 
 /// Lightly Obscured: Disadvantage on a Wisdom (Perception) check made where the creature
-/// sees only Dim Light, and in Darkness too
+/// sees only Dim Light or Darkness, and while it is Blinded. A check names no target, so
+/// the light is judged where the creature stands; what it looks at in the dark is the
+/// narrator's call
 pub fn apply_to_check(engine_state: &EngineState, entity: Entity, check: &mut D20Check) {
     if !matches!(check.kind(), D20CheckKind::Skill(Skill::Perception)) {
         return;
     }
-    if light_seen(engine_state, entity, entity) < LightLevel::Bright {
+    if systems::effects::has_effect(engine_state, entity, &EffectId::from(BLINDED)) {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Disadvantage, source(BLINDED));
+    } else if light_seen(engine_state, entity, entity) < LightLevel::Bright {
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Disadvantage, source(OBSCURED));

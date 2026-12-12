@@ -74,6 +74,7 @@ pub fn get_mut(world: &mut World, entity: Entity, kind: D20CheckKind) -> &mut D2
 /// so dice modifiers (such as Guidance) do not count.
 pub fn passive_score(engine_state: &EngineState, entity: Entity, skill: Skill) -> i32 {
     let mut check = (*get(&engine_state.world, entity, D20CheckKind::Skill(skill))).clone();
+    systems::vision::apply_to_check(engine_state, entity, &mut check);
     check.apply_pre_roll_hooks(engine_state, entity);
     let modifiers: i32 = check.modifiers().values().map(flat_part).sum();
     let advantage = match check.advantage_tracker().roll_mode() {

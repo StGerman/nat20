@@ -96,7 +96,7 @@ impl LightSources {
     }
 }
 
-/// Darkvision ranges, one entry per source; the longest counts
+/// Darkvision ranges, one entry per effect instance; the longest counts
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Darkvision {
     ranges: Vec<(ModifierSource, u32)>,
@@ -104,12 +104,14 @@ pub struct Darkvision {
 
 impl Darkvision {
     pub fn add(&mut self, source: ModifierSource, feet: u32) {
-        self.remove(&source);
         self.ranges.push((source, feet));
     }
 
+    /// Drops one entry from `source` (one effect instance ends, the others stay)
     pub fn remove(&mut self, source: &ModifierSource) {
-        self.ranges.retain(|(s, _)| s != source);
+        if let Some(index) = self.ranges.iter().position(|(s, _)| s == source) {
+            self.ranges.remove(index);
+        }
     }
 
     /// The longest range in feet, 0 with none

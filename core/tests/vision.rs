@@ -178,6 +178,53 @@ fn dim_light_gives_disadvantage_on_perception_but_not_on_attacks() {
 }
 
 #[test]
+fn dim_light_lowers_passive_perception_by_5() {
+    let mut scenario = scenario(LightLevel::Bright);
+    let fighter = scenario.entity("fighter");
+    let bright = systems::d20::passive_score(&scenario.engine_state, fighter, Skill::Perception);
+    scenario.engine_state.ambient_light = LightLevel::Dim;
+    let dim = systems::d20::passive_score(&scenario.engine_state, fighter, Skill::Perception);
+    assert_eq!(dim, bright - 5);
+}
+
+#[test]
+fn a_blinded_creature_has_disadvantage_on_perception_in_bright_light() {
+    let mut scenario = scenario(LightLevel::Bright);
+    scenario.probe("fighter").apply_effect(vision::BLINDED);
+    assert_eq!(perception(&mut scenario, "fighter"), RollMode::Disadvantage);
+}
+
+#[test]
+fn darkvision_stays_while_another_instance_of_its_effect_lasts() {
+    let mut scenario = scenario(LightLevel::Darkness);
+    let fighter = scenario.entity("fighter");
+    let darkvision = "effect.senses.darkvision_60";
+    scenario
+        .probe("fighter")
+        .apply_effect(darkvision)
+        .apply_effect(darkvision);
+    let removed = systems::effects::remove_effects_by_id(
+        &mut scenario.engine_state,
+        fighter,
+        &EffectId::from(darkvision),
+    );
+    assert_eq!(removed.len(), 2);
+    assert_eq!(vision::darkvision_feet(&scenario.engine_state, fighter), 0);
+
+    scenario
+        .probe("fighter")
+        .apply_effect(darkvision)
+        .apply_effect(darkvision);
+    let first = systems::effects::effects(&scenario.engine_state.world, fighter)
+        .iter()
+        .find(|(_, instance)| instance.effect_id == EffectId::from(darkvision))
+        .map(|(id, _)| id.clone())
+        .expect("an instance");
+    systems::effects::remove_effect(&mut scenario.engine_state, fighter, &first);
+    assert_eq!(vision::darkvision_feet(&scenario.engine_state, fighter), 60);
+}
+
+#[test]
 fn bright_light_gives_no_disadvantage_on_perception() {
     let mut scenario = scenario(LightLevel::Bright);
     assert_eq!(perception(&mut scenario, "fighter"), RollMode::Normal);
@@ -336,6 +383,7 @@ fn species_and_monsters_carry_their_darkvision() {
         "wolf",
         "mastiff",
         "giant_rat",
+        "goblin_minion",
     ] {
         scenario
             .spawn_monster(monster, &format!("monster.{monster}"))
