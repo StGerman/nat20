@@ -20,7 +20,6 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | The test scenario forces initiative order with +20 a place, which a d20 roll plus a Dexterity gap can beat, so a test can start with the wrong creature (`concentration_expiry` failed once in CI on core #103) | `test_utils/scenario.rs`, `ScenarioEncounterBuilder::build` | Seen | Fixed, `354b1b5` (core #104) |
 | A creature with a granted spell (from an item, feat, species or effect) can't be saved: the spellbook's granted spells are a map keyed by an enum, and JSON map keys must be strings | `components/spells/spellbook.rs`, `Spellbook::granted` | Seen | Fixed, `bb534b8` (core #106) |
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
-| An effect's Temporary Hit Points never end with the effect: Unapply clears them only with an action context, which an ending effect never has (False Life's outlast its hour) | `registry/serialize/effect.rs`, `EffectModifier::TemporaryHitPoints` | Seen | Fixed, `7343de7` (core #107); False Life now lasts 8 hours and replaces an earlier casting |
 
 ## Keeping it current
 

@@ -1,12 +1,10 @@
 {
     "id": "nat20_core::effect.false_life",
     "kind": "buff",
-    "stacking_policy": "replace",
     "description": "You've bolstered yourself with a necromantic facsimile of life, granting you temporary hit points for the duration.",
     "modifiers": [
         {
             "temporary_hit_points": "2d4 + (4 + 5 * (spell_level - 1))"
         }
-    ],
-    "_comment": "The spell is Instantaneous: the Temporary Hit Points last until spent or 8 hours, the length of a Long Rest, and end with the effect; a second casting replaces the first."
+    ]
 }

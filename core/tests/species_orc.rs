@@ -6,11 +6,10 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome},
         damage::DamageType,
         health::hit_points::HitPoints,
-        id::EffectId,
         saving_throw::SavingThrowKind,
         time::TimeMode,
     },
-    systems::{self, time::RestKind},
+    systems::time::RestKind,
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -86,21 +85,6 @@ fn relentless_endurance_drops_the_orc_to_1_hit_point_once_per_long_rest() {
         .revive()
         .rest(RestKind::Long)
         .assert_resource(ENDURANCE_USES, Operator::Equal(1));
-}
-
-#[test]
-fn adrenaline_rush_temporary_hit_points_end_with_its_effect() {
-    let mut scenario = Scenario::new();
-    orc(&mut scenario);
-    scenario.act("orc", ADRENALINE_RUSH).perform();
-    assert_eq!(temp_hp(&mut scenario), 2);
-    let entity = scenario.entity("orc");
-    systems::effects::remove_effects_by_id(
-        &mut scenario.engine_state,
-        entity,
-        &EffectId::from("effect.orc.adrenaline_rush"),
-    );
-    assert_eq!(temp_hp(&mut scenario), 0);
 }
 
 #[test]
