@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.senses.darkvision_60",
+    "kind": "buff",
+    "description": "Darkvision 60 ft.: within 60 feet you see in Dim Light as if it were Bright Light and in Darkness as if it were Dim Light.",
+    "modifiers": [
+        {
+            "darkvision_feet": 60
+        }
+    ]
+}

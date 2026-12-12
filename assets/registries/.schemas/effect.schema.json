@@ -881,6 +881,32 @@
                     ]
                 },
                 {
+                    "description": "Light the creature casts around itself while the effect lasts (a lit Torch,\nLamp or Lantern)",
+                    "type": "object",
+                    "properties": {
+                        "light": {
+                            "$ref": "#/definitions/LightRadius"
+                        }
+                    },
+                    "required": [
+                        "light"
+                    ]
+                },
+                {
+                    "description": "Darkvision to this range in feet while the effect lasts; the longest range counts",
+                    "type": "object",
+                    "properties": {
+                        "darkvision_feet": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "darkvision_feet"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "block_concentration": {
@@ -962,6 +988,26 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "LightRadius": {
+            "description": "The light a source casts: Bright Light within `bright_feet`, and Dim Light for\n`dim_feet` beyond that (a Torch is 20 and 20)",
+            "type": "object",
+            "properties": {
+                "bright_feet": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "dim_feet": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "bright_feet",
+                "dim_feet"
             ]
         },
         "PostDamageMitigationHookDefinition": {

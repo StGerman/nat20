@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.light.lamp",
+    "kind": "buff",
+    "stacking_policy": "replace",
+    "description": "A lit Lamp: Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 15,
+                "dim_feet": 30
+            }
+        }
+    ]
+}

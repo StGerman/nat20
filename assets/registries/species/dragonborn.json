@@ -2,8 +2,12 @@
     "id": "nat20_core::species.dragonborn",
     "creature_type": "humanoid",
     "size": "medium",
-    "_comment": "Missing darkvision and draconic flight! Breath Weapon uses equal the Proficiency Bonus, but species traits are applied at level 1 only, so the budget stays 2 (right through level 4).",
-    "effects_by_level": {},
+    "_comment": "Missing draconic flight! Breath Weapon uses equal the Proficiency Bonus, but species traits are applied at level 1 only, so the budget stays 2 (right through level 4).",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.senses.darkvision_60"
+        ]
+    },
     "action_by_level": {},
     "_todo_species": [
         "nat20_core::subspecies.dragonborn.brass",

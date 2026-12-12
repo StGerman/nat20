@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.oil",
+    "name": "Oil",
+    "description": "A flask of oil. Lighting a Lamp or Lantern burns one flask, which keeps it lit for 6 hours.",
+    "weight": "1 lb",
+    "value": "1 SP",
+    "rarity": "common"
+}

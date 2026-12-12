@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.goblin_minion",
     "name": "Goblin Minion",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goblin Minion, upstream's stat block in this registry's format. Stealth +6 = Dex 2 + Expertise.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goblin Minion, upstream's stat block in this registry's format. Stealth +6 = Dex 2 + Expertise. Darkvision 60 ft. is effect.senses.darkvision_60.",
     "size": "small",
     "creature_type": "fey",
     "challenge_rating": "1/8",
@@ -31,5 +31,8 @@
     ],
     "factions": [
         "nat20_core::faction.monsters"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60"
     ]
 }

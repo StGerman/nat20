@@ -28,3 +28,4 @@ pub mod species;
 pub mod speed;
 pub mod spells;
 pub mod time;
+pub mod vision;

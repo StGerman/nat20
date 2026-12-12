@@ -165,6 +165,10 @@
                                     [
                                         1,
                                         "nat20_core::item.mace"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lamp"
                                     ]
                                 ],
                                 "money": "7 GP"
