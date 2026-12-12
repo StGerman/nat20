@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.spell.faerie_fire",
+    "kind": "debuff",
+    "description": "Outlined in light: you shed Dim Light in a 10-foot radius, and attack rolls against you have Advantage if the attacker can see you.",
+    "_comment": "The glow is the effect's own light, so an attacker in Darkness still sees the target; a Blinded attacker gets the Advantage too (the script does not ask whether it can see).",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 0,
+                "dim_feet": 10
+            }
+        }
+    ],
+    "on_attacked": [
+        {
+            "script": "nat20_core::script.effect.spell.faerie_fire"
+        }
+    ]
+}

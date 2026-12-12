@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::spell.minor_illusion",
+    "description": "You create a sound or an image of an object within range that lasts for the duration. The illusion ends if you cast this spell again. If a creature takes a Study action to examine the sound or image, the creature can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. Sound: its volume can range from a whisper to a scream. Image: an image of an object no larger than a 5-foot Cube; it can't create sound, light, smell, or any other sensory effect, and physical interaction with it reveals it to be an illusion. Duration 1 minute.",
+    "summary": "A sound or a small image of an object within 30 feet for 1 minute; a careful look can see through it.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. The Investigation check to see through it is the narrator's to call for.",
+    "base_level": 0,
+    "school": "illusion",
+    "flags": [
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

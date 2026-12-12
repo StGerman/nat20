@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::subspecies.goliath.hill",
-    "_comment": "Hill Giant ancestry. Uses equal the Proficiency Bonus, but species traits are applied at level 1 only, so the budget stays 2 (right through level 4).",
+    "_comment": "Hill Giant ancestry. Uses equal the Proficiency Bonus: 2, and 3 from character level 5.",
     "effects_by_level": {
         "1": [
             "nat20_core::effect.goliath.hills_tumble"
@@ -11,6 +11,12 @@
             {
                 "id": "nat20_core::resource.goliath.giant_ancestry",
                 "budget": "2"
+            }
+        ],
+        "5": [
+            {
+                "id": "nat20_core::resource.goliath.giant_ancestry",
+                "budget": "3"
             }
         ]
     }

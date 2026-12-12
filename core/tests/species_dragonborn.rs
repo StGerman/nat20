@@ -144,3 +144,18 @@ fn two_uses_spend_the_action_and_return_on_a_long_rest() {
         .assert_resource(USES, Operator::Equal(2))
         .assert_action_available(RED_CONE);
 }
+
+#[test]
+fn breath_weapon_has_3_uses_from_level_5() {
+    for (level, uses) in [(4, 2), (5, 3)] {
+        let mut scenario = Scenario::new();
+        scenario
+            .spawn_hero("fighter", "hero.fighter")
+            .level(level)
+            .spawn();
+        scenario
+            .probe("fighter")
+            .rest(RestKind::Long)
+            .assert_resource(USES, Operator::Equal(uses));
+    }
+}

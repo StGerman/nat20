@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.elf.wood_elf_speed",
+    "kind": "buff",
+    "description": "Your Speed increases to 35 feet.",
+    "modifiers": [
+        {
+            "speed": "5 ft"
+        }
+    ]
+}

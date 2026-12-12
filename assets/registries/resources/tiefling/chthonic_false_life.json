@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.tiefling.chthonic_false_life",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

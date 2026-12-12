@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::species.gnome",
+    "creature_type": "humanoid",
+    "size": "small",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnome. Gnomish Lineage is the subspecies.",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.senses.darkvision_60",
+            "nat20_core::effect.gnome.gnomish_cunning"
+        ]
+    },
+    "actions_by_level": {},
+    "subspecies": [
+        "nat20_core::subspecies.gnome.forest",
+        "nat20_core::subspecies.gnome.rock"
+    ],
+    "speed": "30 feet"
+}

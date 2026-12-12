@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.tiefling.chthonic_ray_of_enfeeblement",
+    "kind": "flat",
+    "recharge": "long_rest"
+}
