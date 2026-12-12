@@ -560,6 +560,18 @@ impl ImguiRenderableWithContext<(&EngineState, Option<&EntityIdentifier>, &str)>
                     .render(ui);
                 }
             }
+            ActionResultComponent::Narrated(narrated) => {
+                let text = if narrated.resolution.is_success() {
+                    "was the target of a narrated effect"
+                } else {
+                    "resisted a narrated effect"
+                };
+                TextSegments::new(vec![
+                    (target_name, TextKind::Target),
+                    (text, TextKind::Normal),
+                ])
+                .render(ui);
+            }
         }
     }
 }

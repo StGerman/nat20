@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::variant.command.drop",
+    "description": "The target drops whatever it is holding and then ends its turn.",
+    "phases": []
+}

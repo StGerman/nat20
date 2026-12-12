@@ -12,7 +12,8 @@ use crate::{
                 ActionCondition, ActionConditionKind, ActionConditionResolution, ActionPayload,
                 ActionPayloadComponent, ActionPhaseSpec, ActionResult, ActionResultComponent,
                 DamageOnFailure, DamageResult, EffectResult, EffectResultKind, HealingResult,
-                LifeStateResult, PayloadDelivery, PhaseOutcomes, PhaseRequirement, PhaseTargets,
+                LifeStateResult, NarratedResult, PayloadDelivery, PhaseOutcomes, PhaseRequirement,
+                PhaseTargets,
             },
             reaction::{ReactionBody, ReactionResult},
             targeting::TargetInstance,
@@ -400,6 +401,10 @@ pub struct StepState {
     condition: ActionCondition,
     pub resolution: Awaitable<ActionConditionResolution>,
     components: Vec<StepComponent>,
+    /// Set once the payload has been applied and its result reported, so a
+    /// payload with no components (a narrated one) is still reported once
+    applied: bool,
+    narrated: bool,
 }
 
 impl StepState {
@@ -413,13 +418,13 @@ impl StepState {
                 .iter()
                 .map(StepComponent::new)
                 .collect(),
+            applied: false,
+            narrated: payload.is_narrated(),
         }
     }
 
     fn is_applied(&self) -> bool {
-        self.components
-            .iter()
-            .all(|component| component.action_result.is_some())
+        self.applied
     }
 
     /// Returns false while waiting on an event round-trip
@@ -559,14 +564,21 @@ impl StepState {
         for component in self.components.iter_mut() {
             component.apply(engine_state, action, self.target, &resolution);
         }
+        self.applied = true;
 
-        let result = ActionResult {
-            target: EntityIdentifier::from_world(&engine_state.world, self.target),
-            components: self
-                .components
+        let components = if self.narrated {
+            vec![ActionResultComponent::Narrated(NarratedResult {
+                resolution,
+            })]
+        } else {
+            self.components
                 .iter()
                 .filter_map(|component| component.action_result.clone())
-                .collect(),
+                .collect()
+        };
+        let result = ActionResult {
+            target: EntityIdentifier::from_world(&engine_state.world, self.target),
+            components,
         };
 
         let event = Event::new(EventKind::ActionResult {

@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::variant.command.grovel",
+    "description": "The target has the Prone condition and then ends its turn.",
+    "phases": [
+        {
+            "requires": "success",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.condition.prone",
+                            "lifetime": "permanent"
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

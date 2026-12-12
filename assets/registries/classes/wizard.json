@@ -110,6 +110,7 @@
             "nat20_core::spell.magic_missile",
             "nat20_core::spell.misty_step",
             "nat20_core::spell.poison_spray",
+            "nat20_core::spell.prestidigitation",
             "nat20_core::spell.ray_of_frost",
             "nat20_core::spell.ray_of_sickness",
             "nat20_core::spell.scorching_ray",
