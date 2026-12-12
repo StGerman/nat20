@@ -404,7 +404,9 @@ impl<'s> ScenarioEncounterBuilder<'s> {
                 panic!("Initiative order contains handle {handle} which is not in the scenario");
             }
 
-            let initiative_bonus = (participants.len() - 1 - i) * 20;
+            // A step of 20 lost to a d20 roll plus a Dexterity gap (a d20 alone spans 19), so
+            // a test could start in the wrong order; 100 per place can't be beaten by a roll
+            let initiative_bonus = (participants.len() - 1 - i) * 100;
             let creature = self.scenario.creatures.get(handle).unwrap();
             let entity = creature.id();
             let skills = systems::helpers::get_component_mut::<SkillSet>(
