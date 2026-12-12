@@ -562,9 +562,11 @@ impl ActionPayload {
     }
 
     /// A payload whose effect the engine records but doesn't model: the phase
-    /// still resolves its condition and reports an (empty) result for each
-    /// target, and whoever tells the story narrates what happened (e.g.
-    /// Prestidigitation's harmless sensory effect)
+    /// still resolves its condition and reports a `Narrated` result with that
+    /// resolution for each target, and whoever tells the story narrates what
+    /// happened (e.g. Prestidigitation's harmless sensory effect). Takes the
+    /// components like `new` does, so a definition that lists any is refused
+    /// rather than silently dropped
     pub fn narrated(
         components: Vec<ActionPayloadComponent>,
         delivery: PayloadDelivery,
@@ -769,6 +771,13 @@ pub struct LifeStateResult {
     pub new_life_state: Option<LifeState>,
 }
 
+/// The result of a narrated payload: nothing the engine models happened, only
+/// whether the phase's condition (if any) succeeded, for the story to tell
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NarratedResult {
+    pub resolution: ActionConditionResolution,
+}
+
 #[derive(Debug, Clone, PartialEq, Kinded, Serialize, Deserialize)]
 pub enum ActionResultComponent {
     Damage(DamageResult),
@@ -777,6 +786,7 @@ pub enum ActionResultComponent {
     Reaction(ReactionResult),
     Displacement(Option<Displacement>),
     LifeState(LifeStateResult),
+    Narrated(NarratedResult),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -807,6 +817,7 @@ impl ActionResult {
                 ActionResultComponent::Damage(damage) => return &damage.resolution,
                 ActionResultComponent::Effect(effect) => return &effect.resolution,
                 ActionResultComponent::LifeState(life_state) => return &life_state.resolution,
+                ActionResultComponent::Narrated(narrated) => return &narrated.resolution,
                 _ => {}
             }
         }

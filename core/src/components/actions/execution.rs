@@ -12,7 +12,8 @@ use crate::{
                 ActionCondition, ActionConditionKind, ActionConditionResolution, ActionPayload,
                 ActionPayloadComponent, ActionPhaseSpec, ActionResult, ActionResultComponent,
                 DamageOnFailure, DamageResult, EffectResult, EffectResultKind, HealingResult,
-                LifeStateResult, PayloadDelivery, PhaseOutcomes, PhaseRequirement, PhaseTargets,
+                LifeStateResult, NarratedResult, PayloadDelivery, PhaseOutcomes, PhaseRequirement,
+                PhaseTargets,
             },
             reaction::{ReactionBody, ReactionResult},
             targeting::TargetInstance,
@@ -403,6 +404,7 @@ pub struct StepState {
     /// Set once the payload has been applied and its result reported, so a
     /// payload with no components (a narrated one) is still reported once
     applied: bool,
+    narrated: bool,
 }
 
 impl StepState {
@@ -417,6 +419,7 @@ impl StepState {
                 .map(StepComponent::new)
                 .collect(),
             applied: false,
+            narrated: payload.is_narrated(),
         }
     }
 
@@ -563,13 +566,19 @@ impl StepState {
         }
         self.applied = true;
 
-        let result = ActionResult {
-            target: EntityIdentifier::from_world(&engine_state.world, self.target),
-            components: self
-                .components
+        let components = if self.narrated {
+            vec![ActionResultComponent::Narrated(NarratedResult {
+                resolution,
+            })]
+        } else {
+            self.components
                 .iter()
                 .filter_map(|component| component.action_result.clone())
-                .collect(),
+                .collect()
+        };
+        let result = ActionResult {
+            target: EntityIdentifier::from_world(&engine_state.world, self.target),
+            components,
         };
 
         let event = Event::new(EventKind::ActionResult {

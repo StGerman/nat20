@@ -3,7 +3,11 @@
 
 use nat20_core::{
     components::{
-        actions::action::{ActionPayload, ActionPayloadError, PayloadDelivery},
+        actions::action::{
+            ActionConditionResolution, ActionPayload, ActionPayloadComponent, ActionPayloadError,
+            ActionResultComponent, NarratedResult, PayloadDelivery,
+        },
+        health::life_state::LifeStateChange,
         id::{ResourceId, SpeciesId, SpellId},
         spells::spellbook::{GrantedSpellSource, SpellSource},
     },
@@ -55,6 +59,7 @@ fn a_narrated_spell_is_cast_and_recorded_with_no_payload() {
         .probe("wizard")
         .assert_action_available("action.prestidigitation")
         .act("action.prestidigitation")
+        .target_entity("wizard")
         .perform();
 
     scenario
@@ -80,7 +85,13 @@ fn a_narrated_spell_is_cast_and_recorded_with_no_payload() {
         })
         .collect::<Vec<_>>();
     assert_eq!(results[0].target.id(), wizard);
-    assert!(results[0].is_empty(), "{:?}", results[0].components);
+    assert_eq!(
+        results[0].components,
+        vec![ActionResultComponent::Narrated(NarratedResult {
+            resolution: ActionConditionResolution::Unconditional,
+        })]
+    );
+    assert!(results[0].resolution().is_success());
 
     scenario
         .probe("wizard")
@@ -88,10 +99,18 @@ fn a_narrated_spell_is_cast_and_recorded_with_no_payload() {
 }
 
 #[test]
-fn an_empty_payload_needs_the_narrated_mark() {
+fn an_empty_payload_needs_the_narrated_mark_and_a_narrated_one_has_no_components() {
     assert_eq!(
         ActionPayload::new(Vec::new(), PayloadDelivery::Immediate).err(),
         Some(ActionPayloadError::EmptyPayload)
     );
     assert!(ActionPayload::narrated(Vec::new(), PayloadDelivery::Immediate).is_ok());
+    assert_eq!(
+        ActionPayload::narrated(
+            vec![ActionPayloadComponent::LifeState(LifeStateChange::Stable)],
+            PayloadDelivery::Immediate
+        )
+        .err(),
+        Some(ActionPayloadError::NarratedWithComponents)
+    );
 }
