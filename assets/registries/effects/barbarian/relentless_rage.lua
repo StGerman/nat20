@@ -3,6 +3,10 @@ local function pre_death_hook(engine_state, victim, killer, applier)
     if not engine_state:has_effect(victim, "nat20_core::effect.barbarian.rage") then
         return
     end
+    -- Another feature (an orc's Relentless Endurance) may already have saved them
+    if engine_state:hp_current(victim) > 0 then
+        return
+    end
 
     local dc = engine_state:scratchpad_get(
         victim, "nat20_core::effect.barbarian.relentless_rage.save_dc") or 10

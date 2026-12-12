@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.halfling.brave",
+    "kind": "buff",
+    "description": "You have Advantage on saving throws you make to avoid or end the Frightened condition.",
+    "_comment": "Words only: core has no Frightened condition yet."
+}

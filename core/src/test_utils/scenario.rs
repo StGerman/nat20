@@ -304,6 +304,12 @@ impl<'s> ScenarioCreatureBuilder<'s, CharacterTemplate> {
         self.builder.level(level);
         self
     }
+
+    /// See [`CreatureBuilder::species`]
+    pub fn species(mut self, species: &str, subspecies: Option<&str>) -> Self {
+        self.builder.species(species, subspecies);
+        self
+    }
 }
 
 impl<'s> ScenarioCreatureBuilder<'s, MonsterTemplate> {

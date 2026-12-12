@@ -1,6 +1,7 @@
 /// Shared documentation snippet for schemas of expression-language strings.
 pub const EXPRESSION_VARIABLES_DOC: &str = "Expressions may use the variables `spell_level`, \
-     `caster_level`, `character_level` and `<class>.level` (e.g. `class.wizard.level`).";
+     `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. \
+     `class.wizard.level`).";
 
 /// Implements `JsonSchema` for string-backed spec types
 /// (`#[serde(try_from = "String", into = "String")]`), whose derived schema

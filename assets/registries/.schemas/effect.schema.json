@@ -355,7 +355,7 @@
                             "default": null
                         },
                         "distance": {
-                            "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `m`/`meter(s)`, `ft`/`foot`/`feet`. Expressions may use the variables `spell_level`, `caster_level`, `character_level` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `m`/`meter(s)`, `ft`/`foot`/`feet`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": [
                                 "string",
                                 "null"
@@ -837,7 +837,7 @@
                     "type": "object",
                     "properties": {
                         "temporary_hit_points": {
-                            "description": "Healing roll as a dice expression. Expressions may use the variables `spell_level`, `caster_level`, `character_level` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Healing roll as a dice expression. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "1d8 + spell_level",
@@ -854,7 +854,7 @@
                     "type": "object",
                     "properties": {
                         "hit_point_maximum": {
-                            "description": "Healing roll as a dice expression. Expressions may use the variables `spell_level`, `caster_level`, `character_level` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Healing roll as a dice expression. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "1d8 + spell_level",
@@ -864,6 +864,20 @@
                     },
                     "required": [
                         "hit_point_maximum"
+                    ]
+                },
+                {
+                    "description": "Raises the Hit Point maximum by the amount at every character level while\nthe effect lasts, levels gained later included (e.g. Dwarven Toughness).\nCharacters only: a monster's maximum does not come from levels",
+                    "type": "object",
+                    "properties": {
+                        "hit_points_per_level": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "hit_points_per_level"
                     ]
                 },
                 {

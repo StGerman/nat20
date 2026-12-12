@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.halfling.nimbleness",
+    "kind": "buff",
+    "description": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space.",
+    "_comment": "Words only: core already lets every creature move through another creature's space without ending its move there."
+}
