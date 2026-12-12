@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.light_lamp",
+    "description": "You light a Lamp. It sheds Bright Light in a 15-foot radius and Dim Light for an additional 30 feet. It burns a flask of Oil for 6 hours.",
+    "summary": "Light it: Bright Light 15 feet, Dim Light 30 feet more, for 6 hours.",
+    "_comment": "SRD 5.2.1, Adventuring Gear. Lighting it with a Tinderbox takes a Bonus Action; the Tinderbox itself is not tracked. The light goes with its carrier and walls don't block it. Lighting another replaces the one burning.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.light.lamp",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "6 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.lamp"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

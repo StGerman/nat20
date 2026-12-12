@@ -158,6 +158,14 @@
                                     [
                                         8,
                                         "nat20_core::item.javelin"
+                                    ],
+                                    [
+                                        10,
+                                        "nat20_core::item.torch"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.oil"
                                     ]
                                 ],
                                 "money": "4 GP"
@@ -181,6 +189,14 @@
                                     [
                                         1,
                                         "nat20_core::item.longbow"
+                                    ],
+                                    [
+                                        10,
+                                        "nat20_core::item.torch"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.oil"
                                     ]
                                 ],
                                 "money": "11 GP"

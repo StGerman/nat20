@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.light_torch",
+    "description": "You light a Torch. It sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. It burns for 1 hour.",
+    "summary": "Light it: Bright Light 20 feet, Dim Light 20 feet more, for 1 hour.",
+    "_comment": "SRD 5.2.1, Adventuring Gear. Lighting it with a Tinderbox takes a Bonus Action; the Tinderbox itself is not tracked. The light goes with its carrier and walls don't block it. Lighting another replaces the one burning.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.light.torch",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.torch"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

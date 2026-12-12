@@ -2,9 +2,10 @@
     "id": "nat20_core::species.dwarf",
     "creature_type": "humanoid",
     "size": "medium",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dwarf. Darkvision waits for vision in core (ENG-54). Dwarven Resilience's Advantage against the Poisoned condition is not implemented: a saving throw does not know which condition it guards against. Stonecunning's Tremorsense is narrated (Tremorsense is not in core). Uses equal the Proficiency Bonus, but species traits are applied at level 1 only, so the budget stays 2 (right through level 4).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dwarf. Dwarven Resilience's Advantage against the Poisoned condition is not implemented: a saving throw does not know which condition it guards against. Stonecunning's Tremorsense is narrated (Tremorsense is not in core). Uses equal the Proficiency Bonus, but species traits are applied at level 1 only, so the budget stays 2 (right through level 4).",
     "effects_by_level": {
         "1": [
+            "nat20_core::effect.senses.darkvision_120",
             "nat20_core::effect.dwarf.dwarven_resilience",
             "nat20_core::effect.dwarf.dwarven_toughness"
         ]

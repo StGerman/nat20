@@ -24,3 +24,4 @@ pub mod scripts;
 pub mod species;
 pub mod spells;
 pub mod time;
+pub mod vision;

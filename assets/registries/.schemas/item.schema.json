@@ -110,6 +110,18 @@
                 },
                 "item": {
                     "$ref": "#/definitions/ItemDefinition"
+                },
+                "uses_up": {
+                    "description": "The item the action uses up in place of this one, e.g. a Lamp burns a flask of\nOil and stays. The action can't be taken without one",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
                 }
             },
             "required": [

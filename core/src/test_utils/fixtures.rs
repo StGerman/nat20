@@ -106,6 +106,8 @@ pub mod creatures {
                             items: vec![
                                 (1, ItemId::new("nat20_core", "item.greataxe")),
                                 (4, ItemId::new("nat20_core", "item.handaxe")),
+                                (10, ItemId::new("nat20_core", "item.torch")),
+                                (2, ItemId::new("nat20_core", "item.oil")),
                             ],
                             money: "15 GP".to_string(),
                         },
@@ -286,6 +288,8 @@ pub mod creatures {
                                 (1, ItemId::new("nat20_core", "item.greatsword")),
                                 (1, ItemId::new("nat20_core", "item.flail")),
                                 (8, ItemId::new("nat20_core", "item.javelin")),
+                                (10, ItemId::new("nat20_core", "item.torch")),
+                                (2, ItemId::new("nat20_core", "item.oil")),
                             ],
                             money: "4 GP".to_string(),
                         },
@@ -649,6 +653,7 @@ pub mod creatures {
                             items: vec![
                                 (1, ItemId::new("nat20_core", "item.shield")),
                                 (1, ItemId::new("nat20_core", "item.mace")),
+                                (1, ItemId::new("nat20_core", "item.lamp")),
                             ],
                             money: "7 GP".to_string(),
                         },

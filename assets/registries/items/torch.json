@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.torch",
+        "name": "Torch",
+        "description": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
+        "weight": "1 lb",
+        "value": "1 CP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.light_torch"
+}
