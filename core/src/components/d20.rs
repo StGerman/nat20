@@ -436,8 +436,9 @@ impl D20Check {
 
     /// Folds another check's persistent state (modifiers, advantage, crit
     /// threshold, forced outcome) into this one — used to combine a stored
-    /// attack roll template with the weapon-derived check. Proficiency is
-    /// deliberately left alone.
+    /// attack roll template with the weapon-derived check. Proficiencies
+    /// granted by effects are carried over; the check's own proficiency is
+    /// kept.
     pub fn merge_from(&mut self, other: &D20Check) {
         self.modifiers.add_modifier_map(&other.modifiers);
 

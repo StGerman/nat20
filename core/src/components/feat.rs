@@ -19,7 +19,7 @@ use crate::{
 pub type FeatPrerequisite = dyn Fn(&World, Entity) -> bool + Send + Sync;
 
 #[derive(Clone, Deserialize)]
-#[serde(from = "FeatDefinition")]
+#[serde(try_from = "FeatDefinition")]
 pub struct Feat {
     id: FeatId,
     description: String,

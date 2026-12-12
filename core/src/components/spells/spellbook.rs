@@ -246,7 +246,7 @@ pub(crate) fn add_granted_spell_cost(cost: &mut ResourceAmountMap, extra: &Resou
     for (resource, amount) in extra.iter() {
         let total = match (cost.get(resource), amount) {
             (Some(ResourceAmount::Flat(own)), ResourceAmount::Flat(extra)) => {
-                ResourceAmount::Flat(own + extra)
+                ResourceAmount::Flat(own.saturating_add(*extra))
             }
             _ => amount.clone(),
         };

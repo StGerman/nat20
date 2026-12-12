@@ -22,7 +22,7 @@
             }
         },
         "granted_spell_costs": {
-            "description": "What casting a levelled spell this feat grants costs on top of the\nspell's own cost, keyed by spell level, e.g. Magic Initiate's level 1\nspell spending its once-per-Long-Rest use. Cantrips are always free",
+            "description": "What casting a levelled spell this feat grants costs on top of the\nspell's own cost, keyed by spell level, e.g. Magic Initiate's level 1\nspell spending its once-per-Long-Rest use. Flat amounts only; a feat\nwith any other amount fails to load. Cantrips are always free",
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {

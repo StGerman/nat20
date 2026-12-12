@@ -65,27 +65,28 @@ pub struct FeatDefinition {
     pub weapon_proficiencies: HashSet<WeaponCategory>,
     /// What casting a levelled spell this feat grants costs on top of the
     /// spell's own cost, keyed by spell level, e.g. Magic Initiate's level 1
-    /// spell spending its once-per-Long-Rest use. Cantrips are always free
+    /// spell spending its once-per-Long-Rest use. Flat amounts only; a feat
+    /// with any other amount fails to load. Cantrips are always free
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
 }
 
-impl From<FeatDefinition> for Feat {
-    fn from(value: FeatDefinition) -> Self {
+impl TryFrom<FeatDefinition> for Feat {
+    type Error = String;
+
+    fn try_from(value: FeatDefinition) -> Result<Self, Self::Error> {
         for (level, cost) in &value.granted_spell_costs {
             for (resource, amount) in cost.iter() {
-                assert!(
-                    matches!(amount, ResourceAmount::Flat(_)),
-                    "{}: granted_spell_costs for level {} spends {} as {:?}; use a flat amount",
-                    value.id,
-                    level,
-                    resource,
-                    amount
-                );
+                if !matches!(amount, ResourceAmount::Flat(_)) {
+                    return Err(format!(
+                        "{}: granted_spell_costs for level {} spends {} as {:?}; use a flat amount",
+                        value.id, level, resource, amount
+                    ));
+                }
             }
         }
 
-        Feat::new(
+        Ok(Feat::new(
             value.id,
             value.description,
             value.prerequisite.map(|p| p.to_function()),
@@ -94,6 +95,24 @@ impl From<FeatDefinition> for Feat {
             value.repeatable,
         )
         .with_training(value.armor_training, value.weapon_proficiencies)
-        .with_granted_spell_costs(value.granted_spell_costs)
+        .with_granted_spell_costs(value.granted_spell_costs))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::components::feat::Feat;
+
+    #[test]
+    fn a_feat_with_a_tiered_granted_spell_cost_fails_to_load() {
+        let json = r#"{
+            "id": "nat20_core::feat.test_tiered_cost",
+            "description": "",
+            "granted_spell_costs": {"1": {"nat20_core::resource.spell_slot": "1:1"}}
+        }"#;
+        let error = serde_json::from_str::<Feat>(json)
+            .err()
+            .expect("a tiered cost is refused");
+        assert!(error.to_string().contains("use a flat amount"), "{error}");
     }
 }
