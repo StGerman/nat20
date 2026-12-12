@@ -31,6 +31,7 @@ use crate::{
         class::{CastingReadinessModel, ClassAndSubclass, SpellAccessModel},
         d20::{D20Check, D20CheckDC, D20CheckKind},
         damage::AttackSource,
+        effects::effect::EffectGrantedAction,
         id::{ClassId, EffectId, FeatId, ItemId, ResourceId, SpeciesId, SpellId},
         modifier::{Modifiable, ModifierKind, ModifierMap, ModifierSource},
         proficiency::{Proficiency, ProficiencyLevel},
@@ -38,7 +39,7 @@ use crate::{
         saving_throw::SavingThrowKind,
         spells::concentration::ConcentrationTracker,
     },
-    registry::registry::{ClassesRegistry, FeatsRegistry, SpellsRegistry},
+    registry::registry::{ClassesRegistry, EffectsRegistry, FeatsRegistry, SpellsRegistry},
     systems,
 };
 
@@ -252,6 +253,17 @@ pub(crate) fn add_granted_spell_cost(cost: &mut ResourceAmountMap, extra: &Resou
         };
         cost.insert(resource.clone(), total);
     }
+}
+
+/// The resource an effect spends when it lets a creature cast `spell` (one use per cast)
+fn granted_spell_uses(effect_id: &EffectId, spell: &SpellId) -> Option<ResourceId> {
+    EffectsRegistry::get(effect_id)?
+        .actions
+        .iter()
+        .find_map(|action| match action {
+            EffectGrantedAction::Spell { id, uses, .. } if id == spell => uses.clone(),
+            _ => None,
+        })
 }
 
 fn granted_as_pairs<S: serde::Serializer>(
@@ -984,6 +996,13 @@ impl ActionProvider for Spellbook {
                             .and_then(|feat| feat.granted_spell_cost(*level))
                     {
                         add_granted_spell_cost(&mut resource_cost, cost);
+                    }
+                    if let GrantedSpellSource::Effect(effect_id) = granted_source
+                        && let Some(uses) = granted_spell_uses(effect_id, spell_id)
+                    {
+                        let mut cost = ResourceAmountMap::new();
+                        cost.insert(uses, ResourceAmount::Flat(1));
+                        add_granted_spell_cost(&mut resource_cost, &cost);
                     }
 
                     // Added beside, not over, the class's contexts for the same spell

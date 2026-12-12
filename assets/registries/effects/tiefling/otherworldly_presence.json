@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.tiefling.otherworldly_presence",
+    "kind": "buff",
+    "description": "You know the Thaumaturgy cantrip.",
+    "_comment": "Casting it with a spell slot is not offered; the spellcasting ability is the highest of Intelligence, Wisdom and Charisma.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.thaumaturgy",
+            "level": 0
+        }
+    ]
+}

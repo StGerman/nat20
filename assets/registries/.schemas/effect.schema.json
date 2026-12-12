@@ -607,19 +607,8 @@
             ]
         },
         "EffectGrantedAction": {
-            "description": "Represents an action that is granted by an effect, such as a spell or a special action.",
+            "description": "Represents an action that is granted by an effect, such as a spell or a special action.\nA spell comes first: an untagged action entry would also match a spell's `id`",
             "anyOf": [
-                {
-                    "type": "object",
-                    "properties": {
-                        "id": {
-                            "$ref": "#/definitions/ActionId"
-                        }
-                    },
-                    "required": [
-                        "id"
-                    ]
-                },
                 {
                     "type": "object",
                     "properties": {
@@ -631,11 +620,33 @@
                             "format": "uint8",
                             "maximum": 255,
                             "minimum": 0
+                        },
+                        "uses": {
+                            "description": "A resource the spell spends one of when cast this way, e.g. a species'\n\"once without a spell slot, regained on a Long Rest\"",
+                            "anyOf": [
+                                {
+                                    "$ref": "#/definitions/ResourceId"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
                         }
                     },
                     "required": [
                         "id",
                         "level"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "$ref": "#/definitions/ActionId"
+                        }
+                    },
+                    "required": [
+                        "id"
                     ]
                 }
             ]

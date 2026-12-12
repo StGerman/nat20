@@ -310,6 +310,17 @@ impl<'s> ScenarioCreatureBuilder<'s, CharacterTemplate> {
         self.builder.species(species, subspecies);
         self
     }
+
+    /// See [`CreatureBuilder::species_with`]
+    pub fn species_with(
+        mut self,
+        species: &str,
+        subspecies: Option<&str>,
+        prompts: Vec<crate::systems::level_up::LevelUpDecision>,
+    ) -> Self {
+        self.builder.species_with(species, subspecies, prompts);
+        self
+    }
 }
 
 impl<'s> ScenarioCreatureBuilder<'s, MonsterTemplate> {

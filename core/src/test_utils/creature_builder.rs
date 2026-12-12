@@ -62,6 +62,17 @@ impl CreatureBuilder<CharacterTemplate> {
     /// Swaps the template's species (and subspecies, dropped when `None`), e.g.
     /// `species("species.dwarf", None)`
     pub fn species(&mut self, species: &str, subspecies: Option<&str>) -> &mut Self {
+        self.species_with(species, subspecies, Vec::new())
+    }
+
+    /// As [`Self::species`], with the decisions the species' own prompts ask for (an
+    /// Elf's Keen Senses skill), in order, right after the subspecies
+    pub fn species_with(
+        &mut self,
+        species: &str,
+        subspecies: Option<&str>,
+        mut prompts: Vec<LevelUpDecision>,
+    ) -> &mut Self {
         let species = LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
             "nat20_core",
             species,
@@ -81,8 +92,9 @@ impl CreatureBuilder<CharacterTemplate> {
                     if matches!(selected.as_slice(), [ChoiceItem::Species(_)]) =>
                 {
                     decisions.extend(species.take());
-                    // The new species' subspecies goes right after it
+                    // The new species' subspecies goes right after it, then its prompts
                     decisions.extend(subspecies.take());
+                    decisions.extend(prompts.drain(..));
                 }
                 LevelUpDecision::Choice { selected, .. }
                     if matches!(selected.as_slice(), [ChoiceItem::Subspecies(_)]) => {}

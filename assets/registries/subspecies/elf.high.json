@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::subspecies.elf.high",
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.elf.high_cantrip"
+        ],
+        "3": [
+            "nat20_core::effect.elf.high_detect_magic"
+        ],
+        "5": [
+            "nat20_core::effect.elf.high_misty_step"
+        ]
+    },
+    "resources_by_level": {
+        "3": [
+            {
+                "id": "nat20_core::resource.elf.high_detect_magic",
+                "budget": "1"
+            }
+        ],
+        "5": [
+            {
+                "id": "nat20_core::resource.elf.high_misty_step",
+                "budget": "1"
+            }
+        ]
+    },
+    "_comment": "Replacing Prestidigitation with another Wizard cantrip after a Long Rest is not offered."
+}

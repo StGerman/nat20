@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.elf.drow_cantrip",
+    "kind": "buff",
+    "description": "You know the Dancing Lights cantrip.",
+    "_comment": "Casting it with a spell slot is not offered; the spellcasting ability is the highest of Intelligence, Wisdom and Charisma.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.dancing_lights",
+            "level": 0
+        }
+    ]
+}
