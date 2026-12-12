@@ -16,6 +16,7 @@ use crate::{
             },
             inventory::{InventoryItemIdentifier, ItemInstance},
         },
+        level::StatedExperience,
         modifier::ModifierSource,
         proficiency::Proficiency,
         saving_throw::{SavingThrowKind, SavingThrowSet},
@@ -135,6 +136,13 @@ fn fill_in(
                 entity,
                 ConditionImmunities(definition.condition_immunities.clone()),
             )
+            .expect("the monster was just spawned");
+    }
+
+    if let Some(experience) = definition.experience {
+        engine_state
+            .world
+            .insert_one(entity, StatedExperience(experience))
             .expect("the monster was just spawned");
     }
 
