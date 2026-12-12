@@ -70,10 +70,17 @@ fn legacy_spells_come_at_levels_3_and_5() {
             .assert_no_action(fifth);
 
         let mut scenario = Scenario::new();
+        tiefling(&mut scenario, legacy, 3);
+        scenario
+            .probe("tiefling")
+            .assert_action_available(third)
+            .assert_no_action(fifth);
+
+        let mut scenario = Scenario::new();
         tiefling(&mut scenario, legacy, 5);
         scenario
             .probe("tiefling")
-            .assert_has_action(third)
+            .assert_action_available(third)
             .assert_action_available(fifth);
     }
 }

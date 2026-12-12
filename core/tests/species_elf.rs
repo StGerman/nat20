@@ -169,4 +169,17 @@ fn faerie_fire_outlines_a_creature_that_fails_its_save() {
         .advantage_tracker()
         .roll_mode();
     assert_eq!(mode, RollMode::Advantage);
+
+    // An attacker that can't see the outlined creature gets no Advantage from it
+    scenario.probe("elf").apply_effect(vision::BLINDED);
+    let mode = scenario
+        .probe("elf")
+        .preview_attack_roll(
+            "goblin",
+            "action.melee_attack",
+            EquipmentSlot::MeleeMainHand,
+        )
+        .advantage_tracker()
+        .roll_mode();
+    assert_eq!(mode, RollMode::Disadvantage);
 }

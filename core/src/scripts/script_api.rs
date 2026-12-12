@@ -1344,6 +1344,13 @@ impl UserData for EngineState {
             },
         );
 
+        methods.add_method(
+            "can_see",
+            |_, this, (viewer, target): (ScriptEntity, ScriptEntity)| {
+                Ok(systems::vision::can_see(this, viewer.into(), target.into()))
+            },
+        );
+
         methods.add_method("is_turn_of", |_, this, entity: ScriptEntity| {
             Ok(this.is_turn_of(entity.into()))
         });

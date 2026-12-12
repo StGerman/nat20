@@ -146,8 +146,8 @@ fn two_uses_spend_the_action_and_return_on_a_long_rest() {
 }
 
 #[test]
-fn breath_weapon_has_3_uses_from_level_5() {
-    for (level, uses) in [(4, 2), (5, 3)] {
+fn breath_weapon_uses_rise_with_the_proficiency_bonus() {
+    for (level, uses) in [(4, 2), (5, 3), (9, 4)] {
         let mut scenario = Scenario::new();
         scenario
             .spawn_hero("fighter", "hero.fighter")

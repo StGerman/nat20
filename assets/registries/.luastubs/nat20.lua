@@ -397,6 +397,13 @@ function EngineState:remove_resource(entity, resource_id) end
 ---@param callback fun(engine_state: EngineState, success: boolean, result: D20CheckResult)
 function EngineState:saving_throw(entity, saving_throw, dc, callback) end
 
+--- Whether `viewer` can see `target`: not Blinded, and the target not in Darkness as the
+--- viewer sees it (Darkvision included)
+---@param viewer ScriptEntity
+---@param target ScriptEntity
+---@return boolean
+function EngineState:can_see(viewer, target) end
+
 --- Whether it is `entity`'s turn; always true outside combat
 ---@param entity ScriptEntity
 ---@return boolean

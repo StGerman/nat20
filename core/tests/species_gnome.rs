@@ -9,6 +9,7 @@ use nat20_core::{
         ability::Ability,
         d20::{D20CheckKind, RollMode},
         saving_throw::SavingThrowKind,
+        species::CreatureSize,
     },
     systems::{self, time::RestKind, vision},
     test_utils::scenario::{Operator, Scenario},
@@ -43,6 +44,9 @@ fn a_gnome_is_small_with_darkvision_60() {
     gnome(&mut scenario, "rock", 1);
     let entity = scenario.entity("gnome");
     assert_eq!(vision::darkvision_feet(&scenario.engine_state, entity), 60);
+    scenario
+        .probe("gnome")
+        .component::<CreatureSize>(|size| assert_eq!(*size, CreatureSize::Small));
 }
 
 #[test]
