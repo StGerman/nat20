@@ -59,10 +59,12 @@ entry does; and the blocks already in the registry, for how a part is written (`
   speeds and senses are dropped today.
 - **B5.** `stat_blocks_match_the_srd` compares the block, as the engine spawns it, with its seed
   row: Armor Class, Hit Points and hit dice, Speed, size, type, Challenge Rating, XP, Proficiency
-  Bonus, Initiative, the six scores and every save and skill bonus. It does not yet compare attack
-  bonuses, damage or DCs: the seed holds them (`attacks`, `saves`, `escape_dcs`, `check_dcs`) for
-  the test that adds that comparison with the first batch of blocks. A CR 0 block states its XP
-  (`"experience": 10`) when the SRD gives 10.
+  Bonus, Initiative, the six scores and every save and skill bonus. Attacks are compared in the
+  batch's test file: `srd_bestiary_pilot.rs::pilot_attacks_match_the_srd` compares each attack's
+  bonus, damage dice and damage type, as the engine derives them from the block's weapon, with the
+  seed's `attacks` for the pilot blocks, and fails on a seed `saves`, `escape_dcs` or `check_dcs`
+  it does not compare yet; a later batch adds its blocks to that comparison. A CR 0 block states
+  its XP (`"experience": 10`) when the SRD gives 10.
 - **B6.** Each action or trait that lays a condition or uses a rule of the box gets its own test
   in the batch's test file.
 - **B7.** A seed row is landed or `held` with a reason, and `held` changes only in a pull request

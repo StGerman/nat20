@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.giant_wolf_spider",
+    "name": "Giant Wolf Spider",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Wolf Spider. AC 13 is 10 + Dex 3 with no armour; the finesse Bite (item.giant_wolf_spider_bite) is +5 and 1d4 + 3 Piercing from Dexterity and PB +2, plus 2d4 Poison. Perception +3 is proficiency and Stealth +7 is Expertise. Darkvision 60 ft. is effect.senses.darkvision_60; Climb Speed, Spider Climb and Blindsight are left out.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.giant_wolf_spider_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -362,6 +362,13 @@ fn every_block_is_accounted_for() {
             .map(ToString::to_string)
             .chain(definition.effects.iter().map(ToString::to_string))
             .chain(definition.actions.iter().map(ToString::to_string))
+            // A condition immunity is carried by the block's own list (ENG-56).
+            .chain(
+                definition
+                    .condition_immunities
+                    .iter()
+                    .map(|word| format!("condition_immunities.{word}")),
+            )
             .collect();
 
         // B3: every entry name is carried by an id the block reaches, or dropped.

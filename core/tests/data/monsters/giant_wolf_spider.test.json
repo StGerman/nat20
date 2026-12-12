@@ -1,0 +1,12 @@
+{
+    "source": "giant-wolf-spider",
+    "entries": {
+        "Bite": "nat20_core::item.giant_wolf_spider_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Spider Climb": "walls",
+        "Climb Speed": "walls",
+        "Blindsight": "own-hero"
+    }
+}
