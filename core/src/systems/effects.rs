@@ -8,6 +8,7 @@ use crate::{
             EffectResultKind,
         },
         effects::{
+            condition_immunity::ConditionImmunities,
             effect::{
                 EffectGrantedAction, EffectInstance, EffectInstanceId, EffectInstanceTemplate,
                 EffectLifetime, EffectLifetimeTemplate, EffectStackingPolicy, EffectsMap,
@@ -40,6 +41,9 @@ pub fn effects_mut(world: &mut World, entity: Entity) -> &mut EffectManager {
 pub enum EffectApplicationResult {
     Added(EffectInstanceId),
     RefreshedDuration(EffectInstanceId),
+    /// Nothing was added: the effect is a condition the target is immune to
+    /// ([`ConditionImmunities`]).
+    Immune,
     // TODO: Does anyone care about the replaced effects?
     // Replaced(Vec<EffectInstance>),
 }
@@ -49,6 +53,7 @@ impl From<EffectApplicationResult> for EffectResultKind {
         match val {
             EffectApplicationResult::Added(_) => EffectResultKind::Applied,
             EffectApplicationResult::RefreshedDuration(_) => EffectResultKind::RefreshedDuration,
+            EffectApplicationResult::Immune => EffectResultKind::None,
         }
     }
 }
@@ -62,6 +67,16 @@ pub fn add_effect_template(
     context: Option<&ActionContext>,
     action_resolution: ActionConditionResolution,
 ) -> EffectApplicationResult {
+    // Every effect reaches a creature through here (attacks, spells, scripts,
+    // permanent effects), so a condition immunity holds against every source
+    if is_immune(&engine_state.world, target, &template.effect_id) {
+        debug!(
+            "Entity {:?} is immune to {:?}; not adding it",
+            target, template.effect_id
+        );
+        return EffectApplicationResult::Immune;
+    }
+
     let (parent_id, mut effect_instances) = template.instantiate(
         EntityIdentifier::from_world(&engine_state.world, applier),
         target,
@@ -216,6 +231,14 @@ pub fn add_permanent_effects(
     }
 }
 
+/// Whether `entity` is immune to the condition `effect_id` by its
+/// [`ConditionImmunities`]; always `false` for an effect that isn't a condition.
+pub fn is_immune(world: &World, entity: Entity, effect_id: &EffectId) -> bool {
+    world
+        .get::<&ConditionImmunities>(entity)
+        .is_ok_and(|immunities| immunities.blocks(effect_id))
+}
+
 fn add_effect_instance(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -224,6 +247,16 @@ fn add_effect_instance(
     context: Option<&ActionContext>,
 ) -> EffectApplicationResult {
     if let Some(instance) = effect_instances.shift_remove(&instance_id) {
+        // A child condition the creature is immune to (e.g. Paralyzed's
+        // Incapacitated) is left out, while the rest of the effect still applies
+        if is_immune(&engine_state.world, entity, &instance.effect_id) {
+            debug!(
+                "Entity {:?} is immune to {:?}; leaving it out",
+                entity, instance.effect_id
+            );
+            return EffectApplicationResult::Immune;
+        }
+
         let effect = instance.effect();
 
         match instance.effect().stacking_policy {

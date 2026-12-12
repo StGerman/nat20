@@ -4,6 +4,7 @@ use hecs::Entity;
 
 use crate::{
     components::{
+        effects::condition_immunity::ConditionImmunities,
         faction::FactionSet,
         health::hit_points::HitPoints,
         id::{ItemId, MonsterId, Name},
@@ -76,6 +77,17 @@ pub fn spawn_at(
 ) -> Result<Entity, SpawnMonsterError> {
     let definition = MonstersRegistry::get(monster_id)
         .ok_or_else(|| SpawnMonsterError::UnknownMonster(monster_id.clone()))?;
+    spawn_definition_at(engine_state, definition, id)
+}
+
+/// [`spawn_at`] from a stat block that needn't be in the registry, e.g. one
+/// loaded from another registry root. Its references must be in the registry.
+pub fn spawn_definition_at(
+    engine_state: &mut EngineState,
+    definition: &MonsterDefinition,
+    id: Option<Entity>,
+) -> Result<Entity, SpawnMonsterError> {
+    let monster_id = &definition.id;
 
     let speed = definition
         .speed
@@ -115,6 +127,16 @@ fn fill_in(
     definition: &MonsterDefinition,
 ) -> Result<(), SpawnMonsterError> {
     let source = ModifierSource::Custom(format!("{} stat block", definition.name));
+
+    if !definition.condition_immunities.is_empty() {
+        engine_state
+            .world
+            .insert_one(
+                entity,
+                ConditionImmunities(definition.condition_immunities.clone()),
+            )
+            .expect("the monster was just spawned");
+    }
 
     {
         let skills =

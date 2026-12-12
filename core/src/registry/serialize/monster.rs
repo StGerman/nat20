@@ -45,6 +45,12 @@ pub struct MonsterDefinition {
     /// Permanent effects, e.g. traits.
     #[serde(default)]
     pub effects: Vec<EffectId>,
+    /// Condition immunities by word, in lowercase, e.g. `["poisoned", "prone"]`:
+    /// the effect `effect.condition.<word>` is never added to the monster. A word
+    /// core has no condition effect for yet is kept and holds once it has one;
+    /// `"exhaustion"` is accepted and not enforced.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub condition_immunities: Vec<String>,
     /// Actions the monster has besides the default ones and those its gear and
     /// effects give it.
     #[serde(default)]
