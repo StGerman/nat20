@@ -77,6 +77,12 @@ fn a_restrained_creature_s_speed_can_t_increase() {
         .apply_effect(RESTRAINED)
         .apply_effect("effect.dash");
     assert_eq!(speed_ft(&mut scenario, "fighter"), 0.0);
+
+    // A flat bonus (Longstrider's +10 feet) doesn't lift it either
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.spell.longstrider");
+    assert_eq!(speed_ft(&mut scenario, "fighter"), 0.0);
 }
 
 #[test]
@@ -97,10 +103,12 @@ fn attacks_against_a_restrained_creature_have_advantage_at_any_distance() {
     );
     assert_eq!(near.advantage_tracker().roll_mode(), RollMode::Advantage);
 
-    assert_eq!(
-        attack_roll_mode(&mut scenario, "far", "fighter"),
-        RollMode::Advantage
+    let far = scenario.probe("far").preview_attack_roll(
+        "fighter",
+        "action.ranged_attack",
+        EquipmentSlot::RangedMainHand,
     );
+    assert_eq!(far.advantage_tracker().roll_mode(), RollMode::Advantage);
 }
 
 #[test]
