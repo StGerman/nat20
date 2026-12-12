@@ -400,6 +400,9 @@ pub struct StepState {
     condition: ActionCondition,
     pub resolution: Awaitable<ActionConditionResolution>,
     components: Vec<StepComponent>,
+    /// Set once the payload has been applied and its result reported, so a
+    /// payload with no components (a narrated one) is still reported once
+    applied: bool,
 }
 
 impl StepState {
@@ -413,13 +416,12 @@ impl StepState {
                 .iter()
                 .map(StepComponent::new)
                 .collect(),
+            applied: false,
         }
     }
 
     fn is_applied(&self) -> bool {
-        self.components
-            .iter()
-            .all(|component| component.action_result.is_some())
+        self.applied
     }
 
     /// Returns false while waiting on an event round-trip
@@ -559,6 +561,7 @@ impl StepState {
         for component in self.components.iter_mut() {
             component.apply(engine_state, action, self.target, &resolution);
         }
+        self.applied = true;
 
         let result = ActionResult {
             target: EntityIdentifier::from_world(&engine_state.world, self.target),

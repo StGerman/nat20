@@ -387,6 +387,11 @@ pub struct ActionPayloadDefinition {
     #[serde(default)]
     pub components: Vec<ActionPayloadComponentDefinition>,
     pub delivery: PayloadDeliveryDefinition,
+    /// The engine records the action and resolves its condition, but its effect
+    /// is told rather than modelled (e.g. Prestidigitation). A narrated payload
+    /// has no components; any other payload needs at least one
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub narrated: bool,
 }
 
 /// How a phase derives its targets. Follow-up phases never re-select targets;
@@ -431,19 +436,23 @@ pub struct ActionPhaseDefinition {
 
 impl From<ActionPhaseDefinition> for ActionPhaseSpec {
     fn from(value: ActionPhaseDefinition) -> Self {
+        let components = value
+            .payload
+            .components
+            .into_iter()
+            .map(Into::into)
+            .collect();
+        let delivery = value.payload.delivery.into();
+        let payload = if value.payload.narrated {
+            ActionPayload::narrated(components, delivery)
+        } else {
+            ActionPayload::new(components, delivery)
+        };
+
         ActionPhaseSpec {
             requires: value.requires,
             condition: value.condition.map_or(ActionCondition::None, Into::into),
-            payload: ActionPayload::new(
-                value
-                    .payload
-                    .components
-                    .into_iter()
-                    .map(Into::into)
-                    .collect(),
-                value.payload.delivery.into(),
-            )
-            .unwrap(),
+            payload: payload.unwrap(),
             targets: value.targets.into(),
         }
     }

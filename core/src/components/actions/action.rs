@@ -531,11 +531,16 @@ pub enum ActionPayloadComponent {
 pub struct ActionPayload {
     components: Vec<ActionPayloadComponent>,
     delivery: PayloadDelivery,
+    narrated: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum ActionPayloadError {
+    /// A payload with no components that isn't marked narrated, most likely a
+    /// mistake in the definition
     EmptyPayload,
+    /// A narrated payload has no mechanical effect, so it can't carry components
+    NarratedWithComponents,
 }
 
 impl ActionPayload {
@@ -546,6 +551,7 @@ impl ActionPayload {
         let payload = ActionPayload {
             components,
             delivery,
+            narrated: false,
         };
 
         if payload.is_empty() {
@@ -553,6 +559,29 @@ impl ActionPayload {
         } else {
             Ok(payload)
         }
+    }
+
+    /// A payload whose effect the engine records but doesn't model: the phase
+    /// still resolves its condition and reports an (empty) result for each
+    /// target, and whoever tells the story narrates what happened (e.g.
+    /// Prestidigitation's harmless sensory effect)
+    pub fn narrated(
+        components: Vec<ActionPayloadComponent>,
+        delivery: PayloadDelivery,
+    ) -> Result<Self, ActionPayloadError> {
+        if !components.is_empty() {
+            return Err(ActionPayloadError::NarratedWithComponents);
+        }
+
+        Ok(ActionPayload {
+            components,
+            delivery,
+            narrated: true,
+        })
+    }
+
+    pub fn is_narrated(&self) -> bool {
+        self.narrated
     }
 
     pub fn is_empty(&self) -> bool {

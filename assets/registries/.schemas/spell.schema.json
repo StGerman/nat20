@@ -452,6 +452,10 @@
                 },
                 "delivery": {
                     "$ref": "#/definitions/PayloadDeliveryDefinition"
+                },
+                "narrated": {
+                    "description": "The engine records the action and resolves its condition, but its effect\nis told rather than modelled (e.g. Prestidigitation). A narrated payload\nhas no components; any other payload needs at least one",
+                    "type": "boolean"
                 }
             },
             "required": [

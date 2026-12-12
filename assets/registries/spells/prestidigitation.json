@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.prestidigitation",
+    "description": "You create a magical effect within range. Choose the effect from the options below. If you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time. Sensory Effect: you create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor. Fire Play: you instantaneously light or snuff out a candle, a torch, or a small campfire. Clean or Soil: you instantaneously clean or soil an object no larger than 1 cubic foot. Minor Sensation: you chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour. Magic Mark: you make a color, a small mark, or a symbol appear on an object or a surface for 1 hour. Minor Creation: you create a nonmagical trinket or an illusory image that can fit in your hand. It lasts until the end of your next turn. A trinket can deal no damage and has no monetary worth.",
+    "summary": "A small harmless trick within 10 feet: sparks, a warm cup, a clean shirt, a mark on a wall, a trinket in your hand.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. The effects are not modelled, so the three-effect cap is not either.",
+    "base_level": 0,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
