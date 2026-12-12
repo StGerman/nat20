@@ -462,6 +462,13 @@ impl UserData for D20CheckResult {
                 new_result.add_modifier(parse_source(&source)?, parse_modifier(&modifier)?);
 
                 if force_use_new || new_result.total() > this.total() {
+                    // The dice thrown before stay on the record
+                    new_result.rerolled = this
+                        .rerolled
+                        .iter()
+                        .chain(this.rolls.iter())
+                        .copied()
+                        .collect();
                     *this = new_result;
                 }
 

@@ -539,8 +539,9 @@ pub enum D20Error {
 pub struct D20CheckResult {
     pub check: D20Check,
     pub rolls: Vec<u8>,
-    /// Faces rolled and then rerolled away (e.g. a 1 under the Halfling's Luck), in
-    /// order, so the record keeps every d20 that was thrown
+    /// Faces rolled and then rerolled away (a 1 under the Halfling's Luck, a failed
+    /// save under Indomitable), in order. A die dropped because Advantage or
+    /// Disadvantage was lost after the roll is not kept
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rerolled: Vec<u8>,
     pub selected_roll: u8,
