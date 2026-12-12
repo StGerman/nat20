@@ -1,0 +1,10 @@
+{
+    "source": "wolf",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Bite": "nat20_core::item.wolf_bite"
+    },
+    "dropped": {
+        "Darkvision": "own-hero"
+    }
+}

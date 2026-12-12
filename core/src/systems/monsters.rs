@@ -15,6 +15,7 @@ use crate::{
             },
             inventory::{InventoryItemIdentifier, ItemInstance},
         },
+        level::StatedExperience,
         modifier::ModifierSource,
         proficiency::Proficiency,
         saving_throw::{SavingThrowKind, SavingThrowSet},
@@ -115,6 +116,13 @@ fn fill_in(
     definition: &MonsterDefinition,
 ) -> Result<(), SpawnMonsterError> {
     let source = ModifierSource::Custom(format!("{} stat block", definition.name));
+
+    if let Some(experience) = definition.experience {
+        engine_state
+            .world
+            .insert_one(entity, StatedExperience(experience))
+            .expect("the monster was just spawned");
+    }
 
     {
         let skills =

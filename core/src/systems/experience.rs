@@ -14,7 +14,7 @@ use crate::{
         ai::PlayerControlledTag,
         faction::Attitude,
         id::EntityIdentifier,
-        level::{ChallengeRating, CharacterLevels, ExperienceAwarded},
+        level::{ChallengeRating, CharacterLevels, ExperienceAwarded, StatedExperience},
     },
     engine::{
         engine_state::EngineState,
@@ -75,7 +75,10 @@ pub fn award_for_defeat(engine_state: &mut EngineState, defeated: Entity, parent
         .collect();
 
     // Every monster's challenge rating is checked against the table at registry load
-    let total = rules().experience_by_challenge_rating[&challenge_rating];
+    let total = match engine_state.world.get::<&StatedExperience>(defeated) {
+        Ok(stated) => stated.0,
+        Err(_) => rules().experience_by_challenge_rating[&challenge_rating],
+    };
     let amount = split_amount(
         total,
         recipients.len(),
@@ -125,9 +128,12 @@ fn split_amount(total: u32, recipients: usize, split: ExperienceSplit) -> u32 {
     }
 }
 
-/// The XP a creature is worth when defeated: its Challenge Rating's XP, or 0 for a creature
-/// without one (a character).
+/// The XP a creature is worth when defeated: the XP its stat block states, else its Challenge
+/// Rating's XP, or 0 for a creature without one (a character).
 pub fn worth(world: &World, entity: Entity) -> u32 {
+    if let Ok(stated) = world.get::<&StatedExperience>(entity) {
+        return stated.0;
+    }
     world
         .get::<&ChallengeRating>(entity)
         .map(|cr| cr.experience())

@@ -1,172 +1,112 @@
 //! The SRD 5.2.1 numbers of the monster stat blocks, as the engine derives
-//! them from each block's ability scores, gear and proficiencies.
+//! them from each block's ability scores, gear and proficiencies, compared
+//! with the block's row in the SRD seed (`tests/data/srd-5.2.1-monsters.json`).
+//!
+//! A block is landed when it has an account file
+//! (`tests/data/monsters/<id>.test.json`) or an entry in the fork-side map of
+//! upstream's blocks (`srd_bestiary_seed.rs`). Seed rows not yet landed are
+//! skipped here: they are later blocks.
 
 extern crate nat20_core;
 
 mod tests {
+    use std::{collections::HashMap, fs, path::PathBuf};
+
     use nat20_core::{
         components::{
-            ability::Ability,
+            ability::{Ability, AbilityScoreMap},
             health::hit_points::HitPoints,
             id::MonsterId,
             level::{ChallengeRating, Level},
             modifier::FlatModifiable,
-            proficiency::ProficiencyLevel,
             saving_throw::{SavingThrowKind, SavingThrowSet},
             skill::{Skill, SkillSet},
+            species::{CreatureSize, CreatureType},
         },
+        registry::registry::MonstersRegistry,
         systems,
         test_utils::fixtures,
     };
+    use serde_json::Value;
+    use strum::IntoEnumIterator;
     use uom::si::length::foot;
 
-    struct Expected {
-        id: &'static str,
-        armor_class: i32,
-        hit_points: u32,
-        speed_ft: f32,
-        challenge_rating: &'static str,
-        experience: u32,
-        skills: &'static [(Skill, ProficiencyLevel)],
-        saving_throws: &'static [(Ability, ProficiencyLevel)],
+    /// Upstream's own blocks, which get no account file (the same map as in
+    /// `srd_bestiary_seed.rs`): block id -> seed row.
+    const UPSTREAM_BLOCKS: &[(&str, &str)] = &[
+        ("goblin_boss", "goblin-boss"),
+        ("goblin_minion", "goblin-minion"),
+        ("goblin_warrior", "goblin-warrior"),
+    ];
+
+    fn data_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data")
     }
 
-    const STAT_BLOCKS: &[Expected] = &[
-        Expected {
-            id: "monster.goblin_warrior",
-            armor_class: 15,
-            hit_points: 10,
-            speed_ft: 30.0,
-            challenge_rating: "1/4",
-            experience: 50,
-            skills: &[(Skill::Stealth, ProficiencyLevel::Expertise)],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.goblin_boss",
-            armor_class: 17,
-            hit_points: 21,
-            speed_ft: 30.0,
-            challenge_rating: "1",
-            experience: 200,
-            skills: &[(Skill::Stealth, ProficiencyLevel::Expertise)],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.wolf",
-            armor_class: 12,
-            hit_points: 11,
-            speed_ft: 40.0,
-            challenge_rating: "1/4",
-            experience: 50,
-            skills: &[
-                (Skill::Perception, ProficiencyLevel::Expertise),
-                (Skill::Stealth, ProficiencyLevel::Proficient),
-            ],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.giant_rat",
-            armor_class: 13,
-            hit_points: 7,
-            speed_ft: 30.0,
-            challenge_rating: "1/8",
-            experience: 25,
-            skills: &[(Skill::Perception, ProficiencyLevel::Proficient)],
-            saving_throws: &[(Ability::Dexterity, ProficiencyLevel::Proficient)],
-        },
-        Expected {
-            id: "monster.commoner",
-            armor_class: 10,
-            hit_points: 4,
-            speed_ft: 30.0,
-            challenge_rating: "0",
-            // Core counts CR 0 as 0 XP; the SRD table allows 0 or 10.
-            experience: 0,
-            skills: &[],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.guard",
-            armor_class: 16,
-            hit_points: 11,
-            speed_ft: 30.0,
-            challenge_rating: "1/8",
-            experience: 25,
-            skills: &[(Skill::Perception, ProficiencyLevel::Proficient)],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.guard_captain",
-            armor_class: 18,
-            hit_points: 75,
-            speed_ft: 30.0,
-            challenge_rating: "4",
-            experience: 1100,
-            skills: &[
-                (Skill::Athletics, ProficiencyLevel::Proficient),
-                (Skill::Perception, ProficiencyLevel::Proficient),
-            ],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.noble",
-            armor_class: 15,
-            hit_points: 9,
-            speed_ft: 30.0,
-            challenge_rating: "1/8",
-            experience: 25,
-            skills: &[
-                (Skill::Deception, ProficiencyLevel::Proficient),
-                (Skill::Insight, ProficiencyLevel::Proficient),
-                (Skill::Persuasion, ProficiencyLevel::Proficient),
-            ],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.bandit",
-            armor_class: 12,
-            hit_points: 11,
-            speed_ft: 30.0,
-            challenge_rating: "1/8",
-            experience: 25,
-            skills: &[],
-            saving_throws: &[],
-        },
-        Expected {
-            id: "monster.mastiff",
-            armor_class: 12,
-            hit_points: 5,
-            speed_ft: 40.0,
-            challenge_rating: "1/8",
-            experience: 25,
-            skills: &[(Skill::Perception, ProficiencyLevel::Expertise)],
-            saving_throws: &[(Ability::Wisdom, ProficiencyLevel::Proficient)],
-        },
-        Expected {
-            id: "monster.draft_horse",
-            armor_class: 10,
-            hit_points: 15,
-            speed_ft: 40.0,
-            challenge_rating: "1/4",
-            experience: 50,
-            skills: &[],
-            saving_throws: &[],
-        },
-    ];
+    fn seed() -> HashMap<String, Value> {
+        let text = fs::read_to_string(data_dir().join("srd-5.2.1-monsters.json")).unwrap();
+        let seed: Value = serde_json::from_str(&text).unwrap();
+        seed["monsters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| (row["id"].as_str().unwrap().to_string(), row.clone()))
+            .collect()
+    }
+
+    /// Every landed block id with the seed row it answers to.
+    fn landed() -> Vec<(String, String)> {
+        let mut landed: Vec<(String, String)> = UPSTREAM_BLOCKS
+            .iter()
+            .map(|(block, row)| (block.to_string(), row.to_string()))
+            .collect();
+        for file in fs::read_dir(data_dir().join("monsters")).unwrap() {
+            let path = file.unwrap().path();
+            let name = path.file_name().unwrap().to_str().unwrap();
+            let Some(block) = name.strip_suffix(".test.json") else {
+                continue;
+            };
+            let account: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+            landed.push((
+                block.to_string(),
+                account["source"].as_str().unwrap().to_string(),
+            ));
+        }
+        landed.sort();
+        landed
+    }
+
+    /// One spelling for dice: `2d8 + 2`, `4d8 - 4`.
+    fn dice(text: &str) -> String {
+        text.replace('\u{2212}', "-").replace(' ', "")
+    }
+
+    fn as_i32(value: &Value) -> i32 {
+        value.as_i64().unwrap() as i32
+    }
 
     #[test]
     fn stat_blocks_match_the_srd() {
+        let seed = seed();
+        let landed = landed();
+        // The 11 rows this test held in Rust before the seed, and Goblin Minion.
+        assert!(landed.len() >= 12, "{landed:?}");
+
         let mut engine_state = fixtures::engine::engine_state();
-        for expected in STAT_BLOCKS {
-            let id = expected.id;
-            let monster =
-                systems::monsters::spawn(&mut engine_state, &MonsterId::new("nat20_core", id))
-                    .unwrap_or_else(|error| panic!("{id}: {error}"));
+        for (block, row) in &landed {
+            let expected = seed
+                .get(row)
+                .unwrap_or_else(|| panic!("{block}: no seed row {row}"));
+            let id = format!("monster.{block}");
+            let monster_id = MonsterId::new("nat20_core", id.as_str());
+            let definition = MonstersRegistry::get(&monster_id)
+                .unwrap_or_else(|| panic!("{id}: not in the registry"));
+            let monster = systems::monsters::spawn(&mut engine_state, &monster_id)
+                .unwrap_or_else(|error| panic!("{id}: {error}"));
 
             assert_eq!(
                 systems::loadout::armor_class(&engine_state, monster).total(),
-                expected.armor_class,
+                as_i32(&expected["armor_class"]),
                 "{id} AC"
             );
             assert_eq!(
@@ -174,50 +114,97 @@ mod tests {
                     .total_speed()
                     .get::<foot>()
                     .round(),
-                expected.speed_ft,
+                expected["speed_ft"].as_f64().unwrap() as f32,
                 "{id} speed"
             );
 
             let world = &engine_state.world;
             let hit_points = systems::helpers::get_component::<HitPoints>(world, monster);
+            let expected_hit_points = expected["hit_points"].as_u64().unwrap() as u32;
             assert_eq!(
                 (hit_points.current(), hit_points.max()),
-                (expected.hit_points, expected.hit_points),
+                (expected_hit_points, expected_hit_points),
                 "{id} HP"
+            );
+            assert_eq!(
+                dice(&definition.hit_points.dice),
+                dice(expected["hit_dice"].as_str().unwrap()),
+                "{id} hit dice"
             );
 
             let challenge_rating =
                 systems::helpers::get_component::<ChallengeRating>(world, monster);
             assert_eq!(
                 challenge_rating.to_string(),
-                expected.challenge_rating,
+                expected["challenge_rating"].as_str().unwrap(),
                 "{id} CR"
             );
             assert_eq!(
-                challenge_rating.experience(),
-                expected.experience,
+                systems::experience::worth(world, monster),
+                expected["experience"].as_u64().unwrap() as u32,
                 "{id} XP"
             );
-            assert_eq!(challenge_rating.proficiency_bonus(), 2, "{id} PB");
+            let proficiency_bonus = challenge_rating.proficiency_bonus();
+            assert_eq!(
+                u64::from(proficiency_bonus),
+                expected["proficiency_bonus"].as_u64().unwrap(),
+                "{id} PB"
+            );
 
-            let skills = systems::helpers::get_component::<SkillSet>(world, monster);
-            for (skill, level) in expected.skills {
+            let size = serde_json::to_value(&*systems::helpers::get_component::<CreatureSize>(
+                world, monster,
+            ))
+            .unwrap();
+            assert!(
+                expected["size"].as_array().unwrap().contains(&size),
+                "{id} size {size}"
+            );
+            let creature_type = serde_json::to_value(&*systems::helpers::get_component::<
+                CreatureType,
+            >(world, monster))
+            .unwrap();
+            assert_eq!(creature_type, expected["creature_type"], "{id} type");
+
+            let abilities = systems::helpers::get_component::<AbilityScoreMap>(world, monster);
+            let modifier = |ability: &Ability| abilities.ability_modifier(ability).total();
+            for ability in Ability::iter() {
+                let key = serde_json::to_value(ability).unwrap();
+                let key = key.as_str().unwrap();
                 assert_eq!(
-                    skills.get(skill).proficiency().map(|p| p.level()),
-                    Some(level),
-                    "{id} {skill:?}"
+                    abilities.get(&ability).total(),
+                    as_i32(&expected["abilities"][key]),
+                    "{id} {key} score"
                 );
             }
+
             let saving_throws = systems::helpers::get_component::<SavingThrowSet>(world, monster);
-            for (ability, level) in expected.saving_throws {
-                assert_eq!(
-                    saving_throws
-                        .get(&SavingThrowKind::Ability(*ability))
+            for ability in Ability::iter() {
+                let key = serde_json::to_value(ability).unwrap();
+                let key = key.as_str().unwrap();
+                let bonus = modifier(&ability)
+                    + saving_throws
+                        .get(&SavingThrowKind::Ability(ability))
                         .proficiency()
-                        .map(|p| p.level()),
-                    Some(level),
-                    "{id} {ability:?} save"
-                );
+                        .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
+                let stated = expected["saving_throws"]
+                    .get(key)
+                    .map_or_else(|| modifier(&ability), as_i32);
+                assert_eq!(bonus, stated, "{id} {key} save");
+            }
+
+            let skills = systems::helpers::get_component::<SkillSet>(world, monster);
+            for skill in Skill::iter() {
+                let key = serde_json::to_value(skill).unwrap();
+                let key = key.as_str().unwrap();
+                let bonus = modifier(&skill.ability())
+                    + skills
+                        .get(&skill)
+                        .proficiency()
+                        .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
+                let stated = expected["skills"]
+                    .get(key)
+                    .map_or_else(|| modifier(&skill.ability()), as_i32);
+                assert_eq!(bonus, stated, "{id} {key}");
             }
         }
     }
