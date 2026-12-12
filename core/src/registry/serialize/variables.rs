@@ -10,7 +10,7 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::action::ActionContext,
-        level::{CharacterLevels, Level},
+        level::CharacterLevels,
         spells::spellbook::Spellbook,
     },
     registry::registry::ClassesRegistry,
@@ -58,8 +58,9 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
         (
             "proficiency_bonus".to_string(),
             Arc::new(|world: &World, entity: Entity, _context: &ActionContext| {
-                systems::helpers::get_component::<CharacterLevels>(world, entity)
-                    .proficiency_bonus() as i32
+                // A monster's comes from its Challenge Rating
+                systems::helpers::level(world, entity)
+                    .map_or(0, |level| level.proficiency_bonus() as i32)
             }) as Arc<VariableFunction>,
         ),
     ]);

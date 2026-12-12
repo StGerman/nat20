@@ -867,7 +867,7 @@
                     ]
                 },
                 {
-                    "description": "Raises the Hit Point maximum by the amount at every character level while\nthe effect lasts, levels gained later included (e.g. Dwarven Toughness)",
+                    "description": "Raises the Hit Point maximum by the amount at every character level while\nthe effect lasts, levels gained later included (e.g. Dwarven Toughness).\nCharacters only: a monster's maximum does not come from levels",
                     "type": "object",
                     "properties": {
                         "hit_points_per_level": {

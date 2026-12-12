@@ -461,7 +461,8 @@ pub enum EffectModifier {
         hit_point_maximum: HealEquation,
     },
     /// Raises the Hit Point maximum by the amount at every character level while
-    /// the effect lasts, levels gained later included (e.g. Dwarven Toughness)
+    /// the effect lasts, levels gained later included (e.g. Dwarven Toughness).
+    /// Characters only: a monster's maximum does not come from levels
     HitPointsPerLevel {
         hit_points_per_level: u32,
     },

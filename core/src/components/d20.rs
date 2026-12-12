@@ -591,6 +591,25 @@ impl D20CheckResult {
         self.check.roll()
     }
 
+    /// Rolls again the one d20 that shows `face` and keeps the new die in its place,
+    /// e.g. the Halfling's Luck on a 1. The kept roll follows the roll mode again;
+    /// the modifiers stay as rolled. False when no die shows `face`
+    pub fn reroll_die_showing(&mut self, face: u8) -> bool {
+        let Some(index) = self.rolls.iter().position(|roll| *roll == face) else {
+            return false;
+        };
+        self.rolls[index] = rng::rng().random_range(1..=20) as u8;
+        self.selected_roll = match self.check.advantage_tracker.roll_mode() {
+            RollMode::Advantage => *self.rolls.iter().max().unwrap(),
+            RollMode::Disadvantage => *self.rolls.iter().min().unwrap(),
+            RollMode::Normal => self.rolls[index],
+        };
+        self.outcome = self
+            .check
+            .determine_outcome(self.selected_roll, self.crit_threshold);
+        true
+    }
+
     fn update_roll_based_on_mode(&mut self, original_roll_mode: RollMode, new_roll_mode: RollMode) {
         if new_roll_mode == original_roll_mode {
             return;

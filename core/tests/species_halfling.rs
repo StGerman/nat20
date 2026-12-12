@@ -86,3 +86,25 @@ fn luck_rerolls_a_1_and_keeps_the_new_roll() {
     scenario.probe("halfling").d20_check(&athletics());
     assert_eq!(last_d20(&scenario, "halfling"), second);
 }
+
+#[test]
+fn luck_with_disadvantage_rerolls_only_the_die_that_showed_1() {
+    let mut check = D20Check::new(D20CheckKind::Skill(Skill::Athletics), None);
+    check.advantage_tracker_mut().add(
+        nat20_core::components::d20::AdvantageType::Disadvantage,
+        ModifierSource::Custom("Test".to_string()),
+    );
+    let mut result = check.roll();
+    result.rolls = vec![1, 17];
+    result.selected_roll = 1;
+    let bonus = result.total_modifier();
+    rng::seed(3);
+    assert!(result.reroll_die_showing(1));
+    assert_eq!(result.rolls[1], 17, "the other die stays");
+    assert_eq!(result.selected_roll, result.rolls[0].min(17));
+    assert_eq!(
+        result.total_modifier(),
+        bonus,
+        "modifiers are not rolled again"
+    );
+}

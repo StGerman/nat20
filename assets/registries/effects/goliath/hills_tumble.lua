@@ -10,18 +10,25 @@ local LARGE_OR_SMALLER = {
     large = true,
 }
 
---- A damaging attack hit on a Large or smaller creature knocks it Prone, while uses last
+--- A damaging attack hit on a living Large or smaller creature knocks it Prone, while uses last
 ---@type ActionResultHookFn
 local function action_result_hook(engine_state, action, result)
     local resolution = result:resolution()
     if not resolution or not resolution:is_attack_roll() or not resolution:is_success() then
         return
     end
-    if #result:damage() == 0 then
+    local dealt = 0
+    for _, damage in ipairs(result:damage()) do
+        dealt = dealt + damage:damage_taken_total()
+    end
+    if dealt == 0 then
         return
     end
 
     local target = result.target
+    if engine_state:hp_current(target) == 0 then
+        return
+    end
     if not LARGE_OR_SMALLER[engine_state:size(target)] or engine_state:has_effect(target, PRONE) then
         return
     end

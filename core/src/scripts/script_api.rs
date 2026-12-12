@@ -451,9 +451,8 @@ impl UserData for D20CheckResult {
             Ok(this.is_success(&dc))
         });
 
-        methods.add_method_mut("reroll_d20", |_, this, ()| {
-            *this = this.reroll();
-            Ok(())
+        methods.add_method_mut("reroll_die_showing", |_, this, face: u8| {
+            Ok(this.reroll_die_showing(face))
         });
 
         methods.add_method_mut(

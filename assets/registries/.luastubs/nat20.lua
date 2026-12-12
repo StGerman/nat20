@@ -269,8 +269,11 @@ function D20CheckResult:get_advantage(source) end
 ---@param force_use_new boolean
 function D20CheckResult:reroll_bonus(bonus, source, force_use_new) end
 
---- Rolls the d20 again with the same modifiers and keeps the new roll.
-function D20CheckResult:reroll_d20() end
+--- Rolls again the one d20 that shows `face` and keeps the new die in its place; the
+--- kept roll follows the roll mode, the modifiers stay. False when no die shows `face`.
+---@param face integer
+---@return boolean
+function D20CheckResult:reroll_die_showing(face) end
 
 ---@return string -- normal/advantage/disadvantage
 function D20CheckResult:roll_mode() end

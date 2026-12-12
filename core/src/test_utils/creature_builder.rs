@@ -73,21 +73,26 @@ impl CreatureBuilder<CharacterTemplate> {
             )))
         });
         let mut decisions = Vec::new();
+        let mut species = Some(species);
+        let mut subspecies = subspecies;
         for decision in self.template.level_up_decisions.drain(..) {
             match &decision {
                 LevelUpDecision::Choice { selected, .. }
                     if matches!(selected.as_slice(), [ChoiceItem::Species(_)]) =>
                 {
-                    decisions.push(species.clone());
+                    decisions.extend(species.take());
+                    // The new species' subspecies goes right after it
+                    decisions.extend(subspecies.take());
                 }
                 LevelUpDecision::Choice { selected, .. }
-                    if matches!(selected.as_slice(), [ChoiceItem::Subspecies(_)]) =>
-                {
-                    decisions.extend(subspecies.clone());
-                }
+                    if matches!(selected.as_slice(), [ChoiceItem::Subspecies(_)]) => {}
                 _ => decisions.push(decision),
             }
         }
+        assert!(
+            species.is_none(),
+            "the hero template has no species decision to swap"
+        );
         self.template.level_up_decisions = decisions;
         self
     }
