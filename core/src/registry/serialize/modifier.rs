@@ -146,12 +146,7 @@ impl D20Modifier {
                 check.add_crit_threshold_reduction(source, *reduction)
             }
             D20Modifier::Proficiency(level) => {
-                let better = check
-                    .proficiency()
-                    .is_none_or(|current| current.level().multiplier() < level.multiplier());
-                if better {
-                    check.set_proficiency(Proficiency::new(*level, source));
-                }
+                check.add_granted_proficiency(Proficiency::new(*level, source))
             }
         }
     }
@@ -577,6 +572,35 @@ impl_string_schema!(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::components::d20::D20CheckKind;
+
+    /// The path every effect takes: an effect's Expertise applies while it
+    /// lasts, and its removal leaves the background's proficiency in place
+    #[test]
+    fn a_proficiency_modifier_leaves_the_checks_own_proficiency() {
+        let background = ModifierSource::Custom("Background".to_string());
+        let effect = ModifierSource::Custom("Effect".to_string());
+        let mut check = D20Check::new(
+            D20CheckKind::Skill(Skill::Arcana),
+            Some(Proficiency::new(
+                ProficiencyLevel::Proficient,
+                background.clone(),
+            )),
+        );
+
+        let expertise: D20Modifier = "expertise".parse().unwrap();
+        expertise.apply(&mut check, effect.clone());
+        assert_eq!(
+            check.proficiency().unwrap().level(),
+            &ProficiencyLevel::Expertise
+        );
+
+        expertise.remove(&mut check, &effect);
+        assert_eq!(
+            check.proficiency(),
+            Some(&Proficiency::new(ProficiencyLevel::Proficient, background))
+        );
+    }
 
     #[test]
     fn skill_modifier_provider_parsing() {

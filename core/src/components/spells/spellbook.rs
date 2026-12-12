@@ -249,20 +249,19 @@ fn granted_as_pairs<S: serde::Serializer>(
 fn granted_from_pairs_or_map<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<HashMap<GrantedSpellSource, GrantedSpellMap>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum Granted {
-        Pairs(Vec<(GrantedSpellSource, GrantedSpellMap)>),
-        /// Saves written before the pairs could only hold an empty map
-        Map(HashMap<String, GrantedSpellMap>),
-    }
+    use serde::de::Error;
 
-    match Granted::deserialize(deserializer)? {
-        Granted::Pairs(pairs) => Ok(pairs.into_iter().collect()),
-        Granted::Map(map) if map.is_empty() => Ok(HashMap::new()),
-        Granted::Map(_) => Err(serde::de::Error::custom(
-            "granted spells saved as a map with keys; expected a list of pairs",
-        )),
+    match serde_json::Value::deserialize(deserializer)? {
+        pairs @ serde_json::Value::Array(_) => {
+            serde_json::from_value::<Vec<(GrantedSpellSource, GrantedSpellMap)>>(pairs)
+                .map(|pairs| pairs.into_iter().collect())
+                .map_err(D::Error::custom)
+        }
+        // Saves written before the pairs could only hold an empty map
+        serde_json::Value::Object(map) if map.is_empty() => Ok(HashMap::new()),
+        other => Err(D::Error::custom(format!(
+            "granted spells: expected a list of pairs, got {other}"
+        ))),
     }
 }
 
@@ -970,11 +969,21 @@ impl ActionProvider for Spellbook {
                             .and_then(|feat| feat.granted_spell_cost(*level))
                     {
                         for (resource, amount) in cost.iter() {
-                            resource_cost.insert(resource.clone(), amount.clone());
+                            let total = match resource_cost.get(resource) {
+                                Some(own) => own.clone() + amount.clone(),
+                                None => amount.clone(),
+                            };
+                            resource_cost.insert(resource.clone(), total);
                         }
                     }
 
-                    actions.insert(spell.action().id().clone(), vec![(context, resource_cost)]);
+                    // Added beside, not over, the class's contexts for the same spell
+                    systems::actions::add_action_to_map(
+                        &mut actions,
+                        spell.action().id(),
+                        &context,
+                        &resource_cost,
+                    );
                     continue;
                 }
 
