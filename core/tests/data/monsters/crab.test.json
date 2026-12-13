@@ -1,0 +1,11 @@
+{
+    "source": "crab",
+    "entries": {
+        "Claw": "nat20_core::item.crab_claw"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Swim Speed": "water",
+        "Blindsight": "own-hero"
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.badger",
+    "name": "Badger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Badger. AC 11 is 10 + Dex 0 + 1 from effect.monster.badger_armor_class (no Gear). Bite +2 from Strength 0 and PB +2, and deals a flat 1 Piercing damage. Resistance to Poison damage is effect.monster.poison_resistance. Darkvision 30 ft. is effect.senses.darkvision_30; the Burrow Speed is out of scope.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 5,
+        "dice": "1d4 + 3"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.badger_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_30",
+        "nat20_core::effect.monster.badger_armor_class",
+        "nat20_core::effect.monster.poison_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

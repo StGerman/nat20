@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.poison_resistance",
+    "kind": "buff",
+    "description": "Resistance to Poison damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Poison' line of a stat block (Badger).",
+    "modifiers": [
+        {
+            "resistance": "poison resistance"
+        }
+    ]
+}

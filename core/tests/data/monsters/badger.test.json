@@ -1,0 +1,11 @@
+{
+    "source": "badger",
+    "entries": {
+        "Bite": "nat20_core::item.badger_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_30",
+        "Resistance: Poison": "nat20_core::effect.monster.poison_resistance"
+    },
+    "dropped": {
+        "Burrow Speed": "long-tail"
+    }
+}
