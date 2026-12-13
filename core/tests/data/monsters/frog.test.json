@@ -1,0 +1,12 @@
+{
+    "source": "frog",
+    "entries": {
+        "Bite": "nat20_core::item.frog_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_30"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Swim Speed": "water",
+        "Standing Leap": "long-tail"
+    }
+}

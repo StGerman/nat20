@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.cold_resistance",
+    "kind": "buff",
+    "description": "Resistance to Cold damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Cold' line of a stat block (Lemure).",
+    "modifiers": [
+        {
+            "resistance": "cold resistance"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Lemure's Vile Slime (SRD 5.2.1, CC-BY-4.0), which uses Strength. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.lemure_vile_slime",
+        "name": "Vile Slime",
+        "description": "The lemure's dripping slime.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d4",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

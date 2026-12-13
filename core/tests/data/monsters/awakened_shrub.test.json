@@ -1,0 +1,9 @@
+{
+    "source": "awakened-shrub",
+    "entries": {
+        "Rake": "nat20_core::item.awakened_shrub_rake",
+        "Vulnerability: Fire": "nat20_core::effect.monster.fire_vulnerability",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance"
+    },
+    "dropped": {}
+}

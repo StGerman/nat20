@@ -1,0 +1,16 @@
+{
+    "source": "lemure",
+    "entries": {
+        "Vile Slime": "nat20_core::item.lemure_vile_slime",
+        "Darkvision": "nat20_core::effect.senses.darkvision_120",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
+        "Immunity: Fire": "nat20_core::effect.monster.fire_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Poisoned": "condition_immunities.poisoned"
+    },
+    "dropped": {
+        "Hellish Restoration": "none"
+    }
+}

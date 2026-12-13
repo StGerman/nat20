@@ -322,7 +322,17 @@ impl Weapon {
                 .replace_modifier(ModifierSource::Base, ModifierKind::Dice(*versatile_dice));
         }
 
-        self.add_ability_modifier(ability_scores, damage_roll.components[0].modifiers_mut());
+        // A flat amount ("Hit: 1 Piercing damage") is the stat block's whole
+        // number: it takes no ability modifier. Dice take it as usual.
+        let flat_damage = matches!(
+            damage_roll.components[0]
+                .modifiers()
+                .get(&ModifierSource::Base),
+            Some(ModifierKind::Flat(_))
+        );
+        if !flat_damage {
+            self.add_ability_modifier(ability_scores, damage_roll.components[0].modifiers_mut());
+        }
 
         let enchantment = self.enchantment();
         if enchantment > 0 {
@@ -474,6 +484,72 @@ mod tests {
         );
         assert_eq!(weapon.item.name, "Longsword");
         println!("{:?}", weapon);
+    }
+
+    fn natural_weapon(damage: Vec<(DamageAmount, DamageType)>) -> Weapon {
+        let item = Item {
+            id: ItemId::new("nat20_core", "item.test_bite"),
+            name: "Bite".to_string(),
+            description: "A natural weapon".to_string(),
+            weight: Mass::new::<pound>(0.0),
+            value: MonetaryValue::from_str("0 GP").unwrap(),
+            rarity: ItemRarity::Common,
+        };
+        Weapon::new(
+            item,
+            WeaponKind::Melee,
+            WeaponCategory::Simple,
+            HashSet::new(),
+            damage,
+            vec![],
+            vec![],
+        )
+    }
+
+    fn strength_16() -> AbilityScoreMap {
+        let mut ability_scores = AbilityScoreMap::new();
+        ability_scores.set(Ability::Strength, AbilityScore::new(Ability::Strength, 16));
+        ability_scores
+    }
+
+    #[test]
+    fn flat_weapon_damage_takes_no_ability_modifier() {
+        // SRD 5.2.1 stat blocks: "Hit: 1 Piercing damage" is the whole number.
+        let weapon = natural_weapon(vec![(DamageAmount::Flat(1), DamageType::Piercing)]);
+        let roll = weapon.damage_roll(&strength_16(), false);
+        assert_eq!(roll.min_max_rolls(), [(1, 1, DamageType::Piercing)]);
+        for crit in [false, true] {
+            let result = roll.roll(crit);
+            assert_eq!(result.components[0].result.total(), 1, "crit {crit}");
+        }
+    }
+
+    #[test]
+    fn dice_weapon_damage_adds_the_ability_modifier() {
+        let weapon = natural_weapon(vec![(
+            DamageAmount::Dice(DiceSet::new(1, DieSize::D4)),
+            DamageType::Piercing,
+        )]);
+        let roll = weapon.damage_roll(&strength_16(), false);
+        assert_eq!(roll.min_max_rolls(), [(4, 7, DamageType::Piercing)]);
+    }
+
+    #[test]
+    fn a_critical_hit_keeps_the_flat_part_and_doubles_the_dice() {
+        // Spider: "Hit: 1 Piercing damage plus 2 (1d4) Poison damage."
+        let weapon = natural_weapon(vec![
+            (DamageAmount::Flat(1), DamageType::Piercing),
+            (
+                DamageAmount::Dice(DiceSet::new(1, DieSize::D4)),
+                DamageType::Poison,
+            ),
+        ]);
+        let roll = weapon.damage_roll(&strength_16(), false);
+        for _ in 0..20 {
+            let result = roll.roll(true);
+            assert_eq!(result.components[0].result.total(), 1);
+            assert!((2..=8).contains(&result.components[1].result.total()));
+        }
     }
 
     #[test]

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.fire_immunity",
+    "kind": "buff",
+    "description": "Immunity to Fire damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Immunities: Fire' line of a stat block (Lemure).",
+    "modifiers": [
+        {
+            "resistance": "fire immunity"
+        }
+    ]
+}

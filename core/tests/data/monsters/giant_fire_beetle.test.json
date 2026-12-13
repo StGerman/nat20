@@ -1,0 +1,12 @@
+{
+    "source": "giant-fire-beetle",
+    "entries": {
+        "Bite": "nat20_core::item.giant_fire_beetle_bite",
+        "Resistance: Fire": "nat20_core::effect.monster.fire_resistance"
+    },
+    "dropped": {
+        "Illumination": "own-hero",
+        "Climb Speed": "walls",
+        "Blindsight": "own-hero"
+    }
+}

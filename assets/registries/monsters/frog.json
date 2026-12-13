@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.frog",
+    "name": "Frog",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Frog. AC 11 is 10 + Dex 1 with no armour. The finesse Bite is +3 from Dexterity 1 and PB +2, and deals a flat 1 Piercing damage. Proficient in Perception and Stealth. Darkvision 30 ft. is effect.senses.darkvision_30. Amphibious, the Swim Speed and Standing Leap are out of scope: the engine has no water or jumping.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 1,
+        "dexterity": 13,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 8,
+        "charisma": 3
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.frog_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_30"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
