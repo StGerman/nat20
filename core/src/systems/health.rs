@@ -15,6 +15,7 @@ use crate::{
             hit_points::HitPoints,
             life_state::{DeathPolicy, DeathSavingThrows, LifeState},
         },
+        id::EntityIdentifier,
         level::CharacterLevels,
         modifier::{ModifierMap, ModifierResult, ModifierSource},
         saving_throw::SavingThrowKind,
@@ -23,7 +24,7 @@ use crate::{
     engine::{
         action_prompt::ActionData,
         engine_state::EngineState,
-        event::{CallbackResult, EventCallback, EventKind},
+        event::{CallbackResult, Event, EventCallback, EventKind},
     },
     registry::registry::ClassesRegistry,
     systems::{self, time::RestKind},
@@ -92,6 +93,28 @@ pub fn heal_full(world: &mut World, target: Entity) -> Option<LifeState> {
         return heal(world, target, max);
     }
     None
+}
+
+/// Kills the creature outright, whatever its Hit Points (Exhaustion level 6, or a
+/// rule that says "the target dies"): it drops to 0 Hit Points and is Dead, and
+/// what follows any death follows. `killer` caused it, if anyone did.
+pub fn die(engine_state: &mut EngineState, entity: Entity, killer: Option<Entity>) {
+    let max = engine_state
+        .world
+        .get::<&HitPoints>(entity)
+        .map(|hp| hp.max())
+        .unwrap_or(0);
+    let _ = engine_state
+        .world
+        .insert(entity, (HitPoints::with_current(0, max), LifeState::Dead));
+    finalize_death(engine_state, entity, killer);
+    systems::spells::break_concentration(engine_state, entity);
+    let event = Event::new(EventKind::LifeStateChanged {
+        entity: EntityIdentifier::from_world(&engine_state.world, entity),
+        new_state: LifeState::Dead,
+        actor: killer.map(|killer| EntityIdentifier::from_world(&engine_state.world, killer)),
+    });
+    engine_state.process_event(event);
 }
 
 /// What follows any death, whatever caused it: the dying creature's death hooks run, its

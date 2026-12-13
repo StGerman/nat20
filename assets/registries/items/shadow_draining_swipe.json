@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural weapon: the Shadow's Draining Swipe (SRD 5.2.1, CC-BY-4.0), which uses Dexterity (Finesse) and deals 1d6 Necrotic damage. Its Strength drain is effect.monster.shadow_draining_swipe on the block. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.shadow_draining_swipe",
+        "name": "Draining Swipe",
+        "description": "The shadow's chilling touch.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

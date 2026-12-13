@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.shadow_draining_swipe",
+    "kind": "buff",
+    "description": "A creature hit by the Draining Swipe has its Strength score decreased by 1d4, and dies if this reduces that score to 0.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Shadow, Draining Swipe. The decrease has no stated end, so it lasts. 'If a Humanoid is slain by this attack, a Shadow rises from the corpse 1d4 hours later' is left out (summons).",
+    "attack_rider": {
+        "weapon": "nat20_core::item.shadow_draining_swipe",
+        "ability_drain": {
+            "ability": "strength",
+            "dice": "1d4",
+            "dies_at_zero": true
+        }
+    }
+}

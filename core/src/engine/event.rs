@@ -14,9 +14,11 @@ use uuid::Uuid;
 
 use crate::{
     components::{
+        ability::Ability,
         actions::action::{ActionResult, ActionResultComponent},
         d20::{D20CheckDC, D20CheckResult},
         damage::DamageRollResult,
+        dice::DiceSetResult,
         effects::effect::EffectInstanceId,
         health::life_state::LifeState,
         id::{ActionId, EntityIdentifier, ItemId},
@@ -100,6 +102,10 @@ impl Event {
                     Some(entity.id())
                 }
             }
+            EventKind::AbilityScoreDecreased { entity, actor, .. }
+            | EventKind::HitPointMaximumDecreased { entity, actor, .. } => {
+                Some(actor.as_ref().unwrap_or(entity).id())
+            }
             EventKind::ExperienceGained { entity, .. } => Some(entity.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
@@ -157,6 +163,28 @@ pub enum EventKind {
         entity: EntityIdentifier,
         new_state: LifeState,
         /// The entity that caused the change, if any
+        actor: Option<EntityIdentifier>,
+    },
+    /// A rider decreased a creature's ability score by a roll (the Shadow's
+    /// Draining Swipe: "the target's Strength score decreases by 1d4").
+    AbilityScoreDecreased {
+        entity: EntityIdentifier,
+        ability: Ability,
+        /// The roll; the score drops by its total, but not below 0
+        roll: DiceSetResult,
+        /// The score after the decrease
+        score: i32,
+        /// The entity whose attack caused the decrease
+        actor: Option<EntityIdentifier>,
+    },
+    /// A rider decreased a creature's Hit Point maximum (the Specter's Life Drain:
+    /// "its Hit Point maximum decreases by an amount equal to the damage taken").
+    HitPointMaximumDecreased {
+        entity: EntityIdentifier,
+        amount: u32,
+        /// The maximum after the decrease
+        max: u32,
+        /// The entity whose attack caused the decrease
         actor: Option<EntityIdentifier>,
     },
     /// Emitted as a child of whatever granted the experience (for now always the

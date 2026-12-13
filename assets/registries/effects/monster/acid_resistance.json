@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.acid_resistance",
+    "kind": "buff",
+    "description": "Resistance to Acid damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Acid' line of a stat block (Shadow).",
+    "modifiers": [
+        {
+            "resistance": "acid resistance"
+        }
+    ]
+}

@@ -1315,6 +1315,16 @@
                     "const": "action_result"
                 },
                 {
+                    "description": "A rider decreased a creature's ability score by a roll (the Shadow's\nDraining Swipe: \"the target's Strength score decreases by 1d4\").",
+                    "type": "string",
+                    "const": "ability_score_decreased"
+                },
+                {
+                    "description": "A rider decreased a creature's Hit Point maximum (the Specter's Life Drain:\n\"its Hit Point maximum decreases by an amount equal to the damage taken\").",
+                    "type": "string",
+                    "const": "hit_point_maximum_decreased"
+                },
+                {
                     "description": "Emitted as a child of whatever granted the experience (for now always the\n`LifeStateChanged` of a defeated creature).",
                     "type": "string",
                     "const": "experience_gained"

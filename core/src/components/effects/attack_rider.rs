@@ -27,6 +27,14 @@
 //! damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight
 //! toward the target immediately before the hit").
 //!
+//! A draining rider lowers what the target is: one of its ability scores, by a
+//! roll (the Shadow's Draining Swipe: "the target's Strength score decreases by
+//! 1d4. The target dies if this reduces that score to 0"), or its Hit Point
+//! maximum, by the damage the hit dealt it after resistances and immunities (the
+//! Specter's Life Drain: "its Hit Point maximum decreases by an amount equal to
+//! the damage taken"). SRD 5.2.1 states no end for the decreased score, so it
+//! lasts; a Long Rest returns the maximum to normal ([`HitPoints::restore_max`]).
+//!
 //! A charge is read from the attacker's walk right before the attack's action
 //! began, this turn ([`Speed::walk_before_action`]): counted back from the walk's
 //! end, the steps that each point toward the target, within
@@ -46,6 +54,7 @@ use uom::si::{f32::Length, length::foot, length::meter};
 
 use crate::{
     components::{
+        ability::{Ability, AbilityScoreMap},
         actions::action::{
             ActionConditionResolution, ActionResult, ActionResultComponent, EffectResult,
             EffectResultKind,
@@ -60,8 +69,9 @@ use crate::{
             grapple::GrappleTemplate,
             hooks::{ActionResultHook, DamageRollHook},
         },
+        health::{hit_points::HitPoints, life_state::LifeState},
         id::{EffectId, EntityIdentifier, ItemId, SpeciesId},
-        modifier::{Modifiable, ModifierKind, ModifierMap, ModifierSource},
+        modifier::{KeyedFlatModifiable, Modifiable, ModifierKind, ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         species::{CreatureSize, CreatureType},
         speed::Speed,
@@ -127,6 +137,28 @@ pub struct AttackRiderDefinition {
     /// straight away from itself"); with a saving throw, only on a failure
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub push: Option<PushDefinition>,
+    /// The hit decreases one of the target's ability scores by a roll (the Shadow's
+    /// Draining Swipe); with a saving throw, only on a failure
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability_drain: Option<AbilityDrain>,
+    /// When true the hit decreases the target's Hit Point maximum by the damage it
+    /// took (the Specter's Life Drain: "its Hit Point maximum decreases by an
+    /// amount equal to the damage taken"); with a saving throw, only on a failure
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hit_point_maximum_drain: bool,
+}
+
+/// How a rider drains an ability score.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct AbilityDrain {
+    /// The score that decreases, e.g. Strength
+    pub ability: Ability,
+    /// The roll it decreases by, e.g. `1d4`; never below 0
+    pub dice: DiceSet,
+    /// When true the target dies if this reduces that score to 0 (the Shadow:
+    /// "The target dies if this reduces that score to 0")
+    #[serde(default)]
+    pub dies_at_zero: bool,
 }
 
 /// How far a rider pushes its target.
@@ -205,8 +237,8 @@ impl AttackRiderDefinition {
         self.save();
         self.effect_and_lifetime();
         assert!(
-            self.effect.is_some() || self.damage.is_some() || self.push.is_some(),
-            "{}: an attack rider needs an effect, damage or a push",
+            self.effect.is_some() || self.damage.is_some() || self.push.is_some() || self.drains(),
+            "{}: an attack rider needs an effect, damage, a push or a drain",
             self.weapon
         );
         let rider = self.clone();
@@ -302,7 +334,7 @@ impl AttackRiderDefinition {
             return;
         }
         let effect = self.effect_and_lifetime();
-        if effect.is_none() && self.push.is_none() {
+        if effect.is_none() && self.push.is_none() && !self.drains() {
             return;
         }
         if !self.charged(engine_state, actor, target) {
@@ -344,6 +376,13 @@ impl AttackRiderDefinition {
             }
             None => ActionConditionResolution::Unconditional,
         };
+
+        if let Some(drain) = &self.ability_drain {
+            drain_ability(engine_state, actor, target, drain, source);
+        }
+        if self.hit_point_maximum_drain {
+            drain_hit_point_maximum(engine_state, actor, target, result);
+        }
 
         if let Some(push) = &self.push {
             let template = DisplacementTemplate::Push {
@@ -391,6 +430,11 @@ impl AttackRiderDefinition {
                 }),
             ));
         }
+    }
+
+    /// Whether the rider drains a score or the Hit Point maximum.
+    fn drains(&self) -> bool {
+        self.ability_drain.is_some() || self.hit_point_maximum_drain
     }
 
     /// The saving throw and its DC, when the rider has one. Panics when only one
@@ -455,4 +499,84 @@ fn add_damage(roll: &mut DamageRoll, damage: &RiderDamage, source: &ModifierSour
     let mut dice = ModifierMap::default();
     dice.add_modifier(source.clone(), ModifierKind::Dice(damage.dice));
     roll.add_damage_component(DamageComponent::new(dice, damage.damage_type));
+}
+
+/// Decreases the target's score by the drain's roll, not below 0, and kills the
+/// target when the drain says a score of 0 does.
+fn drain_ability(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    drain: &AbilityDrain,
+    source: &ModifierSource,
+) {
+    let roll = drain.dice.roll();
+    let Ok(score) = engine_state
+        .world
+        .query_one_mut::<&mut AbilityScoreMap>(target)
+        .map(|scores| {
+            let before = scores.total(&drain.ability);
+            let decrease = (roll.total() as i32).min(before.max(0));
+            scores.add_modifier(&drain.ability, source.clone(), -decrease);
+            scores.total(&drain.ability)
+        })
+    else {
+        return;
+    };
+    engine_state.process_event(Event::new(EventKind::AbilityScoreDecreased {
+        entity: EntityIdentifier::from_world(&engine_state.world, target),
+        ability: drain.ability,
+        roll,
+        score,
+        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+    }));
+    let dead = engine_state
+        .world
+        .get::<&LifeState>(target)
+        .is_ok_and(|life_state| *life_state == LifeState::Dead);
+    if drain.dies_at_zero && score <= 0 && !dead {
+        systems::health::die(engine_state, target, Some(actor));
+    }
+}
+
+/// Decreases the target's Hit Point maximum by the damage the hit dealt it, after
+/// resistances and immunities; nothing when it took none.
+fn drain_hit_point_maximum(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    result: &ActionResult,
+) {
+    let taken: i32 = result
+        .components
+        .iter()
+        .filter_map(|component| match component {
+            ActionResultComponent::Damage(damage) => {
+                damage.damage_taken.as_ref().map(|taken| taken.total)
+            }
+            _ => None,
+        })
+        .sum();
+    let Ok(amount) = u32::try_from(taken) else {
+        return;
+    };
+    if amount == 0 {
+        return;
+    }
+    let Ok(max) = engine_state
+        .world
+        .query_one_mut::<&mut HitPoints>(target)
+        .map(|hit_points| {
+            hit_points.reduce_max(amount);
+            hit_points.max()
+        })
+    else {
+        return;
+    };
+    engine_state.process_event(Event::new(EventKind::HitPointMaximumDecreased {
+        entity: EntityIdentifier::from_world(&engine_state.world, target),
+        amount,
+        max,
+        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+    }));
 }

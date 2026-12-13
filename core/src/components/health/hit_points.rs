@@ -46,6 +46,14 @@ pub struct HitPoints {
     /// Toughness; counted into `max` when it is worked out from the levels
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     per_level_bonuses: Vec<(ModifierSource, u32)>,
+    /// How far the maximum has been decreased, e.g. by the Specter's Life Drain;
+    /// a Long Rest returns it to normal (SRD 5.2.1)
+    #[serde(default, skip_serializing_if = "is_zero")]
+    max_reduction: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 impl HitPoints {
@@ -56,6 +64,7 @@ impl HitPoints {
             temp: None,
             max_bonuses: Vec::new(),
             per_level_bonuses: Vec::new(),
+            max_reduction: 0,
         }
     }
 
@@ -66,6 +75,7 @@ impl HitPoints {
             temp: None,
             max_bonuses: Vec::new(),
             per_level_bonuses: Vec::new(),
+            max_reduction: 0,
         }
     }
 
@@ -76,6 +86,7 @@ impl HitPoints {
             temp: Some(temp),
             max_bonuses: Vec::new(),
             per_level_bonuses: Vec::new(),
+            max_reduction: 0,
         }
     }
 
@@ -83,9 +94,30 @@ impl HitPoints {
         self.current
     }
 
-    /// The Hit Point maximum, bonuses included
+    /// The Hit Point maximum, bonuses and decreases included
     pub fn max(&self) -> u32 {
-        self.max + self.max_bonuses.iter().map(|(_, bonus)| bonus).sum::<u32>()
+        (self.max + self.max_bonuses.iter().map(|(_, bonus)| bonus).sum::<u32>())
+            .saturating_sub(self.max_reduction)
+    }
+
+    /// How far the maximum is decreased now
+    pub fn max_reduction(&self) -> u32 {
+        self.max_reduction
+    }
+
+    /// Decreases the maximum by `amount` (the Specter's Life Drain: "its Hit Point
+    /// maximum decreases by an amount equal to the damage taken"); current Hit
+    /// Points above the new maximum are lost.
+    pub fn reduce_max(&mut self, amount: u32) {
+        self.max_reduction = self.max_reduction.saturating_add(amount);
+        self.current = self.current.min(self.max());
+    }
+
+    /// Returns a decreased maximum to normal, as a Long Rest does ("If your Hit
+    /// Point maximum was reduced, it returns to normal"). Current Hit Points are
+    /// left as they are.
+    pub fn restore_max(&mut self) {
+        self.max_reduction = 0;
     }
 
     pub fn temp(&self) -> Option<&TemporaryHitPoints> {
