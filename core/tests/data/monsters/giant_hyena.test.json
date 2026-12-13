@@ -1,0 +1,9 @@
+{
+    "source": "giant-hyena",
+    "entries": {
+        "Bite": "nat20_core::item.giant_hyena_bite",
+        "Rampage": "nat20_core::effect.monster.giant_hyena_rampage",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

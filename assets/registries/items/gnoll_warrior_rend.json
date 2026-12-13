@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Gnoll Warrior's Rend (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d6 Piercing damage, and is the attack its Rampage makes (effect.monster.gnoll_warrior_rampage). Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.gnoll_warrior_rend",
+        "name": "Rend",
+        "description": "The gnoll's teeth and claws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

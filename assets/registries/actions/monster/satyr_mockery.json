@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::action.monster.satyr_mockery",
+    "description": "Wisdom Saving Throw: DC 12, one creature the satyr can see within 90 feet. Failure: 5 (1d6 + 2) Psychic damage.",
+    "summary": "The satyr mocks one creature it can see within 90 feet: on a failed Wisdom saving throw it takes psychic damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Satyr, Mockery. DC 12 is 8 + Charisma 2 + PB 2; the + 2 damage is the Charisma modifier. A success deals no damage. \"Can see\" is the ray line of sight.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(charisma);wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d6 + charisma.modifier;psychic"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "90 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

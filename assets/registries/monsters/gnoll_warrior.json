@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.gnoll_warrior",
+    "name": "Gnoll Warrior",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnoll Warrior. AC 15 is 10 + Dex 1 plus the block's own +4 (effect.monster.gnoll_warrior_armor_class; no Gear). Rend +4 and 1d6 + 2 Piercing from Strength and PB +2; Bone Bow +3 and 1d10 + 1 Piercing from Dexterity, range 150/600 ft. Rampage (1/Day, a Bonus Action) is effect.monster.gnoll_warrior_rampage, granting action.monster.rampage, whose Long Rest cooldown is the 1/Day. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 27,
+        "dice": "6d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.gnoll_warrior_rend",
+        "nat20_core::item.gnoll_warrior_bone_bow"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.gnoll_warrior_armor_class",
+        "nat20_core::effect.monster.gnoll_warrior_rampage"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

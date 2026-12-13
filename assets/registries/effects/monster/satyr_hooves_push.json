@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.satyr_hooves_push",
+    "kind": "buff",
+    "description": "If the Hooves hit a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Satyr, Hooves: \"If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.\" No saving throw. \"Up to\": the engine pushes the full 10 feet; a shorter push is not offered.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.satyr_hooves",
+        "max_size": "medium",
+        "push": {
+            "feet": 10
+        }
+    }
+}

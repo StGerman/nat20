@@ -39,7 +39,7 @@ use crate::{
         resource::{
             ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap, ResourceMergePolicy,
         },
-        saving_throw::{SavingThrowKind, SavingThrowSet},
+        saving_throw::{SaveAgainst, SavingThrowKind, SavingThrowSet},
         skill::{Skill, SkillSet},
         speed::Speed,
         spells::spellbook::Spellbook,
@@ -269,7 +269,7 @@ impl From<EffectDefinition> for Effect {
                         while_state,
                     } => (
                         sources.iter().map(|source| source.source).collect(),
-                        build_d20_modifier_hooks(modifier, *while_state, &effect_id),
+                        build_d20_modifier_hooks(modifier, *while_state, None, &effect_id),
                     ),
                 };
                 let sources = if sources.is_empty() {
@@ -291,9 +291,10 @@ impl From<EffectDefinition> for Effect {
                         modifier,
                         kind,
                         while_state,
+                        against,
                     } => (
                         kind,
-                        build_d20_modifier_hooks(modifier, *while_state, &effect_id),
+                        build_d20_modifier_hooks(modifier, *while_state, *against, &effect_id),
                     ),
                 };
                 let kinds = match kind {
@@ -1012,14 +1013,19 @@ pub enum SavingThrowHookDefinition {
         /// The state the creature must be in when it rolls; always when omitted
         #[serde(default, rename = "while", skip_serializing_if = "Option::is_none")]
         while_state: Option<CreatureState>,
+        /// Restrict to saves against this (Magic Resistance: "against spells and
+        /// other magical effects"); every save when omitted
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        against: Option<SaveAgainst>,
     },
 }
 
 /// d20 hooks that add `modifier` to the creature's own check, only while it is in
-/// `while_state` when one is given.
+/// `while_state` and, for a saving throw, only against `against`, when given.
 fn build_d20_modifier_hooks(
     modifier: &D20Modifier,
     while_state: Option<CreatureState>,
+    against: Option<SaveAgainst>,
     effect: &EffectId,
 ) -> D20CheckHooks {
     let modifier = modifier.clone();
@@ -1027,7 +1033,9 @@ fn build_d20_modifier_hooks(
     D20CheckHooks {
         ability_hook: Arc::new(|_, _, _| None),
         check_hook: Arc::new(move |engine_state, entity, check| {
-            if while_state.is_none_or(|state| state.holds(&engine_state.world, entity)) {
+            if while_state.is_none_or(|state| state.holds(&engine_state.world, entity))
+                && against.is_none_or(|against| against.matches(check))
+            {
                 modifier.apply(check, source.clone());
             }
         }),

@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural weapon: the Satyr's Hooves (SRD 5.2.1, CC-BY-4.0), 1d4 Bludgeoning damage. The block's +5 and 1d4 + 3 are Dexterity 16 with PB +2 (Strength 12 would give +3 and 1d4 + 1), so the item is Finesse. The push is effect.monster.satyr_hooves_push. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.satyr_hooves",
+        "name": "Hooves",
+        "description": "The satyr's hooves.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

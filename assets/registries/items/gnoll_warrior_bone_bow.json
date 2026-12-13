@@ -1,0 +1,24 @@
+{
+    "_comment": "The Gnoll Warrior's Bone Bow (SRD 5.2.1, CC-BY-4.0): a ranged attack with Dexterity, 1d10 Piercing damage, range 150/600 feet (45.72 / 182.88 m). The block states no weapon properties beyond the range, so none are given. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.gnoll_warrior_bone_bow",
+        "name": "Bone Bow",
+        "description": "A bow of bone and sinew.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Range (45.72 / 182.88 m)"
+    ],
+    "damage": [
+        [
+            "1d10",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

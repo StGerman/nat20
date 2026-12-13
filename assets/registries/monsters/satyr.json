@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.satyr",
+    "name": "Satyr",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Satyr. AC 13 is 10 + Dex 3 with no Gear. Hooves +5 and 1d4 + 3 Bludgeoning from Dexterity (Finesse) and PB +2; a hit pushes a Medium or smaller target 10 feet (effect.monster.satyr_hooves_push). Mockery (DC 12 Wisdom, 1d6 + 2 Psychic) is action.monster.satyr_mockery. Magic Resistance is effect.monster.magic_resistance. Performance +6 is Expertise (Charisma 2 + 2 x PB 2).",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 31,
+        "dice": "7d8"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 11,
+        "intelligence": 12,
+        "wisdom": 10,
+        "charisma": 14
+    },
+    "skills": {
+        "perception": "proficient",
+        "performance": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.satyr_hooves"
+    ],
+    "actions": [
+        "nat20_core::action.monster.satyr_mockery"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.monster.satyr_hooves_push"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

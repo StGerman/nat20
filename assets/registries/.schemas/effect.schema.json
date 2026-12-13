@@ -413,6 +413,17 @@
                         }
                     ]
                 },
+                "push": {
+                    "description": "The hit pushes the target this far straight away from the attacker, past\nthe target's size and type limits (the Satyr's Hooves: \"If the target is a\nMedium or smaller creature, the satyr pushes the target up to 10 feet\nstraight away from itself\"); with a saving throw, only on a failure",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/PushDefinition"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "saving_throw": {
                     "description": "The saving throw the target makes; with none, every hit applies the effect",
                     "type": [
@@ -1474,6 +1485,21 @@
                 }
             ]
         },
+        "PushDefinition": {
+            "description": "How far a rider pushes its target.",
+            "type": "object",
+            "properties": {
+                "feet": {
+                    "description": "The distance in feet, e.g. 10 (\"pushes the target up to 10 feet\"); the\nengine pushes the full distance",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "feet"
+            ]
+        },
         "RampageDefinition": {
             "description": "A Rampage: the Bonus Action that starts it and the weapon of its one attack.",
             "type": "object",
@@ -1566,6 +1592,16 @@
                 "damage_type"
             ]
         },
+        "SaveAgainst": {
+            "description": "What a saving throw is made against, for a trait that holds only for some\nsaves (Magic Resistance: \"Advantage on saving throws against spells and other\nmagical effects\").",
+            "oneOf": [
+                {
+                    "description": "Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical\nEffect: \"created by a spell, a magic item, or a phenomenon that a rule\nlabels as magical\"). The engine tells a save against a spell: one that a\nspell's action calls for. A magic item's or a labelled phenomenon's save,\nand a save an effect calls for later, are not told apart yet.",
+                    "type": "string",
+                    "const": "magic"
+                }
+            ]
+        },
         "SavingThrowHookDefinition": {
             "anyOf": [
                 {
@@ -1598,6 +1634,17 @@
                     "description": "A modifier on the creature's own saving throws while it is in a state (the\nBerserker's Bloodied Frenzy: \"While Bloodied, the berserker has Advantage on\nattack rolls and saving throws\")",
                     "type": "object",
                     "properties": {
+                        "against": {
+                            "description": "Restrict to saves against this (Magic Resistance: \"against spells and\nother magical effects\"); every save when omitted",
+                            "anyOf": [
+                                {
+                                    "$ref": "#/definitions/SaveAgainst"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
                         "kind": {
                             "description": "Restrict to one saving throw kind; all of them when omitted",
                             "type": [

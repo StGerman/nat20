@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.gnoll_warrior_armor_class",
+    "kind": "buff",
+    "description": "The Gnoll Warrior's Armor Class is 15, four more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnoll Warrior: AC 15 with Dex 12 and no Gear. The +4 is the stat block's own number; no armour is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+4"
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "source": "satyr",
+    "entries": {
+        "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
+        "Hooves": "nat20_core::item.satyr_hooves",
+        "Mockery": "nat20_core::action.monster.satyr_mockery"
+    },
+    "dropped": {}
+}

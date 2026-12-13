@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.gnoll_warrior_rampage",
+    "kind": "buff",
+    "description": "Immediately after dealing damage to a creature that is already Bloodied, the gnoll moves up to half its Speed, and it makes one Rend attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnoll Warrior, Rampage (1/Day), a Bonus Action: \"Immediately after dealing damage to a creature that is already Bloodied, the gnoll moves up to half its Speed, and it makes one Rend attack.\" 1/Day is action.monster.rampage's Long Rest cooldown. The move is up to half its Speed, as the hyena's.",
+    "actions": [
+        {
+            "id": "nat20_core::action.monster.rampage"
+        }
+    ],
+    "rampage": {
+        "action": "nat20_core::action.monster.rampage",
+        "weapon": "nat20_core::item.gnoll_warrior_rend"
+    }
+}

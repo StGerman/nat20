@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.magic_resistance",
+    "kind": "buff",
+    "description": "The creature has Advantage on saving throws against spells and other magical effects.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Resistance (Satyr, Quasit, Bearded Devil and others): \"has Advantage on saving throws against spells and other magical effects.\" The engine tells a save a spell calls for; a magic item's, a magical phenomenon's and a save an effect calls for later are not told apart yet (SaveAgainst::Magic).",
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "magic"
+        }
+    ]
+}
