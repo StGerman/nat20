@@ -20,6 +20,7 @@ use crate::{
         id::{ActionId, ActionVariantId, EntityIdentifier, ResourceId},
         items::{equipment::loadout::Loadout, inventory::Inventory},
         resource::{RechargeRule, ResourceAmountMap},
+        speed::Speed,
         spells::{concentration::ConcentrationError, spell::SpellFlag, spellbook::Spellbook},
     },
     engine::{
@@ -482,6 +483,12 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
         let spent = systems::inventory::spent_item(item);
         systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &spent);
     }
+
+    // The walk before this action is what a charge rider on it reads; a later
+    // action finds the walk since this one began, so an action between a walk and
+    // an attack spoils the charge
+    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, action_data.actor.id())
+        .begin_action();
 
     let phases = action.perform(engine_state, action_data);
 

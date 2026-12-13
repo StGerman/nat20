@@ -328,6 +328,28 @@
             "description": "What a hit with one weapon does besides its damage: an effect, either on every\nhit or on a failed saving throw against a fixed DC.",
             "type": "object",
             "properties": {
+                "charge": {
+                    "description": "The rider fires only after a charge of this many feet straight toward the\ntarget right before the hit (the Goat's Ram: \"if the goat moved 20+ feet\nstraight toward the target immediately before the hit\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ChargeDefinition"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "damage": {
+                    "description": "Damage the rider deals with the hit, past the target's size and type limits\nand the charge, before any saving throw (which guards only the effect)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/RiderDamage"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "dc": {
                     "description": "The DC the stat block states; given exactly when `saving_throw` is",
                     "type": [
@@ -337,10 +359,13 @@
                     "format": "int32"
                 },
                 "effect": {
-                    "description": "The effect the rider applies, e.g. `effect.condition.paralyzed`",
-                    "allOf": [
+                    "description": "The effect the rider applies, e.g. `effect.condition.paralyzed`; none for a\nrider that only changes the damage (the Goat's Ram)",
+                    "anyOf": [
                         {
                             "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
                         }
                     ]
                 },
@@ -356,10 +381,13 @@
                     ]
                 },
                 "lifetime": {
-                    "description": "How long that effect lasts, e.g. until the end of the target's next turn",
-                    "allOf": [
+                    "description": "How long that effect lasts, e.g. until the end of the target's next turn;\ngiven exactly when `effect` is",
+                    "anyOf": [
                         {
                             "$ref": "#/definitions/EffectLifetimeTemplate"
+                        },
+                        {
+                            "type": "null"
                         }
                     ]
                 },
@@ -413,9 +441,7 @@
                 }
             },
             "required": [
-                "weapon",
-                "effect",
-                "lifetime"
+                "weapon"
             ]
         },
         "AttackRollHookDefinition": {
@@ -495,6 +521,21 @@
                         "modifier"
                     ]
                 }
+            ]
+        },
+        "ChargeDefinition": {
+            "description": "How far the attacker must have moved straight toward the target right before\nthe hit, this turn.",
+            "type": "object",
+            "properties": {
+                "feet": {
+                    "description": "The distance in feet, e.g. 20 (\"moved 20+ feet straight toward it\")",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "feet"
             ]
         },
         "CreatureSize": {
@@ -579,6 +620,24 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "DamageType": {
+            "type": "string",
+            "enum": [
+                "acid",
+                "bludgeoning",
+                "cold",
+                "fire",
+                "force",
+                "lightning",
+                "necrotic",
+                "piercing",
+                "poison",
+                "psychic",
+                "radiant",
+                "slashing",
+                "thunder"
             ]
         },
         "DeathHookDefinition": {
@@ -1364,6 +1423,37 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "RiderDamage": {
+            "description": "Damage a rider deals with the hit.",
+            "type": "object",
+            "properties": {
+                "damage_type": {
+                    "description": "Their damage type",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DamageType"
+                        }
+                    ]
+                },
+                "dice": {
+                    "description": "The dice, e.g. `1d6`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
+                "replaces": {
+                    "description": "When true the dice stand in for the weapon's own damage, keeping its\nability modifier (the Goat's Ram: \"1 Bludgeoning damage, or 2 (1d4)\nBludgeoning damage if the goat moved 20+ feet\"); when false they are\nextra damage (\"takes an extra 3 (1d6) Bludgeoning damage\")",
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "required": [
+                "dice",
+                "damage_type"
             ]
         },
         "SavingThrowHookDefinition": {

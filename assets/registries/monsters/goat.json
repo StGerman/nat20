@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::monster.goat",
+    "name": "Goat",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goat. AC 10 is 10 + Dex 0 with no armour. Ram +2 from Strength 0 and PB +2, a flat 1 Bludgeoning damage, or 1d4 after a 20-foot charge (effect.monster.goat_ram_charge). Proficient in Strength saves (+2) and Perception. Darkvision 60 ft. is effect.senses.darkvision_60. The Climb Speed is out of scope: the engine has no climbing.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 4,
+        "dice": "1d8"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 10,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.goat_ram"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.goat_ram_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

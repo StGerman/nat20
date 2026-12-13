@@ -18,12 +18,31 @@
 //! target is a Medium or smaller creature, it has the Grappled condition (escape
 //! DC 11) from one of two claws"): its escape DC, and how many the claws hold. At
 //! that number a hit grapples no one new.
+//!
+//! A charging rider fires only after a charge (the Elk's Ram: "If the target is a
+//! Large or smaller creature and the elk moved 20+ feet straight toward it
+//! immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning
+//! damage and has the Prone condition"), and may carry damage: extra dice, or
+//! dice that stand in for the weapon's own (the Goat's Ram: "1 Bludgeoning
+//! damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight
+//! toward the target immediately before the hit").
+//!
+//! A charge is read from the attacker's walk right before the attack's action
+//! began, this turn ([`Speed::walk_before_action`]): counted back from the walk's
+//! end, the steps that each point toward the target, within
+//! [`CHARGE_MAX_ANGLE_DEGREES`] of the line from the step's start to where the
+//! target stands at the hit, must add up to at least the rider's distance. The
+//! first step that turns away ends the count, so a bent path or a walk away and
+//! back counts only its last straight leg. An action taken after the walk (or a
+//! new turn) leaves the attack with no walk before it.
 
 use std::sync::Arc;
 
 use hecs::Entity;
+use parry3d::na::Point3;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use uom::si::{f32::Length, length::foot, length::meter};
 
 use crate::{
     components::{
@@ -31,16 +50,20 @@ use crate::{
             ActionConditionResolution, ActionResult, ActionResultComponent, EffectResult,
             EffectResultKind,
         },
+        actions::targeting::TargetInstance,
         d20::D20CheckDC,
+        damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
+        dice::DiceSet,
         effects::{
             effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
             grapple::GrappleTemplate,
-            hooks::ActionResultHook,
+            hooks::{ActionResultHook, DamageRollHook},
         },
         id::{EffectId, EntityIdentifier, ItemId, SpeciesId},
-        modifier::{ModifierMap, ModifierSource},
+        modifier::{Modifiable, ModifierKind, ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         species::{CreatureSize, CreatureType},
+        speed::Speed,
     },
     engine::{
         action_prompt::ActionData,
@@ -72,14 +95,84 @@ pub struct AttackRiderDefinition {
     /// The DC the stat block states; given exactly when `saving_throw` is
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dc: Option<i32>,
-    /// The effect the rider applies, e.g. `effect.condition.paralyzed`
-    pub effect: EffectId,
-    /// How long that effect lasts, e.g. until the end of the target's next turn
-    pub lifetime: EffectLifetimeTemplate,
+    /// The effect the rider applies, e.g. `effect.condition.paralyzed`; none for a
+    /// rider that only changes the damage (the Goat's Ram)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect: Option<EffectId>,
+    /// How long that effect lasts, e.g. until the end of the target's next turn;
+    /// given exactly when `effect` is
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lifetime: Option<EffectLifetimeTemplate>,
     /// The grapple the effect holds its target by, for a rider that lays Grappled:
     /// its escape DC, range, how many it holds and what is tied to it
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grapple: Option<GrappleTemplate>,
+    /// The rider fires only after a charge of this many feet straight toward the
+    /// target right before the hit (the Goat's Ram: "if the goat moved 20+ feet
+    /// straight toward the target immediately before the hit")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charge: Option<ChargeDefinition>,
+    /// Damage the rider deals with the hit, past the target's size and type limits
+    /// and the charge, before any saving throw (which guards only the effect)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage: Option<RiderDamage>,
+}
+
+/// How far the attacker must have moved straight toward the target right before
+/// the hit, this turn.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct ChargeDefinition {
+    /// The distance in feet, e.g. 20 ("moved 20+ feet straight toward it")
+    pub feet: u32,
+}
+
+/// Damage a rider deals with the hit.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct RiderDamage {
+    /// The dice, e.g. `1d6`
+    pub dice: DiceSet,
+    /// Their damage type
+    pub damage_type: DamageType,
+    /// When true the dice stand in for the weapon's own damage, keeping its
+    /// ability modifier (the Goat's Ram: "1 Bludgeoning damage, or 2 (1d4)
+    /// Bludgeoning damage if the goat moved 20+ feet"); when false they are
+    /// extra damage ("takes an extra 3 (1d6) Bludgeoning damage")
+    #[serde(default)]
+    pub replaces: bool,
+}
+
+/// How far a step of a charge may turn from the line to the target, in degrees.
+pub const CHARGE_MAX_ANGLE_DEGREES: f32 = 15.0;
+/// Slack on a charge's distance, in meters, so a walk of exactly 20 feet counts.
+const CHARGE_DISTANCE_TOLERANCE: f32 = 0.01;
+
+/// How far `walk` (oldest point first) ran straight toward `target` at its end:
+/// counted back from the last step, the steps that each point within
+/// [`CHARGE_MAX_ANGLE_DEGREES`] of the line from their start to `target`, up to
+/// the first that doesn't. Steps of no length are skipped. Heights are ignored,
+/// so a slope doesn't bend a charge.
+pub fn charge_distance(walk: &[Point3<f32>], target: &Point3<f32>) -> Length {
+    let min_cos = CHARGE_MAX_ANGLE_DEGREES.to_radians().cos();
+    // y is up
+    let flat = |point: &Point3<f32>| parry3d::na::Vector2::new(point.x, point.z);
+    let target = flat(target);
+    let mut distance = 0.0;
+    for step in walk.windows(2).rev() {
+        let (from, to) = (flat(&step[0]), flat(&step[1]));
+        let direction = to - from;
+        let length = direction.norm();
+        if length <= f32::EPSILON {
+            continue;
+        }
+        let toward = target - from;
+        if toward.norm() <= f32::EPSILON
+            || direction.dot(&toward) / (length * toward.norm()) < min_cos
+        {
+            break;
+        }
+        distance += length;
+    }
+    Length::new::<meter>(distance)
 }
 
 impl AttackRiderDefinition {
@@ -91,11 +184,82 @@ impl AttackRiderDefinition {
     /// fails at load and not in the middle of a fight.
     pub fn on_action_result(&self, effect_id: &EffectId) -> ActionResultHook {
         self.save();
+        self.effect_and_lifetime();
+        assert!(
+            self.effect.is_some() || self.damage.is_some(),
+            "{}: an attack rider needs an effect, damage or both",
+            self.weapon
+        );
         let rider = self.clone();
         let source = ModifierSource::Effect(effect_id.clone());
         Arc::new(move |engine_state, data, result| {
             rider.apply(engine_state, data, result, &source);
         })
+    }
+
+    /// The hook that adds the rider's damage to the hit's damage roll, when the
+    /// rider has damage.
+    pub fn pre_damage_roll(&self, effect_id: &EffectId) -> Option<DamageRollHook> {
+        let damage = self.damage?;
+        let rider = self.clone();
+        let source = ModifierSource::Effect(effect_id.clone());
+        Some(Arc::new(
+            move |engine_state, actor, roll, data, resolution| {
+                if !resolution.is_attack_roll() || !resolution.is_success() {
+                    return;
+                }
+                if !rider.is_rider_weapon(engine_state, actor, data) {
+                    return;
+                }
+                let [TargetInstance::Entity { entity, .. }] = data.targets.as_slice() else {
+                    return;
+                };
+                let target = entity.id();
+                if rider.is_exempt(engine_state, target)
+                    || !rider.charged(engine_state, actor, target)
+                {
+                    return;
+                }
+                add_damage(roll, &damage, &source);
+            },
+        ))
+    }
+
+    /// Whether the action is a weapon attack with the rider's weapon.
+    fn is_rider_weapon(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        data: &ActionData,
+    ) -> bool {
+        let context = &data.context;
+        if !context.is_weapon_attack() {
+            return false;
+        }
+        let Some(slot) = context.attack.as_ref().and_then(|attack| attack.slot) else {
+            return false;
+        };
+        systems::loadout::loadout(&engine_state.world, actor)
+            .item_in_slot(&slot)
+            .is_some_and(|weapon| weapon == &self.weapon)
+    }
+
+    /// Whether the rider's charge holds for this hit: always, for a rider without
+    /// one; otherwise when the attacker's walk right before the action ran at
+    /// least the charge's distance straight toward the target.
+    fn charged(&self, engine_state: &EngineState, actor: Entity, target: Entity) -> bool {
+        let Some(charge) = &self.charge else {
+            return true;
+        };
+        let Some(target_position) =
+            systems::geometry::get_foot_position(&engine_state.world, target)
+        else {
+            return false;
+        };
+        let speed = systems::helpers::get_component::<Speed>(&engine_state.world, actor);
+        let run = charge_distance(speed.walk_before_action(), &target_position);
+        run.get::<meter>() + CHARGE_DISTANCE_TOLERANCE
+            >= Length::new::<foot>(charge.feet as f32).get::<meter>()
     }
 
     fn apply(
@@ -110,25 +274,22 @@ impl AttackRiderDefinition {
             return;
         }
         let context = &data.context;
-        if !context.is_weapon_attack() {
-            return;
-        }
         let actor = data.actor.id();
-        let Some(slot) = context.attack.as_ref().and_then(|attack| attack.slot) else {
-            return;
-        };
-        let is_weapon = systems::loadout::loadout(&engine_state.world, actor)
-            .item_in_slot(&slot)
-            .is_some_and(|weapon| weapon == &self.weapon);
-        if !is_weapon {
+        if !self.is_rider_weapon(engine_state, actor, data) {
             return;
         }
         let target = result.target.id();
         if self.is_exempt(engine_state, target) {
             return;
         }
+        let Some((effect, lifetime)) = self.effect_and_lifetime() else {
+            return;
+        };
+        if !self.charged(engine_state, actor, target) {
+            return;
+        }
 
-        if systems::effects::has_effect(engine_state, target, &self.effect) {
+        if systems::effects::has_effect(engine_state, target, effect) {
             return;
         }
 
@@ -168,8 +329,8 @@ impl AttackRiderDefinition {
             target,
             source.clone(),
             &EffectInstanceTemplate {
-                effect_id: self.effect.clone(),
-                lifetime: self.lifetime,
+                effect_id: effect.clone(),
+                lifetime,
                 end_condition: None,
                 grapple: self.grapple.clone(),
             },
@@ -177,7 +338,7 @@ impl AttackRiderDefinition {
             resolution.clone(),
         );
         if let EffectApplicationResult::Added(_) = applied {
-            let mut effects = systems::effects::effect_id_and_children(&self.effect);
+            let mut effects = systems::effects::effect_id_and_children(effect);
             if let Some(grapple) = &self.grapple {
                 effects.extend(grapple.tied.iter().cloned());
             }
@@ -205,6 +366,19 @@ impl AttackRiderDefinition {
         }
     }
 
+    /// The effect and its lifetime, when the rider applies one. Panics when only
+    /// one of the two is given (checked at load by [`Self::on_action_result`]).
+    fn effect_and_lifetime(&self) -> Option<(&EffectId, EffectLifetimeTemplate)> {
+        match (&self.effect, self.lifetime) {
+            (Some(effect), Some(lifetime)) => Some((effect, lifetime)),
+            (None, None) => None,
+            _ => panic!(
+                "{}: an attack rider needs both effect and lifetime, or neither",
+                self.weapon
+            ),
+        }
+    }
+
     /// Whether the target is not a creature the rider can reach, is too big for
     /// it, or is one it names as exempt.
     fn is_exempt(&self, engine_state: &EngineState, target: Entity) -> bool {
@@ -227,4 +401,18 @@ impl AttackRiderDefinition {
             .get::<&SpeciesId>(target)
             .is_ok_and(|species| self.unless_species.contains(&species))
     }
+}
+
+/// Adds the rider's damage to the roll: in place of the weapon's own dice when it
+/// replaces them, as a damage component of its own otherwise.
+fn add_damage(roll: &mut DamageRoll, damage: &RiderDamage, source: &ModifierSource) {
+    if damage.replaces
+        && let Some(component) = roll.components.first_mut()
+    {
+        component.replace_modifier(ModifierSource::Base, ModifierKind::Dice(damage.dice));
+        return;
+    }
+    let mut dice = ModifierMap::default();
+    dice.add_modifier(source.clone(), ModifierKind::Dice(damage.dice));
+    roll.add_damage_component(DamageComponent::new(dice, damage.damage_type));
 }
