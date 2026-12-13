@@ -1480,6 +1480,8 @@ fn apply_effect_impl(
         }
 
         EffectApplicationResult::RefreshedDuration(_uuid) => {}
+
+        EffectApplicationResult::Immune => {}
     }
 }
 

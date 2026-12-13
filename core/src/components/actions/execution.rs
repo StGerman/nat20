@@ -955,6 +955,8 @@ impl StepComponent {
             EffectApplicationResult::RefreshedDuration(_uuid) => {
                 // TODO
             }
+
+            EffectApplicationResult::Immune => {}
         }
 
         ActionResultComponent::Effect(EffectResult {

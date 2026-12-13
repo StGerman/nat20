@@ -21,7 +21,7 @@ use crate::{
         activity::ActivityState,
         ai::PlayerControlledTag,
         damage::DamageResistances,
-        effects::effect_manager::EffectManager,
+        effects::{condition_immunity::ConditionImmunities, effect_manager::EffectManager},
         exhaustion::{Exhaustion, Hunger},
         faction::FactionSet,
         health::{
@@ -160,6 +160,7 @@ saved_components! {
     "subspecies" => Option<SubspeciesId>,
     "challenge_rating" => ChallengeRating,
     "experience_awarded" => ExperienceAwarded,
+    "condition_immunities" => ConditionImmunities,
     "stated_experience" => StatedExperience,
     "size" => CreatureSize,
     "creature_type" => CreatureType,

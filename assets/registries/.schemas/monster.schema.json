@@ -38,6 +38,13 @@
                 "3"
             ]
         },
+        "condition_immunities": {
+            "description": "Condition immunities by word, in lowercase, e.g. `[\"poisoned\", \"prone\"]`:\nthe effect `effect.condition.<word>` is never added to the monster. A word\ncore has no condition effect for yet is kept and holds once it has one;\n`\"exhaustion\"` is accepted and not enforced.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
         "creature_type": {
             "$ref": "#/definitions/CreatureType"
         },
