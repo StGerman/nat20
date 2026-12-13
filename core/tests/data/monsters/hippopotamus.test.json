@@ -1,0 +1,11 @@
+{
+    "source": "hippopotamus",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.hippopotamus_multiattack",
+        "Bite": "nat20_core::item.hippopotamus_bite"
+    },
+    "dropped": {
+        "Hold Breath": "water",
+        "Swim Speed": "water"
+    }
+}

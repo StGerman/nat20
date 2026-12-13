@@ -1,0 +1,16 @@
+{
+    "source": "ettin",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.ettin_multiattack",
+        "Battleaxe": "nat20_core::item.ettin_battleaxe",
+        "Morningstar": "nat20_core::item.ettin_morningstar",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Immunity: Blinded": "condition_immunities.blinded",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Deafened": "condition_immunities.deafened",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Stunned": "condition_immunities.stunned",
+        "Immunity: Unconscious": "condition_immunities.unconscious"
+    },
+    "dropped": {}
+}

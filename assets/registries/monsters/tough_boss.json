@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.tough_boss",
+    "name": "Tough Boss",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Tough Boss. AC 16 comes from the gear (Chain Mail 16). Warhammer (item.tough_boss_warhammer) +5 and 2d8 + 3 Bludgeoning from Strength and PB +2, a Large or smaller target pushed 10 feet (effect.monster.tough_boss_warhammer_push); Heavy Crossbow (item.tough_boss_heavy_crossbow) +4 and 2d10 + 2 Piercing, range 100/400 ft., from Dexterity and PB +2. Multiattack (two attacks, Warhammer or Heavy Crossbow in any combination) is effect.extra_attack. Saves Str +5, Con +5 and Cha +2 are proficiency. Pack Tactics is effect.monster.pack_tactics. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 82,
+        "dice": "11d8 + 33"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "skills": {},
+    "saving_throws": {
+        "strength": "proficient",
+        "constitution": "proficient",
+        "charisma": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.chain_mail",
+        "nat20_core::item.tough_boss_warhammer",
+        "nat20_core::item.tough_boss_heavy_crossbow"
+    ],
+    "effects": [
+        "nat20_core::effect.extra_attack",
+        "nat20_core::effect.monster.pack_tactics",
+        "nat20_core::effect.monster.tough_boss_warhammer_push"
+    ],
+    "factions": [
+        "nat20_core::faction.bandits"
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "_comment": "Monster weapon: the Tough Boss's Warhammer (SRD 5.2.1, CC-BY-4.0), which deals 2d8 Bludgeoning damage, more than a Warhammer's own, so the stat block equips this item instead; not Versatile, since the stat block gives one damage. A Large or smaller target is pushed 10 feet (effect.monster.tough_boss_warhammer_push). Only a stat block equips it.",
+    "item": {
+        "id": "nat20_core::item.tough_boss_warhammer",
+        "name": "Warhammer",
+        "description": "The boss's heavy warhammer.",
+        "weight": "5 lb",
+        "value": "15 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d8",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

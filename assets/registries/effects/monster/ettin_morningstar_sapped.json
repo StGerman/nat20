@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.monster.ettin_morningstar_sapped",
+    "kind": "debuff",
+    "description": "You have Disadvantage on the next attack roll you make before the end of your next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettin, Morningstar. Spent by the holder's first attack roll; effect.monster.ettin_morningstar_disadvantage lays it until the end of the target's next turn.",
+    "on_attack_roll": [
+        {
+            "modifier": "disadvantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "attack_roll",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.hippopotamus",
+    "name": "Hippopotamus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hippopotamus. AC 14 is 10 + Dex -2 + 6 from effect.monster.hippopotamus_armor_class. Bite +7 and 2d10 + 5 Piercing from Strength and PB +2. Multiattack (two Bite attacks) is effect.monster.hippopotamus_multiattack. Proficient in Strength saves and in Perception. Hold Breath and the Swim Speed are out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 82,
+        "dice": "11d10 + 22"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 21,
+        "dexterity": 7,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.hippopotamus_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.hippopotamus_armor_class",
+        "nat20_core::effect.monster.hippopotamus_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

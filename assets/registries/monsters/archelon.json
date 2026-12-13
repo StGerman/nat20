@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.archelon",
+    "name": "Archelon",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Archelon. AC 17 is 10 + Dex 3 + 4 from effect.monster.archelon_armor_class. Bite +6 and 3d6 + 4 Piercing from Strength and PB +2. Multiattack (two Bite attacks) is effect.monster.archelon_multiattack. Stealth +5 is proficiency. Amphibious and the Swim Speed are out of scope.",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 90,
+        "dice": "12d12 + 12"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 4,
+        "wisdom": 14,
+        "charisma": 6
+    },
+    "skills": {
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.archelon_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.archelon_armor_class",
+        "nat20_core::effect.monster.archelon_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

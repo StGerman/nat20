@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.hippopotamus_multiattack",
+    "kind": "buff",
+    "description": "The hippopotamus makes two Bite attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hippopotamus, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.hippopotamus_bite",
+                "count": 2
+            }
+        ]
+    }
+}

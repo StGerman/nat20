@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.archelon_multiattack",
+    "kind": "buff",
+    "description": "The archelon makes two Bite attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Archelon, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.archelon_bite",
+                "count": 2
+            }
+        ]
+    }
+}
