@@ -1,0 +1,54 @@
+{
+    "id": "nat20_core::monster.shadow",
+    "name": "Shadow",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Shadow. AC 12 is 10 + Dex 2 with no armour. Draining Swipe +4 and 1d6 + 2 Necrotic from Dexterity (Finesse) and PB +2; its Strength drain is effect.monster.shadow_draining_swipe. Stealth +6 is Expertise. Vulnerability to Radiant, Resistance to Acid, Cold, Fire, Lightning and Thunder, and Immunity to Necrotic and Poison damage are effects; it is immune to the Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained and Unconscious conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60. Amorphous, Sunlight Weakness and Shadow Stealth are left out.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 27,
+        "dice": "5d8 + 5"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 6,
+        "dexterity": 14,
+        "constitution": 13,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skills": {
+        "stealth": "expertise"
+    },
+    "saving_throws": {},
+    "condition_immunities": [
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.shadow_draining_swipe"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.radiant_vulnerability",
+        "nat20_core::effect.monster.acid_resistance",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_resistance",
+        "nat20_core::effect.monster.lightning_resistance",
+        "nat20_core::effect.monster.thunder_resistance",
+        "nat20_core::effect.monster.necrotic_immunity",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.shadow_draining_swipe"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

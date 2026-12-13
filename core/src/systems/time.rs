@@ -299,6 +299,11 @@ pub fn on_rest_end(
 
             RestKind::Long => {
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Long));
+                // "If your Hit Point maximum was reduced, it returns to normal"
+                // (SRD 5.2.1), before the rest heals up to it
+                if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
+                    hit_points.restore_max();
+                }
                 let new_life_state = systems::health::heal_full(world, entity);
                 if let Ok(mut hit_point_dice) = world.get::<&mut HitPointDice>(entity) {
                     hit_point_dice.restore_all();

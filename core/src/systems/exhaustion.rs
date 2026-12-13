@@ -19,15 +19,14 @@ use crate::{
         ability::Ability,
         d20::D20CheckDC,
         exhaustion::{Exhaustion, Hunger, MAX_EXHAUSTION_LEVEL},
-        health::{hit_points::HitPoints, life_state::LifeState},
-        id::{EffectId, EntityIdentifier},
+        id::EffectId,
         modifier::{ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         species::CreatureSize,
     },
     engine::{
         engine_state::EngineState,
-        event::{CallbackResult, Event, EventCallback, EventKind},
+        event::{CallbackResult, EventCallback, EventKind},
     },
     systems,
 };
@@ -128,27 +127,8 @@ fn set(engine_state: &mut EngineState, entity: Entity, new: Exhaustion) {
         );
     }
     if new.level >= MAX_EXHAUSTION_LEVEL {
-        die(engine_state, entity);
+        systems::health::die(engine_state, entity, None);
     }
-}
-
-fn die(engine_state: &mut EngineState, entity: Entity) {
-    let max = engine_state
-        .world
-        .get::<&HitPoints>(entity)
-        .map(|hp| hp.max())
-        .unwrap_or(0);
-    let _ = engine_state
-        .world
-        .insert(entity, (HitPoints::with_current(0, max), LifeState::Dead));
-    systems::health::finalize_death(engine_state, entity, None);
-    systems::spells::break_concentration(engine_state, entity);
-    let event = Event::new(EventKind::LifeStateChanged {
-        entity: EntityIdentifier::from_world(&engine_state.world, entity),
-        new_state: LifeState::Dead,
-        actor: None,
-    });
-    engine_state.process_event(event);
 }
 
 /// Gives the creature `levels` more Exhaustion levels, up to 6; returns the new level.

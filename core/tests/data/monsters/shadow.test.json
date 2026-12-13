@@ -1,0 +1,29 @@
+{
+    "source": "shadow",
+    "entries": {
+        "Draining Swipe": "nat20_core::item.shadow_draining_swipe",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Vulnerability: Radiant": "nat20_core::effect.monster.radiant_vulnerability",
+        "Resistance: Acid": "nat20_core::effect.monster.acid_resistance",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
+        "Resistance: Fire": "nat20_core::effect.monster.fire_resistance",
+        "Resistance: Lightning": "nat20_core::effect.monster.lightning_resistance",
+        "Resistance: Thunder": "nat20_core::effect.monster.thunder_resistance",
+        "Immunity: Necrotic": "nat20_core::effect.monster.necrotic_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Unconscious": "condition_immunities.unconscious"
+    },
+    "dropped": {
+        "Amorphous": "long-tail",
+        "Sunlight Weakness": "own-hero",
+        "Shadow Stealth": "own-hero"
+    }
+}

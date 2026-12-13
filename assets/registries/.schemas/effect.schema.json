@@ -265,6 +265,41 @@
         "description"
     ],
     "definitions": {
+        "AbilityDrain": {
+            "description": "How a rider drains an ability score.",
+            "type": "object",
+            "properties": {
+                "ability": {
+                    "description": "The score that decreases, e.g. Strength",
+                    "type": "string",
+                    "examples": [
+                        "strength",
+                        "dexterity",
+                        "constitution",
+                        "intelligence",
+                        "wisdom",
+                        "charisma"
+                    ]
+                },
+                "dice": {
+                    "description": "The roll it decreases by, e.g. `1d4`; never below 0",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
+                "dies_at_zero": {
+                    "description": "When true the target dies if this reduces that score to 0 (the Shadow:\n\"The target dies if this reduces that score to 0\")",
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "required": [
+                "ability",
+                "dice"
+            ]
+        },
         "ActionHookDefinition": {
             "anyOf": [
                 {
@@ -350,6 +385,17 @@
             "description": "What a hit with one weapon does besides its damage: an effect, either on every\nhit or on a failed saving throw against a fixed DC.",
             "type": "object",
             "properties": {
+                "ability_drain": {
+                    "description": "The hit decreases one of the target's ability scores by a roll (the Shadow's\nDraining Swipe); with a saving throw, only on a failure",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/AbilityDrain"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "charge": {
                     "description": "The rider fires only after a charge of this many feet straight toward the\ntarget right before the hit (the Goat's Ram: \"if the goat moved 20+ feet\nstraight toward the target immediately before the hit\")",
                     "anyOf": [
@@ -401,6 +447,10 @@
                             "type": "null"
                         }
                     ]
+                },
+                "hit_point_maximum_drain": {
+                    "description": "When true the hit decreases the target's Hit Point maximum by the damage it\ntook (the Specter's Life Drain: \"its Hit Point maximum decreases by an\namount equal to the damage taken\"); with a saving throw, only on a failure",
+                    "type": "boolean"
                 },
                 "lifetime": {
                     "description": "How long that effect lasts, e.g. until the end of the target's next turn;\ngiven exactly when `effect` is",
@@ -1320,6 +1370,16 @@
                     "description": "The result of performing an action.\nDespite the name it can also be used outside of actions.\nTODO: Maybe a better name then?",
                     "type": "string",
                     "const": "action_result"
+                },
+                {
+                    "description": "A rider decreased a creature's ability score by a roll (the Shadow's\nDraining Swipe: \"the target's Strength score decreases by 1d4\").",
+                    "type": "string",
+                    "const": "ability_score_decreased"
+                },
+                {
+                    "description": "A rider decreased a creature's Hit Point maximum (the Specter's Life Drain:\n\"its Hit Point maximum decreases by an amount equal to the damage taken\").",
+                    "type": "string",
+                    "const": "hit_point_maximum_decreased"
                 },
                 {
                     "description": "Emitted as a child of whatever granted the experience (for now always the\n`LifeStateChanged` of a defeated creature).",

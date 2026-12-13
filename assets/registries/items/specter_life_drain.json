@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural weapon: the Specter's Life Drain (SRD 5.2.1, CC-BY-4.0), +4 from Dexterity (Finesse) and PB +2, dealing 2d6 Necrotic damage; the SRD adds no ability modifier to that damage, which the engine does, so the Specter's block needs that settled when it lands (it is not in the bestiary box yet). Its Hit Point maximum drain is effect.monster.specter_life_drain. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.specter_life_drain",
+        "name": "Life Drain",
+        "description": "The specter's draining touch.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

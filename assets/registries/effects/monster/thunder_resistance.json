@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.thunder_resistance",
+    "kind": "buff",
+    "description": "Resistance to Thunder damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Thunder' line of a stat block (Shadow).",
+    "modifiers": [
+        {
+            "resistance": "thunder resistance"
+        }
+    ]
+}

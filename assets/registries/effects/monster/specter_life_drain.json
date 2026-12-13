@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.specter_life_drain",
+    "kind": "buff",
+    "description": "A creature hit by Life Drain has its Hit Point maximum decreased by an amount equal to the damage taken.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Specter, Life Drain. A Long Rest returns the maximum to normal (Rules Glossary, Long Rest).",
+    "attack_rider": {
+        "weapon": "nat20_core::item.specter_life_drain",
+        "hit_point_maximum_drain": true
+    }
+}
