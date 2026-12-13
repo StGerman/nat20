@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.scorpion_armor_class",
+    "kind": "buff",
+    "description": "The Scorpion's Armor Class is 11, one more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Scorpion: AC 11 with Dex 11 and no Gear. The +1 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+1"
+        }
+    ]
+}

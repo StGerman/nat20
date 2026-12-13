@@ -1,0 +1,9 @@
+{
+    "source": "deer",
+    "entries": {
+        "Agile": "nat20_core::effect.monster.agile",
+        "Ram": "nat20_core::item.deer_ram",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

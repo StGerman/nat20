@@ -1,0 +1,28 @@
+{
+    "_comment": "Natural weapon: the Scorpion's Sting (SRD 5.2.1, CC-BY-4.0), which uses Dexterity and deals a flat 1 Piercing damage plus 1d6 Poison damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.scorpion_sting",
+        "name": "Sting",
+        "description": "The scorpion's tail.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1",
+            "piercing"
+        ],
+        [
+            "1d6",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

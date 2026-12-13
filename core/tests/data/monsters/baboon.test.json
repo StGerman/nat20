@@ -1,0 +1,10 @@
+{
+    "source": "baboon",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Bite": "nat20_core::item.baboon_bite"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

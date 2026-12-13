@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.deer",
+    "name": "Deer",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Deer. AC 13 is 10 + Dex 3 with no armour; Ram +2 and 1d4 from Strength 0 and PB +2 (not Finesse: Dexterity would give +5). Agile is effect.monster.agile, as the Rat's. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 4,
+        "dice": "1d8"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 16,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 14,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.deer_ram"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.agile"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Deer's Ram (SRD 5.2.1, CC-BY-4.0), which uses Strength. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.deer_ram",
+        "name": "Ram",
+        "description": "The deer's head and antlers.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}
