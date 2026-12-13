@@ -1,0 +1,30 @@
+{
+    "_comment": "Monster weapon: the Hobgoblin Warrior's Longbow (SRD 5.2.1, CC-BY-4.0), range 150/600 ft., deals 1d8 + 1 Piercing plus 3d4 Poison damage, more than a Longbow's own, so the stat block equips this item instead. Only a stat block equips it.",
+    "item": {
+        "id": "nat20_core::item.hobgoblin_warrior_longbow",
+        "name": "Longbow",
+        "description": "The hobgoblin's longbow, its arrows tipped with poison.",
+        "weight": "2 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Two-Handed",
+        "Heavy",
+        "Range (45.72 / 182.88 m)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ],
+        [
+            "3d4",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

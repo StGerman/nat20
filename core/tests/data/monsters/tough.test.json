@@ -1,0 +1,9 @@
+{
+    "source": "tough",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Mace": "nat20_core::item.mace",
+        "Heavy Crossbow": "nat20_core::item.heavy_crossbow"
+    },
+    "dropped": {}
+}

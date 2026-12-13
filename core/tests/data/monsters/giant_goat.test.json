@@ -1,0 +1,10 @@
+{
+    "source": "giant-goat",
+    "entries": {
+        "Ram": "nat20_core::item.giant_goat_ram",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

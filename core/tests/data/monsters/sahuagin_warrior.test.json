@@ -1,0 +1,17 @@
+{
+    "source": "sahuagin-warrior",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.sahuagin_warrior_multiattack",
+        "Claw": "nat20_core::item.sahuagin_warrior_claw",
+        "Darkvision": "nat20_core::effect.senses.darkvision_120",
+        "Resistance: Acid": "nat20_core::effect.monster.acid_resistance",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance"
+    },
+    "dropped": {
+        "Blood Frenzy": "long-tail",
+        "Limited Amphibiousness": "water",
+        "Shark Telepathy": "summons",
+        "Aquatic Charge": "water",
+        "Swim Speed": "water"
+    }
+}

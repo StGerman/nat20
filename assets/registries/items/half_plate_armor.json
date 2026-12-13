@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.half_plate_armor",
+        "name": "Half Plate Armor",
+        "description": "Shaped metal plates over most of the body, with simple greaves.",
+        "weight": "40 lb",
+        "value": "750 GP",
+        "rarity": "common"
+    },
+    "armor_type": "medium",
+    "armor_class": 15,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

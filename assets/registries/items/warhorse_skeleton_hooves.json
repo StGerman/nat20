@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Warhorse Skeleton's Hooves (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d6 Bludgeoning damage; after a charge, effect.monster.warhorse_skeleton_hooves_charge lays Prone. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.warhorse_skeleton_hooves",
+        "name": "Hooves",
+        "description": "The skeleton's hooves.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

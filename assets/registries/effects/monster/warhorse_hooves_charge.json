@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.warhorse_hooves_charge",
+    "kind": "buff",
+    "description": "If the Hooves hit a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Warhorse, Hooves: \"If the target is a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.\" A charging attack rider with extra damage and Prone, no saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.warhorse_hooves",
+        "max_size": "large",
+        "charge": {
+            "feet": 20
+        },
+        "damage": {
+            "dice": "2d4",
+            "damage_type": "bludgeoning"
+        },
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}
