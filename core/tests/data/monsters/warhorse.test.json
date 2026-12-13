@@ -1,0 +1,7 @@
+{
+    "source": "warhorse",
+    "entries": {
+        "Hooves": "nat20_core::item.warhorse_hooves"
+    },
+    "dropped": {}
+}

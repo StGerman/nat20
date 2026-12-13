@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::monster.scout",
+    "name": "Scout",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Scout. AC 13 comes from the gear (Leather 11 + Dex 2). Shortsword +4 and 1d6 + 2 Piercing from Dexterity (Finesse) and PB +2; Longbow +4 and 1d8 + 2 Piercing, range 150/600 ft. Multiattack (two attacks, Shortsword or Longbow in any combination) is effect.extra_attack. Nature +4, Perception +5, Stealth +6 and Survival +5 are expertise. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 16,
+        "dice": "3d8 + 3"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 11,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {
+        "nature": "expertise",
+        "perception": "expertise",
+        "stealth": "expertise",
+        "survival": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.shortsword",
+        "nat20_core::item.longbow"
+    ],
+    "effects": [
+        "nat20_core::effect.extra_attack"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

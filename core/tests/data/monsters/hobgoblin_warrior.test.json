@@ -1,0 +1,10 @@
+{
+    "source": "hobgoblin-warrior",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Longsword": "nat20_core::item.hobgoblin_warrior_longsword",
+        "Longbow": "nat20_core::item.hobgoblin_warrior_longbow",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

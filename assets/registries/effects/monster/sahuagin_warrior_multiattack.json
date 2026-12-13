@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.sahuagin_warrior_multiattack",
+    "kind": "buff",
+    "description": "The sahuagin makes two Claw attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sahuagin Warrior, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.sahuagin_warrior_claw",
+                "count": 2
+            }
+        ]
+    }
+}

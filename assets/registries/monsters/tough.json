@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.tough",
+    "name": "Tough",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Tough. AC 12 comes from the gear (Leather 11 + Dex 1). Mace +4 and 1d6 + 2 Bludgeoning from Strength and PB +2; Heavy Crossbow +3 and 1d10 + 1 Piercing from Dexterity and PB +2, range 100/400 ft. Pack Tactics is effect.monster.pack_tactics. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 32,
+        "dice": "5d8 + 10"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.mace",
+        "nat20_core::item.heavy_crossbow"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.pack_tactics"
+    ],
+    "factions": [
+        "nat20_core::faction.bandits"
+    ]
+}

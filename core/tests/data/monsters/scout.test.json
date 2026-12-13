@@ -1,0 +1,9 @@
+{
+    "source": "scout",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Shortsword": "nat20_core::item.shortsword",
+        "Longbow": "nat20_core::item.longbow"
+    },
+    "dropped": {}
+}

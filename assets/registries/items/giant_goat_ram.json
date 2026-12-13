@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Giant Goat's Ram (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d6 Bludgeoning damage; after a charge, effect.monster.giant_goat_ram_charge adds 2d4 and Prone. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_goat_ram",
+        "name": "Ram",
+        "description": "The goat's horns.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

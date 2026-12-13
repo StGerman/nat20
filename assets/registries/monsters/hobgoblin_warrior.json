@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.hobgoblin_warrior",
+    "name": "Hobgoblin Warrior",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hobgoblin Warrior. AC 18 comes from the gear (Half Plate 15 + Dex 1 + Shield 2). Its Longsword (2d10 + 1 Slashing, item.hobgoblin_warrior_longsword) is +3 from Strength and PB +2; its Longbow (1d8 + 1 Piercing plus 3d4 Poison, range 150/600 ft., item.hobgoblin_warrior_longbow) is +3 from Dexterity and PB +2. Pack Tactics is effect.monster.pack_tactics. Initiative +3 is proficiency in Initiative. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 13,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 9
+    },
+    "skills": {
+        "initiative": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.half_plate_armor",
+        "nat20_core::item.shield",
+        "nat20_core::item.hobgoblin_warrior_longsword",
+        "nat20_core::item.hobgoblin_warrior_longbow"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.pack_tactics"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.warhorse_skeleton",
+    "name": "Warhorse Skeleton",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Warhorse Skeleton. AC 13 is 10 + Dex 1 + 2 from effect.monster.warhorse_skeleton_armor_class (no Gear). Hooves +6 and 1d6 + 4 Bludgeoning from Strength and PB +2; after a 20-foot charge at a Large or smaller target, Prone (effect.monster.warhorse_skeleton_hooves_charge). Immunity to Poison damage is effect.monster.poison_immunity and Vulnerability to Bludgeoning is effect.monster.bludgeoning_vulnerability; it is immune to the Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "undead",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 22,
+        "dice": "3d10 + 6"
+    },
+    "speed": "60 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 8,
+        "charisma": 5
+    },
+    "skills": {},
+    "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.warhorse_skeleton_hooves"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.warhorse_skeleton_armor_class",
+        "nat20_core::effect.monster.warhorse_skeleton_hooves_charge",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.bludgeoning_vulnerability"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
