@@ -138,7 +138,6 @@ fn fill_in(
             )
             .expect("the monster was just spawned");
     }
-
     if let Some(experience) = definition.experience {
         engine_state
             .world
