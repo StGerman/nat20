@@ -1,0 +1,8 @@
+{
+    "source": "berserker",
+    "entries": {
+        "Bloodied Frenzy": "nat20_core::effect.monster.bloodied_frenzy",
+        "Greataxe": "nat20_core::item.greataxe"
+    },
+    "dropped": {}
+}

@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.awakened_tree",
+    "name": "Awakened Tree",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Awakened Tree. AC 13 is 10 + Dex -2 + 5 from effect.monster.awakened_tree_armor_class (no Gear). Slam, reach 10 ft., +6 and 3d6 + 4 Bludgeoning from Strength and PB +2. Vulnerability to Fire is effect.monster.fire_vulnerability; Resistance to Bludgeoning and Piercing is effect.monster.bludgeoning_resistance and effect.monster.piercing_resistance. No proficient saves or skills.",
+    "size": "huge",
+    "creature_type": "plant",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 59,
+        "dice": "7d12 + 14"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 6,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.awakened_tree_slam"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.awakened_tree_armor_class",
+        "nat20_core::effect.monster.fire_vulnerability",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.piercing_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

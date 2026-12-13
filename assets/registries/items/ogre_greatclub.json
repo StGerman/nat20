@@ -1,0 +1,22 @@
+{
+    "_comment": "Monster weapon: the Ogre's Greatclub (SRD 5.2.1, CC-BY-4.0) deals 2d8 + 4 Bludgeoning damage, more than a Greatclub's own 1d8, so the stat block equips this item instead. It is not Two-Handed: the block lets the Ogre attack with its Greatclub or a Javelin each turn, and core holds a Javelin only in the other hand. The Push mastery is a hero's Weapon Mastery and not part of a monster attack. Only a stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.ogre_greatclub",
+        "name": "Greatclub",
+        "description": "The ogre's tree-trunk club.",
+        "weight": "10 lb",
+        "value": "2 SP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d8",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

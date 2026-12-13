@@ -1,0 +1,7 @@
+{
+    "source": "rhinoceros",
+    "entries": {
+        "Gore": "nat20_core::item.rhinoceros_gore"
+    },
+    "dropped": {}
+}

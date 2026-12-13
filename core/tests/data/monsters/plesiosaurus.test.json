@@ -1,0 +1,10 @@
+{
+    "source": "plesiosaurus",
+    "entries": {
+        "Bite": "nat20_core::item.plesiosaurus_bite"
+    },
+    "dropped": {
+        "Hold Breath": "water",
+        "Swim Speed": "water"
+    }
+}

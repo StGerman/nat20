@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.ogre_armor_class",
+    "kind": "buff",
+    "description": "The Ogre's Armor Class is 11, 2 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ogre: AC 11 with no armour in its Gear and Dexterity 8. The +2 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+2"
+        }
+    ]
+}

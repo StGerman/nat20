@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.ogre",
+    "name": "Ogre",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ogre. AC 11 is 10 + Dex -1 + 2 from effect.monster.ogre_armor_class (its Gear is a Greatclub and Javelins). Greatclub (item.ogre_greatclub) +6 and 2d8 + 4 Bludgeoning, Javelin (item.ogre_javelin) +6 and 2d6 + 4 Piercing, from Strength and PB +2; three Javelins, one in the off hand beside the Greatclub and two carried. The Javelin's thrown form (range 30/120 ft.) waits for a thrown attack in core: only its melee form is made. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 68,
+        "dice": "8d10 + 24"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 7,
+        "charisma": 7
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.ogre_greatclub",
+        "nat20_core::item.ogre_javelin",
+        "nat20_core::item.ogre_javelin",
+        "nat20_core::item.ogre_javelin"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.ogre_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

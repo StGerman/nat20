@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.giant_boar_bloodied_fury",
+    "kind": "buff",
+    "description": "While Bloodied, the creature has Advantage on melee attack rolls.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Boar, Bloodied Fury: \"The boar has Advantage on melee attack rolls while it is Bloodied.\" The Boar's own Bloodied Fury (effect.monster.bloodied_fury) is every attack roll; this one is melee only.",
+    "on_attack_roll": [
+        {
+            "modifier": "advantage",
+            "sources": [
+                "melee_weapon",
+                "unarmed"
+            ],
+            "while": "bloodied"
+        }
+    ]
+}

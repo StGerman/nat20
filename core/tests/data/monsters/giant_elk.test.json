@@ -1,0 +1,10 @@
+{
+    "source": "giant-elk",
+    "entries": {
+        "Ram": "nat20_core::item.giant_elk_ram",
+        "Darkvision": "nat20_core::effect.senses.darkvision_90",
+        "Resistance: Necrotic": "nat20_core::effect.monster.necrotic_resistance",
+        "Resistance: Radiant": "nat20_core::effect.monster.radiant_resistance"
+    },
+    "dropped": {}
+}

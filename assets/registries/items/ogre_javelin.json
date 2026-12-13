@@ -1,0 +1,24 @@
+{
+    "_comment": "Monster weapon: the Ogre's Javelin (SRD 5.2.1, CC-BY-4.0) deals 2d6 + 4 Piercing damage, more than a Javelin's own 1d6, so the stat block equips this item instead, Thrown 30/120 ft. Core makes its melee attack; it has no thrown attack yet, as with the Warrior Infantry's Spear. Only a stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.ogre_javelin",
+        "name": "Javelin",
+        "description": "One of the ogre's heavy javelins.",
+        "weight": "2 lb",
+        "value": "5 SP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Thrown (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

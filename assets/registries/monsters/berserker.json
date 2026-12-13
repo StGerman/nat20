@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.berserker",
+    "name": "Berserker",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Berserker. AC 13 comes from the gear (Hide Armor 12 + Dex 1). Greataxe (item.greataxe) +5 and 1d12 + 3 Slashing from Strength and PB +2. Bloodied Frenzy is effect.monster.bloodied_frenzy. No proficient saves or skills. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 67,
+        "dice": "9d8 + 27"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 17,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 9
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.hide_armor",
+        "nat20_core::item.greataxe"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.bloodied_frenzy"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

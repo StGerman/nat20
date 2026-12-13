@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.bloodied_frenzy",
+    "kind": "buff",
+    "description": "While Bloodied, the creature has Advantage on attack rolls and saving throws.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Berserker, Bloodied Frenzy: \"While Bloodied, the berserker has Advantage on attack rolls and saving throws.\" Bloodied is half its Hit Points or fewer remaining (Rules Glossary).",
+    "on_attack_roll": [
+        {
+            "modifier": "advantage",
+            "while": "bloodied"
+        }
+    ],
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "while": "bloodied"
+        }
+    ]
+}

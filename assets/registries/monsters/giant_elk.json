@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::monster.giant_elk",
+    "name": "Giant Elk",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Elk. AC 14 is 10 + Dex 4 with no armour. Ram, reach 10 ft., +6 and 2d6 + 4 Bludgeoning plus 2d4 Radiant from Strength and PB +2; after a 20-foot charge at a Huge or smaller target, an extra 2d4 Bludgeoning and Prone (effect.monster.giant_elk_ram_charge). Proficient in Strength and Dexterity saves and in Perception; Initiative +6 is proficiency in Initiative. Resistance to Necrotic and Radiant is effect.monster.necrotic_resistance and effect.monster.radiant_resistance. Darkvision 90 ft. is effect.senses.darkvision_90.",
+    "size": "huge",
+    "creature_type": "celestial",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 42,
+        "dice": "5d12 + 10"
+    },
+    "speed": "60 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 18,
+        "constitution": 14,
+        "intelligence": 7,
+        "wisdom": 14,
+        "charisma": 10
+    },
+    "skills": {
+        "perception": "proficient",
+        "initiative": "proficient"
+    },
+    "saving_throws": {
+        "strength": "proficient",
+        "dexterity": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_elk_ram"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_90",
+        "nat20_core::effect.monster.giant_elk_ram_charge",
+        "nat20_core::effect.monster.necrotic_resistance",
+        "nat20_core::effect.monster.radiant_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

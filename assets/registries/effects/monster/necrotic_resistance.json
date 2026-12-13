@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.necrotic_resistance",
+    "kind": "buff",
+    "description": "Resistance to Necrotic damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Necrotic, Radiant' line of a stat block (Giant Elk).",
+    "modifiers": [
+        {
+            "resistance": "necrotic resistance"
+        }
+    ]
+}

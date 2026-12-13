@@ -1,0 +1,13 @@
+{
+    "source": "minotaur-skeleton",
+    "entries": {
+        "Gore": "nat20_core::item.minotaur_skeleton_gore",
+        "Slam": "nat20_core::item.minotaur_skeleton_slam",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Vulnerability: Bludgeoning": "nat20_core::effect.monster.bludgeoning_vulnerability",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Poisoned": "condition_immunities.poisoned"
+    },
+    "dropped": {}
+}

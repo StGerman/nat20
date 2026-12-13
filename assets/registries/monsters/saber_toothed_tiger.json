@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.saber_toothed_tiger",
+    "name": "Saber-Toothed Tiger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Saber-Toothed Tiger. AC 13 is 10 + Dex 3 with no armour. Rend +6 and 2d6 + 4 Slashing from Strength and PB +2. Multiattack (two Rend attacks) is effect.monster.saber_toothed_tiger_multiattack. Proficient in Strength and Dexterity saves; Perception +5 and Stealth +7 are expertise. Nimble Escape is effect.monster.nimble_escape, the Goblin Warrior's: its Disengage half only, Hide is out of scope. Darkvision 60 ft. is effect.senses.darkvision_60. Running Leap is out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 52,
+        "dice": "7d10 + 14"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 17,
+        "constitution": 15,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "expertise"
+    },
+    "saving_throws": {
+        "strength": "proficient",
+        "dexterity": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.saber_toothed_tiger_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.saber_toothed_tiger_multiattack",
+        "nat20_core::effect.monster.nimble_escape"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

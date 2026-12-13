@@ -1,0 +1,10 @@
+{
+    "source": "awakened-tree",
+    "entries": {
+        "Slam": "nat20_core::item.awakened_tree_slam",
+        "Vulnerability: Fire": "nat20_core::effect.monster.fire_vulnerability",
+        "Resistance: Bludgeoning": "nat20_core::effect.monster.bludgeoning_resistance",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance"
+    },
+    "dropped": {}
+}

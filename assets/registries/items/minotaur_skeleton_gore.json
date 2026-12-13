@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Minotaur Skeleton's Gore (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 2d6 Piercing damage; after a charge, effect.monster.minotaur_skeleton_gore_charge adds 2d8 and Prone. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.minotaur_skeleton_gore",
+        "name": "Gore",
+        "description": "The skeleton's horns.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

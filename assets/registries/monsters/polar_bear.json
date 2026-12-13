@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.polar_bear",
+    "name": "Polar Bear",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Polar Bear. AC 12 is 10 + Dex 2 with no armour. Rend +7 and 1d8 + 5 Slashing from Strength and PB +2. Multiattack (two Rend attacks) is effect.monster.polar_bear_multiattack. Perception +5 is expertise; Stealth +4 is proficiency. Resistance to Cold is effect.monster.cold_resistance. Darkvision 60 ft. is effect.senses.darkvision_60. The Swim Speed is out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 42,
+        "dice": "5d10 + 15"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 20,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 7
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.polar_bear_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.polar_bear_multiattack",
+        "nat20_core::effect.monster.cold_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

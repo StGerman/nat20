@@ -1,0 +1,9 @@
+{
+    "source": "ogre",
+    "entries": {
+        "Greatclub": "nat20_core::item.ogre_greatclub",
+        "Javelin": "nat20_core::item.ogre_javelin",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

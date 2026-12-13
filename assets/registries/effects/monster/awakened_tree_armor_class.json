@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.awakened_tree_armor_class",
+    "kind": "buff",
+    "description": "The Awakened Tree's Armor Class is 13, 5 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Awakened Tree: AC 13 with no Gear and Dexterity 6. The +5 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+5"
+        }
+    ]
+}

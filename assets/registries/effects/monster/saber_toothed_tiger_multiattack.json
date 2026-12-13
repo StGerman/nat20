@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.saber_toothed_tiger_multiattack",
+    "kind": "buff",
+    "description": "The tiger makes two Rend attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Saber-Toothed Tiger, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.saber_toothed_tiger_rend",
+                "count": 2
+            }
+        ]
+    }
+}
