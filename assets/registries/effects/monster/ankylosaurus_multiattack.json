@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.ankylosaurus_multiattack",
+    "kind": "buff",
+    "description": "The ankylosaurus makes two Tail attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankylosaurus, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.ankylosaurus_tail",
+                "count": 2
+            }
+        ]
+    }
+}

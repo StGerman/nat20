@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.ankylosaurus_armor_class",
+    "kind": "buff",
+    "description": "The Ankylosaurus's Armor Class is 15, 5 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankylosaurus: AC 15 with no Gear and Dexterity 11. The +5 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+5"
+        }
+    ]
+}

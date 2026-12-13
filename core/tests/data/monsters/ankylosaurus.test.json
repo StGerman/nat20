@@ -1,0 +1,8 @@
+{
+    "source": "ankylosaurus",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.ankylosaurus_multiattack",
+        "Tail": "nat20_core::item.ankylosaurus_tail"
+    },
+    "dropped": {}
+}

@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.ankylosaurus",
+    "name": "Ankylosaurus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankylosaurus. AC 15 is 10 + Dex 0 + 5 from effect.monster.ankylosaurus_armor_class. Tail +6 and 1d10 + 4 Bludgeoning, reach 10 ft., from Strength and PB +2. Multiattack (two Tail attacks) is effect.monster.ankylosaurus_multiattack; the Tail knocking a Huge or smaller creature Prone (no save) is effect.monster.ankylosaurus_tail_prone. Strength save +6 is proficiency.",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 68,
+        "dice": "8d12 + 16"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 11,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.ankylosaurus_tail"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.ankylosaurus_armor_class",
+        "nat20_core::effect.monster.ankylosaurus_multiattack",
+        "nat20_core::effect.monster.ankylosaurus_tail_prone"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

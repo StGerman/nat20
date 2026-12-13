@@ -1,0 +1,11 @@
+{
+    "source": "warrior-veteran",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Greatsword": "nat20_core::item.greatsword",
+        "Heavy Crossbow": "nat20_core::item.warrior_veteran_heavy_crossbow"
+    },
+    "dropped": {
+        "Parry": "none"
+    }
+}

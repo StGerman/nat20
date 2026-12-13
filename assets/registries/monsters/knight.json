@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.knight",
+    "name": "Knight",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Knight. AC 18 comes from the gear (Plate Armor 18). Greatsword (item.knight_greatsword) +5 and 2d6 + 3 Slashing plus 1d8 Radiant from Strength and PB +2; Heavy Crossbow (item.knight_heavy_crossbow) +2 and 2d10 Piercing plus 1d8 Radiant, range 100/400 ft., from Dexterity and PB +2. Multiattack (two attacks, Greatsword or Heavy Crossbow in any combination) is effect.extra_attack. Saves Con +4 and Wis +2 are proficiency. Immunity to the Frightened condition is condition_immunities. Parry is left out: core has no reaction that adds to AC against one melee hit. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 52,
+        "dice": "8d8 + 16"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 11,
+        "charisma": 15
+    },
+    "skills": {},
+    "saving_throws": {
+        "constitution": "proficient",
+        "wisdom": "proficient"
+    },
+    "condition_immunities": [
+        "frightened"
+    ],
+    "gear": [
+        "nat20_core::item.plate_armor",
+        "nat20_core::item.knight_greatsword",
+        "nat20_core::item.knight_heavy_crossbow"
+    ],
+    "effects": [
+        "nat20_core::effect.extra_attack"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

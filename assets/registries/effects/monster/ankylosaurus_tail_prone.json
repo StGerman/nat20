@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.ankylosaurus_tail_prone",
+    "kind": "buff",
+    "description": "If the Tail hits a Huge or smaller creature, it has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankylosaurus, Tail: \"If the target is a Huge or smaller creature, it has the Prone condition.\" No saving throw: every Tail hit on a Huge or smaller creature applies it, unless the target is already Prone.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.ankylosaurus_tail",
+        "max_size": "huge",
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}
