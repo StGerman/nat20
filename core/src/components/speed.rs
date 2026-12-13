@@ -24,6 +24,9 @@ pub struct Speed {
     /// Extra movement equal to the speed, counted per source: each Dash adds one (SRD 5.2.1,
     /// Dash: "extra movement equal to your Speed"), so two Dashes in a turn give three times it.
     extra_speeds: HashMap<ModifierSource, u32>,
+    /// Extra movement as a share of Speed, by source, e.g. Rampage's half Speed
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    extra_movement: HashMap<ModifierSource, f32>,
     moved_this_turn: f32,
 
     free_movement_multipliers: HashMap<ModifierSource, f32>,
@@ -51,6 +54,7 @@ impl Speed {
             flat,
             multipliers: HashMap::new(),
             extra_speeds: HashMap::new(),
+            extra_movement: HashMap::new(),
             moved_this_turn: 0.0,
             free_movement_multipliers: HashMap::new(),
             free_movement_used: 0.0,
@@ -85,6 +89,16 @@ impl Speed {
     /// it stacks: each call adds one more speed's worth.
     pub fn add_extra_speed(&mut self, source: ModifierSource) {
         *self.extra_speeds.entry(source).or_insert(0) += 1;
+    }
+
+    /// Extra movement of `share` of the Speed (0.5 for "half its Speed") while the
+    /// source lasts
+    pub fn add_extra_movement(&mut self, source: ModifierSource, share: f32) {
+        self.extra_movement.insert(source, share);
+    }
+
+    pub fn remove_extra_movement(&mut self, source: &ModifierSource) {
+        self.extra_movement.remove(source);
     }
 
     pub fn extra_speeds(&self) -> &HashMap<ModifierSource, u32> {
@@ -208,9 +222,10 @@ impl EffectiveSpeed {
             self.0.multipliers.values().product()
         };
 
-        let extra: u32 = self.0.extra_speeds.values().sum();
+        let extra = self.0.extra_speeds.values().sum::<u32>() as f32
+            + self.0.extra_movement.values().sum::<f32>();
 
-        Length::new::<meter>(base_speed * total_multiplier * (1 + extra) as f32)
+        Length::new::<meter>(base_speed * total_multiplier * (1.0 + extra))
     }
 
     pub fn remaining_movement(&self) -> Length {

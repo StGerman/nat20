@@ -114,6 +114,34 @@ pub fn attack_riders(engine_state: &EngineState, monster: Entity) -> Vec<(String
         .collect()
 }
 
+/// The extra damage of the block's riders on the weapon named `entry` (dice and
+/// type), leaving out dice that replace the weapon's own (the Goat's Ram).
+pub fn rider_extra_damage(
+    engine_state: &EngineState,
+    monster: Entity,
+    entry: &str,
+) -> Vec<(String, Value)> {
+    let loadout = systems::loadout::loadout(&engine_state.world, monster);
+    systems::effects::effects(&engine_state.world, monster)
+        .values()
+        .filter_map(|instance| instance.effect().attack_rider.clone())
+        .filter(|rider| {
+            EquipmentSlot::weapon_slots()
+                .iter()
+                .filter_map(|slot| loadout.weapon_in_hand(slot))
+                .any(|weapon| weapon.item().id == rider.weapon && weapon.item().name == entry)
+        })
+        .filter_map(|rider| rider.damage)
+        .filter(|damage| !damage.replaces)
+        .map(|damage| {
+            (
+                damage.dice.to_string(),
+                serde_json::to_value(damage.damage_type).unwrap(),
+            )
+        })
+        .collect()
+}
+
 /// Compares each block's attacks (bonus, damage dice and type, as the engine
 /// derives them from its weapon) and each seed save (the `attack_rider` on the
 /// attack it names: ability and DC; or the action that carries it: ability, DC,
@@ -165,10 +193,26 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
                 })
                 .collect();
             assert_eq!(derived, stated, "{block} {entry} damage");
-            assert!(
-                attack.get("extra_damage").is_none(),
-                "{block} {entry}: no conditional extra damage is compared yet"
-            );
+            // Conditional extra damage (the Boar's Gore after a charge: "an extra
+            // 3 (1d6) Piercing damage") is the damage of a rider on that weapon
+            let extra: Vec<(i32, i32, Value)> = rider_extra_damage(&engine_state, monster, entry)
+                .into_iter()
+                .map(|(dice, damage_type)| {
+                    let (min, max) = range(&dice);
+                    (min, max, damage_type)
+                })
+                .collect();
+            let stated_extra: Vec<(i32, i32, Value)> = attack
+                .get("extra_damage")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|part| {
+                    let (min, max) = range(part["dice"].as_str().unwrap());
+                    (min, max, part["type"].clone())
+                })
+                .collect();
+            assert_eq!(extra, stated_extra, "{block} {entry} extra damage");
         }
 
         // Each save the seed states is a rider on the attack it names, or the

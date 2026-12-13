@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.rampage_move",
+    "kind": "buff",
+    "description": "The creature can move up to half its Speed more this turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnoll Warrior and Giant Hyena, Rampage: \"the hyena can move up to half its Speed\". Extra movement of half the Speed for the rest of the turn, laid by action.monster.rampage.",
+    "modifiers": [
+        {
+            "extra_movement": 0.5
+        }
+    ]
+}

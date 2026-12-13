@@ -1048,6 +1048,13 @@ impl UserData for EngineState {
             let hp = systems::helpers::get_component::<HitPoints>(&this.world, entity.into());
             Ok(hp.max() as i64)
         });
+        // Bloodied: half its Hit Points or fewer remaining
+        methods.add_method("bloodied", |_, this, entity: ScriptEntity| {
+            Ok(crate::components::health::bloodied::is_bloodied(
+                &this.world,
+                entity.into(),
+            ))
+        });
 
         // -- Geometry and size --
         methods.add_method(

@@ -181,6 +181,14 @@ impl HitPoints {
         self.current > 0
     }
 
+    /// Bloodied (SRD 5.2.1 Rules Glossary): "A creature is Bloodied while it has
+    /// half its Hit Points or fewer remaining." Half of the maximum, bonuses
+    /// included; Temporary Hit Points don't count, and an odd maximum's half is
+    /// not rounded (7 of 15 is Bloodied, 8 of 15 is not).
+    pub fn is_bloodied(&self) -> bool {
+        self.current * 2 <= self.max()
+    }
+
     /// Sets temporary hit points. If the new value is higher than the current
     /// temp HP, replaces it. If lower or equal, does nothing (DND 5e rules).
     pub fn set_temp(&mut self, temp: TemporaryHitPoints) {

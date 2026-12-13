@@ -5,3 +5,4 @@ pub mod effect_manager;
 pub mod grapple;
 pub mod hooks;
 pub mod multiattack;
+pub mod rampage;
