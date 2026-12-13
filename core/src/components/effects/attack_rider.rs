@@ -51,6 +51,7 @@ use crate::{
             EffectResultKind,
         },
         actions::targeting::TargetInstance,
+        activity::ActivityState,
         d20::D20CheckDC,
         damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
         dice::DiceSet,
@@ -70,7 +71,11 @@ use crate::{
         engine_state::EngineState,
         event::{Event, EventKind},
     },
-    systems::{self, effects::EffectApplicationResult},
+    systems::{
+        self,
+        effects::EffectApplicationResult,
+        geometry::{Displacement, DisplacementTemplate},
+    },
 };
 
 /// What a hit with one weapon does besides its damage: an effect, either on every
@@ -116,6 +121,20 @@ pub struct AttackRiderDefinition {
     /// and the charge, before any saving throw (which guards only the effect)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage: Option<RiderDamage>,
+    /// The hit pushes the target this far straight away from the attacker, past
+    /// the target's size and type limits (the Satyr's Hooves: "If the target is a
+    /// Medium or smaller creature, the satyr pushes the target up to 10 feet
+    /// straight away from itself"); with a saving throw, only on a failure
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub push: Option<PushDefinition>,
+}
+
+/// How far a rider pushes its target.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct PushDefinition {
+    /// The distance in feet, e.g. 10 ("pushes the target up to 10 feet"); the
+    /// engine pushes the full distance
+    pub feet: u32,
 }
 
 /// How far the attacker must have moved straight toward the target right before
@@ -186,8 +205,8 @@ impl AttackRiderDefinition {
         self.save();
         self.effect_and_lifetime();
         assert!(
-            self.effect.is_some() || self.damage.is_some(),
-            "{}: an attack rider needs an effect, damage or both",
+            self.effect.is_some() || self.damage.is_some() || self.push.is_some(),
+            "{}: an attack rider needs an effect, damage or a push",
             self.weapon
         );
         let rider = self.clone();
@@ -282,14 +301,17 @@ impl AttackRiderDefinition {
         if self.is_exempt(engine_state, target) {
             return;
         }
-        let Some((effect, lifetime)) = self.effect_and_lifetime() else {
+        let effect = self.effect_and_lifetime();
+        if effect.is_none() && self.push.is_none() {
             return;
-        };
+        }
         if !self.charged(engine_state, actor, target) {
             return;
         }
 
-        if systems::effects::has_effect(engine_state, target, effect) {
+        if let Some((effect, _)) = effect
+            && systems::effects::has_effect(engine_state, target, effect)
+        {
             return;
         }
 
@@ -323,6 +345,24 @@ impl AttackRiderDefinition {
             None => ActionConditionResolution::Unconditional,
         };
 
+        if let Some(push) = &self.push {
+            let template = DisplacementTemplate::Push {
+                distance: Length::new::<foot>(push.feet as f32),
+            };
+            if let Some(Displacement::Push { trajectory }) =
+                template.instantiate(engine_state, data, target)
+            {
+                systems::helpers::get_component_mut::<ActivityState>(
+                    &mut engine_state.world,
+                    target,
+                )
+                .set_displaced(trajectory);
+            }
+        }
+
+        let Some((effect, lifetime)) = effect else {
+            return;
+        };
         let applied = systems::effects::add_effect_template(
             engine_state,
             actor,

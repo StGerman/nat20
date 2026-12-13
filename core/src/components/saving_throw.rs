@@ -1,15 +1,42 @@
 use std::{fmt::Display, str::FromStr};
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
 use crate::{
     components::{
         ability::Ability,
-        d20::{D20CheckKind, D20CheckMap},
+        d20::{D20Check, D20CheckKind, D20CheckMap},
+        id::SpellId,
     },
-    registry::serialize::schema::impl_string_schema,
+    registry::{registry::SpellsRegistry, serialize::schema::impl_string_schema},
 };
+
+/// What a saving throw is made against, for a trait that holds only for some
+/// saves (Magic Resistance: "Advantage on saving throws against spells and other
+/// magical effects").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SaveAgainst {
+    /// Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical
+    /// Effect: "created by a spell, a magic item, or a phenomenon that a rule
+    /// labels as magical"). The engine tells a save against a spell: one that a
+    /// spell's action calls for. A magic item's or a labelled phenomenon's save,
+    /// and a save an effect calls for later, are not told apart yet.
+    Magic,
+}
+
+impl SaveAgainst {
+    /// Whether the saving throw `check` is made against this.
+    pub fn matches(&self, check: &D20Check) -> bool {
+        match self {
+            SaveAgainst::Magic => check
+                .action()
+                .is_some_and(|action| SpellsRegistry::get(&SpellId::from(action)).is_some()),
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
