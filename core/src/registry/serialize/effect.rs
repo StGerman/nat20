@@ -32,6 +32,7 @@ use crate::{
         health::{
             bloodied::CreatureState,
             hit_points::{HitPoints, TemporaryHitPoints},
+            undead_fortitude::UndeadFortitudeDefinition,
         },
         id::{ActionId, EffectId, ResourceId, ScriptId},
         items::equipment::{armor::ArmorClass, loadout::Loadout},
@@ -194,6 +195,13 @@ pub struct EffectDefinition {
     /// damage, and grants one attack with the named weapon
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rampage: Option<RampageDefinition>,
+
+    /// Undead Fortitude (the Zombie's: "If damage reduces the zombie to 0 Hit
+    /// Points, it makes a Constitution saving throw (DC 5 plus the damage taken)
+    /// unless the damage is Radiant or from a Critical Hit. On a successful save,
+    /// the zombie drops to 1 Hit Point instead.")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undead_fortitude: Option<UndeadFortitudeDefinition>,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -444,6 +452,7 @@ impl From<EffectDefinition> for Effect {
             );
             hooks.extend(rampage.as_ref().map(|r| r.on_action_result.clone()));
             effect.attack_rider = definition.attack_rider.clone();
+            effect.undead_fortitude = definition.undead_fortitude.clone();
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }

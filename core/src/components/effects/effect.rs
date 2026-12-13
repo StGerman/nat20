@@ -25,6 +25,7 @@ use crate::{
             PreDamageMitigationHook, PreDeathHook, ResourceCostHook, RestHook, SpeedHook,
             TurnStartHook, UnapplyEffectHook,
         },
+        health::undead_fortitude::UndeadFortitudeDefinition,
         id::{ActionId, EffectId, EntityIdentifier, IdProvider, ResourceId, ScriptId, SpellId},
         modifier::ModifierSource,
         saving_throw::SavingThrowKind,
@@ -91,6 +92,10 @@ pub struct Effect {
     /// The rider bound to one of the creature's attacks, kept so a stat block's
     /// stated save DC can be read back
     pub attack_rider: Option<AttackRiderDefinition>,
+
+    /// A save that leaves the creature at 1 Hit Point when damage reduces it to 0
+    /// (the Zombie's Undead Fortitude)
+    pub undead_fortitude: Option<UndeadFortitudeDefinition>,
 }
 
 impl Effect {
@@ -130,6 +135,7 @@ impl Effect {
             on_death: None,
             on_rest: None,
             attack_rider: None,
+            undead_fortitude: None,
         }
     }
 

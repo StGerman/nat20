@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.undead_fortitude",
+    "kind": "buff",
+    "description": "If damage reduces the creature to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken) unless the damage is Radiant or from a Critical Hit. On a successful save, it drops to 1 Hit Point instead.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Undead Fortitude (Zombie, Ogre Zombie). The damage taken is the damage after resistances and immunities; any Radiant part of it that still deals damage skips the save.",
+    "undead_fortitude": {
+        "saving_throw": "constitution",
+        "dc_base": 5,
+        "unless_damage_types": [
+            "radiant"
+        ],
+        "unless_critical_hit": true
+    }
+}

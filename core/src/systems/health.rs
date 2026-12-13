@@ -232,6 +232,15 @@ pub fn damage(
     let killer = action.map(|action| action.actor.id());
 
     if killed_by_damage {
+        // Undead Fortitude: a save that leaves the creature at 1 Hit Point
+        crate::components::health::undead_fortitude::on_reduced_to_zero(
+            engine_state,
+            target,
+            damage_taken,
+            &mitigation_result,
+            damage_roll_result.crit,
+        );
+
         let pre_death_hooks: Vec<_> = systems::effects::effects(&engine_state.world, target)
             .collect_hooks_with_applier(&engine_state.world, |effect| effect.pre_death.as_ref());
         for (hook, applier) in pre_death_hooks {
