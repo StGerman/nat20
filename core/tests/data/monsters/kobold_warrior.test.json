@@ -1,0 +1,11 @@
+{
+    "source": "kobold-warrior",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Dagger": "nat20_core::item.dagger",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Sunlight Sensitivity": "own-hero"
+    }
+}

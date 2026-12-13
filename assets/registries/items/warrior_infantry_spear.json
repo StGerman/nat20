@@ -1,0 +1,24 @@
+{
+    "_comment": "Monster weapon: the Warrior Infantry's Spear (SRD 5.2.1, CC-BY-4.0) deals 1d6 + 1 Piercing damage. A Spear is Versatile, and the engine wields one in both hands when the off hand is free (1d8 + 1); the stat block states no two-handed damage, so it equips this item, Thrown 20/60 ft. and not Versatile. Only a stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.warrior_infantry_spear",
+        "name": "Spear",
+        "description": "The infantry's spear.",
+        "weight": "3 lb",
+        "value": "1 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

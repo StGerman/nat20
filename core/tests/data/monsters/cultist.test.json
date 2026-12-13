@@ -1,0 +1,7 @@
+{
+    "source": "cultist",
+    "entries": {
+        "Ritual Sickle": "nat20_core::item.cultist_ritual_sickle"
+    },
+    "dropped": {}
+}

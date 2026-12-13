@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::monster.venomous_snake",
+    "name": "Venomous Snake",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Venomous Snake. AC 12 is 10 + Dex 2 with no armour. The finesse Bite is +4 and 1d4 + 2 Piercing from Dexterity and PB +2 (Strength -4 would give -2), plus 1d6 Poison damage. Blindsight 10 ft. and Swim 30 ft. are out of scope.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 5,
+        "dice": "2d4"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 2,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.venomous_snake_bite"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

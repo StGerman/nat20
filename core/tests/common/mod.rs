@@ -66,7 +66,9 @@ pub fn weapon_slot(
     entry: &str,
 ) -> (EquipmentSlot, ActionContext) {
     let slots = match kind {
-        "melee" => [EquipmentSlot::MeleeMainHand, EquipmentSlot::MeleeOffHand],
+        // A melee weapon with the Thrown property: compared in its melee form,
+        // whose bonus and damage the thrown form shares.
+        "melee" | "melee_or_ranged" => [EquipmentSlot::MeleeMainHand, EquipmentSlot::MeleeOffHand],
         "ranged" => [EquipmentSlot::RangedMainHand, EquipmentSlot::RangedOffHand],
         other => panic!("{entry}: attack kind {other} is not compared yet"),
     };
@@ -80,7 +82,7 @@ pub fn weapon_slot(
         })
         .unwrap_or_else(|| panic!("{entry}: no {kind} weapon of that name in hand"));
     let context = match kind {
-        "melee" => ActionContext::melee_weapon(slot),
+        "melee" | "melee_or_ranged" => ActionContext::melee_weapon(slot),
         _ => ActionContext::ranged_weapon(slot),
     };
     (slot, context)

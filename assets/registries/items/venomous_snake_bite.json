@@ -1,0 +1,28 @@
+{
+    "_comment": "Natural weapon: the Venomous Snake's Bite (SRD 5.2.1, CC-BY-4.0), which uses Dexterity and deals 1d4 + 2 Piercing damage plus 1d6 Poison damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.venomous_snake_bite",
+        "name": "Bite",
+        "description": "The snake's fangs.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ],
+        [
+            "1d6",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

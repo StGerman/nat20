@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.kobold_warrior_armor_class",
+    "kind": "buff",
+    "description": "The Kobold Warrior's Armor Class is 14, two more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Kobold Warrior: AC 14 with Dex 15 and no armour in its Gear (Daggers only). The +2 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+2"
+        }
+    ]
+}

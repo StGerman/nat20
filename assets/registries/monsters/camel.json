@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.camel",
+    "name": "Camel",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Camel. AC 10 is 10 + Dex -1 + 1 from effect.monster.camel_armor_class (no Gear). Bite +4 and 1d4 + 2 Bludgeoning from Strength and PB +2 (not Finesse: Dexterity would give +1). The Constitution save +5 is proficiency. Darkvision 60 ft. is effect.senses.darkvision_60. A beast of the caravans, so the townsfolk faction, as the Draft Horse.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 17,
+        "dice": "2d10 + 6"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "constitution": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.camel_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.camel_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}
