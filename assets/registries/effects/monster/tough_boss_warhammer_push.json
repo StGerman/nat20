@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.tough_boss_warhammer_push",
+    "kind": "buff",
+    "description": "If the Warhammer hits a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Tough Boss, Warhammer: \"If the target is a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.\" No saving throw. \"Up to\": the engine pushes the full 10 feet; a shorter push is not offered.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.tough_boss_warhammer",
+        "max_size": "large",
+        "push": {
+            "feet": 10
+        }
+    }
+}

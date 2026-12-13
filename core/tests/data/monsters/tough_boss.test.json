@@ -1,0 +1,10 @@
+{
+    "source": "tough-boss",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Warhammer": "nat20_core::item.tough_boss_warhammer",
+        "Heavy Crossbow": "nat20_core::item.tough_boss_heavy_crossbow"
+    },
+    "dropped": {}
+}

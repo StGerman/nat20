@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::monster.ettin",
+    "name": "Ettin",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettin. AC 12 is 10 + Dex -1 + 3 from effect.monster.ettin_armor_class. Battleaxe (item.ettin_battleaxe) +7 and 2d8 + 5 Slashing, a Large or smaller target Prone (effect.monster.ettin_battleaxe_prone); Morningstar (item.ettin_morningstar) +7 and 2d8 + 5 Piercing, Disadvantage on the target's next attack roll (effect.monster.ettin_morningstar_disadvantage); both from Strength and PB +2. Multiattack (one Battleaxe and one Morningstar attack) is effect.monster.ettin_multiattack. Perception +4 is expertise. Immunity to the Blinded, Charmed, Deafened, Frightened, Stunned and Unconscious conditions is condition_immunities. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 85,
+        "dice": "10d10 + 30"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 21,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "expertise"
+    },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened",
+        "stunned",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.ettin_battleaxe",
+        "nat20_core::item.ettin_morningstar"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.ettin_armor_class",
+        "nat20_core::effect.monster.ettin_multiattack",
+        "nat20_core::effect.monster.ettin_battleaxe_prone",
+        "nat20_core::effect.monster.ettin_morningstar_disadvantage"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

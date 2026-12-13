@@ -1,0 +1,26 @@
+{
+    "_comment": "Monster weapon: the Tough Boss's Heavy Crossbow (SRD 5.2.1, CC-BY-4.0), range 100/400 ft., which deals 2d10 Piercing damage, more than a Heavy Crossbow's own, so the stat block equips this item instead. Only a stat block equips it.",
+    "item": {
+        "id": "nat20_core::item.tough_boss_heavy_crossbow",
+        "name": "Heavy Crossbow",
+        "description": "The boss's heavy crossbow.",
+        "weight": "18 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Two-Handed",
+        "Heavy",
+        "Range (30.48 / 121.92 m)"
+    ],
+    "damage": [
+        [
+            "2d10",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

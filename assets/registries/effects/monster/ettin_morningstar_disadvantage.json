@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.ettin_morningstar_disadvantage",
+    "kind": "buff",
+    "description": "If the Morningstar hits, the target has Disadvantage on the next attack roll it makes before the end of its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettin, Morningstar: \"the target has Disadvantage on the next attack roll it makes before the end of its next turn.\" No saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.ettin_morningstar",
+        "effect": "nat20_core::effect.monster.ettin_morningstar_sapped",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "end",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}
