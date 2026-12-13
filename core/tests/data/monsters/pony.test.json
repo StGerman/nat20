@@ -1,0 +1,7 @@
+{
+    "source": "pony",
+    "entries": {
+        "Hooves": "nat20_core::item.pony_hooves"
+    },
+    "dropped": {}
+}
