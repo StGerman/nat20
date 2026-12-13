@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.awakened_shrub",
+    "name": "Awakened Shrub",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Awakened Shrub. AC 9 is 10 + Dex -1 with no armour. The finesse Rake is +1 from Dexterity -1 and PB +2, and deals a flat 1 Slashing damage. Vulnerability to Fire is effect.monster.fire_vulnerability; Resistance to Piercing is effect.monster.piercing_resistance. Its languages are not modelled.",
+    "size": "small",
+    "creature_type": "plant",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 10,
+        "dice": "3d6"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 3,
+        "dexterity": 8,
+        "constitution": 11,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.awakened_shrub_rake"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.fire_vulnerability",
+        "nat20_core::effect.monster.piercing_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

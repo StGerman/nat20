@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.weasel",
+    "name": "Weasel",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weasel. AC 13 is 10 + Dex 3 with no armour. The finesse Bite is +5 from Dexterity 3 and PB +2, and deals a flat 1 Piercing damage. Proficient in Acrobatics, Perception and Stealth. Darkvision 60 ft. is effect.senses.darkvision_60. The Climb Speed is out of scope.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 3,
+        "dexterity": 16,
+        "constitution": 8,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 3
+    },
+    "skills": {
+        "acrobatics": "proficient",
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.weasel_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

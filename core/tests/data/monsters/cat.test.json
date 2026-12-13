@@ -1,0 +1,11 @@
+{
+    "source": "cat",
+    "entries": {
+        "Scratch": "nat20_core::item.cat_scratch",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Jumper": "long-tail",
+        "Climb Speed": "walls"
+    }
+}

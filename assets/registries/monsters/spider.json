@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.spider",
+    "name": "Spider",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Spider. AC 12 is 10 + Dex 2 with no armour. The finesse Bite is +4 from Dexterity 2 and PB +2, and deals a flat 1 Piercing damage plus 1d4 Poison damage. Proficient in Stealth. Darkvision 30 ft. is effect.senses.darkvision_30. Spider Climb, Web Walker and the Climb Speed are out of scope: the engine has no climbing or webs.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 2,
+        "dexterity": 14,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 2
+    },
+    "skills": {
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.spider_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_30"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.piercing_resistance",
+    "kind": "buff",
+    "description": "Resistance to Piercing damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Piercing' line of a stat block (Awakened Shrub).",
+    "modifiers": [
+        {
+            "resistance": "piercing resistance"
+        }
+    ]
+}

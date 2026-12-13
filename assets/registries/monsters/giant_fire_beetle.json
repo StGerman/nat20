@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.giant_fire_beetle",
+    "name": "Giant Fire Beetle",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Fire Beetle. AC 13 is 10 + Dex 0 + 3 from effect.monster.giant_fire_beetle_armor_class (no Gear). The Bite is +1 from Strength -1 and PB +2, and deals a flat 1 Fire damage. Resistance to Fire is effect.monster.fire_resistance. Illumination (Bright Light 10 ft., Dim Light 10 ft. more) waits for light; Blindsight 30 ft. and the Climb Speed are out of scope.",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 4,
+        "dice": "1d6 + 1"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 8,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 3
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.giant_fire_beetle_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_fire_beetle_armor_class",
+        "nat20_core::effect.monster.fire_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

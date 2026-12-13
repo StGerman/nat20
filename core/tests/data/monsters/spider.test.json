@@ -1,0 +1,12 @@
+{
+    "source": "spider",
+    "entries": {
+        "Bite": "nat20_core::item.spider_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_30"
+    },
+    "dropped": {
+        "Spider Climb": "walls",
+        "Web Walker": "walls",
+        "Climb Speed": "walls"
+    }
+}

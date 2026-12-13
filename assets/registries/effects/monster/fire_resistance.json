@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.fire_resistance",
+    "kind": "buff",
+    "description": "Resistance to Fire damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Fire' line of a stat block (Giant Fire Beetle).",
+    "modifiers": [
+        {
+            "resistance": "fire resistance"
+        }
+    ]
+}
