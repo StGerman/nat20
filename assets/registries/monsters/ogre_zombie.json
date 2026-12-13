@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.ogre_zombie",
+    "name": "Ogre Zombie",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ogre Zombie. AC 8 is 10 + Dex -2 with no armour. Slam +6 and 2d8 + 4 Bludgeoning from Strength +4 and PB +2. Wisdom save +0 is Wis -2 plus PB +2. Undead Fortitude is effect.monster.undead_fortitude. Immunity to Poison damage is effect.monster.poison_immunity; it is immune to the Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "undead",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 85,
+        "dice": "9d10 + 36"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 6,
+        "constitution": 18,
+        "intelligence": 3,
+        "wisdom": 6,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "wisdom": "proficient"
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.ogre_zombie_slam"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.undead_fortitude"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

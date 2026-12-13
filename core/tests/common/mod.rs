@@ -13,11 +13,12 @@ use nat20_core::{
             DamageOnFailure,
         },
         d20::D20CheckDC,
-        id::{ActionId, MonsterId},
+        id::{ActionId, EffectId, MonsterId},
         items::equipment::slots::EquipmentSlot,
         level::{ChallengeRating, Level},
     },
     engine::engine_state::EngineState,
+    registry::registry::EffectsRegistry,
     systems,
     test_utils::fixtures,
 };
@@ -222,6 +223,18 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
         let mut riders = attack_riders(&engine_state, monster);
         for save in expected["saves"].as_array().unwrap() {
             let entry = save["entry"].as_str().unwrap();
+            // A save at a DC plus the damage taken (Undead Fortitude) is the
+            // `undead_fortitude` of the effect the account file names for it
+            if save["plus_damage_taken"] == Value::Bool(true) {
+                let (ability, dc) = fortitude_save(&entries, block, entry);
+                assert_eq!(ability, save["ability"], "{block} {entry} save ability");
+                assert_eq!(
+                    i64::from(dc),
+                    save["dc"].as_i64().unwrap(),
+                    "{block} {entry} save DC before the damage taken"
+                );
+                continue;
+            }
             let (ability, dc) = match riders.iter().position(|(weapon, _, _)| weapon == entry) {
                 Some(at) => {
                     let (_, ability, dc) = riders.remove(at);
@@ -290,6 +303,24 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
             );
         }
     }
+}
+
+/// The ability and the DC before the damage taken of the Undead Fortitude the
+/// account file names for `entry`.
+fn fortitude_save(entries: &HashMap<String, String>, block: &str, entry: &str) -> (Value, i32) {
+    let id = entries
+        .get(entry)
+        .unwrap_or_else(|| panic!("{block}: no account entry for {entry}"));
+    let effect = EffectsRegistry::get(&id.parse::<EffectId>().unwrap())
+        .unwrap_or_else(|| panic!("{block} {entry}: no effect {id}"));
+    let fortitude = effect
+        .undead_fortitude
+        .as_ref()
+        .unwrap_or_else(|| panic!("{block} {entry}: {id} has no undead_fortitude"));
+    (
+        Value::from(fortitude.saving_throw.to_string().to_lowercase()),
+        fortitude.dc_base,
+    )
 }
 
 /// The block's account file entries: SRD entry name -> carrier id.

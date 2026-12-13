@@ -246,6 +246,17 @@
                 }
             ],
             "default": "stack"
+        },
+        "undead_fortitude": {
+            "description": "Undead Fortitude (the Zombie's: \"If damage reduces the zombie to 0 Hit\nPoints, it makes a Constitution saving throw (DC 5 plus the damage taken)\nunless the damage is Radiant or from a Critical Hit. On a successful save,\nthe zombie drops to 1 Hit Point instead.\")",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/UndeadFortitudeDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         }
     },
     "required": [
@@ -1826,6 +1837,44 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "UndeadFortitudeDefinition": {
+            "description": "A save that leaves a creature at 1 Hit Point instead of 0.",
+            "type": "object",
+            "properties": {
+                "dc_base": {
+                    "description": "The DC before the damage taken is added (\"DC 5 plus the damage taken\")",
+                    "type": "integer",
+                    "format": "int32"
+                },
+                "saving_throw": {
+                    "description": "The saving throw (\"a Constitution saving throw\")",
+                    "type": "string",
+                    "examples": [
+                        "dexterity",
+                        "constitution",
+                        "death",
+                        "concentration"
+                    ]
+                },
+                "unless_critical_hit": {
+                    "description": "Damage from a Critical Hit calls for no save",
+                    "type": "boolean",
+                    "default": false
+                },
+                "unless_damage_types": {
+                    "description": "Damage of these types calls for no save (\"unless the damage is Radiant\")",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                }
+            },
+            "required": [
+                "saving_throw",
+                "dc_base"
             ]
         }
     }
