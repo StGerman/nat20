@@ -13,8 +13,8 @@ use crate::{
         effects::effect_manager::EffectManager,
         health::life_state::LifeState,
         id::{EntityIdentifier, Name},
-        spells::spellbook::Spellbook,
         scratchpad::Scratchpad,
+        spells::spellbook::Spellbook,
         vision::LightLevel,
     },
     engine::{
@@ -368,6 +368,10 @@ impl EngineState {
                 self.event_dispatcher.remove_listener_by_id(listener_id);
             }
         }
+
+        // A grapple ends once its grappler can't hold on (Incapacitated, at 0 Hit
+        // Points, dead, gone) or is out of its range, whatever event did that
+        systems::grapple::end_broken_grapples(self);
 
         // Reaction window
         if let Some(actor) = event.actor()
@@ -750,6 +754,9 @@ impl EngineState {
         if let Some(encounter_id) = encounter_id {
             systems::combat::remove_participant(self, encounter_id, entity);
         }
+
+        // A grapple whose grappler is gone ends
+        systems::grapple::end_broken_grapples(self);
 
         Ok(())
     }

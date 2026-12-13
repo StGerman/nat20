@@ -24,7 +24,7 @@ use crate::{
         effects::effect::EffectInstanceTemplate,
         health::life_state::LifeStateChange,
         id::{EffectId, EntityIdentifier},
-        modifier::{ModifierKindResult, ModifierResult, ModifierSource},
+        modifier::{ModifierKindResult, ModifierMap, ModifierResult, ModifierSource},
         spells::{concentration::ConcentrationInstance, spell::SpellFlag},
     },
     engine::{
@@ -235,7 +235,8 @@ impl PhaseState {
                 match self.condition {
                     ActionConditionKind::None
                     | ActionConditionKind::AttackRoll
-                    | ActionConditionKind::SkillCheck => {
+                    | ActionConditionKind::SkillCheck
+                    | ActionConditionKind::EscapeCheck => {
                         if !self.resolve_condition(engine_state) {
                             return PhasePerformResult::AwaitingEvent;
                         }
@@ -509,6 +510,19 @@ impl StepState {
             // Unlike a saving throw, the actor makes the check
             ActionCondition::SkillCheck(dc) => {
                 systems::d20::check_with_action(engine_state, actor, dc, Some(&action.action_id))
+            }
+
+            ActionCondition::EscapeCheck(skill) => {
+                let escape_dc = systems::grapple::escape_dc(engine_state, actor).unwrap_or(0);
+                let dc = D20CheckDC::Skill {
+                    skill: *skill,
+                    dc: ModifierMap::from(
+                        ModifierSource::Effect(systems::grapple::grappled()),
+                        i32::from(escape_dc),
+                    )
+                    .evaluate(),
+                };
+                systems::d20::check_with_action(engine_state, actor, &dc, Some(&action.action_id))
             }
         }
         .with_parent(engine_state.event_log.action_event_id(&action.instance_id));

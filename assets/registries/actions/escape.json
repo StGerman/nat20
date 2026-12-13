@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::action.escape",
+    "description": "A Grappled creature can use its action to make a Strength (Athletics) or Dexterity (Acrobatics) check against the grapple's escape DC, ending the condition on itself on a success.",
+    "summary": "Try to break free of the grapple: a Strength (Athletics) or Dexterity (Acrobatics) check, your choice. On a success you are free; on a failure your action is spent and you may try again next turn.",
+    "_comment": "SRD 5.2.1, Rules Glossary > Grappling, Ending a Grapple. Offered only while Grappled (effect.condition.grappled grants it). The DC is the escape DC of the grapple that holds the creature, the highest if two do; a success ends every grapple on it.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.escape.athletics",
+                "nat20_core::variant.escape.acrobatics"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

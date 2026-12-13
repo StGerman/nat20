@@ -1,0 +1,66 @@
+{
+    "id": "nat20_core::action.monster.constrictor_snake_constrict",
+    "description": "Strength Saving Throw: DC 12, one Medium or smaller creature the snake can see within 5 feet. Failure: 7 (3d4) Bludgeoning damage, and the target has the Grappled condition (escape DC 12).",
+    "summary": "The snake coils around one creature within 5 feet: on a failed Strength saving throw it takes bludgeoning damage and is held.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Constrictor Snake, Constrict. DC 12 is 8 + Strength 2 + PB 2. A success deals no damage. One coil: holding a creature, it can target only that one.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(strength);strength"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "3d4;bludgeoning"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.grappled",
+                                    "lifetime": "permanent",
+                                    "grapple": {
+                                        "escape_dc": 12
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium"
+                ]
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

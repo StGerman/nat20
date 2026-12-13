@@ -139,9 +139,14 @@ pub fn preview_attack_roll(
     check: &mut D20Check,
 ) {
     check.set_target(target);
-    systems::effects::effects(&engine_state.world, target)
-        .on_attacked(engine_state, target, attacker, check);
+    systems::effects::effects(&engine_state.world, target).on_attacked(
+        engine_state,
+        target,
+        attacker,
+        check,
+    );
     systems::vision::apply_to_attack(engine_state, attacker, target, check);
+    systems::grapple::apply_to_attack(engine_state, attacker, target, check);
 
     check.apply_pre_roll_hooks(engine_state, attacker);
 }

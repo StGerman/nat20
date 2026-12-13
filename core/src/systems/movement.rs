@@ -659,6 +659,10 @@ pub fn move_entity(
             systems::geometry::teleport_to(&mut engine_state.world, entity, new_position)
         }
     }
+
+    // A grappler that walks off, or a creature pushed out of a grapple's range,
+    // ends that grapple (no one drags the held)
+    systems::grapple::end_broken_grapples(engine_state);
 }
 
 /// Whether `attacker` has a reaction to `event` with `mover` standing at

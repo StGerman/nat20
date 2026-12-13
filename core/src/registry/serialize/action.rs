@@ -208,11 +208,22 @@ impl From<DamageOnFailureDefinition> for DamageOnFailure {
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum ActionConditionDefinition {
-    AttackRoll { attack_roll: AttackRollDefinition },
-    SavingThrow { saving_throw: SavingThrowDefinition },
+    AttackRoll {
+        attack_roll: AttackRollDefinition,
+    },
+    SavingThrow {
+        saving_throw: SavingThrowDefinition,
+    },
     /// Made by the actor rather than the target, and succeeds when the check
     /// does (e.g. Help's DC 10 Wisdom (Medicine) check to stabilize a creature)
-    SkillCheck { skill_check: SkillCheckDefinition },
+    SkillCheck {
+        skill_check: SkillCheckDefinition,
+    },
+    /// The Escape action's check: the actor's check with this skill against the
+    /// escape DC of the grapple that holds it
+    EscapeCheck {
+        escape_check: Skill,
+    },
 }
 
 impl From<ActionConditionDefinition> for ActionCondition {
@@ -226,6 +237,9 @@ impl From<ActionConditionDefinition> for ActionCondition {
             }
             ActionConditionDefinition::SkillCheck { skill_check } => {
                 ActionCondition::SkillCheck(skill_check.into())
+            }
+            ActionConditionDefinition::EscapeCheck { escape_check } => {
+                ActionCondition::EscapeCheck(escape_check)
             }
         }
     }

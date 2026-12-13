@@ -17,6 +17,7 @@ use crate::{
         d20::{D20CheckDC, D20CheckKind, D20CheckKindTag},
         damage::AttackSource,
         effects::attack_rider::AttackRiderDefinition,
+        effects::grapple::GrappleTemplate,
         effects::hooks::{
             ActionHook, ActionResultHook, ActionUsabilityHook, ApplyEffectHook, ArmorClassHook,
             AttackedHook, D20CheckHooks, DamageOnFailureHook, DamageRollHook, DamageRollResultHook,
@@ -169,6 +170,10 @@ pub struct EffectInstance {
     pub parent: Option<EffectInstanceId>,
     pub children: HashSet<EffectInstanceId>,
     pub end_condition: Option<EffectEndCondition>,
+    /// The grapple this instance holds its creature by (a Grappled condition
+    /// laid by a block's attack or action), with the applier as the grappler
+    #[serde(default)]
+    pub grapple: Option<GrappleTemplate>,
 }
 
 impl EffectInstance {
@@ -190,6 +195,7 @@ impl EffectInstance {
             parent: None,
             children: HashSet::new(),
             end_condition,
+            grapple: None,
         }
     }
 
@@ -299,6 +305,11 @@ pub struct EffectInstanceTemplate {
     pub lifetime: EffectLifetimeTemplate,
     #[serde(default)]
     pub end_condition: Option<EffectEndCondition>,
+    /// The grapple the effect holds its target by, for a Grappled condition laid
+    /// by a stat block (its escape DC, range, how many the source holds and what
+    /// is tied to it); none for every other effect
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grapple: Option<GrappleTemplate>,
 }
 
 impl EffectInstanceTemplate {
@@ -319,17 +330,21 @@ impl EffectInstanceTemplate {
             action_resolution.clone(),
             self.end_condition.clone(),
         );
+        parent_instance.grapple = self.grapple.clone();
         let parent_id = parent_instance.instance_id;
 
         let mut instances = EffectsMap::new();
 
-        // Instantiate child effects
+        // Instantiate child effects, and what a block ties to its grapple (the
+        // Crocodile's Restrained), so they start and end with the parent
         let effect_definition = self.effect();
-        for child_effect_id in &effect_definition.children {
+        let tied = self.grapple.iter().flat_map(|grapple| grapple.tied.iter());
+        for child_effect_id in effect_definition.children.iter().chain(tied) {
             let child_template = EffectInstanceTemplate {
                 effect_id: child_effect_id.clone(),
                 lifetime: self.lifetime, // Child effects inherit the same lifetime template
                 end_condition: self.end_condition.clone(),
+                grapple: None,
             };
 
             let (child_root_id, child_instances) = child_template.instantiate(

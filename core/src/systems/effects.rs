@@ -117,6 +117,8 @@ pub fn add_effect_template(
 
     if let EffectApplicationResult::Added(parent_id) = result {
         register_end_conditions(engine_state, applier, target, &parent_id);
+        // An Incapacitated grappler lets go, whatever laid the condition
+        systems::grapple::end_broken_grapples(engine_state);
     }
 
     result
@@ -213,6 +215,7 @@ pub fn add_permanent_effect(
             effect_id,
             lifetime: EffectLifetimeTemplate::Permanent,
             end_condition: None,
+            grapple: None,
         },
         context,
         ActionConditionResolution::Unconditional,
@@ -413,12 +416,19 @@ pub fn remove_effect(
                 entity,
             });
 
-        if !effect_instance.is_permanent() && effect_instance.is_parent() {
+        // A grapple has no duration but its end is news, as is what was tied to it
+        if (!effect_instance.is_permanent() || effect_instance.grapple.is_some())
+            && effect_instance.is_parent()
+        {
+            let mut effects = systems::effects::effect_id_and_children(&effect_instance.effect_id);
+            if let Some(grapple) = &effect_instance.grapple {
+                effects.extend(grapple.tied.iter().cloned());
+            }
             engine_state.process_event(Event::action_result_event(
                 EntityIdentifier::from_world(&engine_state.world, entity),
                 ActionResultComponent::Effect(EffectResult {
                     resolution: ActionConditionResolution::Unconditional,
-                    effects: systems::effects::effect_id_and_children(&effect_instance.effect_id),
+                    effects,
                     result: EffectResultKind::Removed,
                 }),
             ));
@@ -496,7 +506,8 @@ pub fn end_condition(
             {
                 (root_id, root) = (parent_id, parent);
             }
-            if !root.is_permanent() && !roots.contains(&root_id) {
+            // A grapple has no duration, and still ends (the Escape action)
+            if (!root.is_permanent() || root.grapple.is_some()) && !roots.contains(&root_id) {
                 roots.push(root_id);
             }
         }

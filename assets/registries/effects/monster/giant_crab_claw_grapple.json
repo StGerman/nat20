@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.giant_crab_claw_grapple",
+    "kind": "buff",
+    "description": "If the Claw hits a Medium or smaller creature, it has the Grappled condition (escape DC 11) from one of two claws.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Crab, Claw. Two claws hold two creatures; holding two, the Claw can target only one of them.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.giant_crab_claw",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 11,
+            "holds": 2
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "source": "constrictor-snake",
+    "entries": {
+        "Bite": "nat20_core::item.constrictor_snake_bite",
+        "Constrict": "nat20_core::action.monster.constrictor_snake_constrict"
+    },
+    "dropped": {
+        "Swim Speed": "water",
+        "Blindsight": "own-hero"
+    }
+}

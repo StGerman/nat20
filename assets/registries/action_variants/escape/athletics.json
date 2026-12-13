@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.escape.athletics",
+    "description": "A Strength (Athletics) check against the grapple's escape DC; on a success the Grappled condition ends.",
+    "phases": [
+        {
+            "condition": {
+                "escape_check": "athletics"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "end_condition": "nat20_core::effect.condition.grappled"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
