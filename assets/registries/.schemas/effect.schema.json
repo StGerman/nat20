@@ -42,6 +42,18 @@
                 "$ref": "#/definitions/EffectModifier"
             }
         },
+        "multiattack": {
+            "description": "A Multiattack made of named attacks, e.g. one Bite and one Claw: after the\nfirst attack with a listed weapon, the creature may make the rest, each\nweapon only as many times as listed",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/MultiattackDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null
+        },
         "on_action": {
             "type": "array",
             "default": [],
@@ -1001,6 +1013,11 @@
                 }
             ]
         },
+        "ItemId": {
+            "description": "Registry id `[namespace::]item.<name>`, e.g. `nat20_core::item.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?item[A-Za-z0-9_.]*$"
+        },
         "LightRadius": {
             "description": "The light a source casts: Bright Light within `bright_feet`, and Dim Light for\n`dim_feet` beyond that (a Torch is 20 and 20)",
             "type": "object",
@@ -1019,6 +1036,40 @@
             "required": [
                 "bright_feet",
                 "dim_feet"
+            ]
+        },
+        "MultiattackAttack": {
+            "description": "One named attack of a Multiattack: the weapon item it is made with and how\nmany times the Multiattack makes it.",
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "default": 1,
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "weapon": {
+                    "$ref": "#/definitions/ItemId"
+                }
+            },
+            "required": [
+                "weapon"
+            ]
+        },
+        "MultiattackDefinition": {
+            "description": "The attacks a Multiattack is made of, e.g. one Bite and one Claw.",
+            "type": "object",
+            "properties": {
+                "attacks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/MultiattackAttack"
+                    }
+                }
+            },
+            "required": [
+                "attacks"
             ]
         },
         "PostDamageMitigationHookDefinition": {

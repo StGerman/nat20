@@ -25,6 +25,7 @@ use crate::{
                 PreDamageMitigationHook, PreDeathHook, ResourceCostHook, RestHook, SpeedHook,
                 TurnStartHook,
             },
+            multiattack::MultiattackDefinition,
         },
         health::hit_points::{HitPoints, TemporaryHitPoints},
         id::{ActionId, EffectId, ResourceId, ScriptId},
@@ -169,6 +170,12 @@ pub struct EffectDefinition {
     pub on_speed: Vec<SpeedHookDefinition>,
     #[serde(default)]
     pub on_effect_lifetime: Vec<EffectLifetimeHookDefinition>,
+
+    /// A Multiattack made of named attacks, e.g. one Bite and one Claw: after the
+    /// first attack with a listed weapon, the creature may make the rest, each
+    /// weapon only as many times as listed
+    #[serde(default)]
+    pub multiattack: Option<MultiattackDefinition>,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -333,10 +340,17 @@ impl From<EffectDefinition> for Effect {
             }
         }
 
+        // A Multiattack over named attacks runs after the scripted hooks of the same kind
+        let multiattack = definition
+            .multiattack
+            .as_ref()
+            .map(|multiattack| multiattack.hooks(&effect_id));
+
         // Build resource cost hooks
         {
-            if !definition.on_resource_cost.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_resource_cost, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_resource_cost, &effect_id);
+            hooks.extend(multiattack.as_ref().map(|m| m.on_resource_cost.clone()));
+            if !hooks.is_empty() {
                 effect.on_resource_cost = Some(ResourceCostHookDefinition::combine_hooks(hooks));
             }
         }
@@ -352,8 +366,9 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_action hooks
         {
-            if !definition.on_action.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_action, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_action, &effect_id);
+            hooks.extend(multiattack.as_ref().map(|m| m.on_action.clone()));
+            if !hooks.is_empty() {
                 effect.on_action = Some(ActionHookDefinition::combine_hooks(hooks));
             }
         }
@@ -392,8 +407,9 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_turn_start hooks
         {
-            if !definition.on_turn_start.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_turn_start, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_turn_start, &effect_id);
+            hooks.extend(multiattack.as_ref().map(|m| m.on_turn_start.clone()));
+            if !hooks.is_empty() {
                 effect.on_turn_start = Some(TurnStartHookDefinition::combine_hooks(hooks));
             }
         }

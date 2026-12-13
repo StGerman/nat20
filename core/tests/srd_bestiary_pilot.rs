@@ -1,5 +1,6 @@
 //! The SRD bestiary's pilot blocks (MON-13): Skeleton, Bandit Captain and Giant
-//! Wolf Spider. `stat_blocks_match_the_srd` already compares their numbers; this
+//! Wolf Spider, and the Brown Bear the pilot held until a Multiattack could name
+//! its attacks (ENG-57). `stat_blocks_match_the_srd` already compares their numbers; this
 //! file compares each attack's bonus, damage dice and damage type, as the
 //! engine derives them from the block, with the seed's `attacks` (B5), and
 //! tests each trait or action that lays a condition or uses a rule (B6).
@@ -32,6 +33,7 @@ const PILOT: &[(&str, &str)] = &[
     ("skeleton", "skeleton"),
     ("bandit_captain", "bandit-captain"),
     ("giant_wolf_spider", "giant-wolf-spider"),
+    ("brown_bear", "brown-bear"),
 ];
 
 const POISONED: &str = "effect.condition.poisoned";
@@ -71,29 +73,32 @@ fn range(dice: &str) -> (i32, i32) {
     }
 }
 
-/// The equipped weapon named `entry` of the given kind: its slot and context.
+/// The equipped weapon named `entry` of the given kind, in either hand: its slot
+/// and context.
 fn weapon_slot(
     engine_state: &EngineState,
     monster: Entity,
     kind: &str,
     entry: &str,
 ) -> (EquipmentSlot, ActionContext) {
-    let (slot, context) = match kind {
-        "melee" => (
-            EquipmentSlot::MeleeMainHand,
-            ActionContext::melee_weapon(EquipmentSlot::MeleeMainHand),
-        ),
-        "ranged" => (
-            EquipmentSlot::RangedMainHand,
-            ActionContext::ranged_weapon(EquipmentSlot::RangedMainHand),
-        ),
+    let slots = match kind {
+        "melee" => [EquipmentSlot::MeleeMainHand, EquipmentSlot::MeleeOffHand],
+        "ranged" => [EquipmentSlot::RangedMainHand, EquipmentSlot::RangedOffHand],
         other => panic!("{entry}: attack kind {other} is not in the pilot"),
     };
     let loadout = systems::loadout::loadout(&engine_state.world, monster);
-    let weapon = loadout
-        .weapon_in_hand(&slot)
-        .unwrap_or_else(|| panic!("{entry}: no weapon in {slot:?}"));
-    assert_eq!(weapon.item().name, entry, "the weapon in {slot:?}");
+    let slot = slots
+        .into_iter()
+        .find(|slot| {
+            loadout
+                .weapon_in_hand(slot)
+                .is_some_and(|weapon| weapon.item().name == entry)
+        })
+        .unwrap_or_else(|| panic!("{entry}: no {kind} weapon of that name in hand"));
+    let context = match kind {
+        "melee" => ActionContext::melee_weapon(slot),
+        _ => ActionContext::ranged_weapon(slot),
+    };
     (slot, context)
 }
 
@@ -237,4 +242,88 @@ fn the_bandit_captain_attacks_three_times() {
         scenario.probe("captain").resource("resource.extra_attack"),
         2
     );
+}
+
+/// A melee attack by `attacker` on `target` with the weapon in `slot`, hit forced.
+fn attack_with(scenario: &mut Scenario, attacker: &str, target: &str, slot: EquipmentSlot) {
+    scenario
+        .probe(attacker)
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+            D20CheckOutcome::Success,
+        )
+        .act("action.melee_attack")
+        .context_filter(move |context, _| context == &ActionContext::melee_weapon(slot))
+        .target_entity(target)
+        .perform();
+}
+
+/// Like [`attack_with`], for an attack the creature can't make.
+fn attack_with_fails(scenario: &mut Scenario, attacker: &str, target: &str, slot: EquipmentSlot) {
+    scenario
+        .probe(attacker)
+        .act("action.melee_attack")
+        .context_filter(move |context, _| context == &ActionContext::melee_weapon(slot))
+        .target_entity(target)
+        .assert_perform_fails();
+}
+
+fn bear_scenario() -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("bear", "monster.brown_bear")
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+/// Bite is in the bear's main hand and Claw in its off hand.
+const BITE: EquipmentSlot = EquipmentSlot::MeleeMainHand;
+const CLAW: EquipmentSlot = EquipmentSlot::MeleeOffHand;
+
+#[test]
+fn the_brown_bear_makes_one_bite_and_one_claw() {
+    // SRD 5.2.1, Brown Bear: "The bear makes one Bite attack and one Claw attack."
+    let mut scenario = bear_scenario();
+    attack_with(&mut scenario, "bear", "fighter", BITE);
+    assert_eq!(scenario.probe("bear").resource("resource.action"), 0);
+    assert_eq!(scenario.probe("bear").resource("resource.extra_attack"), 1);
+
+    // A second Bite is not in the Multiattack
+    attack_with_fails(&mut scenario, "bear", "fighter", BITE);
+
+    attack_with(&mut scenario, "bear", "fighter", CLAW);
+    assert_eq!(scenario.probe("bear").resource("resource.extra_attack"), 0);
+    scenario
+        .event_filter()
+        .actor("bear")
+        .action_performed("action.melee_attack")
+        .assert_event_count(2);
+    attack_with_fails(&mut scenario, "bear", "fighter", BITE);
+    attack_with_fails(&mut scenario, "bear", "fighter", CLAW);
+}
+
+#[test]
+fn the_brown_bear_cannot_make_two_claws() {
+    let mut scenario = bear_scenario();
+    attack_with(&mut scenario, "bear", "fighter", CLAW);
+    attack_with_fails(&mut scenario, "bear", "fighter", CLAW);
+
+    // The Bite is still owed, and the next turn starts the Multiattack afresh
+    attack_with(&mut scenario, "bear", "fighter", BITE);
+    scenario.probe("bear").end_turn();
+    attack_with(&mut scenario, "bear", "fighter", CLAW);
+    assert_eq!(scenario.probe("bear").resource("resource.extra_attack"), 1);
+    attack_with(&mut scenario, "bear", "fighter", BITE);
+    scenario
+        .event_filter()
+        .actor("bear")
+        .action_performed("action.melee_attack")
+        .assert_event_count(4);
 }

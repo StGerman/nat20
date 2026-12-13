@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.brown_bear",
+    "name": "Brown Bear",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Brown Bear. AC 11 is 10 + Dex 1 with no armour; Bite +5 and 1d8 + 3, Claw +5 and 1d4 + 3, from Strength and PB +2. Bite is held in the main hand and Claw in the off hand, so both are melee attacks. Multiattack (one Bite and one Claw) is effect.monster.brown_bear_multiattack. Darkvision 60 ft. is effect.senses.darkvision_60; the Climb Speed and the other senses are out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 22,
+        "dice": "3d10 + 6"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 7
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.brown_bear_bite",
+        "nat20_core::item.brown_bear_claw"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.brown_bear_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
