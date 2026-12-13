@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.bludgeoning_resistance",
+    "kind": "buff",
+    "description": "Resistance to Bludgeoning damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Bludgeoning, Piercing' line of a stat block (Awakened Tree).",
+    "modifiers": [
+        {
+            "resistance": "bludgeoning resistance"
+        }
+    ]
+}

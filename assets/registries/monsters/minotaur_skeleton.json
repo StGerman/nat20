@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.minotaur_skeleton",
+    "name": "Minotaur Skeleton",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Minotaur Skeleton. AC 12 is 10 + Dex 0 + 2 from effect.monster.minotaur_skeleton_armor_class (no Gear). Gore +6 and 2d6 + 4 Piercing, and Slam +6 and 2d10 + 4 Bludgeoning, from Strength and PB +2; after a 20-foot charge at a Large or smaller target, the Gore deals an extra 2d8 Piercing and lays Prone (effect.monster.minotaur_skeleton_gore_charge). Immunity to Poison damage is effect.monster.poison_immunity and Vulnerability to Bludgeoning is effect.monster.bludgeoning_vulnerability; it is immune to the Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "undead",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 45,
+        "dice": "6d10 + 12"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 11,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 8,
+        "charisma": 5
+    },
+    "skills": {},
+    "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.minotaur_skeleton_gore",
+        "nat20_core::item.minotaur_skeleton_slam"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.minotaur_skeleton_armor_class",
+        "nat20_core::effect.monster.minotaur_skeleton_gore_charge",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.bludgeoning_vulnerability"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

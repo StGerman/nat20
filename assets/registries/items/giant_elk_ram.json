@@ -1,0 +1,28 @@
+{
+    "_comment": "Natural weapon: the Giant Elk's Ram (SRD 5.2.1, CC-BY-4.0), reach 10 ft., which uses Strength and deals 2d6 Bludgeoning damage plus 2d4 Radiant damage; after a charge, effect.monster.giant_elk_ram_charge adds 2d4 Bludgeoning and Prone. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_elk_ram",
+        "name": "Ram",
+        "description": "The elk's great antlers.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Reach"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "bludgeoning"
+        ],
+        [
+            "2d4",
+            "radiant"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

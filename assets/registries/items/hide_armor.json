@@ -1,0 +1,18 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Armor table: Hide Armor, Medium Armor, AC 12 + Dex modifier (max 2), no Strength requirement, no Stealth Disadvantage, 12 lb., 10 GP. Worn by the Berserker.",
+    "item": {
+        "id": "nat20_core::item.hide_armor",
+        "name": "Hide Armor",
+        "description": "Crude armor made of thick furs and pelts.",
+        "weight": "12 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "armor_type": "medium",
+    "armor_class": 12,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "stealth_disadvantage": false,
+    "effects": []
+}

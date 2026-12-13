@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.giant_boar",
+    "name": "Giant Boar",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Boar. AC 13 is 10 + Dex 0 + 3 from effect.monster.giant_boar_armor_class (no Gear). Gore +5 and 2d6 + 3 Piercing from Strength and PB +2; after a 20-foot charge at a Large or smaller target, an extra 2d6 Piercing and Prone (effect.monster.giant_boar_gore_charge). Bloodied Fury (melee attack rolls) is effect.monster.giant_boar_bloodied_fury. Proficient in Strength saves.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 42,
+        "dice": "5d10 + 15"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 7,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_boar_gore"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_boar_armor_class",
+        "nat20_core::effect.monster.giant_boar_bloodied_fury",
+        "nat20_core::effect.monster.giant_boar_gore_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.polar_bear_multiattack",
+    "kind": "buff",
+    "description": "The bear makes two Rend attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Polar Bear, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.polar_bear_rend",
+                "count": 2
+            }
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.plesiosaurus",
+    "name": "Plesiosaurus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Plesiosaurus. AC 13 is 10 + Dex 2 + 1 from effect.monster.plesiosaurus_armor_class (no Gear). Bite, reach 10 ft., +6 and 2d6 + 4 Piercing from Strength and PB +2. Perception +3 and Stealth +4 are proficiency. Hold Breath and the Swim Speed are out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 68,
+        "dice": "8d10 + 24"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.plesiosaurus_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.plesiosaurus_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

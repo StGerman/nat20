@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.rhinoceros",
+    "name": "Rhinoceros",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rhinoceros. AC 13 is 10 + Dex -1 + 4 from effect.monster.rhinoceros_armor_class (no Gear). Gore +7 and 2d8 + 5 Piercing from Strength and PB +2; after a 20-foot charge at a Large or smaller target, an extra 2d8 Piercing and Prone (effect.monster.rhinoceros_gore_charge). No proficient saves or skills.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 45,
+        "dice": "6d10 + 12"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 21,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.rhinoceros_gore"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.rhinoceros_armor_class",
+        "nat20_core::effect.monster.rhinoceros_gore_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

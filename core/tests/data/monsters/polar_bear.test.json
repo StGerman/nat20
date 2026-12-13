@@ -1,0 +1,12 @@
+{
+    "source": "polar-bear",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.polar_bear_multiattack",
+        "Rend": "nat20_core::item.polar_bear_rend",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance"
+    },
+    "dropped": {
+        "Swim Speed": "water"
+    }
+}
