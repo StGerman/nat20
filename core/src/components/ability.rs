@@ -117,20 +117,33 @@ impl AbilityScore {
         }
     }
 
+    /// The ability modifier, as a map whose total is the SRD's modifier for this
+    /// score: `floor((total score - 10) / 2)`, where the total score is the base
+    /// plus every score modifier (an item, a feat, an effect).
+    ///
+    /// The map says where the modifier comes from: the base score's own modifier
+    /// goes under [`ModifierSource::Ability`], and whatever the score modifiers
+    /// add on top of it goes to the score modifier with the largest value (the
+    /// first in source order on a tie), since that is the bonus that moved the
+    /// score across the step. A score modifier that doesn't change the modifier
+    /// doesn't appear.
     pub fn ability_modifier(&self) -> FlatModifierMap {
-        let mut ability_modifiers = self.modifiers.clone();
-        let mut zero_sources = Vec::new();
-        for (source, value) in ability_modifiers.iter_mut() {
-            *value /= 2;
-            if *value == 0 {
-                zero_sources.push(source.clone());
-            }
-        }
-        for source in zero_sources {
-            ability_modifiers.remove_modifier(&source);
-        }
-        let base_modifier = (self.base - 10) / 2;
+        let base_modifier = (self.base - 10).div_euclid(2);
+        let total_modifier = (self.total() - 10).div_euclid(2);
+        let mut ability_modifiers = FlatModifierMap::default();
         ability_modifiers.add_modifier(ModifierSource::Ability(self.ability), base_modifier);
+        let from_score_modifiers = total_modifier - base_modifier;
+        if from_score_modifiers != 0 {
+            // `max_by_key` keeps the last maximum, so reverse to keep the first.
+            let source = self
+                .modifiers
+                .iter()
+                .rev()
+                .max_by_key(|(_, value)| **value)
+                .map(|(source, _)| source.clone())
+                .unwrap_or(ModifierSource::Ability(self.ability));
+            ability_modifiers.add_modifier(source, from_score_modifiers);
+        }
         ability_modifiers
     }
 }
@@ -251,12 +264,64 @@ mod tests {
 
     use super::*;
 
+    fn modifier_of(base: i32, bonus: i32) -> i32 {
+        let mut ability_score = AbilityScore::new(Ability::Strength, base);
+        ability_score.modifiers.add_modifier(
+            ModifierSource::Item(ItemId::new("nat20_core", "item.belt_of_strength")),
+            bonus,
+        );
+        ability_score.ability_modifier().total()
+    }
+
     #[test]
     fn ability_modifier() {
-        let ability_score = AbilityScore::new(Ability::Strength, 16);
+        // SRD 5.2.1, Ability Scores and Modifiers: the modifier rounds down.
+        for (score, expected) in [
+            (1, -5),
+            (3, -4),
+            (5, -3),
+            (8, -1),
+            (9, -1),
+            (10, 0),
+            (11, 0),
+            (15, 2),
+            (16, 3),
+            (30, 10),
+        ] {
+            let ability_score = AbilityScore::new(Ability::Strength, score);
+            assert_eq!(
+                ability_score.ability_modifier().total(),
+                expected,
+                "score {score}"
+            );
+        }
+    }
+
+    #[test]
+    fn ability_modifier_sums_the_score_first() {
+        assert_eq!(modifier_of(15, 1), 3); // score 16
+        assert_eq!(modifier_of(14, 1), 2); // score 15
+        assert_eq!(modifier_of(9, 2), 0); // score 11
+        assert_eq!(modifier_of(9, 1), 0); // score 10
+        assert_eq!(modifier_of(12, -3), -1); // score 9
+    }
+
+    #[test]
+    fn ability_modifier_sources_sum_to_the_total() {
+        let mut ability_score = AbilityScore::new(Ability::Strength, 15);
+        let small = ModifierSource::Item(ItemId::new("nat20_core", "item.small"));
+        let large = ModifierSource::Item(ItemId::new("nat20_core", "item.large"));
+        ability_score.modifiers.add_modifier(small.clone(), 1);
+        ability_score.modifiers.add_modifier(large.clone(), 2);
+        // Score 18: +4. The base 15 gives +2, and the +2 bonus takes the rest.
         let modifier = ability_score.ability_modifier();
-        assert_eq!(modifier.total(), 3); // (16 - 10) / 2 = 3
-        println!("{:?}", modifier);
+        assert_eq!(modifier.total(), 4);
+        assert_eq!(
+            modifier.get(&ModifierSource::Ability(Ability::Strength)),
+            Some(&2)
+        );
+        assert_eq!(modifier.get(&large), Some(&2));
+        assert_eq!(modifier.get(&small), None);
     }
 
     #[test]

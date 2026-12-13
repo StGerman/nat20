@@ -698,7 +698,7 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                             // Ability modifier
                             // TODO: Do it manually for now
                             ui.table_next_column();
-                            let ability_modifier = (final_score as i8 - 10) / 2;
+                            let ability_modifier = (final_score as i8 - 10).div_euclid(2);
                             let total = if ability_modifier >= 0 {
                                 format!("+{}", ability_modifier)
                             } else {

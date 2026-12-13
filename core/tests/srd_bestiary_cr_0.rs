@@ -1,5 +1,5 @@
 //! The SRD bestiary's CR 0 blocks (MON-14): Baboon, Badger, Crab, Deer, Hyena,
-//! Jackal, Lizard and Scorpion. `stat_blocks_match_the_srd` already compares
+//! Jackal, Lemure, Lizard and Scorpion. `stat_blocks_match_the_srd` already compares
 //! their numbers; this file compares each attack's bonus, damage dice and
 //! damage type, as the engine derives them from the block, with the seed's
 //! `attacks` (B5), and tests each trait or action that uses a rule (B6).
@@ -30,6 +30,7 @@ const CR_0: &[(&str, &str)] = &[
     ("deer", "deer"),
     ("hyena", "hyena"),
     ("jackal", "jackal"),
+    ("lemure", "lemure"),
     ("lizard", "lizard"),
     ("scorpion", "scorpion"),
 ];
@@ -158,6 +159,32 @@ fn the_badger_resists_poison() {
         Some(MitigationOperation::Resistance)
     );
     assert_eq!(operation(DamageType::Piercing), None);
+}
+
+#[test]
+fn the_lemure_resists_cold_and_is_immune_to_fire_and_poison() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let lemure = common::spawn(&mut engine_state, "lemure");
+    let resistances =
+        systems::helpers::get_component::<DamageResistances>(&engine_state.world, lemure);
+    let operation = |damage_type| {
+        resistances
+            .effective_resistance(damage_type)
+            .map(|effect| effect.operation)
+    };
+    assert_eq!(
+        operation(DamageType::Cold),
+        Some(MitigationOperation::Resistance)
+    );
+    assert_eq!(
+        operation(DamageType::Fire),
+        Some(MitigationOperation::Immunity)
+    );
+    assert_eq!(
+        operation(DamageType::Poison),
+        Some(MitigationOperation::Immunity)
+    );
+    assert_eq!(operation(DamageType::Slashing), None);
 }
 
 #[test]
