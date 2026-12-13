@@ -10,6 +10,18 @@
                 "$ref": "#/definitions/EffectGrantedAction"
             }
         },
+        "attack_rider": {
+            "description": "A rider bound to one of the creature's attacks, e.g. the Ghoul's Claw: on a\nhit with the named weapon the target makes a saving throw against the stated\nDC, and on a failure it gets the effect for its lifetime",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/AttackRiderDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null
+        },
         "children": {
             "type": "array",
             "default": [],
@@ -312,6 +324,74 @@
                 }
             ]
         },
+        "AttackRiderDefinition": {
+            "description": "What a hit with one weapon does besides its damage: a saving throw against a\nfixed DC, and an effect on a failure.",
+            "type": "object",
+            "properties": {
+                "dc": {
+                    "description": "The DC the stat block states",
+                    "type": "integer",
+                    "format": "int32"
+                },
+                "effect": {
+                    "description": "The effect a failed save applies, e.g. `effect.condition.paralyzed`",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "lifetime": {
+                    "description": "How long that effect lasts, e.g. until the end of the target's next turn",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectLifetimeTemplate"
+                        }
+                    ]
+                },
+                "saving_throw": {
+                    "description": "The saving throw the target makes",
+                    "type": "string",
+                    "examples": [
+                        "dexterity",
+                        "constitution",
+                        "death",
+                        "concentration"
+                    ]
+                },
+                "unless_creature_types": {
+                    "description": "Targets of these creature types are not subjected to the rider (Undead)",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/CreatureType"
+                    }
+                },
+                "unless_species": {
+                    "description": "Targets of these species are not subjected to the rider (Elf)",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/SpeciesId"
+                    }
+                },
+                "weapon": {
+                    "description": "The weapon item whose hits carry the rider, e.g. the Ghoul's Claw",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "weapon",
+                "saving_throw",
+                "dc",
+                "effect",
+                "lifetime"
+            ]
+        },
         "AttackRollHookDefinition": {
             "description": "A scripted d20 check hook: the script defines `check_hook` (pre-roll)\nand/or `result_hook` (post-roll). Registry validation requires at least\none of the two.",
             "type": "object",
@@ -389,6 +469,25 @@
                         "modifier"
                     ]
                 }
+            ]
+        },
+        "CreatureType": {
+            "type": "string",
+            "enum": [
+                "aberration",
+                "beast",
+                "celestial",
+                "construct",
+                "dragon",
+                "elemental",
+                "fey",
+                "fiend",
+                "giant",
+                "humanoid",
+                "monstrosity",
+                "ooze",
+                "plant",
+                "undead"
             ]
         },
         "D20CheckKindTag": {
@@ -686,6 +785,45 @@
                     },
                     "required": [
                         "script"
+                    ]
+                }
+            ]
+        },
+        "EffectLifetimeTemplate": {
+            "description": "Effect lifetimes are unique in the sense that they can refer to different entities,\nbut those entities are only known at runtime. Therefore, we need a template\nthat can be instantiated into a concrete `EffectLifetime` when the effect is applied.",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "permanent"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "turn_boundary": {
+                            "type": "object",
+                            "properties": {
+                                "boundary": {
+                                    "$ref": "#/definitions/TurnBoundary"
+                                },
+                                "duration": {
+                                    "$ref": "#/definitions/TimeDurationDefinition"
+                                },
+                                "entity": {
+                                    "$ref": "#/definitions/EffectEntiyReference"
+                                }
+                            },
+                            "required": [
+                                "entity",
+                                "boundary",
+                                "duration"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "turn_boundary"
                     ]
                 }
             ]
@@ -1229,6 +1367,11 @@
                 "script"
             ]
         },
+        "SpeciesId": {
+            "description": "Registry id `[namespace::]species.<name>`, e.g. `nat20_core::species.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?species[A-Za-z0-9_.]*$"
+        },
         "SpeedHookDefinition": {
             "anyOf": [
                 {
@@ -1248,6 +1391,48 @@
             "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
+        },
+        "TimeDurationDefinition": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "time": {
+                            "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `s`/`sec`/`second(s)`, `min`/`minute(s)`, `hr`/`hour(s)`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "time"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "turns": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "turns"
+                    ]
+                },
+                {
+                    "description": "TODO: Bit of a hack to allow deserializing a `TimeDuration` which was serialized\ndirectly rather than through a `TimeDurationDefinition`",
+                    "type": "object",
+                    "properties": {
+                        "seconds": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    "required": [
+                        "seconds"
+                    ]
+                }
+            ]
         },
         "TurnBoundary": {
             "type": "string",

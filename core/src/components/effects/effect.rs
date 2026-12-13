@@ -16,6 +16,7 @@ use crate::{
         actions::action::ActionConditionResolution,
         d20::{D20CheckDC, D20CheckKind, D20CheckKindTag},
         damage::AttackSource,
+        effects::attack_rider::AttackRiderDefinition,
         effects::hooks::{
             ActionHook, ActionResultHook, ActionUsabilityHook, ApplyEffectHook, ArmorClassHook,
             AttackedHook, D20CheckHooks, DamageOnFailureHook, DamageRollHook, DamageRollResultHook,
@@ -85,6 +86,10 @@ pub struct Effect {
     pub pre_death: Option<PreDeathHook>,
     pub on_death: Option<DeathHook>,
     pub on_rest: Option<RestHook>,
+
+    /// The rider bound to one of the creature's attacks, kept so a stat block's
+    /// stated save DC can be read back
+    pub attack_rider: Option<AttackRiderDefinition>,
 }
 
 impl Effect {
@@ -123,6 +128,7 @@ impl Effect {
             pre_death: None,
             on_death: None,
             on_rest: None,
+            attack_rider: None,
         }
     }
 

@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::effect.monster.ghoul_claw_paralysis",
+    "kind": "buff",
+    "description": "If the Claw hits a creature that isn't an Undead or Elf, it makes a DC 10 Constitution saving throw. On a failure it has the Paralyzed condition until the end of its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghoul, Claw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.ghoul_claw",
+        "unless_creature_types": [
+            "undead"
+        ],
+        "unless_species": [
+            "nat20_core::species.elf"
+        ],
+        "saving_throw": "constitution",
+        "dc": 10,
+        "effect": "nat20_core::effect.condition.paralyzed",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "end",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

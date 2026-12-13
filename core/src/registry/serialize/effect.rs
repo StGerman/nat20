@@ -14,6 +14,7 @@ use crate::{
             DamageRoll, DamageRollResult,
         },
         effects::{
+            attack_rider::AttackRiderDefinition,
             effect::{
                 Effect, EffectEndCondition, EffectEntiyReference, EffectGrantedAction,
                 EffectInstance, EffectKind, EffectLifetime, EffectStackingPolicy,
@@ -176,6 +177,12 @@ pub struct EffectDefinition {
     /// weapon only as many times as listed
     #[serde(default)]
     pub multiattack: Option<MultiattackDefinition>,
+
+    /// A rider bound to one of the creature's attacks, e.g. the Ghoul's Claw: on a
+    /// hit with the named weapon the target makes a saving throw against the stated
+    /// DC, and on a failure it gets the effect for its lifetime
+    #[serde(default)]
+    pub attack_rider: Option<AttackRiderDefinition>,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -375,8 +382,15 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_action_result hooks
         {
-            if !definition.on_action_result.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_action_result, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_action_result, &effect_id);
+            hooks.extend(
+                definition
+                    .attack_rider
+                    .as_ref()
+                    .map(|rider| rider.on_action_result(&effect_id)),
+            );
+            effect.attack_rider = definition.attack_rider.clone();
+            if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }
         }
