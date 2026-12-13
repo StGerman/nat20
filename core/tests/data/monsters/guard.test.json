@@ -1,0 +1,7 @@
+{
+    "source": "guard",
+    "entries": {
+        "Spear": "nat20_core::item.spear"
+    },
+    "dropped": {}
+}

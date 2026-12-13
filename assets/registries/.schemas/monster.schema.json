@@ -56,6 +56,15 @@
                 "$ref": "#/definitions/EffectId"
             }
         },
+        "experience": {
+            "description": "The XP the stat block states, allowed only at Challenge Rating 0, where\nthe SRD gives some blocks 0 XP and most 10 (the rules' table pays 0).\nLeft out, the monster is worth its Challenge Rating's XP.",
+            "type": [
+                "integer",
+                "null"
+            ],
+            "format": "uint32",
+            "minimum": 0
+        },
         "factions": {
             "type": "array",
             "items": {
