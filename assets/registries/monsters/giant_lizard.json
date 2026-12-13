@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.giant_lizard",
+    "name": "Giant Lizard",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Lizard. AC 12 is 10 + Dex 1 + 1 from effect.monster.giant_lizard_armor_class (no Gear). Bite +4 and 1d8 + 2 Piercing from Strength and PB +2. Proficient in Dexterity saves (+3). Darkvision 60 ft. is effect.senses.darkvision_60. Spider Climb and the Climb Speed are out of scope: the engine has no climbing.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 19,
+        "dice": "3d10 + 3"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "dexterity": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_lizard_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.giant_lizard_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

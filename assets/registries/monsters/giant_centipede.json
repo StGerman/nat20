@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.giant_centipede",
+    "name": "Giant Centipede",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Centipede. AC 14 is 10 + Dex 2 + 2 from effect.monster.giant_centipede_armor_class (no Gear). The finesse Bite is +4 and 1d4 + 2 Piercing from Dexterity and PB +2 (Strength -3 would give -1); a hit lays Poisoned until the start of the centipede's next turn (effect.monster.giant_centipede_bite_poison). No proficient saves or skills. Blindsight 30 ft. and the Climb Speed are out of scope.",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 9,
+        "dice": "2d6 + 2"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 5,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 3
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.giant_centipede_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_centipede_armor_class",
+        "nat20_core::effect.monster.giant_centipede_bite_poison"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

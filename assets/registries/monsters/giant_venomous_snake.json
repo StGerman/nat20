@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::monster.giant_venomous_snake",
+    "name": "Giant Venomous Snake",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Venomous Snake. AC 14 is 10 + Dex 4 with no armour. The finesse Bite, reach 10 ft., is +6 and 1d4 + 4 Piercing from Dexterity and PB +2, plus 1d8 Poison damage. Proficient in Perception. Blindsight 10 ft. and the Swim Speed are out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 18,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_venomous_snake_bite"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

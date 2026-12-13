@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.grimlock",
+    "name": "Grimlock",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Grimlock. AC 11 is 10 + Dex 1 with no armour. Bone Cudgel +5 and 1d6 + 3 Bludgeoning from Strength and PB +2, plus 1d4 Psychic damage. Athletics +5 is proficiency; Perception +3 (Wis -1) and Stealth +5 (Dex 1) are Expertise. Blindsight 30 ft. and the Climb Speed are out of scope.",
+    "size": "medium",
+    "creature_type": "aberration",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 9,
+        "wisdom": 8,
+        "charisma": 6
+    },
+    "skills": {
+        "athletics": "proficient",
+        "perception": "expertise",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.grimlock_bone_cudgel"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

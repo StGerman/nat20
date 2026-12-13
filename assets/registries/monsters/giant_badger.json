@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.giant_badger",
+    "name": "Giant Badger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Badger. AC 13 is 10 + Dex 0 + 3 from effect.monster.giant_badger_armor_class (no Gear). Bite +3 and 2d4 + 1 Piercing from Strength and PB +2. Proficient in Perception. Resistance to Poison is effect.monster.poison_resistance. Darkvision 60 ft. is effect.senses.darkvision_60. The Burrow Speed is out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 15,
+        "dice": "2d8 + 6"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 13,
+        "dexterity": 10,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_badger_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.giant_badger_armor_class",
+        "nat20_core::effect.monster.poison_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.panther",
+    "name": "Panther",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Panther. AC 13 is 10 + Dex 3 with no armour. The finesse Rend is +5 and 1d6 + 3 Slashing from Dexterity and PB +2. Perception +4 is proficiency; Stealth +7 is Expertise. Nimble Escape is effect.monster.nimble_escape, the Goblin Warrior's: its Disengage half only, Hide is out of scope. Darkvision 60 ft. is effect.senses.darkvision_60. The Climb Speed is out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 13,
+        "dice": "3d8"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 16,
+        "constitution": 10,
+        "intelligence": 3,
+        "wisdom": 14,
+        "charisma": 7
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.panther_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.nimble_escape"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

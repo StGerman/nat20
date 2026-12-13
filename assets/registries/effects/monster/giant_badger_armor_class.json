@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.giant_badger_armor_class",
+    "kind": "buff",
+    "description": "The Giant Badger's Armor Class is 13, three more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Badger: AC 13 with Dex 10 and no Gear. The +3 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+3"
+        }
+    ]
+}

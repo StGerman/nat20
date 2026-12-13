@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::monster.riding_horse",
+    "name": "Riding Horse",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Riding Horse. AC 11 is 10 + Dex 1 with no armour. Hooves +5 and 1d8 + 3 Bludgeoning from Strength and PB +2. No proficient saves or skills.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 13,
+        "dice": "2d10 + 2"
+    },
+    "speed": "60 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 7
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.riding_horse_hooves"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

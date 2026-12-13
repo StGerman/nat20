@@ -1,0 +1,26 @@
+{
+    "_comment": "The Grimlock's Bone Cudgel (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d6 Bludgeoning damage plus 1d4 Psychic damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.grimlock_bone_cudgel",
+        "name": "Bone Cudgel",
+        "description": "A cudgel of bone.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ],
+        [
+            "1d4",
+            "psychic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

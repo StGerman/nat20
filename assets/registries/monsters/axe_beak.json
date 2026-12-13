@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::monster.axe_beak",
+    "name": "Axe Beak",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Axe Beak. AC 11 is 10 + Dex 1 with no armour. Beak +4 and 1d8 + 2 Slashing from Strength and PB +2. No proficient saves or skills.",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 19,
+        "dice": "3d10 + 3"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.axe_beak_beak"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
