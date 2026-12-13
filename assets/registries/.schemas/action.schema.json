@@ -731,6 +731,28 @@
                     "required": [
                         "line"
                     ]
+                },
+                {
+                    "description": "An Emanation, e.g. a monster's 10-foot cloud: it extends `distance` in every\ndirection from the creature's space, not from its centre, so it is a sphere\nwhose radius is `distance` plus the creature's own radius. Use it with\n`fixed_on_actor`; the creature itself is left out by `not_self`.",
+                    "type": "object",
+                    "properties": {
+                        "emanation": {
+                            "type": "object",
+                            "properties": {
+                                "distance": {
+                                    "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `m`/`meter(s)`, `ft`/`foot`/`feet`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "distance"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "emanation"
+                    ]
                 }
             ]
         },

@@ -1,0 +1,14 @@
+{
+    "source": "dretch",
+    "entries": {
+        "Rend": "nat20_core::item.dretch_rend",
+        "Fetid Cloud": "nat20_core::action.monster.dretch_fetid_cloud",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
+        "Resistance: Fire": "nat20_core::effect.monster.fire_resistance",
+        "Resistance: Lightning": "nat20_core::effect.monster.lightning_resistance",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Poisoned": "condition_immunities.poisoned"
+    },
+    "dropped": {}
+}

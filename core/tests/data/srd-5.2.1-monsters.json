@@ -297,7 +297,14 @@
                 {
                     "entry": "Acid Spray",
                     "ability": "dexterity",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "4d6",
+                            "type": "acid"
+                        }
+                    ],
+                    "half_on_success": true
                 }
             ],
             "escape_dcs": [
@@ -1160,7 +1167,9 @@
                 {
                     "entry": "Infernal Glaive",
                     "ability": "constitution",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -1606,7 +1615,9 @@
                 {
                     "entry": "Quick Grapple",
                     "ability": "dexterity",
-                    "dc": 13
+                    "dc": 13,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [
@@ -1919,7 +1930,14 @@
                 {
                     "entry": "Trampling Charge",
                     "ability": "strength",
-                    "dc": 14
+                    "dc": 14,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 4",
+                            "type": "bludgeoning"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -1999,7 +2017,9 @@
                 {
                     "entry": "Paralyzing Tentacles",
                     "ability": "constitution",
-                    "dc": 13
+                    "dc": 13,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [
@@ -2141,7 +2161,14 @@
                 {
                     "entry": "Constrict",
                     "ability": "strength",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "3d4",
+                            "type": "bludgeoning"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [
@@ -2645,7 +2672,9 @@
                 {
                     "entry": "Unsettling Visage",
                     "ability": "wisdom",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -2787,7 +2816,9 @@
                 {
                     "entry": "Fetid Cloud",
                     "ability": "constitution",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -2855,7 +2886,14 @@
                 {
                     "entry": "Trample",
                     "ability": "dexterity",
-                    "dc": 16
+                    "dc": 16,
+                    "damage": [
+                        {
+                            "dice": "2d10 + 6",
+                            "type": "bludgeoning"
+                        }
+                    ],
+                    "half_on_success": true
                 }
             ],
             "escape_dcs": [],
@@ -3022,7 +3060,9 @@
                 {
                     "entry": "Web Strand",
                     "ability": "dexterity",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -3267,7 +3307,9 @@
                 {
                     "entry": "Claw",
                     "ability": "constitution",
-                    "dc": 10
+                    "dc": 10,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -3539,7 +3581,14 @@
                 {
                     "entry": "Constrict",
                     "ability": "strength",
-                    "dc": 14
+                    "dc": 14,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 4",
+                            "type": "bludgeoning"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [
@@ -4279,7 +4328,9 @@
                 {
                     "entry": "Web",
                     "ability": "dexterity",
-                    "dc": 13
+                    "dc": 13,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -5346,7 +5397,14 @@
                 {
                     "entry": "Fire Breath",
                     "ability": "dexterity",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "5d6",
+                            "type": "fire"
+                        }
+                    ],
+                    "half_on_success": true
                 }
             ],
             "escape_dcs": [],
@@ -5935,7 +5993,9 @@
                 {
                     "entry": "Roar",
                     "ability": "wisdom",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -6073,7 +6133,14 @@
                 {
                     "entry": "Death Burst",
                     "ability": "dexterity",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [
+                        {
+                            "dice": "2d6",
+                            "type": "fire"
+                        }
+                    ],
+                    "half_on_success": true
                 }
             ],
             "escape_dcs": [],
@@ -6571,7 +6638,9 @@
                 {
                     "entry": "Dreadful Glare",
                     "ability": "wisdom",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -7001,7 +7070,9 @@
                 {
                     "entry": "Enthralling Panache",
                     "ability": "wisdom",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -7281,7 +7352,9 @@
                 {
                     "entry": "Scare",
                     "ability": "wisdom",
-                    "dc": 10
+                    "dc": 10,
+                    "damage": [],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -7691,7 +7764,14 @@
                 {
                     "entry": "Mockery",
                     "ability": "wisdom",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 2",
+                            "type": "psychic"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -7915,12 +7995,21 @@
                 {
                     "entry": "Vile Appearance",
                     "ability": "wisdom",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
                 },
                 {
                     "entry": "Death Glare",
                     "ability": "wisdom",
-                    "dc": 11
+                    "dc": 11,
+                    "damage": [
+                        {
+                            "dice": "3d8",
+                            "type": "psychic"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -9491,7 +9580,14 @@
                 {
                     "entry": "Life Drain",
                     "ability": "constitution",
-                    "dc": 13
+                    "dc": 13,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 2",
+                            "type": "necrotic"
+                        }
+                    ],
+                    "half_on_success": false
                 }
             ],
             "escape_dcs": [],
@@ -9566,7 +9662,14 @@
                 {
                     "entry": "Cold Breath",
                     "ability": "constitution",
-                    "dc": 12
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "4d8",
+                            "type": "cold"
+                        }
+                    ],
+                    "half_on_success": true
                 }
             ],
             "escape_dcs": [],

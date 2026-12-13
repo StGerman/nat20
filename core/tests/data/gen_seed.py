@@ -179,7 +179,23 @@ def attacks_and_dcs(bodies):
                 attack["extra_damage"] = extra
             attacks.append(attack)
         for found in re.finditer(r"_(\w+) Saving Throw:_ DC (\d+)", body):
-            saves.append({"entry": name, "ability": ABILITY_NAMES[found.group(1)], "dc": int(found.group(2))})
+            save = {"entry": name, "ability": ABILITY_NAMES[found.group(1)], "dc": int(found.group(2))}
+            # A save action's own damage: what its Failure clause deals, and
+            # whether its Success clause halves it (no Success clause: none).
+            rest = body[found.end():]
+            following = re.search(r"_\w+ Saving Throw:_", rest)
+            rest = rest[:following.start()] if following else rest
+            failure = re.search(r"_Failure:_ (.*?)(?=_Success:_|\n|$)", rest, re.S)
+            if failure:
+                damage = []
+                for part in DAMAGE.finditer(failure.group(1)):
+                    _, flat, roll, kind = part.groups()
+                    if kind.lower() not in DAMAGE_TYPES:
+                        raise Unparsed(f"{name}: damage type {kind!r}")
+                    damage.append({"dice": dice(roll or flat), "type": kind.lower()})
+                save["damage"] = damage
+                save["half_on_success"] = bool(re.search(r"_Success:_ Half damage", rest))
+            saves.append(save)
             dcs_found += 1
         for found in re.finditer(r"DC (\d+) (\w+) saving throw", body):
             saves.append({"entry": name, "ability": ABILITY_NAMES[found.group(2)], "dc": int(found.group(1))})
