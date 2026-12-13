@@ -1,5 +1,5 @@
 //! The SRD bestiary's CR 0 blocks (MON-14): Awakened Shrub, Baboon, Badger, Cat,
-//! Crab, Deer, Frog, Giant Fire Beetle, Hyena, Jackal, Lemure, Lizard, Scorpion,
+//! Crab, Deer, Frog, Goat, Giant Fire Beetle, Hyena, Jackal, Lemure, Lizard, Scorpion,
 //! Spider and Weasel. `stat_blocks_match_the_srd` already compares
 //! their numbers; this file compares each attack's bonus, damage dice and
 //! damage type, as the engine derives them from the block, with the seed's
@@ -15,9 +15,11 @@ use nat20_core::{
         damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
         id::EffectId,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
-        modifier::ModifierSource,
+        modifier::{ModifierKindResult, ModifierSource},
+        resource::RechargeRule,
         time::TimeMode,
     },
+    engine::event::EventKind,
     systems,
     test_utils::{fixtures, scenario::Scenario},
 };
@@ -32,6 +34,7 @@ const CR_0: &[(&str, &str)] = &[
     ("crab", "crab"),
     ("deer", "deer"),
     ("frog", "frog"),
+    ("goat", "goat"),
     ("giant_fire_beetle", "giant-fire-beetle"),
     ("hyena", "hyena"),
     ("jackal", "jackal"),
@@ -307,4 +310,203 @@ fn the_spider_s_bite_doubles_only_its_poison_dice_on_a_critical_hit() {
         let poison = result.components[1].result.total();
         assert!((2..=8).contains(&poison), "2d4 Poison, got {poison}");
     }
+}
+
+/// What the Goat's Ram's damage was based on.
+#[derive(Debug, PartialEq)]
+enum RamDamage {
+    /// The flat 1 of a Ram with no charge
+    Flat,
+    /// The 1d4 of a charge
+    Charge,
+    /// No damage was rolled (a miss)
+    None,
+}
+
+/// A fighter stands at x = 12 m; the goat starts at `start`, walks through
+/// `walk`, then `between` runs, then the goat makes its Ram with `outcome`. 20
+/// feet is 6.096 m.
+fn goat_ram(
+    start: [f32; 3],
+    walk: &[[f32; 3]],
+    between: impl FnOnce(&mut Scenario),
+    outcome: D20CheckOutcome,
+) -> RamDamage {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([12.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("goat", "monster.goat")
+        .position(start, true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    for point in walk {
+        scenario.movement("goat", *point);
+        scenario
+            .probe("goat")
+            .assert_position(*point, Length::new::<meter>(0.05));
+    }
+    between(&mut scenario);
+    scenario
+        .probe("goat")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, outcome)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+
+    let goat = scenario.entity("goat");
+    let rolled = scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .rev()
+        .find_map(|event| match &event.kind {
+            EventKind::DamageRollPerformed { actor, result } if actor.id() == goat => {
+                Some(result.clone())
+            }
+            _ => None,
+        });
+    let Some(rolled) = rolled else {
+        return RamDamage::None;
+    };
+    assert_eq!(rolled.components.len(), 1, "{rolled:?}");
+    match rolled.components[0].result.get(&ModifierSource::Base) {
+        Some(ModifierKindResult::Flat(1)) => RamDamage::Flat,
+        Some(ModifierKindResult::Dice(_)) => RamDamage::Charge,
+        other => panic!("unexpected Ram damage {other:?} in {rolled:?}"),
+    }
+}
+
+fn nothing(_: &mut Scenario) {}
+
+const HIT: D20CheckOutcome = D20CheckOutcome::Success;
+
+#[test]
+fn the_goat_s_ram_deals_1d4_after_a_20_foot_charge() {
+    // SRD 5.2.1, Goat, Ram: "Hit: 1 Bludgeoning damage, or 2 (1d4) Bludgeoning
+    // damage if the goat moved 20+ feet straight toward the target immediately
+    // before the hit." 8 m is 26 feet.
+    assert_eq!(
+        goat_ram([3.0, 0.0, 0.0], &[[11.0, 0.0, 0.0]], nothing, HIT),
+        RamDamage::Charge
+    );
+    // Two steps on one line are one charge: 3 m and 4 m, 23 feet
+    assert_eq!(
+        goat_ram(
+            [4.0, 0.0, 0.0],
+            &[[7.0, 0.0, 0.0], [11.0, 0.0, 0.0]],
+            nothing,
+            HIT
+        ),
+        RamDamage::Charge
+    );
+}
+
+#[test]
+fn the_goat_s_ram_deals_1_with_no_charge() {
+    // Standing still
+    assert_eq!(
+        goat_ram([11.0, 0.0, 0.0], &[], nothing, HIT),
+        RamDamage::Flat
+    );
+    // 6 m is 19.7 feet: short of 20
+    assert_eq!(
+        goat_ram([5.0, 0.0, 0.0], &[[11.0, 0.0, 0.0]], nothing, HIT),
+        RamDamage::Flat
+    );
+}
+
+#[test]
+fn a_bent_charge_counts_only_its_last_straight_leg() {
+    // 5 m across the line to the fighter (at 45 degrees and more from it), then
+    // 6 m straight at it: 11 m walked, only 19.7 feet of it straight toward it
+    assert_eq!(
+        goat_ram(
+            [5.0, 0.0, -5.0],
+            &[[5.0, 0.0, 0.0], [11.0, 0.0, 0.0]],
+            nothing,
+            HIT
+        ),
+        RamDamage::Flat
+    );
+}
+
+#[test]
+fn a_swerve_ends_the_count_of_a_charge() {
+    // 3 m at the fighter, 2 m aside, then 5.4 m at it again: 8.4 m toward it in
+    // all, but the swerve breaks the line, so only the last 5.4 m (17.7 feet)
+    // are a straight charge
+    assert_eq!(
+        goat_ram(
+            [3.0, 0.0, 0.0],
+            &[[6.0, 0.0, 0.0], [6.0, 0.0, 2.0], [11.0, 0.0, 0.0]],
+            nothing,
+            HIT
+        ),
+        RamDamage::Flat
+    );
+}
+
+#[test]
+fn walking_away_first_does_not_count_toward_a_charge() {
+    // 4 m away from the fighter, then 6 m back toward it: 10 m walked, 19.7 feet
+    // of it toward
+    assert_eq!(
+        goat_ram(
+            [9.0, 0.0, 0.0],
+            &[[5.0, 0.0, 0.0], [11.0, 0.0, 0.0]],
+            nothing,
+            HIT
+        ),
+        RamDamage::Flat
+    );
+}
+
+#[test]
+fn an_action_between_the_charge_and_the_ram_spoils_it() {
+    // The charge, then a Ram that misses, then the goat gets its action back and
+    // rams again: the second is not "immediately" after the move
+    let missed_first = |scenario: &mut Scenario| {
+        scenario
+            .probe("goat")
+            .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Failure)
+            .act("action.melee_attack")
+            .target_entity("fighter")
+            .perform();
+        let goat = scenario.entity("goat");
+        systems::resources::recharge(&mut scenario.engine_state.world, goat, &RechargeRule::Turn);
+    };
+    assert_eq!(
+        goat_ram([3.0, 0.0, 0.0], &[[11.0, 0.0, 0.0]], missed_first, HIT),
+        RamDamage::Flat
+    );
+}
+
+#[test]
+fn a_missed_charge_deals_no_damage() {
+    assert_eq!(
+        goat_ram(
+            [3.0, 0.0, 0.0],
+            &[[11.0, 0.0, 0.0]],
+            nothing,
+            D20CheckOutcome::Failure
+        ),
+        RamDamage::None
+    );
+}
+
+#[test]
+fn a_charge_ends_with_the_goat_s_turn() {
+    let next_turn = |scenario: &mut Scenario| {
+        scenario.probe("goat").end_turn();
+    };
+    assert_eq!(
+        goat_ram([3.0, 0.0, 0.0], &[[11.0, 0.0, 0.0]], next_turn, HIT),
+        RamDamage::Flat
+    );
 }
