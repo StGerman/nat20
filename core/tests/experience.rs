@@ -162,9 +162,15 @@ fn a_hero_dying_awards_no_experience() {
 
 mod ours {
     use nat20_core::{
-        components::{id::ClassId, level::CharacterLevels},
+        components::{
+            d20::{D20CheckKind, D20CheckOutcome},
+            damage::{AttackSource, DamageType},
+            id::ClassId,
+            items::equipment::weapon::WeaponKind,
+            level::{ChallengeRating, CharacterLevels},
+        },
         systems,
-        test_utils::scenario::Scenario,
+        test_utils::scenario::{Operator, Scenario},
     };
 
     fn party() -> Scenario {
@@ -206,6 +212,53 @@ mod ours {
             systems::experience::worth(world, scenario.entity("fighter")),
             0
         );
+    }
+
+    #[test]
+    fn a_cr_0_block_is_worth_the_experience_it_states() {
+        let mut scenario = Scenario::new();
+        scenario
+            .spawn_monster("commoner", "monster.commoner")
+            .spawn();
+        let world = &scenario.engine_state.world;
+        // The Commoner's block states XP 10 at CR 0; the rules' table still pays 0 at CR 0.
+        assert_eq!(
+            systems::experience::worth(world, scenario.entity("commoner")),
+            10
+        );
+        assert_eq!(ChallengeRating::Full(0).experience(), 0);
+    }
+
+    #[test]
+    fn defeating_a_cr_0_block_awards_the_experience_it_states() {
+        let mut scenario = Scenario::new();
+        scenario
+            .spawn_hero("fighter", "hero.fighter")
+            .level(1)
+            .position([0.0, 0.0, 0.0], true)
+            .spawn();
+        scenario
+            .spawn_monster("commoner", "monster.commoner")
+            .position([1.0, 0.0, 0.0], true)
+            .faction("faction.monsters")
+            .spawn();
+        let hp = scenario.probe("commoner").hp();
+        scenario
+            .probe("commoner")
+            .damage(hp - 1, DamageType::default());
+        scenario
+            .probe("fighter")
+            .d20_force_outcome(
+                D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+                D20CheckOutcome::Success,
+            )
+            .act("action.melee_attack")
+            .target_entity("commoner")
+            .perform();
+        assert!(!scenario.probe("commoner").is_alive());
+        scenario
+            .probe("fighter")
+            .assert_experience(Operator::Equal(10));
     }
 
     #[test]

@@ -1,0 +1,11 @@
+{
+    "source": "giant-rat",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Bite": "nat20_core::item.giant_rat_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

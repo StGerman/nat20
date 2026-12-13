@@ -1,0 +1,8 @@
+{
+    "source": "bandit",
+    "entries": {
+        "Scimitar": "nat20_core::item.scimitar",
+        "Light Crossbow": "nat20_core::item.crossbow"
+    },
+    "dropped": {}
+}

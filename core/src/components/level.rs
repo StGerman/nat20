@@ -112,6 +112,11 @@ impl_string_schema!(
     "example": ["1/8", "1/4", "1/2", "1", "2", "3"],
 );
 
+/// The XP a monster's stat block states for itself, in place of its Challenge
+/// Rating's: only at Challenge Rating 0, where the SRD gives 0 or 10 XP.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StatedExperience(pub u32);
+
 /// Marks a creature whose experience has been awarded, so it's never awarded twice,
 /// e.g. if it's revived and defeated again
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
