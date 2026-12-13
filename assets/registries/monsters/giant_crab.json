@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.giant_crab",
+    "name": "Giant Crab",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Crab. AC 15 is 10 + Dex 1 + 4 from effect.monster.giant_crab_armor_class (no Gear). Claw +3 and 1d6 + 1 Bludgeoning from Strength and PB +2; its grapple (Medium or smaller, escape DC 11, two claws) is effect.monster.giant_crab_claw_grapple. Amphibious, the Swim Speed and Blindsight 30 ft. are out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 13,
+        "dice": "3d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 13,
+        "dexterity": 13,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 3
+    },
+    "skills": {
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_crab_claw"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_crab_armor_class",
+        "nat20_core::effect.monster.giant_crab_claw_grapple"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

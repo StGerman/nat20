@@ -344,6 +344,17 @@
                         }
                     ]
                 },
+                "grapple": {
+                    "description": "The grapple the effect holds its target by, for a rider that lays Grappled:\nits escape DC, range, how many it holds and what is tied to it",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GrappleTemplate"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "lifetime": {
                     "description": "How long that effect lasts, e.g. until the end of the target's next turn",
                     "allOf": [
@@ -1160,6 +1171,45 @@
                     "type": "string",
                     "const": "d20_check_resolved"
                 }
+            ]
+        },
+        "GrappleTemplate": {
+            "description": "The facts of one grapple, carried by the Grappled effect instance it lays.",
+            "type": "object",
+            "properties": {
+                "escape_dc": {
+                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw",
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "holds": {
+                    "description": "How many creatures this source holds at once, one unless the block says\notherwise (the Giant Crab's two claws). At that number the source can\ntarget only a creature it already holds",
+                    "type": "integer",
+                    "format": "uint8",
+                    "default": 1,
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "range_feet": {
+                    "description": "The grapple's range in feet: it ends once the grappler and the held\ncreature are farther apart than this. 5 unless the block states a reach",
+                    "type": "integer",
+                    "format": "uint16",
+                    "default": 5,
+                    "maximum": 65535,
+                    "minimum": 0
+                },
+                "tied": {
+                    "description": "Effects the block ties to the grapple (the Crocodile's Restrained): they\nstart with it and end with it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EffectId"
+                    }
+                }
+            },
+            "required": [
+                "escape_dc"
             ]
         },
         "HealingHookDefinition": {

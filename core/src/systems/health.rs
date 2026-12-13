@@ -310,6 +310,9 @@ pub fn damage(
         }
     }
 
+    // A grappler at 0 Hit Points lets go
+    systems::grapple::end_broken_grapples(engine_state);
+
     (Some(mitigation_result), new_life_state)
 }
 

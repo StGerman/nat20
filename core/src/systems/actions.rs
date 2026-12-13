@@ -398,6 +398,17 @@ pub fn action_usable_on_targets(
         }
     }
 
+    for target in targets {
+        let TargetInstance::Entity { entity, .. } = target else {
+            continue;
+        };
+        if let Some(reason) =
+            systems::grapple::refused_target(engine_state, actor, action_id, context, entity.id())
+        {
+            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+        }
+    }
+
     let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
 
     let targeting_check = skip_checks

@@ -8,8 +8,11 @@ use std::{collections::HashMap, fs, path::PathBuf};
 use hecs::Entity;
 use nat20_core::{
     components::{
-        actions::action::{ActionContext, AttackRollProvider},
-        id::MonsterId,
+        actions::action::{
+            ActionCondition, ActionContext, ActionPayloadComponent, AttackRollProvider,
+        },
+        d20::D20CheckDC,
+        id::{ActionId, MonsterId},
         items::equipment::slots::EquipmentSlot,
         level::{ChallengeRating, Level},
     },
@@ -164,16 +167,20 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
             );
         }
 
-        // Each save the seed states is a rider on the attack it names, with the
-        // same ability and DC; a rider the seed doesn't state fails too.
+        // Each save the seed states is a rider on the attack it names, or the
+        // saving throw of the action the account file names for it, with the same
+        // ability and DC; a rider the seed doesn't state fails too.
+        let entries = account_entries(block);
         let mut riders = attack_riders(&engine_state, monster);
         for save in expected["saves"].as_array().unwrap() {
             let entry = save["entry"].as_str().unwrap();
-            let at = riders
-                .iter()
-                .position(|(weapon, _, _)| weapon == entry)
-                .unwrap_or_else(|| panic!("{block} {entry}: the seed's save needs a rider"));
-            let (_, ability, dc) = riders.remove(at);
+            let (ability, dc) = match riders.iter().position(|(weapon, _, _)| weapon == entry) {
+                Some(at) => {
+                    let (_, ability, dc) = riders.remove(at);
+                    (ability, dc)
+                }
+                None => action_save(&engine_state, monster, &entries, block, entry),
+            };
             assert_eq!(ability, save["ability"], "{block} {entry} save ability");
             assert_eq!(
                 i64::from(dc),
@@ -186,12 +193,130 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
             "{block}: riders not in the seed: {riders:?}"
         );
 
-        // No escape, check or spell save DC is compared yet.
-        for field in ["escape_dcs", "check_dcs", "spell_save_dcs"] {
+        // Each escape DC the seed states is the grapple of the rider on the
+        // attack it names or of the action the account file names; a grapple
+        // the seed doesn't state fails too.
+        let mut grapples = rider_grapples(&engine_state, monster);
+        for escape in expected["escape_dcs"].as_array().unwrap() {
+            let entry = escape["entry"].as_str().unwrap();
+            let dc = match grapples.iter().position(|(weapon, _)| weapon == entry) {
+                Some(at) => grapples.remove(at).1,
+                None => action_escape_dc(&entries, block, entry),
+            };
+            assert_eq!(
+                i64::from(dc),
+                escape["dc"].as_i64().unwrap(),
+                "{block} {entry} escape DC"
+            );
+        }
+        assert!(
+            grapples.is_empty(),
+            "{block}: grapples not in the seed: {grapples:?}"
+        );
+
+        // No check or spell save DC is compared yet.
+        for field in ["check_dcs", "spell_save_dcs"] {
             assert!(
                 expected[field].as_array().unwrap().is_empty(),
                 "{block}: {field} needs a comparison"
             );
         }
     }
+}
+
+/// The block's account file entries: SRD entry name -> carrier id.
+pub fn account_entries(block: &str) -> HashMap<String, String> {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("tests/data/monsters/{block}.test.json"));
+    let Ok(text) = fs::read_to_string(path) else {
+        return HashMap::new();
+    };
+    let account: Value = serde_json::from_str(&text).unwrap();
+    account["entries"]
+        .as_object()
+        .map(|entries| {
+            entries
+                .iter()
+                .map(|(name, id)| (name.clone(), id.as_str().unwrap().to_string()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn entry_action<'a>(
+    entries: &HashMap<String, String>,
+    block: &str,
+    entry: &str,
+) -> &'a nat20_core::components::actions::action::Action {
+    let id: ActionId = entries
+        .get(entry)
+        .unwrap_or_else(|| panic!("{block} {entry}: the seed's DC needs a rider or an action"))
+        .parse()
+        .unwrap_or_else(|_| panic!("{block} {entry}: not an action id"));
+    nat20_core::registry::registry::ActionsRegistry::get(&id)
+        .unwrap_or_else(|| panic!("{block} {entry}: no action {id}"))
+}
+
+/// The saving throw ability and DC of the action that carries `entry`, as the
+/// engine evaluates it for the spawned monster.
+fn action_save(
+    engine_state: &EngineState,
+    monster: Entity,
+    entries: &HashMap<String, String>,
+    block: &str,
+    entry: &str,
+) -> (Value, i32) {
+    let action = entry_action(entries, block, entry);
+    let phases = action.kind.phases(None);
+    let saving_throw = phases
+        .iter()
+        .find_map(|phase| match &phase.condition {
+            ActionCondition::SavingThrow(saving_throw) => Some(saving_throw.clone()),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("{block} {entry}: the action makes no saving throw"));
+    let dc = saving_throw(&engine_state.world, monster, &ActionContext::empty());
+    let D20CheckDC::SavingThrow { saving_throw, dc } = dc else {
+        panic!("{block} {entry}: not a saving throw DC");
+    };
+    let ability = Value::from(saving_throw.to_string().to_lowercase());
+    (ability, dc.total())
+}
+
+/// The escape DC of the grapple the action that carries `entry` lays.
+fn action_escape_dc(entries: &HashMap<String, String>, block: &str, entry: &str) -> u8 {
+    let action = entry_action(entries, block, entry);
+    action
+        .kind
+        .phases(None)
+        .iter()
+        .flat_map(|phase| phase.payload.components())
+        .find_map(|component| match component {
+            ActionPayloadComponent::Effect(template) => {
+                template.grapple.as_ref().map(|grapple| grapple.escape_dc)
+            }
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("{block} {entry}: the action lays no grapple"))
+}
+
+/// The attack riders of the block's effects that grapple: the name of the weapon
+/// each is bound to and its escape DC.
+pub fn rider_grapples(engine_state: &EngineState, monster: Entity) -> Vec<(String, u8)> {
+    systems::effects::effects(&engine_state.world, monster)
+        .values()
+        .filter_map(|instance| instance.effect().attack_rider.clone())
+        .filter_map(|rider| {
+            let escape_dc = rider.grapple.as_ref()?.escape_dc;
+            let loadout = systems::loadout::loadout(&engine_state.world, monster);
+            let weapon = EquipmentSlot::weapon_slots()
+                .iter()
+                .filter_map(|slot| loadout.weapon_in_hand(slot))
+                .find(|weapon| weapon.item().id == rider.weapon)?
+                .item()
+                .name
+                .clone();
+            Some((weapon, escape_dc))
+        })
+        .collect()
 }

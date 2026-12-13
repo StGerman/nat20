@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.giant_crab_armor_class",
+    "kind": "buff",
+    "description": "The Giant Crab's Armor Class is 15, four more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Crab: AC 15 with Dex 13 and no Gear. The +4 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+4"
+        }
+    ]
+}

@@ -1462,6 +1462,7 @@ fn apply_effect_impl(
             effect_id: effect_id.clone(),
             lifetime,
             end_condition: None,
+            grapple: None,
         },
         context.as_ref(),
         resolution.clone(),

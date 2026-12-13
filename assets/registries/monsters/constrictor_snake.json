@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.constrictor_snake",
+    "name": "Constrictor Snake",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Constrictor Snake. AC 13 is 10 + Dex 2 + 1 from effect.monster.constrictor_snake_armor_class (no Gear). Bite +4 and 1d8 + 2 Piercing from Strength and PB +2. Constrict (DC 12 Strength save, 3d4 Bludgeoning and Grappled, escape DC 12) is action.monster.constrictor_snake_constrict. The Swim Speed and Blindsight 10 ft. are out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 13,
+        "dice": "2d10 + 2"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.constrictor_snake_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.constrictor_snake_constrict"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.constrictor_snake_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

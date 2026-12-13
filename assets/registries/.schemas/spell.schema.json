@@ -188,6 +188,18 @@
                     "required": [
                         "skill_check"
                     ]
+                },
+                {
+                    "description": "The Escape action's check: the actor's check with this skill against the\nescape DC of the grapple that holds it",
+                    "type": "object",
+                    "properties": {
+                        "escape_check": {
+                            "$ref": "#/definitions/Skill"
+                        }
+                    },
+                    "required": [
+                        "escape_check"
+                    ]
                 }
             ]
         },
@@ -1070,6 +1082,17 @@
                     ],
                     "default": null
                 },
+                "grapple": {
+                    "description": "The grapple the effect holds its target by, for a Grappled condition laid\nby a stat block (its escape DC, range, how many the source holds and what\nis tied to it); none for every other effect",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GrappleTemplate"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "lifetime": {
                     "$ref": "#/definitions/EffectLifetimeTemplate"
                 }
@@ -1335,6 +1358,45 @@
                         "Effect"
                     ]
                 }
+            ]
+        },
+        "GrappleTemplate": {
+            "description": "The facts of one grapple, carried by the Grappled effect instance it lays.",
+            "type": "object",
+            "properties": {
+                "escape_dc": {
+                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw",
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "holds": {
+                    "description": "How many creatures this source holds at once, one unless the block says\notherwise (the Giant Crab's two claws). At that number the source can\ntarget only a creature it already holds",
+                    "type": "integer",
+                    "format": "uint8",
+                    "default": 1,
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "range_feet": {
+                    "description": "The grapple's range in feet: it ends once the grappler and the held\ncreature are farther apart than this. 5 unless the block states a reach",
+                    "type": "integer",
+                    "format": "uint16",
+                    "default": 5,
+                    "maximum": 65535,
+                    "minimum": 0
+                },
+                "tied": {
+                    "description": "Effects the block ties to the grapple (the Crocodile's Restrained): they\nstart with it and end with it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EffectId"
+                    }
+                }
+            },
+            "required": [
+                "escape_dc"
             ]
         },
         "ItemId": {

@@ -25,6 +25,7 @@ use crate::{
         modifier::{ModifierMap, ModifierResult},
         resource::{RechargeRule, ResourceAmountMap},
         saving_throw::SavingThrowKind,
+        skill::Skill,
         spells::spellbook::SpellSource,
     },
     engine::{
@@ -493,6 +494,9 @@ pub enum ActionCondition {
     /// A skill check made by the actor against a fixed DC, e.g. the DC 10
     /// Wisdom (Medicine) check to stabilize a creature
     SkillCheck(D20CheckDC),
+    /// The Escape action's check: made by the actor with this skill against the
+    /// escape DC of the grapple that holds it (SRD 5.2.1, Grappling)
+    EscapeCheck(Skill),
 }
 
 impl Debug for ActionCondition {
@@ -502,6 +506,7 @@ impl Debug for ActionCondition {
             ActionCondition::AttackRoll(_) => write!(f, "AttackRoll"),
             ActionCondition::SavingThrow(_) => write!(f, "SavingThrow"),
             ActionCondition::SkillCheck(dc) => write!(f, "SkillCheck({:?})", dc),
+            ActionCondition::EscapeCheck(skill) => write!(f, "EscapeCheck({:?})", skill),
         }
     }
 }

@@ -54,6 +54,7 @@ fn an_effect_ends_at_its_appliers_turn_on_a_creature_outside_the_encounter() {
                 duration: TimeDuration::from_turns(1),
             },
             end_condition: None,
+            grapple: None,
         },
         None,
         ActionConditionResolution::Unconditional,

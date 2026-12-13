@@ -13,6 +13,11 @@
 //! on a failure, or on every hit when there is no save, the effect is applied
 //! with its lifetime. A target that already has the effect is left as it is. A
 //! condition immunity holds as for every other effect.
+//!
+//! A grappling rider also states the grapple (the Giant Crab's Claw: "If the
+//! target is a Medium or smaller creature, it has the Grappled condition (escape
+//! DC 11) from one of two claws"): its escape DC, and how many the claws hold. At
+//! that number a hit grapples no one new.
 
 use std::sync::Arc;
 
@@ -29,6 +34,7 @@ use crate::{
         d20::D20CheckDC,
         effects::{
             effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
+            grapple::GrappleTemplate,
             hooks::ActionResultHook,
         },
         id::{EffectId, EntityIdentifier, ItemId, SpeciesId},
@@ -70,6 +76,10 @@ pub struct AttackRiderDefinition {
     pub effect: EffectId,
     /// How long that effect lasts, e.g. until the end of the target's next turn
     pub lifetime: EffectLifetimeTemplate,
+    /// The grapple the effect holds its target by, for a rider that lays Grappled:
+    /// its escape DC, range, how many it holds and what is tied to it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grapple: Option<GrappleTemplate>,
 }
 
 impl AttackRiderDefinition {
@@ -122,6 +132,13 @@ impl AttackRiderDefinition {
             return;
         }
 
+        if let Some(grapple) = &self.grapple
+            && systems::grapple::held_by(engine_state, actor, source).len()
+                >= usize::from(grapple.holds)
+        {
+            return;
+        }
+
         let resolution = match self.save() {
             Some((saving_throw, dc_value)) => {
                 let mut dc = ModifierMap::default();
@@ -154,16 +171,21 @@ impl AttackRiderDefinition {
                 effect_id: self.effect.clone(),
                 lifetime: self.lifetime,
                 end_condition: None,
+                grapple: self.grapple.clone(),
             },
             Some(context),
             resolution.clone(),
         );
         if let EffectApplicationResult::Added(_) = applied {
+            let mut effects = systems::effects::effect_id_and_children(&self.effect);
+            if let Some(grapple) = &self.grapple {
+                effects.extend(grapple.tied.iter().cloned());
+            }
             engine_state.process_event(Event::action_result_event(
                 EntityIdentifier::from_world(&engine_state.world, target),
                 ActionResultComponent::Effect(EffectResult {
                     resolution,
-                    effects: systems::effects::effect_id_and_children(&self.effect),
+                    effects,
                     result: EffectResultKind::Applied,
                 }),
             ));

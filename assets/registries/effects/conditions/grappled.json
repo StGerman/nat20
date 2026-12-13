@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.condition.grappled",
+    "kind": "debuff",
+    "description": "Grappled: your Speed is 0 and can't increase. You have Disadvantage on attack rolls against any target other than the grappler. You can use your action to try to escape.",
+    "_comment": "SRD 5.2.1, Conditions > Grappled and Rules Glossary > Grappling. The x0 multiplier keeps the Speed at 0 whatever adds to it (Dash). The Disadvantage against anyone but the grappler is core's (systems::grapple), since only the instance knows its grappler; the grapple's escape DC, range and limit ride on the instance (GrappleTemplate), and the grapple ends there when the grappler is Incapacitated, at 0 Hit Points, dead, gone or out of range. Movable (the grappler dragging the held) and release at will are not modelled.",
+    "modifiers": [
+        {
+            "speed": "x0"
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.escape"
+        }
+    ]
+}

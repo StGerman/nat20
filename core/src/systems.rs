@@ -12,6 +12,7 @@ pub mod experience;
 pub mod factions;
 pub mod feats;
 pub mod geometry;
+pub mod grapple;
 pub mod health;
 pub mod helpers;
 pub mod inventory;
