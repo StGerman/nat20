@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.ghoul",
     "name": "Ghoul",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghoul. AC 12 is 10 + Dex 2 with no armour. Bite +4 and 1d6 + 2 Piercing plus 1d6 Necrotic, Claw +4 and 1d4 + 2 Slashing, from Dexterity (Finesse) and PB +2; Bite is held in the main hand and Claw in the off hand, so both are melee attacks. Multiattack (one Bite and one Claw) is effect.monster.ghoul_multiattack; the Claw's DC 10 Constitution save against Paralyzed is effect.monster.ghoul_claw_paralysis. Immunity to Poison damage is effect.monster.poison_immunity; it is immune to the Charmed, Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghoul. AC 12 is 10 + Dex 2 with no armour. Bite +4 and 1d6 + 2 Piercing plus 1d6 Necrotic, Claw +4 and 1d4 + 2 Slashing, from Dexterity (Finesse) and PB +2; Bite is held in the main hand and Claw in the off hand, so both are melee attacks. Multiattack (two Bites) is effect.monster.ghoul_multiattack, and a Claw is an Action of its own; the Claw's DC 10 Constitution save against Paralyzed is effect.monster.ghoul_claw_paralysis. Immunity to Poison damage is effect.monster.poison_immunity; it is immune to the Charmed, Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
     "size": "medium",
     "creature_type": "undead",
     "challenge_rating": "1",

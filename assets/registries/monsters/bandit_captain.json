@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.bandit_captain",
     "name": "Bandit Captain",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bandit Captain. AC 15 comes from the gear (Studded Leather 12 + Dex 3). Scimitar +5 and 1d6 + 3 from Dexterity (Finesse) and PB +2; Pistol (item.bandit_captain_pistol) +5 and 1d10 + 3, range 30/90 ft. Multiattack (three attacks, Scimitar or Pistol in any combination) is effect.fighter.two_extra_attacks. Saves Str +4, Dex +5, Wis +2 and Athletics +4, Deception +4 are proficiency. Parry is left out: core has no reaction that adds to AC against one melee hit. Medium or Small: Medium here.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bandit Captain. AC 15 comes from the gear (Studded Leather 12 + Dex 3). Scimitar +5 and 1d6 + 3 from Dexterity (Finesse) and PB +2; Pistol (item.bandit_captain_pistol) +5 and 1d10 + 3, range 30/90 ft. Multiattack (two attacks, Scimitar or Pistol in any combination) is effect.extra_attack. Saves Str +4, Dex +5, Wis +2 and Athletics +4, Deception +4 are proficiency. Parry is left out: core has no reaction that adds to AC against one melee hit. Medium or Small: Medium here.",
     "size": "medium",
     "creature_type": "humanoid",
     "challenge_rating": "2",
@@ -33,7 +33,7 @@
         "nat20_core::item.bandit_captain_pistol"
     ],
     "effects": [
-        "nat20_core::effect.fighter.two_extra_attacks"
+        "nat20_core::effect.extra_attack"
     ],
     "factions": [
         "nat20_core::faction.bandits"

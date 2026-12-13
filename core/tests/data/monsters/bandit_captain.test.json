@@ -1,7 +1,7 @@
 {
     "source": "bandit-captain",
     "entries": {
-        "Multiattack": "nat20_core::effect.fighter.two_extra_attacks",
+        "Multiattack": "nat20_core::effect.extra_attack",
         "Scimitar": "nat20_core::item.scimitar",
         "Pistol": "nat20_core::item.bandit_captain_pistol"
     },

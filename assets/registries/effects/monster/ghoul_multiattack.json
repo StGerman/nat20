@@ -1,17 +1,13 @@
 {
     "id": "nat20_core::effect.monster.ghoul_multiattack",
     "kind": "buff",
-    "description": "The ghoul makes one Bite attack and one Claw attack.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghoul, Multiattack.",
+    "description": "The ghoul makes two Bite attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghoul, Multiattack. The Claw is not in it: it is an Action of its own.",
     "multiattack": {
         "attacks": [
             {
                 "weapon": "nat20_core::item.ghoul_bite",
-                "count": 1
-            },
-            {
-                "weapon": "nat20_core::item.ghoul_claw",
-                "count": 1
+                "count": 2
             }
         ]
     }

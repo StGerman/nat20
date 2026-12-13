@@ -325,16 +325,19 @@
             ]
         },
         "AttackRiderDefinition": {
-            "description": "What a hit with one weapon does besides its damage: a saving throw against a\nfixed DC, and an effect on a failure.",
+            "description": "What a hit with one weapon does besides its damage: an effect, either on every\nhit or on a failed saving throw against a fixed DC.",
             "type": "object",
             "properties": {
                 "dc": {
-                    "description": "The DC the stat block states",
-                    "type": "integer",
+                    "description": "The DC the stat block states; given exactly when `saving_throw` is",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
                     "format": "int32"
                 },
                 "effect": {
-                    "description": "The effect a failed save applies, e.g. `effect.condition.paralyzed`",
+                    "description": "The effect the rider applies, e.g. `effect.condition.paralyzed`",
                     "allOf": [
                         {
                             "$ref": "#/definitions/EffectId"
@@ -349,9 +352,23 @@
                         }
                     ]
                 },
+                "max_size": {
+                    "description": "Targets larger than this are not subjected to the rider (the Brown Bear's\nClaw: \"a Large or smaller creature\"); no limit when absent",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/CreatureSize"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "saving_throw": {
-                    "description": "The saving throw the target makes",
-                    "type": "string",
+                    "description": "The saving throw the target makes; with none, every hit applies the effect",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
                     "examples": [
                         "dexterity",
                         "constitution",
@@ -386,8 +403,6 @@
             },
             "required": [
                 "weapon",
-                "saving_throw",
-                "dc",
                 "effect",
                 "lifetime"
             ]
@@ -469,6 +484,17 @@
                         "modifier"
                     ]
                 }
+            ]
+        },
+        "CreatureSize": {
+            "type": "string",
+            "enum": [
+                "tiny",
+                "small",
+                "medium",
+                "large",
+                "huge",
+                "gargantuan"
             ]
         },
         "CreatureType": {
