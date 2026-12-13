@@ -1,0 +1,9 @@
+{
+    "source": "tiger",
+    "entries": {
+        "Rend": "nat20_core::item.tiger_rend",
+        "Nimble Escape": "nat20_core::effect.monster.nimble_escape",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

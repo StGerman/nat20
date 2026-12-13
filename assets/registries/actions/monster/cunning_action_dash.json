@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.monster.cunning_action_dash",
+    "description": "The creature takes the Dash action as a Bonus Action: it gains extra movement equal to its Speed for the current turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Spy, Cunning Action: Dash, Disengage or Hide as a Bonus Action. This is the Dash half; the Disengage half is action.monster.nimble_escape, and Hide is out of scope.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.dash",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

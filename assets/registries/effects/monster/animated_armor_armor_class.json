@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.animated_armor_armor_class",
+    "kind": "buff",
+    "description": "The Animated Armor's Armor Class is 18, eight more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Animated Armor: AC 18 with Dex 11 and no Gear; the armor is its body. The +8 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+8"
+        }
+    ]
+}

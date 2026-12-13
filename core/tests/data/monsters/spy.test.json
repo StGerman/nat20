@@ -1,0 +1,11 @@
+{
+    "source": "spy",
+    "entries": {
+        "Shortsword": "nat20_core::item.spy_shortsword",
+        "Hand Crossbow": "nat20_core::item.spy_hand_crossbow",
+        "Cunning Action": "nat20_core::effect.monster.cunning_action"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.spy",
+    "name": "Spy",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Spy. AC 12 is 10 + Dex 2 with no armour. Shortsword +4 (Finesse) and Hand Crossbow +4, range 30/120 ft., each 1d6 + 2 Piercing plus 2d6 Poison from Dexterity and PB +2 (item.spy_shortsword, item.spy_hand_crossbow). Cunning Action is effect.monster.cunning_action: Dash or Disengage as a Bonus Action; Hide is out of scope. Initiative +4 is proficiency in Initiative. Deception +5, Insight +4 and Sleight of Hand +4 are proficiency; Investigation +5, Perception +6 and Stealth +6 are expertise. Thieves' Tools are not carried. The Climb Speed is out of scope. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 27,
+        "dice": "6d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 12,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "skills": {
+        "deception": "proficient",
+        "insight": "proficient",
+        "investigation": "expertise",
+        "perception": "expertise",
+        "sleight_of_hand": "proficient",
+        "stealth": "expertise",
+        "initiative": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.spy_shortsword",
+        "nat20_core::item.spy_hand_crossbow"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.cunning_action"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.tiger",
+    "name": "Tiger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Tiger. AC 13 is 10 + Dex 3 with no armour. Rend +5 and 2d6 + 3 Slashing from Strength and PB +2; the Rend knocking a Large or smaller creature Prone (no save) is effect.monster.tiger_rend_prone. Perception +3 is proficiency; Stealth +7 is expertise. Nimble Escape is effect.monster.nimble_escape, the Goblin Warrior's: its Disengage half only, Hide is out of scope. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 30,
+        "dice": "4d10 + 8"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 16,
+        "constitution": 14,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.tiger_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.tiger_rend_prone",
+        "nat20_core::effect.monster.nimble_escape"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

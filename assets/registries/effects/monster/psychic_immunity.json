@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.psychic_immunity",
+    "kind": "buff",
+    "description": "Immunity to Psychic damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Immunities: Psychic' line of a stat block (Animated Armor).",
+    "modifiers": [
+        {
+            "resistance": "psychic immunity"
+        }
+    ]
+}

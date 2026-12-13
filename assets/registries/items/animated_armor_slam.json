@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Animated Armor's Slam (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d6 Bludgeoning damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.animated_armor_slam",
+        "name": "Slam",
+        "description": "The armor's gauntleted fist.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}
