@@ -1,0 +1,12 @@
+{
+    "source": "brown-bear",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.brown_bear_multiattack",
+        "Bite": "nat20_core::item.brown_bear_bite",
+        "Claw": "nat20_core::item.brown_bear_claw",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

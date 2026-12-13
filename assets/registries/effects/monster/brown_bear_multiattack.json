@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.brown_bear_multiattack",
+    "kind": "buff",
+    "description": "The bear makes one Bite attack and one Claw attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Brown Bear, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.brown_bear_bite",
+                "count": 1
+            },
+            {
+                "weapon": "nat20_core::item.brown_bear_claw",
+                "count": 1
+            }
+        ]
+    }
+}
