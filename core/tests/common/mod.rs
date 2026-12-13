@@ -10,6 +10,7 @@ use nat20_core::{
     components::{
         actions::action::{
             ActionCondition, ActionContext, ActionPayloadComponent, AttackRollProvider,
+            DamageOnFailure,
         },
         d20::D20CheckDC,
         id::{ActionId, MonsterId},
@@ -115,7 +116,8 @@ pub fn attack_riders(engine_state: &EngineState, monster: Entity) -> Vec<(String
 
 /// Compares each block's attacks (bonus, damage dice and type, as the engine
 /// derives them from its weapon) and each seed save (the `attack_rider` on the
-/// attack it names: ability and DC) with its seed row (rule B5). Block id ->
+/// attack it names: ability and DC; or the action that carries it: ability, DC,
+/// damage dice and type, and half damage on a success) with its seed row (rule B5). Block id ->
 /// seed row.
 pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
     let seed = seed();
@@ -181,7 +183,27 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
                     let (_, ability, dc) = riders.remove(at);
                     (ability, dc)
                 }
-                None => action_save(&engine_state, monster, &entries, block, entry),
+                None => {
+                    let save_action = action_save(&engine_state, monster, &entries, block, entry);
+                    if let Some(damage) = save.get("damage") {
+                        let stated: Vec<(i32, i32, Value)> = damage
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|part| {
+                                let (min, max) = range(part["dice"].as_str().unwrap());
+                                (min, max, part["type"].clone())
+                            })
+                            .collect();
+                        assert_eq!(save_action.damage, stated, "{block} {entry} save damage");
+                        assert_eq!(
+                            Value::from(save_action.half_on_success),
+                            save["half_on_success"],
+                            "{block} {entry} half damage on a success"
+                        );
+                    }
+                    (save_action.ability, save_action.dc)
+                }
             };
             assert_eq!(ability, save["ability"], "{block} {entry} save ability");
             assert_eq!(
@@ -259,15 +281,27 @@ fn entry_action<'a>(
         .unwrap_or_else(|| panic!("{block} {entry}: no action {id}"))
 }
 
-/// The saving throw ability and DC of the action that carries `entry`, as the
-/// engine evaluates it for the spawned monster.
+/// What a save action makes and deals, as the engine evaluates it for the
+/// spawned monster.
+struct SaveAction {
+    ability: Value,
+    dc: i32,
+    /// Each damage part: lowest and highest roll and damage type.
+    damage: Vec<(i32, i32, Value)>,
+    /// Whether a successful save still takes half the damage.
+    half_on_success: bool,
+}
+
+/// The saving throw ability and DC of the action that carries `entry`, and the
+/// damage it deals on a failure, as the engine evaluates them for the spawned
+/// monster.
 fn action_save(
     engine_state: &EngineState,
     monster: Entity,
     entries: &HashMap<String, String>,
     block: &str,
     entry: &str,
-) -> (Value, i32) {
+) -> SaveAction {
     let action = entry_action(entries, block, entry);
     let phases = action.kind.phases(None);
     let saving_throw = phases
@@ -282,7 +316,29 @@ fn action_save(
         panic!("{block} {entry}: not a saving throw DC");
     };
     let ability = Value::from(saving_throw.to_string().to_lowercase());
-    (ability, dc.total())
+    let mut damage = Vec::new();
+    let mut half_on_success = false;
+    for component in phases.iter().flat_map(|phase| phase.payload.components()) {
+        if let ActionPayloadComponent::Damage {
+            damage: roll,
+            damage_on_failure,
+        } = component
+        {
+            let roll = roll(&engine_state.world, monster, &ActionContext::empty());
+            damage.extend(
+                roll.min_max_rolls()
+                    .into_iter()
+                    .map(|(min, max, kind)| (min, max, serde_json::to_value(kind).unwrap())),
+            );
+            half_on_success |= matches!(damage_on_failure, Some(DamageOnFailure::Half));
+        }
+    }
+    SaveAction {
+        ability,
+        dc: dc.total(),
+        damage,
+        half_on_success,
+    }
 }
 
 /// The escape DC of the grapple the action that carries `entry` lays.

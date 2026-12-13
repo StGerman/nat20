@@ -192,6 +192,13 @@ pub enum AreaShapeDefinition {
         width: LengthExpressionDefinition,
     },
     Actor,
+    /// An Emanation, e.g. a monster's 10-foot cloud: it extends `distance` in every
+    /// direction from the creature's space, not from its centre, so it is a sphere
+    /// whose radius is `distance` plus the creature's own radius. Use it with
+    /// `fixed_on_actor`; the creature itself is left out by `not_self`.
+    Emanation {
+        distance: LengthExpressionDefinition,
+    },
 }
 
 impl Evaluable for AreaShapeDefinition {
@@ -226,6 +233,17 @@ impl Evaluable for AreaShapeDefinition {
                 length: length.evaluate(world, entity, context, variables)?,
                 width: width.evaluate(world, entity, context, variables)?,
             }),
+            AreaShapeDefinition::Emanation { distance } => {
+                let Some((actor_shape, _)) = systems::geometry::get_shape(world, entity) else {
+                    return Err(EvaluationError::Other(
+                        "Actor does not have a shape, cannot use an 'emanation' area".to_string(),
+                    ));
+                };
+                Ok(AreaShape::Sphere {
+                    radius: distance.evaluate(world, entity, context, variables)?
+                        + Length::new::<meter>(actor_shape.radius),
+                })
+            }
             AreaShapeDefinition::Actor => {
                 let Some((actor_shape, _)) = systems::geometry::get_shape(world, entity) else {
                     return Err(EvaluationError::Other(

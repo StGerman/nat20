@@ -1,0 +1,71 @@
+{
+    "id": "nat20_core::action.monster.dretch_fetid_cloud",
+    "description": "Constitution Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the dretch. Failure: The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions.",
+    "summary": "The dretch lets out a stinking cloud around itself: each creature within 10 feet that fails a Constitution saving throw is poisoned until the end of its next turn. Once a day.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dretch, Fetid Cloud (1/Day). DC 11 is 8 + Constitution 1 + PB 2. A success has no effect. 1/Day is the action's cooldown, regained on a Long Rest. The dretch itself is not in its cloud (not_self).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.fetid_cloud_poisoned",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "10 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "long_rest",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
