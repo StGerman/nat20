@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.pony",
+    "name": "Pony",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pony. AC 10 is 10 + Dex 0 with no armour. Hooves +4 and 1d4 + 2 Bludgeoning from Strength and PB +2. The Strength save +4 is proficiency. A working animal, so the townsfolk faction, as the Draft Horse.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 7
+    },
+    "skills": {},
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.pony_hooves"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

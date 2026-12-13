@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.warrior_infantry",
+    "name": "Warrior Infantry",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Warrior Infantry. AC 13 comes from the gear (Chain Shirt 13 + Dex 0). Spear +3 and 1d6 + 1 from Strength and PB +2, thrown 20/60 ft.: item.warrior_infantry_spear, a Spear that is not Versatile, since with no Shield the engine would wield a Spear in both hands for 1d8 + 1, which the block does not state. Pack Tactics is effect.monster.pack_tactics, as the Wolf's. Medium or Small: Medium here. Soldiers, so the townsfolk faction, as the Guard.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 9,
+        "dice": "2d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 13,
+        "dexterity": 11,
+        "constitution": 11,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 8
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.chain_shirt",
+        "nat20_core::item.warrior_infantry_spear"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.pack_tactics"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

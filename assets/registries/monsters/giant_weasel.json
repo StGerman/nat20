@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.giant_weasel",
+    "name": "Giant Weasel",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Weasel. AC 13 is 10 + Dex 3 with no armour. The finesse Bite is +5 and 1d4 + 3 from Dexterity and PB +2 (Strength 0 would give +2). Acrobatics +5, Perception +3 and Stealth +5 are proficiency. Darkvision 60 ft. is effect.senses.darkvision_60; Climb 30 ft. is out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 9,
+        "dice": "2d8"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 17,
+        "constitution": 10,
+        "intelligence": 4,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {
+        "acrobatics": "proficient",
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_weasel_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.cultist",
+    "name": "Cultist",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Cultist. AC 12 comes from the gear (Leather Armor 11 + Dex 1). Ritual Sickle +3 and 1d4 + 1 Slashing from Dexterity (item.cultist_ritual_sickle is Finesse: Strength 0 would give +2 and 1d4) plus a flat 1 Necrotic damage. Deception +2 and Religion +2 are proficiency; the Wisdom save +2 is proficiency. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 9,
+        "dice": "2d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 12,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skills": {
+        "deception": "proficient",
+        "religion": "proficient"
+    },
+    "saving_throws": {
+        "wisdom": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.cultist_ritual_sickle"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

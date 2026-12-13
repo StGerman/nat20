@@ -1,0 +1,8 @@
+{
+    "source": "warrior-infantry",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Spear": "nat20_core::item.warrior_infantry_spear"
+    },
+    "dropped": {}
+}
