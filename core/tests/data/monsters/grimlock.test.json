@@ -1,0 +1,10 @@
+{
+    "source": "grimlock",
+    "entries": {
+        "Bone Cudgel": "nat20_core::item.grimlock_bone_cudgel"
+    },
+    "dropped": {
+        "Climb Speed": "walls",
+        "Blindsight": "own-hero"
+    }
+}

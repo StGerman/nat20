@@ -1,0 +1,7 @@
+{
+    "source": "riding-horse",
+    "entries": {
+        "Hooves": "nat20_core::item.riding_horse_hooves"
+    },
+    "dropped": {}
+}

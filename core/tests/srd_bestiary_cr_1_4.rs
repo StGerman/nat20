@@ -1,8 +1,11 @@
-//! The SRD bestiary's CR 1/4 blocks that need a save action (ENG-63 part 2):
-//! the Dretch. `stat_blocks_match_the_srd` already compares its numbers; this
-//! file compares its attack and its save action (ability, DC, damage) with the
-//! seed (B5), and tests each clause of Fetid Cloud and the 10-foot Emanation
-//! it fills (B6).
+//! The SRD bestiary's CR 1/4 blocks: the Dretch (ENG-63 part 2) and the
+//! batch of MON-16, Axe Beak, Elk, Giant Badger, Giant Centipede, Giant
+//! Lizard, Giant Venomous Snake, Grimlock, Panther and Riding Horse.
+//! `stat_blocks_match_the_srd` already compares their numbers; this file
+//! compares their attacks and the Dretch's save action (ability, DC, damage)
+//! with the seed (B5), and tests each clause of Fetid Cloud and the 10-foot
+//! Emanation it fills, and each trait or action of the batch that uses a rule
+//! (B6).
 
 extern crate nat20_core;
 
@@ -12,7 +15,8 @@ use nat20_core::{
     components::{
         ability::Ability,
         d20::{D20CheckKind, D20CheckOutcome},
-        damage::{DamageResistances, DamageType, MitigationOperation},
+        damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
+        items::equipment::weapon::{MELEE_RANGE_REACH, WeaponKind},
         resource::ResourceAmount,
         resource::ResourceMap,
         saving_throw::SavingThrowKind,
@@ -23,7 +27,18 @@ use nat20_core::{
 };
 
 /// Block id -> seed row.
-const CR_1_4: &[(&str, &str)] = &[("dretch", "dretch")];
+const CR_1_4: &[(&str, &str)] = &[
+    ("axe_beak", "axe-beak"),
+    ("dretch", "dretch"),
+    ("elk", "elk"),
+    ("giant_badger", "giant-badger"),
+    ("giant_centipede", "giant-centipede"),
+    ("giant_lizard", "giant-lizard"),
+    ("giant_venomous_snake", "giant-venomous-snake"),
+    ("grimlock", "grimlock"),
+    ("panther", "panther"),
+    ("riding_horse", "riding-horse"),
+];
 
 const FETID_CLOUD: &str = "action.monster.dretch_fetid_cloud";
 const FETID_POISONED: &str = "effect.monster.fetid_cloud_poisoned";
@@ -281,4 +296,175 @@ fn the_dretch_resists_cold_fire_and_lightning_and_is_immune_to_poison() {
         operation(DamageType::Poison),
         Some(MitigationOperation::Immunity)
     );
+}
+
+const PRONE: &str = "effect.condition.prone";
+const MELEE_ATTACK_ROLL: D20CheckKind =
+    D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
+
+#[test]
+fn the_elk_the_giant_badger_the_giant_lizard_and_the_panther_see_60_feet_in_the_dark() {
+    for block in ["elk", "giant_badger", "giant_lizard", "panther"] {
+        let mut engine_state = fixtures::engine::engine_state();
+        let entity = common::spawn(&mut engine_state, block);
+        assert_eq!(
+            systems::vision::darkvision_feet(&engine_state, entity),
+            60,
+            "{block}"
+        );
+    }
+}
+
+#[test]
+fn the_elk_s_charge_knocks_its_target_prone() {
+    // SRD 5.2.1, Elk, Ram: "If the target is a Large or smaller creature and the
+    // elk moved 20+ feet straight toward it immediately before the hit, the
+    // target takes an extra 3 (1d6) Bludgeoning damage and has the Prone
+    // condition."
+    let probe = elk_and_fighter(0.0);
+    let reach = radius(&probe, "elk") + radius(&probe, "fighter") + 0.5;
+    let end = 12.0 - reach;
+    for (walk, prone) in [(true, true), (false, false)] {
+        let mut scenario = elk_and_fighter(if walk { end - 8.0 } else { end });
+        if walk {
+            scenario.movement("elk", [end, 0.0, 0.0]);
+        }
+        let before = scenario.probe("fighter").hp();
+        scenario
+            .probe("elk")
+            .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+            .act("action.melee_attack")
+            .target_entity("fighter")
+            .perform();
+        let lost = before - scenario.probe("fighter").hp();
+        let (low, high) = if walk { (5, 15) } else { (4, 9) };
+        assert!((low..=high).contains(&lost), "charged: {walk}, lost {lost}");
+        assert_eq!(
+            scenario.probe("fighter").has_effect(PRONE),
+            prone,
+            "charged: {walk}"
+        );
+    }
+}
+
+/// A level 5 fighter at x = 12 meters and an elk at `x`, each on its own turn
+/// clock.
+fn elk_and_fighter(x: f32) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([12.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("elk", "monster.elk")
+        .position([x, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+/// A level 5 fighter at the origin and `monster` beside it, each on its own
+/// turn clock.
+fn fighter_and(handle: &str, monster: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster(handle, monster)
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+#[test]
+fn the_giant_centipede_s_bite_poisons_until_the_start_of_its_next_turn() {
+    // SRD 5.2.1, Giant Centipede, Bite: "Hit: 4 (1d4 + 2) Piercing damage, and
+    // the target has the Poisoned condition until the start of the centipede's
+    // next turn."
+    // In an encounter, so the centipede's turn boundaries reach the fighter's
+    // effects
+    let mut scenario = fighter_and("centipede", "monster.giant_centipede");
+    scenario
+        .encounter()
+        .initiative_order(vec!["centipede", "fighter"])
+        .build();
+    let current = |scenario: &Scenario| {
+        scenario
+            .engine_state
+            .encounter_for_entity(scenario.entity("fighter"))
+            .unwrap()
+            .current_entity()
+    };
+    assert_eq!(current(&scenario), scenario.entity("centipede"));
+    scenario
+        .probe("centipede")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    // The centipede has spent its action, so the turn has passed to the
+    // fighter, who is still poisoned on it
+    assert_eq!(current(&scenario), scenario.entity("fighter"));
+    scenario.probe("fighter").assert_effect(POISONED);
+    // The fighter's turn ends and the centipede's next one starts
+    scenario.probe("fighter").end_turn();
+    assert_eq!(current(&scenario), scenario.entity("centipede"));
+    scenario.probe("fighter").assert_no_effect(POISONED);
+
+    let mut scenario = fighter_and("centipede", "monster.giant_centipede");
+    scenario
+        .probe("centipede")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Failure)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    scenario.probe("fighter").assert_no_effect(POISONED);
+}
+
+#[test]
+fn the_giant_badger_resists_poison() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let badger = common::spawn(&mut engine_state, "giant_badger");
+    let resistances =
+        systems::helpers::get_component::<DamageResistances>(&engine_state.world, badger);
+    assert_eq!(
+        resistances
+            .effective_resistance(DamageType::Poison)
+            .map(|effect| effect.operation),
+        Some(MitigationOperation::Resistance)
+    );
+}
+
+#[test]
+fn the_giant_venomous_snake_s_bite_reaches_10_feet() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let snake = common::spawn(&mut engine_state, "giant_venomous_snake");
+    let (_, context) = common::weapon_slot(&engine_state, snake, "melee", "Bite");
+    assert_eq!(
+        systems::loadout::attack_targeting_range(&engine_state.world, snake, &context),
+        *MELEE_RANGE_REACH
+    );
+}
+
+#[test]
+fn the_panther_disengages_as_a_bonus_action() {
+    // SRD 5.2.1, Panther, Nimble Escape: "The panther takes the Disengage or Hide
+    // action." Only the Disengage half is modelled; Hide is out of scope.
+    let mut scenario = fighter_and("panther", "monster.panther");
+    scenario
+        .probe("panther")
+        .assert_action_available("action.monster.nimble_escape")
+        .act("action.monster.nimble_escape")
+        .perform();
+    // The Bonus Action is spent, so it takes no second one this turn
+    scenario.probe("panther").assert_effect("effect.disengage");
+    scenario
+        .probe("panther")
+        .assert_action_unavailable("action.monster.nimble_escape");
 }

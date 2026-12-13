@@ -1,0 +1,10 @@
+{
+    "source": "giant-venomous-snake",
+    "entries": {
+        "Bite": "nat20_core::item.giant_venomous_snake_bite"
+    },
+    "dropped": {
+        "Swim Speed": "water",
+        "Blindsight": "own-hero"
+    }
+}

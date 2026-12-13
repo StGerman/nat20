@@ -1,0 +1,7 @@
+{
+    "source": "axe-beak",
+    "entries": {
+        "Beak": "nat20_core::item.axe_beak_beak"
+    },
+    "dropped": {}
+}

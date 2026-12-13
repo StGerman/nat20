@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Giant Badger's Bite (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 2d4 Piercing damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_badger_bite",
+        "name": "Bite",
+        "description": "The badger's teeth.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d4",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

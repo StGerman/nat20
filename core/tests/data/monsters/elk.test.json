@@ -1,0 +1,8 @@
+{
+    "source": "elk",
+    "entries": {
+        "Ram": "nat20_core::item.elk_ram",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}
