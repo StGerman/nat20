@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural or monster weapon: the Bandit Captain's Pistol (SRD 5.2.1, CC-BY-4.0), range 30/90 ft.; the stat block's attack has no Loading or Ammunition. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.bandit_captain_pistol",
+        "name": "Pistol",
+        "description": "A pistol, fired as the stat block's ranged attack.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Range (9.144 / 27.432 m)"
+    ],
+    "damage": [
+        [
+            "1d10",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

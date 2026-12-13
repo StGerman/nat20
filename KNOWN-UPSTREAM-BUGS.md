@@ -21,6 +21,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | A creature with a granted spell (from an item, feat, species or effect) can't be saved: the spellbook's granted spells are a map keyed by an enum, and JSON map keys must be strings | `components/spells/spellbook.rs`, `Spellbook::granted` | Seen | Fixed, `bb534b8` (core #106) |
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
 | Temporary Hit Points never end: nothing clears them at the end of a Long Rest, and the effect modifier's Unapply arm can't run (it waits for an action context an ending effect never has), so Temporary Hit Points from False Life or Adrenaline Rush outlast every rest | `systems/time.rs`, `on_rest_end`; `registry/serialize/effect.rs`, `EffectModifier::TemporaryHitPoints` | Seen (Long Rest), Read (Unapply) | Fixed for the Long Rest, `a28af78` (core #107); the dead Unapply arm is left as upstream wrote it, since the SRD keeps them past their effect |
+| The Shortsword deals Slashing damage; SRD 5.2.1: 1d6 Piercing | `items/shortsword.json` | Seen (the MON-13 pilot's attack comparison, Skeleton) | Fixed in the MON-13 pilot PR |
 
 ## Keeping it current
 

@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.skeleton",
+    "name": "Skeleton",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Skeleton. AC 14 is 10 + Dex 3 + 1 from effect.monster.skeleton_armor_class (its Gear holds no armour). Shortsword +5 and 1d6 + 3 from Dexterity (Finesse) and PB +2; Shortbow +5 and 1d6 + 3, range 80/320 ft. Immunity to Poison damage is effect.monster.poison_immunity and Vulnerability to Bludgeoning is effect.monster.bludgeoning_vulnerability; it is immune to the Exhaustion and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 13,
+        "dice": "2d8 + 4"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 16,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 8,
+        "charisma": 5
+    },
+    "skills": {},
+    "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.shortsword",
+        "nat20_core::item.shortbow"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.skeleton_armor_class",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.bludgeoning_vulnerability"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

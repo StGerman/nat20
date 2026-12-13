@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.poison_immunity",
+    "kind": "buff",
+    "description": "Immunity to Poison damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Immunities: Poison' line of a stat block (Skeleton).",
+    "modifiers": [
+        {
+            "resistance": "poison immunity"
+        }
+    ]
+}
