@@ -290,8 +290,16 @@ impl From<EffectDefinition> for Effect {
 
         // Build pre_damage_roll hooks
         {
-            if !definition.pre_damage_roll.is_empty() {
-                let hooks = collect_effect_hooks(&definition.pre_damage_roll, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.pre_damage_roll, &effect_id);
+            // An attack rider's damage (the Elk's charge: "an extra 3 (1d6)
+            // Bludgeoning damage")
+            hooks.extend(
+                definition
+                    .attack_rider
+                    .as_ref()
+                    .and_then(|rider| rider.pre_damage_roll(&effect_id)),
+            );
+            if !hooks.is_empty() {
                 effect.pre_damage_roll = Some(DamageRollHookDefinition::combine_hooks(hooks));
             }
         }

@@ -2,6 +2,7 @@
 
 use std::{collections::HashMap, ops::Deref};
 
+use parry3d::na::Point3;
 use serde::{Deserialize, Serialize};
 use tracing::warn;
 use uom::si::{f32::Length, length::meter};
@@ -27,6 +28,18 @@ pub struct Speed {
 
     free_movement_multipliers: HashMap<ModifierSource, f32>,
     free_movement_used: f32,
+
+    /// The points the creature has walked through since its last action began
+    /// this turn, oldest first: where the walk started, then each step's end. A
+    /// step that doesn't start where the last one ended (the creature was moved
+    /// some other way) starts a new walk. Turn state, as `moved_this_turn` is.
+    #[serde(default, skip)]
+    walk: Vec<Point3<f32>>,
+    /// The walk that came right before the action now resolving: `walk` as it
+    /// stood when that action began. A charge rider reads it ("moved 20+ feet
+    /// straight toward it immediately before the hit").
+    #[serde(default, skip)]
+    walk_before_action: Vec<Point3<f32>>,
 }
 
 impl Speed {
@@ -41,6 +54,8 @@ impl Speed {
             moved_this_turn: 0.0,
             free_movement_multipliers: HashMap::new(),
             free_movement_used: 0.0,
+            walk: Vec::new(),
+            walk_before_action: Vec::new(),
         }
     }
 
@@ -92,6 +107,39 @@ impl Speed {
     pub fn reset(&mut self) {
         self.moved_this_turn = 0.0;
         self.free_movement_used = 0.0;
+        self.walk.clear();
+        self.walk_before_action.clear();
+    }
+
+    /// Records one step of a walk, from `from` to `to`. A step that doesn't start
+    /// where the walk ended starts a new walk. Only the last [`MAX_WALK_POINTS`]
+    /// points are kept, more than any charge needs.
+    pub fn record_step(&mut self, from: Point3<f32>, to: Point3<f32>) {
+        let continues = self
+            .walk
+            .last()
+            .is_some_and(|last| (last - from).norm() <= WALK_JOIN_TOLERANCE);
+        if !continues {
+            self.walk.clear();
+            self.walk.push(from);
+        }
+        self.walk.push(to);
+        if self.walk.len() > MAX_WALK_POINTS {
+            let excess = self.walk.len() - MAX_WALK_POINTS;
+            self.walk.drain(..excess);
+        }
+    }
+
+    /// Called as an action begins: the walk so far becomes the walk before this
+    /// action, and a new walk starts empty. So an action taken between a walk and
+    /// an attack leaves that attack with no walk before it.
+    pub fn begin_action(&mut self) {
+        self.walk_before_action = std::mem::take(&mut self.walk);
+    }
+
+    /// The walk right before the action now resolving, oldest point first.
+    pub fn walk_before_action(&self) -> &[Point3<f32>] {
+        &self.walk_before_action
     }
 
     pub fn add_free_movement_multiplier<T>(&mut self, source: ModifierSource, value: T)
@@ -126,6 +174,11 @@ impl Speed {
         &self.free_movement_multipliers
     }
 }
+
+/// How many points of a walk [`Speed`] keeps.
+pub const MAX_WALK_POINTS: usize = 64;
+/// How close, in meters, a step must start to where the walk ended to continue it.
+const WALK_JOIN_TOLERANCE: f32 = 0.01;
 
 impl Default for Speed {
     fn default() -> Self {

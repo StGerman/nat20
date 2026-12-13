@@ -698,6 +698,11 @@ fn move_new_position(
 ) {
     systems::geometry::teleport_to(&mut engine_state.world, entity, new_position);
 
+    // The walk is kept in and out of combat, so a creature that walks up and
+    // attacks as a fight begins has its walk before the hit (a charge rider)
+    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity)
+        .record_step(from_position, *new_position);
+
     if systems::combat::is_in_combat(&engine_state, entity) {
         let distance_moved = Length::new::<meter>((new_position - from_position).norm());
         systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity)

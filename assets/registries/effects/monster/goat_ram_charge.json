@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.monster.goat_ram_charge",
+    "kind": "buff",
+    "description": "The Ram deals 2 (1d4) Bludgeoning damage instead of 1 if the goat moved 20+ feet straight toward the target immediately before the hit.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goat, Ram: \"Hit: 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit.\" A charging attack rider whose 1d4 replaces the flat 1; it lays no effect.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.goat_ram",
+        "charge": {
+            "feet": 20
+        },
+        "damage": {
+            "dice": "1d4",
+            "damage_type": "bludgeoning",
+            "replaces": true
+        }
+    }
+}
