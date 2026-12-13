@@ -1,0 +1,12 @@
+{
+    "source": "knight",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Greatsword": "nat20_core::item.knight_greatsword",
+        "Heavy Crossbow": "nat20_core::item.knight_heavy_crossbow",
+        "Immunity: Frightened": "condition_immunities.frightened"
+    },
+    "dropped": {
+        "Parry": "none"
+    }
+}

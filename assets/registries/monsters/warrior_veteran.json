@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.warrior_veteran",
+    "name": "Warrior Veteran",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Warrior Veteran. AC 17 comes from the gear (Splint Armor 17). Greatsword +5 and 2d6 + 3 Slashing from Strength and PB +2; Heavy Crossbow (item.warrior_veteran_heavy_crossbow) +3 and 2d10 + 1 Piercing, range 100/400 ft., from Dexterity and PB +2. Multiattack (two Greatsword or Heavy Crossbow attacks) is effect.extra_attack. Athletics +5 and Perception +2 are proficiency. Initiative +3 is proficiency in Initiative. Parry is left out: core has no reaction that adds to AC against one melee hit. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 65,
+        "dice": "10d8 + 20"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skills": {
+        "athletics": "proficient",
+        "perception": "proficient",
+        "initiative": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.splint_armor",
+        "nat20_core::item.greatsword",
+        "nat20_core::item.warrior_veteran_heavy_crossbow"
+    ],
+    "effects": [
+        "nat20_core::effect.extra_attack"
+    ],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

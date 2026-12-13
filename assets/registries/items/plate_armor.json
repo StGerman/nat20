@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Armor table: Plate Armor, Heavy Armor, AC 18, Strength 15, Stealth Disadvantage, 65 lb., 1,500 GP. Worn by the Knight. Core has no Strength requirement for armour (as Chain Mail).",
+    "item": {
+        "id": "nat20_core::item.plate_armor",
+        "name": "Plate Armor",
+        "description": "Interlocking shaped metal plates covering the entire body.",
+        "weight": "65 lb",
+        "value": "1500 GP",
+        "rarity": "common"
+    },
+    "armor_type": "heavy",
+    "armor_class": 18,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

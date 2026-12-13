@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Armor table: Splint Armor, Heavy Armor, AC 17, Strength 15, Stealth Disadvantage, 60 lb., 200 GP. Worn by the Warrior Veteran. Core has no Strength requirement for armour (as Chain Mail).",
+    "item": {
+        "id": "nat20_core::item.splint_armor",
+        "name": "Splint Armor",
+        "description": "Narrow vertical strips of metal riveted to a backing of leather.",
+        "weight": "60 lb",
+        "value": "200 GP",
+        "rarity": "common"
+    },
+    "armor_type": "heavy",
+    "armor_class": 17,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}
