@@ -122,6 +122,66 @@ impl_string_schema!(
     "examples": ["1d8", "2d6"]
 );
 
+/// A weapon's damage as a stat block writes it: dice (`1d4`), or a flat number
+/// (`1`) for an attack that deals a fixed amount, such as the Rat's Bite (SRD
+/// 5.2.1, "Hit: 1 Piercing damage"). A critical hit doubles dice, never a flat
+/// number, so a flat amount stays the same on a critical hit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum DamageAmount {
+    Dice(DiceSet),
+    Flat(u32),
+}
+
+impl Display for DamageAmount {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DamageAmount::Dice(dice) => write!(f, "{dice}"),
+            DamageAmount::Flat(value) => write!(f, "{value}"),
+        }
+    }
+}
+
+impl FromStr for DamageAmount {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        if s.contains('d') {
+            return s.parse().map(DamageAmount::Dice);
+        }
+        s.parse::<u32>()
+            .map(DamageAmount::Flat)
+            .map_err(|_| format!("Invalid damage amount: {s}"))
+    }
+}
+
+impl From<DiceSet> for DamageAmount {
+    fn from(dice: DiceSet) -> Self {
+        DamageAmount::Dice(dice)
+    }
+}
+
+impl TryFrom<String> for DamageAmount {
+    type Error = String;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        value.parse()
+    }
+}
+
+impl From<DamageAmount> for String {
+    fn from(amount: DamageAmount) -> Self {
+        amount.to_string()
+    }
+}
+
+impl_string_schema!(
+    DamageAmount,
+    "DamageAmount",
+    "description": "A damage amount: dice as `<count>d<size>`, e.g. `1d8`, or a flat number, e.g. `1`, which a critical hit doesn't double.",
+    "examples": ["1d8", "2d6", "1"]
+);
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DiceSetResult {
     dice: DiceSet,
@@ -180,6 +240,22 @@ impl fmt::Display for DiceSetResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn damage_amount_is_dice_or_a_flat_number() {
+        assert_eq!(
+            "1d4".parse::<DamageAmount>(),
+            Ok(DamageAmount::Dice(DiceSet::new(1, DieSize::D4)))
+        );
+        assert_eq!("1".parse::<DamageAmount>(), Ok(DamageAmount::Flat(1)));
+        assert!("one".parse::<DamageAmount>().is_err());
+        assert!("-1".parse::<DamageAmount>().is_err());
+        assert_eq!(String::from(DamageAmount::Flat(1)), "1");
+        assert_eq!(
+            String::from(DamageAmount::Dice(DiceSet::new(2, DieSize::D6))),
+            "2d6"
+        );
+    }
 
     #[test]
     fn dice_roll() {

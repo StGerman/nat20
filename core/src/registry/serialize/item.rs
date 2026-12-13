@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         damage::DamageType,
-        dice::DiceSet,
+        dice::DamageAmount,
         id::{ActionId, EffectId, ItemId},
         items::{
             equipment::{
@@ -52,7 +52,7 @@ pub struct WeaponDefinition {
     pub kind: WeaponKind,
     pub category: WeaponCategory,
     pub properties: HashSet<WeaponProperties>,
-    pub damage: Vec<(DiceSet, DamageType)>,
+    pub damage: Vec<(DamageAmount, DamageType)>,
     #[serde(default)]
     pub extra_weapon_actions: Vec<ActionId>,
     #[serde(default)]

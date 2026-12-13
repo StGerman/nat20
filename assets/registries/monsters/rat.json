@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.rat",
+    "name": "Rat",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rat. AC 10 is 10 + Dex 0 with no armour; the finesse Bite is +2 from Dexterity 0 and PB +2, and deals a flat 1 Piercing damage. Agile is effect.monster.agile. Darkvision 30 ft. is effect.senses.darkvision_30; Climb Speed is out of scope.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 2,
+        "dexterity": 11,
+        "constitution": 9,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.rat_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_30",
+        "nat20_core::effect.monster.agile"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -279,11 +279,12 @@
                         "type": "array",
                         "items": [
                             {
-                                "description": "A set of dice as `<count>d<size>`, e.g. `1d8`.",
+                                "description": "A damage amount: dice as `<count>d<size>`, e.g. `1d8`, or a flat number, e.g. `1`, which a critical hit doesn't double.",
                                 "type": "string",
                                 "examples": [
                                     "1d8",
-                                    "2d6"
+                                    "2d6",
+                                    "1"
                                 ]
                             },
                             {

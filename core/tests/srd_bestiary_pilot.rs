@@ -1,6 +1,7 @@
 //! The SRD bestiary's pilot blocks (MON-13): Skeleton, Bandit Captain and Giant
 //! Wolf Spider, and the Brown Bear and Ghoul the pilot held until a Multiattack
-//! could name its attacks and a rider could ride one of them (ENG-57). `stat_blocks_match_the_srd` already compares their numbers; this
+//! could name its attacks and a rider could ride one of them, and the Rat it held
+//! until a weapon could deal flat damage and Agile had a part (ENG-57). `stat_blocks_match_the_srd` already compares their numbers; this
 //! file compares each attack's bonus, damage dice and damage type, as the
 //! engine derives them from the block, with the seed's `attacks` (B5), and
 //! tests each trait or action that lays a condition or uses a rule (B6).
@@ -35,6 +36,7 @@ use nat20_core::{
     test_utils::{fixtures, scenario::Scenario},
 };
 use serde_json::Value;
+use uom::si::{f32::Length, length::meter};
 
 /// Block id -> seed row.
 const PILOT: &[(&str, &str)] = &[
@@ -43,6 +45,7 @@ const PILOT: &[(&str, &str)] = &[
     ("giant_wolf_spider", "giant-wolf-spider"),
     ("brown_bear", "brown-bear"),
     ("ghoul", "ghoul"),
+    ("rat", "rat"),
 ];
 
 const POISONED: &str = "effect.condition.poisoned";
@@ -613,4 +616,92 @@ fn the_ghouls_claw_is_an_action_of_its_own() {
     assert_eq!(scenario.probe("ghoul").resource("resource.action"), 0);
     attack_with_fails(&mut scenario, "ghoul", "target", BITE);
     attack_with_fails(&mut scenario, "ghoul", "target", CLAW);
+}
+
+fn rat_scenario(rat: &str, monster: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_monster(rat, monster)
+        .position([1.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+}
+
+#[test]
+fn the_rat_s_bite_deals_1_even_on_a_critical_hit() {
+    // SRD 5.2.1, Rat: "Hit: 1 Piercing damage." A critical hit doubles the
+    // attack's damage dice, and a flat number has none to double.
+    for outcome in [D20CheckOutcome::Success, D20CheckOutcome::CriticalSuccess] {
+        let mut scenario = rat_scenario("rat", "monster.rat");
+        let before = scenario.probe("fighter").hp();
+        scenario
+            .probe("rat")
+            .d20_force_outcome(
+                D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+                outcome,
+            )
+            .act("action.melee_attack")
+            .target_entity("fighter")
+            .perform();
+        assert_eq!(
+            scenario.probe("fighter").hp(),
+            before - 1,
+            "{outcome:?} deals 1"
+        );
+    }
+
+    let mut engine_state = fixtures::engine::engine_state();
+    let rat = spawn(&mut engine_state, "rat");
+    let (slot, _) = weapon_slot(&engine_state, rat, "melee", "Bite");
+    let roll = systems::loadout::weapon_damage_roll(&engine_state.world, rat, &slot);
+    assert_eq!(roll.min_max_rolls(), [(1, 1, DamageType::Piercing)]);
+    for crit in [false, true] {
+        assert_eq!(roll.roll(crit).total, 1, "crit {crit}");
+    }
+}
+
+#[test]
+fn the_rat_leaves_a_reach_without_an_opportunity_attack() {
+    // SRD 5.2.1, Rat, Agile: "The rat doesn't provoke an Opportunity Attack when
+    // it moves out of an enemy's reach."
+    let mut scenario = rat_scenario("rat", "monster.rat");
+    scenario.movement("rat", [3.0, 0.0, 0.0]);
+    scenario
+        .probe("rat")
+        .assert_position([3.0, 0.0, 0.0], Length::new::<meter>(0.01));
+    scenario
+        .react("fighter")
+        .option_index(0)
+        .assert_perform_fails();
+
+    // A Giant Rat, which isn't agile, stops at the edge of the reach and the
+    // fighter gets its Opportunity Attack.
+    let mut scenario = rat_scenario("giant_rat", "monster.giant_rat");
+    scenario.movement("giant_rat", [3.0, 0.0, 0.0]);
+    let position = systems::geometry::get_foot_position(
+        &scenario.engine_state.world,
+        scenario.entity("giant_rat"),
+    )
+    .unwrap();
+    assert!(position.x < 2.5, "stopped at the reach, at {position:?}");
+    scenario.probe("fighter").d20_force_outcome(
+        D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+        D20CheckOutcome::Failure,
+    );
+    scenario.react("fighter").option_index(0).perform();
+}
+
+#[test]
+fn the_rat_sees_30_feet_in_the_dark() {
+    let mut scenario = Scenario::new();
+    scenario.spawn_monster("rat", "monster.rat").spawn();
+    let rat = scenario.entity("rat");
+    assert_eq!(
+        systems::vision::darkvision_feet(&scenario.engine_state, rat),
+        30
+    );
 }
