@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.agile",
+    "kind": "buff",
+    "description": "The creature doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rat. A permanent Disengage: all of the creature's movement each turn is free movement, which provokes no Opportunity Attack.",
+    "modifiers": [
+        {
+            "free_movement": 1.0
+        }
+    ]
+}

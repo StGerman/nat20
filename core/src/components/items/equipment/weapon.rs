@@ -11,7 +11,7 @@ use crate::{
         actions::targeting::TargetingRange,
         d20::{D20Check, D20CheckKind},
         damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
-        dice::DiceSet,
+        dice::{DamageAmount, DiceSet},
         id::{ActionId, EffectId},
         items::{
             equipment::slots::{EquipmentSlot, SlotProvider},
@@ -203,7 +203,7 @@ impl Weapon {
         kind: WeaponKind,
         category: WeaponCategory,
         properties: HashSet<WeaponProperties>,
-        damage: Vec<(DiceSet, DamageType)>,
+        damage: Vec<(DamageAmount, DamageType)>,
         extra_actions: Vec<ActionId>,
         effects: Vec<EffectId>,
     ) -> Self {
@@ -232,9 +232,13 @@ impl Weapon {
         let damage_roll = DamageRoll {
             components: damage
                 .iter()
-                .map(|(dice, damage_type)| {
+                .map(|(amount, damage_type)| {
+                    let base = match amount {
+                        DamageAmount::Dice(dice) => ModifierKind::Dice(*dice),
+                        DamageAmount::Flat(value) => ModifierKind::Flat(*value as i32),
+                    };
                     DamageComponent::new(
-                        ModifierMap::from(ModifierSource::Base, ModifierKind::Dice(*dice)),
+                        ModifierMap::from(ModifierSource::Base, base),
                         *damage_type,
                     )
                 })

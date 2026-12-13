@@ -1,0 +1,11 @@
+{
+    "source": "rat",
+    "entries": {
+        "Agile": "nat20_core::effect.monster.agile",
+        "Bite": "nat20_core::item.rat_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_30"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}
