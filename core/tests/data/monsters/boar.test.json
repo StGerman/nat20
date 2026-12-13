@@ -1,0 +1,8 @@
+{
+    "source": "boar",
+    "entries": {
+        "Bloodied Fury": "nat20_core::effect.monster.bloodied_fury",
+        "Gore": "nat20_core::item.boar_gore"
+    },
+    "dropped": {}
+}

@@ -135,6 +135,10 @@ pub fn damage(
     action: Option<&ActionData>,
     resolution: Option<&ActionConditionResolution>,
 ) -> (Option<DamageMitigationResult>, Option<LifeState>) {
+    // What Rampage asks of the damage it follows: "a creature that is already
+    // Bloodied"
+    crate::components::health::bloodied::record_before_damage(&mut engine_state.world, target);
+
     let resistances =
         if let Ok(resistances) = engine_state.world.get::<&mut DamageResistances>(target) {
             resistances.deref().clone()

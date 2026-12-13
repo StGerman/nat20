@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.giant_hyena_rampage",
+    "kind": "buff",
+    "description": "Immediately after dealing damage to a creature that was already Bloodied, the hyena can move up to half its Speed, and it makes one Bite attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Hyena, Rampage (1/Day), a Bonus Action: \"Immediately after dealing damage to a creature that was already Bloodied, the hyena can move up to half its Speed, and it makes one Bite attack.\" The 1/Day use limit is not modelled yet (ENG-63 part 4); the Giant Hyena block lands with it.",
+    "actions": [
+        {
+            "id": "nat20_core::action.monster.rampage"
+        }
+    ],
+    "rampage": {
+        "action": "nat20_core::action.monster.rampage",
+        "weapon": "nat20_core::item.giant_hyena_bite"
+    }
+}

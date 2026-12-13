@@ -27,8 +27,12 @@ use crate::{
                 TurnStartHook,
             },
             multiattack::MultiattackDefinition,
+            rampage::RampageDefinition,
         },
-        health::hit_points::{HitPoints, TemporaryHitPoints},
+        health::{
+            bloodied::CreatureState,
+            hit_points::{HitPoints, TemporaryHitPoints},
+        },
         id::{ActionId, EffectId, ResourceId, ScriptId},
         items::equipment::{armor::ArmorClass, loadout::Loadout},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierMap, ModifierSource},
@@ -183,6 +187,13 @@ pub struct EffectDefinition {
     /// DC, and on a failure it gets the effect for its lifetime
     #[serde(default)]
     pub attack_rider: Option<AttackRiderDefinition>,
+
+    /// A Rampage (the Giant Hyena's: "Immediately after dealing damage to a creature
+    /// that was already Bloodied, the hyena can move up to half its Speed, and it
+    /// makes one Bite attack"): the Bonus Action is usable only right after such
+    /// damage, and grants one attack with the named weapon
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rampage: Option<RampageDefinition>,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -247,22 +258,48 @@ impl From<EffectDefinition> for Effect {
         // no filter is given
         {
             for def in &definition.on_attack_roll {
-                let sources = match &def.source {
-                    Some(source) => vec![source.source],
-                    None => AttackSource::all().to_vec(),
+                let (sources, hooks): (Vec<AttackSource>, _) = match def {
+                    AttackRollHookDefinition::Script { script, source } => (
+                        source.iter().map(|source| source.source).collect(),
+                        build_d20_check_hooks(script),
+                    ),
+                    AttackRollHookDefinition::Modifier {
+                        modifier,
+                        sources,
+                        while_state,
+                    } => (
+                        sources.iter().map(|source| source.source).collect(),
+                        build_d20_modifier_hooks(modifier, *while_state, &effect_id),
+                    ),
                 };
-                let hooks = build_d20_check_hooks(&def.script);
+                let sources = if sources.is_empty() {
+                    AttackSource::all().to_vec()
+                } else {
+                    sources
+                };
                 for source in sources {
                     insert_d20_check_hooks(&mut effect.on_attack_roll, source, hooks.clone());
                 }
             }
 
             for def in &definition.on_saving_throw {
-                let kinds = match &def.kind {
+                let (kind, hooks) = match def {
+                    SavingThrowHookDefinition::Script { script, kind } => {
+                        (kind, build_d20_check_hooks(script))
+                    }
+                    SavingThrowHookDefinition::Modifier {
+                        modifier,
+                        kind,
+                        while_state,
+                    } => (
+                        kind,
+                        build_d20_modifier_hooks(modifier, *while_state, &effect_id),
+                    ),
+                };
+                let kinds = match kind {
                     Some(kind) => vec![*kind],
                     None => SavingThrowKind::iter().collect(),
                 };
-                let hooks = build_d20_check_hooks(&def.script);
                 for kind in kinds {
                     insert_d20_check_hooks(&mut effect.on_saving_throw, kind, hooks.clone());
                 }
@@ -360,11 +397,16 @@ impl From<EffectDefinition> for Effect {
             .multiattack
             .as_ref()
             .map(|multiattack| multiattack.hooks(&effect_id));
+        let rampage = definition
+            .rampage
+            .as_ref()
+            .map(|rampage| rampage.hooks(&effect_id));
 
         // Build resource cost hooks
         {
             let mut hooks = collect_effect_hooks(&definition.on_resource_cost, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_resource_cost.clone()));
+            hooks.extend(rampage.as_ref().map(|r| r.on_resource_cost.clone()));
             if !hooks.is_empty() {
                 effect.on_resource_cost = Some(ResourceCostHookDefinition::combine_hooks(hooks));
             }
@@ -372,8 +414,9 @@ impl From<EffectDefinition> for Effect {
 
         // Build action usability hooks
         {
-            if !definition.on_action_usability.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_action_usability, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_action_usability, &effect_id);
+            hooks.extend(rampage.as_ref().map(|r| r.on_action_usability.clone()));
+            if !hooks.is_empty() {
                 effect.on_action_usability =
                     Some(ActionUsabilityHookDefinition::combine_hooks(hooks));
             }
@@ -383,6 +426,7 @@ impl From<EffectDefinition> for Effect {
         {
             let mut hooks = collect_effect_hooks(&definition.on_action, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_action.clone()));
+            hooks.extend(rampage.as_ref().map(|r| r.on_action.clone()));
             if !hooks.is_empty() {
                 effect.on_action = Some(ActionHookDefinition::combine_hooks(hooks));
             }
@@ -397,6 +441,7 @@ impl From<EffectDefinition> for Effect {
                     .as_ref()
                     .map(|rider| rider.on_action_result(&effect_id)),
             );
+            hooks.extend(rampage.as_ref().map(|r| r.on_action_result.clone()));
             effect.attack_rider = definition.attack_rider.clone();
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
@@ -431,6 +476,7 @@ impl From<EffectDefinition> for Effect {
         {
             let mut hooks = collect_effect_hooks(&definition.on_turn_start, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_turn_start.clone()));
+            hooks.extend(rampage.as_ref().map(|r| r.on_turn_start.clone()));
             if !hooks.is_empty() {
                 effect.on_turn_start = Some(TurnStartHookDefinition::combine_hooks(hooks));
             }
@@ -489,6 +535,11 @@ pub enum EffectModifier {
     },
     FreeMovement {
         free_movement: f32,
+    },
+    /// Extra movement this turn, as a share of the creature's Speed, while the
+    /// effect lasts (Rampage: "the hyena can move up to half its Speed" is 0.5)
+    ExtraMovement {
+        extra_movement: f32,
     },
     TemporaryHitPoints {
         temporary_hit_points: HealEquation,
@@ -713,6 +764,15 @@ impl EffectModifier {
                 }
             }
 
+            EffectModifier::ExtraMovement { extra_movement } => {
+                let speed =
+                    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity);
+                match phase {
+                    EffectPhase::Apply => speed.add_extra_movement(source, *extra_movement),
+                    EffectPhase::Unapply => speed.remove_extra_movement(&source),
+                }
+            }
+
             EffectModifier::TemporaryHitPoints {
                 temporary_hit_points,
             } => {
@@ -905,21 +965,74 @@ where
 /// and/or `result_hook` (post-roll). Registry validation requires at least
 /// one of the two.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct AttackRollHookDefinition {
-    #[serde(deserialize_with = "script::d20_hook")]
-    pub script: ScriptId,
-    /// Restrict to attacks from one source; all attacks when omitted
-    #[serde(default)]
-    pub source: Option<AttackSourceDefinition>,
+#[serde(untagged)]
+pub enum AttackRollHookDefinition {
+    /// A script's d20 hooks
+    Script {
+        #[serde(deserialize_with = "script::d20_hook")]
+        script: ScriptId,
+        /// Restrict to attacks from one source; all attacks when omitted
+        #[serde(default)]
+        source: Option<AttackSourceDefinition>,
+    },
+    /// A modifier on the creature's own attack rolls while it is in a state (the
+    /// Boar's Bloodied Fury: "While Bloodied, the boar has Advantage on attack
+    /// rolls")
+    Modifier {
+        modifier: D20Modifier,
+        /// Restrict to attacks from these sources ("melee attack rolls"); all
+        /// attacks when empty
+        #[serde(default)]
+        sources: Vec<AttackSourceDefinition>,
+        /// The state the creature must be in when it rolls; always when omitted
+        #[serde(default, rename = "while", skip_serializing_if = "Option::is_none")]
+        while_state: Option<CreatureState>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct SavingThrowHookDefinition {
-    #[serde(deserialize_with = "script::d20_hook")]
-    pub script: ScriptId,
-    /// Restrict to one saving throw kind; all of them when omitted
-    #[serde(default)]
-    pub kind: Option<SavingThrowKind>,
+#[serde(untagged)]
+pub enum SavingThrowHookDefinition {
+    /// A script's d20 hooks
+    Script {
+        #[serde(deserialize_with = "script::d20_hook")]
+        script: ScriptId,
+        /// Restrict to one saving throw kind; all of them when omitted
+        #[serde(default)]
+        kind: Option<SavingThrowKind>,
+    },
+    /// A modifier on the creature's own saving throws while it is in a state (the
+    /// Berserker's Bloodied Frenzy: "While Bloodied, the berserker has Advantage on
+    /// attack rolls and saving throws")
+    Modifier {
+        modifier: D20Modifier,
+        /// Restrict to one saving throw kind; all of them when omitted
+        #[serde(default)]
+        kind: Option<SavingThrowKind>,
+        /// The state the creature must be in when it rolls; always when omitted
+        #[serde(default, rename = "while", skip_serializing_if = "Option::is_none")]
+        while_state: Option<CreatureState>,
+    },
+}
+
+/// d20 hooks that add `modifier` to the creature's own check, only while it is in
+/// `while_state` when one is given.
+fn build_d20_modifier_hooks(
+    modifier: &D20Modifier,
+    while_state: Option<CreatureState>,
+    effect: &EffectId,
+) -> D20CheckHooks {
+    let modifier = modifier.clone();
+    let source = ModifierSource::Effect(effect.clone());
+    D20CheckHooks {
+        ability_hook: Arc::new(|_, _, _| None),
+        check_hook: Arc::new(move |engine_state, entity, check| {
+            if while_state.is_none_or(|state| state.holds(&engine_state.world, entity)) {
+                modifier.apply(check, source.clone());
+            }
+        }),
+        result_hook: Arc::new(|_, _, _| {}),
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -1867,5 +1980,45 @@ impl HookEffect<EffectLifetimeHook> for EffectLifetimeHookDefinition {
                 hook(engine_state, applier, target, effect_id, lifetime);
             }
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The Berserker's Bloodied Frenzy: "While Bloodied, the berserker has
+    /// Advantage on attack rolls and saving throws."
+    #[test]
+    fn a_while_bloodied_modifier_reads_on_attack_rolls_and_saving_throws() {
+        let definition: EffectDefinition = serde_json::from_value(serde_json::json!({
+            "id": "nat20_core::effect.test.bloodied_frenzy",
+            "kind": "buff",
+            "description": "While Bloodied, Advantage on attack rolls and saving throws.",
+            "on_attack_roll": [{ "modifier": "advantage", "while": "bloodied" }],
+            "on_saving_throw": [{ "modifier": "advantage", "while": "bloodied" }]
+        }))
+        .unwrap();
+        assert!(matches!(
+            definition.on_attack_roll[..],
+            [AttackRollHookDefinition::Modifier {
+                while_state: Some(CreatureState::Bloodied),
+                ..
+            }]
+        ));
+        assert!(matches!(
+            definition.on_saving_throw[..],
+            [SavingThrowHookDefinition::Modifier {
+                kind: None,
+                while_state: Some(CreatureState::Bloodied),
+                ..
+            }]
+        ));
+        let effect = Effect::from(definition);
+        assert_eq!(effect.on_attack_roll.len(), AttackSource::all().len());
+        assert_eq!(
+            effect.on_saving_throw.len(),
+            SavingThrowKind::iter().count()
+        );
     }
 }

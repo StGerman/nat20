@@ -437,6 +437,11 @@ function EngineState:hp_current(entity) end
 ---@return integer
 function EngineState:hp_max(entity) end
 
+--- Whether the creature is Bloodied: half its Hit Points or fewer remaining
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:bloodied(entity) end
+
 --- Distance in feet between the two creatures' shapes (0 when touching)
 ---@param entity ScriptEntity
 ---@param other ScriptEntity

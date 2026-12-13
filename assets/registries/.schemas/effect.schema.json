@@ -216,6 +216,17 @@
                 "$ref": "#/definitions/PreDeathHookDefinition"
             }
         },
+        "rampage": {
+            "description": "A Rampage (the Giant Hyena's: \"Immediately after dealing damage to a creature\nthat was already Bloodied, the hyena can move up to half its Speed, and it\nmakes one Bite attack\"): the Bonus Action is usable only right after such\ndamage, and grants one attack with the named weapon",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/RampageDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "replaces": {
             "description": "If present, this effect replaces another effect with the given id",
             "anyOf": [
@@ -446,29 +457,79 @@
         },
         "AttackRollHookDefinition": {
             "description": "A scripted d20 check hook: the script defines `check_hook` (pre-roll)\nand/or `result_hook` (post-roll). Registry validation requires at least\none of the two.",
-            "type": "object",
-            "properties": {
-                "script": {
-                    "$ref": "#/definitions/ScriptId"
+            "anyOf": [
+                {
+                    "description": "A script's d20 hooks",
+                    "type": "object",
+                    "properties": {
+                        "script": {
+                            "$ref": "#/definitions/ScriptId"
+                        },
+                        "source": {
+                            "description": "Restrict to attacks from one source; all attacks when omitted",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null,
+                            "enum": [
+                                "melee_weapon",
+                                "ranged_weapon",
+                                "unarmed",
+                                "spell",
+                                null
+                            ]
+                        }
+                    },
+                    "required": [
+                        "script"
+                    ]
                 },
-                "source": {
-                    "description": "Restrict to attacks from one source; all attacks when omitted",
-                    "type": [
-                        "string",
-                        "null"
-                    ],
-                    "default": null,
-                    "enum": [
-                        "melee_weapon",
-                        "ranged_weapon",
-                        "unarmed",
-                        "spell",
-                        null
+                {
+                    "description": "A modifier on the creature's own attack rolls while it is in a state (the\nBoar's Bloodied Fury: \"While Bloodied, the boar has Advantage on attack\nrolls\")",
+                    "type": "object",
+                    "properties": {
+                        "modifier": {
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "type": "string",
+                            "examples": [
+                                "advantage",
+                                "+2",
+                                "+1d4",
+                                "crit(-1)"
+                            ]
+                        },
+                        "sources": {
+                            "description": "Restrict to attacks from these sources (\"melee attack rolls\"); all\nattacks when empty",
+                            "type": "array",
+                            "default": [],
+                            "items": {
+                                "description": "The source of an attack.",
+                                "type": "string",
+                                "enum": [
+                                    "melee_weapon",
+                                    "ranged_weapon",
+                                    "unarmed",
+                                    "spell"
+                                ]
+                            }
+                        },
+                        "while": {
+                            "description": "The state the creature must be in when it rolls; always when omitted",
+                            "anyOf": [
+                                {
+                                    "$ref": "#/definitions/CreatureState"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "modifier"
                     ]
                 }
-            },
-            "required": [
-                "script"
             ]
         },
         "AttackedHookDefinition": {
@@ -547,6 +608,16 @@
                 "large",
                 "huge",
                 "gargantuan"
+            ]
+        },
+        "CreatureState": {
+            "description": "A state of the creature a trait holds only while it is in (the Boar's Bloodied\nFury: \"While Bloodied, the boar has Advantage on attack rolls\").",
+            "oneOf": [
+                {
+                    "description": "Half its Hit Points or fewer remaining",
+                    "type": "string",
+                    "const": "bloodied"
+                }
             ]
         },
         "CreatureType": {
@@ -1091,6 +1162,19 @@
                     ]
                 },
                 {
+                    "description": "Extra movement this turn, as a share of the creature's Speed, while the\neffect lasts (Rampage: \"the hyena can move up to half its Speed\" is 0.5)",
+                    "type": "object",
+                    "properties": {
+                        "extra_movement": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    "required": [
+                        "extra_movement"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "temporary_hit_points": {
@@ -1390,6 +1474,32 @@
                 }
             ]
         },
+        "RampageDefinition": {
+            "description": "A Rampage: the Bonus Action that starts it and the weapon of its one attack.",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "The action that starts the Rampage, a Bonus Action that lays its movement,\ne.g. `action.monster.giant_hyena_rampage`",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        }
+                    ]
+                },
+                "weapon": {
+                    "description": "The weapon of the Rampage's one attack (\"it makes one Bite attack\")",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "action",
+                "weapon"
+            ]
+        },
         "ResourceCostHookDefinition": {
             "anyOf": [
                 {
@@ -1457,28 +1567,77 @@
             ]
         },
         "SavingThrowHookDefinition": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "description": "Restrict to one saving throw kind; all of them when omitted",
-                    "type": [
-                        "string",
-                        "null"
-                    ],
-                    "default": null,
-                    "examples": [
-                        "dexterity",
-                        "constitution",
-                        "death",
-                        "concentration"
+            "anyOf": [
+                {
+                    "description": "A script's d20 hooks",
+                    "type": "object",
+                    "properties": {
+                        "kind": {
+                            "description": "Restrict to one saving throw kind; all of them when omitted",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null,
+                            "examples": [
+                                "dexterity",
+                                "constitution",
+                                "death",
+                                "concentration"
+                            ]
+                        },
+                        "script": {
+                            "$ref": "#/definitions/ScriptId"
+                        }
+                    },
+                    "required": [
+                        "script"
                     ]
                 },
-                "script": {
-                    "$ref": "#/definitions/ScriptId"
+                {
+                    "description": "A modifier on the creature's own saving throws while it is in a state (the\nBerserker's Bloodied Frenzy: \"While Bloodied, the berserker has Advantage on\nattack rolls and saving throws\")",
+                    "type": "object",
+                    "properties": {
+                        "kind": {
+                            "description": "Restrict to one saving throw kind; all of them when omitted",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null,
+                            "examples": [
+                                "dexterity",
+                                "constitution",
+                                "death",
+                                "concentration"
+                            ]
+                        },
+                        "modifier": {
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "type": "string",
+                            "examples": [
+                                "advantage",
+                                "+2",
+                                "+1d4",
+                                "crit(-1)"
+                            ]
+                        },
+                        "while": {
+                            "description": "The state the creature must be in when it rolls; always when omitted",
+                            "anyOf": [
+                                {
+                                    "$ref": "#/definitions/CreatureState"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "modifier"
+                    ]
                 }
-            },
-            "required": [
-                "script"
             ]
         },
         "ScriptId": {

@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::action.monster.rampage",
+    "description": "Immediately after dealing damage to a creature that was already Bloodied, the creature moves up to half its Speed and makes one attack with the weapon its Rampage names.",
+    "summary": "Right after damaging a Bloodied creature: move up to half your Speed and make one more attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gnoll Warrior and Giant Hyena, Rampage (a Bonus Action). The creature's Rampage effect (e.g. effect.monster.giant_hyena_rampage) grants this action, keeps it to right after such damage and makes its one attack with the named weapon cost no Action. The 1/Day limit both blocks state is a cost still to come (ENG-63 part 4).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.rampage_move",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
