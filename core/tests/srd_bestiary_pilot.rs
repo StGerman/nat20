@@ -1,17 +1,22 @@
 //! The SRD bestiary's pilot blocks (MON-13): Skeleton, Bandit Captain and Giant
-//! Wolf Spider, and the Brown Bear the pilot held until a Multiattack could name
-//! its attacks (ENG-57). `stat_blocks_match_the_srd` already compares their numbers; this
+//! Wolf Spider, and the Brown Bear and Ghoul the pilot held until a Multiattack
+//! could name its attacks and a rider could ride one of them (ENG-57). `stat_blocks_match_the_srd` already compares their numbers; this
 //! file compares each attack's bonus, damage dice and damage type, as the
 //! engine derives them from the block, with the seed's `attacks` (B5), and
 //! tests each trait or action that lays a condition or uses a rule (B6).
 
 extern crate nat20_core;
 
-use std::{collections::HashMap, fs, path::PathBuf};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    path::PathBuf,
+};
 
 use hecs::Entity;
 use nat20_core::{
     components::{
+        ability::Ability,
         actions::action::{ActionContext, AttackRollProvider},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
@@ -20,10 +25,13 @@ use nat20_core::{
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         level::{ChallengeRating, Level},
         modifier::ModifierSource,
+        saving_throw::SavingThrowKind,
+        skill::Skill,
+        species::CreatureSize,
         time::TimeMode,
     },
     engine::engine_state::EngineState,
-    systems,
+    systems::{self, level_up::LevelUpDecision},
     test_utils::{fixtures, scenario::Scenario},
 };
 use serde_json::Value;
@@ -34,6 +42,7 @@ const PILOT: &[(&str, &str)] = &[
     ("bandit_captain", "bandit-captain"),
     ("giant_wolf_spider", "giant-wolf-spider"),
     ("brown_bear", "brown-bear"),
+    ("ghoul", "ghoul"),
 ];
 
 const POISONED: &str = "effect.condition.poisoned";
@@ -102,6 +111,31 @@ fn weapon_slot(
     (slot, context)
 }
 
+/// The attack riders of the block's effects that call for a saving throw: the
+/// name of the weapon each is bound to, its saving throw and its DC, as the
+/// engine holds them. A rider with no save (the Brown Bear's Claw) has no DC for
+/// the seed to state, so it is left out here and has its own tests.
+fn attack_riders(engine_state: &EngineState, monster: Entity) -> Vec<(String, Value, i32)> {
+    systems::effects::effects(&engine_state.world, monster)
+        .values()
+        .filter_map(|instance| instance.effect().attack_rider.clone())
+        .filter_map(|rider| {
+            let loadout = systems::loadout::loadout(&engine_state.world, monster);
+            let weapon = EquipmentSlot::weapon_slots()
+                .iter()
+                .filter_map(|slot| loadout.weapon_in_hand(slot))
+                .find(|weapon| weapon.item().id == rider.weapon)
+                .unwrap_or_else(|| panic!("{}: the rider's weapon is not in hand", rider.weapon))
+                .item()
+                .name
+                .clone();
+            let (saving_throw, dc) = rider.saving_throw.zip(rider.dc)?;
+            let ability = Value::from(saving_throw.to_string().to_lowercase());
+            Some((weapon, ability, dc))
+        })
+        .collect()
+}
+
 #[test]
 fn pilot_attacks_match_the_srd() {
     let seed = seed();
@@ -155,8 +189,30 @@ fn pilot_attacks_match_the_srd() {
             );
         }
 
-        // No pilot block has a save, escape or check DC to compare.
-        for field in ["saves", "escape_dcs", "check_dcs", "spell_save_dcs"] {
+        // Each save the seed states is a rider on the attack it names, with the
+        // same ability and DC; a rider the seed doesn't state fails too.
+        let mut riders = attack_riders(&engine_state, monster);
+        for save in expected["saves"].as_array().unwrap() {
+            let entry = save["entry"].as_str().unwrap();
+            let at = riders
+                .iter()
+                .position(|(weapon, _, _)| weapon == entry)
+                .unwrap_or_else(|| panic!("{block} {entry}: the seed's save needs a rider"));
+            let (_, ability, dc) = riders.remove(at);
+            assert_eq!(ability, save["ability"], "{block} {entry} save ability");
+            assert_eq!(
+                i64::from(dc),
+                save["dc"].as_i64().unwrap(),
+                "{block} {entry} save DC"
+            );
+        }
+        assert!(
+            riders.is_empty(),
+            "{block}: riders not in the seed: {riders:?}"
+        );
+
+        // No pilot block has an escape or check DC to compare.
+        for field in ["escape_dcs", "check_dcs", "spell_save_dcs"] {
             assert!(
                 expected[field].as_array().unwrap().is_empty(),
                 "{block}: {field} needs a comparison"
@@ -214,7 +270,9 @@ fn the_skeleton_is_immune_to_poison_and_vulnerable_to_bludgeoning() {
 }
 
 #[test]
-fn the_bandit_captain_attacks_three_times() {
+fn the_bandit_captain_attacks_twice() {
+    // SRD 5.2.1, Bandit Captain: "The bandit makes two attacks, using Scimitar and
+    // Pistol in any combination."
     let mut scenario = Scenario::new();
     scenario
         .spawn_hero("fighter", "hero.fighter")
@@ -237,10 +295,10 @@ fn the_bandit_captain_attacks_three_times() {
         .target_entity("fighter")
         .perform();
 
-    // The first attack spends the action and leaves two more (Multiattack).
+    // The first attack spends the action and leaves one more (Multiattack).
     assert_eq!(
         scenario.probe("captain").resource("resource.extra_attack"),
-        2
+        1
     );
 }
 
@@ -326,4 +384,233 @@ fn the_brown_bear_cannot_make_two_claws() {
         .actor("bear")
         .action_performed("action.melee_attack")
         .assert_event_count(4);
+}
+
+const PARALYZED: &str = "effect.condition.paralyzed";
+const CONSTITUTION_SAVE: D20CheckKind =
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution));
+
+/// A ghoul next to `target`, which is spawned by `spawn_target`.
+fn ghoul_scenario(spawn_target: impl FnOnce(&mut Scenario)) -> Scenario {
+    let mut scenario = Scenario::new();
+    spawn_target(&mut scenario);
+    scenario
+        .spawn_monster("ghoul", "monster.ghoul")
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+fn fighter(scenario: &mut Scenario) {
+    scenario
+        .spawn_hero("target", "hero.fighter")
+        .level(5)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+}
+
+/// A ghoul's hit with the weapon in `slot` on "target", whose Constitution save
+/// is forced to `save`.
+fn ghoul_hits(scenario: &mut Scenario, slot: EquipmentSlot, save: D20CheckOutcome) {
+    scenario
+        .probe("target")
+        .d20_force_outcome(CONSTITUTION_SAVE, save);
+    attack_with(scenario, "ghoul", "target", slot);
+}
+
+#[test]
+fn the_ghouls_claw_paralyzes_on_a_failed_save() {
+    // SRD 5.2.1, Ghoul, Claw: "Constitution Saving Throw: DC 10. Failure: The target
+    // has the Paralyzed condition until the end of its next turn."
+    let mut scenario = ghoul_scenario(fighter);
+    ghoul_hits(&mut scenario, CLAW, D20CheckOutcome::Failure);
+    scenario.probe("target").assert_effect(PARALYZED);
+    scenario
+        .event_filter()
+        .actor("target")
+        .d20_dc(CONSTITUTION_SAVE, 10)
+        .assert_event_count(1);
+
+    // The ghoul's own turn ending doesn't end it; the end of the target's next turn does
+    scenario.probe("ghoul").end_turn();
+    scenario.probe("target").assert_effect(PARALYZED);
+    scenario.probe("target").end_turn();
+    scenario.probe("target").assert_no_effect(PARALYZED);
+}
+
+#[test]
+fn the_ghouls_claw_does_not_paralyze_on_a_successful_save() {
+    let mut scenario = ghoul_scenario(fighter);
+    ghoul_hits(&mut scenario, CLAW, D20CheckOutcome::Success);
+    scenario.probe("target").assert_no_effect(PARALYZED);
+}
+
+#[test]
+fn the_ghouls_bite_never_paralyzes() {
+    let mut scenario = ghoul_scenario(fighter);
+    ghoul_hits(&mut scenario, BITE, D20CheckOutcome::Failure);
+    scenario.probe("target").assert_no_effect(PARALYZED);
+    scenario
+        .event_filter()
+        .actor("target")
+        .d20_dc(CONSTITUTION_SAVE, 10)
+        .assert_event_count(0);
+}
+
+#[test]
+fn the_ghouls_claw_spares_undead_and_elves() {
+    // "If the target is a creature that isn't an Undead or Elf, it is subjected to
+    // the following effect."
+    let skeleton = |scenario: &mut Scenario| {
+        scenario
+            .spawn_monster("target", "monster.skeleton")
+            .time_mode(TimeMode::TurnBased { encounter_id: None })
+            .spawn();
+    };
+    let elf = |scenario: &mut Scenario| {
+        scenario
+            .spawn_hero("target", "hero.fighter")
+            .species_with(
+                "species.elf",
+                Some("subspecies.elf.wood"),
+                vec![LevelUpDecision::SkillProficiency(HashSet::from([
+                    Skill::Insight,
+                ]))],
+            )
+            .level(5)
+            .time_mode(TimeMode::TurnBased { encounter_id: None })
+            .spawn();
+    };
+    for spawn_target in [&skeleton as &dyn Fn(&mut Scenario), &elf] {
+        let mut scenario = ghoul_scenario(spawn_target);
+        ghoul_hits(&mut scenario, CLAW, D20CheckOutcome::Failure);
+        scenario.probe("target").assert_no_effect(PARALYZED);
+    }
+}
+
+#[test]
+fn the_ghouls_claw_cannot_paralyze_a_creature_immune_to_it() {
+    let mut scenario = ghoul_scenario(fighter);
+    let target = scenario.entity("target");
+    systems::helpers::set_component(
+        &mut scenario.engine_state.world,
+        target,
+        ConditionImmunities(vec!["paralyzed".to_string()]),
+    );
+    ghoul_hits(&mut scenario, CLAW, D20CheckOutcome::Failure);
+    scenario.probe("target").assert_no_effect(PARALYZED);
+}
+
+const PRONE: &str = "effect.condition.prone";
+
+/// The bear next to a fighter, and "target" of `size` on the bear's other side,
+/// clear of the fighter even when Huge. A Huge target makes the bear Huge too:
+/// core measures reach between body centres, and a Huge body's centre is out of
+/// a Large bear's 5 ft reach. The bear's own size is not part of the Claw's rule.
+fn bear_and_target(size: CreatureSize) -> Scenario {
+    let mut scenario = bear_scenario();
+    scenario
+        .spawn_hero("target", "hero.fighter")
+        .level(5)
+        .position([2.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    let target = scenario.entity("target");
+    let bear = scenario.entity("bear");
+    let bear_size = size.clone().max(CreatureSize::Large);
+    systems::helpers::set_component(&mut scenario.engine_state.world, target, size);
+    systems::helpers::set_component(&mut scenario.engine_state.world, bear, bear_size);
+    scenario
+}
+
+#[test]
+fn the_brown_bears_claw_knocks_a_large_creature_prone() {
+    // SRD 5.2.1, Brown Bear, Claw: "If the target is a Large or smaller creature,
+    // it has the Prone condition." No saving throw.
+    let mut scenario = bear_and_target(CreatureSize::Large);
+    // Every save would succeed, so a Prone target shows that none was asked for
+    for ability in Ability::set() {
+        scenario.probe("target").d20_force_outcome(
+            D20CheckKind::SavingThrow(SavingThrowKind::Ability(ability)),
+            D20CheckOutcome::Success,
+        );
+    }
+    attack_with(&mut scenario, "bear", "target", CLAW);
+    scenario.probe("target").assert_effect(PRONE);
+
+    // Already Prone, a second Claw hit adds no second Prone
+    scenario.probe("bear").end_turn();
+    attack_with(&mut scenario, "bear", "target", CLAW);
+    let target = scenario.entity("target");
+    let prone = EffectId::from(PRONE);
+    let prones = systems::effects::effects(&scenario.engine_state.world, target)
+        .values()
+        .filter(|instance| instance.effect_id == prone)
+        .count();
+    assert_eq!(prones, 1);
+}
+
+#[test]
+fn the_brown_bears_claw_does_not_knock_a_huge_creature_prone() {
+    let mut scenario = bear_and_target(CreatureSize::Huge);
+    let hp = scenario.probe("target").hp();
+    attack_with(&mut scenario, "bear", "target", CLAW);
+    // The Claw hit; only the size kept the target standing
+    assert!(scenario.probe("target").hp() < hp);
+    scenario.probe("target").assert_no_effect(PRONE);
+}
+
+#[test]
+fn the_brown_bears_bite_never_knocks_prone() {
+    let mut scenario = bear_and_target(CreatureSize::Medium);
+    attack_with(&mut scenario, "bear", "target", BITE);
+    scenario.probe("target").assert_no_effect(PRONE);
+}
+
+#[test]
+fn the_brown_bears_missed_claw_does_not_knock_prone() {
+    let mut scenario = bear_and_target(CreatureSize::Medium);
+    scenario
+        .probe("bear")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+            D20CheckOutcome::Failure,
+        )
+        .act("action.melee_attack")
+        .context_filter(move |context, _| context == &ActionContext::melee_weapon(CLAW))
+        .target_entity("target")
+        .perform();
+    scenario.probe("target").assert_no_effect(PRONE);
+}
+
+#[test]
+fn the_ghoul_makes_two_bites() {
+    // SRD 5.2.1, Ghoul: "Multiattack. The ghoul makes two Bite attacks."
+    let mut scenario = ghoul_scenario(fighter);
+    attack_with(&mut scenario, "ghoul", "target", BITE);
+    assert_eq!(scenario.probe("ghoul").resource("resource.action"), 0);
+    assert_eq!(scenario.probe("ghoul").resource("resource.extra_attack"), 1);
+
+    // The Claw is not in the Multiattack
+    attack_with_fails(&mut scenario, "ghoul", "target", CLAW);
+
+    attack_with(&mut scenario, "ghoul", "target", BITE);
+    assert_eq!(scenario.probe("ghoul").resource("resource.extra_attack"), 0);
+    scenario
+        .event_filter()
+        .actor("ghoul")
+        .action_performed("action.melee_attack")
+        .assert_event_count(2);
+    attack_with_fails(&mut scenario, "ghoul", "target", BITE);
+}
+
+#[test]
+fn the_ghouls_claw_is_an_action_of_its_own() {
+    let mut scenario = ghoul_scenario(fighter);
+    attack_with(&mut scenario, "ghoul", "target", CLAW);
+    // The Claw spends the Action and starts no Multiattack: no Bite follows it
+    assert_eq!(scenario.probe("ghoul").resource("resource.action"), 0);
+    attack_with_fails(&mut scenario, "ghoul", "target", BITE);
+    attack_with_fails(&mut scenario, "ghoul", "target", CLAW);
 }

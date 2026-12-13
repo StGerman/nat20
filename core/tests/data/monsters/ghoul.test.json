@@ -1,0 +1,14 @@
+{
+    "source": "ghoul",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.ghoul_multiattack",
+        "Bite": "nat20_core::item.ghoul_bite",
+        "Claw": "nat20_core::item.ghoul_claw",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Poisoned": "condition_immunities.poisoned"
+    },
+    "dropped": {}
+}
