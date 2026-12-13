@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.animated_armor",
+    "name": "Animated Armor",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Animated Armor. AC 18 is effect.monster.animated_armor_armor_class (10 + Dex 0 + 8). Slam +4 and 1d6 + 2 Bludgeoning from Strength and PB +2. Multiattack (two Slam attacks) is effect.monster.animated_armor_multiattack. Initiative +2 is proficiency in Initiative. Immune to Poison and Psychic damage and to the Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified and Poisoned conditions. Blindsight 60 ft. is out of scope.",
+    "size": "medium",
+    "creature_type": "construct",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 33,
+        "dice": "6d8 + 6"
+    },
+    "speed": "25 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 11,
+        "constitution": 13,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "skills": {
+        "initiative": "proficient"
+    },
+    "condition_immunities": [
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.animated_armor_slam"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.animated_armor_armor_class",
+        "nat20_core::effect.monster.animated_armor_multiattack",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.psychic_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

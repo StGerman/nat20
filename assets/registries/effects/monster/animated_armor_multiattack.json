@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.animated_armor_multiattack",
+    "kind": "buff",
+    "description": "The armor makes two Slam attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Animated Armor, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.animated_armor_slam",
+                "count": 2
+            }
+        ]
+    }
+}

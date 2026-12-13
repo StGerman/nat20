@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.dire_wolf",
+    "name": "Dire Wolf",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dire Wolf. AC 14 is 10 + Dex 2 + 2 from effect.monster.dire_wolf_armor_class. Bite +5 and 1d10 + 3 Piercing from Strength and PB +2; the Bite knocking a Large or smaller creature Prone (no save) is effect.monster.dire_wolf_bite_prone. Pack Tactics is effect.monster.pack_tactics. Perception +5 is expertise; Stealth +4 is proficiency. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 22,
+        "dice": "3d10 + 6"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 15,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 7
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.dire_wolf_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.dire_wolf_armor_class",
+        "nat20_core::effect.monster.pack_tactics",
+        "nat20_core::effect.monster.dire_wolf_bite_prone"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
