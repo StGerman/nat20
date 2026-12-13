@@ -63,7 +63,8 @@ entry does; and the blocks already in the registry, for how a part is written (`
   batch's test file: `srd_bestiary_pilot.rs::pilot_attacks_match_the_srd` compares each attack's
   bonus, damage dice and damage type, as the engine derives them from the block's weapon, with the
   seed's `attacks` for the pilot blocks, compares each seed `saves` with the `attack_rider` on the
-  attack it names (ability and DC), and fails on an `escape_dcs` or `check_dcs` it does not compare
+  attack it names (ability and DC) or with the action the account file names for it (ability, DC,
+  damage dice and type, and half damage on a success), and fails on an `escape_dcs` or `check_dcs` it does not compare
   yet; a later batch adds its blocks to that comparison. A CR 0 block states
   its XP (`"experience": 10`) when the SRD gives 10.
 - **B6.** Each action or trait that lays a condition or uses a rule of the box gets its own test

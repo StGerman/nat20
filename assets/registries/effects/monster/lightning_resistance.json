@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.lightning_resistance",
+    "kind": "buff",
+    "description": "Resistance to Lightning damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Lightning' line of a stat block (Dretch).",
+    "modifiers": [
+        {
+            "resistance": "lightning resistance"
+        }
+    ]
+}

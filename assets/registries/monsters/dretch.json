@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::monster.dretch",
+    "name": "Dretch",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dretch. AC 11 is 10 + Dex 0 + 1 from effect.monster.dretch_armor_class (no Gear). Rend +3 and 1d6 + 1 Slashing from Strength and PB +2. Fetid Cloud (1/Day; DC 11 Constitution save in a 10-foot Emanation, Poisoned until the end of the target's next turn) is action.monster.dretch_fetid_cloud. Resistance to Cold, Fire and Lightning and Immunity to Poison damage are effects; it is immune to the Poisoned condition. Darkvision 60 ft. is effect.senses.darkvision_60. Telepathy is out of scope.",
+    "size": "small",
+    "creature_type": "fiend",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 18,
+        "dice": "4d6 + 4"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 11,
+        "constitution": 12,
+        "intelligence": 5,
+        "wisdom": 8,
+        "charisma": 3
+    },
+    "skills": {},
+    "condition_immunities": [
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.dretch_rend"
+    ],
+    "actions": [
+        "nat20_core::action.monster.dretch_fetid_cloud"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.dretch_armor_class",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_resistance",
+        "nat20_core::effect.monster.lightning_resistance",
+        "nat20_core::effect.monster.poison_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

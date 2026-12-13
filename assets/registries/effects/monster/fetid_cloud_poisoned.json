@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.fetid_cloud_poisoned",
+    "kind": "debuff",
+    "description": "Poisoned by a dretch's Fetid Cloud: while Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dretch, Fetid Cloud. The Poisoned condition is its child, so a creature immune to Poisoned is left without it, and the script then leaves its actions alone too.",
+    "children": [
+        "nat20_core::effect.condition.poisoned"
+    ],
+    "on_resource_cost": [
+        {
+            "script": "nat20_core::script.effect.monster.fetid_cloud_poisoned"
+        }
+    ]
+}
