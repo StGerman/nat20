@@ -26,6 +26,7 @@ use crate::{
             SubspeciesId,
         },
         items::inventory::ItemInstance,
+        level::ChallengeRating,
         resource::Resource,
         species::{Species, Subspecies},
         spells::spell::Spell,
@@ -492,6 +493,14 @@ impl RegistrySet {
             {
                 panic!(
                     "Monster {} has challenge rating {}, which has no entry in the rules' experience_by_challenge_rating",
+                    definition.id, definition.challenge_rating
+                );
+            }
+            if definition.experience.is_some()
+                && definition.challenge_rating != ChallengeRating::Full(0)
+            {
+                panic!(
+                    "Monster {} states its own XP at challenge rating {}; a stat block may state XP only at challenge rating 0",
                     definition.id, definition.challenge_rating
                 );
             }

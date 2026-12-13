@@ -28,6 +28,11 @@ pub struct MonsterDefinition {
     pub size: CreatureSize,
     pub creature_type: CreatureType,
     pub challenge_rating: ChallengeRating,
+    /// The XP the stat block states, allowed only at Challenge Rating 0, where
+    /// the SRD gives some blocks 0 XP and most 10 (the rules' table pays 0).
+    /// Left out, the monster is worth its Challenge Rating's XP.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub experience: Option<u32>,
     pub hit_points: MonsterHitPoints,
     pub speed: LengthExpressionDefinition,
     pub abilities: MonsterAbilityScores,

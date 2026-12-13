@@ -1,0 +1,7 @@
+{
+    "source": "draft-horse",
+    "entries": {
+        "Hooves": "nat20_core::item.draft_horse_hooves"
+    },
+    "dropped": {}
+}
