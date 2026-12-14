@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.allosaurus",
+    "name": "Allosaurus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Allosaurus. AC 13 is 10 + Dex 1 + 2 from effect.monster.allosaurus_armor_class (no Gear). Bite +6 and 2d10 + 4 Piercing, and Claws +6 and 1d8 + 4 Slashing, from Strength and PB +2; after a 30-foot charge at a Large or smaller target the Claws lay Prone and grant one Bite attack against it (effect.monster.allosaurus_claws_charge). Perception +5 is expertise.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 51,
+        "dice": "6d10 + 18"
+    },
+    "speed": "60 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 13,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.allosaurus_bite",
+        "nat20_core::item.allosaurus_claws"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.allosaurus_armor_class",
+        "nat20_core::effect.monster.allosaurus_claws_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

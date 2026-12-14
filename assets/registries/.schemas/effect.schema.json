@@ -473,6 +473,17 @@
                         }
                     ]
                 },
+                "follow_up": {
+                    "description": "The hit grants one more attack, against the same target and costing no\nAction (the Allosaurus's Claws: \"and the allosaurus can make one Bite\nattack against it\"); past the size and type limits and the charge, and not\nguarded by a saving throw",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/FollowUpDefinition"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "grapple": {
                     "description": "The grapple the effect holds its target by, for a rider that lays Grappled:\nits escape DC, range, how many it holds and what is tied to it",
                     "anyOf": [
@@ -1448,6 +1459,23 @@
                     "type": "string",
                     "const": "d20_check_resolved"
                 }
+            ]
+        },
+        "FollowUpDefinition": {
+            "description": "One more attack a rider's hit grants.",
+            "type": "object",
+            "properties": {
+                "weapon": {
+                    "description": "The weapon item of that attack, e.g. the Allosaurus's Bite",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "weapon"
             ]
         },
         "GrappleTemplate": {

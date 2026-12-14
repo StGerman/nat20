@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.worg_bite_mark",
+    "kind": "buff",
+    "description": "If the Bite hits, the next attack roll made against the target before the start of the worg's next turn has Advantage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Worg, Bite: \"Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage.\" Every hit lays effect.marked until the start of the worg's next turn; no saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.worg_bite",
+        "effect": "nat20_core::effect.marked",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "start",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

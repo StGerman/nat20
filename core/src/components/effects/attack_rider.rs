@@ -39,6 +39,15 @@
 //! the damage taken"). SRD 5.2.1 states no end for the decreased score, so it
 //! lasts; a Long Rest returns the maximum to normal ([`HitPoints::restore_max`]).
 //!
+//! A rider may grant one more attack (the Allosaurus's Claws: "If the target is a
+//! Large or smaller creature and the allosaurus moved 30+ feet straight toward it
+//! immediately before the hit, the target has the Prone condition, and the
+//! allosaurus can make one Bite attack against it"). A hit that passes the
+//! rider's size and type limits and its charge, past any saving throw, makes one
+//! attack with the named weapon ready against that target: it costs no Action,
+//! and no other target may be chosen for it. Any other action of the attacker,
+//! or the start of its next turn, forfeits it, so it is made right after the hit.
+//!
 //! A charge is read from the attacker's walk right before the attack's action
 //! began, this turn ([`Speed::walk_before_action`]): counted back from the walk's
 //! end, the steps that each point toward the target, within
@@ -48,7 +57,7 @@
 //! back counts only its last straight leg. An action taken after the walk (or a
 //! new turn) leaves the attack with no walk before it.
 
-use std::sync::Arc;
+use std::{str::FromStr, sync::Arc};
 
 use hecs::Entity;
 use parry3d::na::Point3;
@@ -60,8 +69,8 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::action::{
-            ActionConditionResolution, ActionResult, ActionResultComponent, EffectResult,
-            EffectResultKind,
+            ActionConditionResolution, ActionContext, ActionResult, ActionResultComponent,
+            EffectResult, EffectResultKind,
         },
         actions::targeting::TargetInstance,
         activity::ActivityState,
@@ -71,12 +80,16 @@ use crate::{
         effects::{
             effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
             grapple::GrappleTemplate,
-            hooks::{ActionResultHook, DamageRollHook},
+            hooks::{
+                ActionHook, ActionResultHook, DamageRollHook, ResourceCostHook, TurnStartHook,
+            },
         },
         health::{bloodied::CreatureState, hit_points::HitPoints, life_state::LifeState},
-        id::{EffectId, EntityIdentifier, ItemId, SpeciesId},
+        id::{EffectId, EntityIdentifier, ItemId, ResourceId, SpeciesId},
         modifier::{KeyedFlatModifiable, Modifiable, ModifierKind, ModifierMap, ModifierSource},
+        resource::ResourceAmountMap,
         saving_throw::SavingThrowKind,
+        scratchpad::Scratchpad,
         species::{CreatureSize, CreatureType},
         speed::Speed,
     },
@@ -155,6 +168,95 @@ pub struct AttackRiderDefinition {
     /// amount equal to the damage taken"); with a saving throw, only on a failure
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hit_point_maximum_drain: bool,
+    /// The hit grants one more attack, against the same target and costing no
+    /// Action (the Allosaurus's Claws: "and the allosaurus can make one Bite
+    /// attack against it"); past the size and type limits and the charge, and not
+    /// guarded by a saving throw
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follow_up: Option<FollowUpDefinition>,
+}
+
+/// One more attack a rider's hit grants.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct FollowUpDefinition {
+    /// The weapon item of that attack, e.g. the Allosaurus's Bite
+    pub weapon: ItemId,
+}
+
+/// The hooks that carry a rider's follow-up attack on its effect.
+pub struct FollowUpHooks {
+    pub on_action: ActionHook,
+    pub on_resource_cost: ResourceCostHook,
+    pub on_turn_start: TurnStartHook,
+}
+
+const ACTION: &str = "nat20_core::resource.action";
+
+/// The scratchpad key of the target a rider's follow-up attack is ready against.
+fn follow_up_key(effect_id: &EffectId) -> String {
+    format!("follow_up.{effect_id}")
+}
+
+/// The target the follow-up attack under `key` is ready against, if it is.
+fn follow_up_target(engine_state: &EngineState, entity: Entity, key: &str) -> Option<u64> {
+    systems::helpers::get_component::<Scratchpad>(&engine_state.world, entity)
+        .get::<String>(key)
+        .and_then(|bits| bits.parse().ok())
+}
+
+/// Whether `context` is an attack with `weapon`.
+fn attacks_with(
+    engine_state: &EngineState,
+    entity: Entity,
+    context: &ActionContext,
+    weapon: &ItemId,
+) -> bool {
+    if !context.is_weapon_attack() {
+        return false;
+    }
+    let Some(slot) = context.attack.as_ref().and_then(|attack| attack.slot) else {
+        return false;
+    };
+    systems::loadout::loadout(&engine_state.world, entity).item_in_slot(&slot) == Some(weapon)
+}
+
+/// Why `target` can't be attacked with a rider's follow-up attack: that attack
+/// (the follow-up weapon, with no Action in its cost) is ready against another
+/// creature. None for any other attack or action.
+pub fn refused_follow_up_target(
+    engine_state: &EngineState,
+    actor: Entity,
+    context: &ActionContext,
+    resource_cost: &ResourceAmountMap,
+    target: Entity,
+) -> Option<String> {
+    let action = ResourceId::from_str(ACTION).unwrap();
+    if resource_cost.contains_key(&action) {
+        return None;
+    }
+    for instance in systems::effects::effects(&engine_state.world, actor).values() {
+        let Some(follow_up) = instance
+            .effect()
+            .attack_rider
+            .as_ref()
+            .and_then(|rider| rider.follow_up.as_ref())
+        else {
+            continue;
+        };
+        if !attacks_with(engine_state, actor, context, &follow_up.weapon) {
+            continue;
+        }
+        if let Some(ready) =
+            follow_up_target(engine_state, actor, &follow_up_key(&instance.effect_id))
+            && ready != target.to_bits().get()
+        {
+            return Some(format!(
+                "{}'s follow-up attack is against the creature it hit",
+                follow_up.weapon
+            ));
+        }
+    }
+    None
 }
 
 /// How a rider drains an ability score.
@@ -246,14 +348,64 @@ impl AttackRiderDefinition {
         self.save();
         self.effect_and_lifetime();
         assert!(
-            self.effect.is_some() || self.damage.is_some() || self.push.is_some() || self.drains(),
-            "{}: an attack rider needs an effect, damage, a push or a drain",
+            self.effect.is_some()
+                || self.damage.is_some()
+                || self.push.is_some()
+                || self.drains()
+                || self.follow_up.is_some(),
+            "{}: an attack rider needs an effect, damage, a push, a drain or a follow-up",
             self.weapon
         );
         let rider = self.clone();
         let source = ModifierSource::Effect(effect_id.clone());
+        let follow_up = follow_up_key(effect_id);
         Arc::new(move |engine_state, data, result| {
-            rider.apply(engine_state, data, result, &source);
+            rider.apply(engine_state, data, result, &source, &follow_up);
+        })
+    }
+
+    /// The hooks that offer the rider's follow-up attack, when it grants one: the
+    /// attack with its weapon costs no Action while it is ready, and any action or
+    /// the start of the attacker's turn forfeits it.
+    pub fn follow_up_hooks(&self, effect_id: &EffectId) -> Option<FollowUpHooks> {
+        let weapon = self.follow_up.as_ref()?.weapon.clone();
+        let key = follow_up_key(effect_id);
+
+        let on_action: ActionHook = {
+            let key = key.clone();
+            Arc::new(move |engine_state, data| {
+                // The follow-up attack, or another action that forfeits it
+                systems::helpers::get_component_mut::<Scratchpad>(
+                    &mut engine_state.world,
+                    data.actor.id(),
+                )
+                .remove(&key);
+            })
+        };
+
+        let on_resource_cost: ResourceCostHook = {
+            let key = key.clone();
+            let action = ResourceId::from_str(ACTION).unwrap();
+            Arc::new(move |engine_state, entity, _action_id, context, cost| {
+                if cost.contains_key(&action)
+                    && follow_up_target(engine_state, entity, &key).is_some()
+                    && attacks_with(engine_state, entity, context, &weapon)
+                {
+                    // Granted by the hit, not the Action
+                    cost.remove(&action);
+                }
+            })
+        };
+
+        let on_turn_start: TurnStartHook = Arc::new(move |engine_state, entity| {
+            systems::helpers::get_component_mut::<Scratchpad>(&mut engine_state.world, entity)
+                .remove(&key);
+        });
+
+        Some(FollowUpHooks {
+            on_action,
+            on_resource_cost,
+            on_turn_start,
         })
     }
 
@@ -336,6 +488,7 @@ impl AttackRiderDefinition {
         data: &ActionData,
         result: &ActionResult,
         source: &ModifierSource,
+        follow_up_key: &str,
     ) {
         let resolution = result.resolution();
         if !resolution.is_attack_roll() || !resolution.is_success() {
@@ -354,11 +507,20 @@ impl AttackRiderDefinition {
             return;
         }
         let effect = self.effect_and_lifetime();
-        if effect.is_none() && self.push.is_none() && !self.drains() {
+        if effect.is_none() && self.push.is_none() && !self.drains() && self.follow_up.is_none() {
             return;
         }
         if !self.charged(engine_state, actor, target) {
             return;
+        }
+
+        if self.follow_up.is_some() {
+            // Ready against this target until the attacker's next action
+            systems::helpers::get_component_mut::<Scratchpad>(&mut engine_state.world, actor)
+                .insert(
+                    follow_up_key.to_string(),
+                    target.to_bits().get().to_string(),
+                );
         }
 
         if let Some((effect, _)) = effect
