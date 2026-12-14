@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monster.sea_hag_vile_appearance_immunity",
+    "kind": "buff",
+    "description": "Immune to this hag's Vile Appearance for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag, Vile Appearance: \"Success: The target is immune to this hag's Vile Appearance for 24 hours.\" Laid by the rider on effect.monster.sea_hag_vile_appearance with the hag as its applier; the aura skips a creature that has it from that hag (an inverted condition filter by_actor). Data only."
+}

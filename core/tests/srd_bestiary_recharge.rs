@@ -3,9 +3,9 @@
 //! 5 or 6. Of the other eight seed rows whose actions carry Recharge, the Ape,
 //! Ankheg and Minotaur of Baphomet landed with ENG-68 part 6
 //! (`recharge_attacks_and_line.rs`), the Giant Spider, Ettercap and Centaur
-//! Trooper with ENG-68 parts 17 and 18 (`web_and_trample.rs`), and two are held
-//! (B7) for a part core lacks; the Blink Dog is ENG-62's and the Basilisk is
-//! held in the seed.
+//! Trooper with ENG-68 parts 17 and 18 (`web_and_trample.rs`), and the Sea Hag
+//! and Doppelganger with ENG-68 parts 19 and 20 (`aura_and_shape_shift.rs`); the
+//! Blink Dog is ENG-62's and the Basilisk is held in the seed.
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack and save action with the seed (B5), and tests each
 //! action or trait that lays a condition or uses a rule of the box (B6).

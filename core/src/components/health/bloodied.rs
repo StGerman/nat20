@@ -28,13 +28,23 @@ pub const BLOODIED_BEFORE_DAMAGE: &str = "health.bloodied_before_damage";
 pub enum CreatureState {
     /// Half its Hit Points or fewer remaining
     Bloodied,
+    /// In the first round of the combat it is in (the Doppelganger's Slam: "with
+    /// Advantage during the first round of each combat"); never out of combat
+    FirstRoundOfCombat,
 }
 
 impl CreatureState {
     /// Whether `entity` is in this state now.
-    pub fn holds(&self, world: &World, entity: Entity) -> bool {
+    pub fn holds(
+        &self,
+        engine_state: &crate::engine::engine_state::EngineState,
+        entity: Entity,
+    ) -> bool {
         match self {
-            CreatureState::Bloodied => is_bloodied(world, entity),
+            CreatureState::Bloodied => is_bloodied(&engine_state.world, entity),
+            CreatureState::FirstRoundOfCombat => engine_state
+                .encounter_for_entity(entity)
+                .is_some_and(|encounter| encounter.round() == 1),
         }
     }
 }

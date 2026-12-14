@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.monster.sea_hag_vile_appearance",
+    "kind": "buff",
+    "description": "Any Beast or Humanoid that starts its turn within 30 feet of the hag and can see her true form makes a DC 11 Wisdom saving throw, becoming Frightened until the start of its next turn on a failure, or immune to this hag's Vile Appearance for 24 hours on a success.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag, Vile Appearance. The save is action.monster.sea_hag_vile_appearance, run as a turn_start_aura (core/src/components/effects/aura.rs); this effect's action rider lays effect.monster.sea_hag_vile_appearance_immunity on a success, for 24 hours on the target's clock.",
+    "turn_start_aura": "nat20_core::action.monster.sea_hag_vile_appearance",
+    "action_rider": {
+        "action": "nat20_core::action.monster.sea_hag_vile_appearance",
+        "on_success": {
+            "effect": "nat20_core::effect.monster.sea_hag_vile_appearance_immunity",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "24 hours"
+                    }
+                }
+            }
+        }
+    }
+}

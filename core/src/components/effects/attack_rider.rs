@@ -483,7 +483,7 @@ impl AttackRiderDefinition {
     /// Whether the attacker is in the state the rider fires in, if it names one.
     fn attacker_in_state(&self, engine_state: &EngineState, actor: Entity) -> bool {
         self.while_state
-            .is_none_or(|state| state.holds(&engine_state.world, actor))
+            .is_none_or(|state| state.holds(engine_state, actor))
     }
 
     /// Whether the action is a weapon attack with the rider's weapon.

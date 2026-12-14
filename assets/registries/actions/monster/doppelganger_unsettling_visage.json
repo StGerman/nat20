@@ -1,0 +1,80 @@
+{
+    "id": "nat20_core::action.monster.doppelganger_unsettling_visage",
+    "description": "Wisdom Saving Throw: DC 12, each creature in a 15-foot Emanation originating from the doppelganger that can see the doppelganger. Failure: The target has the Frightened condition and repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
+    "summary": "Each creature within 15 feet that can see the doppelganger makes a Wisdom saving throw: frightened for up to a minute on a failure, saving again at the end of each of its turns. It recharges on a 6.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger, Unsettling Visage (Recharge 6). DC 12 is 8 + Charisma 2 + PB 2. The 15-foot Emanation is fixed on the doppelganger, which is not in it (not_self); \"can see\" is line of sight. The repeat save at the end of each of the target's turns is the end condition Scare uses; after 1 minute the effect ends. The doppelganger is the Frightened condition's applier. Recharge 6 is the cooldown recharge_6. Part of the Multiattack (effect.monster.doppelganger_multiattack).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(charisma);wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.frightened",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    },
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "15 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "15 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_6",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

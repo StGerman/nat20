@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.sea_hag",
+    "name": "Sea Hag",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag. AC 14 is 10 + Dex 1 + 3 (effect.monster.sea_hag_armor_class). Claw +5 and 2d6 + 3 Slashing from Strength and PB +2. Vile Appearance (DC 11 Wisdom at the start of a Beast's or Humanoid's turn within 30 feet, Frightened until the start of its next turn, immunity for 24 hours on a success) is effect.monster.sea_hag_vile_appearance, an aura that runs action.monster.sea_hag_vile_appearance. Death Glare (Recharge 5-6) is action.monster.sea_hag_death_glare. Not modelled: Amphibious and Swim 40 ft. (water), Coven Magic and Illusory Appearance (spells; the hag always shows her true form). Darkvision 60 ft.",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 52,
+        "dice": "7d8 + 21"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 12,
+        "charisma": 13
+    },
+    "gear": [
+        "nat20_core::item.sea_hag_claw"
+    ],
+    "actions": [
+        "nat20_core::action.monster.sea_hag_death_glare"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.sea_hag_armor_class",
+        "nat20_core::effect.monster.sea_hag_vile_appearance",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::action.monster.doppelganger_true_form",
+    "description": "The doppelganger returns to its true form.",
+    "summary": "The doppelganger drops its disguise and takes its true, Medium shape again.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger, Shape-Shift (Bonus Action). \"or it returns to its true form\": ends effect.monster.doppelganger_small_form, which gives its true size back. Only a doppelganger in the Small form can take it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.monster.doppelganger_small_form"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.doppelganger_small_form"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

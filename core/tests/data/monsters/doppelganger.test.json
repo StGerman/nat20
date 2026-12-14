@@ -1,0 +1,14 @@
+{
+    "source": "doppelganger",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.doppelganger_multiattack",
+        "Slam": "nat20_core::item.doppelganger_slam",
+        "Unsettling Visage": "nat20_core::action.monster.doppelganger_unsettling_visage",
+        "Shape-Shift": "nat20_core::action.monster.doppelganger_shape_shift",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Read Thoughts": "own-hero"
+    }
+}

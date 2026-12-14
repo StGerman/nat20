@@ -141,6 +141,15 @@ pub struct Effect {
     /// The web the effect holds its creature with, until the web is destroyed
     /// ([`crate::components::effects::web`])
     pub web: Option<crate::components::effects::web::WebDefinition>,
+
+    /// The save action the creature forces on another creature that starts its
+    /// turn near it, with this creature as its actor
+    /// ([`crate::components::effects::aura`])
+    pub turn_start_aura: Option<ActionId>,
+
+    /// The size the creature has while the effect lasts, a form it shape-shifts
+    /// into ([`crate::components::effects::form`])
+    pub size: Option<crate::components::species::CreatureSize>,
 }
 
 impl Effect {
@@ -191,6 +200,8 @@ impl Effect {
             bars_applier: None,
             shares_applier_damage: false,
             web: None,
+            turn_start_aura: None,
+            size: None,
         }
     }
 

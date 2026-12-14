@@ -9,7 +9,9 @@
 //! Smothering (ENG-68 part 16, whose Smother is tested in
 //! `swallow_and_smother.rs`), the Ettercap and the Centaur Trooper (ENG-68
 //! parts 17 and 18, whose Web Strand, Reel and Trampling Charge are tested in
-//! `web_and_trample.rs`). The Ogre Zombie landed
+//! `web_and_trample.rs`), and the Sea Hag (ENG-68 part 19, whose Vile
+//! Appearance and Death Glare are tested in `aura_and_shape_shift.rs`). The Ogre
+//! Zombie landed
 //! earlier and keeps its tests where they are. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
@@ -55,6 +57,7 @@ const CR_2: &[(&str, &str)] = &[
     ("polar_bear", "polar-bear"),
     ("rhinoceros", "rhinoceros"),
     ("saber_toothed_tiger", "saber-toothed-tiger"),
+    ("sea_hag", "sea-hag"),
 ];
 
 const PRONE: &str = "effect.condition.prone";
