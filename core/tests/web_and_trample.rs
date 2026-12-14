@@ -16,6 +16,7 @@ use nat20_core::{
         actions::action::{ActionContext, ActionResultComponent},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageRoll, DamageType},
+        effects::condition_immunity::ConditionImmunities,
         health::hit_points::HitPoints,
         id::{ActionId, ItemId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
@@ -577,4 +578,24 @@ fn the_centaur_makes_two_attacks_with_pike_or_longbow_in_any_combination() {
         // Two in all
         pike(&mut scenario, false);
     }
+}
+
+#[test]
+fn a_creature_immune_to_restrained_gets_no_strand_and_reel_can_t_pull_it() {
+    // Codex review finding 19: Reel pulls "one creature [...] that is
+    // Restrained by its Web Strand"; a creature that can't be Restrained is not
+    let mut scenario = block_and_heroes("ettercap", 20.0);
+    let fighter = scenario.entity("fighter");
+    scenario
+        .engine_state
+        .world
+        .insert_one(fighter, ConditionImmunities(vec!["restrained".to_string()]))
+        .unwrap();
+    web(&mut scenario, WEB_STRAND, D20CheckOutcome::Failure);
+    assert!(!has(&mut scenario, "fighter", RESTRAINED));
+    assert!(!has(&mut scenario, "fighter", STRANDED));
+    scenario
+        .act("attacker", REEL)
+        .target_entity("fighter")
+        .assert_perform_fails();
 }

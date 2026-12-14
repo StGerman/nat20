@@ -95,7 +95,7 @@ pub fn possible_targets(engine_state: &EngineState, action_data: &ActionData) ->
                 targeting
                     .allowed_entities
                     .iter()
-                    .all(|filter| filter.matches(&engine_state.world, *target, Some(actor)))
+                    .all(|filter| filter.matches_in(engine_state, *target, Some(actor)))
             })
             .filter(|target| {
                 let target_attitude = systems::factions::mutual_attitude(

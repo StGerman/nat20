@@ -64,14 +64,14 @@ impl TargetingContext {
 
     pub fn allowed_target(
         &self,
-        world: &World,
+        engine_state: &EngineState,
         entity: Entity,
         actor: Option<Entity>,
     ) -> Result<(), Vec<EntityFilter>> {
         let violated_filters: Vec<EntityFilter> = self
             .allowed_entities
             .iter()
-            .filter(|filter| !filter.matches(world, entity, actor))
+            .filter(|filter| !filter.matches_in(engine_state, entity, actor))
             .cloned()
             .collect();
 
@@ -98,7 +98,7 @@ impl TargetingContext {
             match target {
                 TargetInstance::Entity { entity, .. } => {
                     if let Err(violated_filters) =
-                        self.allowed_target(&engine_state.world, entity.id(), Some(actor))
+                        self.allowed_target(engine_state, entity.id(), Some(actor))
                     {
                         return Err(TargetingError::InvalidTarget {
                             target: target.clone(),
@@ -533,6 +533,13 @@ pub enum EntityFilter {
         effect: EffectId,
         by_actor: bool,
     },
+    /// A creature that can see the actor (the Doppelganger's Unsettling Visage:
+    /// "Each creature [...] that can see the doppelganger"; the Sea Hag's Vile
+    /// Appearance: "can see the hag's true form"), by
+    /// [`systems::vision::can_see`]: not Blinded, and the actor not in Darkness
+    /// as the creature sees it. Line of sight is the targeting's own. It needs the
+    /// engine's light, so only [`EntityFilter::matches_in`] decides it.
+    SeesActor,
 }
 
 impl EntityFilter {
@@ -540,8 +547,27 @@ impl EntityFilter {
         EntityFilter::NotLifeStates(HashSet::from([LifeState::Dead]))
     }
 
+    /// [`Self::matches`], with what only the engine can tell: whether `entity`
+    /// can see the actor ([`EntityFilter::SeesActor`]).
+    pub fn matches_in(
+        &self,
+        engine_state: &EngineState,
+        entity: Entity,
+        actor: Option<Entity>,
+    ) -> bool {
+        match self {
+            EntityFilter::SeesActor => actor.is_none_or(|actor| {
+                entity == actor || systems::vision::can_see(engine_state, entity, actor)
+            }),
+            _ => self.matches(&engine_state.world, entity, actor),
+        }
+    }
+
+    /// Whether `entity` passes the filter, as the world alone tells it;
+    /// [`EntityFilter::SeesActor`] passes here, and [`Self::matches_in`] decides it.
     pub fn matches(&self, world: &World, entity: Entity, actor: Option<Entity>) -> bool {
         match self {
+            EntityFilter::SeesActor => true,
             EntityFilter::All => true,
             EntityFilter::Characters => world
                 .get::<&EntityKind>(entity)

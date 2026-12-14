@@ -193,6 +193,14 @@ pub struct AttackRiderDefinition {
     /// makes no save
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subsequent_failure: Option<SubsequentFailureDefinition>,
+    /// When true a target that already has the rider's effect gets another
+    /// instance with its own lifetime (the Bearded Devil's Beard: each devil's
+    /// poison lasts "until the start of the devil's next turn", so a second
+    /// devil's hit is not swallowed by the first one's). Otherwise a target that
+    /// has the effect, from any attacker, is skipped (the Infernal Glaive: "If
+    /// the target [...] doesn't already have an infernal wound")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stacks: bool,
 }
 
 /// What befalls a creature a rider's hit reduces to 0 Hit Points.
@@ -594,6 +602,7 @@ impl AttackRiderDefinition {
         }
 
         if let Some((effect, _)) = effect
+            && !self.stacks
             && systems::effects::has_effect(engine_state, target, effect)
         {
             if let Some(subsequent) = &self.subsequent_failure {

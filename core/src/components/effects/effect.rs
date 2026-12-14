@@ -116,6 +116,11 @@ pub struct Effect {
     /// restores Hit Points to the target")
     pub ends_on_spell_healing: bool,
 
+    /// The effect holds only with its children: a creature immune to one of them
+    /// gets none of it, and the end of a child ends it (the Bearded Devil's Beard
+    /// poison: no Poisoned, no hold on healing)
+    pub requires_children: bool,
+
     /// The save action the creature's death sets off (the Magmin's Death Burst:
     /// "The magmin explodes when it dies"), kept so a stat block's stated save
     /// can be read back ([`crate::components::effects::death_action`])
@@ -198,6 +203,7 @@ impl Effect {
             cant_regain_hit_points: false,
             holds_hit_point_maximum: false,
             ends_on_spell_healing: false,
+            requires_children: false,
             death_action: None,
             lasts_until_ended: false,
             swallow: None,

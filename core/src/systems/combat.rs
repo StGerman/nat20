@@ -304,8 +304,11 @@ fn advance_time(engine_state: &mut EngineState, encounter_id: EncounterId, bound
         entity: current_entity,
         boundary,
     };
+    // What each participant's boundary hooks lay (a turn-start aura's fear on
+    // any creature) starts counting at the next boundary, not this one
+    let existing = systems::time::effect_instances(&engine_state.world);
     for entity in &participants {
-        systems::time::advance_time(engine_state, *entity, time_step);
+        systems::time::advance_time_of_existing(engine_state, *entity, time_step, &existing);
     }
 
     // An effect that lasts until a participant's turn can be on a creature
@@ -322,7 +325,8 @@ fn advance_time(engine_state: &mut EngineState, encounter_id: EncounterId, bound
         .map(|(entity, _)| entity)
         .collect();
     for entity in outsiders {
-        systems::effects::effects_mut(&mut engine_state.world, entity).advance_time(time_step);
+        systems::effects::effects_mut(&mut engine_state.world, entity)
+            .advance_time_of(time_step, &existing);
     }
 }
 

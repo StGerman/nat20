@@ -398,6 +398,8 @@ pub enum EntityFilterTag {
     Characters,
     Monsters,
     NotSelf,
+    // A creature that can see the actor (`EntityFilter::SeesActor`)
+    SeesActor,
 }
 
 impl EntityFilterDefinition {
@@ -408,6 +410,7 @@ impl EntityFilterDefinition {
                 EntityFilterTag::Characters => EntityFilter::Characters,
                 EntityFilterTag::Monsters => EntityFilter::Monsters,
                 EntityFilterTag::NotSelf => EntityFilter::NotSelf,
+                EntityFilterTag::SeesActor => EntityFilter::SeesActor,
             },
 
             EntityFilterDefinition::LifeState {

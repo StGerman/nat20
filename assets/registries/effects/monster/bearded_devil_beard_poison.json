@@ -2,7 +2,8 @@
     "id": "nat20_core::effect.monster.bearded_devil_beard_poison",
     "kind": "debuff",
     "description": "Poisoned by a bearded devil's Beard: until this poison ends, the creature can't regain Hit Points.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Beard: \"the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.\" Poisoned is its child, so both end together. A creature immune to Poisoned keeps the hold on healing here: core has no parent that lapses with its child.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Beard: \"the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.\" Poisoned is its child, so both end together. It requires its child: a creature immune to Poisoned gets none of it, so no hold on healing, and ending the Poisoned condition ends it.",
+    "requires_children": true,
     "children": [
         "nat20_core::effect.condition.poisoned"
     ],

@@ -3,21 +3,25 @@
 //! within line of sight. You can't willingly move closer to the source of fear."
 //!
 //! The source of fear is the Frightened instance's applier, as a grapple's
-//! grappler is. "Within line of sight" stands in as the source being alive and
-//! in the same fight until vision decides it. A Frightened instance laid by no
-//! creature has no source: its Disadvantage always holds and it refuses no move.
+//! grappler is. "Within line of sight" is the source being alive, in the same
+//! fight, and not behind the world's geometry from the frightened creature's
+//! eyes (creatures don't block it). The move clause doesn't ask for sight: a
+//! creature can't walk closer to a living source in the same fight even when
+//! a wall hides it. A Frightened instance laid by no creature has no source:
+//! its Disadvantage always holds and it refuses no move.
 
 use hecs::Entity;
 use parry3d::na::Point3;
 
 use crate::{
     components::{
+        actions::targeting::LineOfSightTrajectory,
         d20::{AdvantageAware, AdvantageType, D20Check, D20CheckKind},
         id::EffectId,
         modifier::ModifierSource,
     },
     engine::{engine_state::EngineState, geometry::WorldPath},
-    systems::{self, combat::CombatState},
+    systems::{self, combat::CombatState, geometry::RaycastFilter},
 };
 
 /// How far apart, along a path, the points are that get measured against the
@@ -64,15 +68,45 @@ fn afraid(engine_state: &EngineState, entity: Entity) -> bool {
         })
 }
 
-/// The stand-in for "within line of sight": the source is alive and in the same
-/// fight as the frightened creature.
+/// "Within line of sight": the source is in reach of the fear
+/// ([`in_fight`]) and nothing of the world's geometry stands between the
+/// frightened creature's eyes and any part of it.
 fn in_sight(engine_state: &EngineState, entity: Entity, source: Entity) -> bool {
+    in_fight(engine_state, entity, source) && line_of_sight(engine_state, entity, source)
+}
+
+/// The source is alive and in the same fight as the frightened creature (both
+/// out of combat counts as the same).
+fn in_fight(engine_state: &EngineState, entity: Entity, source: Entity) -> bool {
     let world = &engine_state.world;
     if !systems::health::is_alive(world, source) {
         return false;
     }
     let combat = |entity| world.get::<&CombatState>(entity).map(|state| *state).ok();
     combat(entity).unwrap_or_default() == combat(source).unwrap_or_default()
+}
+
+/// Whether the world's geometry leaves a straight line from `entity`'s eyes to
+/// some part of `source`; other creatures don't block it. With no eyes or body
+/// to measure, nothing stands between them.
+fn line_of_sight(engine_state: &EngineState, entity: Entity, source: Entity) -> bool {
+    let world = &engine_state.world;
+    let (Some(eyes), Some((shape, pose))) = (
+        systems::geometry::get_eye_position(world, entity),
+        systems::geometry::get_shape(world, source),
+    ) else {
+        return true;
+    };
+    systems::geometry::line_of_sight_point_shape(
+        world,
+        &engine_state.geometry,
+        &eyes,
+        &shape,
+        &pose,
+        &LineOfSightTrajectory::Ray,
+        &RaycastFilter::WorldOnly,
+    )
+    .has_line_of_sight
 }
 
 fn disadvantage(check: &mut D20Check) {
@@ -99,8 +133,9 @@ pub fn apply_to_check(engine_state: &EngineState, entity: Entity, check: &mut D2
 
 /// Whether a willing move of `entity` along `path` is refused: "You can't
 /// willingly move closer to the source of fear." A path that comes at any point
-/// closer to a living source in sight than where the creature starts is
-/// refused; one that keeps its distance or goes away is not.
+/// closer to a living source in the same fight than where the creature starts
+/// is refused, whether or not it is in sight; one that keeps its distance or
+/// goes away is not.
 pub fn refuses_path(engine_state: &EngineState, entity: Entity, path: &WorldPath) -> bool {
     let world = &engine_state.world;
     let Some(start) = systems::geometry::get_foot_position(world, entity) else {
@@ -108,7 +143,7 @@ pub fn refuses_path(engine_state: &EngineState, entity: Entity, path: &WorldPath
     };
     sources(engine_state, entity)
         .into_iter()
-        .filter(|source| in_sight(engine_state, entity, *source))
+        .filter(|source| in_fight(engine_state, entity, *source))
         .filter_map(|source| systems::geometry::get_foot_position(world, source))
         .any(|source| {
             let start_distance = flat_distance(&start, &source);

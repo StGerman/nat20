@@ -343,3 +343,26 @@ fn a_creature_immune_to_charmed_is_not_charmed() {
         scenario.probe("immune").assert_no_effect(CHARMED);
     }
 }
+
+#[test]
+fn a_charmed_caster_can_t_target_the_charmer_with_a_magical_effect_that_deals_no_damage() {
+    // Codex review finding 33: "You can't [...] target the charmer with
+    // damaging abilities or magical effects". Hold Person deals no damage
+    let mut scenario = pirate_scenario();
+    scenario
+        .spawn_hero("warlock", "hero.warlock")
+        .level(5)
+        .position([0.0, 0.0, 1.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    panache(&mut scenario, "warlock", D20CheckOutcome::Failure);
+    scenario.probe("warlock").assert_effect(CHARMED);
+    assert_refused_as_charmer(usable_on(
+        &scenario,
+        "warlock",
+        "action.hold_person",
+        "pirate",
+    ));
+    // Another Humanoid is fair game
+    assert!(usable_on(&scenario, "warlock", "action.hold_person", "fighter").is_ok());
+}

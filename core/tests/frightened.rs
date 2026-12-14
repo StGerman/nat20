@@ -392,3 +392,35 @@ fn a_creature_immune_to_frightened_is_not_frightened() {
         scenario.probe("immune").assert_no_effect(FRIGHTENED);
     }
 }
+
+#[test]
+fn fr1_no_disadvantage_while_the_world_hides_the_source_and_still_no_approach() {
+    // Codex review finding 32: "while the source of fear is within line of
+    // sight". The lion sinks below the ground plane, which stands between it
+    // and the Fighter's eyes: no Disadvantage. "You can't willingly move closer
+    // to the source of fear" asks for no sight, so the way is still barred
+    let mut scenario = frightened_by_the_lion();
+    let lion = scenario.entity("lion");
+    systems::geometry::teleport_to(
+        &mut scenario.engine_state.world,
+        lion,
+        &[3.0, -5.0, 0.0].into(),
+    );
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    assert_eq!(attack_roll_mode(&mut scenario, "goblin"), RollMode::Normal);
+    assert_eq!(
+        ability_check_mode(&scenario, Skill::Persuasion),
+        RollMode::Normal
+    );
+    assert!(walk(&mut scenario, [2.0, 0.0, 0.0]).is_some());
+    // Back in sight, the Disadvantage is back
+    systems::geometry::teleport_to(
+        &mut scenario.engine_state.world,
+        lion,
+        &[3.0, 0.0, 0.0].into(),
+    );
+    assert_eq!(
+        attack_roll_mode(&mut scenario, "goblin"),
+        RollMode::Disadvantage
+    );
+}

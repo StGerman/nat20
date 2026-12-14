@@ -16,7 +16,7 @@ use std::str::FromStr;
 use nat20_core::{
     components::{
         ability::Ability,
-        d20::{D20CheckKind, D20CheckOutcome, RollMode},
+        d20::{D20CheckDC, D20CheckKind, D20CheckOutcome, RollMode},
         health::hit_points::HitPoints,
         id::ActionId,
         items::equipment::slots::EquipmentSlot,
@@ -299,4 +299,97 @@ fn shape_shift_makes_the_doppelganger_small_until_it_returns_to_its_true_form() 
     scenario.act("attacker", TRUE_FORM).perform();
     assert!(!has(&mut scenario, "attacker", SMALL_FORM));
     assert_eq!(size(&mut scenario), CreatureSize::Medium);
+}
+
+#[test]
+fn vile_appearance_s_fear_lasts_through_the_hag_s_turn_until_the_creature_s_next_turn() {
+    // Codex review finding 1: "The target has the Frightened condition until
+    // the start of its next turn", through real turn transitions of a fight,
+    // not a bare turn-start hook: the fear laid at the start of the Fighter's
+    // turn is not counted down by that same boundary
+    let mut scenario = Scenario::new();
+    // Played by the test, so the hag only ends its turns
+    scenario
+        .spawn_monster("attacker", "monster.sea_hag")
+        .player_controlled()
+        .position([0.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([feet(25.0), 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .encounter()
+        .initiative_order(vec!["attacker", "fighter"])
+        .build();
+    // The hag's turn ends and the Fighter's starts within 30 feet of it
+    scenario.probe("attacker").end_turn();
+    assert!(has(&mut scenario, "fighter", FRIGHTENED));
+    // Still afraid on the hag's turn, when Death Glare could follow
+    scenario.probe("fighter").end_turn();
+    assert!(has(&mut scenario, "fighter", FRIGHTENED));
+    // The start of its next turn ends it; this time it saves
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Success);
+    scenario.probe("attacker").end_turn();
+    assert!(!has(&mut scenario, "fighter", FRIGHTENED));
+    assert!(has(&mut scenario, "fighter", VILE_IMMUNITY));
+}
+
+const BLINDED: &str = "effect.condition.blinded";
+
+/// The number of Wisdom saves the event log holds.
+fn wisdom_saves(scenario: &Scenario) -> usize {
+    scenario
+        .event_filter()
+        .filter()
+        .into_iter()
+        .filter(|event| {
+            matches!(
+                &event.kind,
+                EventKind::D20CheckPerformed {
+                    dc: D20CheckDC::SavingThrow {
+                        saving_throw: SavingThrowKind::Ability(Ability::Wisdom),
+                        ..
+                    },
+                    ..
+                }
+            )
+        })
+        .count()
+}
+
+#[test]
+fn vile_appearance_skips_a_creature_that_cannot_see_the_hag() {
+    // Codex review finding 31: "a Beast or Humanoid that starts its turn within
+    // 30 feet of the hag and can see the hag's true form"
+    let mut scenario = block_and_fighter("sea_hag", 25.0, 500);
+    scenario.probe("fighter").apply_effect(BLINDED);
+    start_turn(&mut scenario, "fighter", D20CheckOutcome::Failure);
+    assert!(!has(&mut scenario, "fighter", FRIGHTENED));
+    assert!(!has(&mut scenario, "fighter", VILE_IMMUNITY));
+    assert_eq!(wisdom_saves(&scenario), 0);
+}
+
+#[test]
+fn unsettling_visage_skips_a_creature_that_cannot_see_the_doppelganger() {
+    // "Each creature in a 15-foot Emanation originating from the doppelganger
+    // that can see the doppelganger"
+    let mut scenario = block_and_fighter("doppelganger", 10.0, 500);
+    scenario.probe("fighter").apply_effect(BLINDED);
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .act("attacker", VISAGE)
+        .target_point([feet(10.0), 0.0, 0.0])
+        .perform();
+    assert!(!has(&mut scenario, "fighter", FRIGHTENED));
 }

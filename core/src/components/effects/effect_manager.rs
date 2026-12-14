@@ -73,6 +73,20 @@ impl EffectManager {
         }
     }
 
+    /// [`Self::advance_time`] for the instances in `existing` only: one laid
+    /// since (at the boundary itself) keeps its whole duration.
+    pub fn advance_time_of(&mut self, time_step: TimeStep, existing: &HashSet<EffectInstanceId>) {
+        for instance in self.effects.values_mut() {
+            if !existing.contains(&instance.instance_id) {
+                continue;
+            }
+            instance.advance_time(time_step);
+            if instance.is_expired() {
+                self.marked_for_removal.insert(instance.instance_id);
+            }
+        }
+    }
+
     pub fn handover_lifetimes(&mut self, from: Entity, boundary: TurnBoundary, to: Entity) {
         for instance in self.effects.values_mut() {
             instance.handover_lifetime(from, boundary, to);

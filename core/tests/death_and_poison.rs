@@ -13,6 +13,7 @@ use nat20_core::{
         actions::action::{ActionContext, ActionResultComponent},
         d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageType},
+        effects::condition_immunity::ConditionImmunities,
         health::{hit_points::HitPoints, life_state::LifeState},
         id::{ActionId, EffectId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
@@ -582,4 +583,49 @@ fn a_creature_whose_hit_point_maximum_reaches_0_dies() {
     let fighter = scenario.entity("fighter");
     systems::health::reduce_hit_point_maximum(&mut scenario.engine_state, fighter, 1, None, None);
     assert_eq!(life_state(&scenario, "fighter"), LifeState::Normal);
+}
+
+#[test]
+fn a_creature_immune_to_poisoned_keeps_its_maximum_against_every_bite() {
+    // Codex review finding 18: "Subsequent Failures: The Poisoned target's Hit
+    // Point maximum decreases": a creature that can't be Poisoned is never the
+    // Poisoned target, and no poison holds its maximum through a Long Rest
+    let mut scenario = heroes_and("death_dog");
+    sturdy(&mut scenario, "fighter");
+    let fighter = scenario.entity("fighter");
+    scenario
+        .engine_state
+        .world
+        .insert_one(fighter, ConditionImmunities(vec!["poisoned".to_string()]))
+        .unwrap();
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    scenario
+        .probe("fighter")
+        .assert_no_effect(DOG_POISON)
+        .assert_no_effect(POISONED);
+    assert!(maximum_decreases(&scenario).is_empty());
+    assert_eq!(hit_points(&scenario, "fighter").max(), 500);
+}
+
+#[test]
+fn ending_the_dog_s_poisoned_condition_ends_the_poison() {
+    // "it repeats the save every 24 hours that elapse, ending the effect on
+    // itself on a success": the effect is the Poisoned condition, so ending
+    // that condition (Lesser Restoration) ends the poison and its hold on the
+    // maximum
+    let mut scenario = heroes_and("death_dog");
+    sturdy(&mut scenario, "fighter");
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    let fighter = scenario.entity("fighter");
+    systems::effects::end_condition(&mut scenario.engine_state, fighter, &POISONED.into());
+    scenario
+        .probe("fighter")
+        .assert_no_effect(DOG_POISON)
+        .assert_no_effect(POISONED);
+    // The next failure is a first failure again: Poisoned, no decrease
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    scenario.probe("fighter").assert_effect(DOG_POISON);
+    assert!(maximum_decreases(&scenario).is_empty());
 }

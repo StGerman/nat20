@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
@@ -6,6 +6,7 @@ use tracing::{debug, error, info};
 
 use crate::{
     components::{
+        effects::{effect::EffectInstanceId, effect_manager::EffectManager},
         health::{hit_point_dice::HitPointDice, hit_points::HitPoints},
         id::EntityIdentifier,
         resource::RechargeRule,
@@ -24,6 +25,36 @@ pub fn set_time_mode(world: &mut World, entity: Entity, mode: TimeMode) {
 }
 
 pub fn advance_time(engine_state: &mut EngineState, entity: Entity, time_step: TimeStep) {
+    // Only this entity's effects count down here, so the ones it has now
+    let existing: HashSet<EffectInstanceId> =
+        systems::effects::effects(&engine_state.world, entity)
+            .effects
+            .keys()
+            .copied()
+            .collect();
+    advance_time_of_existing(engine_state, entity, time_step, &existing);
+}
+
+/// Every effect instance in the world now, on any creature: what a turn
+/// boundary counts down. An effect laid at the boundary itself (Vile
+/// Appearance's fear at the start of a turn) is not counted down by it.
+pub fn effect_instances(world: &World) -> HashSet<EffectInstanceId> {
+    world
+        .query::<&EffectManager>()
+        .iter()
+        .flat_map(|manager| manager.effects.keys().copied().collect::<Vec<_>>())
+        .collect()
+}
+
+/// [`advance_time`], counting down only the effects in `existing`, the ones
+/// the entity had before the boundary: an effect laid by the boundary's own
+/// hooks (a turn-start aura) starts counting at the next boundary.
+pub fn advance_time_of_existing(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    time_step: TimeStep,
+    existing: &HashSet<EffectInstanceId>,
+) {
     // TODO: Recharge resources on time advance?
     {
         let clock =
@@ -64,7 +95,8 @@ pub fn advance_time(engine_state: &mut EngineState, entity: Entity, time_step: T
         _ => { /* no special logging for other time steps */ }
     }
 
-    systems::effects::effects_mut(&mut engine_state.world, entity).advance_time(time_step);
+    systems::effects::effects_mut(&mut engine_state.world, entity)
+        .advance_time_of(time_step, existing);
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

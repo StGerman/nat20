@@ -321,6 +321,10 @@
             ],
             "default": null
         },
+        "requires_children": {
+            "description": "The effect holds only with its children: a creature immune to one of them\n(by its condition immunities) gets none of it, and the end of a child\nends the effect (the Bearded Devil's Beard: \"Until this poison ends, the\ntarget can't regain Hit Points\", so no poison, no hold on healing)",
+            "type": "boolean"
+        },
         "shares_applier_damage": {
             "description": "While the effect lasts its applier takes half the damage dealt to it\n(round down) and this creature takes the same amount (the Animated Rug of\nSmothering: \"the rug halves the damage it takes (round down), and the\ntarget takes the same amount of damage\")",
             "type": "boolean"
@@ -745,6 +749,10 @@
                         "death",
                         "concentration"
                     ]
+                },
+                "stacks": {
+                    "description": "When true a target that already has the rider's effect gets another\ninstance with its own lifetime (the Bearded Devil's Beard: each devil's\npoison lasts \"until the start of the devil's next turn\", so a second\ndevil's hit is not swallowed by the first one's). Otherwise a target that\nhas the effect, from any attacker, is skipped (the Infernal Glaive: \"If\nthe target [...] doesn't already have an infernal wound\")",
+                    "type": "boolean"
                 },
                 "subsequent_failure": {
                     "description": "What a failed save does to a target that already has the rider's effect\n(the Death Dog's Bite: \"First Failure: The target has the Poisoned\ncondition. [...] Subsequent Failures: The Poisoned target's Hit Point\nmaximum decreases by 5 (1d10)\"). Without it a target that has the effect\nmakes no save",

@@ -1313,7 +1313,8 @@
                 "all",
                 "characters",
                 "monsters",
-                "not_self"
+                "not_self",
+                "sees_actor"
             ]
         },
         "EquipmentSlot": {
