@@ -1,0 +1,18 @@
+{
+    "source": "mummy",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.mummy_multiattack",
+        "Rotting Fist": "nat20_core::item.mummy_rotting_fist",
+        "Dreadful Glare": "nat20_core::action.monster.mummy_dreadful_glare",
+        "Vulnerability: Fire": "nat20_core::effect.monster.fire_vulnerability",
+        "Immunity: Necrotic": "nat20_core::effect.monster.necrotic_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

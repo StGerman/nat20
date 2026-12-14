@@ -837,6 +837,11 @@
                     "const": "hit_point_maximum_decreased"
                 },
                 {
+                    "description": "A creature lost Hit Points, not to damage (the infernal wound: \"the target\nloses 5 (1d10) Hit Points at the start of each of its turns\"): no\nresistance or Temporary Hit Points met it.",
+                    "type": "string",
+                    "const": "hit_points_lost"
+                },
+                {
                     "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
                     "type": "string",
                     "const": "recharge_rolled"

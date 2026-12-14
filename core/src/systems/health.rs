@@ -10,6 +10,7 @@ use crate::{
         d20::D20CheckDC,
         damage::{DamageMitigationResult, DamageResistances, DamageRollResult},
         dice::{DiceSet, DieSize},
+        effects::effect_manager::EffectManager,
         health::{
             hit_point_dice::{HitPointDice, HitPointDiceError},
             hit_points::HitPoints,
@@ -31,12 +32,91 @@ use crate::{
 };
 
 /// Heals the creature. Healing never brings back the dead: a dead creature is left unchanged.
-/// A swarm regains no Hit Points ([`systems::swarm`]): it is left unchanged too.
+/// A creature that can't regain Hit Points ([`cant_regain_hit_points`]) is left unchanged too.
 pub fn heal(world: &mut World, target: Entity, amount: u32) -> Option<LifeState> {
-    if systems::swarm::is_swarm(world, target) {
+    if cant_regain_hit_points(world, target) {
         return None;
     }
     regain(world, target, amount)
+}
+
+/// Whether the creature can't regain Hit Points: it is a swarm ([`systems::swarm`]),
+/// or an effect on it says so (the Mummy's curse, the Bearded Devil's Beard poison).
+pub fn cant_regain_hit_points(world: &World, target: Entity) -> bool {
+    systems::swarm::is_swarm(world, target)
+        || world.get::<&EffectManager>(target).is_ok_and(|effects| {
+            effects
+                .values()
+                .any(|instance| instance.effect().cant_regain_hit_points)
+        })
+}
+
+/// Whether an effect on the creature keeps a Long Rest from returning its
+/// decreased Hit Point maximum to normal (the Mummy's curse).
+pub fn holds_hit_point_maximum(world: &World, target: Entity) -> bool {
+    world.get::<&EffectManager>(target).is_ok_and(|effects| {
+        effects
+            .values()
+            .any(|instance| instance.effect().holds_hit_point_maximum)
+    })
+}
+
+/// The creature loses a roll of `dice` Hit Points ([`lose_hit_points`]), e.g. the
+/// infernal wound's 1d10 at the start of each of its turns.
+pub fn lose_rolled_hit_points(engine_state: &mut EngineState, target: Entity, dice: &DiceSet) {
+    let amount = dice.roll().total();
+    lose_hit_points(engine_state, target, amount);
+}
+
+/// The creature loses `amount` Hit Points: not damage, so no resistance, immunity,
+/// Temporary Hit Points or concentration save meets it. Logged as
+/// [`EventKind::HitPointsLost`]. Reduced to 0 from above it, the creature falls as
+/// damage would leave it (its [`DeathPolicy`]); at 0 already it loses nothing more.
+/// A dead creature is left unchanged.
+pub fn lose_hit_points(engine_state: &mut EngineState, target: Entity, amount: u32) {
+    if amount == 0
+        || engine_state
+            .world
+            .get::<&LifeState>(target)
+            .is_ok_and(|life_state| *life_state == LifeState::Dead)
+    {
+        return;
+    }
+    let Ok((before, current)) = engine_state
+        .world
+        .query_one_mut::<&mut HitPoints>(target)
+        .map(|hit_points| {
+            let before = hit_points.current();
+            hit_points.lose(amount);
+            (before, hit_points.current())
+        })
+    else {
+        return;
+    };
+    engine_state.process_event(Event::new(EventKind::HitPointsLost {
+        entity: EntityIdentifier::from_world(&engine_state.world, target),
+        amount: before - current,
+        current,
+    }));
+    if before > 0 && current == 0 {
+        let new_state = engine_state
+            .world
+            .get::<&DeathPolicy>(target)
+            .map(|policy| policy.state_when_killed())
+            .unwrap_or_else(|_| LifeState::unconscious());
+        if new_state == LifeState::Dead {
+            die(engine_state, target, None);
+            return;
+        }
+        if let Ok(mut life_state) = engine_state.world.get::<&mut LifeState>(target) {
+            *life_state = new_state;
+        }
+        engine_state.process_event(Event::new(EventKind::LifeStateChanged {
+            entity: EntityIdentifier::from_world(&engine_state.world, target),
+            new_state,
+            actor: None,
+        }));
+    }
 }
 
 /// Raises the creature's Hit Points by `amount`, up to its maximum, unless it is dead.

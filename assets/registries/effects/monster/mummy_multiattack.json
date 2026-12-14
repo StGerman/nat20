@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.mummy_multiattack",
+    "kind": "buff",
+    "description": "The mummy makes two Rotting Fist attacks and uses Dreadful Glare.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Multiattack. Two Rotting Fist attacks and Dreadful Glare once, in any order.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.mummy_rotting_fist",
+                "count": 2
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.mummy_dreadful_glare",
+                "count": 1
+            }
+        ]
+    }
+}

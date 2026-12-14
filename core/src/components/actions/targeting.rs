@@ -523,6 +523,13 @@ pub enum EntityFilter {
         effect: EffectId,
         by_actor: bool,
     },
+    /// A creature that does not have this effect; with `by_actor`, not one the
+    /// actor applied (the Mummy's Dreadful Glare: a creature immune to "this
+    /// mummy's Dreadful Glare" is no target of it).
+    NotCondition {
+        effect: EffectId,
+        by_actor: bool,
+    },
 }
 
 impl EntityFilter {
@@ -554,6 +561,12 @@ impl EntityFilter {
                     })
                 })
             }
+
+            EntityFilter::NotCondition { effect, by_actor } => !EntityFilter::Condition {
+                effect: effect.clone(),
+                by_actor: *by_actor,
+            }
+            .matches(world, entity, actor),
 
             EntityFilter::LifeStates(states) => world
                 .get::<&LifeState>(entity)

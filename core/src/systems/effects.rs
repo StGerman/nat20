@@ -548,7 +548,7 @@ pub fn end_condition(
     remove_effects(engine_state, entity, &roots)
 }
 
-fn remove_effects_by_filter(
+pub fn remove_effects_by_filter(
     engine_state: &mut EngineState,
     entity: Entity,
     filter: impl Fn(&EffectInstance) -> bool,

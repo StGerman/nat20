@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.stanch_infernal_wound",
+    "description": "A creature with an infernal wound, or a creature within 5 feet of it, can take an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check. On a success the wound closes.",
+    "summary": "Stanch an infernal wound on yourself or a creature within 5 feet with a Wisdom (Medicine) check. On a success the wound closes.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Infernal Glaive: \"after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.\" Every creature has it (rules.json default_actions); only a creature with an infernal wound (effect.monster.infernal_wound) is a target, the actor itself included.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "medicine",
+                            "dc": 12
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.monster.infernal_wound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.infernal_wound"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

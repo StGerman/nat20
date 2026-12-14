@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::monster.bearded_devil",
+    "name": "Bearded Devil",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil. AC 13 is 10 + Dex 2 + 1 (effect.monster.bearded_devil_armor_class). Beard +5 and 1d8 + 3 Piercing from Strength and PB +2, its poison effect.monster.bearded_devil_beard. Infernal Glaive +5, reach 10 ft., 1d10 + 3 Slashing, its infernal wound on a failed DC 12 Constitution save effect.monster.bearded_devil_infernal_glaive; the stanch is action.stanch_infernal_wound, which every creature has. Multiattack (one Beard and one Infernal Glaive) is effect.monster.bearded_devil_multiattack. Strength +5, Constitution +4 and Charisma +4 saves are proficiency. Magic Resistance. Resistant to Cold; immune to Fire and Poison damage and the Frightened and Poisoned conditions. Darkvision 120 ft.; that magical Darkness doesn't impede it waits for vision (dropped with the Darkvision qualifier, as elsewhere). Telepathy is a language.",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 58,
+        "dice": "9d8 + 18"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 15,
+        "constitution": 15,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 14
+    },
+    "saving_throws": {
+        "strength": "proficient",
+        "constitution": "proficient",
+        "charisma": "proficient"
+    },
+    "condition_immunities": [
+        "frightened",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.bearded_devil_beard",
+        "nat20_core::item.bearded_devil_infernal_glaive"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.bearded_devil_armor_class",
+        "nat20_core::effect.monster.bearded_devil_multiattack",
+        "nat20_core::effect.monster.bearded_devil_beard",
+        "nat20_core::effect.monster.bearded_devil_infernal_glaive",
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_immunity",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_120"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

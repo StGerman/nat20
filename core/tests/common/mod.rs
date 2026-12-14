@@ -16,9 +16,10 @@ use nat20_core::{
         id::{ActionId, EffectId, MonsterId},
         items::equipment::slots::EquipmentSlot,
         level::{ChallengeRating, Level},
+        skill::Skill,
     },
     engine::engine_state::EngineState,
-    registry::registry::EffectsRegistry,
+    registry::registry::{ActionsRegistry, EffectsRegistry, rules},
     systems,
     test_utils::fixtures,
 };
@@ -295,14 +296,73 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
             "{block}: grapples not in the seed: {grapples:?}"
         );
 
-        // No check or spell save DC is compared yet.
-        for field in ["check_dcs", "spell_save_dcs"] {
-            assert!(
-                expected[field].as_array().unwrap().is_empty(),
-                "{block}: {field} needs a comparison"
+        // Each check DC the seed states ends what the rider on the attack it names
+        // lays: a default action (one every creature has) whose skill check ends
+        // that effect, with the same skill, ability and DC (the Bearded Devil's
+        // stanch of the infernal wound).
+        for check in expected["check_dcs"].as_array().unwrap() {
+            let entry = check["entry"].as_str().unwrap();
+            let (skill, dc) = rider_effect_check(&engine_state, monster, block, entry);
+            assert_eq!(
+                Value::from(skill.to_string().to_lowercase()),
+                check["skill"],
+                "{block} {entry} check skill"
+            );
+            assert_eq!(
+                Value::from(skill.ability().to_string().to_lowercase()),
+                check["ability"],
+                "{block} {entry} check ability"
+            );
+            assert_eq!(
+                i64::from(dc),
+                check["dc"].as_i64().unwrap(),
+                "{block} {entry} check DC"
             );
         }
+        // No spell save DC is compared yet.
+        assert!(
+            expected["spell_save_dcs"].as_array().unwrap().is_empty(),
+            "{block}: spell_save_dcs needs a comparison"
+        );
     }
+}
+
+/// The skill and DC of the default action whose check ends the effect the rider
+/// on the weapon named `entry` lays.
+fn rider_effect_check(
+    engine_state: &EngineState,
+    monster: Entity,
+    block: &str,
+    entry: &str,
+) -> (Skill, i32) {
+    let effect = systems::effects::effects(&engine_state.world, monster)
+        .values()
+        .filter_map(|instance| instance.effect().attack_rider.clone())
+        .find(|rider| {
+            let loadout = systems::loadout::loadout(&engine_state.world, monster);
+            EquipmentSlot::weapon_slots()
+                .iter()
+                .filter_map(|slot| loadout.weapon_in_hand(slot))
+                .any(|weapon| weapon.item().id == rider.weapon && weapon.item().name == entry)
+        })
+        .and_then(|rider| rider.effect)
+        .unwrap_or_else(|| panic!("{block} {entry}: no rider effect for the check DC"));
+    for id in &rules().default_actions {
+        let Some(action) = ActionsRegistry::get(id) else {
+            continue;
+        };
+        for phase in action.kind.phases(None) {
+            let ends = phase.payload.components().iter().any(|component| {
+                matches!(component, ActionPayloadComponent::EndCondition(ended) if *ended == effect)
+            });
+            if let (true, ActionCondition::SkillCheck(D20CheckDC::Skill { skill, dc })) =
+                (ends, &phase.condition)
+            {
+                return (*skill, dc.total());
+            }
+        }
+    }
+    panic!("{block} {entry}: no default action's check ends {effect}")
 }
 
 /// The ability and the DC before the damage taken of the Undead Fortitude the

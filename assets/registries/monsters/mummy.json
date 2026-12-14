@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::monster.mummy",
+    "name": "Mummy",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy. Medium (the block reads Medium or Small). AC 11 is 10 + Dex -1 + 2 (effect.monster.mummy_armor_class). Rotting Fist +5 and 1d10 + 3 Bludgeoning plus 3d6 Necrotic from Strength and PB +2; its curse and death to dust are effect.monster.mummy_rotting_fist. Dreadful Glare (DC 11 Wisdom, Frightened until the end of the mummy's next turn, immunity to this mummy's glare for 24 hours on a success) is action.monster.mummy_dreadful_glare with the rider effect.monster.mummy_dreadful_glare. Multiattack (two Rotting Fist attacks and Dreadful Glare) is effect.monster.mummy_multiattack. Wisdom save +3 is proficiency. Vulnerable to Fire; immune to Necrotic and Poison damage and the Charmed, Exhaustion, Frightened, Paralyzed and Poisoned conditions. Darkvision 60 ft.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 58,
+        "dice": "9d8 + 18"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 12,
+        "charisma": 12
+    },
+    "saving_throws": {
+        "wisdom": "proficient"
+    },
+    "condition_immunities": [
+        "charmed",
+        "exhaustion",
+        "frightened",
+        "paralyzed",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.mummy_rotting_fist"
+    ],
+    "actions": [
+        "nat20_core::action.monster.mummy_dreadful_glare"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.mummy_armor_class",
+        "nat20_core::effect.monster.mummy_multiattack",
+        "nat20_core::effect.monster.mummy_rotting_fist",
+        "nat20_core::effect.monster.mummy_dreadful_glare",
+        "nat20_core::effect.monster.fire_vulnerability",
+        "nat20_core::effect.monster.necrotic_immunity",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

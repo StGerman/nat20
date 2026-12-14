@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monster.mummy_dreadful_glare",
+    "kind": "buff",
+    "description": "A creature that succeeds on its save against Dreadful Glare is immune to this mummy's Dreadful Glare for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Dreadful Glare. The save, target and Frightened are action.monster.mummy_dreadful_glare's; this rider lays effect.monster.mummy_dreadful_glare_immunity on a success, for 24 hours on the target's clock.",
+    "action_rider": {
+        "action": "nat20_core::action.monster.mummy_dreadful_glare",
+        "on_success": {
+            "effect": "nat20_core::effect.monster.mummy_dreadful_glare_immunity",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "24 hours"
+                    }
+                }
+            }
+        }
+    }
+}

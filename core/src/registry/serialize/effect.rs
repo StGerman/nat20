@@ -13,6 +13,7 @@ use crate::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
             DamageRoll, DamageRollResult,
         },
+        dice::DiceSet,
         effects::{
             action_rider::ActionRiderDefinition,
             attack_rider::AttackRiderDefinition,
@@ -216,6 +217,28 @@ pub struct EffectDefinition {
     /// enough for one of its Tiny creatures is not modelled
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub swarm: bool,
+    /// While the effect lasts the creature can't regain Hit Points (the Mummy's
+    /// curse: "While cursed, the target can't regain Hit Points"; the Bearded
+    /// Devil's Beard: "Until this poison ends, the target can't regain Hit
+    /// Points"): healing restores nothing and is logged as 0
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cant_regain_hit_points: bool,
+    /// While the effect lasts a Long Rest doesn't return the creature's decreased
+    /// Hit Point maximum to normal (the Mummy's curse: "its Hit Point maximum
+    /// doesn't return to normal when finishing a Long Rest")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub holds_hit_point_maximum: bool,
+    /// A spell that restores Hit Points to the creature ends the effect (the
+    /// Bearded Devil's infernal wound: "The wound closes [...] after a spell
+    /// restores Hit Points to the target")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_on_spell_healing: bool,
+    /// The creature loses this many Hit Points at the start of each of its turns
+    /// while the effect lasts (the infernal wound: "the target loses 5 (1d10) Hit
+    /// Points at the start of each of its turns"). Hit Point loss, not damage:
+    /// no resistance, Temporary Hit Points or concentration save meets it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hit_point_loss_at_turn_start: Option<DiceSet>,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -480,6 +503,9 @@ impl From<EffectDefinition> for Effect {
             effect.attack_rider = definition.attack_rider.clone();
             effect.undead_fortitude = definition.undead_fortitude.clone();
             effect.swarm = definition.swarm;
+            effect.cant_regain_hit_points = definition.cant_regain_hit_points;
+            effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
+            effect.ends_on_spell_healing = definition.ends_on_spell_healing;
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }
@@ -515,6 +541,12 @@ impl From<EffectDefinition> for Effect {
             hooks.extend(multiattack.as_ref().map(|m| m.on_turn_start.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_turn_start.clone()));
             hooks.extend(follow_up.as_ref().map(|f| f.on_turn_start.clone()));
+            if let Some(dice) = definition.hit_point_loss_at_turn_start {
+                let hook: TurnStartHook = Arc::new(move |engine_state, entity| {
+                    systems::health::lose_rolled_hit_points(engine_state, entity, &dice);
+                });
+                hooks.push(hook);
+            }
             if !hooks.is_empty() {
                 effect.on_turn_start = Some(TurnStartHookDefinition::combine_hooks(hooks));
             }

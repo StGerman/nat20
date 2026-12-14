@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monster.bearded_devil_infernal_glaive",
+    "kind": "buff",
+    "description": "If the Infernal Glaive hits a creature that doesn't already have an infernal wound, it makes a DC 12 Constitution saving throw; on a failure it receives an infernal wound.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Infernal Glaive: \"If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12.\" DC 12 is the block's own number (8 + Constitution 2 + PB 2). A creature already wounded makes no save. The wound (effect.monster.infernal_wound) closes after 1 minute: its lifetime, 10 of the target's turns.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.bearded_devil_infernal_glaive",
+        "saving_throw": "constitution",
+        "dc": 12,
+        "effect": "nat20_core::effect.monster.infernal_wound",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "start",
+                "duration": {
+                    "time": "1 min"
+                }
+            }
+        }
+    }
+}

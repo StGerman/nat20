@@ -108,6 +108,7 @@ impl Event {
             }
             EventKind::ExperienceGained { entity, .. } => Some(entity.id()),
             EventKind::RechargeRolled { entity, .. } => Some(entity.id()),
+            EventKind::HitPointsLost { entity, .. } => Some(entity.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
             EventKind::DamageRollPerformed { actor, .. } => Some(actor.id()),
@@ -187,6 +188,16 @@ pub enum EventKind {
         max: u32,
         /// The entity whose attack caused the decrease
         actor: Option<EntityIdentifier>,
+    },
+    /// A creature lost Hit Points, not to damage (the infernal wound: "the target
+    /// loses 5 (1d10) Hit Points at the start of each of its turns"): no
+    /// resistance or Temporary Hit Points met it.
+    HitPointsLost {
+        entity: EntityIdentifier,
+        /// The Hit Points lost, never more than it had
+        amount: u32,
+        /// Its Hit Points after the loss
+        current: u32,
     },
     /// The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it
     /// is spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the

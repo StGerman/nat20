@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.bearded_devil_multiattack",
+    "kind": "buff",
+    "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.bearded_devil_beard",
+                "count": 1
+            },
+            {
+                "weapon": "nat20_core::item.bearded_devil_infernal_glaive",
+                "count": 1
+            }
+        ]
+    }
+}

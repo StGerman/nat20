@@ -101,6 +101,20 @@ pub struct Effect {
     /// another creature's space, and it regains no Hit Points and gains no
     /// Temporary Hit Points ([`crate::systems::swarm`])
     pub swarm: bool,
+
+    /// While the effect lasts the creature can't regain Hit Points (the Mummy's
+    /// curse, the Bearded Devil's Beard poison): healing leaves its Hit Points
+    /// as they are ([`crate::systems::health::heal`])
+    pub cant_regain_hit_points: bool,
+
+    /// While the effect lasts a Long Rest doesn't return the creature's decreased
+    /// Hit Point maximum to normal (the Mummy's curse)
+    pub holds_hit_point_maximum: bool,
+
+    /// A spell that restores Hit Points to the creature ends the effect (the
+    /// Bearded Devil's infernal wound: "The wound closes [...] after a spell
+    /// restores Hit Points to the target")
+    pub ends_on_spell_healing: bool,
 }
 
 impl Effect {
@@ -142,6 +156,9 @@ impl Effect {
             attack_rider: None,
             undead_fortitude: None,
             swarm: false,
+            cant_regain_hit_points: false,
+            holds_hit_point_maximum: false,
+            ends_on_spell_healing: false,
         }
     }
 

@@ -843,7 +843,7 @@ impl StepComponent {
                 Self::apply_damage(engine_state, target, action, resolution, damage_result)
             }
             PayloadResult::Healing(healing_amount) => {
-                Self::apply_healing(engine_state, target, healing_amount)
+                Self::apply_healing(engine_state, target, action, healing_amount)
             }
             PayloadResult::Effect(effect) => {
                 let ActionPayloadComponent::Effect(template) = &self.payload else {
@@ -906,13 +906,31 @@ impl StepComponent {
     fn apply_healing(
         engine_state: &mut EngineState,
         target: Entity,
+        action: &ActionData,
         healing_amount: ModifierResult,
     ) -> ActionResultComponent {
+        // A creature that can't regain Hit Points (the Mummy's curse) regains
+        // none, and the result says so
+        let healing_amount = if systems::health::cant_regain_hit_points(&engine_state.world, target)
+        {
+            ModifierResult::default()
+        } else {
+            healing_amount
+        };
         let new_life_state = systems::health::heal(
             &mut engine_state.world,
             target,
             healing_amount.total() as u32,
         );
+        // A spell that restores Hit Points ends what such a spell closes (the
+        // infernal wound)
+        if healing_amount.total() > 0
+            && SpellsRegistry::get(&action.action_id.clone().into()).is_some()
+        {
+            systems::effects::remove_effects_by_filter(engine_state, target, |instance| {
+                instance.effect().ends_on_spell_healing
+            });
+        }
 
         ActionResultComponent::Healing(HealingResult {
             healing: healing_amount,

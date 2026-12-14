@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.monster.mummy_curse",
+    "kind": "debuff",
+    "description": "Cursed by a mummy's Rotting Fist: the creature can't regain Hit Points, and its Hit Point maximum doesn't return to normal when finishing a Long Rest.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Rotting Fist: \"While cursed, the target can't regain Hit Points, its Hit Point maximum doesn't return to normal when finishing a Long Rest, and its Hit Point maximum decreases by 10 (3d6) every 24 hours that elapse.\" The SRD gives the curse no end, so it is permanent. The decrease every 24 hours is not modelled: core's clock runs, but nothing yet happens as hours pass (dropped, long-tail).",
+    "cant_regain_hit_points": true,
+    "holds_hit_point_maximum": true
+}

@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.mummy_rotting_fist",
+    "kind": "buff",
+    "description": "A creature the Rotting Fist hits is cursed; a creature it reduces to 0 Hit Points dies and turns to dust.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Rotting Fist: \"If the target is a creature, it is cursed. [...] A creature dies and turns to dust if reduced to 0 Hit Points by this attack.\" No saving throw: every hit lays the curse (effect.monster.mummy_curse). Reduced to 0 it dies outright, where it would fall Unconscious; the dust is the narration's.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.mummy_rotting_fist",
+        "effect": "nat20_core::effect.monster.mummy_curse",
+        "lifetime": "permanent",
+        "dies_at_zero_hit_points": true
+    }
+}
