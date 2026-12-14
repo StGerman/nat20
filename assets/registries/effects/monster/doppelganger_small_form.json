@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.monster.doppelganger_small_form",
+    "kind": "buff",
+    "description": "The doppelganger has shape-shifted into a Small Humanoid. Its game statistics, other than its size, are the same.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger, Shape-Shift: \"shape-shifts into a Medium or Small Humanoid [...] Its game statistics, other than its size, are the same in each form.\" A Medium form changes no statistic, so only the Small form is an effect: size small while it lasts, the true size back when it ends (core/src/components/effects/form.rs). Laid permanent by action.monster.doppelganger_shape_shift; it lasts until action.monster.doppelganger_true_form ends it.",
+    "size": "small",
+    "lasts_until_ended": true
+}

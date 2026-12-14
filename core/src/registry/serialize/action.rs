@@ -329,6 +329,15 @@ impl Evaluable for DisplacementTemplateDefinition {
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum ActionPayloadComponentDefinition {
+    /// Damage, unless the target has `drops_to_zero_at_most` Hit Points or fewer
+    /// when the condition succeeds: then it drops to 0 Hit Points instead, a loss
+    /// of Hit Points rather than damage (the Sea Hag's Death Glare: "If the
+    /// target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise,
+    /// the target takes 13 (3d8) Psychic damage")
+    DamageOrDrop {
+        damage: DamageEquation,
+        drops_to_zero_at_most: u32,
+    },
     DamageFailure {
         damage: DamageEquation,
         damage_on_failure: Option<DamageOnFailureDefinition>,
@@ -363,9 +372,18 @@ pub enum ActionPayloadComponentDefinition {
 impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
     fn from(value: ActionPayloadComponentDefinition) -> Self {
         match value {
+            ActionPayloadComponentDefinition::DamageOrDrop {
+                damage,
+                drops_to_zero_at_most,
+            } => ActionPayloadComponent::Damage {
+                damage: damage.function,
+                damage_on_failure: None,
+                drops_to_zero_at_most: Some(drops_to_zero_at_most),
+            },
             ActionPayloadComponentDefinition::Damage { damage } => ActionPayloadComponent::Damage {
                 damage: damage.function,
                 damage_on_failure: None,
+                drops_to_zero_at_most: None,
             },
             ActionPayloadComponentDefinition::DamageFailure {
                 damage,
@@ -373,6 +391,7 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             } => ActionPayloadComponent::Damage {
                 damage: damage.function,
                 damage_on_failure: damage_on_failure.map(Into::into),
+                drops_to_zero_at_most: None,
             },
             ActionPayloadComponentDefinition::Effect { effect } => {
                 ActionPayloadComponent::Effect(effect)

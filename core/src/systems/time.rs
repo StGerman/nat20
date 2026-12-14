@@ -85,14 +85,26 @@ impl RestKind {
 
 #[derive(Debug, Clone)]
 pub enum RestError {
-    InCombat { entities: Vec<Entity> },
-    AlreadyResting { entities: Vec<Entity> },
-    NotResting { entities: Vec<Entity> },
-    DifferentRestKinds { entities: HashMap<Entity, RestKind> },
+    InCombat {
+        entities: Vec<Entity>,
+    },
+    AlreadyResting {
+        entities: Vec<Entity>,
+    },
+    NotResting {
+        entities: Vec<Entity>,
+    },
+    DifferentRestKinds {
+        entities: HashMap<Entity, RestKind>,
+    },
     /// A Long Rest needs at least 1 Hit Point to start
-    NoHitPoints { entities: Vec<Entity> },
+    NoHitPoints {
+        entities: Vec<Entity>,
+    },
     /// Less than 16 hours have passed since these entities finished a Long Rest
-    TooSoon { entities: Vec<Entity> },
+    TooSoon {
+        entities: Vec<Entity>,
+    },
 }
 /// After a Long Rest ends, a creature must wait at least 16 hours before starting
 /// another one (SRD 5.2.1, Long Rest).
@@ -134,6 +146,8 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     for hook in hooks {
         hook(engine_state, entity);
     }
+    // Auras of other creatures near it (the Sea Hag's Vile Appearance)
+    crate::components::effects::aura::on_turn_start(engine_state, entity);
 }
 
 pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
@@ -267,7 +281,12 @@ pub fn finish_rest(
     let rest_finished_id = rest_finished.id;
     engine_state.process_event(rest_finished);
 
-    on_rest_end(engine_state, &participants, first_kind, Some(&rest_finished_id));
+    on_rest_end(
+        engine_state,
+        &participants,
+        first_kind,
+        Some(&rest_finished_id),
+    );
 
     Ok(())
 }

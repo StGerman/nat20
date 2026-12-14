@@ -281,6 +281,20 @@ pub struct EffectDefinition {
     /// [`crate::components::effects::web`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub web: Option<crate::components::effects::web::WebDefinition>,
+    /// The save action the creature forces on another creature as that one
+    /// starts its turn, with this creature as its actor and that one as its
+    /// target; the action's range, line of sight and target filters say whom it
+    /// reaches (the Sea Hag's Vile Appearance: "any Beast or Humanoid that starts
+    /// its turn within 30 feet of the hag and can see the hag's true form"); see
+    /// [`crate::components::effects::aura`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_start_aura: Option<ActionId>,
+    /// The size the creature has while the effect lasts, a form it shape-shifts
+    /// into (the Doppelganger's Shape-Shift: "Its game statistics, other than its
+    /// size, are the same in each form"); its true size returns when the effect
+    /// ends. See [`crate::components::effects::form`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<crate::components::species::CreatureSize>,
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -356,6 +370,32 @@ impl From<EffectDefinition> for Effect {
                 ));
             }
         }
+
+        // A form's size: set on apply, the true size given back on unapply
+        if let Some(size) = definition.size.clone() {
+            let inner = effect.on_apply.take();
+            effect.on_apply = Some(Arc::new(
+                move |engine_state: &mut EngineState,
+                      entity: Entity,
+                      context: Option<&ActionContext>| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity, context);
+                    }
+                    crate::components::effects::form::take_size(engine_state, entity, size.clone());
+                },
+            ));
+            let inner = effect.on_unapply.take();
+            effect.on_unapply = Some(Arc::new(
+                move |engine_state: &mut EngineState, entity: Entity| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity);
+                    }
+                    crate::components::effects::form::return_to_true_size(engine_state, entity);
+                },
+            ));
+        }
+        effect.size = definition.size;
+        effect.turn_start_aura = definition.turn_start_aura.clone();
 
         // 2. Hook-based modifiers
         // Build the scripted d20 check hooks, fanning out over all keys when
@@ -1195,7 +1235,7 @@ fn build_d20_modifier_hooks(
     D20CheckHooks {
         ability_hook: Arc::new(|_, _, _| None),
         check_hook: Arc::new(move |engine_state, entity, check| {
-            if while_state.is_none_or(|state| state.holds(&engine_state.world, entity))
+            if while_state.is_none_or(|state| state.holds(engine_state, entity))
                 && against.is_none_or(|against| against.matches(check))
             {
                 modifier.apply(check, source.clone());

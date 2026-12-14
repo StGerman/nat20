@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::action.monster.sea_hag_death_glare",
+    "description": "Wisdom Saving Throw: DC 11, one Frightened creature the hag can see within 30 feet. Failure: If the target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, the target takes 13 (3d8) Psychic damage.",
+    "summary": "The hag glares at a frightened creature within 30 feet: on a failed Wisdom saving throw it drops to 0 Hit Points if it has 20 or fewer, else it takes psychic damage. It recharges on a 5 or 6.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag, Death Glare (Recharge 5-6). DC 11 is 8 + Wisdom 1 + PB 2. Only a Frightened creature is a target (the condition filter, any source of fear). The damage payload's drops_to_zero_at_most: a target at 20 Hit Points or fewer as it fails loses all its Hit Points (Hit Point loss, logged HitPointsLost) and takes no damage. \"Can see\" is line of sight. Recharge 5-6 is the cooldown recharge_5.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(wisdom);wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "3d8;psychic",
+                                "drops_to_zero_at_most": 20
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "condition": "nat20_core::effect.condition.frightened"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_5",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

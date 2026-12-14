@@ -99,6 +99,7 @@ fn run(engine_state: &mut EngineState, actor: Entity, action_id: &ActionId) {
             let ActionPayloadComponent::Damage {
                 damage,
                 damage_on_failure,
+                ..
             } = component
             else {
                 continue;

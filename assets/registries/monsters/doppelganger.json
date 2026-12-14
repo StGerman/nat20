@@ -1,0 +1,44 @@
+{
+    "id": "nat20_core::monster.doppelganger",
+    "name": "Doppelganger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger. AC 14 is 10 + Dex 4. Slam +6 and 2d6 + 4 Bludgeoning from Dexterity (finesse) and PB +2, with Advantage in the first round of each combat (effect.monster.doppelganger_slam). Multiattack (two Slams and Unsettling Visage if available) is effect.monster.doppelganger_multiattack. Unsettling Visage (Recharge 6) is action.monster.doppelganger_unsettling_visage. Shape-Shift (Bonus Action) is action.monster.doppelganger_shape_shift and action.monster.doppelganger_true_form. Not modelled: Read Thoughts (Detect Thoughts, a spell). Deception +6 is expertise and Insight +3 proficiency. Immune to the Charmed condition. Darkvision 60 ft.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 52,
+        "dice": "8d8 + 16"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 18,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 14
+    },
+    "skills": {
+        "deception": "expertise",
+        "insight": "proficient"
+    },
+    "condition_immunities": [
+        "charmed"
+    ],
+    "gear": [
+        "nat20_core::item.doppelganger_slam"
+    ],
+    "actions": [
+        "nat20_core::action.monster.doppelganger_unsettling_visage",
+        "nat20_core::action.monster.doppelganger_shape_shift",
+        "nat20_core::action.monster.doppelganger_true_form"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.doppelganger_multiattack",
+        "nat20_core::effect.monster.doppelganger_slam",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

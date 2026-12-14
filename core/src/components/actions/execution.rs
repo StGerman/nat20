@@ -643,6 +643,9 @@ enum PayloadResult {
     LifeState(Option<LifeStateChange>),
     /// False: the condition failed, so no condition ends
     EndCondition(bool),
+    /// The condition succeeded against a target at or below a damage payload's
+    /// threshold: it drops to 0 Hit Points instead of taking the damage
+    DropToZero,
 }
 
 impl StepComponent {
@@ -688,7 +691,20 @@ impl StepComponent {
             ActionPayloadComponent::Damage {
                 damage,
                 damage_on_failure,
+                drops_to_zero_at_most,
             } => {
+                // "If the target has 20 Hit Points or fewer, it drops to 0 Hit
+                // Points. Otherwise, the target takes 13 (3d8) Psychic damage"
+                if let Some(at_most) = drops_to_zero_at_most
+                    && resolution.is_success()
+                    && engine_state
+                        .world
+                        .get::<&crate::components::health::hit_points::HitPoints>(target)
+                        .is_ok_and(|hit_points| hit_points.current() <= *at_most)
+                {
+                    self.payload_result = Awaitable::Ready(PayloadResult::DropToZero);
+                    return true;
+                }
                 // An effect can give an action without damage on failure half damage
                 // instead (e.g. Potent Cantrip)
                 let damage_on_failure = damage_on_failure.clone().or_else(|| {
@@ -855,6 +871,25 @@ impl StepComponent {
         self.action_result = Some(match result.clone() {
             PayloadResult::Damage(damage_result) => {
                 Self::apply_damage(engine_state, target, action, resolution, damage_result)
+            }
+            PayloadResult::DropToZero => {
+                // Hit Point loss, not damage: logged as HitPointsLost
+                let current = systems::helpers::get_component::<
+                    crate::components::health::hit_points::HitPoints,
+                >(&engine_state.world, target)
+                .current();
+                systems::health::lose_hit_points(engine_state, target, current);
+                let new_life_state = engine_state
+                    .world
+                    .get::<&crate::components::health::life_state::LifeState>(target)
+                    .ok()
+                    .map(|life_state| *life_state);
+                ActionResultComponent::Damage(DamageResult {
+                    resolution: resolution.clone(),
+                    damage_roll: None,
+                    damage_taken: None,
+                    new_life_state,
+                })
             }
             PayloadResult::Healing(healing_amount) => {
                 Self::apply_healing(engine_state, target, action, healing_amount)

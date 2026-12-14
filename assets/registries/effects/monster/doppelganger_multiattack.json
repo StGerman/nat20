@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.doppelganger_multiattack",
+    "kind": "buff",
+    "description": "The doppelganger makes two Slam attacks and uses Unsettling Visage if available.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger, Multiattack. Two Slam attacks and Unsettling Visage once, in any order; \"if available\" is the Visage's own recharge.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.doppelganger_slam",
+                "count": 2
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.doppelganger_unsettling_visage",
+                "count": 1
+            }
+        ]
+    }
+}

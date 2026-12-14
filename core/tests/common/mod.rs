@@ -319,11 +319,16 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
                 "{block} {entry} check DC"
             );
         }
-        // No spell save DC is compared yet.
-        assert!(
-            expected["spell_save_dcs"].as_array().unwrap().is_empty(),
-            "{block}: spell_save_dcs needs a comparison"
-        );
+        // No spell save DC is compared yet: a block's spellcasting entries are
+        // dropped (the Sea Hag's Coven Magic, the Doppelganger's Read Thoughts),
+        // so none may be accounted as landed.
+        for spell in expected["spell_save_dcs"].as_array().unwrap() {
+            let entry = spell["entry"].as_str().unwrap();
+            assert!(
+                !entries.contains_key(entry),
+                "{block} {entry}: spell_save_dcs needs a comparison"
+            );
+        }
     }
 }
 
@@ -410,13 +415,18 @@ fn entry_action<'a>(
     let carrier = entries
         .get(entry)
         .unwrap_or_else(|| panic!("{block} {entry}: the seed's DC needs a rider or an action"));
-    // An effect whose death runs a save action (the Magmin's Death Burst) states
-    // that action's save
+    // An effect whose death runs a save action (the Magmin's Death Burst), or
+    // whose aura does (the Sea Hag's Vile Appearance), states that action's save
     let death_action = carrier
         .parse::<EffectId>()
         .ok()
         .and_then(|id| EffectsRegistry::get(&id))
-        .and_then(|effect| effect.death_action.clone());
+        .and_then(|effect| {
+            effect
+                .death_action
+                .clone()
+                .or_else(|| effect.turn_start_aura.clone())
+        });
     let id: ActionId = death_action.unwrap_or_else(|| {
         carrier
             .parse()
@@ -481,6 +491,7 @@ fn action_save(
         if let ActionPayloadComponent::Damage {
             damage: roll,
             damage_on_failure,
+            ..
         } = component
         {
             let roll = roll(&engine_state.world, monster, &ActionContext::empty());

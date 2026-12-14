@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.doppelganger_slam",
+    "kind": "buff",
+    "description": "The doppelganger's Slam has Advantage during the first round of each combat.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Doppelganger, Slam: \"+6 (with Advantage during the first round of each combat)\". Advantage on its melee weapon attack rolls while it is in the first round of its encounter (while first_round_of_combat); the Slam is its only weapon.",
+    "on_attack_roll": [
+        {
+            "modifier": "advantage",
+            "sources": [
+                "melee_weapon"
+            ],
+            "while": "first_round_of_combat"
+        }
+    ]
+}

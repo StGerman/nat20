@@ -1,0 +1,15 @@
+{
+    "source": "sea-hag",
+    "entries": {
+        "Vile Appearance": "nat20_core::effect.monster.sea_hag_vile_appearance",
+        "Claw": "nat20_core::item.sea_hag_claw",
+        "Death Glare": "nat20_core::action.monster.sea_hag_death_glare",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Swim Speed": "water",
+        "Coven Magic": "own-hero",
+        "Illusory Appearance": "own-hero"
+    }
+}

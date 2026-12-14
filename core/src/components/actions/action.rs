@@ -550,6 +550,10 @@ pub enum ActionPayloadComponent {
     Damage {
         damage: Arc<DamageFunction>,
         damage_on_failure: Option<DamageOnFailure>,
+        /// The target drops to 0 Hit Points instead of taking the damage when it
+        /// has this many or fewer as the condition succeeds (the Sea Hag's Death
+        /// Glare)
+        drops_to_zero_at_most: Option<u32>,
     },
     Effect(EffectInstanceTemplate),
     Healing(Arc<HealingFunction>),

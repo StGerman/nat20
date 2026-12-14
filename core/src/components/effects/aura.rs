@@ -1,0 +1,166 @@
+//! A save that a creature's presence forces on another creature as that one
+//! starts its turn near it (the Sea Hag's Vile Appearance: "Wisdom Saving
+//! Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of
+//! the hag and can see the hag's true form. Failure: The target has the
+//! Frightened condition until the start of its next turn. Success: The target
+//! is immune to this hag's Vile Appearance for 24 hours.").
+//!
+//! The save is an ordinary save action in the registry, with the creature whose
+//! effect names it (the aura's source) as its actor and the creature starting
+//! its turn as its one target. The action's targeting says who it reaches: its
+//! range, its line of sight ("can see"), and its target filters (creature
+//! types, an immunity the source laid). The turn's start runs it at once, out of
+//! the source's turn and with no resource spent, so it is resolved here rather
+//! than by the action's timeline: the target saves against the action's DC, a
+//! failure lays the action's effects with the source as their applier, and the
+//! source's action riders see the result as they see any other (a success's
+//! `on_success` immunity). Only effects are laid: an aura's other payloads are
+//! not run.
+//!
+//! A dead or unconscious source projects nothing, and a creature is never its
+//! own aura's target.
+
+use hecs::Entity;
+use tracing::debug;
+
+use crate::{
+    components::{
+        actions::{
+            action::{
+                ActionCondition, ActionConditionResolution, ActionContext, ActionPayloadComponent,
+                ActionResult, ActionResultComponent, EffectResult, EffectResultKind,
+            },
+            targeting::TargetInstance,
+        },
+        effects::effect_manager::EffectManager,
+        health::life_state::LifeState,
+        id::{ActionId, EntityIdentifier},
+        modifier::ModifierSource,
+        resource::ResourceAmountMap,
+    },
+    engine::{
+        action_prompt::ActionData,
+        engine_state::EngineState,
+        event::{Event, EventKind},
+    },
+    systems::{self, effects::EffectApplicationResult},
+};
+
+/// Runs every aura near `entity` as it starts its turn.
+pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
+    let sources: Vec<(Entity, ActionId)> = engine_state
+        .world
+        .query::<(Entity, &EffectManager)>()
+        .iter()
+        .filter(|(source, _)| *source != entity)
+        .flat_map(|(source, effects)| {
+            effects
+                .values()
+                .filter_map(|instance| instance.effect().turn_start_aura.clone())
+                .map(move |action| (source, action))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    for (source, action_id) in sources {
+        let awake = engine_state
+            .world
+            .get::<&LifeState>(source)
+            .is_ok_and(|life_state| *life_state == LifeState::Normal);
+        if awake {
+            run(engine_state, source, entity, &action_id);
+        }
+    }
+}
+
+fn run(engine_state: &mut EngineState, source: Entity, target: Entity, action_id: &ActionId) {
+    let Some(action) = systems::actions::get_action(action_id) else {
+        debug!("Aura action {action_id} is not in the registry");
+        return;
+    };
+    let context = ActionContext::empty();
+    let target_instance =
+        TargetInstance::entity(EntityIdentifier::from_world(&engine_state.world, target));
+    // Range, line of sight and the target filters are the action's own
+    let targeting =
+        systems::actions::targeting_context(&engine_state.world, source, action_id, &context);
+    if targeting
+        .validate_targets(
+            engine_state,
+            source,
+            std::slice::from_ref(&target_instance),
+            &[],
+        )
+        .is_err()
+    {
+        return;
+    }
+    let action_data = ActionData::new(
+        EntityIdentifier::from_world(&engine_state.world, source),
+        action_id.clone(),
+        context.clone(),
+        ResourceAmountMap::new(),
+        vec![target_instance],
+    );
+
+    for phase in action.kind.phases(None) {
+        let ActionCondition::SavingThrow(saving_throw) = &phase.condition else {
+            debug!("Aura action {action_id}: a phase without a saving throw is not run");
+            continue;
+        };
+        let dc = saving_throw(&engine_state.world, source, &context);
+        let event = systems::d20::check_with_action(engine_state, target, &dc, Some(action_id));
+        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
+            unreachable!("systems::d20::check always produces a D20CheckPerformed");
+        };
+        let save = save.clone();
+        engine_state.process_event(event);
+        let resolution = ActionConditionResolution::Conditional {
+            dc: dc.clone(),
+            result: save,
+        };
+
+        let mut components = Vec::new();
+        for component in phase.payload.components() {
+            let ActionPayloadComponent::Effect(template) = component else {
+                continue;
+            };
+            // For a saving throw, a "success" of the action is a failed save
+            let result = if resolution.is_success() {
+                match systems::effects::add_effect_template(
+                    engine_state,
+                    source,
+                    target,
+                    ModifierSource::Action(action_id.clone()),
+                    template,
+                    Some(&context),
+                    resolution.clone(),
+                ) {
+                    EffectApplicationResult::Added(_) => EffectResultKind::Applied,
+                    _ => EffectResultKind::None,
+                }
+            } else {
+                EffectResultKind::None
+            };
+            components.push(ActionResultComponent::Effect(EffectResult {
+                resolution: resolution.clone(),
+                effects: vec![template.effect_id.clone()],
+                result,
+            }));
+        }
+        let result = ActionResult {
+            target: EntityIdentifier::from_world(&engine_state.world, target),
+            components,
+        };
+        engine_state.process_event(Event::new(EventKind::ActionResult {
+            result: result.clone(),
+            actor: Some(action_data.actor),
+            action: Some(action_id.clone()),
+        }));
+        // The source's riders (Vile Appearance's immunity on a success)
+        let hooks = systems::effects::effects(&engine_state.world, source)
+            .collect_hooks(|effect| effect.on_action_result.as_ref());
+        for hook in hooks {
+            hook(engine_state, &action_data, &result);
+        }
+    }
+}

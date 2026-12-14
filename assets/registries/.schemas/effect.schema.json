@@ -314,6 +314,17 @@
             "description": "While the effect lasts its applier takes half the damage dealt to it\n(round down) and this creature takes the same amount (the Animated Rug of\nSmothering: \"the rug halves the damage it takes (round down), and the\ntarget takes the same amount of damage\")",
             "type": "boolean"
         },
+        "size": {
+            "description": "The size the creature has while the effect lasts, a form it shape-shifts\ninto (the Doppelganger's Shape-Shift: \"Its game statistics, other than its\nsize, are the same in each form\"); its true size returns when the effect\nends. See [`crate::components::effects::form`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/CreatureSize"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "stacking_policy": {
             "allOf": [
                 {
@@ -336,6 +347,17 @@
         "swarm": {
             "description": "The creature is a swarm (the Swarm of Rats' Swarm trait: \"The swarm can\noccupy another creature's space and vice versa [...] The swarm can't regain\nHit Points or gain Temporary Hit Points\"). Moving through an opening large\nenough for one of its Tiny creatures is not modelled",
             "type": "boolean"
+        },
+        "turn_start_aura": {
+            "description": "The save action the creature forces on another creature as that one\nstarts its turn, with this creature as its actor and that one as its\ntarget; the action's range, line of sight and target filters say whom it\nreaches (the Sea Hag's Vile Appearance: \"any Beast or Humanoid that starts\nits turn within 30 feet of the hag and can see the hag's true form\"); see\n[`crate::components::effects::aura`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ActionId"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "undead_fortitude": {
             "description": "Undead Fortitude (the Zombie's: \"If damage reduces the zombie to 0 Hit\nPoints, it makes a Constitution saving throw (DC 5 plus the damage taken)\nunless the damage is Radiant or from a Critical Hit. On a successful save,\nthe zombie drops to 1 Hit Point instead.\")",
@@ -920,6 +942,11 @@
                     "description": "Half its Hit Points or fewer remaining",
                     "type": "string",
                     "const": "bloodied"
+                },
+                {
+                    "description": "In the first round of the combat it is in (the Doppelganger's Slam: \"with\nAdvantage during the first round of each combat\"); never out of combat",
+                    "type": "string",
+                    "const": "first_round_of_combat"
                 }
             ]
         },
