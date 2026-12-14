@@ -19,13 +19,7 @@
         "recharge": {
             "description": "When every expended use comes back.",
             "type": "string",
-            "enum": [
-                "turn",
-                "short_rest",
-                "long_rest",
-                "daily",
-                "never"
-            ]
+            "pattern": "^(turn|short_rest|long_rest|daily|never|recharge_[2-6])$"
         }
     },
     "required": [
@@ -41,13 +35,7 @@
                 "on": {
                     "description": "The rest (or turn) that brings the uses back.",
                     "type": "string",
-                    "enum": [
-                        "turn",
-                        "short_rest",
-                        "long_rest",
-                        "daily",
-                        "never"
-                    ]
+                    "pattern": "^(turn|short_rest|long_rest|daily|never|recharge_[2-6])$"
                 },
                 "uses": {
                     "description": "How many expended uses come back.",

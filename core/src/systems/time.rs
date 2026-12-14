@@ -127,6 +127,7 @@ pub fn long_rest_wait_left(world: &World, entity: Entity) -> f32 {
 
 pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     debug!("Starting turn for entity {:?}", entity);
+    systems::actions::roll_recharges(engine_state, entity);
     systems::resources::recharge(&mut engine_state.world, entity, &RechargeRule::Turn);
     systems::movement::recharge_movement(&mut engine_state.world, entity);
 

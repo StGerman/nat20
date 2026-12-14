@@ -1,0 +1,9 @@
+{
+    "source": "blink-dog",
+    "entries": {
+        "Bite": "nat20_core::item.blink_dog_bite",
+        "Teleport": "nat20_core::action.monster.blink_dog_teleport",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

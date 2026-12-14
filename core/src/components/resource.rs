@@ -27,6 +27,13 @@ use crate::{
 #[serde(try_from = "String", into = "String")]
 pub enum RechargeRule {
     Turn,
+    /// Recharge X–6 (SRD 5.2.1, Parts of a Stat Block: "At the start of each of the
+    /// monster's turns, roll 1d6. If the roll is within the number range given in the
+    /// notation (represented by X–Y), the monster regains the use of that part, which
+    /// also recharges when the monster finishes a Short or Long Rest"). Holds X, the
+    /// lowest roll that recharges it; written `recharge_X` (`recharge_5` for 5–6).
+    /// Only an action's cooldown uses it: `systems::actions::roll_recharges` rolls it.
+    Roll(u8),
     Rest(RestKind),
     Daily,
     Never,
@@ -42,7 +49,10 @@ impl FromStr for RechargeRule {
             "long_rest" => Ok(RechargeRule::Rest(RestKind::Long)),
             "daily" => Ok(RechargeRule::Daily),
             "never" => Ok(RechargeRule::Never),
-            _ => Err(format!("Invalid RechargeRule: {}", s)),
+            _ => match s.strip_prefix("recharge_").map(str::parse::<u8>) {
+                Some(Ok(min)) if (2..=6).contains(&min) => Ok(RechargeRule::Roll(min)),
+                _ => Err(format!("Invalid RechargeRule: {}", s)),
+            },
         }
     }
 }
@@ -59,6 +69,7 @@ impl From<RechargeRule> for String {
     fn from(val: RechargeRule) -> Self {
         match val {
             RechargeRule::Turn => "turn".to_string(),
+            RechargeRule::Roll(min) => format!("recharge_{min}"),
             RechargeRule::Rest(RestKind::Short) => "short_rest".to_string(),
             RechargeRule::Rest(RestKind::Long) => "long_rest".to_string(),
             RechargeRule::Daily => "daily".to_string(),
@@ -70,8 +81,8 @@ impl From<RechargeRule> for String {
 impl_string_schema!(
     RechargeRule,
     "RechargeRule",
-    "description": "When the resource recharges.",
-    "enum": ["turn", "short_rest", "long_rest", "daily", "never"]
+    "description": "When the resource recharges. `recharge_X` (X from 2 to 6) is an action's Recharge X–6: a 1d6 at the start of each of its owner's turns brings it back on X or more, and so does a Short or Long Rest.",
+    "pattern": "^(turn|short_rest|long_rest|daily|never|recharge_[2-6])$"
 );
 
 impl RechargeRule {
@@ -80,8 +91,12 @@ impl RechargeRule {
     ///
     /// `Never` is (as the name suggests) never recharged.
     pub fn is_recharged_by(&self, other: &RechargeRule) -> bool {
-        if self == &RechargeRule::Never {
+        if self == &RechargeRule::Never || matches!(other, RechargeRule::Roll(_)) {
             return false;
+        }
+        if let RechargeRule::Roll(_) = self {
+            // Not by a turn: the 1d6 decides that. A Short or Long Rest (or a day) does.
+            return matches!(other, RechargeRule::Rest(_) | RechargeRule::Daily);
         }
         if let (RechargeRule::Rest(self_rest), RechargeRule::Rest(other_rest)) = (self, other) {
             return other_rest >= self_rest;

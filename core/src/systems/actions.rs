@@ -17,6 +17,7 @@ use crate::{
             },
         },
         activity::ActivityState,
+        dice::{DiceSet, DieSize},
         id::{ActionId, ActionVariantId, EntityIdentifier, ResourceId},
         items::{equipment::loadout::Loadout, inventory::Inventory},
         resource::{RechargeRule, ResourceAmountMap},
@@ -26,7 +27,7 @@ use crate::{
     engine::{
         action_prompt::ActionData,
         engine_state::EngineState,
-        event::{Event, EventId, EventKindTag, EventScope},
+        event::{Event, EventId, EventKind, EventKindTag, EventScope},
     },
     registry::registry::{ActionsRegistry, SpellsRegistry},
     systems::{self, geometry::RaycastFilter},
@@ -93,6 +94,46 @@ pub fn set_cooldown(
 ) {
     let cooldowns = systems::helpers::get_component_mut::<ActionCooldownMap>(world, entity);
     cooldowns.insert(action_id.clone(), cooldown);
+}
+
+/// At the start of the entity's turn, rolls 1d6 for each of its spent Recharge X–Y
+/// actions (SRD 5.2.1, Parts of a Stat Block): on X or more the action is back. Each
+/// roll is logged as `EventKind::RechargeRolled`. An action that is not spent rolls
+/// nothing.
+pub fn roll_recharges(engine_state: &mut EngineState, entity: Entity) {
+    let mut spent: Vec<(ActionId, u8)> = engine_state
+        .world
+        .get::<&ActionCooldownMap>(entity)
+        .map(|cooldowns| {
+            cooldowns
+                .iter()
+                .filter_map(|(action, rule)| match rule {
+                    RechargeRule::Roll(min) => Some((action.clone(), *min)),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    // One order for the rolls, so a seeded run repeats
+    spent.sort_by_key(|(action, _)| action.to_string());
+    for (action, min) in spent {
+        let roll = DiceSet::new(1, DieSize::D6).roll();
+        let recharged = roll.total() >= u32::from(min);
+        if recharged {
+            systems::helpers::get_component_mut::<ActionCooldownMap>(
+                &mut engine_state.world,
+                entity,
+            )
+            .remove(&action);
+        }
+        engine_state.process_event(Event::new(EventKind::RechargeRolled {
+            entity: EntityIdentifier::from_world(&engine_state.world, entity),
+            action,
+            roll,
+            min,
+            recharged,
+        }));
+    }
 }
 
 pub fn all_actions(engine_state: &EngineState, entity: Entity) -> ActionMap {

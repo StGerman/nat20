@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.blink_dog",
+    "name": "Blink Dog",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Blink Dog. AC 13 is 10 + Dex 3 with no armour; Bite +5 and 1d4 + 3 Piercing from Dexterity (Finesse) and PB +2. Perception +5 is expertise (Wis 1 + 2 x PB), Stealth +5 proficient. Darkvision 60 ft. is effect.senses.darkvision_60. Teleport (Recharge 4-6) is a Bonus Action with cooldown recharge_4.",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 22,
+        "dice": "4d8 + 4"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 17,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.blink_dog_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.blink_dog_teleport"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
