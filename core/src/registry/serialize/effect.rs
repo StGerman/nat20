@@ -274,6 +274,13 @@ pub struct EffectDefinition {
     /// target takes the same amount of damage")
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shares_applier_damage: bool,
+    /// The web the effect holds its creature with until the web is destroyed
+    /// (the Giant Spider's Web: "until the web is destroyed (AC 10; HP 5;
+    /// Vulnerability to Fire damage; Immunity to Poison and Psychic damage)");
+    /// any creature can attack it with `action.attack_web`; see
+    /// [`crate::components::effects::web`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub web: Option<crate::components::effects::web::WebDefinition>,
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -585,6 +592,7 @@ impl From<EffectDefinition> for Effect {
             effect.swallow = definition.swallow.clone();
             effect.bars_applier = definition.bars_applier.clone();
             effect.shares_applier_damage = definition.shares_applier_damage;
+            effect.web = definition.web.clone();
             if !hooks.is_empty() {
                 effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
             }

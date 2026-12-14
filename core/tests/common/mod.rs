@@ -448,6 +448,20 @@ fn action_save(
     entry: &str,
 ) -> SaveAction {
     let action = entry_action(entries, block, entry);
+    // A charge (the Centaur Trooper's Trampling Charge) carries its save itself
+    if let Some(charge) = &action.charge {
+        let bonus = charge.damage.bonus;
+        return SaveAction {
+            ability: serde_json::to_value(charge.saving_throw).unwrap(),
+            dc: charge.dc as i32,
+            damage: vec![(
+                charge.damage.dice.min_roll() as i32 + bonus,
+                charge.damage.dice.max_roll() as i32 + bonus,
+                serde_json::to_value(charge.damage.damage_type).unwrap(),
+            )],
+            half_on_success: false,
+        };
+    }
     let phases = action.kind.phases(None);
     let saving_throw = phases
         .iter()

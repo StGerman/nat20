@@ -1,0 +1,68 @@
+{
+    "id": "nat20_core::action.monster.centaur_trooper_trampling_charge",
+    "description": "The centaur moves up to its Speed without provoking Opportunity Attacks and can move through the spaces of Medium or smaller creatures. Each creature whose space the centaur enters is targeted once by the following effect. Strength Saving Throw: DC 14. Failure: 7 (1d6 + 4) Bludgeoning damage, and the target has the Prone condition.",
+    "summary": "As a Bonus Action, the centaur charges up to 50 feet in a straight line through Medium or smaller creatures: each makes a Strength saving throw or takes damage and falls prone. Comes back on a 5 or 6 on a d6.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Centaur Trooper, Trampling Charge (Recharge 5–6), a Bonus Action. The centaur picks a free point up to its Speed (50 feet) away and goes there in a straight line with the teleport displacement, which provokes no Opportunity Attacks; the action's `charge` stops the line short of a Large or bigger creature and has each Medium or smaller creature whose space the centaur's enters make the DC 14 (8 + Strength 4 + PB 2) Strength save once: a failure takes 1d6 + 4 Bludgeoning and is Prone. A charge that bends around obstacles is not modelled. Recharge 5–6 is the action's cooldown recharge_5.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "displacement": "teleport"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": "actor",
+                "fixed_on_actor": false,
+                "filters": [
+                    "unoccupied",
+                    "walkable"
+                ]
+            }
+        },
+        "range": "50 feet",
+        "line_of_sight": {
+            "trajectory": "ray",
+            "extent": {
+                "shape": {
+                    "shape": "actor",
+                    "fixed_on_actor": false
+                }
+            }
+        },
+        "allowed_targets": []
+    },
+    "cooldown": "recharge_5",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    },
+    "charge": {
+        "through_sizes": [
+            "tiny",
+            "small",
+            "medium"
+        ],
+        "saving_throw": "strength",
+        "dc": 14,
+        "damage": {
+            "dice": "1d6",
+            "bonus": 4,
+            "damage_type": "bludgeoning"
+        },
+        "effect_on_failure": "nat20_core::effect.condition.prone"
+    }
+}

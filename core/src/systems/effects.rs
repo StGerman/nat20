@@ -451,7 +451,10 @@ pub fn remove_effect(
             });
 
         // A grapple has no duration but its end is news, as is what was tied to it
-        if (!effect_instance.is_permanent() || effect_instance.grapple.is_some())
+        // and so is a web's (destroyed)
+        if (!effect_instance.is_permanent()
+            || effect_instance.grapple.is_some()
+            || effect.web.is_some())
             && effect_instance.is_parent()
         {
             let mut effects = systems::effects::effect_id_and_children(&effect_instance.effect_id);

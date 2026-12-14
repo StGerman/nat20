@@ -3,6 +3,17 @@
     "title": "ActionDefinition",
     "type": "object",
     "properties": {
+        "charge": {
+            "description": "The action's teleport moves the actor in a straight line through the\ncreatures of the listed sizes, each of which makes a save (the Centaur\nTrooper's Trampling Charge); see [`crate::components::actions::charge`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ChargeDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "contexts": {
             "description": "The contexts in which this action can be performed. For example, a weapon\nattack can be performed in the context of a melee or ranged attack. If left\nempty, the default context is used, which is appropriate for actions like\n`Dash` or `Action Surge`, which don't require a specific context",
             "type": "array",
@@ -766,6 +777,95 @@
                 "hostile"
             ]
         },
+        "ChargeDamage": {
+            "description": "Rolled damage: dice plus a flat bonus, of one type.",
+            "type": "object",
+            "properties": {
+                "bonus": {
+                    "description": "The flat bonus, e.g. 4",
+                    "type": "integer",
+                    "format": "int32",
+                    "default": 0
+                },
+                "damage_type": {
+                    "description": "The damage type, e.g. Bludgeoning",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DamageType"
+                        }
+                    ]
+                },
+                "dice": {
+                    "description": "The dice, e.g. `1d6`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                }
+            },
+            "required": [
+                "dice",
+                "damage_type"
+            ]
+        },
+        "ChargeDefinition": {
+            "description": "What a charge does to the creatures on its line.",
+            "type": "object",
+            "properties": {
+                "damage": {
+                    "description": "The damage on a failure (\"7 (1d6 + 4) Bludgeoning damage\")",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ChargeDamage"
+                        }
+                    ]
+                },
+                "dc": {
+                    "description": "The save's DC (\"DC 14\")",
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "effect_on_failure": {
+                    "description": "The effect a failure lays, permanent until it ends by its own rule (\"the\ntarget has the Prone condition\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "saving_throw": {
+                    "description": "The ability of the save each creature makes (\"Strength Saving Throw\")",
+                    "type": "string",
+                    "examples": [
+                        "strength",
+                        "dexterity",
+                        "constitution",
+                        "intelligence",
+                        "wisdom",
+                        "charisma"
+                    ]
+                },
+                "through_sizes": {
+                    "description": "The sizes of creature the actor can move through (\"Medium or smaller\");\nthe line stops short of any other creature",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CreatureSize"
+                    }
+                }
+            },
+            "required": [
+                "through_sizes",
+                "saving_throw",
+                "dc",
+                "damage"
+            ]
+        },
         "ClassAndSubclass": {
             "type": "object",
             "properties": {
@@ -857,6 +957,24 @@
                         "custom"
                     ]
                 }
+            ]
+        },
+        "DamageType": {
+            "type": "string",
+            "enum": [
+                "acid",
+                "bludgeoning",
+                "cold",
+                "fire",
+                "force",
+                "lightning",
+                "necrotic",
+                "piercing",
+                "poison",
+                "psychic",
+                "radiant",
+                "slashing",
+                "thunder"
             ]
         },
         "DeathSavingThrows": {

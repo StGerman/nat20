@@ -42,6 +42,10 @@ impl EffectManager {
         self.effects.get(instance_id)
     }
 
+    pub fn get_mut(&mut self, instance_id: &EffectInstanceId) -> Option<&mut EffectInstance> {
+        self.effects.get_mut(instance_id)
+    }
+
     pub fn insert(&mut self, instance: EffectInstance) {
         self.effects.insert(instance.instance_id, instance);
     }

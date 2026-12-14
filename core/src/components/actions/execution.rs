@@ -488,7 +488,21 @@ impl StepState {
                     attack_roll(&engine_state.world, actor, self.target, &action.context);
                 check.set_action(action.action_id.clone());
 
-                systems::d20::check_attack(engine_state, actor, self.target, source, check)
+                let mut event =
+                    systems::d20::check_attack(engine_state, actor, self.target, source, check);
+                // An attack on a web is made against the web's Armor Class
+                if let Some(web_armor_class) = crate::components::effects::web::armor_class(
+                    &engine_state.world,
+                    &action.action_id,
+                    self.target,
+                ) && let EventKind::D20CheckPerformed {
+                    dc: D20CheckDC::AttackRoll { armor_class, .. },
+                    ..
+                } = &mut event.kind
+                {
+                    *armor_class = web_armor_class;
+                }
+                event
             }
 
             ActionCondition::SavingThrow(saving_throw) => {
@@ -883,7 +897,15 @@ impl StepComponent {
         resolution: &ActionConditionResolution,
         mut damage_result: Option<DamageRollResult>,
     ) -> ActionResultComponent {
-        let (damage_taken, new_life_state) = if let Some(damage_result) = &mut damage_result {
+        let (damage_taken, new_life_state) = if let Some(damage_result) = &mut damage_result
+            && crate::components::effects::web::attacks_web(&action.action_id)
+        {
+            // An attack on a web damages the web, not the creature it holds
+            (
+                crate::components::effects::web::damage(engine_state, target, damage_result),
+                None,
+            )
+        } else if let Some(damage_result) = &mut damage_result {
             systems::health::damage(
                 engine_state,
                 target,
@@ -1082,12 +1104,39 @@ impl StepComponent {
                     return None;
                 };
 
+                // A charge goes in a straight line, stopped short of a creature
+                // it can't move through, and tramples the ones it can
+                let charge = systems::actions::get_action(&action.action_id)
+                    .and_then(|definition| definition.charge.clone())
+                    .filter(|_| target == action.actor.id());
+                let from = systems::geometry::get_foot_position(&engine_state.world, target);
+                let (target_position, entered) = match (&charge, from) {
+                    (Some(charge), Some(from)) => crate::components::actions::charge::path(
+                        engine_state,
+                        target,
+                        charge,
+                        from,
+                        target_position,
+                    ),
+                    _ => (target_position, Vec::new()),
+                };
+
                 systems::geometry::teleport_to_ground(
                     &mut engine_state.world,
                     &engine_state.geometry,
                     target,
                     &target_position,
                 );
+
+                if let Some(charge) = &charge {
+                    crate::components::actions::charge::trample(
+                        engine_state,
+                        target,
+                        &action.action_id,
+                        charge,
+                        &entered,
+                    );
+                }
 
                 Some(Displacement::Teleport)
             }

@@ -1,0 +1,16 @@
+{
+    "source": "ettercap",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.ettercap_multiattack",
+        "Bite": "nat20_core::item.ettercap_bite",
+        "Claw": "nat20_core::item.ettercap_claw",
+        "Web Strand": "nat20_core::action.monster.ettercap_web_strand",
+        "Reel": "nat20_core::action.monster.ettercap_reel",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls",
+        "Spider Climb": "walls",
+        "Web Walker": "walls"
+    }
+}

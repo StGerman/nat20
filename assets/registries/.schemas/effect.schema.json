@@ -347,6 +347,17 @@
                     "type": "null"
                 }
             ]
+        },
+        "web": {
+            "description": "The web the effect holds its creature with until the web is destroyed\n(the Giant Spider's Web: \"until the web is destroyed (AC 10; HP 5;\nVulnerability to Fire damage; Immunity to Poison and Psychic damage)\");\nany creature can attack it with `action.attack_web`; see\n[`crate::components::effects::web`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/WebDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         }
     },
     "required": [
@@ -2322,6 +2333,43 @@
             "required": [
                 "saving_throw",
                 "dc_base"
+            ]
+        },
+        "WebDefinition": {
+            "description": "The web an effect holds its creature with.",
+            "type": "object",
+            "properties": {
+                "armor_class": {
+                    "description": "The web's Armor Class, e.g. 10 (\"AC 10\")",
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "hit_points": {
+                    "description": "The web's Hit Points, e.g. 5 (\"HP 5\"); the web is destroyed when the\ndamage dealt to it reaches them",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "immunities": {
+                    "description": "Damage types the web takes no damage from (\"Immunity to Poison and\nPsychic damage\")",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                },
+                "vulnerabilities": {
+                    "description": "Damage types the web takes double damage from (\"Vulnerability to Fire\ndamage\")",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                }
+            },
+            "required": [
+                "armor_class",
+                "hit_points"
             ]
         }
     }

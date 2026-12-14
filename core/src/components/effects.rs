@@ -9,3 +9,4 @@ pub mod hooks;
 pub mod multiattack;
 pub mod rampage;
 pub mod swallow;
+pub mod web;

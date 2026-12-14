@@ -652,8 +652,19 @@ impl EngineState {
                     // TODO: Do we ever need to recalculate DCs for saving throws or skills?
                     D20CheckDC::SavingThrow { .. } | D20CheckDC::Skill { .. } => dc.clone(),
                     D20CheckDC::AttackRoll { target, source, .. } => {
-                        // Recalculate AC in case it changed due to reactions
-                        let armor_class = systems::loadout::armor_class(self, target.id());
+                        // Recalculate AC in case it changed due to reactions; an
+                        // attack on a web is made against the web's
+                        let armor_class = result
+                            .check
+                            .action()
+                            .and_then(|action| {
+                                crate::components::effects::web::armor_class(
+                                    &self.world,
+                                    action,
+                                    target.id(),
+                                )
+                            })
+                            .unwrap_or_else(|| systems::loadout::armor_class(self, target.id()));
                         D20CheckDC::AttackRoll {
                             target: target.clone(),
                             source: *source,
