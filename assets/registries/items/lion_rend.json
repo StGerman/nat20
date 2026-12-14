@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Lion's Rend (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d8 Slashing damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.lion_rend",
+        "name": "Rend",
+        "description": "The lion's claws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -75,6 +75,7 @@ pub fn get_mut(world: &mut World, entity: Entity, kind: D20CheckKind) -> &mut D2
 pub fn passive_score(engine_state: &EngineState, entity: Entity, skill: Skill) -> i32 {
     let mut check = (*get(&engine_state.world, entity, D20CheckKind::Skill(skill))).clone();
     systems::vision::apply_to_check(engine_state, entity, &mut check);
+    systems::frightened::apply_to_check(engine_state, entity, &mut check);
     check.apply_pre_roll_hooks(engine_state, entity);
     let modifiers: i32 = check.modifiers().values().map(flat_part).sum();
     let advantage = match check.advantage_tracker().roll_mode() {
@@ -109,6 +110,7 @@ pub fn check_no_event(
         check.set_action(action.clone());
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
+    systems::frightened::apply_to_check(engine_state, entity, &mut check);
 
     check.roll_dc(engine_state, entity, dc).unwrap()
 }
@@ -147,6 +149,7 @@ pub fn preview_attack_roll(
     );
     systems::vision::apply_to_attack(engine_state, attacker, target, check);
     systems::grapple::apply_to_attack(engine_state, attacker, target, check);
+    systems::frightened::apply_to_attack(engine_state, attacker, check);
 
     check.apply_pre_roll_hooks(engine_state, attacker);
 }

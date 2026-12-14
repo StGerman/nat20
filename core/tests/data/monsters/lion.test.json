@@ -1,0 +1,13 @@
+{
+    "source": "lion",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Multiattack": "nat20_core::effect.monster.lion_multiattack",
+        "Rend": "nat20_core::item.lion_rend",
+        "Roar": "nat20_core::action.monster.lion_roar",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Running Leap": "long-tail"
+    }
+}
