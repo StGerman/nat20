@@ -1,5 +1,7 @@
-//! The SRD bestiary's fear and swarms (MON-23): Mummy (CR 3), Quasit (CR 1),
-//! Swarm of Crawling Claws (CR 3) and Swarm of Venomous Snakes (CR 2).
+//! The SRD bestiary's fear and swarms (MON-23): Quasit (CR 1), Swarm of
+//! Crawling Claws (CR 3) and Swarm of Venomous Snakes (CR 2). The Mummy is
+//! held (B7): its Multiattack uses Dreadful Glare, a non-attack action, and its
+//! Rotting Fist curse has no part in core.
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack and save action with the seed (B5), and tests each
 //! action or trait that lays a condition or uses a rule of the box (B6).
@@ -27,7 +29,6 @@ use nat20_core::{
 
 /// Block id -> seed row.
 const BLOCKS: &[(&str, &str)] = &[
-    ("mummy", "mummy"),
     ("quasit", "quasit"),
     ("swarm_of_crawling_claws", "swarm-of-crawling-claws"),
     ("swarm_of_venomous_snakes", "swarm-of-venomous-snakes"),
@@ -36,7 +37,6 @@ const BLOCKS: &[(&str, &str)] = &[
 const FRIGHTENED: &str = "effect.condition.frightened";
 const POISONED: &str = "effect.condition.poisoned";
 const PRONE: &str = "effect.condition.prone";
-const GLARE: &str = "action.monster.mummy_dreadful_glare";
 const SCARE: &str = "action.monster.quasit_scare";
 const MELEE_ATTACK_ROLL: D20CheckKind =
     D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
@@ -163,59 +163,6 @@ fn end_current_turn(scenario: &mut Scenario) {
     let entity = current(scenario);
     systems::combat::end_turn(&mut scenario.engine_state, entity);
     scenario.update(0.0);
-}
-
-#[test]
-fn the_mummy_makes_two_rotting_fist_attacks() {
-    // SRD 5.2.1, Mummy, Multiattack: "The mummy makes two Rotting Fist attacks
-    // and uses Dreadful Glare." The glare in the same action is not modelled
-    let mut scenario = fighter_and("monster.mummy");
-    hit(&mut scenario, "fighter");
-    assert_eq!(scenario.probe("attacker").resource("resource.action"), 0);
-    hit(&mut scenario, "fighter");
-    scenario
-        .event_filter()
-        .actor("attacker")
-        .action_performed("action.melee_attack")
-        .assert_event_count(2);
-    hit_fails(&mut scenario, "fighter");
-}
-
-#[test]
-fn the_mummy_s_dreadful_glare_frightens_on_a_failed_dc_11_wisdom_save() {
-    // SRD 5.2.1, Mummy, Dreadful Glare: "Wisdom Saving Throw: DC 11, one
-    // creature the mummy can see within 60 feet. Failure: The target has the
-    // Frightened condition until the end of the mummy's next turn."
-    let mut scenario = fighter_and("monster.mummy");
-    fight(&mut scenario);
-    wisdom_action(&mut scenario, GLARE, D20CheckOutcome::Failure);
-    scenario
-        .event_filter()
-        .actor("fighter")
-        .d20_dc(WIS_SAVE, 11)
-        .assert_event();
-    scenario.probe("fighter").assert_effect(FRIGHTENED);
-    // Not at the end of the turn it glared in, nor at the start of its next
-    let mummy = scenario.entity("attacker");
-    if current(&scenario) == mummy {
-        end_current_turn(&mut scenario);
-    }
-    while current(&scenario) != mummy {
-        scenario.probe("fighter").assert_effect(FRIGHTENED);
-        end_current_turn(&mut scenario);
-    }
-    scenario.probe("fighter").assert_effect(FRIGHTENED);
-    // At the end of its next turn
-    end_current_turn(&mut scenario);
-    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
-}
-
-#[test]
-fn the_mummy_s_dreadful_glare_does_nothing_on_a_success() {
-    // The 24-hour immunity a success brings is not modelled (design T1)
-    let mut scenario = fighter_and("monster.mummy");
-    wisdom_action(&mut scenario, GLARE, D20CheckOutcome::Success);
-    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
 }
 
 #[test]
@@ -408,10 +355,6 @@ fn each_swarm_deals_its_lower_dice_while_bloodied() {
 fn the_blocks_refuse_the_conditions_they_are_immune_to() {
     for (block, conditions) in [
         (
-            "monster.mummy",
-            &["frightened", "paralyzed", "poisoned", "charmed"][..],
-        ),
-        (
             "monster.swarm_of_crawling_claws",
             &[
                 "charmed",
@@ -447,11 +390,12 @@ fn the_blocks_refuse_the_conditions_they_are_immune_to() {
 }
 
 #[test]
-fn the_mummy_s_glare_does_not_frighten_a_creature_immune_to_frightened() {
-    // A creature immune to Frightened (another mummy) is not frightened by it
-    let mut scenario = fighter_and("monster.mummy");
+fn the_quasit_s_scare_does_not_frighten_a_creature_immune_to_frightened() {
+    // A creature immune to Frightened (a Swarm of Crawling Claws) is not
+    // frightened by it
+    let mut scenario = fighter_and("monster.quasit");
     scenario
-        .spawn_monster("other", "monster.mummy")
+        .spawn_monster("other", "monster.swarm_of_crawling_claws")
         .position([2.0, 0.0, 0.0], true)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();
@@ -460,7 +404,7 @@ fn the_mummy_s_glare_does_not_frighten_a_creature_immune_to_frightened() {
         .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Failure);
     scenario
         .probe("attacker")
-        .act(GLARE)
+        .act(SCARE)
         .target_entity("other")
         .perform();
     scenario.probe("other").assert_no_effect(FRIGHTENED);
