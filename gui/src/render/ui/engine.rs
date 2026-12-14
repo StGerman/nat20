@@ -49,6 +49,7 @@ pub fn event_log_level(event: &Event) -> LogLevel {
         EventKind::ExperienceGained { .. } => LogLevel::Info,
         EventKind::AbilityScoreDecreased { .. } => LogLevel::Info,
         EventKind::HitPointMaximumDecreased { .. } => LogLevel::Info,
+        EventKind::RechargeRolled { .. } => LogLevel::Info,
         EventKind::D20CheckPerformed { result, .. }
         | EventKind::D20CheckResolved { result, .. } => match result.check.kind() {
             D20CheckKind::SavingThrow(_) | D20CheckKind::Skill(_) => LogLevel::Info,
@@ -334,6 +335,33 @@ impl ImguiRenderableWithContext<&(&EngineState, &LogLevel)> for Event {
                     ),
                     (
                         format!("Hit Point maximum decreased by {amount} to {max}"),
+                        TextKind::Normal,
+                    ),
+                ])
+                .render(ui);
+            }
+            EventKind::RechargeRolled {
+                entity,
+                action,
+                roll,
+                recharged,
+                ..
+            } => {
+                TextSegments::new(vec![
+                    (
+                        format!("{}'s", engine_state.entity_name(entity).as_str()),
+                        TextKind::Actor,
+                    ),
+                    (
+                        format!(
+                            "{action} recharge roll {}: {}",
+                            roll.total(),
+                            if *recharged {
+                                "recharged"
+                            } else {
+                                "still spent"
+                            }
+                        ),
                         TextKind::Normal,
                     ),
                 ])

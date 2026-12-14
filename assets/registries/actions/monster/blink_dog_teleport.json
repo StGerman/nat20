@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.monster.blink_dog_teleport",
+    "description": "The dog teleports up to 40 feet to an unoccupied space it can see.",
+    "summary": "As a Bonus Action, the blink dog vanishes and reappears up to 40 feet away in a free space it can see. Once used, it comes back on a 4 or more on a d6 at the start of each of its turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Blink Dog, Teleport (Recharge 4-6). The teleport is Misty Step's displacement at 40 feet; Recharge 4-6 is the action's cooldown recharge_4, rolled at the start of each of the dog's turns and regained on a Short or Long Rest.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "displacement": "teleport"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": "actor",
+                "fixed_on_actor": false,
+                "filters": [
+                    "unoccupied",
+                    "walkable"
+                ]
+            }
+        },
+        "range": "40 feet",
+        "line_of_sight": {
+            "trajectory": "ray",
+            "extent": {
+                "shape": {
+                    "shape": "actor",
+                    "fixed_on_actor": false
+                }
+            }
+        },
+        "allowed_targets": []
+    },
+    "cooldown": "recharge_4",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -313,13 +313,18 @@ impl ImguiRenderable for ActionUsabilityError {
 
             ActionUsabilityError::OnCooldown(recharge_rule) => {
                 let text = match recharge_rule {
-                    RechargeRule::Turn => "Action can only be used once per turn",
+                    RechargeRule::Turn => "Action can only be used once per turn".to_string(),
+                    RechargeRule::Roll(min) => {
+                        format!("Action recharges on a {min} or more on 1d6 at turn start")
+                    }
                     RechargeRule::Rest(rest_kind) => match rest_kind {
-                        RestKind::Short => "Action can only be used once per short rest",
-                        RestKind::Long => "Action can only be used once per long rest",
+                        RestKind::Short => {
+                            "Action can only be used once per short rest".to_string()
+                        }
+                        RestKind::Long => "Action can only be used once per long rest".to_string(),
                     },
-                    RechargeRule::Daily => "Action can only be used once per day",
-                    RechargeRule::Never => "Action can only be used once",
+                    RechargeRule::Daily => "Action can only be used once per day".to_string(),
+                    RechargeRule::Never => "Action can only be used once".to_string(),
                 };
                 TextSegment::new(text, TextKind::Red).render(ui);
             }

@@ -1,7 +1,8 @@
 //! The SRD bestiary's CR 1/4 blocks: the Dretch (ENG-63 part 2) and the
 //! batch of MON-16, Axe Beak, Elk, Giant Badger, Giant Centipede, Giant
 //! Lizard, Giant Venomous Snake, Grimlock, Panther and Riding Horse, and the
-//! Swarm of Rats (ENG-61; its Swarm trait and Bloodied Bites in `swarm.rs`).
+//! Swarm of Rats (ENG-61; its Swarm trait and Bloodied Bites in `swarm.rs`),
+//! and the Blink Dog (ENG-62; its Teleport's Recharge 4-6 in `recharge.rs`).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares their attacks and the Dretch's save action (ability, DC, damage)
 //! with the seed (B5), and tests each clause of Fetid Cloud and the 10-foot
@@ -30,6 +31,7 @@ use nat20_core::{
 /// Block id -> seed row.
 const CR_1_4: &[(&str, &str)] = &[
     ("axe_beak", "axe-beak"),
+    ("blink_dog", "blink-dog"),
     ("dretch", "dretch"),
     ("elk", "elk"),
     ("giant_badger", "giant-badger"),

@@ -1397,6 +1397,11 @@
                     "const": "hit_point_maximum_decreased"
                 },
                 {
+                    "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
+                    "type": "string",
+                    "const": "recharge_rolled"
+                },
+                {
                     "description": "Emitted as a child of whatever granted the experience (for now always the\n`LifeStateChanged` of a defeated creature).",
                     "type": "string",
                     "const": "experience_gained"

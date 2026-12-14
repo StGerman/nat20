@@ -18,14 +18,7 @@
                 "null"
             ],
             "default": null,
-            "enum": [
-                "turn",
-                "short_rest",
-                "long_rest",
-                "daily",
-                "never",
-                null
-            ]
+            "pattern": "^(turn|short_rest|long_rest|daily|never|recharge_[2-6])$"
         },
         "description": {
             "type": "string"
@@ -1323,6 +1316,11 @@
                     "description": "A rider decreased a creature's Hit Point maximum (the Specter's Life Drain:\n\"its Hit Point maximum decreases by an amount equal to the damage taken\").",
                     "type": "string",
                     "const": "hit_point_maximum_decreased"
+                },
+                {
+                    "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
+                    "type": "string",
+                    "const": "recharge_rolled"
                 },
                 {
                     "description": "Emitted as a child of whatever granted the experience (for now always the\n`LifeStateChanged` of a defeated creature).",

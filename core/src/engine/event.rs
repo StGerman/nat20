@@ -107,6 +107,7 @@ impl Event {
                 Some(actor.as_ref().unwrap_or(entity).id())
             }
             EventKind::ExperienceGained { entity, .. } => Some(entity.id()),
+            EventKind::RechargeRolled { entity, .. } => Some(entity.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
             EventKind::DamageRollPerformed { actor, .. } => Some(actor.id()),
@@ -186,6 +187,17 @@ pub enum EventKind {
         max: u32,
         /// The entity whose attack caused the decrease
         actor: Option<EntityIdentifier>,
+    },
+    /// The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it
+    /// is spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the
+    /// action is back (`recharged`); below it, it stays spent until the next turn.
+    RechargeRolled {
+        entity: EntityIdentifier,
+        action: ActionId,
+        roll: DiceSetResult,
+        /// X: the lowest roll that recharges the action
+        min: u8,
+        recharged: bool,
     },
     /// Emitted as a child of whatever granted the experience (for now always the
     /// `LifeStateChanged` of a defeated creature).
