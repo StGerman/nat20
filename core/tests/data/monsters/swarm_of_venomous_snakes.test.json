@@ -17,6 +17,7 @@
     },
     "dropped": {
         "Swim Speed": "water",
-        "Blindsight": "own-hero"
+        "Blindsight": "own-hero",
+        "Swarm / Through a Tiny Opening": "walls"
     }
 }

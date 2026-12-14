@@ -6,5 +6,7 @@
         "Longbow": "nat20_core::item.longbow",
         "Trampling Charge": "nat20_core::action.monster.centaur_trooper_trampling_charge"
     },
-    "dropped": {}
+    "dropped": {
+        "Trampling Charge / A Path Around Obstacles": "walls"
+    }
 }

@@ -17,6 +17,7 @@
         "Immunity: Stunned": "condition_immunities.stunned"
     },
     "dropped": {
-        "Climb Speed": "walls"
+        "Climb Speed": "walls",
+        "Swarm / Through a Tiny Opening": "walls"
     }
 }

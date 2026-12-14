@@ -8166,7 +8166,8 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": []
+            "spell_save_dcs": [],
+            "held": "Shriek, its only entry, changes no rule core has: a reaction whose only result is a sound heard 300 feet off, and core has no hearing or alert for it to change (ENG-63)"
         },
         {
             "id": "skeleton",

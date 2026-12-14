@@ -6,6 +6,7 @@
         "Cunning Action": "nat20_core::effect.monster.cunning_action"
     },
     "dropped": {
-        "Climb Speed": "walls"
+        "Climb Speed": "walls",
+        "Cunning Action / Hide": "walls"
     }
 }

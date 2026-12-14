@@ -5,5 +5,7 @@
         "Dagger": "nat20_core::item.dagger",
         "Enthralling Panache": "nat20_core::action.monster.pirate_enthralling_panache"
     },
-    "dropped": {}
+    "dropped": {
+        "Multiattack / Enthralling Panache in Place of an Attack": "none"
+    }
 }
