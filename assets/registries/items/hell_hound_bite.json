@@ -1,0 +1,26 @@
+{
+    "_comment": "Natural weapon: the Hell Hound's Bite (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 1d8 Piercing damage plus 1d6 Fire damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.hell_hound_bite",
+        "name": "Bite",
+        "description": "The hound's burning jaws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ],
+        [
+            "1d6",
+            "fire"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

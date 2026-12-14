@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.winter_wolf_bite_prone",
+    "kind": "buff",
+    "description": "If the Bite hits a Large or smaller creature, it has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Winter Wolf, Bite: \"If the target is a Large or smaller creature, it has the Prone condition.\" No saving throw: every Bite hit on a Large or smaller creature applies it, unless the target is already Prone.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.winter_wolf_bite",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.hell_hound",
+    "name": "Hell Hound",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hell Hound. AC 15 is 10 + Dex 1 + 4 from effect.monster.hell_hound_armor_class. Bite +5 and 1d8 + 3 Piercing plus 1d6 Fire from Strength and PB +2; Multiattack is two Bites. Fire Breath (Recharge 5-6) is an action with cooldown recharge_5. Pack Tactics is effect.monster.pack_tactics. Perception +5 is expertise. Immunity to Fire. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 58,
+        "dice": "9d8 + 18"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 14,
+        "intelligence": 6,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "skills": {
+        "perception": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.hell_hound_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.hell_hound_fire_breath"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.hell_hound_armor_class",
+        "nat20_core::effect.monster.hell_hound_multiattack",
+        "nat20_core::effect.monster.pack_tactics",
+        "nat20_core::effect.monster.fire_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

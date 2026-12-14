@@ -1,0 +1,10 @@
+{
+    "source": "winter-wolf",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Bite": "nat20_core::item.winter_wolf_bite",
+        "Cold Breath": "nat20_core::action.monster.winter_wolf_cold_breath",
+        "Immunity: Cold": "nat20_core::effect.monster.cold_immunity"
+    },
+    "dropped": {}
+}

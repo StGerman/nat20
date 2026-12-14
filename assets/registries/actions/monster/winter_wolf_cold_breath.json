@@ -1,0 +1,62 @@
+{
+    "id": "nat20_core::action.monster.winter_wolf_cold_breath",
+    "description": "Constitution Saving Throw: DC 12, each creature in a 15-foot Cone. Failure: 18 (4d8) Cold damage. Success: Half damage.",
+    "summary": "The wolf breathes freezing wind in a 15-foot cone: each creature in it makes a Constitution saving throw, full cold damage on a failure, half on a success. It comes back on a 5 or 6 on a d6 at the start of the wolf's turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Winter Wolf, Cold Breath (Recharge 5-6). DC 12 is 8 + Constitution 2 + PB 2. The 15-foot Cone is fixed on the wolf, 60 degrees wide as Burning Hands; the wolf itself is not in it (not_self). Half damage on a success. Recharge 5-6 is the action's cooldown recharge_5, rolled at the start of each of the wolf's turns and regained on a Short or Long Rest.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "4d8;cold",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "cone": {
+                        "angle": "60 degrees",
+                        "length": "15 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "15 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_5",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
