@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::monster.winter_wolf",
+    "name": "Winter Wolf",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Winter Wolf. AC 13 is 10 + Dex 1 + 2 from effect.monster.winter_wolf_armor_class. Bite +6 and 2d6 + 4 Piercing from Strength and PB +2; the Bite knocking a Large or smaller creature Prone (no save) is effect.monster.winter_wolf_bite_prone. Cold Breath (Recharge 5-6) is an action with cooldown recharge_5. Pack Tactics is effect.monster.pack_tactics. Perception +5 and Stealth +5 are expertise. Immunity to Cold. No Darkvision in the SRD block.",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 75,
+        "dice": "10d10 + 20"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 13,
+        "constitution": 14,
+        "intelligence": 7,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.winter_wolf_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.winter_wolf_cold_breath"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.winter_wolf_armor_class",
+        "nat20_core::effect.monster.pack_tactics",
+        "nat20_core::effect.monster.winter_wolf_bite_prone",
+        "nat20_core::effect.monster.cold_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

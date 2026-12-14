@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Winter Wolf's Bite (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 2d6 Piercing damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.winter_wolf_bite",
+        "name": "Bite",
+        "description": "The wolf's frost-rimed jaws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

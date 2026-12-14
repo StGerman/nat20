@@ -1,0 +1,12 @@
+{
+    "source": "hell-hound",
+    "entries": {
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Multiattack": "nat20_core::effect.monster.hell_hound_multiattack",
+        "Bite": "nat20_core::item.hell_hound_bite",
+        "Fire Breath": "nat20_core::action.monster.hell_hound_fire_breath",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Immunity: Fire": "nat20_core::effect.monster.fire_immunity"
+    },
+    "dropped": {}
+}
