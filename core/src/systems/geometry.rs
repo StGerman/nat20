@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use tracing::trace;
 use uom::si::{
     f32::{Length, Velocity},
-    length::meter,
+    length::{foot, meter},
     velocity::meter_per_second,
 };
 
@@ -1083,7 +1083,29 @@ impl DisplacementTemplate {
         let target_start_position =
             systems::geometry::get_foot_position(&engine_state.world, target)?;
 
-        let distance = distance.get::<meter>();
+        let mut distance = distance.get::<meter>();
+        // A pull ends where the target's space touches the puller's: it pulls
+        // "up to" its distance, never past the puller
+        if !push {
+            let half_space = |entity| {
+                let size = engine_state
+                    .world
+                    .get::<&CreatureSize>(entity)
+                    .map(|size| CreatureSize::clone(&size))
+                    .unwrap_or(CreatureSize::Medium);
+                Length::new::<foot>(crate::components::actions::charge::space_feet(&size) / 2.0)
+                    .get::<meter>()
+            };
+            let gap = Vector3::new(
+                target_start_position.x - actor_position.x,
+                0.0,
+                target_start_position.z - actor_position.z,
+            )
+            .norm()
+                - half_space(action.actor.id())
+                - half_space(target);
+            distance = distance.min(gap.max(0.0));
+        }
 
         let direction = if push {
             (target_start_position - actor_position).normalize()

@@ -92,6 +92,9 @@ pub struct Action {
     pub usability: Option<Arc<ActionUsabilityFunction>>,
     /// Like `usability`, but checked per entity target once one has been chosen
     pub target_usability: Option<Arc<TargetUsabilityFunction>>,
+    /// The charge the action moves its actor in, through the creatures on its
+    /// line (the Centaur Trooper's Trampling Charge)
+    pub charge: Option<super::charge::ChargeDefinition>,
 }
 
 impl Action {

@@ -71,6 +71,39 @@ static TARGETING_DEFAULTS: LazyLock<HashMap<String, Arc<TargetingFunction>>> =
                 ) as Arc<TargetingFunction>,
             ),
             (
+                "web_attack_context".to_string(),
+                Arc::new(
+                    |world: &World, entity: Entity, action_context: &ActionContext| {
+                        let range =
+                            systems::loadout::attack_targeting_range(world, entity, action_context);
+
+                        let trajectory = if range.is_melee() {
+                            LineOfSightTrajectory::Ray
+                        } else {
+                            LineOfSightTrajectory::Parabola {
+                                // TODO: Default arrow speed?
+                                launch_velocity: Velocity::new::<meter_per_second>(50.0),
+                            }
+                        };
+
+                        TargetingContext {
+                            kind: TargetingKind::Single,
+                            range,
+                            line_of_sight: LineOfSight {
+                                trajectory,
+                                extent: LineOfSightExtentTemplate::Point,
+                            },
+                            // An attack on a web (action.attack_web): only a creature a web
+                            // holds, the attacker itself included
+                            allowed_entities: vec![
+                                EntityFilter::not_dead(),
+                                EntityFilter::HeldByWeb,
+                            ],
+                        }
+                    },
+                ) as Arc<TargetingFunction>,
+            ),
+            (
                 "self".to_string(),
                 Arc::new(|_: &World, _: Entity, _: &ActionContext| TargetingContext::self_target())
                     as Arc<TargetingFunction>,

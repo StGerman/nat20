@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.ettercap_bite_poisoned",
+    "kind": "buff",
+    "description": "If the Bite hits, the target has the Poisoned condition until the start of the ettercap's next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettercap, Bite: \"Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.\" No saving throw: every hit lays it.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.ettercap_bite",
+        "effect": "nat20_core::effect.condition.poisoned",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "start",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

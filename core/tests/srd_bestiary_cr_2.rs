@@ -7,7 +7,9 @@
 //! The Allosaurus (ENG-68 part 7, whose Claws after a charge grant a Bite;
 //! tested in `follow_up_and_mark.rs`) lands too, and the Animated Rug of
 //! Smothering (ENG-68 part 16, whose Smother is tested in
-//! `swallow_and_smother.rs`). The Ogre Zombie landed
+//! `swallow_and_smother.rs`), the Ettercap and the Centaur Trooper (ENG-68
+//! parts 17 and 18, whose Web Strand, Reel and Trampling Charge are tested in
+//! `web_and_trample.rs`). The Ogre Zombie landed
 //! earlier and keeps its tests where they are. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
@@ -42,6 +44,8 @@ const CR_2: &[(&str, &str)] = &[
     ("ankheg", "ankheg"),
     ("awakened_tree", "awakened-tree"),
     ("berserker", "berserker"),
+    ("centaur_trooper", "centaur-trooper"),
+    ("ettercap", "ettercap"),
     ("giant_boar", "giant-boar"),
     ("giant_constrictor_snake", "giant-constrictor-snake"),
     ("giant_elk", "giant-elk"),

@@ -1,0 +1,43 @@
+{
+    "id": "nat20_core::monster.ettercap",
+    "name": "Ettercap",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettercap. AC 13 is 10 + Dex 2 + 1 (effect.monster.ettercap_armor_class). Bite +4, 1d6 + 2 Piercing plus 1d4 Poison, Poisoned until the start of its next turn (effect.monster.ettercap_bite_poisoned); Claw +4, 2d4 + 2 Slashing; both from Strength and PB +2. Multiattack (one Bite and one Claw) is effect.monster.ettercap_multiattack. Web Strand (Recharge 5–6) is action.monster.ettercap_web_strand; Reel (Bonus Action) is action.monster.ettercap_reel. Perception +3, Stealth +4 and Survival +3 are proficiency. Darkvision 60 ft. The Climb Speed and Spider Climb wait for walls; Web Walker has no table effect (core has no web terrain).",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 44,
+        "dice": "8d8 + 8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 7,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient",
+        "survival": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.ettercap_bite",
+        "nat20_core::item.ettercap_claw"
+    ],
+    "actions": [
+        "nat20_core::action.monster.ettercap_web_strand",
+        "nat20_core::action.monster.ettercap_reel"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.ettercap_armor_class",
+        "nat20_core::effect.monster.ettercap_bite_poisoned",
+        "nat20_core::effect.monster.ettercap_multiattack",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

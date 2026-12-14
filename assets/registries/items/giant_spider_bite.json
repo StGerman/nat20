@@ -1,0 +1,28 @@
+{
+    "_comment": "Natural weapon: the Giant Spider's Bite (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 1d8 + 3 Piercing from Dexterity 16 (Finesse) and PB +2, plus 2d6 Poison. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_spider_bite",
+        "name": "Bite",
+        "description": "The giant spider's venomous fangs.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ],
+        [
+            "2d6",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -10,6 +10,7 @@
         "nat20_core::action.stanch_infernal_wound"
     ],
     "loadout_attack_actions": [
+        "nat20_core::action.attack_web",
         "nat20_core::action.melee_attack",
         "nat20_core::action.ranged_attack",
         "nat20_core::action.thrown_attack",

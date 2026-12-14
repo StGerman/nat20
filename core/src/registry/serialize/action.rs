@@ -66,6 +66,11 @@ pub struct ActionDefinition {
     /// being targeted (e.g. Brutal Strike needs Advantage against *this* target)
     #[serde(default)]
     pub target_usability: Option<TargetUsabilityDefinition>,
+    /// The action's teleport moves the actor in a straight line through the
+    /// creatures of the listed sizes, each of which makes a save (the Centaur
+    /// Trooper's Trampling Charge); see [`crate::components::actions::charge`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charge: Option<crate::components::actions::charge::ChargeDefinition>,
 }
 
 impl ActionKindDefinition {
@@ -183,6 +188,7 @@ impl From<ActionDefinition> for Action {
             target_usability: value
                 .target_usability
                 .map(|target_usability| target_usability.function()),
+            charge: value.charge,
         }
     }
 }

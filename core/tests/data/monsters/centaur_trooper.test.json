@@ -1,0 +1,10 @@
+{
+    "source": "centaur-trooper",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.centaur_trooper_multiattack",
+        "Pike": "nat20_core::item.pike",
+        "Longbow": "nat20_core::item.longbow",
+        "Trampling Charge": "nat20_core::action.monster.centaur_trooper_trampling_charge"
+    },
+    "dropped": {}
+}

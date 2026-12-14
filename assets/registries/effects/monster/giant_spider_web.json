@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.giant_spider_web",
+    "kind": "debuff",
+    "description": "Caught in a giant spider's web: the creature has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Poison and Psychic damage).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Spider, Web. Restrained is its child. The web is the effect's `web`; a creature attacks it with action.attack_web, and at 5 damage the web is destroyed and the effect ends. The SRD gives no other way out.",
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "web": {
+        "armor_class": 10,
+        "hit_points": 5,
+        "vulnerabilities": [
+            "fire"
+        ],
+        "immunities": [
+            "poison",
+            "psychic"
+        ]
+    }
+}

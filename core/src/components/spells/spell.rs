@@ -87,6 +87,7 @@ impl Spell {
                 timeline,
                 usability,
                 target_usability,
+                charge: None,
             },
         }
     }

@@ -1,0 +1,62 @@
+{
+    "id": "nat20_core::action.monster.ettercap_web_strand",
+    "description": "Dexterity Saving Throw: DC 12, one Large or smaller creature the ettercap can see within 30 feet. Failure: The target has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Bludgeoning, Poison, and Psychic damage).",
+    "summary": "The ettercap throws webbing at a Large or smaller creature up to 30 feet away: on a failed Dexterity saving throw it is restrained until the web is destroyed. Comes back on a 5 or 6 on a d6 each turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettercap, Web Strand (Recharge 5–6). DC 12 is 8 + Dexterity 2 + PB 2. A success has no effect. The web is effect.monster.ettercap_web_strand, laid permanent: it ends only when the web is destroyed (its `web`: AC 10, HP 5, Vulnerability to Fire, Immunity to Bludgeoning, Poison and Psychic), which any creature can attack with action.attack_web. Reel pulls only a creature this web holds. Recharge 5–6 is the action's cooldown recharge_5.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(dexterity);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.ettercap_web_strand",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium",
+                    "large"
+                ]
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_5",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

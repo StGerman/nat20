@@ -1,0 +1,265 @@
+//! A charge that moves the actor in a straight line through smaller creatures,
+//! each of which makes a save (the Centaur Trooper's Trampling Charge).
+//!
+//! SRD 5.2.1 (CC-BY-4.0), Centaur Trooper, Trampling Charge: "The centaur moves
+//! up to its Speed without provoking Opportunity Attacks and can move through
+//! the spaces of Medium or smaller creatures. Each creature whose space the
+//! centaur enters is targeted once by the following effect. Strength Saving
+//! Throw: DC 14. Failure: 7 (1d6 + 4) Bludgeoning damage, and the target has the
+//! Prone condition."
+//!
+//! The action picks a point within its range (the Speed) and moves the actor
+//! there in a straight line with the teleport displacement, which provokes no
+//! Opportunity Attacks. The line stops short of the first creature it can't move
+//! through. Each creature whose space the actor's space enters on the way (the
+//! line passes closer to its centre than the two half-spaces together) makes the
+//! save once; a failure takes the damage and the effect.
+
+use hecs::Entity;
+use parry3d::na::Point3;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use uom::si::{f32::Length, length::foot, length::meter};
+
+use crate::{
+    components::{
+        ability::Ability,
+        actions::action::{
+            ActionConditionResolution, ActionResult, ActionResultComponent, DamageResult,
+            EffectResult, EffectResultKind,
+        },
+        d20::D20CheckDC,
+        damage::{DamageRoll, DamageType},
+        dice::DiceSet,
+        effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
+        health::life_state::LifeState,
+        id::{ActionId, EffectId, EntityIdentifier},
+        modifier::{ModifierKind, ModifierMap, ModifierSource},
+        saving_throw::SavingThrowKind,
+        species::CreatureSize,
+    },
+    engine::{
+        engine_state::EngineState,
+        event::{Event, EventKind},
+    },
+    systems::{self, effects::EffectApplicationResult},
+};
+
+/// What a charge does to the creatures on its line.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct ChargeDefinition {
+    /// The sizes of creature the actor can move through ("Medium or smaller");
+    /// the line stops short of any other creature
+    pub through_sizes: Vec<CreatureSize>,
+    /// The ability of the save each creature makes ("Strength Saving Throw")
+    pub saving_throw: Ability,
+    /// The save's DC ("DC 14")
+    pub dc: u8,
+    /// The damage on a failure ("7 (1d6 + 4) Bludgeoning damage")
+    pub damage: ChargeDamage,
+    /// The effect a failure lays, permanent until it ends by its own rule ("the
+    /// target has the Prone condition")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect_on_failure: Option<EffectId>,
+}
+
+/// Rolled damage: dice plus a flat bonus, of one type.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct ChargeDamage {
+    /// The dice, e.g. `1d6`
+    pub dice: DiceSet,
+    /// The flat bonus, e.g. 4
+    #[serde(default)]
+    pub bonus: i32,
+    /// The damage type, e.g. Bludgeoning
+    pub damage_type: DamageType,
+}
+
+/// The side of a creature's square space in feet (SRD 5.2.1, Creature Size).
+pub fn space_feet(size: &CreatureSize) -> f32 {
+    match size {
+        CreatureSize::Tiny => 2.5,
+        CreatureSize::Small | CreatureSize::Medium => 5.0,
+        CreatureSize::Large => 10.0,
+        CreatureSize::Huge => 15.0,
+        CreatureSize::Gargantuan => 20.0,
+    }
+}
+
+fn half_space(engine_state: &EngineState, entity: Entity) -> Length {
+    let size = engine_state
+        .world
+        .get::<&CreatureSize>(entity)
+        .map(|size| CreatureSize::clone(&size))
+        .unwrap_or(CreatureSize::Medium);
+    Length::new::<foot>(space_feet(&size) / 2.0)
+}
+
+/// Where along the line from `from` to `to` (0 to 1) the point nearest `point`
+/// lies, and how far it is from `point`, on the ground plane.
+fn nearest_on_line(from: &Point3<f32>, to: &Point3<f32>, point: &Point3<f32>) -> (f32, f32) {
+    let (dx, dz) = (to.x - from.x, to.z - from.z);
+    let length_squared = dx * dx + dz * dz;
+    let t = if length_squared > 0.0 {
+        (((point.x - from.x) * dx + (point.z - from.z) * dz) / length_squared).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let (nx, nz) = (from.x + dx * t, from.z + dz * t);
+    (t, ((point.x - nx).powi(2) + (point.z - nz).powi(2)).sqrt())
+}
+
+/// Where the charge from `from` toward `to` ends, stopped short of the first
+/// creature it can't move through, and the creatures whose space it enters on
+/// the way, nearest first.
+pub fn path(
+    engine_state: &EngineState,
+    actor: Entity,
+    charge: &ChargeDefinition,
+    from: Point3<f32>,
+    to: Point3<f32>,
+) -> (Point3<f32>, Vec<Entity>) {
+    // Some slack so a creature beside the line, or adjacent at the start, is
+    // not entered
+    let slack = Length::new::<foot>(0.5).get::<meter>();
+    let actor_half = half_space(engine_state, actor);
+    let mut crossed = Vec::new();
+    for (entity, life_state) in engine_state.world.query::<(Entity, &LifeState)>().iter() {
+        if entity == actor || *life_state == LifeState::Dead {
+            continue;
+        }
+        let Some(position) = systems::geometry::get_foot_position(&engine_state.world, entity)
+        else {
+            continue;
+        };
+        let reach = (actor_half + half_space(engine_state, entity)).get::<meter>() - slack;
+        let (t, distance) = nearest_on_line(&from, &to, &position);
+        // Already touching at the start: the charge does not enter it
+        let (_, at_start) = nearest_on_line(&from, &from, &position);
+        if distance < reach && at_start >= reach {
+            crossed.push((t, entity));
+        }
+    }
+    crossed.sort_by(|a, b| a.0.total_cmp(&b.0));
+
+    let mut end = to;
+    let mut entered = Vec::new();
+    for (t, entity) in crossed {
+        let size = engine_state
+            .world
+            .get::<&CreatureSize>(entity)
+            .map(|size| CreatureSize::clone(&size))
+            .unwrap_or(CreatureSize::Medium);
+        if charge.through_sizes.contains(&size) {
+            entered.push((t, entity));
+            continue;
+        }
+        // Stop where the actor's space would touch the blocker's
+        let position =
+            systems::geometry::get_foot_position(&engine_state.world, entity).expect("found above");
+        let reach = (actor_half + half_space(engine_state, entity)).get::<meter>();
+        let line = to - from;
+        let length = (line.x * line.x + line.z * line.z).sqrt();
+        let mut stop = 0.0;
+        let steps = 100;
+        for step in 0..=steps {
+            let s = t * step as f32 / steps as f32;
+            let point = from + line * s;
+            let (_, d) = nearest_on_line(&point, &point, &position);
+            if d < reach {
+                break;
+            }
+            stop = s;
+        }
+        if length > 0.0 {
+            end = from + line * stop;
+        }
+        entered.retain(|(entered_t, _)| *entered_t <= stop);
+        break;
+    }
+    (end, entered.into_iter().map(|(_, entity)| entity).collect())
+}
+
+/// Each creature the charge entered makes the save; a failure takes the damage
+/// and the effect.
+pub fn trample(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    charge: &ChargeDefinition,
+    entered: &[Entity],
+) {
+    let source = ModifierSource::Action(action_id.clone());
+    let dc = D20CheckDC::SavingThrow {
+        saving_throw: SavingThrowKind::Ability(charge.saving_throw),
+        dc: ModifierMap::from(ModifierSource::Base, charge.dc as i32).evaluate(),
+    };
+    for &target in entered {
+        let event = systems::d20::check_with_action(engine_state, target, &dc, Some(action_id));
+        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
+            unreachable!("systems::d20::check always produces a D20CheckPerformed");
+        };
+        let save = save.clone();
+        engine_state.process_event(event);
+        if save.is_success(&dc) {
+            continue;
+        }
+        let resolution = ActionConditionResolution::Conditional {
+            dc: dc.clone(),
+            result: save,
+        };
+        let kind = ModifierKind::Composite(vec![
+            ModifierKind::Dice(charge.damage.dice),
+            ModifierKind::Flat(charge.damage.bonus),
+        ]);
+        let mut damage_roll = DamageRoll::new(
+            ModifierMap::from(source.clone(), kind),
+            charge.damage.damage_type,
+        )
+        .roll(false);
+        let (damage_taken, new_life_state) = systems::health::damage(
+            engine_state,
+            target,
+            &mut damage_roll,
+            None,
+            Some(&resolution),
+        );
+        let mut components = vec![ActionResultComponent::Damage(DamageResult {
+            resolution: resolution.clone(),
+            damage_roll: Some(damage_roll),
+            damage_taken,
+            new_life_state,
+        })];
+        if let Some(effect_id) = &charge.effect_on_failure {
+            let applied = systems::effects::add_effect_template(
+                engine_state,
+                actor,
+                target,
+                source.clone(),
+                &EffectInstanceTemplate {
+                    effect_id: effect_id.clone(),
+                    lifetime: EffectLifetimeTemplate::Permanent,
+                    end_condition: None,
+                    grapple: None,
+                },
+                None,
+                resolution.clone(),
+            );
+            if let EffectApplicationResult::Added(_) = applied {
+                components.push(ActionResultComponent::Effect(EffectResult {
+                    resolution,
+                    effects: systems::effects::effect_id_and_children(effect_id),
+                    result: EffectResultKind::Applied,
+                }));
+            }
+        }
+        engine_state.process_event(Event::new(EventKind::ActionResult {
+            result: ActionResult {
+                target: EntityIdentifier::from_world(&engine_state.world, target),
+                components,
+            },
+            actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+            action: Some(action_id.clone()),
+        }));
+    }
+}

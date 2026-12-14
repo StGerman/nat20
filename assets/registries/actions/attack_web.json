@@ -1,0 +1,59 @@
+{
+    "id": "nat20_core::action.attack_web",
+    "description": "Make a weapon attack against a web that holds a creature. The attack roll is made against the web's Armor Class, and the web takes the damage, after its Vulnerabilities and Immunities. When the web has taken damage equal to its Hit Points, it is destroyed and the creature is free.",
+    "summary": "Attack the web holding a creature with a weapon you are wielding. Destroy it and the creature is no longer Restrained.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Spider, Web: \"The target has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Poison and Psychic damage).\" Core has no objects: the web rides on the effect that holds the creature (an effect's `web`, components/effects/web.rs). Every wielded weapon offers this action (rules.json loadout_attack_actions); it takes as its target only a creature a web holds, the actor itself included.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "web_attack_context",
+    "contexts": [
+        {
+            "attack": {
+                "kind": "melee_weapon",
+                "slot": "melee_main_hand"
+            }
+        },
+        {
+            "attack": {
+                "kind": "melee_weapon",
+                "slot": "melee_off_hand"
+            }
+        },
+        {
+            "attack": {
+                "kind": "ranged_weapon",
+                "slot": "ranged_main_hand"
+            }
+        },
+        {
+            "attack": {
+                "kind": "ranged_weapon",
+                "slot": "ranged_off_hand"
+            }
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

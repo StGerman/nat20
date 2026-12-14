@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.centaur_trooper",
+    "name": "Centaur Trooper",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Centaur Trooper. AC 16 comes from the gear (Breastplate 14 + Dex 2). Pike (item.pike) +6, reach 10 ft., 1d10 + 4 Piercing from Strength and PB +2; Longbow +4, 1d8 + 2 Piercing, range 150/600 ft., from Dexterity. Multiattack (two attacks, Pike or Longbow in any combination) is effect.monster.centaur_trooper_multiattack. Trampling Charge (Recharge 5–6, Bonus Action) is action.monster.centaur_trooper_trampling_charge. Athletics +6 and Perception +3 are proficiency. Languages are not implemented.",
+    "size": "large",
+    "creature_type": "fey",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 45,
+        "dice": "6d10 + 12"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 9,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {
+        "athletics": "proficient",
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.breastplate",
+        "nat20_core::item.pike",
+        "nat20_core::item.longbow"
+    ],
+    "actions": [
+        "nat20_core::action.monster.centaur_trooper_trampling_charge"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.centaur_trooper_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

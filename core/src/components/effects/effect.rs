@@ -137,6 +137,10 @@ pub struct Effect {
     /// The applier takes half the damage dealt to it and this creature the same
     /// ([`crate::components::effects::swallow`])
     pub shares_applier_damage: bool,
+
+    /// The web the effect holds its creature with, until the web is destroyed
+    /// ([`crate::components::effects::web`])
+    pub web: Option<crate::components::effects::web::WebDefinition>,
 }
 
 impl Effect {
@@ -186,6 +190,7 @@ impl Effect {
             swallow: None,
             bars_applier: None,
             shares_applier_damage: false,
+            web: None,
         }
     }
 
@@ -230,6 +235,10 @@ pub struct EffectInstance {
     /// laid by a block's attack or action), with the applier as the grappler
     #[serde(default)]
     pub grapple: Option<GrappleTemplate>,
+    /// The damage the web of this instance has taken, for an effect with a web
+    /// ([`crate::components::effects::web`])
+    #[serde(default)]
+    pub web_damage: u32,
 }
 
 impl EffectInstance {
@@ -252,6 +261,7 @@ impl EffectInstance {
             children: HashSet::new(),
             end_condition,
             grapple: None,
+            web_damage: 0,
         }
     }
 

@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monster.ettercap_web_strand",
+    "kind": "debuff",
+    "description": "Caught in an ettercap's web strand: the creature has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Bludgeoning, Poison, and Psychic damage).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ettercap, Web Strand. Restrained is its child. The web is the effect's `web`; a creature attacks it with action.attack_web, and at 5 damage the web is destroyed and the effect ends. The ettercap's Reel pulls a creature this effect holds.",
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "web": {
+        "armor_class": 10,
+        "hit_points": 5,
+        "vulnerabilities": [
+            "fire"
+        ],
+        "immunities": [
+            "bludgeoning",
+            "poison",
+            "psychic"
+        ]
+    }
+}
