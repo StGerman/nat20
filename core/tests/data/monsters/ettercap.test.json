@@ -11,6 +11,6 @@
     "dropped": {
         "Climb Speed": "walls",
         "Spider Climb": "walls",
-        "Web Walker": "none"
+        "Web Walker": "walls"
     }
 }

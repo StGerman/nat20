@@ -35,6 +35,8 @@ use uom::si::{
 
 const MELEE_ATTACK_ROLL: D20CheckKind =
     D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
+const RANGED_ATTACK_ROLL: D20CheckKind =
+    D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Ranged));
 const DEX_SAVE: D20CheckKind =
     D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Dexterity));
 const STR_SAVE: D20CheckKind =
@@ -367,9 +369,7 @@ fn the_ettercaps_bite_poisons_until_the_start_of_its_next_turn() {
 /// `outcome`.
 fn charge(scenario: &mut Scenario, x: f32, outcome: D20CheckOutcome) {
     for handle in ["fighter", "cleric"] {
-        scenario
-            .probe(handle)
-            .d20_force_outcome(STR_SAVE, outcome.clone());
+        scenario.probe(handle).d20_force_outcome(STR_SAVE, outcome);
     }
     scenario
         .act("attacker", CHARGE)
@@ -497,4 +497,47 @@ fn the_charge_stops_short_of_a_large_creature_and_provokes_no_opportunity_attack
             .resource("nat20_core::resource.reaction"),
         1
     );
+}
+
+/// The centaur's Pike (main hand) hits the Fighter, or `assert_perform_fails`.
+fn pike(scenario: &mut Scenario, hits: bool) {
+    let mut act = scenario.probe("attacker");
+    let act = act
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| {
+            context == &ActionContext::melee_weapon(EquipmentSlot::MeleeMainHand)
+        })
+        .target_entity("fighter");
+    if hits {
+        act.perform();
+    } else {
+        act.assert_perform_fails();
+    }
+}
+
+/// The centaur's Longbow hits the Fighter.
+fn longbow(scenario: &mut Scenario) {
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(RANGED_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.ranged_attack")
+        .target_entity("fighter")
+        .perform();
+}
+
+#[test]
+fn the_centaur_makes_two_attacks_with_pike_or_longbow_in_any_combination() {
+    // "The centaur makes two attacks, using Pike or Longbow in any combination."
+    for order in [["pike", "pike"], ["pike", "longbow"], ["longbow", "pike"]] {
+        let mut scenario = block_and_heroes("centaur_trooper", 10.0);
+        for weapon in order {
+            match weapon {
+                "pike" => pike(&mut scenario, true),
+                _ => longbow(&mut scenario),
+            }
+        }
+        // Two in all
+        pike(&mut scenario, false);
+    }
 }
