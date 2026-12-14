@@ -1,0 +1,12 @@
+{
+    "source": "magmin",
+    "entries": {
+        "Death Burst": "nat20_core::effect.monster.magmin_death_burst",
+        "Touch": "nat20_core::item.magmin_touch",
+        "Immunity: Fire": "nat20_core::effect.monster.fire_immunity",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Ignited Illumination": "own-hero"
+    }
+}

@@ -3,7 +3,9 @@
 //! `frightened.rs`, and the Pirate (ENG-60), whose Enthralling Panache's Charmed
 //! has its rule tests in `charmed.rs`, and the Bugbear Warrior (ENG-68 parts 3
 //! and 4), whose thrown Light Hammer and its Advantage against a creature it
-//! grapples have their rule tests in `thrown_and_grapple_advantage.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
+//! grapples have their rule tests in `thrown_and_grapple_advantage.rs`, and the
+//! Death Dog (ENG-68 part 14), whose Bite's poison is tested in
+//! `death_and_poison.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
 //! tests where they are. `stat_blocks_match_the_srd` already compares their
 //! numbers; this file compares each attack's bonus, damage dice and damage
 //! type, as the engine derives them from the block, with the seed's `attacks`
@@ -36,6 +38,7 @@ use uom::si::length::foot;
 const CR_1: &[(&str, &str)] = &[
     ("animated_armor", "animated-armor"),
     ("bugbear_warrior", "bugbear-warrior"),
+    ("death_dog", "death-dog"),
     ("dire_wolf", "dire-wolf"),
     ("lion", "lion"),
     ("pirate", "pirate"),

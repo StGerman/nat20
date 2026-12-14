@@ -1,0 +1,30 @@
+{
+    "_comment": "Monster weapon: the Vampire Familiar's Umbral Dagger (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft. or range 20/60 ft. (Thrown 6.096 / 18.288 m), 1d4 + 3 Piercing from Strength 17 or Dexterity 16 (finesse) and PB +2, plus 3d4 Necrotic. Its fall at 0 Hit Points is the rider effect.monster.vampire_familiar_umbral_dagger. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.vampire_familiar_umbral_dagger",
+        "name": "Umbral Dagger",
+        "description": "One of the familiar's shadow-dark daggers.",
+        "weight": "1 lb",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse",
+        "Thrown (6.096 / 18.288 m)",
+        "Light"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ],
+        [
+            "3d4",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

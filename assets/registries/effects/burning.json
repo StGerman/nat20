@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.burning",
+    "kind": "debuff",
+    "description": "Burning: the creature takes 1d4 Fire damage at the start of each of its turns. As an action, it can extinguish the fire on itself by giving itself the Prone condition and rolling on the ground.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rules Glossary, Burning [Hazard]: \"A burning creature or object takes 1d4 Fire damage at the start of each of its turns. As an action, you can extinguish fire on yourself by giving yourself the Prone condition and rolling on the ground. The fire also goes out if it is doused, submerged, or suffocated.\" The SRD gives it no duration, so a rider lays it permanent and it lasts until ended (lasts_until_ended); the action is action.extinguish_burning, which every creature has. Dousing, submerging and suffocating wait for the water box; burning objects are out of scope.",
+    "damage_at_turn_start": {
+        "dice": "1d4",
+        "damage_type": "fire"
+    },
+    "lasts_until_ended": true
+}

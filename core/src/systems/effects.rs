@@ -519,7 +519,7 @@ pub fn remove_temporary_effects(
 
 /// Ends `condition` on `entity`: every temporary instance of it goes, together with the
 /// effect that imposed it (its topmost parent, e.g. Hold Person for Paralyzed). Permanent
-/// effects stay. Returns what was removed.
+/// effects stay, except one that lasts until something ends it (Burning). Returns what was removed.
 pub fn end_condition(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -538,8 +538,13 @@ pub fn end_condition(
             {
                 (root_id, root) = (parent_id, parent);
             }
-            // A grapple has no duration, and still ends (the Escape action)
-            if (!root.is_permanent() || root.grapple.is_some()) && !roots.contains(&root_id) {
+            // A grapple has no duration, and still ends (the Escape action); so
+            // does an effect that lasts until something ends it, named itself
+            // (Burning, put out by action.extinguish_burning)
+            let lasts_until_ended = root_id == *id && root.effect().lasts_until_ended;
+            if (!root.is_permanent() || root.grapple.is_some() || lasts_until_ended)
+                && !roots.contains(&root_id)
+            {
                 roots.push(root_id);
             }
         }

@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.death_dog_bite",
+    "kind": "buff",
+    "description": "A creature the Bite hits makes a DC 12 Constitution saving throw. On its first failure it is Poisoned, and while Poisoned its Hit Point maximum doesn't return to normal on a Long Rest. On each later failure while Poisoned, its Hit Point maximum decreases by 5 (1d10).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Death Dog, Bite: \"If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 12. First Failure: The target has the Poisoned condition. While Poisoned, the target's Hit Point maximum doesn't return to normal when finishing a Long Rest, and it repeats the save every 24 hours that elapse, ending the effect on itself on a success. Subsequent Failures: The Poisoned target's Hit Point maximum decreases by 5 (1d10).\" DC 12 is the block's own number (8 + Constitution 2 + PB 2). Each Bite that hits subjects the target to the effect again, so a later Bite's failed save while Poisoned is a subsequent failure (subsequent_failure). The poison (effect.monster.death_dog_poison) has no end but that save: the repeat every 24 hours is not modelled, since nothing yet happens as hours pass (dropped, long-tail), so it lasts.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.death_dog_bite",
+        "saving_throw": "constitution",
+        "dc": 12,
+        "effect": "nat20_core::effect.monster.death_dog_poison",
+        "lifetime": "permanent",
+        "subsequent_failure": {
+            "hit_point_maximum_decrease": "1d10"
+        }
+    }
+}

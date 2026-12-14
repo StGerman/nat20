@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.monster.vampire_familiar_umbral_dagger",
+    "kind": "buff",
+    "description": "A creature the Umbral Dagger reduces to 0 Hit Points becomes Stable but is Poisoned for 1 hour, and Paralyzed while Poisoned.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Vampire Familiar, Umbral Dagger: \"If the target is reduced to 0 Hit Points by this attack, the target becomes Stable but has the Poisoned condition for 1 hour. While it has the Poisoned condition, the target has the Paralyzed condition.\" No saving throw. The hour is effect.monster.umbral_dagger_poison's lifetime on the target's clock.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.vampire_familiar_umbral_dagger",
+        "at_zero_hit_points": {
+            "stable": true,
+            "effect": "nat20_core::effect.monster.umbral_dagger_poison",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "1 hour"
+                    }
+                }
+            }
+        }
+    }
+}

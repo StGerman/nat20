@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::monster.vampire_familiar",
+    "name": "Vampire Familiar",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Vampire Familiar. Medium (the block reads Medium or Small). AC 15 is 10 + Dex 3 + 2 (effect.monster.vampire_familiar_armor_class). Umbral Dagger +5, reach 5 ft. or range 20/60 ft. (Thrown), 1d4 + 3 Piercing plus 3d4 Necrotic from Strength or Dexterity (finesse) and PB +2; a creature it reduces to 0 Hit Points becomes Stable and has effect.monster.umbral_dagger_poison (Poisoned, and Paralyzed while Poisoned) for 1 hour: effect.monster.vampire_familiar_umbral_dagger. Multiattack (two Umbral Daggers) is effect.monster.vampire_familiar_multiattack. Deathless Agility (Dash or Disengage as a Bonus Action) is effect.monster.deathless_agility. Gear Daggers (10) are its Umbral Daggers; one item stands for the ten. Dexterity +5 and Wisdom +2 saves are proficiency; Initiative +5 is proficiency; Perception +4 and Stealth +7 are expertise. Resistant to Necrotic; immune to the Charmed condition, the SRD's 'except from its vampire master' dropped with the master (no vampire lands here). Darkvision 60 ft. Climb Speed waits for walls; Vampiric Connection (telepathy with its master) has no table effect (none).",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 65,
+        "dice": "10d8 + 20"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 16,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 14
+    },
+    "saving_throws": {
+        "dexterity": "proficient",
+        "wisdom": "proficient"
+    },
+    "skills": {
+        "perception": "expertise",
+        "persuasion": "proficient",
+        "stealth": "expertise",
+        "initiative": "proficient"
+    },
+    "condition_immunities": [
+        "charmed"
+    ],
+    "gear": [
+        "nat20_core::item.vampire_familiar_umbral_dagger"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.vampire_familiar_armor_class",
+        "nat20_core::effect.monster.vampire_familiar_multiattack",
+        "nat20_core::effect.monster.vampire_familiar_umbral_dagger",
+        "nat20_core::effect.monster.deathless_agility",
+        "nat20_core::effect.monster.necrotic_resistance",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

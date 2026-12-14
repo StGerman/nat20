@@ -3,6 +3,7 @@
         "nat20_core::action.dash",
         "nat20_core::action.disengage",
         "nat20_core::action.dodge",
+        "nat20_core::action.extinguish_burning",
         "nat20_core::action.help.assist_ability_check",
         "nat20_core::action.help.assist_attack_roll",
         "nat20_core::action.help.stabilize",

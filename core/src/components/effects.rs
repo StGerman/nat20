@@ -1,6 +1,7 @@
 pub mod action_rider;
 pub mod attack_rider;
 pub mod condition_immunity;
+pub mod death_action;
 pub mod effect;
 pub mod effect_manager;
 pub mod grapple;

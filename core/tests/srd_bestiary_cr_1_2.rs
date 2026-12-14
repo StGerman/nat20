@@ -2,7 +2,9 @@
 //! Hobgoblin Warrior, Sahuagin Warrior, Scout, Tough, Warhorse and Warhorse
 //! Skeleton, and the Ape (ENG-68 part 6), whose Rock (Recharge 6) has its rule
 //! tests in `recharge_attacks_and_line.rs`, and the Worg (ENG-68 part 8),
-//! whose Bite's mark is tested in `follow_up_and_mark.rs`.
+//! whose Bite's mark is tested in `follow_up_and_mark.rs`, and the Magmin
+//! (ENG-68 part 12), whose Death Burst and burning Touch are tested in
+//! `death_and_poison.rs`.
 //! `stat_blocks_match_the_srd` already compares their numbers; this
 //! file compares each attack's bonus, damage dice and damage type, as the
 //! engine derives them from the block, with the seed's `attacks` (B5), and
@@ -31,6 +33,7 @@ const CR_1_2: &[(&str, &str)] = &[
     ("black_bear", "black-bear"),
     ("giant_goat", "giant-goat"),
     ("hobgoblin_warrior", "hobgoblin-warrior"),
+    ("magmin", "magmin"),
     ("sahuagin_warrior", "sahuagin-warrior"),
     ("scout", "scout"),
     ("tough", "tough"),

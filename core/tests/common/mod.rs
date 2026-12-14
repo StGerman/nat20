@@ -407,11 +407,21 @@ fn entry_action<'a>(
     block: &str,
     entry: &str,
 ) -> &'a nat20_core::components::actions::action::Action {
-    let id: ActionId = entries
+    let carrier = entries
         .get(entry)
-        .unwrap_or_else(|| panic!("{block} {entry}: the seed's DC needs a rider or an action"))
-        .parse()
-        .unwrap_or_else(|_| panic!("{block} {entry}: not an action id"));
+        .unwrap_or_else(|| panic!("{block} {entry}: the seed's DC needs a rider or an action"));
+    // An effect whose death runs a save action (the Magmin's Death Burst) states
+    // that action's save
+    let death_action = carrier
+        .parse::<EffectId>()
+        .ok()
+        .and_then(|id| EffectsRegistry::get(&id))
+        .and_then(|effect| effect.death_action.clone());
+    let id: ActionId = death_action.unwrap_or_else(|| {
+        carrier
+            .parse()
+            .unwrap_or_else(|_| panic!("{block} {entry}: not an action id"))
+    });
     nat20_core::registry::registry::ActionsRegistry::get(&id)
         .unwrap_or_else(|| panic!("{block} {entry}: no action {id}"))
 }

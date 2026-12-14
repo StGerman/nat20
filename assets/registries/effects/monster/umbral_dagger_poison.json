@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.umbral_dagger_poison",
+    "kind": "debuff",
+    "description": "Poisoned by an Umbral Dagger: while Poisoned, the creature is Paralyzed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Vampire Familiar, Umbral Dagger: \"has the Poisoned condition for 1 hour. While it has the Poisoned condition, the target has the Paralyzed condition.\" Poisoned and Paralyzed are its children, so both end together. A creature immune to Poisoned is still Paralyzed here: core has no child that lapses with its sibling.",
+    "children": [
+        "nat20_core::effect.condition.poisoned",
+        "nat20_core::effect.condition.paralyzed"
+    ]
+}

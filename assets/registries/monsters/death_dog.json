@@ -1,0 +1,44 @@
+{
+    "id": "nat20_core::monster.death_dog",
+    "name": "Death Dog",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Death Dog. AC 12 is 10 + Dex 2. Bite +4 and 1d4 + 2 Piercing from Strength and PB +2; its poison on a failed DC 12 Constitution save, and the Hit Point maximum's 1d10 decrease on each later failure while Poisoned, are effect.monster.death_dog_bite. Multiattack (two Bites) is effect.monster.death_dog_multiattack. Immune to the Blinded, Charmed, Deafened, Frightened, Stunned and Unconscious conditions. Darkvision 120 ft.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 39,
+        "dice": "6d8 + 12"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 3,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened",
+        "stunned",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.death_dog_bite"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.death_dog_multiattack",
+        "nat20_core::effect.monster.death_dog_bite",
+        "nat20_core::effect.senses.darkvision_120"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

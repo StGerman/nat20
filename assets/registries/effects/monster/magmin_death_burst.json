@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.magmin_death_burst",
+    "kind": "buff",
+    "description": "The magmin explodes when it dies: each creature within 10 feet of it makes a DC 11 Dexterity saving throw, taking 7 (2d6) Fire damage on a failure or half as much on a success.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magmin, Death Burst: \"The magmin explodes when it dies.\" Its death runs action.monster.magmin_death_burst with the dead magmin as actor (core/src/components/effects/death_action.rs).",
+    "death_action": "nat20_core::action.monster.magmin_death_burst"
+}
