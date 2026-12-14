@@ -31,7 +31,16 @@ use crate::{
 };
 
 /// Heals the creature. Healing never brings back the dead: a dead creature is left unchanged.
+/// A swarm regains no Hit Points ([`systems::swarm`]): it is left unchanged too.
 pub fn heal(world: &mut World, target: Entity, amount: u32) -> Option<LifeState> {
+    if systems::swarm::is_swarm(world, target) {
+        return None;
+    }
+    regain(world, target, amount)
+}
+
+/// Raises the creature's Hit Points by `amount`, up to its maximum, unless it is dead.
+fn regain(world: &mut World, target: Entity, amount: u32) -> Option<LifeState> {
     if world
         .get::<&LifeState>(target)
         .is_ok_and(|life_state| *life_state == LifeState::Dead)
@@ -82,6 +91,8 @@ pub fn restore(world: &mut World, target: Entity, current: u32) {
     }
 }
 
+/// Brings the creature to its Hit Point maximum, as it is when it enters the world. A swarm
+/// too: it is filled, not healed, so a Long Rest asks [`systems::swarm::is_swarm`] first.
 pub fn heal_full(world: &mut World, target: Entity) -> Option<LifeState> {
     // TODO: Bit of a convoluted way to get avoid repeating the life state logic
     let hit_point_max = if let Ok(hit_points) = world.get::<&HitPoints>(target) {
@@ -90,7 +101,7 @@ pub fn heal_full(world: &mut World, target: Entity) -> Option<LifeState> {
         None
     };
     if let Some(max) = hit_point_max {
-        return heal(world, target, max);
+        return regain(world, target, max);
     }
     None
 }

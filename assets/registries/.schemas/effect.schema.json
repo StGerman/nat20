@@ -247,6 +247,10 @@
             ],
             "default": "stack"
         },
+        "swarm": {
+            "description": "The creature is a swarm (the Swarm of Rats' Swarm trait: \"The swarm can\noccupy another creature's space and vice versa [...] The swarm can't regain\nHit Points or gain Temporary Hit Points\"). Moving through an opening large\nenough for one of its Tiny creatures is not modelled",
+            "type": "boolean"
+        },
         "undead_fortitude": {
             "description": "Undead Fortitude (the Zombie's: \"If damage reduces the zombie to 0 Hit\nPoints, it makes a Constitution saving throw (DC 5 plus the damage taken)\nunless the damage is Radiant or from a Critical Hit. On a successful save,\nthe zombie drops to 1 Hit Point instead.\")",
             "anyOf": [
@@ -519,6 +523,17 @@
                     "allOf": [
                         {
                             "$ref": "#/definitions/ItemId"
+                        }
+                    ]
+                },
+                "while": {
+                    "description": "The rider fires only while the attacker is in this state (the Swarm of\nRats' Bites: \"5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the\nswarm is Bloodied\"); always when absent",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/CreatureState"
+                        },
+                        {
+                            "type": "null"
                         }
                     ]
                 }

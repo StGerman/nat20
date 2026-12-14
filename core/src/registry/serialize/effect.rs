@@ -202,6 +202,13 @@ pub struct EffectDefinition {
     /// the zombie drops to 1 Hit Point instead.")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub undead_fortitude: Option<UndeadFortitudeDefinition>,
+
+    /// The creature is a swarm (the Swarm of Rats' Swarm trait: "The swarm can
+    /// occupy another creature's space and vice versa [...] The swarm can't regain
+    /// Hit Points or gain Temporary Hit Points"). Moving through an opening large
+    /// enough for one of its Tiny creatures is not modelled
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub swarm: bool,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -453,6 +460,7 @@ impl From<EffectDefinition> for Effect {
             hooks.extend(rampage.as_ref().map(|r| r.on_action_result.clone()));
             effect.attack_rider = definition.attack_rider.clone();
             effect.undead_fortitude = definition.undead_fortitude.clone();
+            effect.swarm = definition.swarm;
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }
@@ -791,16 +799,24 @@ impl EffectModifier {
                         (temporary_hit_points.function)(&mut engine_state.world, entity, context)
                             .evaluate()
                             .total() as u32;
-                    let hit_points = systems::helpers::get_component_mut::<HitPoints>(
-                        &mut engine_state.world,
-                        entity,
-                    );
                     let source = ModifierSource::Effect(effect_id.clone());
                     match phase {
-                        EffectPhase::Apply => {
+                        // A swarm gains no Temporary Hit Points
+                        EffectPhase::Apply
+                            if !systems::swarm::is_swarm(&engine_state.world, entity) =>
+                        {
+                            let hit_points = systems::helpers::get_component_mut::<HitPoints>(
+                                &mut engine_state.world,
+                                entity,
+                            );
                             hit_points.set_temp(TemporaryHitPoints::new(amount, &source));
                         }
+                        EffectPhase::Apply => {}
                         EffectPhase::Unapply => {
+                            let hit_points = systems::helpers::get_component_mut::<HitPoints>(
+                                &mut engine_state.world,
+                                entity,
+                            );
                             hit_points.clear_temp(&source);
                         }
                     }

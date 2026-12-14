@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::monster.swarm_of_rats",
+    "name": "Swarm of Rats",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Rats, a Medium Swarm of Tiny Beasts. AC 10 is 10 + Dex 0 with no armour; the finesse Bites are +2 and 2d4 + 0 from Dexterity and PB +2, and effect.monster.swarm_of_rats_bites_bloodied puts 1d4 in place of the 2d4 while the swarm is Bloodied. The Swarm trait is effect.monster.swarm (it may share another creature's space and vice versa; it regains no Hit Points and gains no Temporary Hit Points); moving through an opening large enough for a Tiny rat is not modelled. Resistance to Bludgeoning, Piercing and Slashing damage are effects. Darkvision 30 ft. is effect.senses.darkvision_30; Climb Speed is out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 14,
+        "dice": "4d8 - 4"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 9,
+        "dexterity": 11,
+        "constitution": 9,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {},
+    "saving_throws": {
+        "dexterity": "proficient"
+    },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "gear": [
+        "nat20_core::item.swarm_of_rats_bites"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_30",
+        "nat20_core::effect.monster.swarm",
+        "nat20_core::effect.monster.swarm_of_rats_bites_bloodied",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.piercing_resistance",
+        "nat20_core::effect.monster.slashing_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

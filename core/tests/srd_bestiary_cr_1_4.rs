@@ -1,6 +1,7 @@
 //! The SRD bestiary's CR 1/4 blocks: the Dretch (ENG-63 part 2) and the
 //! batch of MON-16, Axe Beak, Elk, Giant Badger, Giant Centipede, Giant
-//! Lizard, Giant Venomous Snake, Grimlock, Panther and Riding Horse.
+//! Lizard, Giant Venomous Snake, Grimlock, Panther and Riding Horse, and the
+//! Swarm of Rats (ENG-61; its Swarm trait and Bloodied Bites in `swarm.rs`).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares their attacks and the Dretch's save action (ability, DC, damage)
 //! with the seed (B5), and tests each clause of Fetid Cloud and the 10-foot
@@ -38,6 +39,7 @@ const CR_1_4: &[(&str, &str)] = &[
     ("grimlock", "grimlock"),
     ("panther", "panther"),
     ("riding_horse", "riding-horse"),
+    ("swarm_of_rats", "swarm-of-rats"),
 ];
 
 const FETID_CLOUD: &str = "action.monster.dretch_fetid_cloud";
