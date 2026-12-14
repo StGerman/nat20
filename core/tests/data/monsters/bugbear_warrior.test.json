@@ -1,0 +1,11 @@
+{
+    "source": "bugbear-warrior",
+    "entries": {
+        "Grab": "nat20_core::item.bugbear_warrior_grab",
+        "Light Hammer": "nat20_core::item.bugbear_warrior_light_hammer",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Abduct": "none"
+    }
+}

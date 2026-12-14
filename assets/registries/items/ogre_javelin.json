@@ -1,5 +1,5 @@
 {
-    "_comment": "Monster weapon: the Ogre's Javelin (SRD 5.2.1, CC-BY-4.0) deals 2d6 + 4 Piercing damage, more than a Javelin's own 1d6, so the stat block equips this item instead, Thrown 30/120 ft. Core makes its melee attack; it has no thrown attack yet, as with the Warrior Infantry's Spear. Only a stat block equips it; it is not loot.",
+    "_comment": "Monster weapon: the Ogre's Javelin (SRD 5.2.1, CC-BY-4.0) deals 2d6 + 4 Piercing damage, more than a Javelin's own 1d6, so the stat block equips this item instead, Thrown 30/120 ft. Core makes its melee attack and, as a Thrown weapon, its thrown attack (action.thrown_attack). Only a stat block equips it; it is not loot.",
     "item": {
         "id": "nat20_core::item.ogre_javelin",
         "name": "Javelin",

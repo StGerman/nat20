@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.bugbear_warrior_grab_grapple",
+    "kind": "buff",
+    "description": "If the Grab hits a Medium or smaller creature, it has the Grappled condition (escape DC 12).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bugbear Warrior, Grab. Reach 10 ft., so the grapple holds while the two are within 10 feet. Holding one creature, the Grab can target only that one.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.bugbear_warrior_grab",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 12,
+            "range_feet": 10
+        }
+    }
+}

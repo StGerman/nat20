@@ -101,6 +101,14 @@
                 }
             ]
         },
+        "Attitude": {
+            "type": "string",
+            "enum": [
+                "friendly",
+                "neutral",
+                "hostile"
+            ]
+        },
         "ConsumableItem": {
             "description": "An item used up when its action is performed, e.g. a Potion of Healing.\nCarrying one grants its action, with the item in the action's context.",
             "type": "object",
@@ -129,6 +137,36 @@
                 "action"
             ]
         },
+        "CreatureSize": {
+            "type": "string",
+            "enum": [
+                "tiny",
+                "small",
+                "medium",
+                "large",
+                "huge",
+                "gargantuan"
+            ]
+        },
+        "CreatureType": {
+            "type": "string",
+            "enum": [
+                "aberration",
+                "beast",
+                "celestial",
+                "construct",
+                "dragon",
+                "elemental",
+                "fey",
+                "fiend",
+                "giant",
+                "humanoid",
+                "monstrosity",
+                "ooze",
+                "plant",
+                "undead"
+            ]
+        },
         "DamageType": {
             "type": "string",
             "enum": [
@@ -147,10 +185,147 @@
                 "thunder"
             ]
         },
+        "DeathSavingThrows": {
+            "type": "object",
+            "properties": {
+                "failures": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "successes": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "successes",
+                "failures"
+            ]
+        },
         "EffectId": {
             "description": "Registry id `[namespace::]effect.<name>`, e.g. `nat20_core::effect.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?effect[A-Za-z0-9_.]*$"
+        },
+        "EntityFilterDefinition": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "tag": {
+                            "$ref": "#/definitions/EntityFilterTag"
+                        }
+                    },
+                    "required": [
+                        "tag"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "life_states": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LifeState"
+                            },
+                            "uniqueItems": true
+                        }
+                    },
+                    "required": [
+                        "life_states"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "creature_types": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CreatureType"
+                            },
+                            "uniqueItems": true
+                        },
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    "required": [
+                        "creature_types"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "sizes": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CreatureSize"
+                            },
+                            "uniqueItems": true
+                        }
+                    },
+                    "required": [
+                        "sizes"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "attitudes": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Attitude"
+                            },
+                            "uniqueItems": true
+                        },
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    "required": [
+                        "attitudes"
+                    ]
+                },
+                {
+                    "description": "A creature that has this condition, e.g. `{\"condition\":\n\"nat20_core::effect.condition.prone\"}` for the Elephant's Trample. With\n`\"by_actor\": true`, only a condition the acting creature applied counts\n(the Chuul's \"one creature Grappled by the chuul\").",
+                    "type": "object",
+                    "properties": {
+                        "by_actor": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "condition": {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    },
+                    "required": [
+                        "condition"
+                    ]
+                }
+            ]
+        },
+        "EntityFilterTag": {
+            "type": "string",
+            "enum": [
+                "all",
+                "characters",
+                "monsters",
+                "not_self"
+            ]
         },
         "EquipmentItem": {
             "type": "object",
@@ -237,6 +412,30 @@
                 "legendary"
             ]
         },
+        "LifeState": {
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "normal",
+                        "stable",
+                        "dead"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "unconscious": {
+                            "$ref": "#/definitions/DeathSavingThrows"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "unconscious"
+                    ]
+                }
+            ]
+        },
         "ShieldDefinition": {
             "type": "object",
             "properties": {
@@ -270,6 +469,13 @@
         "WeaponDefinition": {
             "type": "object",
             "properties": {
+                "against": {
+                    "description": "Parts of the attack that hold only against some targets, e.g. the\nBugbear Warrior's Light Hammer, \"with Advantage if the target is\nGrappled by the bugbear\": `{\"target\": {\"condition\":\n\"nat20_core::effect.condition.grappled\", \"by_actor\": true},\n\"advantage\": true}`. The target filter is checked with the attacker as\nits actor.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/WeaponTargetClauseDefinition"
+                    }
+                },
                 "attack_bonus": {
                     "description": "A monster attack's stated bonus to hit (\"Melee Attack Roll: +2\"), for a\nstat block whose bonus is not its ability modifier plus its Proficiency\nBonus. It replaces the computed bonus (ability modifier, proficiency and\nenchantment), and the stated damage dice then take no ability modifier\nor enchantment.",
                     "type": [
@@ -352,6 +558,28 @@
                 "melee",
                 "ranged",
                 "unarmed"
+            ]
+        },
+        "WeaponTargetClauseDefinition": {
+            "description": "A part of a weapon's attack that holds only against the targets a filter\ntakes.",
+            "type": "object",
+            "properties": {
+                "advantage": {
+                    "description": "The attack roll has Advantage against such a target",
+                    "type": "boolean",
+                    "default": false
+                },
+                "target": {
+                    "description": "The targets the clause holds against",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EntityFilterDefinition"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "target"
             ]
         }
     }

@@ -359,14 +359,15 @@ impl Loadout {
             .expect("Action context must contain attack metadata");
 
         match attack.kind {
-            ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => self
-                .weapon_damage_roll(
-                    world,
-                    entity,
-                    &attack
-                        .slot
-                        .expect("Weapon attacks require an equipment slot"),
-                ),
+            ActionAttackKind::MeleeWeapon
+            | ActionAttackKind::RangedWeapon
+            | ActionAttackKind::ThrownWeapon => self.weapon_damage_roll(
+                world,
+                entity,
+                &attack
+                    .slot
+                    .expect("Weapon attacks require an equipment slot"),
+            ),
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
         }
     }
@@ -392,6 +393,11 @@ impl Loadout {
                     false
                 }
             }
+            // Only a weapon with the Thrown property can be thrown
+            ActionAttackKind::ThrownWeapon => context.slot.as_ref().is_some_and(|slot| {
+                self.weapon_in_hand(slot)
+                    .is_some_and(|weapon| weapon.thrown_range().is_some())
+            }),
             ActionAttackKind::Unarmed => true,
         }
     }
@@ -417,7 +423,9 @@ impl AttackRollProvider for Loadout {
             .expect("Action context must contain attack metadata");
 
         match attack_context.kind {
-            ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => {
+            ActionAttackKind::MeleeWeapon
+            | ActionAttackKind::RangedWeapon
+            | ActionAttackKind::ThrownWeapon => {
                 let slot = attack_context
                     .slot
                     .as_ref()
@@ -433,7 +441,12 @@ impl AttackRollProvider for Loadout {
                         .as_ref(),
                 );
 
-                let range = weapon.range();
+                let range = match attack_context.kind {
+                    ActionAttackKind::ThrownWeapon => weapon
+                        .thrown_range()
+                        .expect("Only a weapon with the Thrown property can be thrown"),
+                    _ => weapon.range(),
+                };
                 if range.normal() < range.max() {
                     let distance =
                         systems::geometry::distance_between_entities(world, actor, target).unwrap();
@@ -441,6 +454,16 @@ impl AttackRollProvider for Loadout {
                         attack_roll.advantage_tracker_mut().add(
                             AdvantageType::Disadvantage,
                             ModifierSource::Custom("Target is outside normal range".to_string()),
+                        );
+                    }
+                }
+
+                // "With Advantage if the target is Grappled by the bugbear"
+                for clause in weapon.against() {
+                    if clause.advantage && clause.target.matches(world, target, Some(actor)) {
+                        attack_roll.advantage_tracker_mut().add(
+                            AdvantageType::Advantage,
+                            ModifierSource::Item(weapon.item().id.clone()),
                         );
                     }
                 }
@@ -489,7 +512,9 @@ impl SavingThrowProvider for Loadout {
         let ability_scores = systems::helpers::get_component::<AbilityScoreMap>(world, actor);
 
         let (weapon_kind, ability) = match attack_context.kind {
-            ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => {
+            ActionAttackKind::MeleeWeapon
+            | ActionAttackKind::RangedWeapon
+            | ActionAttackKind::ThrownWeapon => {
                 let slot = attack_context
                     .slot
                     .as_ref()

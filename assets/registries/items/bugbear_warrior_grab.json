@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural weapon: the Bugbear Warrior's Grab (SRD 5.2.1, CC-BY-4.0), +4, reach 10 ft., 2d6 + 2 Bludgeoning from Strength 15 and PB +2. Its grapple is effect.monster.bugbear_warrior_grab_grapple on the block. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.bugbear_warrior_grab",
+        "name": "Grab",
+        "description": "The bugbear's long, grasping arms.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "reach"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

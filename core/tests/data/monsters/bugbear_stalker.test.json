@@ -1,0 +1,13 @@
+{
+    "source": "bugbear-stalker",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Javelin": "nat20_core::item.bugbear_stalker_javelin",
+        "Morningstar": "nat20_core::item.bugbear_stalker_morningstar",
+        "Quick Grapple": "nat20_core::action.monster.bugbear_stalker_quick_grapple",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Abduct": "none"
+    }
+}

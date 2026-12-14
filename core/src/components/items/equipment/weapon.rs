@@ -8,7 +8,7 @@ use uom::si::length::foot;
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::targeting::TargetingRange,
+        actions::targeting::{EntityFilter, TargetingRange},
         d20::{D20Check, D20CheckKind},
         damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
         dice::{DamageAmount, DiceSet},
@@ -184,6 +184,19 @@ pub static MELEE_RANGE_REACH: LazyLock<TargetingRange> =
 
 impl_schema_via!(Weapon, WeaponDefinition);
 
+/// A part of a stat block's attack that holds only against some targets, e.g.
+/// the Bugbear Warrior's Light Hammer: "+4 (with Advantage if the target is
+/// Grappled by the bugbear)". The filter is checked with the attacker as its
+/// actor, so `EntityFilter::Condition { by_actor: true }` takes only a
+/// condition the attacker applied (a grapple's applier is its grappler).
+#[derive(Debug, Clone, PartialEq)]
+pub struct WeaponTargetClause {
+    /// The targets the clause holds against
+    pub target: EntityFilter,
+    /// The attack roll has Advantage against such a target
+    pub advantage: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(from = "WeaponDefinition")]
 pub struct Weapon {
@@ -197,6 +210,8 @@ pub struct Weapon {
     effects: Vec<EffectId>,
     /// A stat block's fixed bonus to hit, replacing the computed one.
     attack_bonus: Option<i32>,
+    /// Parts of the attack that hold only against some targets.
+    against: Vec<WeaponTargetClause>,
 }
 
 impl Weapon {
@@ -257,6 +272,7 @@ impl Weapon {
             extra_actions,
             effects,
             attack_bonus: None,
+            against: Vec::new(),
         }
     }
 
@@ -268,6 +284,17 @@ impl Weapon {
     pub fn with_attack_bonus(mut self, attack_bonus: Option<i32>) -> Self {
         self.attack_bonus = attack_bonus;
         self
+    }
+
+    /// The parts of the attack that hold only against some targets, e.g.
+    /// Advantage against a creature the attacker grapples.
+    pub fn with_against(mut self, against: Vec<WeaponTargetClause>) -> Self {
+        self.against = against;
+        self
+    }
+
+    pub fn against(&self) -> &[WeaponTargetClause] {
+        &self.against
     }
 
     pub fn attack_bonus(&self) -> Option<i32> {
@@ -429,6 +456,16 @@ impl Weapon {
             }
         }
         &MELEE_RANGE_DEFAULT
+    }
+
+    /// The normal and the long range of a melee weapon with the Thrown
+    /// property, when it is thrown. Beyond the normal range the attack roll has
+    /// Disadvantage; beyond the long range it can't be made.
+    pub fn thrown_range(&self) -> Option<&TargetingRange> {
+        self.properties.iter().find_map(|property| match property {
+            WeaponProperties::Thrown(range) => Some(range),
+            _ => None,
+        })
     }
 
     pub fn effects(&self) -> &Vec<EffectId> {
