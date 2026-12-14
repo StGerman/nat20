@@ -1,0 +1,58 @@
+{
+    "id": "nat20_core::action.monster.magmin_death_burst",
+    "description": "Dexterity Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the magmin. Failure: 7 (2d6) Fire damage. Success: Half damage.",
+    "summary": "The magmin explodes as it dies: each creature within 10 feet makes a Dexterity saving throw, full fire damage on a failure, half on a success.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magmin, Death Burst. DC 11 is 8 + Constitution 1 + PB 2. No creature takes it as an action: the magmin's death runs it (effect.monster.magmin_death_burst), the damage rolled once for every creature in the Emanation. The magmin itself is not in it (not_self).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "2d6;fire",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "10 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -6,8 +6,9 @@
 //! `multiattack_actions.rs`, and the Minotaur of Baphomet (ENG-68 part 6),
 //! whose Gore (Recharge 5-6) is tested in `recharge_attacks_and_line.rs`, and
 //! the Mummy and the Bearded Devil (ENG-68 parts 9 to 11), whose curse, glare,
-//! poison and infernal wound are tested in `curse_and_wound.rs`. The Vampire
-//! Familiar is held, and the Basilisk is held elsewhere. `stat_blocks_match_the_srd`
+//! poison and infernal wound are tested in `curse_and_wound.rs`, and the Vampire
+//! Familiar (ENG-68 part 13), whose Umbral Dagger is tested in
+//! `death_and_poison.rs`. The Basilisk is held elsewhere. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
 //! the seed's `attacks` (B5), and tests each trait or action that lays a
@@ -51,6 +52,7 @@ const CR_3: &[(&str, &str)] = &[
     ("minotaur_of_baphomet", "minotaur-of-baphomet"),
     ("mummy", "mummy"),
     ("owlbear", "owlbear"),
+    ("vampire_familiar", "vampire-familiar"),
     ("warrior_veteran", "warrior-veteran"),
     ("wight", "wight"),
 ];

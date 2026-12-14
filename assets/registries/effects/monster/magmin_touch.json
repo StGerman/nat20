@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.magmin_touch",
+    "kind": "buff",
+    "description": "A creature the magmin's Touch hits starts burning.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magmin, Touch: \"If the target is a creature or a flammable object that isn't being worn or carried, it starts burning.\" No saving throw: every hit on a creature lays effect.burning, which lasts until the fire is put out (action.extinguish_burning). A creature already burning is left as it is. Objects are out of scope.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.magmin_touch",
+        "effect": "nat20_core::effect.burning",
+        "lifetime": "permanent"
+    }
+}

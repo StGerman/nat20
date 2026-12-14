@@ -11,7 +11,7 @@ use crate::{
         d20::{D20Check, D20CheckKey, D20CheckMap},
         damage::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
-            DamageRoll, DamageRollResult,
+            DamageRoll, DamageRollResult, DamageType,
         },
         dice::DiceSet,
         effects::{
@@ -239,6 +239,33 @@ pub struct EffectDefinition {
     /// no resistance, Temporary Hit Points or concentration save meets it
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hit_point_loss_at_turn_start: Option<DiceSet>,
+    /// The creature takes this damage at the start of each of its turns while the
+    /// effect lasts (Burning: "A burning creature or object takes 1d4 Fire damage
+    /// at the start of each of its turns"). Damage, so resistance and immunity
+    /// meet it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_at_turn_start: Option<TurnStartDamage>,
+    /// The save action the creature's death sets off, with the dead creature as
+    /// its actor (the Magmin's Death Burst: "The magmin explodes when it dies.
+    /// Dexterity Saving Throw: DC 11, each creature in a 10-foot Emanation
+    /// originating from the magmin"); see
+    /// [`crate::components::effects::death_action`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub death_action: Option<ActionId>,
+    /// The effect has no duration but ends when an action ends it by name, even
+    /// when laid permanent (Burning: "As an action, you can extinguish fire on
+    /// yourself"); a permanent effect otherwise stays
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub lasts_until_ended: bool,
+}
+
+/// Damage an effect deals its creature at the start of each of its turns.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct TurnStartDamage {
+    /// The dice, e.g. `1d4`
+    pub dice: DiceSet,
+    /// Their damage type, e.g. Fire
+    pub damage_type: DamageType,
 }
 
 impl From<EffectDefinition> for Effect {
@@ -521,8 +548,16 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_death hooks
         {
-            if !definition.on_death.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_death, &effect_id);
+            let mut hooks = collect_effect_hooks(&definition.on_death, &effect_id);
+            hooks.extend(
+                definition
+                    .death_action
+                    .clone()
+                    .map(crate::components::effects::death_action::on_death),
+            );
+            effect.death_action = definition.death_action.clone();
+            effect.lasts_until_ended = definition.lasts_until_ended;
+            if !hooks.is_empty() {
                 effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
             }
         }
@@ -544,6 +579,19 @@ impl From<EffectDefinition> for Effect {
             if let Some(dice) = definition.hit_point_loss_at_turn_start {
                 let hook: TurnStartHook = Arc::new(move |engine_state, entity| {
                     systems::health::lose_rolled_hit_points(engine_state, entity, &dice);
+                });
+                hooks.push(hook);
+            }
+            if let Some(damage) = definition.damage_at_turn_start {
+                let source = ModifierSource::Effect(effect_id.clone());
+                let hook: TurnStartHook = Arc::new(move |engine_state, entity| {
+                    systems::health::take_rolled_damage(
+                        engine_state,
+                        entity,
+                        &damage.dice,
+                        damage.damage_type,
+                        &source,
+                    );
                 });
                 hooks.push(hook);
             }

@@ -1,0 +1,15 @@
+{
+    "source": "death-dog",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.death_dog_multiattack",
+        "Bite": "nat20_core::item.death_dog_bite",
+        "Immunity: Blinded": "condition_immunities.blinded",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Deafened": "condition_immunities.deafened",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Stunned": "condition_immunities.stunned",
+        "Immunity: Unconscious": "condition_immunities.unconscious",
+        "Darkvision": "nat20_core::effect.senses.darkvision_120"
+    },
+    "dropped": {}
+}

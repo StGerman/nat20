@@ -180,6 +180,39 @@ pub struct AttackRiderDefinition {
     /// guarded by a saving throw
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub follow_up: Option<FollowUpDefinition>,
+    /// What befalls a creature this hit reduces to 0 Hit Points (the Vampire
+    /// Familiar's Umbral Dagger: "If the target is reduced to 0 Hit Points by this
+    /// attack, the target becomes Stable but has the Poisoned condition for 1
+    /// hour"); past the size and type limits, and not guarded by a saving throw
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_zero_hit_points: Option<AtZeroHitPointsDefinition>,
+    /// What a failed save does to a target that already has the rider's effect
+    /// (the Death Dog's Bite: "First Failure: The target has the Poisoned
+    /// condition. [...] Subsequent Failures: The Poisoned target's Hit Point
+    /// maximum decreases by 5 (1d10)"). Without it a target that has the effect
+    /// makes no save
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subsequent_failure: Option<SubsequentFailureDefinition>,
+}
+
+/// What befalls a creature a rider's hit reduces to 0 Hit Points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct AtZeroHitPointsDefinition {
+    /// When true the creature becomes Stable ("the target becomes Stable"): it
+    /// makes no Death Saving Throws but stays Unconscious at 0 Hit Points
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stable: bool,
+    /// The effect the creature then has, e.g. Poisoned with Paralyzed as its child
+    pub effect: EffectId,
+    /// How long that effect lasts, e.g. 1 hour
+    pub lifetime: EffectLifetimeTemplate,
+}
+
+/// What a failed save does to a target that already has a rider's effect.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct SubsequentFailureDefinition {
+    /// The target's Hit Point maximum decreases by this roll, e.g. `1d10`
+    pub hit_point_maximum_decrease: DiceSet,
 }
 
 /// One more attack a rider's hit grants.
@@ -359,8 +392,9 @@ impl AttackRiderDefinition {
                 || self.damage.is_some()
                 || self.push.is_some()
                 || self.drains()
-                || self.follow_up.is_some(),
-            "{}: an attack rider needs an effect, damage, a push, a drain or a follow-up",
+                || self.follow_up.is_some()
+                || self.at_zero_hit_points.is_some(),
+            "{}: an attack rider needs an effect, damage, a push, a drain, a follow-up or a fall at 0 Hit Points",
             self.weapon
         );
         let rider = self.clone();
@@ -518,6 +552,30 @@ impl AttackRiderDefinition {
             systems::health::die(engine_state, target, Some(actor));
             return;
         }
+        if let Some(at_zero) = &self.at_zero_hit_points
+            && reduced_to_zero(result)
+        {
+            if at_zero.stable
+                && let Some(new_state) = systems::health::stabilize(&mut engine_state.world, target)
+            {
+                engine_state.process_event(Event::new(EventKind::LifeStateChanged {
+                    entity: EntityIdentifier::from_world(&engine_state.world, target),
+                    new_state,
+                    actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+                }));
+            }
+            lay_effect(
+                engine_state,
+                actor,
+                target,
+                source,
+                context,
+                &at_zero.effect,
+                at_zero.lifetime,
+                None,
+                ActionConditionResolution::Unconditional,
+            );
+        }
         let effect = self.effect_and_lifetime();
         if effect.is_none() && self.push.is_none() && !self.drains() && self.follow_up.is_none() {
             return;
@@ -538,6 +596,16 @@ impl AttackRiderDefinition {
         if let Some((effect, _)) = effect
             && systems::effects::has_effect(engine_state, target, effect)
         {
+            if let Some(subsequent) = &self.subsequent_failure
+                && self.failed_save(engine_state, target, source).is_some()
+            {
+                decrease_hit_point_maximum(
+                    engine_state,
+                    actor,
+                    target,
+                    &subsequent.hit_point_maximum_decrease,
+                );
+            }
             return;
         }
 
@@ -548,27 +616,8 @@ impl AttackRiderDefinition {
             return;
         }
 
-        let resolution = match self.save() {
-            Some((saving_throw, dc_value)) => {
-                let mut dc = ModifierMap::default();
-                dc.add_modifier(source.clone(), dc_value);
-                let dc = D20CheckDC::SavingThrow {
-                    saving_throw,
-                    dc: dc.evaluate(),
-                };
-                let event = systems::d20::check(engine_state, target, &dc);
-                let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
-                    unreachable!("systems::d20::check always produces a D20CheckPerformed");
-                };
-                let save = save.clone();
-                // Logged first so the event log reads save-then-consequences
-                engine_state.process_event(event);
-                if save.is_success(&dc) {
-                    return;
-                }
-                ActionConditionResolution::Conditional { dc, result: save }
-            }
-            None => ActionConditionResolution::Unconditional,
+        let Some(resolution) = self.failed_save(engine_state, target, source) else {
+            return;
         };
 
         if let Some(drain) = &self.ability_drain {
@@ -596,34 +645,47 @@ impl AttackRiderDefinition {
         let Some((effect, lifetime)) = effect else {
             return;
         };
-        let applied = systems::effects::add_effect_template(
+        lay_effect(
             engine_state,
             actor,
             target,
-            source.clone(),
-            &EffectInstanceTemplate {
-                effect_id: effect.clone(),
-                lifetime,
-                end_condition: None,
-                grapple: self.grapple.clone(),
-            },
-            Some(context),
-            resolution.clone(),
+            source,
+            context,
+            effect,
+            lifetime,
+            self.grapple.as_ref(),
+            resolution,
         );
-        if let EffectApplicationResult::Added(_) = applied {
-            let mut effects = systems::effects::effect_id_and_children(effect);
-            if let Some(grapple) = &self.grapple {
-                effects.extend(grapple.tied.iter().cloned());
-            }
-            engine_state.process_event(Event::action_result_event(
-                EntityIdentifier::from_world(&engine_state.world, target),
-                ActionResultComponent::Effect(EffectResult {
-                    resolution,
-                    effects,
-                    result: EffectResultKind::Applied,
-                }),
-            ));
+    }
+
+    /// The target's saving throw against the rider's DC, logged: the resolution
+    /// when it fails, or when the rider has no save; None when it succeeds.
+    fn failed_save(
+        &self,
+        engine_state: &mut EngineState,
+        target: Entity,
+        source: &ModifierSource,
+    ) -> Option<ActionConditionResolution> {
+        let Some((saving_throw, dc_value)) = self.save() else {
+            return Some(ActionConditionResolution::Unconditional);
+        };
+        let mut dc = ModifierMap::default();
+        dc.add_modifier(source.clone(), dc_value);
+        let dc = D20CheckDC::SavingThrow {
+            saving_throw,
+            dc: dc.evaluate(),
+        };
+        let event = systems::d20::check(engine_state, target, &dc);
+        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
+            unreachable!("systems::d20::check always produces a D20CheckPerformed");
+        };
+        let save = save.clone();
+        // Logged first so the event log reads save-then-consequences
+        engine_state.process_event(event);
+        if save.is_success(&dc) {
+            return None;
         }
+        Some(ActionConditionResolution::Conditional { dc, result: save })
     }
 
     /// Whether the rider drains a score or the Hit Point maximum.
@@ -681,6 +743,80 @@ impl AttackRiderDefinition {
     }
 }
 
+/// Lays `effect` on `target` with `lifetime` and logs it, when the target has no
+/// immunity that keeps it off.
+#[allow(clippy::too_many_arguments)]
+fn lay_effect(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    source: &ModifierSource,
+    context: &ActionContext,
+    effect: &EffectId,
+    lifetime: EffectLifetimeTemplate,
+    grapple: Option<&GrappleTemplate>,
+    resolution: ActionConditionResolution,
+) {
+    let applied = systems::effects::add_effect_template(
+        engine_state,
+        actor,
+        target,
+        source.clone(),
+        &EffectInstanceTemplate {
+            effect_id: effect.clone(),
+            lifetime,
+            end_condition: None,
+            grapple: grapple.cloned(),
+        },
+        Some(context),
+        resolution.clone(),
+    );
+    if let EffectApplicationResult::Added(_) = applied {
+        let mut effects = systems::effects::effect_id_and_children(effect);
+        if let Some(grapple) = grapple {
+            effects.extend(grapple.tied.iter().cloned());
+        }
+        engine_state.process_event(Event::action_result_event(
+            EntityIdentifier::from_world(&engine_state.world, target),
+            ActionResultComponent::Effect(EffectResult {
+                resolution,
+                effects,
+                result: EffectResultKind::Applied,
+            }),
+        ));
+    }
+}
+
+/// Decreases the target's Hit Point maximum by a roll of `dice` (the Death Dog's
+/// Bite: "The Poisoned target's Hit Point maximum decreases by 5 (1d10)").
+fn decrease_hit_point_maximum(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    dice: &DiceSet,
+) {
+    let amount = dice.roll().total();
+    if amount == 0 {
+        return;
+    }
+    let Ok(max) = engine_state
+        .world
+        .query_one_mut::<&mut HitPoints>(target)
+        .map(|hit_points| {
+            hit_points.reduce_max(amount);
+            hit_points.max()
+        })
+    else {
+        return;
+    };
+    engine_state.process_event(Event::new(EventKind::HitPointMaximumDecreased {
+        entity: EntityIdentifier::from_world(&engine_state.world, target),
+        amount,
+        max,
+        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+    }));
+}
+
 /// Adds the rider's damage to the roll: in place of the weapon's own dice when it
 /// replaces them, as a damage component of its own otherwise.
 fn add_damage(roll: &mut DamageRoll, damage: &RiderDamage, source: &ModifierSource) {
@@ -733,8 +869,6 @@ fn drain_ability(
     }
 }
 
-/// Decreases the target's Hit Point maximum by the damage the hit dealt it, after
-/// resistances and immunities; nothing when it took none.
 /// Whether the hit's damage reduced its target to 0 Hit Points and left it
 /// Unconscious: it had more before, so it starts its Death Saving Throws afresh.
 fn reduced_to_zero(result: &ActionResult) -> bool {
@@ -747,6 +881,8 @@ fn reduced_to_zero(result: &ActionResult) -> bool {
     })
 }
 
+/// Decreases the target's Hit Point maximum by the damage the hit dealt it, after
+/// resistances and immunities; nothing when it took none.
 pub(crate) fn drain_hit_point_maximum(
     engine_state: &mut EngineState,
     actor: Entity,

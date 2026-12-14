@@ -115,6 +115,16 @@ pub struct Effect {
     /// Bearded Devil's infernal wound: "The wound closes [...] after a spell
     /// restores Hit Points to the target")
     pub ends_on_spell_healing: bool,
+
+    /// The save action the creature's death sets off (the Magmin's Death Burst:
+    /// "The magmin explodes when it dies"), kept so a stat block's stated save
+    /// can be read back ([`crate::components::effects::death_action`])
+    pub death_action: Option<ActionId>,
+
+    /// The effect has no duration but ends when an action ends it by name
+    /// ([`crate::systems::effects::end_condition`]), even when laid permanent
+    /// (Burning: "As an action, you can extinguish fire on yourself")
+    pub lasts_until_ended: bool,
 }
 
 impl Effect {
@@ -159,6 +169,8 @@ impl Effect {
             cant_regain_hit_points: false,
             holds_hit_point_maximum: false,
             ends_on_spell_healing: false,
+            death_action: None,
+            lasts_until_ended: false,
         }
     }
 

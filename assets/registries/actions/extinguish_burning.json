@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.extinguish_burning",
+    "description": "As an action, you can extinguish fire on yourself by giving yourself the Prone condition and rolling on the ground.",
+    "summary": "Drop to the ground and roll to put out the fire on you. You end up Prone.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rules Glossary, Burning: \"As an action, you can extinguish fire on yourself by giving yourself the Prone condition and rolling on the ground.\" Every creature has it (rules.json default_actions); only a burning creature (effect.burning) can take it, on itself.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.burning"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.prone",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.burning"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.deathless_agility",
+    "kind": "buff",
+    "description": "The creature can take the Dash or Disengage action as a Bonus Action.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Vampire Familiar, Deathless Agility: \"The familiar takes the Dash or Disengage action.\" (a Bonus Action). The Spy's Cunning Action's two halves: action.monster.cunning_action_dash and action.monster.nimble_escape.",
+    "actions": [
+        {
+            "id": "nat20_core::action.monster.cunning_action_dash"
+        },
+        {
+            "id": "nat20_core::action.monster.nimble_escape"
+        }
+    ]
+}

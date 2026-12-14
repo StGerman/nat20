@@ -44,6 +44,28 @@
                 "$ref": "#/definitions/EffectId"
             }
         },
+        "damage_at_turn_start": {
+            "description": "The creature takes this damage at the start of each of its turns while the\neffect lasts (Burning: \"A burning creature or object takes 1d4 Fire damage\nat the start of each of its turns\"). Damage, so resistance and immunity\nmeet it",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/TurnStartDamage"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "death_action": {
+            "description": "The save action the creature's death sets off, with the dead creature as\nits actor (the Magmin's Death Burst: \"The magmin explodes when it dies.\nDexterity Saving Throw: DC 11, each creature in a 10-foot Emanation\noriginating from the magmin\"); see\n[`crate::components::effects::death_action`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ActionId"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "description": {
             "type": "string"
         },
@@ -79,6 +101,10 @@
         },
         "kind": {
             "$ref": "#/definitions/EffectKind"
+        },
+        "lasts_until_ended": {
+            "description": "The effect has no duration but ends when an action ends it by name, even\nwhen laid permanent (Burning: \"As an action, you can extinguish fire on\nyourself\"); a permanent effect otherwise stays",
+            "type": "boolean"
         },
         "modifiers": {
             "description": "Simple effect modifiers like:\n- Ability score changes\n- Skill modifiers\n- Saving throw modifiers\n- Damage resistances\n- Resource changes",
@@ -451,6 +477,36 @@
                 }
             ]
         },
+        "AtZeroHitPointsDefinition": {
+            "description": "What befalls a creature a rider's hit reduces to 0 Hit Points.",
+            "type": "object",
+            "properties": {
+                "effect": {
+                    "description": "The effect the creature then has, e.g. Poisoned with Paralyzed as its child",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "lifetime": {
+                    "description": "How long that effect lasts, e.g. 1 hour",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectLifetimeTemplate"
+                        }
+                    ]
+                },
+                "stable": {
+                    "description": "When true the creature becomes Stable (\"the target becomes Stable\"): it\nmakes no Death Saving Throws but stays Unconscious at 0 Hit Points",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "effect",
+                "lifetime"
+            ]
+        },
         "AttackRiderDefinition": {
             "description": "What a hit with one weapon does besides its damage: an effect, either on every\nhit or on a failed saving throw against a fixed DC.",
             "type": "object",
@@ -460,6 +516,17 @@
                     "anyOf": [
                         {
                             "$ref": "#/definitions/AbilityDrain"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "at_zero_hit_points": {
+                    "description": "What befalls a creature this hit reduces to 0 Hit Points (the Vampire\nFamiliar's Umbral Dagger: \"If the target is reduced to 0 Hit Points by this\nattack, the target becomes Stable but has the Poisoned condition for 1\nhour\"); past the size and type limits, and not guarded by a saving throw",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/AtZeroHitPointsDefinition"
                         },
                         {
                             "type": "null"
@@ -581,6 +648,17 @@
                         "constitution",
                         "death",
                         "concentration"
+                    ]
+                },
+                "subsequent_failure": {
+                    "description": "What a failed save does to a target that already has the rider's effect\n(the Death Dog's Bite: \"First Failure: The target has the Poisoned\ncondition. [...] Subsequent Failures: The Poisoned target's Hit Point\nmaximum decreases by 5 (1d10)\"). Without it a target that has the effect\nmakes no save",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/SubsequentFailureDefinition"
+                        },
+                        {
+                            "type": "null"
+                        }
                     ]
                 },
                 "unless_creature_types": {
@@ -2022,6 +2100,23 @@
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
         },
+        "SubsequentFailureDefinition": {
+            "description": "What a failed save does to a target that already has a rider's effect.",
+            "type": "object",
+            "properties": {
+                "hit_point_maximum_decrease": {
+                    "description": "The target's Hit Point maximum decreases by this roll, e.g. `1d10`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                }
+            },
+            "required": [
+                "hit_point_maximum_decrease"
+            ]
+        },
         "TimeDurationDefinition": {
             "anyOf": [
                 {
@@ -2069,6 +2164,32 @@
             "enum": [
                 "start",
                 "end"
+            ]
+        },
+        "TurnStartDamage": {
+            "description": "Damage an effect deals its creature at the start of each of its turns.",
+            "type": "object",
+            "properties": {
+                "damage_type": {
+                    "description": "Their damage type, e.g. Fire",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DamageType"
+                        }
+                    ]
+                },
+                "dice": {
+                    "description": "The dice, e.g. `1d4`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                }
+            },
+            "required": [
+                "dice",
+                "damage_type"
             ]
         },
         "TurnStartHookDefinition": {

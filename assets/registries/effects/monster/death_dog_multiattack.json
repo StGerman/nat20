@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.death_dog_multiattack",
+    "kind": "buff",
+    "description": "The death dog makes two Bite attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Death Dog, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.death_dog_bite",
+                "count": 2
+            }
+        ]
+    }
+}

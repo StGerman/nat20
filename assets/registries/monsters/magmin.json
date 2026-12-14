@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.magmin",
+    "name": "Magmin",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magmin. AC 14 is 10 + Dex 2 + 2 (effect.monster.magmin_armor_class). Touch +4 and 2d4 + 2 Fire from Dexterity (finesse) and PB +2; a creature it hits starts burning (effect.monster.magmin_touch lays effect.burning). Death Burst is effect.monster.magmin_death_burst, which runs action.monster.magmin_death_burst (DC 11 Dexterity, 10-foot Emanation, 2d6 Fire, half on a success) when the magmin dies. Immune to Fire damage. Darkvision 60 ft. Ignited Illumination sheds light, which waits for vision (dropped, own-hero).",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 13,
+        "dice": "3d6 + 3"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 7,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "gear": [
+        "nat20_core::item.magmin_touch"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.magmin_armor_class",
+        "nat20_core::effect.monster.magmin_touch",
+        "nat20_core::effect.monster.magmin_death_burst",
+        "nat20_core::effect.monster.fire_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

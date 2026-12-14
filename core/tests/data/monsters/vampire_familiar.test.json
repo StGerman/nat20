@@ -1,0 +1,15 @@
+{
+    "source": "vampire-familiar",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.vampire_familiar_multiattack",
+        "Umbral Dagger": "nat20_core::item.vampire_familiar_umbral_dagger",
+        "Deathless Agility": "nat20_core::effect.monster.deathless_agility",
+        "Resistance: Necrotic": "nat20_core::effect.monster.necrotic_resistance",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Vampiric Connection": "none",
+        "Climb Speed": "walls"
+    }
+}

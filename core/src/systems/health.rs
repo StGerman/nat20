@@ -6,9 +6,11 @@ use tracing::debug;
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::action::ActionConditionResolution,
+        actions::action::{ActionConditionResolution, ActionResultComponent, DamageResult},
         d20::D20CheckDC,
-        damage::{DamageMitigationResult, DamageResistances, DamageRollResult},
+        damage::{
+            DamageMitigationResult, DamageResistances, DamageRoll, DamageRollResult, DamageType,
+        },
         dice::{DiceSet, DieSize},
         effects::effect_manager::EffectManager,
         health::{
@@ -18,7 +20,7 @@ use crate::{
         },
         id::EntityIdentifier,
         level::CharacterLevels,
-        modifier::{ModifierMap, ModifierResult, ModifierSource},
+        modifier::{ModifierKind, ModifierMap, ModifierResult, ModifierSource},
         saving_throw::SavingThrowKind,
         spells::{concentration::CONCENTRATION_SAVING_THROW_DC_DEFAULT, spellbook::Spellbook},
     },
@@ -66,6 +68,41 @@ pub fn holds_hit_point_maximum(world: &World, target: Entity) -> bool {
 pub fn lose_rolled_hit_points(engine_state: &mut EngineState, target: Entity, dice: &DiceSet) {
     let amount = dice.roll().total();
     lose_hit_points(engine_state, target, amount);
+}
+
+/// The creature takes a roll of `dice` damage of `damage_type` from `source`, with
+/// no attack or saving throw (Burning's 1d4 Fire damage at the start of each of
+/// its turns): resistance, immunity and Temporary Hit Points meet it as they meet
+/// any damage. Logged as an action result. A dead creature takes none.
+pub fn take_rolled_damage(
+    engine_state: &mut EngineState,
+    target: Entity,
+    dice: &DiceSet,
+    damage_type: DamageType,
+    source: &ModifierSource,
+) {
+    if engine_state
+        .world
+        .get::<&LifeState>(target)
+        .is_ok_and(|life_state| *life_state == LifeState::Dead)
+    {
+        return;
+    }
+    let mut damage_roll = DamageRoll::new(
+        ModifierMap::from(source.clone(), ModifierKind::Dice(*dice)),
+        damage_type,
+    )
+    .roll(false);
+    let (damage_taken, new_life_state) = damage(engine_state, target, &mut damage_roll, None, None);
+    engine_state.process_event(Event::action_result_event(
+        EntityIdentifier::from_world(&engine_state.world, target),
+        ActionResultComponent::Damage(DamageResult {
+            resolution: ActionConditionResolution::Unconditional,
+            damage_roll: Some(damage_roll),
+            damage_taken,
+            new_life_state,
+        }),
+    ));
 }
 
 /// The creature loses `amount` Hit Points: not damage, so no resistance, immunity,

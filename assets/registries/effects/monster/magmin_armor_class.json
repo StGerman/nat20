@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.magmin_armor_class",
+    "kind": "buff",
+    "description": "The Magmin's Armor Class is 14, 2 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magmin: AC 14 with no Gear. The +2 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+2"
+        }
+    ]
+}
