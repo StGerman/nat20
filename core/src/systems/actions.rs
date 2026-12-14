@@ -410,6 +410,23 @@ pub fn action_usable_on_targets(
         }
     }
 
+    // A charmed creature can't attack the charmer or target it with damaging
+    // abilities (SRD 5.2.1, Conditions > Charmed)
+    if let Some(action) = get_action(action_id) {
+        for target in targets {
+            if let Some(error) = systems::charmed::refused_target(
+                engine_state,
+                actor,
+                action,
+                variant_id,
+                context,
+                target,
+            ) {
+                return Err(ActionUsabilityError::TargetingError(error));
+            }
+        }
+    }
+
     let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
 
     let targeting_check = skip_checks

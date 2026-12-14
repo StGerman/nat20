@@ -13,8 +13,6 @@ use parry3d::na::Point3;
 use crate::{
     components::{
         d20::{AdvantageAware, AdvantageType, D20Check, D20CheckKind},
-        effects::{effect::EffectInstanceId, effect_manager::EffectManager},
-        health::life_state::LifeState,
         id::EffectId,
         modifier::ModifierSource,
     },
@@ -137,30 +135,5 @@ fn flat_distance(a: &Point3<f32>, b: &Point3<f32>) -> f32 {
 /// Ends every Frightened condition whose source is dead or gone: its turn,
 /// which the condition's end waits for, never comes.
 pub fn end_orphaned(engine_state: &mut EngineState) {
-    let frightened = frightened();
-    let orphaned: Vec<(Entity, EffectInstanceId)> = {
-        let world = &engine_state.world;
-        let mut orphaned = Vec::new();
-        for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
-            for (id, instance) in manager.iter() {
-                if instance.effect_id != frightened || !instance.has_applier() {
-                    continue;
-                }
-                let gone = match instance.applier(world) {
-                    None => true,
-                    Some(source) => world
-                        .get::<&LifeState>(source)
-                        .is_ok_and(|state| *state == LifeState::Dead),
-                };
-                if gone {
-                    orphaned.push((entity, *id));
-                }
-            }
-        }
-        orphaned
-    };
-
-    for (entity, id) in orphaned {
-        systems::effects::remove_effect(engine_state, entity, &id);
-    }
+    systems::effects::end_orphaned(engine_state, &frightened());
 }

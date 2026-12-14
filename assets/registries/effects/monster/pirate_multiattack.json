@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.pirate_multiattack",
+    "kind": "buff",
+    "description": "The pirate makes two Dagger attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pirate, Multiattack. Replacing one attack with a use of Enthralling Panache is not modelled: core's Multiattack makes only attacks, so Enthralling Panache is the pirate's action on its own.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.dagger",
+                "count": 2
+            }
+        ]
+    }
+}

@@ -506,6 +506,12 @@ pub enum EntityFilter {
 
     Attitudes(HashSet<Attitude>),
     NotAttitudes(HashSet<Attitude>),
+
+    /// Not a creature that has charmed the actor (SRD 5.2.1, Conditions >
+    /// Charmed: "You can't attack the charmer or target the charmer with
+    /// damaging abilities"). Core checks it on every harmful action itself
+    /// (systems::charmed), so a definition never needs to list it.
+    NotCharmer,
 }
 
 impl EntityFilter {
@@ -524,6 +530,8 @@ impl EntityFilter {
                 .is_ok_and(|kind| *kind == EntityKind::Monster),
 
             EntityFilter::NotSelf => actor.map_or(true, |actor| entity != actor),
+            EntityFilter::NotCharmer => actor
+                .is_none_or(|actor| !systems::charmed::charmers(world, actor).contains(&entity)),
             EntityFilter::Specific(entities) => entities.contains(&entity),
 
             EntityFilter::LifeStates(states) => world

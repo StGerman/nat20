@@ -380,6 +380,8 @@ impl EngineState {
         systems::grapple::end_broken_grapples(self);
         // So does a Frightened condition whose source is dead or gone
         systems::frightened::end_orphaned(self);
+        // And a Charmed condition whose charmer is
+        systems::charmed::end_orphaned(self);
 
         // Reaction window
         if let Some(actor) = event.actor()
@@ -767,6 +769,8 @@ impl EngineState {
         systems::grapple::end_broken_grapples(self);
         // So does a Frightened condition whose source is dead or gone
         systems::frightened::end_orphaned(self);
+        // And a Charmed condition whose charmer is
+        systems::charmed::end_orphaned(self);
 
         Ok(())
     }

@@ -350,6 +350,8 @@ pub fn damage(
     systems::grapple::end_broken_grapples(engine_state);
     // A dead source of fear frightens no more
     systems::frightened::end_orphaned(engine_state);
+    // Nor does a dead charmer charm
+    systems::charmed::end_orphaned(engine_state);
 
     (Some(mitigation_result), new_life_state)
 }

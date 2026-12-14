@@ -15,6 +15,7 @@ use crate::{
             },
             effect_manager::EffectManager,
         },
+        health::life_state::LifeState,
         id::{EffectId, EntityIdentifier},
         modifier::ModifierSource,
         spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
@@ -354,6 +355,37 @@ fn apply_and_replace(
     }
 
     replaced
+}
+
+/// Ends every instance of `effect_id` that a creature laid and whose layer is
+/// now dead or gone, e.g. a condition that lasts until its source's next turn,
+/// a turn that never comes (Frightened, Charmed).
+pub fn end_orphaned(engine_state: &mut EngineState, effect_id: &EffectId) {
+    let orphaned: Vec<(Entity, EffectInstanceId)> = {
+        let world = &engine_state.world;
+        let mut orphaned = Vec::new();
+        for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
+            for (id, instance) in manager.iter() {
+                if instance.effect_id != *effect_id || !instance.has_applier() {
+                    continue;
+                }
+                let gone = match instance.applier(world) {
+                    None => true,
+                    Some(source) => world
+                        .get::<&LifeState>(source)
+                        .is_ok_and(|state| *state == LifeState::Dead),
+                };
+                if gone {
+                    orphaned.push((entity, *id));
+                }
+            }
+        }
+        orphaned
+    };
+
+    for (entity, id) in orphaned {
+        remove_effect(engine_state, entity, &id);
+    }
 }
 
 pub fn remove_effect(
