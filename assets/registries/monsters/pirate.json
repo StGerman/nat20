@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::monster.pirate",
+    "name": "Pirate",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pirate. AC 14 comes from the gear (Leather Armor 11 + Dex 3). Dagger +5 and 1d4 + 3 Piercing from Dexterity (Finesse) and PB +2, reach 5 ft. or range 20/60 ft.; six Daggers, as its Gear says. Multiattack (two Dagger attacks) is effect.monster.pirate_multiattack, whose option to replace one attack with Enthralling Panache is not modelled. Enthralling Panache (Wisdom save DC 12, Charmed until the start of the pirate's next turn) is action.monster.pirate_enthralling_panache. Saves Dex +5, Cha +4 and Initiative +5 are proficiency. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 33,
+        "dice": "6d8 + 6"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 16,
+        "constitution": 12,
+        "intelligence": 8,
+        "wisdom": 12,
+        "charisma": 14
+    },
+    "skills": {
+        "initiative": "proficient"
+    },
+    "saving_throws": {
+        "dexterity": "proficient",
+        "charisma": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger",
+        "nat20_core::item.dagger"
+    ],
+    "actions": [
+        "nat20_core::action.monster.pirate_enthralling_panache"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.pirate_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.bandits"
+    ]
+}

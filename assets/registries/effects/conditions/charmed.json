@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.condition.charmed",
+    "kind": "debuff",
+    "description": "Charmed: you can't attack the charmer or target the charmer with damaging abilities or magical effects. The charmer has Advantage on any ability check to interact with you socially.",
+    "_comment": "SRD 5.2.1, Conditions > Charmed. The charmer is the instance's applier, and only the instance knows it, so Can't Harm the Charmer is core's (systems::charmed): an action of the charmed creature that attacks, or whose phases make an attack roll or deal damage, is refused on the charmer as a target (TargetingError::InvalidTarget, violated filter NotCharmer) and spends nothing. A magical effect that deals no damage and an area that takes the charmer in without targeting it are not refused yet. Social Advantage waits for Charm Person. The condition lasts as long as what laid it says (a turn boundary, a repeated save), and ends at once when its charmer is dead or gone, whose turn would never come."
+}
