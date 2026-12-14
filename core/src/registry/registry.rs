@@ -5,7 +5,10 @@ use std::{
     fs,
     hash::Hash,
     path::{Path, PathBuf},
-    sync::LazyLock,
+    sync::{
+        LazyLock, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use serde::de::DeserializeOwned;
@@ -67,16 +70,59 @@ pub fn registry_root(override_root: Option<OsString>) -> PathBuf {
     }
 }
 
-pub static REGISTRIES: LazyLock<RegistrySet> =
-    LazyLock::new(
-        || match RegistrySet::load_from_root_directory(&*REGISTRY_ROOT) {
-            Ok(set) => set,
-            Err(error) => {
-                error!(path = ?&*REGISTRY_ROOT, %error, "Failed to load registries");
-                panic!("Failed to load registries");
-            }
-        },
-    );
+/// Environment variable naming overlay registry folders, in the platform's path-list form
+/// (`:`-separated on Unix): each is loaded after [`REGISTRY_ROOT`] into the same registries,
+/// so a game can add its own content (its own namespace, e.g. `my_game::species.goblin`)
+/// without changing the core tree. An id defined twice across the folders is an error.
+pub static REGISTRY_OVERLAYS_ENV_VAR: &str = "NAT20_REGISTRY_OVERLAYS";
+
+static OVERLAYS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+static LOADED: AtomicBool = AtomicBool::new(false);
+
+/// Adds an overlay registry folder (see [`REGISTRY_OVERLAYS_ENV_VAR`]) to load with the
+/// registries. It takes effect only before [`REGISTRIES`] is first used: returns `false`, and
+/// changes nothing, once the registries are loaded. A folder already added is not added twice.
+pub fn add_registry_overlay(folder: impl Into<PathBuf>) -> bool {
+    let mut overlays = OVERLAYS.lock().unwrap_or_else(|e| e.into_inner());
+    if LOADED.load(Ordering::SeqCst) {
+        return false;
+    }
+    let folder = folder.into();
+    if !overlays.contains(&folder) {
+        overlays.push(folder);
+    }
+    true
+}
+
+/// The overlay folders: those named by [`REGISTRY_OVERLAYS_ENV_VAR`], then those added with
+/// [`add_registry_overlay`].
+fn registry_overlays() -> Vec<PathBuf> {
+    let mut overlays = OVERLAYS.lock().unwrap_or_else(|e| e.into_inner());
+    LOADED.store(true, Ordering::SeqCst);
+    let mut folders: Vec<PathBuf> = std::env::var_os(REGISTRY_OVERLAYS_ENV_VAR)
+        .map(|value| {
+            std::env::split_paths(&value)
+                .filter(|p| !p.as_os_str().is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    for folder in overlays.drain(..) {
+        if !folders.contains(&folder) {
+            folders.push(folder);
+        }
+    }
+    folders
+}
+
+pub static REGISTRIES: LazyLock<RegistrySet> = LazyLock::new(|| {
+    match RegistrySet::load_from_root_directories(&*REGISTRY_ROOT, &registry_overlays()) {
+        Ok(set) => set,
+        Err(error) => {
+            error!(path = ?&*REGISTRY_ROOT, %error, "Failed to load registries");
+            panic!("Failed to load registries");
+        }
+    }
+});
 
 #[derive(Debug, Clone)]
 pub struct RegistryEntry<V, D> {
@@ -292,22 +338,23 @@ where
         }
     }
 
+    /// Loads one registry from the same folder under each root; an id defined in two of them
+    /// is a [`RegistryError::DuplicateId`].
     fn load_registry(
-        directory: &Path,
+        directories: &[PathBuf],
         errors: &mut Vec<RegistryError>,
     ) -> Option<Registry<K, V, D>> {
-        if !directory.exists() {
-            return Some(Registry {
-                entries: HashMap::new(),
-            });
+        let mut entries: HashMap<K, RegistryEntry<V, D>> = HashMap::new();
+        let mut id_to_path: HashMap<K, PathBuf> = HashMap::new();
+        let mut own: Vec<RegistryError> = Vec::new();
+        for directory in directories.iter().filter(|d| d.exists()) {
+            Self::load_directory_recursive(directory, &mut entries, &mut id_to_path, &mut own);
         }
-
-        match Registry::<K, V, D>::load_from_directory(directory) {
-            Ok(registry) => Some(registry),
-            Err(error) => {
-                error.push_into(errors);
-                None
-            }
+        if own.is_empty() {
+            Some(Registry { entries })
+        } else {
+            RegistryError::Many(own).push_into(errors);
+            None
         }
     }
 
@@ -356,39 +403,42 @@ impl RegistrySet {
     pub fn load_from_root_directory(
         root_directory: impl AsRef<Path>,
     ) -> Result<Self, RegistryError> {
+        Self::load_from_root_directories(root_directory, &[])
+    }
+
+    /// Loads the registries from `root_directory` and then from each overlay folder, laid out
+    /// as the root is (`species/`, `items/`, ...). Rules come from the root alone. An id
+    /// defined in two folders is an error.
+    pub fn load_from_root_directories(
+        root_directory: impl AsRef<Path>,
+        overlays: &[PathBuf],
+    ) -> Result<Self, RegistryError> {
         let root_directory = root_directory.as_ref();
+        let roots: Vec<&Path> = std::iter::once(root_directory)
+            .chain(overlays.iter().map(PathBuf::as_path))
+            .collect();
+        let under = |name: &str| -> Vec<PathBuf> { roots.iter().map(|r| r.join(name)).collect() };
 
-        let actions_directory = root_directory.join("actions");
-        let action_variants_directory = root_directory.join("action_variants");
-        let backgrounds_directory = root_directory.join("backgrounds");
-        let classes_directory = root_directory.join("classes");
-        let effects_directory = root_directory.join("effects");
-        let factions_directory = root_directory.join("factions");
-        let feats_directory = root_directory.join("feats");
-        let items_directory = root_directory.join("items");
-        let monsters_directory = root_directory.join("monsters");
-        let resources_directory = root_directory.join("resources");
-        let species_directory = root_directory.join("species");
-        let spells_directory = root_directory.join("spells");
-        let subclasses_directory = root_directory.join("subclasses");
-        let subspecies_directory = root_directory.join("subspecies");
-
-        let all_directories: Vec<&Path> = vec![
-            actions_directory.as_path(),
-            action_variants_directory.as_path(),
-            backgrounds_directory.as_path(),
-            classes_directory.as_path(),
-            effects_directory.as_path(),
-            factions_directory.as_path(),
-            feats_directory.as_path(),
-            items_directory.as_path(),
-            monsters_directory.as_path(),
-            resources_directory.as_path(),
-            species_directory.as_path(),
-            spells_directory.as_path(),
-            subclasses_directory.as_path(),
-            subspecies_directory.as_path(),
-        ];
+        let all_directories: Vec<PathBuf> = [
+            "actions",
+            "action_variants",
+            "backgrounds",
+            "classes",
+            "effects",
+            "factions",
+            "feats",
+            "items",
+            "monsters",
+            "resources",
+            "species",
+            "spells",
+            "subclasses",
+            "subspecies",
+        ]
+        .iter()
+        .flat_map(|name| under(name))
+        .collect();
+        let all_directories: Vec<&Path> = all_directories.iter().map(PathBuf::as_path).collect();
 
         let rules_path = root_directory.join("rules.json");
 
@@ -418,20 +468,20 @@ impl RegistrySet {
             (
                 // Load scripts first (but do not fail early).
                 Self::load_scripts_from_directories(&all_directories, &mut errors),
-                Registry::load_registry(&actions_directory, &mut errors),
-                Registry::load_registry(&action_variants_directory, &mut errors),
-                Registry::load_registry(&backgrounds_directory, &mut errors),
-                Registry::load_registry(&classes_directory, &mut errors),
-                Registry::load_registry(&effects_directory, &mut errors),
-                Registry::load_registry(&factions_directory, &mut errors),
-                Registry::load_registry(&feats_directory, &mut errors),
-                Registry::load_registry(&items_directory, &mut errors),
-                Registry::load_registry(&monsters_directory, &mut errors),
-                Registry::load_registry(&resources_directory, &mut errors),
-                Registry::load_registry(&species_directory, &mut errors),
-                Registry::load_registry(&spells_directory, &mut errors),
-                Registry::load_registry(&subclasses_directory, &mut errors),
-                Registry::load_registry(&subspecies_directory, &mut errors),
+                Registry::load_registry(&under("actions"), &mut errors),
+                Registry::load_registry(&under("action_variants"), &mut errors),
+                Registry::load_registry(&under("backgrounds"), &mut errors),
+                Registry::load_registry(&under("classes"), &mut errors),
+                Registry::load_registry(&under("effects"), &mut errors),
+                Registry::load_registry(&under("factions"), &mut errors),
+                Registry::load_registry(&under("feats"), &mut errors),
+                Registry::load_registry(&under("items"), &mut errors),
+                Registry::load_registry(&under("monsters"), &mut errors),
+                Registry::load_registry(&under("resources"), &mut errors),
+                Registry::load_registry(&under("species"), &mut errors),
+                Registry::load_registry(&under("spells"), &mut errors),
+                Registry::load_registry(&under("subclasses"), &mut errors),
+                Registry::load_registry(&under("subspecies"), &mut errors),
                 Rules::load(&rules_path, &mut errors),
             )
         });
