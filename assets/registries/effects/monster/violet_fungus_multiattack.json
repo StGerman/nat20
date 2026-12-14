@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.violet_fungus_multiattack",
+    "kind": "buff",
+    "description": "The fungus makes two Rotting Touch attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Violet Fungus, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.violet_fungus_rotting_touch",
+                "count": 2
+            }
+        ]
+    }
+}

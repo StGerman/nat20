@@ -1,0 +1,14 @@
+{
+    "source": "violet-fungus",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.violet_fungus_multiattack",
+        "Rotting Touch": "nat20_core::item.violet_fungus_rotting_touch",
+        "Immunity: Blinded": "condition_immunities.blinded",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Deafened": "condition_immunities.deafened",
+        "Immunity: Frightened": "condition_immunities.frightened"
+    },
+    "dropped": {
+        "Blindsight": "own-hero"
+    }
+}

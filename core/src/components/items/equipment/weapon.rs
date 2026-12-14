@@ -195,6 +195,8 @@ pub struct Weapon {
     ability: Ability,
     extra_actions: Vec<ActionId>,
     effects: Vec<EffectId>,
+    /// A stat block's fixed bonus to hit, replacing the computed one.
+    attack_bonus: Option<i32>,
 }
 
 impl Weapon {
@@ -254,7 +256,22 @@ impl Weapon {
             ability,
             extra_actions,
             effects,
+            attack_bonus: None,
         }
+    }
+
+    /// A monster attack whose stat block states its bonus to hit outright
+    /// ("Melee Attack Roll: +2") rather than as its ability modifier plus its
+    /// Proficiency Bonus. The attack roll then takes that bonus and nothing
+    /// else of the weapon's, and the damage dice take no ability modifier or
+    /// enchantment.
+    pub fn with_attack_bonus(mut self, attack_bonus: Option<i32>) -> Self {
+        self.attack_bonus = attack_bonus;
+        self
+    }
+
+    pub fn attack_bonus(&self) -> Option<i32> {
+        self.attack_bonus
     }
 
     pub fn item(&self) -> &Item {
@@ -282,6 +299,17 @@ impl Weapon {
         ability_scores: &AbilityScoreMap,
         weapon_proficiency: Option<&Proficiency>,
     ) -> D20Check {
+        // A stated bonus is the stat block's whole number: no ability
+        // modifier, proficiency or enchantment on top of it.
+        if let Some(bonus) = self.attack_bonus {
+            let mut attack_roll = D20Check::new(
+                D20CheckKind::AttackRoll(AttackSource::Weapon(*self.kind())),
+                None,
+            );
+            attack_roll.add_modifier(ModifierSource::Base, bonus);
+            return attack_roll;
+        }
+
         let mut attack_roll = D20Check::new(
             D20CheckKind::AttackRoll(AttackSource::Weapon(*self.kind())),
             weapon_proficiency.cloned(),
@@ -323,19 +351,21 @@ impl Weapon {
         }
 
         // A flat amount ("Hit: 1 Piercing damage") is the stat block's whole
-        // number: it takes no ability modifier. Dice take it as usual.
+        // number: it takes no ability modifier. So do the dice of an attack
+        // with a stated bonus ("+2 ... Hit: 4 (1d8)"), which take no
+        // enchantment either. Other dice take both as usual.
         let flat_damage = matches!(
             damage_roll.components[0]
                 .modifiers()
                 .get(&ModifierSource::Base),
             Some(ModifierKind::Flat(_))
         );
-        if !flat_damage {
+        if !flat_damage && self.attack_bonus.is_none() {
             self.add_ability_modifier(ability_scores, damage_roll.components[0].modifiers_mut());
         }
 
         let enchantment = self.enchantment();
-        if enchantment > 0 {
+        if enchantment > 0 && self.attack_bonus.is_none() {
             damage_roll.components[0].add_modifier(
                 ModifierSource::Custom("Enchantment".to_string()),
                 enchantment as i32,
@@ -522,6 +552,41 @@ mod tests {
             let result = roll.roll(crit);
             assert_eq!(result.components[0].result.total(), 1, "crit {crit}");
         }
+    }
+
+    #[test]
+    fn a_stated_attack_bonus_replaces_the_computed_one() {
+        // SRD 5.2.1, Violet Fungus, Rotting Touch: "Melee Attack Roll: +2 ...
+        // Hit: 4 (1d8) Necrotic damage." No ability modifier, proficiency or
+        // enchantment is added to the stated bonus or the stated dice.
+        let mut weapon = natural_weapon(vec![(
+            DamageAmount::Dice(DiceSet::new(1, DieSize::D8)),
+            DamageType::Necrotic,
+        )])
+        .with_attack_bonus(Some(2));
+        weapon.properties.insert(WeaponProperties::Enchantment(1));
+        let proficient = Proficiency::new(
+            crate::components::proficiency::ProficiencyLevel::Proficient,
+            ModifierSource::Base,
+        );
+        let check = weapon.attack_roll(&strength_16(), Some(&proficient));
+        assert_eq!(check.roll().total_modifier(), 2);
+        assert!(check.proficiency().is_none());
+        assert_eq!(
+            weapon.damage_roll(&strength_16(), false).min_max_rolls(),
+            [(1, 8, DamageType::Necrotic)]
+        );
+    }
+
+    #[test]
+    fn without_a_stated_bonus_the_attack_adds_the_ability_modifier() {
+        let weapon = natural_weapon(vec![(
+            DamageAmount::Dice(DiceSet::new(1, DieSize::D8)),
+            DamageType::Necrotic,
+        )]);
+        assert_eq!(weapon.attack_bonus(), None);
+        let check = weapon.attack_roll(&strength_16(), None);
+        assert_eq!(check.roll().total_modifier(), 3);
     }
 
     #[test]
