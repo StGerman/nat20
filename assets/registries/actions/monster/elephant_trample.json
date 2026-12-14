@@ -1,0 +1,54 @@
+{
+    "id": "nat20_core::action.monster.elephant_trample",
+    "description": "Dexterity Saving Throw: DC 16, one creature within 5 feet that has the Prone condition. Failure: 17 (2d10 + 6) Bludgeoning damage. Success: Half damage.",
+    "summary": "The elephant tramples one Prone creature within 5 feet: on a failed Dexterity saving throw it takes bludgeoning damage, half on a success.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elephant, Trample (Bonus Action). DC 16 is 8 + Strength 6 + PB 2; the + 6 damage is the Strength modifier. Half damage on a success. Only a creature that has the Prone condition, whoever laid it (the condition filter).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(strength);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "2d10 + strength.modifier;bludgeoning",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "condition": "nat20_core::effect.condition.prone"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

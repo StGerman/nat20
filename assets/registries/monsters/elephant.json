@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.elephant",
+    "name": "Elephant",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elephant. AC 12 is 10 + Dex -1 + 3 from effect.monster.elephant_armor_class. Gore +8 and 2d8 + 6 Piercing from Strength and PB +2; after a 20-foot charge at a Huge or smaller target, Prone (effect.monster.elephant_gore_charge). Multiattack (two Gore attacks) is effect.monster.elephant_multiattack. Trample (Bonus Action, DC 16 Dexterity save, 2d10 + 6 Bludgeoning, half on a success, only on a Prone creature) is action.monster.elephant_trample.",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 76,
+        "dice": "8d12 + 24"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 22,
+        "dexterity": 9,
+        "constitution": 17,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 6
+    },
+    "gear": [
+        "nat20_core::item.elephant_gore"
+    ],
+    "actions": [
+        "nat20_core::action.monster.elephant_trample"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.elephant_armor_class",
+        "nat20_core::effect.monster.elephant_multiattack",
+        "nat20_core::effect.monster.elephant_gore_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

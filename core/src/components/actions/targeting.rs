@@ -18,9 +18,10 @@ use uom::{
 
 use crate::{
     components::{
+        effects::effect_manager::EffectManager,
         faction::Attitude,
         health::life_state::LifeState,
-        id::EntityIdentifier,
+        id::{EffectId, EntityIdentifier},
         items::equipment::weapon::MELEE_RANGE_REACH,
         species::{CreatureSize, CreatureType},
     },
@@ -512,6 +513,16 @@ pub enum EntityFilter {
     /// damaging abilities"). Core checks it on every harmful action itself
     /// (systems::charmed), so a definition never needs to list it.
     NotCharmer,
+
+    /// A creature that has this condition (or other effect), e.g. the
+    /// Elephant's Trample: "one creature within 5 feet that has the Prone
+    /// condition". With `by_actor`, only an instance the actor applied counts
+    /// (the Chuul's "one creature Grappled by the chuul"): its applier, as a
+    /// grapple's applier is the grappler.
+    Condition {
+        effect: EffectId,
+        by_actor: bool,
+    },
 }
 
 impl EntityFilter {
@@ -533,6 +544,16 @@ impl EntityFilter {
             EntityFilter::NotCharmer => actor
                 .is_none_or(|actor| !systems::charmed::charmers(world, actor).contains(&entity)),
             EntityFilter::Specific(entities) => entities.contains(&entity),
+            EntityFilter::Condition { effect, by_actor } => {
+                world.get::<&EffectManager>(entity).is_ok_and(|manager| {
+                    manager.values().any(|instance| {
+                        instance.effect_id == *effect
+                            && (!*by_actor
+                                || actor
+                                    .is_some_and(|actor| instance.applier(world) == Some(actor)))
+                    })
+                })
+            }
 
             EntityFilter::LifeStates(states) => world
                 .get::<&LifeState>(entity)

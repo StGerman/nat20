@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.elephant_armor_class",
+    "kind": "buff",
+    "description": "The Elephant's Armor Class is 12, 3 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elephant: AC 12 with no Gear and Dexterity modifier -1. The +3 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+3"
+        }
+    ]
+}

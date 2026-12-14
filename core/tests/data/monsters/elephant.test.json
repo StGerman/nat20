@@ -1,0 +1,9 @@
+{
+    "source": "elephant",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.elephant_multiattack",
+        "Gore": "nat20_core::item.elephant_gore",
+        "Trample": "nat20_core::action.monster.elephant_trample"
+    },
+    "dropped": {}
+}
