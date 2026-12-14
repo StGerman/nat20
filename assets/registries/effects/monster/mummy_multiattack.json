@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.mummy_multiattack",
+    "kind": "buff",
+    "description": "The mummy makes two Rotting Fist attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Multiattack: \"The mummy makes two Rotting Fist attacks and uses Dreadful Glare.\" Using Dreadful Glare in the same action is not modelled: core's Multiattack makes only attacks, so Dreadful Glare is the mummy's action on its own, as the Lion's Roar is.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.mummy_rotting_fist",
+                "count": 2
+            }
+        ]
+    }
+}

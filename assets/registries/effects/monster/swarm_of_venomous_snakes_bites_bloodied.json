@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.swarm_of_venomous_snakes_bites_bloodied",
+    "kind": "buff",
+    "description": "The Bites deal 6 (1d4 + 4) Piercing damage instead of 8 (1d8 + 4) while the swarm is Bloodied, plus the 3d6 Poison damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Venomous Snakes, Bites: \"Hit: 8 (1d8 + 4) Piercing damage—or 6 (1d4 + 4) Piercing damage if the swarm is Bloodied—plus 10 (3d6) Poison damage.\" An attack rider whose 1d4 replaces the first damage component's 1d8 while the attacker is Bloodied; the + 4 from Dexterity and the Poison damage stay. It lays no effect.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.swarm_of_venomous_snakes_bites",
+        "while": "bloodied",
+        "damage": {
+            "dice": "1d4",
+            "damage_type": "piercing",
+            "replaces": true
+        }
+    }
+}

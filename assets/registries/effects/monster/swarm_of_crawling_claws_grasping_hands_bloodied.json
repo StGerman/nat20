@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.swarm_of_crawling_claws_grasping_hands_bloodied",
+    "kind": "buff",
+    "description": "The Swarm of Grasping Hands deals 11 (2d8 + 2) Necrotic damage instead of 20 (4d8 + 2) while the swarm is Bloodied.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Crawling Claws, Swarm of Grasping Hands: \"Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied.\" An attack rider whose 2d8 replaces the 4d8 while the attacker is Bloodied; the + 2 from Strength stays. It lays no effect.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.swarm_of_crawling_claws_grasping_hands",
+        "while": "bloodied",
+        "damage": {
+            "dice": "2d8",
+            "damage_type": "necrotic",
+            "replaces": true
+        }
+    }
+}

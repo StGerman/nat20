@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::monster.mummy",
+    "name": "Mummy",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, a Medium or Small Undead (Medium here). AC 11 takes +2 from effect.monster.mummy_armor_class over 10 + Dex -1. Rotting Fist +5 and 1d10 + 3 Bludgeoning plus 3d6 Necrotic from Strength and PB +2; its curse and turning to dust are not modelled (item.mummy_rotting_fist). Multiattack (two Rotting Fists) is effect.monster.mummy_multiattack; using Dreadful Glare in the same action is not modelled, so Dreadful Glare (DC 11 Wisdom, Frightened until the end of the mummy's next turn) is action.monster.mummy_dreadful_glare on its own, and the 24-hour immunity on a success is not modelled. Vulnerability to Fire and Immunity to Necrotic and Poison damage are effects; it is immune to the Charmed, Exhaustion, Frightened, Paralyzed and Poisoned conditions (Exhaustion is accepted and not enforced). Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 58,
+        "dice": "9d8 + 18"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 12,
+        "charisma": 12
+    },
+    "skills": {},
+    "saving_throws": {
+        "wisdom": "proficient"
+    },
+    "condition_immunities": [
+        "charmed",
+        "exhaustion",
+        "frightened",
+        "paralyzed",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.mummy_rotting_fist"
+    ],
+    "actions": [
+        "nat20_core::action.monster.mummy_dreadful_glare"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.mummy_armor_class",
+        "nat20_core::effect.monster.mummy_multiattack",
+        "nat20_core::effect.monster.fire_vulnerability",
+        "nat20_core::effect.monster.necrotic_immunity",
+        "nat20_core::effect.monster.poison_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

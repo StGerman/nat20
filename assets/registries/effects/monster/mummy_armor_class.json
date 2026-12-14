@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.mummy_armor_class",
+    "kind": "buff",
+    "description": "The Mummy's Armor Class is 11, two more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy: AC 11 with Dex 8 and no Gear. The +2 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+2"
+        }
+    ]
+}
