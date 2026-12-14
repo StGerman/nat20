@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.ankheg",
+    "name": "Ankheg",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankheg. AC 14 is 10 + Dex 0 + 4 from effect.monster.ankheg_armor_class (no Gear). Bite +5 and 2d6 + 3 Slashing plus 1d6 Acid from Strength and PB +2, with Advantage against a creature it grapples; its grapple (Large or smaller, escape DC 13) is effect.monster.ankheg_bite_grapple. Acid Spray (Recharge 6), DC 12 Dexterity save in a 30-foot-long, 5-foot-wide Line, 4d6 Acid, half on a success, is action.monster.ankheg_acid_spray with cooldown recharge_6. Darkvision 60 ft. is effect.senses.darkvision_60. The Burrow Speed, Tunneler and Tremorsense are out of scope.",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 45,
+        "dice": "6d10 + 12"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 1,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.ankheg_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.ankheg_acid_spray"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.ankheg_armor_class",
+        "nat20_core::effect.monster.ankheg_bite_grapple"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

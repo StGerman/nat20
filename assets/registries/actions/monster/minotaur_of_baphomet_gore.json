@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::action.monster.minotaur_of_baphomet_gore",
+    "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
+    "summary": "The minotaur gores a creature within 5 feet; after charging 10 feet straight at it, the hit deals more damage and knocks a Large or smaller target prone. It comes back on a 5 or 6 on a d6 at the start of the minotaur's turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Minotaur of Baphomet, Gore (Recharge 5-6). The Gore's attack: action.melee_attack with its own id and cooldown recharge_5, rolled at the start of each of the minotaur's turns and regained on a Short or Long Rest. item.minotaur_of_baphomet_gore names it as its attack_action, so the Gore is attacked with only through it; the charge is effect.monster.minotaur_of_baphomet_gore_charge.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        {
+            "attack": {
+                "kind": "melee_weapon",
+                "slot": "melee_main_hand"
+            }
+        },
+        {
+            "attack": {
+                "kind": "melee_weapon",
+                "slot": "melee_off_hand"
+            }
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_5",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

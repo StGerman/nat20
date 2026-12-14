@@ -1,8 +1,9 @@
 //! The SRD bestiary's other Recharge monsters (MON-24): Hell Hound (CR 3) and
 //! Winter Wolf (CR 3), each with a breath in a 15-foot Cone that recharges on a
-//! 5 or 6. The other eight seed rows whose actions carry Recharge are held (B7)
-//! for a part core lacks; the Blink Dog is ENG-62's and the Basilisk is held in
-//! the seed.
+//! 5 or 6. Of the other eight seed rows whose actions carry Recharge, the Ape,
+//! Ankheg and Minotaur of Baphomet landed with ENG-68 part 6
+//! (`recharge_attacks_and_line.rs`) and five are held (B7) for a part core
+//! lacks; the Blink Dog is ENG-62's and the Basilisk is held in the seed.
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack and save action with the seed (B5), and tests each
 //! action or trait that lays a condition or uses a rule of the box (B6).

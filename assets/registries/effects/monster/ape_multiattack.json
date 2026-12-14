@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.ape_multiattack",
+    "kind": "buff",
+    "description": "The ape makes two Fist attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ape, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.ape_fist",
+                "count": 2
+            }
+        ]
+    }
+}

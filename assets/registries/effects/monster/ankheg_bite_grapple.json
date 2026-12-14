@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.ankheg_bite_grapple",
+    "kind": "buff",
+    "description": "If the Bite hits a Large or smaller creature, it has the Grappled condition (escape DC 13).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankheg, Bite: \"If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).\"",
+    "attack_rider": {
+        "weapon": "nat20_core::item.ankheg_bite",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 13
+        }
+    }
+}

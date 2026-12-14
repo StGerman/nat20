@@ -3,7 +3,9 @@
 //! thrown Javelin and Advantage against a creature it grapples have their rule
 //! tests in `thrown_and_grapple_advantage.rs`, and the Wight (ENG-68 part 5),
 //! whose Multiattack may swap an attack for Life Drain, tested in
-//! `multiattack_actions.rs`. The Bearded Devil and the Vampire Familiar are
+//! `multiattack_actions.rs`, and the Minotaur of Baphomet (ENG-68 part 6),
+//! whose Gore (Recharge 5-6) is tested in `recharge_attacks_and_line.rs`. The
+//! Bearded Devil and the Vampire Familiar are
 //! held, and the Basilisk is held elsewhere. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
@@ -44,6 +46,7 @@ const CR_3: &[(&str, &str)] = &[
     ("ankylosaurus", "ankylosaurus"),
     ("bugbear_stalker", "bugbear-stalker"),
     ("knight", "knight"),
+    ("minotaur_of_baphomet", "minotaur-of-baphomet"),
     ("owlbear", "owlbear"),
     ("warrior_veteran", "warrior-veteran"),
     ("wight", "wight"),

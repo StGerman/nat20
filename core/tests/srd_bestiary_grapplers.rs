@@ -1,8 +1,9 @@
 //! The SRD bestiary's other grapplers (MON-22): Crocodile, Giant Scorpion and
-//! Grick. Ankheg, Animated Rug of Smothering, Giant Toad and Mimic are held;
+//! Grick. Animated Rug of Smothering, Giant Toad and Mimic are held;
 //! Giant Crab and Constrictor Snake landed with Grappled
 //! (`srd_bestiary_grappled.rs`), the Bugbears with ENG-68 parts 3 and 4, and the
-//! Chuul and Giant Constrictor Snake with ENG-68 part 5 (`multiattack_actions.rs`).
+//! Chuul and Giant Constrictor Snake with ENG-68 part 5 (`multiattack_actions.rs`),
+//! and the Ankheg with ENG-68 part 6 (`recharge_attacks_and_line.rs`).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack's bonus, damage dice and damage type and each escape
 //! DC, as the engine derives them from the block, with the seed (B5), and tests

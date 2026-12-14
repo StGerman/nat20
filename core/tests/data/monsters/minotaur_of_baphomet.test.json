@@ -1,0 +1,9 @@
+{
+    "source": "minotaur-of-baphomet",
+    "entries": {
+        "Abyssal Glaive": "nat20_core::item.minotaur_of_baphomet_abyssal_glaive",
+        "Gore": "nat20_core::item.minotaur_of_baphomet_gore",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.minotaur_of_baphomet",
+    "name": "Minotaur of Baphomet",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Minotaur of Baphomet. AC 14 is 10 + Dex 0 + 4 from effect.monster.minotaur_of_baphomet_armor_class (no Gear). Abyssal Glaive +6, reach 10 ft., 1d12 + 4 Slashing plus 3d6 Necrotic, and Gore +6, 4d6 + 4 Piercing, from Strength and PB +2. Gore (Recharge 5-6) is attacked with through its own action.monster.minotaur_of_baphomet_gore with cooldown recharge_5; after a 10-foot charge at a Large or smaller target it deals an extra 3d6 Piercing and lays Prone (effect.monster.minotaur_of_baphomet_gore_charge). Perception +7 and Survival +7 are expertise. Darkvision 60 ft. is effect.senses.darkvision_60. It speaks Abyssal.",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 85,
+        "dice": "10d10 + 30"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 6,
+        "wisdom": 16,
+        "charisma": 9
+    },
+    "skills": {
+        "perception": "expertise",
+        "survival": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.minotaur_of_baphomet_abyssal_glaive",
+        "nat20_core::item.minotaur_of_baphomet_gore"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.minotaur_of_baphomet_armor_class",
+        "nat20_core::effect.monster.minotaur_of_baphomet_gore_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

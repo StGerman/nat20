@@ -565,12 +565,39 @@ impl ActionProvider for Loadout {
                 if let Some(attack_context) = &context.attack
                     && self.is_valid_context(&attack_context)
                 {
-                    systems::actions::add_action_to_map(
-                        &mut action_map,
-                        action_id,
-                        context,
-                        &action.resource_cost,
-                    );
+                    // A weapon with its own attack action (a Recharge attack) is
+                    // attacked with only through it, in the same context: not
+                    // with the loadout's attack actions, nor as an Opportunity
+                    // Attack
+                    let own = attack_context
+                        .slot
+                        .as_ref()
+                        .and_then(|slot| self.weapon_in_hand(slot))
+                        .and_then(|weapon| weapon.attack_action())
+                        .and_then(|own_id| {
+                            systems::actions::get_action(own_id).map(|own| (own_id, own))
+                        });
+                    match own {
+                        Some((own_id, own)) => {
+                            let offered = action_map
+                                .get(own_id)
+                                .is_some_and(|uses| uses.iter().any(|(c, _)| c == context));
+                            if !offered {
+                                systems::actions::add_action_to_map(
+                                    &mut action_map,
+                                    own_id,
+                                    context,
+                                    &own.resource_cost,
+                                );
+                            }
+                        }
+                        None => systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &action.resource_cost,
+                        ),
+                    }
                 }
             }
         }

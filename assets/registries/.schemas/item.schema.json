@@ -476,6 +476,17 @@
                         "$ref": "#/definitions/WeaponTargetClauseDefinition"
                     }
                 },
+                "attack_action": {
+                    "description": "The weapon's own attack action, for a monster attack with a Recharge\n(the Ape's \"Rock (Recharge 6). Ranged Attack Roll\"): an action shaped\nlike the loadout's attack action for the weapon's slot (e.g.\n`action.ranged_attack`) with its own id and `cooldown`. The weapon is\nthen attacked with only through it, so the attack is spent until its\nrecharge roll succeeds.",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "attack_bonus": {
                     "description": "A monster attack's stated bonus to hit (\"Melee Attack Roll: +2\"), for a\nstat block whose bonus is not its ability modifier plus its Proficiency\nBonus. It replaces the computed bonus (ability modifier, proficiency and\nenchantment), and the stated damage dice then take no ability modifier\nor enchantment.",
                     "type": [

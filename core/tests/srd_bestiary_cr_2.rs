@@ -2,8 +2,10 @@
 //! Boar, Giant Elk, Minotaur Skeleton, Ogre, Plesiosaurus, Polar Bear,
 //! Rhinoceros and Saber-Toothed Tiger, and the Giant Constrictor Snake (ENG-68
 //! part 5, whose Multiattack uses Constrict; its rule tests are in
-//! `multiattack_actions.rs`). The Ogre Zombie landed earlier and keeps its
-//! tests where they are; the Allosaurus is held. `stat_blocks_match_the_srd`
+//! `multiattack_actions.rs`), and the Ankheg (ENG-68 part 6, whose Acid Spray
+//! in a Line and grappling Bite are tested in `recharge_attacks_and_line.rs`).
+//! The Ogre Zombie landed earlier and keeps its tests where they are; the
+//! Allosaurus is held. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
 //! the seed's `attacks` (B5), and tests each trait or action that lays a
@@ -32,6 +34,7 @@ use nat20_core::{
 
 /// Block id -> seed row.
 const CR_2: &[(&str, &str)] = &[
+    ("ankheg", "ankheg"),
     ("awakened_tree", "awakened-tree"),
     ("berserker", "berserker"),
     ("giant_boar", "giant-boar"),
