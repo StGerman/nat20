@@ -295,6 +295,15 @@ pub struct EffectDefinition {
     /// ends. See [`crate::components::effects::form`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<crate::components::species::CreatureSize>,
+    /// A creature no larger than `max_size` that hits this creature with a melee
+    /// attack has the Grappled condition, this creature its grappler, by
+    /// `grapple` (the Mimic's Adhesive, Object Form Only: "The mimic adheres to
+    /// anything that touches it. A Huge or smaller creature adhered to the mimic
+    /// has the Grappled condition (escape DC 13). Ability checks made to escape
+    /// this grapple have Disadvantage"). See
+    /// [`crate::components::effects::adhesive`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -395,6 +404,7 @@ impl From<EffectDefinition> for Effect {
             ));
         }
         effect.size = definition.size;
+        effect.adhesive = definition.adhesive.clone();
         effect.turn_start_aura = definition.turn_start_aura.clone();
 
         // 2. Hook-based modifiers

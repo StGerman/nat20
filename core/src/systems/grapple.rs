@@ -97,6 +97,22 @@ pub fn escape_dc(engine_state: &EngineState, entity: Entity) -> Option<u8> {
         .max()
 }
 
+/// "Ability checks made to escape this grapple have Disadvantage" (the Mimic):
+/// the Escape action's check has Disadvantage when a grapple on `entity` says
+/// so. One check escapes every grapple on it, so one such grapple is enough.
+pub fn apply_to_escape_check(engine_state: &EngineState, entity: Entity, check: &mut D20Check) {
+    let at_disadvantage = systems::effects::effects(&engine_state.world, entity)
+        .values()
+        .filter_map(|instance| instance.grapple.as_ref())
+        .any(|grapple| grapple.escape_disadvantage);
+    if at_disadvantage {
+        check.add_advantage(
+            AdvantageType::Disadvantage,
+            ModifierSource::Effect(grappled()),
+        );
+    }
+}
+
 /// Why `actor` can't target `target` with this action: a grapple source that
 /// already holds as many creatures as its block says can target only a creature
 /// it holds ("it can grapple only one creature at a time with that part, and the

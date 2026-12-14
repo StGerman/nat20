@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.acid_immunity",
+    "kind": "buff",
+    "description": "Immunity to Acid damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Immunities: Acid' line of a stat block (Mimic).",
+    "modifiers": [
+        {
+            "resistance": "acid immunity"
+        }
+    ]
+}

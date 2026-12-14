@@ -440,6 +440,37 @@
                 }
             ]
         },
+        "RiderDamage": {
+            "description": "Damage a rider deals with the hit.",
+            "type": "object",
+            "properties": {
+                "damage_type": {
+                    "description": "Their damage type",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DamageType"
+                        }
+                    ]
+                },
+                "dice": {
+                    "description": "The dice, e.g. `1d6`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
+                "replaces": {
+                    "description": "When true the dice stand in for the weapon's own damage, keeping its\nability modifier (the Goat's Ram: \"1 Bludgeoning damage, or 2 (1d4)\nBludgeoning damage if the goat moved 20+ feet\"); when false they are\nextra damage (\"takes an extra 3 (1d6) Bludgeoning damage\")",
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "required": [
+                "dice",
+                "damage_type"
+            ]
+        },
         "ShieldDefinition": {
             "type": "object",
             "properties": {
@@ -583,6 +614,17 @@
                     "description": "The attack roll has Advantage against such a target",
                     "type": "boolean",
                     "default": false
+                },
+                "damage": {
+                    "description": "Damage the hit deals such a target: `{\"dice\": \"2d8\", \"damage_type\":\n\"piercing\", \"replaces\": true}` stands in for the weapon's first dice,\nkeeping its ability modifier (the Mimic's Bite: \"or 12 (2d8 + 3)\nPiercing damage if the target is Grappled by the mimic\"); without\n`replaces` the dice are extra damage",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/RiderDamage"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 },
                 "target": {
                     "description": "The targets the clause holds against",

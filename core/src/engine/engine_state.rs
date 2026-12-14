@@ -625,6 +625,8 @@ impl EngineState {
                     for hook in hooks {
                         hook(self, &action, result);
                     }
+                    // A melee hit on an adhesive creature sticks the attacker
+                    crate::components::effects::adhesive::on_hit(self, &action, result);
                 }
 
                 for new_state in result.new_life_states() {

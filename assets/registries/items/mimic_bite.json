@@ -1,0 +1,40 @@
+{
+    "_comment": "Natural weapon: the Mimic's Bite (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 1d8 + 3 Piercing from Strength 17 and PB +2, plus 1d8 Acid. \"With Advantage if the target is Grappled by the mimic\" and \"or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic\" are the `against` clause: Advantage, and 2d8 in place of the 1d8, keeping the Strength modifier. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.mimic_bite",
+        "name": "Bite",
+        "description": "The mimic's jaws, wet with acid.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ],
+        [
+            "1d8",
+            "acid"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": [],
+    "against": [
+        {
+            "target": {
+                "condition": "nat20_core::effect.condition.grappled",
+                "by_actor": true
+            },
+            "advantage": true,
+            "damage": {
+                "dice": "2d8",
+                "damage_type": "piercing",
+                "replaces": true
+            }
+        }
+    ]
+}

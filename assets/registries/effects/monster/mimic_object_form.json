@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.mimic_object_form",
+    "kind": "buff",
+    "description": "The mimic has shape-shifted to resemble a Medium or Small object, retaining its game statistics. It adheres to anything that touches it: a Huge or smaller creature adhered to it has the Grappled condition (escape DC 13), and ability checks made to escape this grapple have Disadvantage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mimic, Shape-Shift: \"The mimic shape-shifts to resemble a Medium or Small object while retaining its game statistics\", so the form sets no size. Adhesive (Object Form Only) is the form's `adhesive`: the touch modelled is a melee hit on the mimic (core/src/components/effects/adhesive.rs). Laid permanent by action.monster.mimic_shape_shift; it lasts until action.monster.mimic_true_form ends it.",
+    "lasts_until_ended": true,
+    "adhesive": {
+        "max_size": "huge",
+        "grapple": {
+            "escape_dc": 13,
+            "escape_disadvantage": true
+        }
+    }
+}

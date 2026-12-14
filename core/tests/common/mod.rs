@@ -520,9 +520,17 @@ fn action_escape_dc(entries: &HashMap<String, String>, block: &str, entry: &str)
         .iter()
         .flat_map(|phase| phase.payload.components())
         .find_map(|component| match component {
-            ActionPayloadComponent::Effect(template) => {
-                template.grapple.as_ref().map(|grapple| grapple.escape_dc)
-            }
+            // The action's own grapple, or that of the form it lays, which
+            // sticks what touches the creature (the Mimic's Adhesive)
+            ActionPayloadComponent::Effect(template) => template
+                .grapple
+                .as_ref()
+                .map(|grapple| grapple.escape_dc)
+                .or_else(|| {
+                    EffectsRegistry::get(&template.effect_id)
+                        .and_then(|effect| effect.adhesive.as_ref())
+                        .map(|adhesive| adhesive.grapple.escape_dc)
+                }),
             _ => None,
         })
         .unwrap_or_else(|| panic!("{block} {entry}: the action lays no grapple"))

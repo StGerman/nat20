@@ -381,6 +381,7 @@ fn g10_what_a_block_ties_to_its_grapple_starts_and_ends_with_it() {
             escape_dc: 12,
             range_feet: 5,
             holds: 1,
+            escape_disadvantage: false,
             tied: vec![RESTRAINED.into()],
         }),
     };

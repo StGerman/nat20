@@ -536,7 +536,7 @@ impl StepState {
                     )
                     .evaluate(),
                 };
-                systems::d20::check_with_action(engine_state, actor, &dc, Some(&action.action_id))
+                systems::d20::check_escape(engine_state, actor, &dc, Some(&action.action_id))
             }
         }
         .with_parent(engine_state.event_log.action_event_id(&action.instance_id));
