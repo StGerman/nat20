@@ -11,7 +11,7 @@ use crate::{
         damage::{
             DamageMitigationResult, DamageResistances, DamageRoll, DamageRollResult, DamageType,
         },
-        dice::{DiceSet, DieSize},
+        dice::{DiceSet, DiceSetResult, DieSize},
         effects::effect_manager::EffectManager,
         health::{
             hit_point_dice::{HitPointDice, HitPointDiceError},
@@ -64,16 +64,18 @@ pub fn holds_hit_point_maximum(world: &World, target: Entity) -> bool {
 }
 
 /// The creature loses a roll of `dice` Hit Points ([`lose_hit_points`]), e.g. the
-/// infernal wound's 1d10 at the start of each of its turns.
+/// infernal wound's 1d10 at the start of each of its turns. The roll rides on the
+/// [`EventKind::HitPointsLost`] it logs.
 pub fn lose_rolled_hit_points(engine_state: &mut EngineState, target: Entity, dice: &DiceSet) {
-    let amount = dice.roll().total();
-    lose_hit_points(engine_state, target, amount);
+    let roll = dice.roll();
+    lose(engine_state, target, roll.total(), Some(roll));
 }
 
 /// The creature takes a roll of `dice` damage of `damage_type` from `source`, with
 /// no attack or saving throw (Burning's 1d4 Fire damage at the start of each of
 /// its turns): resistance, immunity and Temporary Hit Points meet it as they meet
-/// any damage. Logged as an action result. A dead creature takes none.
+/// any damage. Its roll is logged as a [`EventKind::DamageRollResolved`], the
+/// damage as an action result. A dead creature takes none.
 pub fn take_rolled_damage(
     engine_state: &mut EngineState,
     target: Entity,
@@ -96,6 +98,12 @@ pub fn take_rolled_damage(
     };
     let mut damage_roll =
         DamageRoll::new(ModifierMap::from(source.clone(), kind), damage_type).roll(false);
+    // Logged as an action's damage roll is, before the damage it deals, with the
+    // creature that takes it as its actor: no one else rolls it
+    engine_state.process_event(Event::new(EventKind::DamageRollResolved {
+        actor: EntityIdentifier::from_world(&engine_state.world, target),
+        result: damage_roll.clone(),
+    }));
     let (damage_taken, new_life_state) = damage(engine_state, target, &mut damage_roll, None, None);
     announce_damage(
         engine_state,
@@ -131,6 +139,11 @@ pub fn announce_damage(
 /// damage would leave it (its [`DeathPolicy`]); at 0 already it loses nothing more.
 /// A dead creature is left unchanged.
 pub fn lose_hit_points(engine_state: &mut EngineState, target: Entity, amount: u32) {
+    lose(engine_state, target, amount, None);
+}
+
+/// [`lose_hit_points`], with the roll the loss came from, if a die set it.
+fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Option<DiceSetResult>) {
     if amount == 0
         || engine_state
             .world
@@ -154,6 +167,7 @@ pub fn lose_hit_points(engine_state: &mut EngineState, target: Entity, amount: u
         entity: EntityIdentifier::from_world(&engine_state.world, target),
         amount: before - current,
         current,
+        roll,
     }));
     if before > 0 && current == 0 {
         let new_state = engine_state

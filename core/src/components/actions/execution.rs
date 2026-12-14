@@ -873,22 +873,19 @@ impl StepComponent {
                 Self::apply_damage(engine_state, target, action, resolution, damage_result)
             }
             PayloadResult::DropToZero => {
-                // Hit Point loss, not damage: logged as HitPointsLost
+                // Hit Point loss, not damage: logged as HitPointsLost, and the fall it
+                // causes as its own LifeStateChanged. The result names no new life
+                // state, or the engine would log the same fall a second time
                 let current = systems::helpers::get_component::<
                     crate::components::health::hit_points::HitPoints,
                 >(&engine_state.world, target)
                 .current();
                 systems::health::lose_hit_points(engine_state, target, current);
-                let new_life_state = engine_state
-                    .world
-                    .get::<&crate::components::health::life_state::LifeState>(target)
-                    .ok()
-                    .map(|life_state| *life_state);
                 ActionResultComponent::Damage(DamageResult {
                     resolution: resolution.clone(),
                     damage_roll: None,
                     damage_taken: None,
-                    new_life_state,
+                    new_life_state: None,
                 })
             }
             PayloadResult::Healing(healing_amount) => {

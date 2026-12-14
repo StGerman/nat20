@@ -236,6 +236,36 @@ fn the_magmins_touch_sets_a_creature_burning_for_1d4_fire_at_each_turn_start() {
         assert!((1..=4).contains(&lost), "{lost}");
         scenario.probe("fighter").assert_effect(BURNING);
     }
+    // Each 1d4 is logged as a damage roll before the damage it deals, the same
+    // roll the damage names, as an action's damage roll is
+    let fighter = scenario.entity("fighter");
+    let mut rolled = None;
+    let mut ticks = 0;
+    // The filter lists the newest event first
+    for event in scenario.event_filter().filter().into_iter().rev() {
+        match &event.kind {
+            EventKind::DamageRollResolved { actor, result } if actor.id() == fighter => {
+                rolled = Some(result.clone());
+            }
+            EventKind::ActionResult {
+                result,
+                action: None,
+                ..
+            } if result.target.id() == fighter => {
+                let Some(ActionResultComponent::Damage(damage)) = result.components.first() else {
+                    continue;
+                };
+                assert_eq!(
+                    damage.damage_roll,
+                    rolled.take(),
+                    "the tick's roll came first"
+                );
+                ticks += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(ticks, 3);
     // A second Touch leaves one fire
     scenario.probe("attacker").end_turn();
     melee_hit(&mut scenario, "Touch", "fighter");
