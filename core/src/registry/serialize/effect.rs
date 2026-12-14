@@ -1,3 +1,4 @@
+use crate::components::effects::swallow::{BarsApplierDefinition, SwallowDefinition};
 use hecs::Entity;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -257,13 +258,37 @@ pub struct EffectDefinition {
     /// yourself"); a permanent effect otherwise stays
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub lasts_until_ended: bool,
+    /// The creature is swallowed by the effect's applier (the Giant Toad's
+    /// Swallow): Total Cover from everything outside it, damage at the end of
+    /// each of the swallower's turns, and how it leaves a dead swallower; see
+    /// [`crate::components::effects::swallow`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub swallow: Option<SwallowDefinition>,
+    /// What the effect's applier can't use while it lasts (the Giant Toad's Bite
+    /// while it has a swallowed target, the rug's Smother while it smothers)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bars_applier: Option<BarsApplierDefinition>,
+    /// While the effect lasts its applier takes half the damage dealt to it
+    /// (round down) and this creature takes the same amount (the Animated Rug of
+    /// Smothering: "the rug halves the damage it takes (round down), and the
+    /// target takes the same amount of damage")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shares_applier_damage: bool,
 }
 
-/// Damage an effect deals its creature at the start of each of its turns.
+fn is_zero(value: &i32) -> bool {
+    *value == 0
+}
+
+/// Damage an effect deals its creature at the start of each of its turns (or,
+/// in a swallow, at the end of each of the swallower's).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TurnStartDamage {
     /// The dice, e.g. `1d4`
     pub dice: DiceSet,
+    /// A flat amount added to the dice, e.g. 3 for the rug's `2d6 + 3`
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub bonus: i32,
     /// Their damage type, e.g. Fire
     pub damage_type: DamageType,
 }
@@ -557,6 +582,9 @@ impl From<EffectDefinition> for Effect {
             );
             effect.death_action = definition.death_action.clone();
             effect.lasts_until_ended = definition.lasts_until_ended;
+            effect.swallow = definition.swallow.clone();
+            effect.bars_applier = definition.bars_applier.clone();
+            effect.shares_applier_damage = definition.shares_applier_damage;
             if !hooks.is_empty() {
                 effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
             }
@@ -589,6 +617,7 @@ impl From<EffectDefinition> for Effect {
                         engine_state,
                         entity,
                         &damage.dice,
+                        damage.bonus,
                         damage.damage_type,
                         &source,
                     );

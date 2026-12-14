@@ -1,0 +1,336 @@
+//! ENG-68 parts 15 and 16: a creature swallowed by the one that grapples it (the
+//! Giant Toad's Swallow) and an attack that grapples and smothers instead of
+//! dealing damage (the Animated Rug of Smothering's Smother). The blocks' numbers
+//! are compared in `srd_bestiary_cr_1.rs` and `srd_bestiary_cr_2.rs`.
+
+extern crate nat20_core;
+
+use nat20_core::{
+    components::{
+        actions::action::ActionContext,
+        d20::{D20CheckKind, D20CheckOutcome},
+        damage::{AttackSource, DamageType},
+        health::hit_points::HitPoints,
+        items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+        time::TimeMode,
+    },
+    systems,
+    test_utils::scenario::Scenario,
+};
+
+const MELEE_ATTACK_ROLL: D20CheckKind =
+    D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
+const MAIN: EquipmentSlot = EquipmentSlot::MeleeMainHand;
+
+const GRAPPLED: &str = "effect.condition.grappled";
+const BLINDED: &str = "effect.condition.blinded";
+const RESTRAINED: &str = "effect.condition.restrained";
+const PRONE: &str = "effect.condition.prone";
+const SWALLOW: &str = "action.monster.giant_toad_swallow";
+const SWALLOWED: &str = "effect.monster.giant_toad_swallowed";
+const SMOTHER_GRAPPLE: &str = "action.monster.animated_rug_of_smothering_smother_grapple";
+const SMOTHERED: &str = "effect.monster.animated_rug_of_smothering_smother";
+const ESCAPE: &str = "action.escape";
+
+/// A level 5 Fighter at the origin, `block` beside it as "attacker" and a Cleric 2
+/// beside both. Both heroes get 500 Hit Points, so the dice never drop them.
+fn heroes_and(block: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    for (handle, id, level, position) in [
+        ("fighter", "hero.fighter", 5, [0.0, 0.0, 0.0]),
+        ("cleric", "hero.cleric", 2, [1.0, -1.5, 0.0]),
+    ] {
+        scenario
+            .spawn_hero(handle, id)
+            .level(level)
+            .position(position, false)
+            .time_mode(TimeMode::TurnBased { encounter_id: None })
+            .spawn();
+        let entity = scenario.entity(handle);
+        scenario
+            .engine_state
+            .world
+            .insert_one(entity, HitPoints::new(500))
+            .unwrap();
+    }
+    scenario
+        .spawn_monster("attacker", &format!("monster.{block}"))
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+/// A melee hit by the attacker on `target` with the weapon in its main hand.
+fn melee_hit(scenario: &mut Scenario, target: &str) {
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity(target)
+        .perform();
+}
+
+fn has(scenario: &mut Scenario, handle: &str, effect: &str) -> bool {
+    scenario.probe(handle).has_effect(effect)
+}
+
+/// The toad bites the Fighter (grappling it) and swallows it.
+fn swallowed_fighter() -> Scenario {
+    let mut scenario = heroes_and("giant_toad");
+    melee_hit(&mut scenario, "fighter");
+    // A new turn: Swallow takes the toad's action
+    scenario.probe("attacker").end_turn();
+    scenario
+        .act("attacker", SWALLOW)
+        .target_entity("fighter")
+        .perform();
+    scenario
+}
+
+#[test]
+fn the_toads_bite_grapples_a_medium_creature_at_escape_dc_12() {
+    // "If the target is a Medium or smaller creature, it has the Grappled
+    // condition (escape DC 12)."
+    let mut scenario = heroes_and("giant_toad");
+    melee_hit(&mut scenario, "fighter");
+    assert!(has(&mut scenario, "fighter", GRAPPLED));
+    let fighter = scenario.entity("fighter");
+    assert_eq!(
+        systems::grapple::escape_dc(&scenario.engine_state, fighter),
+        Some(12)
+    );
+}
+
+#[test]
+fn the_toad_swallows_only_a_creature_it_is_grappling() {
+    // "The toad swallows a Medium or smaller target it is grappling."
+    let mut scenario = heroes_and("giant_toad");
+    scenario
+        .act("attacker", SWALLOW)
+        .target_entity("cleric")
+        .assert_perform_fails();
+    melee_hit(&mut scenario, "fighter");
+    // A new turn: Swallow takes the toad's action
+    scenario.probe("attacker").end_turn();
+    scenario
+        .act("attacker", SWALLOW)
+        .target_entity("fighter")
+        .perform();
+    assert!(has(&mut scenario, "fighter", SWALLOWED));
+}
+
+#[test]
+fn a_swallowed_creature_isnt_grappled_but_is_blinded_and_restrained() {
+    // "While swallowed, the target isn't Grappled but has the Blinded and
+    // Restrained conditions"
+    let mut scenario = swallowed_fighter();
+    assert!(!has(&mut scenario, "fighter", GRAPPLED));
+    assert!(has(&mut scenario, "fighter", BLINDED));
+    assert!(has(&mut scenario, "fighter", RESTRAINED));
+    // Not Grappled, so there is nothing to escape
+    scenario
+        .probe("fighter")
+        .act(ESCAPE)
+        .variant("variant.escape.athletics")
+        .assert_perform_fails();
+}
+
+#[test]
+fn a_swallowed_creature_takes_3d6_acid_at_the_end_of_each_of_the_toads_turns() {
+    // "the target takes 10 (3d6) Acid damage at the end of each of the toad's
+    // turns"
+    let mut scenario = swallowed_fighter();
+    let before = scenario.probe("fighter").hp();
+    scenario.probe("fighter").end_turn();
+    assert_eq!(
+        scenario.probe("fighter").hp(),
+        before,
+        "not at its own turn's end"
+    );
+    for _ in 0..5 {
+        let before = scenario.probe("fighter").hp();
+        scenario.probe("attacker").end_turn();
+        let lost = before - scenario.probe("fighter").hp();
+        assert!((3..=18).contains(&lost), "lost {lost}");
+    }
+}
+
+#[test]
+fn a_swallowed_creature_has_total_cover_from_outside_the_toad() {
+    // "it has Total Cover against attacks and other effects outside the toad"
+    let mut scenario = swallowed_fighter();
+    scenario
+        .probe("cleric")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("fighter")
+        .assert_perform_fails();
+    // The cleric can still attack the toad
+    scenario
+        .probe("cleric")
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("attacker")
+        .perform();
+}
+
+#[test]
+fn the_toad_cant_bite_or_swallow_again_while_it_has_a_swallowed_target() {
+    // "The toad can have only one target swallowed at a time, and it can't use
+    // Bite while it has a swallowed target."
+    let mut scenario = swallowed_fighter();
+    scenario.probe("attacker").end_turn();
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("cleric")
+        .assert_perform_fails();
+    scenario
+        .act("attacker", SWALLOW)
+        .target_entity("cleric")
+        .assert_perform_fails();
+}
+
+#[test]
+fn when_the_toad_dies_the_swallowed_creature_exits_prone() {
+    // "If the toad dies, a swallowed creature is no longer Restrained and can
+    // escape from the corpse using 5 feet of movement, exiting with the Prone
+    // condition."
+    let mut scenario = swallowed_fighter();
+    scenario.probe("attacker").kill();
+    assert!(!has(&mut scenario, "fighter", SWALLOWED));
+    assert!(!has(&mut scenario, "fighter", RESTRAINED));
+    assert!(!has(&mut scenario, "fighter", BLINDED));
+    assert!(has(&mut scenario, "fighter", PRONE));
+}
+
+/// The rug smothers the Fighter: a hit with the grapple variant of Smother.
+fn smothered_fighter() -> Scenario {
+    let mut scenario = heroes_and("animated_rug_of_smothering");
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act(SMOTHER_GRAPPLE)
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("fighter")
+        .perform();
+    scenario
+}
+
+#[test]
+fn the_rugs_smother_either_deals_damage_or_grapples_without_damage() {
+    // "Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or
+    // smaller creature, the rug can give it the Grappled condition (escape DC
+    // 13) instead of dealing damage."
+    let mut scenario = heroes_and("animated_rug_of_smothering");
+    let before = scenario.probe("fighter").hp();
+    melee_hit(&mut scenario, "fighter");
+    let lost = before - scenario.probe("fighter").hp();
+    assert!((5..=15).contains(&lost), "lost {lost}");
+    assert!(!has(&mut scenario, "fighter", GRAPPLED));
+
+    let mut scenario = smothered_fighter();
+    assert_eq!(scenario.probe("fighter").hp(), 500, "no damage");
+    assert!(has(&mut scenario, "fighter", GRAPPLED));
+    let fighter = scenario.entity("fighter");
+    assert_eq!(
+        systems::grapple::escape_dc(&scenario.engine_state, fighter),
+        Some(13)
+    );
+}
+
+#[test]
+fn the_rug_smothers_only_a_medium_or_smaller_creature() {
+    let mut scenario = heroes_and("animated_rug_of_smothering");
+    scenario
+        .spawn_monster("toad", "monster.giant_toad")
+        .position([1.0, 1.5, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act(SMOTHER_GRAPPLE)
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("toad")
+        .assert_perform_fails();
+}
+
+#[test]
+fn a_smothered_creature_is_blinded_restrained_and_takes_2d6_plus_3_at_its_turn_start() {
+    // "Until the grapple ends, the target has the Blinded and Restrained
+    // conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at
+    // the start of each of its turns."
+    let mut scenario = smothered_fighter();
+    assert!(has(&mut scenario, "fighter", BLINDED));
+    assert!(has(&mut scenario, "fighter", RESTRAINED));
+    assert!(has(&mut scenario, "fighter", SMOTHERED));
+    for _ in 0..5 {
+        let before = scenario.probe("fighter").hp();
+        scenario.probe("fighter").end_turn();
+        let lost = before - scenario.probe("fighter").hp();
+        assert!((5..=15).contains(&lost), "lost {lost}");
+    }
+}
+
+#[test]
+fn the_smothering_ends_with_the_grapple() {
+    let mut scenario = smothered_fighter();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(
+            D20CheckKind::Skill(nat20_core::components::skill::Skill::Athletics),
+            D20CheckOutcome::Success,
+        )
+        .act(ESCAPE)
+        .variant("variant.escape.athletics")
+        .perform();
+    assert!(!has(&mut scenario, "fighter", GRAPPLED));
+    assert!(!has(&mut scenario, "fighter", SMOTHERED));
+    assert!(!has(&mut scenario, "fighter", BLINDED));
+    assert!(!has(&mut scenario, "fighter", RESTRAINED));
+}
+
+#[test]
+fn the_rug_cant_smother_while_grappling() {
+    // "The rug can smother only one creature at a time. While grappling the
+    // target, the rug can't take this action"
+    let mut scenario = smothered_fighter();
+    scenario.probe("attacker").end_turn();
+    scenario
+        .probe("attacker")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act(SMOTHER_GRAPPLE)
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("cleric")
+        .assert_perform_fails();
+    scenario
+        .probe("attacker")
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("fighter")
+        .assert_perform_fails();
+}
+
+#[test]
+fn while_grappling_the_rug_halves_its_damage_and_the_target_takes_the_same() {
+    // "the rug halves the damage it takes (round down), and the target takes the
+    // same amount of damage"
+    let mut scenario = smothered_fighter();
+    let rug = scenario.probe("attacker").hp();
+    scenario.probe("attacker").damage(9, DamageType::Slashing);
+    assert_eq!(rug - scenario.probe("attacker").hp(), 4);
+    assert_eq!(scenario.probe("fighter").hp(), 500 - 4);
+
+    // Not while it grapples no one
+    let mut scenario = heroes_and("animated_rug_of_smothering");
+    let rug = scenario.probe("attacker").hp();
+    scenario.probe("attacker").damage(9, DamageType::Slashing);
+    assert_eq!(rug - scenario.probe("attacker").hp(), 9);
+    assert_eq!(scenario.probe("fighter").hp(), 500);
+}

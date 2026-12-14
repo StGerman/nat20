@@ -1,0 +1,18 @@
+{
+    "source": "animated-rug-of-smothering",
+    "entries": {
+        "Smother": "nat20_core::action.monster.animated_rug_of_smothering_smother_grapple",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Psychic": "nat20_core::effect.monster.psychic_immunity",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Deafened": "condition_immunities.deafened",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned"
+    },
+    "dropped": {
+        "Blindsight": "own-hero"
+    }
+}

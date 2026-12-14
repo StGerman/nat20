@@ -1,0 +1,74 @@
+{
+    "id": "nat20_core::action.monster.animated_rug_of_smothering_smother_grapple",
+    "description": "Melee Attack Roll: +5, reach 5 ft. Hit: If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time.",
+    "summary": "The rug wraps a Medium or smaller creature within 5 feet instead of striking it: on a hit the creature is held, blinded and restrained, and takes bludgeoning damage at the start of each of its turns until it escapes.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Animated Rug of Smothering, Smother, the choice to grapple instead of dealing damage: an attack with item.animated_rug_of_smothering_smother in its slot (+5 from Strength 3 and PB 2), only against a Medium or smaller creature, laying Grappled (escape DC 13) and no damage. Blinded, Restrained and the damage are effect.monster.animated_rug_of_smothering_smother, tied to the grapple. One rug holds one creature. Suffocating is dropped: core has no suffocation.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.grappled",
+                                    "lifetime": "permanent",
+                                    "grapple": {
+                                        "escape_dc": 13,
+                                        "tied": [
+                                            "nat20_core::effect.monster.animated_rug_of_smothering_smother"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium"
+                ]
+            }
+        ]
+    },
+    "contexts": [
+        {
+            "attack": {
+                "kind": "melee_weapon",
+                "slot": "melee_main_hand"
+            }
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

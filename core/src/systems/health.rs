@@ -78,6 +78,7 @@ pub fn take_rolled_damage(
     engine_state: &mut EngineState,
     target: Entity,
     dice: &DiceSet,
+    bonus: i32,
     damage_type: DamageType,
     source: &ModifierSource,
 ) {
@@ -88,12 +89,31 @@ pub fn take_rolled_damage(
     {
         return;
     }
-    let mut damage_roll = DamageRoll::new(
-        ModifierMap::from(source.clone(), ModifierKind::Dice(*dice)),
-        damage_type,
-    )
-    .roll(false);
+    let kind = if bonus == 0 {
+        ModifierKind::Dice(*dice)
+    } else {
+        ModifierKind::Composite(vec![ModifierKind::Dice(*dice), ModifierKind::Flat(bonus)])
+    };
+    let mut damage_roll =
+        DamageRoll::new(ModifierMap::from(source.clone(), kind), damage_type).roll(false);
     let (damage_taken, new_life_state) = damage(engine_state, target, &mut damage_roll, None, None);
+    announce_damage(
+        engine_state,
+        target,
+        damage_roll,
+        damage_taken,
+        new_life_state,
+    );
+}
+
+/// Reports damage no action dealt (an effect's own) as an action result event.
+pub fn announce_damage(
+    engine_state: &mut EngineState,
+    target: Entity,
+    damage_roll: DamageRollResult,
+    damage_taken: Option<DamageMitigationResult>,
+    new_life_state: Option<LifeState>,
+) {
     engine_state.process_event(Event::action_result_event(
         EntityIdentifier::from_world(&engine_state.world, target),
         ActionResultComponent::Damage(DamageResult {
@@ -315,6 +335,13 @@ pub fn damage(
         resolution,
     );
 
+    // A holder that shares its damage takes half, the held creature the same
+    let shared = crate::components::effects::swallow::share_damage(
+        engine_state,
+        target,
+        &mut mitigation_result,
+    );
+
     let (damage_taken, killed_by_damage, mut new_life_state, removed_temp_hp_source) =
         if let Ok((hit_points, life_state)) = engine_state
             .world
@@ -480,6 +507,9 @@ pub fn damage(
     systems::frightened::end_orphaned(engine_state);
     // Nor does a dead charmer charm
     systems::charmed::end_orphaned(engine_state);
+    // A dead swallower holds no one
+    crate::components::effects::swallow::settle(engine_state);
+    crate::components::effects::swallow::deal_shared_damage(engine_state, shared);
 
     (Some(mitigation_result), new_life_state)
 }

@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::monster.giant_toad",
+    "name": "Giant Toad",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Toad. AC 11 is 10 + Dex 1 (no Gear). Bite +4, 1d6 + 2 Piercing plus 2d4 Poison, from Strength and PB +2; its grapple (Medium or smaller, escape DC 12) is effect.monster.giant_toad_bite_grapple. Swallow is action.monster.giant_toad_swallow. Darkvision 60 ft. is effect.senses.darkvision_60. Amphibious, Standing Leap and the Swim Speed are out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 39,
+        "dice": "6d10 + 6"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 13,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "gear": [
+        "nat20_core::item.giant_toad_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.giant_toad_swallow"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_toad_bite_grapple",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

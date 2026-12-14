@@ -1,0 +1,13 @@
+{
+    "source": "giant-toad",
+    "entries": {
+        "Bite": "nat20_core::item.giant_toad_bite",
+        "Swallow": "nat20_core::action.monster.giant_toad_swallow",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Standing Leap": "long-tail",
+        "Swim Speed": "water"
+    }
+}

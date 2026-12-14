@@ -1,0 +1,26 @@
+{
+    "_comment": "Natural weapon: the Giant Toad's Bite (SRD 5.2.1, CC-BY-4.0), +4, reach 5 ft., 1d6 + 2 Piercing from Strength 15 and PB +2, plus 2d4 Poison. Its grapple (Medium or smaller, escape DC 12) is effect.monster.giant_toad_bite_grapple on the block. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_toad_bite",
+        "name": "Bite",
+        "description": "The giant toad's wide, sticky mouth.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ],
+        [
+            "2d4",
+            "poison"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

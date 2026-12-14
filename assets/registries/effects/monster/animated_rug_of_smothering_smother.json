@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::effect.monster.animated_rug_of_smothering_smother",
+    "kind": "debuff",
+    "description": "Smothered by an animated rug: until the grapple ends, the creature has the Blinded and Restrained conditions and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. While the rug grapples it, the rug can't take the Smother action, the rug halves the damage it takes (round down), and this creature takes the same amount of damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Animated Rug of Smothering, Smother. Tied to the rug's grapple, so it starts and ends with it. Blinded and Restrained are its children. \"Is suffocating\" is dropped: core has no suffocation. The shared damage is dealt as one damage of the largest share's type, so the creature's own resistances meet it.",
+    "children": [
+        "nat20_core::effect.condition.blinded",
+        "nat20_core::effect.condition.restrained"
+    ],
+    "damage_at_turn_start": {
+        "dice": "2d6",
+        "bonus": 3,
+        "damage_type": "bludgeoning"
+    },
+    "bars_applier": {
+        "weapons": [
+            "nat20_core::item.animated_rug_of_smothering_smother"
+        ],
+        "actions": [
+            "nat20_core::action.monster.animated_rug_of_smothering_smother_grapple"
+        ]
+    },
+    "shares_applier_damage": true
+}

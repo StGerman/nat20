@@ -125,6 +125,18 @@ pub struct Effect {
     /// ([`crate::systems::effects::end_condition`]), even when laid permanent
     /// (Burning: "As an action, you can extinguish fire on yourself")
     pub lasts_until_ended: bool,
+
+    /// The creature is swallowed by the effect's applier
+    /// ([`crate::components::effects::swallow`])
+    pub swallow: Option<crate::components::effects::swallow::SwallowDefinition>,
+
+    /// What the effect's applier can't use while it lasts
+    /// ([`crate::components::effects::swallow`])
+    pub bars_applier: Option<crate::components::effects::swallow::BarsApplierDefinition>,
+
+    /// The applier takes half the damage dealt to it and this creature the same
+    /// ([`crate::components::effects::swallow`])
+    pub shares_applier_damage: bool,
 }
 
 impl Effect {
@@ -171,6 +183,9 @@ impl Effect {
             ends_on_spell_healing: false,
             death_action: None,
             lasts_until_ended: false,
+            swallow: None,
+            bars_applier: None,
+            shares_applier_damage: false,
         }
     }
 

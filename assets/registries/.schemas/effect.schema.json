@@ -33,6 +33,17 @@
             ],
             "default": null
         },
+        "bars_applier": {
+            "description": "What the effect's applier can't use while it lasts (the Giant Toad's Bite\nwhile it has a swallowed target, the rug's Smother while it smothers)",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/BarsApplierDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "cant_regain_hit_points": {
             "description": "While the effect lasts the creature can't regain Hit Points (the Mummy's\ncurse: \"While cursed, the target can't regain Hit Points\"; the Bearded\nDevil's Beard: \"Until this poison ends, the target can't regain Hit\nPoints\"): healing restores nothing and is logged as 0",
             "type": "boolean"
@@ -299,6 +310,10 @@
             ],
             "default": null
         },
+        "shares_applier_damage": {
+            "description": "While the effect lasts its applier takes half the damage dealt to it\n(round down) and this creature takes the same amount (the Animated Rug of\nSmothering: \"the rug halves the damage it takes (round down), and the\ntarget takes the same amount of damage\")",
+            "type": "boolean"
+        },
         "stacking_policy": {
             "allOf": [
                 {
@@ -306,6 +321,17 @@
                 }
             ],
             "default": "stack"
+        },
+        "swallow": {
+            "description": "The creature is swallowed by the effect's applier (the Giant Toad's\nSwallow): Total Cover from everything outside it, damage at the end of\neach of the swallower's turns, and how it leaves a dead swallower; see\n[`crate::components::effects::swallow`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SwallowDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "swarm": {
             "description": "The creature is a swarm (the Swarm of Rats' Swarm trait: \"The swarm can\noccupy another creature's space and vice versa [...] The swarm can't regain\nHit Points or gain Temporary Hit Points\"). Moving through an opening large\nenough for one of its Tiny creatures is not modelled",
@@ -829,6 +855,26 @@
                     ]
                 }
             ]
+        },
+        "BarsApplierDefinition": {
+            "description": "What the effect's applier can't use while the effect lasts.",
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "description": "Actions the applier can't take (the toad's Swallow, the rug's Smother)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ActionId"
+                    }
+                },
+                "weapons": {
+                    "description": "Weapons the applier can't attack with (the Giant Toad's Bite)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ItemId"
+                    }
+                }
+            }
         },
         "ChargeDefinition": {
             "description": "How far the attacker must have moved straight toward the target right before\nthe hit, this turn.",
@@ -2117,6 +2163,34 @@
                 "hit_point_maximum_decrease"
             ]
         },
+        "SwallowDefinition": {
+            "description": "What being swallowed does, besides the effect's children (the Giant Toad's\nBlinded and Restrained).",
+            "type": "object",
+            "properties": {
+                "damage_at_swallower_turn_end": {
+                    "description": "Damage the swallowed creature takes at the end of each of the swallower's\nturns (\"10 (3d6) Acid damage at the end of each of the toad's turns\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/TurnStartDamage"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "exits_dead_swallower_with": {
+                    "description": "The effect the creature leaves the dead swallower's corpse with, the\nswallow ending (\"exiting with the Prone condition\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            }
+        },
         "TimeDurationDefinition": {
             "anyOf": [
                 {
@@ -2167,9 +2241,14 @@
             ]
         },
         "TurnStartDamage": {
-            "description": "Damage an effect deals its creature at the start of each of its turns.",
+            "description": "Damage an effect deals its creature at the start of each of its turns (or,\nin a swallow, at the end of each of the swallower's).",
             "type": "object",
             "properties": {
+                "bonus": {
+                    "description": "A flat amount added to the dice, e.g. 3 for the rug's `2d6 + 3`",
+                    "type": "integer",
+                    "format": "int32"
+                },
                 "damage_type": {
                     "description": "Their damage type, e.g. Fire",
                     "allOf": [
