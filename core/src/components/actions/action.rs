@@ -310,6 +310,11 @@ impl IdProvider for ActionVariant {
 pub enum ActionAttackKind {
     MeleeWeapon,
     RangedWeapon,
+    /// A melee weapon with the Thrown property, thrown: a ranged attack at the
+    /// Thrown range (Disadvantage past its normal range) that keeps the
+    /// weapon's ability, bonus and damage, e.g. the Bugbear Warrior's Light
+    /// Hammer, "reach 10 ft. or range 20/60 ft."
+    ThrownWeapon,
     Unarmed,
 }
 
@@ -330,6 +335,13 @@ impl ActionAttackContext {
     pub fn ranged_weapon(slot: EquipmentSlot) -> Self {
         Self {
             kind: ActionAttackKind::RangedWeapon,
+            slot: Some(slot),
+        }
+    }
+
+    pub fn thrown_weapon(slot: EquipmentSlot) -> Self {
+        Self {
+            kind: ActionAttackKind::ThrownWeapon,
             slot: Some(slot),
         }
     }
@@ -382,6 +394,14 @@ impl ActionContext {
         }
     }
 
+    pub fn thrown_weapon(slot: EquipmentSlot) -> Self {
+        Self {
+            attack: Some(ActionAttackContext::thrown_weapon(slot)),
+            spell: None,
+            item: None,
+        }
+    }
+
     pub fn unarmed_attack() -> Self {
         Self {
             attack: Some(ActionAttackContext::unarmed()),
@@ -422,7 +442,9 @@ impl ActionContext {
         self.attack.as_ref().is_some_and(|attack| {
             matches!(
                 attack.kind,
-                ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon
+                ActionAttackKind::MeleeWeapon
+                    | ActionAttackKind::RangedWeapon
+                    | ActionAttackKind::ThrownWeapon
             )
         })
     }
@@ -443,9 +465,12 @@ impl ActionContext {
     }
 
     pub fn is_ranged_attack(&self) -> bool {
-        self.attack
-            .as_ref()
-            .is_some_and(|attack| matches!(attack.kind, ActionAttackKind::RangedWeapon))
+        self.attack.as_ref().is_some_and(|attack| {
+            matches!(
+                attack.kind,
+                ActionAttackKind::RangedWeapon | ActionAttackKind::ThrownWeapon
+            )
+        })
     }
 }
 

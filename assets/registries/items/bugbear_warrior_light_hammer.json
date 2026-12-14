@@ -1,0 +1,34 @@
+{
+    "_comment": "Monster weapon: the Bugbear Warrior's Light Hammer (SRD 5.2.1, CC-BY-4.0), +4, reach 10 ft. or range 20/60 ft. (Thrown 6.096 / 18.288 m), 3d4 + 2 Bludgeoning from Strength 15 and PB +2, more than a Light Hammer's own 1d4, so the stat block equips this item. \"With Advantage if the target is Grappled by the bugbear\" is the `against` clause. Only a stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.bugbear_warrior_light_hammer",
+        "name": "Light Hammer",
+        "description": "One of the bugbear's light hammers.",
+        "weight": "2 lb",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "reach",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "3d4",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": [],
+    "against": [
+        {
+            "target": {
+                "condition": "nat20_core::effect.condition.grappled",
+                "by_actor": true
+            },
+            "advantage": true
+        }
+    ]
+}

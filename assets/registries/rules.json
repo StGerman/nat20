@@ -10,6 +10,7 @@
     "loadout_attack_actions": [
         "nat20_core::action.melee_attack",
         "nat20_core::action.ranged_attack",
+        "nat20_core::action.thrown_attack",
         "nat20_core::action.unarmed_attack",
         "nat20_core::action.opportunity_attack"
     ],

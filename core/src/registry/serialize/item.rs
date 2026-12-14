@@ -11,13 +11,15 @@ use crate::{
         items::{
             equipment::{
                 armor::{Armor, ArmorDexterityBonus, ArmorType, Shield},
-                weapon::{Weapon, WeaponCategory, WeaponKind, WeaponProperties},
+                weapon::{
+                    Weapon, WeaponCategory, WeaponKind, WeaponProperties, WeaponTargetClause,
+                },
             },
             item::{Item, ItemRarity},
             money::MonetaryValue,
         },
     },
-    registry::serialize::quantity::MassExpressionDefinition,
+    registry::serialize::{quantity::MassExpressionDefinition, targeting::EntityFilterDefinition},
 };
 
 #[derive(Serialize, Deserialize, JsonSchema)]
@@ -64,6 +66,25 @@ pub struct WeaponDefinition {
     /// or enchantment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attack_bonus: Option<i32>,
+    /// Parts of the attack that hold only against some targets, e.g. the
+    /// Bugbear Warrior's Light Hammer, "with Advantage if the target is
+    /// Grappled by the bugbear": `{"target": {"condition":
+    /// "nat20_core::effect.condition.grappled", "by_actor": true},
+    /// "advantage": true}`. The target filter is checked with the attacker as
+    /// its actor.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub against: Vec<WeaponTargetClauseDefinition>,
+}
+
+/// A part of a weapon's attack that holds only against the targets a filter
+/// takes.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct WeaponTargetClauseDefinition {
+    /// The targets the clause holds against
+    pub target: EntityFilterDefinition,
+    /// The attack roll has Advantage against such a target
+    #[serde(default)]
+    pub advantage: bool,
 }
 
 impl From<WeaponDefinition> for Weapon {
@@ -78,6 +99,15 @@ impl From<WeaponDefinition> for Weapon {
             def.effects,
         )
         .with_attack_bonus(def.attack_bonus)
+        .with_against(
+            def.against
+                .iter()
+                .map(|clause| WeaponTargetClause {
+                    target: clause.target.evaluate(),
+                    advantage: clause.advantage,
+                })
+                .collect(),
+        )
     }
 }
 

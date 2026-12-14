@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.bugbear_warrior",
+    "name": "Bugbear Warrior",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bugbear Warrior. AC 14 is Hide Armor 12 + Dex 2. Grab +4, reach 10 ft., 2d6 + 2 Bludgeoning, Grappled (Medium or smaller, escape DC 12) by effect.monster.bugbear_warrior_grab_grapple; Light Hammer +4, reach 10 ft. or thrown 20/60 ft., 3d4 + 2 Bludgeoning, with Advantage against a creature the bugbear grapples; both from Strength and PB +2. Grab is held in the main hand and the Light Hammer in the off hand; its three Light Hammers are one item, as throwing one spends none. Stealth +6 is expertise, Survival +2 proficiency. Darkvision 60 ft. is effect.senses.darkvision_60. Abduct changes nothing core does, as core has no dragging of a grappled creature.",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 33,
+        "dice": "6d8 + 6"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 13,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 9
+    },
+    "skills": {
+        "stealth": "expertise",
+        "survival": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.hide_armor",
+        "nat20_core::item.bugbear_warrior_grab",
+        "nat20_core::item.bugbear_warrior_light_hammer"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.bugbear_warrior_grab_grapple"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

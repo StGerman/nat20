@@ -1,7 +1,9 @@
 //! The SRD bestiary's CR 1 blocks (MON-18): Animated Armor, Dire Wolf, Spy and
 //! Tiger, the Lion (ENG-59), whose Roar's Frightened has its rule tests in
 //! `frightened.rs`, and the Pirate (ENG-60), whose Enthralling Panache's Charmed
-//! has its rule tests in `charmed.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
+//! has its rule tests in `charmed.rs`, and the Bugbear Warrior (ENG-68 parts 3
+//! and 4), whose thrown Light Hammer and its Advantage against a creature it
+//! grapples have their rule tests in `thrown_and_grapple_advantage.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
 //! tests where they are. `stat_blocks_match_the_srd` already compares their
 //! numbers; this file compares each attack's bonus, damage dice and damage
 //! type, as the engine derives them from the block, with the seed's `attacks`
@@ -33,6 +35,7 @@ use uom::si::length::foot;
 /// Block id -> seed row.
 const CR_1: &[(&str, &str)] = &[
     ("animated_armor", "animated-armor"),
+    ("bugbear_warrior", "bugbear-warrior"),
     ("dire_wolf", "dire-wolf"),
     ("lion", "lion"),
     ("pirate", "pirate"),
@@ -281,6 +284,7 @@ fn the_spy_disengages_as_a_bonus_action() {
 fn the_cr_1_blocks_see_in_the_dark_as_far_as_the_srd_says() {
     for (block, feet) in [
         ("animated_armor", 0),
+        ("bugbear_warrior", 60),
         ("dire_wolf", 60),
         ("lion", 60),
         ("pirate", 0),

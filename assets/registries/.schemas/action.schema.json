@@ -128,11 +128,20 @@
             ]
         },
         "ActionAttackKind": {
-            "type": "string",
-            "enum": [
-                "melee_weapon",
-                "ranged_weapon",
-                "unarmed"
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "melee_weapon",
+                        "ranged_weapon",
+                        "unarmed"
+                    ]
+                },
+                {
+                    "description": "A melee weapon with the Thrown property, thrown: a ranged attack at the\nThrown range (Disadvantage past its normal range) that keeps the\nweapon's ability, bonus and damage, e.g. the Bugbear Warrior's Light\nHammer, \"reach 10 ft. or range 20/60 ft.\"",
+                    "type": "string",
+                    "const": "thrown_weapon"
+                }
             ]
         },
         "ActionConditionDefinition": {
