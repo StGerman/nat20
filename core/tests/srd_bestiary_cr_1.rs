@@ -5,7 +5,8 @@
 //! and 4), whose thrown Light Hammer and its Advantage against a creature it
 //! grapples have their rule tests in `thrown_and_grapple_advantage.rs`, and the
 //! Death Dog (ENG-68 part 14), whose Bite's poison is tested in
-//! `death_and_poison.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
+//! `death_and_poison.rs`, and the Giant Toad (ENG-68 part 15), whose Bite's grapple
+//! and Swallow are tested in `swallow_and_smother.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
 //! tests where they are. `stat_blocks_match_the_srd` already compares their
 //! numbers; this file compares each attack's bonus, damage dice and damage
 //! type, as the engine derives them from the block, with the seed's `attacks`
@@ -40,6 +41,7 @@ const CR_1: &[(&str, &str)] = &[
     ("bugbear_warrior", "bugbear-warrior"),
     ("death_dog", "death-dog"),
     ("dire_wolf", "dire-wolf"),
+    ("giant_toad", "giant-toad"),
     ("lion", "lion"),
     ("pirate", "pirate"),
     ("spy", "spy"),

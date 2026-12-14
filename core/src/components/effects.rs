@@ -8,3 +8,4 @@ pub mod grapple;
 pub mod hooks;
 pub mod multiattack;
 pub mod rampage;
+pub mod swallow;

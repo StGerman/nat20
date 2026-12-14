@@ -319,6 +319,12 @@ pub fn action_usable(
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
 
+    if let Some(reason) =
+        crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+    }
+
     if let Some(reason) = systems::effects::effects(&engine_state.world, actor).action_usability(
         engine_state,
         actor,
@@ -446,6 +452,12 @@ pub fn action_usable_on_targets(
         };
         if let Some(reason) =
             systems::grapple::refused_target(engine_state, actor, action_id, context, entity.id())
+        {
+            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+        }
+        // A swallowed creature has Total Cover from everything outside its swallower
+        if let Some(reason) =
+            crate::components::effects::swallow::refused_target(engine_state, actor, entity.id())
         {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
@@ -777,6 +789,14 @@ fn entities_in_area(
         targeting_context
             .allowed_target(&engine_state.world, *entity, Some(action_data.actor.id()))
             .is_ok()
+    });
+    // A swallowed creature has Total Cover from an area outside its swallower
+    entities_in_shape.retain(|entity| {
+        !crate::components::effects::swallow::covered_from(
+            &engine_state.world,
+            action_data.actor.id(),
+            *entity,
+        )
     });
 
     // Check if any of the entities are behind cover and remove them

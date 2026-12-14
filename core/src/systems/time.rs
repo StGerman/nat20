@@ -57,9 +57,7 @@ pub fn advance_time(engine_state: &mut EngineState, entity: Entity, time_step: T
 
                 match boundary {
                     TurnBoundary::Start => systems::time::on_turn_start(engine_state, entity),
-                    TurnBoundary::End => {
-                        systems::time::on_turn_end(&mut engine_state.world, entity)
-                    }
+                    TurnBoundary::End => systems::time::on_turn_end(engine_state, entity),
                 }
             }
         }
@@ -138,9 +136,10 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
-pub fn on_turn_end(_world: &mut World, _entity: Entity) {
-    debug!("Ending turn for entity {:?}", _entity);
-    // Currently nothing happens at turn end
+pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
+    debug!("Ending turn for entity {:?}", entity);
+    // A swallower's turn end hurts what it has swallowed
+    crate::components::effects::swallow::on_turn_end(engine_state, entity);
 }
 
 pub fn start_rest(

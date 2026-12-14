@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::effect.monster.giant_toad_swallowed",
+    "kind": "debuff",
+    "description": "Swallowed by a giant toad: the creature isn't Grappled but has the Blinded and Restrained conditions and Total Cover against attacks and other effects outside the toad, and takes 10 (3d6) Acid damage at the end of each of the toad's turns. If the toad dies, it escapes from the corpse with the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Toad, Swallow. Blinded and Restrained are its children. Core has no cover: Total Cover is that no creature but the toad can target the swallowed one or catch it in an area. It stays where it was swallowed; on the toad's death the swallow ends at once (the 5 feet of movement is not spent) and lays Prone. While it lasts the toad can't use Bite or Swallow.",
+    "children": [
+        "nat20_core::effect.condition.blinded",
+        "nat20_core::effect.condition.restrained"
+    ],
+    "swallow": {
+        "damage_at_swallower_turn_end": {
+            "dice": "3d6",
+            "damage_type": "acid"
+        },
+        "exits_dead_swallower_with": "nat20_core::effect.condition.prone"
+    },
+    "bars_applier": {
+        "weapons": [
+            "nat20_core::item.giant_toad_bite"
+        ],
+        "actions": [
+            "nat20_core::action.monster.giant_toad_swallow"
+        ]
+    }
+}

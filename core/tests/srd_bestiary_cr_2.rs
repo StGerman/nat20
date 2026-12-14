@@ -5,7 +5,9 @@
 //! `multiattack_actions.rs`), and the Ankheg (ENG-68 part 6, whose Acid Spray
 //! in a Line and grappling Bite are tested in `recharge_attacks_and_line.rs`).
 //! The Allosaurus (ENG-68 part 7, whose Claws after a charge grant a Bite;
-//! tested in `follow_up_and_mark.rs`) lands too. The Ogre Zombie landed
+//! tested in `follow_up_and_mark.rs`) lands too, and the Animated Rug of
+//! Smothering (ENG-68 part 16, whose Smother is tested in
+//! `swallow_and_smother.rs`). The Ogre Zombie landed
 //! earlier and keeps its tests where they are. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
@@ -36,6 +38,7 @@ use nat20_core::{
 /// Block id -> seed row.
 const CR_2: &[(&str, &str)] = &[
     ("allosaurus", "allosaurus"),
+    ("animated_rug_of_smothering", "animated-rug-of-smothering"),
     ("ankheg", "ankheg"),
     ("awakened_tree", "awakened-tree"),
     ("berserker", "berserker"),

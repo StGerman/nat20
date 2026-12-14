@@ -1,0 +1,61 @@
+{
+    "id": "nat20_core::action.monster.giant_toad_swallow",
+    "description": "The toad swallows a Medium or smaller target it is grappling. While swallowed, the target isn't Grappled but has the Blinded and Restrained conditions, and it has Total Cover against attacks and other effects outside the toad. In addition, the target takes 10 (3d6) Acid damage at the end of each of the toad's turns. The toad can have only one target swallowed at a time, and it can't use Bite while it has a swallowed target. If the toad dies, a swallowed creature is no longer Restrained and can escape from the corpse using 5 feet of movement, exiting with the Prone condition.",
+    "summary": "The toad swallows a creature it holds in its mouth: blinded and restrained inside it, the creature takes acid damage at the end of each of the toad's turns until the toad dies.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Toad, Swallow. No roll: \"a Medium or smaller target it is grappling\" is the condition filter with by_actor and the size filter, at the Bite's reach. The swallow is effect.monster.giant_toad_swallowed, laid permanent: it ends the toad's grapple, bars the Bite and Swallow while it lasts (one target at a time), and ends when the toad dies.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.giant_toad_swallowed",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "condition": "nat20_core::effect.condition.grappled",
+                "by_actor": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium"
+                ]
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

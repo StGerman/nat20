@@ -120,6 +120,8 @@ pub fn add_effect_template(
         register_end_conditions(engine_state, applier, target, &parent_id);
         // An Incapacitated grappler lets go, whatever laid the condition
         systems::grapple::end_broken_grapples(engine_state);
+        // A swallowed creature isn't Grappled by its swallower
+        crate::components::effects::swallow::settle(engine_state);
     }
 
     result
