@@ -11,6 +11,7 @@
         "Immunity: Poisoned": "condition_immunities.poisoned"
     },
     "dropped": {
-        "Hellish Restoration": "none"
+        "Hellish Restoration": "none",
+        "Darkvision / Unimpeded by Magical Darkness": "own-hero"
     }
 }

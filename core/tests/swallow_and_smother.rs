@@ -9,14 +9,30 @@ use nat20_core::{
     components::{
         actions::action::ActionContext,
         d20::{D20CheckKind, D20CheckOutcome},
-        damage::{AttackSource, DamageType},
+        damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
         health::hit_points::HitPoints,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+        modifier::{ModifierMap, ModifierSource},
         time::TimeMode,
     },
+    engine::event::EventKind,
     systems,
     test_utils::scenario::Scenario,
 };
+
+/// The damage rolls logged with `handle` as their actor: a periodic damage's
+/// rolls (Codex review finding 6)
+fn damage_rolls(scenario: &Scenario, handle: &str) -> usize {
+    let entity = scenario.entity(handle);
+    scenario
+        .event_filter()
+        .filter()
+        .iter()
+        .filter(|event| {
+            matches!(&event.kind, EventKind::DamageRollResolved { actor, .. } if actor.id() == entity)
+        })
+        .count()
+}
 
 const MELEE_ATTACK_ROLL: D20CheckKind =
     D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
@@ -154,7 +170,8 @@ fn a_swallowed_creature_takes_3d6_acid_at_the_end_of_each_of_the_toads_turns() {
         scenario.probe("attacker").end_turn();
         let lost = before - scenario.probe("fighter").hp();
         assert!((3..=18).contains(&lost), "lost {lost}");
-    }
+    } // Each 3d6 is logged as a damage roll
+    assert_eq!(damage_rolls(&scenario, "fighter"), 5);
 }
 
 #[test]
@@ -275,7 +292,8 @@ fn a_smothered_creature_is_blinded_restrained_and_takes_2d6_plus_3_at_its_turn_s
         scenario.probe("fighter").end_turn();
         let lost = before - scenario.probe("fighter").hp();
         assert!((5..=15).contains(&lost), "lost {lost}");
-    }
+    } // Each 2d6 + 3 is logged as a damage roll
+    assert_eq!(damage_rolls(&scenario, "fighter"), 5);
 }
 
 #[test]
@@ -333,4 +351,29 @@ fn while_grappling_the_rug_halves_its_damage_and_the_target_takes_the_same() {
     scenario.probe("attacker").damage(9, DamageType::Slashing);
     assert_eq!(rug - scenario.probe("attacker").hp(), 9);
     assert_eq!(scenario.probe("fighter").hp(), 500);
+}
+
+#[test]
+fn the_rug_shares_each_damage_type_in_its_own_part() {
+    // Codex review 29: 8 Slashing and 6 Fire on the rug left the held creature 7
+    // Slashing. Each type keeps its half (4 Slashing, 3 Fire), so a held creature
+    // immune to Fire takes only the Slashing
+    let mut scenario = smothered_fighter();
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.monster.fire_immunity");
+    let rug = scenario.entity("attacker");
+    let rug_hp = scenario.probe("attacker").hp();
+    let mut damage = DamageRoll::new(
+        ModifierMap::from(ModifierSource::Custom("Test".to_string()), 8),
+        DamageType::Slashing,
+    );
+    damage.components.push(DamageComponent::new(
+        ModifierMap::from(ModifierSource::Custom("Test".to_string()), 6),
+        DamageType::Fire,
+    ));
+    let mut roll = damage.roll(false);
+    systems::health::damage(&mut scenario.engine_state, rug, &mut roll, None, None);
+    assert_eq!(rug_hp - scenario.probe("attacker").hp(), 7);
+    assert_eq!(scenario.probe("fighter").hp(), 500 - 4);
 }

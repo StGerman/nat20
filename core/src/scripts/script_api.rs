@@ -1304,6 +1304,7 @@ impl UserData for EngineState {
 
                 let healing = healing_map.evaluate();
 
+                let prevented = systems::health::cant_regain_hit_points(&this.world, target);
                 let new_life_state =
                     systems::health::heal(&mut this.world, target, healing.total() as u32);
 
@@ -1312,6 +1313,7 @@ impl UserData for EngineState {
                     ActionResultComponent::Healing(HealingResult {
                         healing,
                         new_life_state,
+                        prevented,
                     }),
                 );
 

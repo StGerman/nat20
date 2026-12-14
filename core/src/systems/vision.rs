@@ -110,6 +110,22 @@ pub fn apply_to_attack(
     }
 }
 
+/// An attack on an object at `target`'s place (the web holding it): Disadvantage
+/// when the attacker can't see the place. An object sees nothing, so no Advantage
+/// for an attacker it can't see.
+pub fn apply_to_attack_on_object(
+    engine_state: &EngineState,
+    attacker: Entity,
+    target: Entity,
+    check: &mut D20Check,
+) {
+    if !can_see(engine_state, attacker, target) {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Disadvantage, source(BLINDED));
+    }
+}
+
 /// Lightly Obscured: Disadvantage on a Wisdom (Perception) check made where the creature
 /// sees only Dim Light or Darkness, and while it is Blinded. A check names no target, so
 /// the light is judged where the creature stands; what it looks at in the dark is the

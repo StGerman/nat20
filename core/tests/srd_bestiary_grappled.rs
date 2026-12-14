@@ -489,3 +489,155 @@ fn constrict_does_nothing_on_a_successful_save() {
     assert_eq!(scenario.probe("fighter").hp(), before);
     scenario.probe("fighter").assert_no_effect(GRAPPLED);
 }
+
+fn feet(value: f32) -> f32 {
+    uom::si::f32::Length::new::<foot>(value).get::<uom::si::length::meter>()
+}
+
+/// A Fighter at the origin and a goblin beside it, and `monster` as "holder"
+/// `distance` feet away along x.
+fn fighter_and_reach(monster: &str, distance: f32) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("holder", monster)
+        .position([feet(distance), 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+#[test]
+fn the_chuuls_pincer_holds_at_its_10_foot_reach() {
+    // SRD 5.2.1, Chuul, Pincer: "reach 10 ft." and "the Grappled condition
+    // (escape DC 14)". Codex review 11: the grapple took the default 5 feet and
+    // ended as soon as it began
+    let mut scenario = fighter_and_reach("monster.chuul", 13.0);
+    scenario
+        .probe("holder")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    scenario.probe("fighter").assert_effect(GRAPPLED);
+    let fighter = scenario.entity("fighter");
+    let distance = systems::geometry::distance_between_entities(
+        &scenario.engine_state.world,
+        scenario.entity("holder"),
+        fighter,
+    )
+    .unwrap()
+    .get::<foot>();
+    assert!(distance > 5.5, "held beyond 5 feet: {distance}");
+
+    // Beyond its reach it lets go
+    systems::movement::move_entity(
+        &mut scenario.engine_state,
+        fighter,
+        &[feet(-10.0), 0.0, 0.0].into(),
+        MoveMode::Displace,
+    );
+    scenario.probe("fighter").assert_no_effect(GRAPPLED);
+}
+
+#[test]
+fn the_giant_constrictor_snake_holds_at_10_feet() {
+    // SRD 5.2.1, Giant Constrictor Snake, Constrict: "one Large or smaller
+    // creature the snake can see within 10 feet. Failure: [...] the target has
+    // the Grappled condition (escape DC 14)". Codex review 12
+    let mut scenario = fighter_and_reach("monster.giant_constrictor_snake", 13.0);
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(strength_save(), D20CheckOutcome::Failure);
+    scenario
+        .probe("holder")
+        .act("action.monster.giant_constrictor_snake_constrict")
+        .target_entity("fighter")
+        .perform();
+    scenario.probe("fighter").assert_effect(GRAPPLED);
+}
+
+#[test]
+fn a_second_grappler_grapples_a_creature_another_already_holds() {
+    // SRD 5.2.1, Rules Glossary > Grappling: "A creature can grapple another
+    // creature", each grapple with its own grappler. Codex review 13: a second
+    // crab's Claw hit added no hold, and killing the first freed the Fighter
+    let mut scenario = crab_scenario();
+    scenario
+        .spawn_monster("crab2", "monster.giant_crab")
+        .position([0.0, 0.0, 1.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    claw(&mut scenario, "fighter");
+    scenario
+        .probe("crab2")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    let fighter = scenario.entity("fighter");
+    let mut holders = systems::grapple::grapplers(&scenario.engine_state, fighter);
+    holders.sort();
+    let mut expected = vec![scenario.entity("crab"), scenario.entity("crab2")];
+    expected.sort();
+    assert_eq!(holders, expected);
+
+    // The first crab's death leaves the second's hold
+    scenario.probe("crab").kill();
+    scenario.probe("fighter").assert_effect(GRAPPLED);
+
+    // The same crab's second hit on a creature it holds adds no second hold
+    scenario.probe("crab2").end_turn();
+    scenario
+        .probe("crab2")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    assert_eq!(
+        systems::grapple::grapplers(&scenario.engine_state, fighter),
+        vec![scenario.entity("crab2")]
+    );
+}
+
+#[test]
+fn held_by_two_the_creature_has_disadvantage_against_either_grappler() {
+    // Grappled: "You have Disadvantage on attack rolls against any target other
+    // than the grappler." Codex review 15: held by the crab and the goblin, an
+    // attack on the crab still has the goblin's grapple to contend with
+    let mut scenario = grappled_by_the_crab();
+    let (goblin, fighter) = (scenario.entity("goblin"), scenario.entity("fighter"));
+    let template = EffectInstanceTemplate {
+        effect_id: GRAPPLED.into(),
+        lifetime: EffectLifetimeTemplate::Permanent,
+        end_condition: None,
+        grapple: Some(GrappleTemplate {
+            escape_dc: 12,
+            range_feet: 5,
+            holds: 1,
+            escape_disadvantage: false,
+            tied: Vec::new(),
+        }),
+    };
+    systems::effects::add_effect_template(
+        &mut scenario.engine_state,
+        goblin,
+        fighter,
+        ModifierSource::Custom("Grab".to_string()),
+        &template,
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+    assert_eq!(
+        attack_roll_mode(&mut scenario, "fighter", "crab"),
+        RollMode::Disadvantage
+    );
+    assert_eq!(
+        attack_roll_mode(&mut scenario, "fighter", "goblin"),
+        RollMode::Disadvantage
+    );
+}

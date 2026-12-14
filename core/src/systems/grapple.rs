@@ -67,17 +67,23 @@ pub fn grapplers(engine_state: &EngineState, entity: Entity) -> Vec<Entity> {
 }
 
 /// Grappled: "You have Disadvantage on attack rolls against any target other than
-/// the grappler."
+/// the grappler." Held by two, the attacker has it against either of them, since
+/// the other's grapple still holds it. `target` is None for an attack on an
+/// object (the web holding a creature), which is never the grappler.
 pub fn apply_to_attack(
     engine_state: &EngineState,
     attacker: Entity,
-    target: Entity,
+    target: Option<Entity>,
     check: &mut D20Check,
 ) {
     if !systems::effects::has_effect(engine_state, attacker, &grappled()) {
         return;
     }
-    if grapplers(engine_state, attacker).contains(&target) {
+    let grapplers = grapplers(engine_state, attacker);
+    if let Some(target) = target
+        && !grapplers.is_empty()
+        && grapplers.iter().all(|grappler| *grappler == target)
+    {
         return;
     }
     check.add_advantage(
@@ -187,7 +193,8 @@ fn grapple_sources(
 }
 
 /// Ends every grapple whose grappler is gone, dead, at 0 Hit Points or
-/// Incapacitated, or farther from the held creature than the grapple's range.
+/// Incapacitated, or farther from the held creature than the grapple's range,
+/// and every Adhesive grapple whose grappler left the form that laid it.
 /// What the block tied to the grapple ends with it.
 pub fn end_broken_grapples(engine_state: &mut EngineState) {
     let broken: Vec<(Entity, EffectInstanceId)> = {
@@ -198,7 +205,9 @@ pub fn end_broken_grapples(engine_state: &mut EngineState) {
                 let Some(grapple) = &instance.grapple else {
                     continue;
                 };
-                if is_broken(engine_state, instance.applier(world), entity, grapple) {
+                if is_broken(engine_state, instance.applier(world), entity, grapple)
+                    || outlived_its_form(engine_state, instance.applier(world), &instance.source)
+                {
                     broken.push((entity, *id));
                 }
             }
@@ -209,6 +218,25 @@ pub fn end_broken_grapples(engine_state: &mut EngineState) {
     for (entity, id) in broken {
         systems::effects::remove_effect(engine_state, entity, &id);
     }
+}
+
+/// Whether a grapple laid by a form's Adhesive outlived that form: "Adhesive
+/// (Object Form Only)", so once the Mimic returns to its true form what stuck to
+/// the object lets go. A grapple from another source (the Pseudopod) holds on.
+fn outlived_its_form(
+    engine_state: &EngineState,
+    grappler: Option<Entity>,
+    source: &ModifierSource,
+) -> bool {
+    let ModifierSource::Effect(form) = source else {
+        return false;
+    };
+    let Some(grappler) = grappler else {
+        return false;
+    };
+    let adhesive = crate::registry::registry::EffectsRegistry::get(form)
+        .is_some_and(|effect| effect.adhesive.is_some());
+    adhesive && !systems::effects::has_effect(engine_state, grappler, form)
 }
 
 fn is_broken(

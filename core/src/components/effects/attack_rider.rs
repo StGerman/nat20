@@ -84,7 +84,7 @@ use crate::{
                 ActionHook, ActionResultHook, DamageRollHook, ResourceCostHook, TurnStartHook,
             },
         },
-        health::{bloodied::CreatureState, hit_points::HitPoints, life_state::LifeState},
+        health::{bloodied::CreatureState, life_state::LifeState},
         id::{EffectId, EntityIdentifier, ItemId, ResourceId, SpeciesId},
         modifier::{KeyedFlatModifiable, Modifiable, ModifierKind, ModifierMap, ModifierSource},
         resource::ResourceAmountMap,
@@ -193,6 +193,14 @@ pub struct AttackRiderDefinition {
     /// makes no save
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subsequent_failure: Option<SubsequentFailureDefinition>,
+    /// When true a target that already has the rider's effect gets another
+    /// instance with its own lifetime (the Bearded Devil's Beard: each devil's
+    /// poison lasts "until the start of the devil's next turn", so a second
+    /// devil's hit is not swallowed by the first one's). Otherwise a target that
+    /// has the effect, from any attacker, is skipped (the Infernal Glaive: "If
+    /// the target [...] doesn't already have an infernal wound")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stacks: bool,
 }
 
 /// What befalls a creature a rider's hit reduces to 0 Hit Points.
@@ -594,17 +602,14 @@ impl AttackRiderDefinition {
         }
 
         if let Some((effect, _)) = effect
-            && systems::effects::has_effect(engine_state, target, effect)
+            && !self.stacks
+            && self.already_laid(engine_state, actor, target, source, effect)
         {
-            if let Some(subsequent) = &self.subsequent_failure
-                && self.failed_save(engine_state, target, source).is_some()
-            {
-                decrease_hit_point_maximum(
-                    engine_state,
-                    actor,
-                    target,
-                    &subsequent.hit_point_maximum_decrease,
-                );
+            if let Some(subsequent) = &self.subsequent_failure {
+                let dice = subsequent.hit_point_maximum_decrease;
+                self.failed_save(engine_state, target, source, move |engine_state, _| {
+                    decrease_hit_point_maximum(engine_state, actor, target, &dice);
+                });
             }
             return;
         }
@@ -616,9 +621,56 @@ impl AttackRiderDefinition {
             return;
         }
 
-        let Some(resolution) = self.failed_save(engine_state, target, source) else {
-            return;
-        };
+        // What a failure brings follows the save once it is settled, after any
+        // reaction that changes it (Indomitable's reroll)
+        let rider = self.clone();
+        let data = data.clone();
+        let result = result.clone();
+        let rider_source = source.clone();
+        self.failed_save(
+            engine_state,
+            target,
+            source,
+            move |engine_state, resolution| {
+                rider.on_failure(engine_state, &data, &result, &rider_source, resolution);
+            },
+        );
+    }
+
+    /// Whether `target` already has what this rider lays, so the hit adds nothing.
+    /// A grapple is one grappler's hold through one source, so only a hold of
+    /// `actor` through `source` counts: a second crab's claw still grabs a creature
+    /// the first crab holds (SRD 5.2.1, Rules Glossary > Grappling: "A creature can
+    /// grapple another creature", each grapple with its grappler, escape DC and
+    /// range). Any other effect counts from any applier
+    fn already_laid(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        target: Entity,
+        source: &ModifierSource,
+        effect: &EffectId,
+    ) -> bool {
+        if self.grapple.is_some() {
+            return systems::grapple::held_by(engine_state, actor, source).contains(&target);
+        }
+        systems::effects::has_effect(engine_state, target, effect)
+    }
+
+    /// What the rider does to the target once its save failed (or at once, for a
+    /// rider without one): drains, a push, the effect.
+    fn on_failure(
+        &self,
+        engine_state: &mut EngineState,
+        data: &ActionData,
+        result: &ActionResult,
+        source: &ModifierSource,
+        resolution: ActionConditionResolution,
+    ) {
+        let context = &data.context;
+        let actor = data.actor.id();
+        let target = result.target.id();
+        let effect = self.effect_and_lifetime();
 
         if let Some(drain) = &self.ability_drain {
             drain_ability(engine_state, actor, target, drain, source);
@@ -658,16 +710,19 @@ impl AttackRiderDefinition {
         );
     }
 
-    /// The target's saving throw against the rider's DC, logged: the resolution
-    /// when it fails, or when the rider has no save; None when it succeeds.
+    /// The target's saving throw against the rider's DC, logged, and `then` with
+    /// the resolution once the save is settled and failed (after any reaction
+    /// that changes it); at once, unconditionally, when the rider has no save.
     fn failed_save(
         &self,
         engine_state: &mut EngineState,
         target: Entity,
         source: &ModifierSource,
-    ) -> Option<ActionConditionResolution> {
+        then: impl Fn(&mut EngineState, ActionConditionResolution) + Send + Sync + 'static,
+    ) {
         let Some((saving_throw, dc_value)) = self.save() else {
-            return Some(ActionConditionResolution::Unconditional);
+            then(engine_state, ActionConditionResolution::Unconditional);
+            return;
         };
         let mut dc = ModifierMap::default();
         dc.add_modifier(source.clone(), dc_value);
@@ -675,17 +730,23 @@ impl AttackRiderDefinition {
             saving_throw,
             dc: dc.evaluate(),
         };
-        let event = systems::d20::check(engine_state, target, &dc);
-        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
-            unreachable!("systems::d20::check always produces a D20CheckPerformed");
-        };
-        let save = save.clone();
-        // Logged first so the event log reads save-then-consequences
-        engine_state.process_event(event);
-        if save.is_success(&dc) {
-            return None;
-        }
-        Some(ActionConditionResolution::Conditional { dc, result: save })
+        systems::d20::check_then(
+            engine_state,
+            target,
+            &dc,
+            None,
+            move |engine_state, save, dc| {
+                if !save.is_success(dc) {
+                    then(
+                        engine_state,
+                        ActionConditionResolution::Conditional {
+                            dc: dc.clone(),
+                            result: save.clone(),
+                        },
+                    );
+                }
+            },
+        );
     }
 
     /// Whether the rider drains a score or the Hit Point maximum.
@@ -795,26 +856,14 @@ fn decrease_hit_point_maximum(
     target: Entity,
     dice: &DiceSet,
 ) {
-    let amount = dice.roll().total();
-    if amount == 0 {
-        return;
-    }
-    let Ok(max) = engine_state
-        .world
-        .query_one_mut::<&mut HitPoints>(target)
-        .map(|hit_points| {
-            hit_points.reduce_max(amount);
-            hit_points.max()
-        })
-    else {
-        return;
-    };
-    engine_state.process_event(Event::new(EventKind::HitPointMaximumDecreased {
-        entity: EntityIdentifier::from_world(&engine_state.world, target),
-        amount,
-        max,
-        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
-    }));
+    let roll = dice.roll();
+    systems::health::reduce_hit_point_maximum(
+        engine_state,
+        target,
+        roll.total(),
+        Some(actor),
+        Some(roll),
+    );
 }
 
 /// Adds the rider's damage to the roll: in place of the weapon's own dice when it
@@ -902,23 +951,5 @@ pub(crate) fn drain_hit_point_maximum(
     let Ok(amount) = u32::try_from(taken) else {
         return;
     };
-    if amount == 0 {
-        return;
-    }
-    let Ok(max) = engine_state
-        .world
-        .query_one_mut::<&mut HitPoints>(target)
-        .map(|hit_points| {
-            hit_points.reduce_max(amount);
-            hit_points.max()
-        })
-    else {
-        return;
-    };
-    engine_state.process_event(Event::new(EventKind::HitPointMaximumDecreased {
-        entity: EntityIdentifier::from_world(&engine_state.world, target),
-        amount,
-        max,
-        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
-    }));
+    systems::health::reduce_hit_point_maximum(engine_state, target, amount, Some(actor), None);
 }

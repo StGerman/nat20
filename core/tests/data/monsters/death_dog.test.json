@@ -11,5 +11,7 @@
         "Immunity: Unconscious": "condition_immunities.unconscious",
         "Darkvision": "nat20_core::effect.senses.darkvision_120"
     },
-    "dropped": {}
+    "dropped": {
+        "Bite / The Save Repeated Every 24 Hours": "long-tail"
+    }
 }

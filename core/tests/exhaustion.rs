@@ -24,7 +24,10 @@ const POUND: u32 = 4;
 
 fn fighter() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("fighter", "hero.fighter").level(2).spawn();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(2)
+        .spawn();
     scenario
 }
 
@@ -283,4 +286,46 @@ fn restored_malnutrition_never_exceeds_the_level() {
             from_malnutrition: 1
         }
     );
+}
+
+#[test]
+fn a_creature_immune_to_exhaustion_gains_no_level_and_does_not_die_of_it() {
+    // Codex review finding 20: the Wight's "Immunities [...] Exhaustion"
+    let mut scenario = Scenario::new();
+    scenario.spawn_monster("wight", "monster.wight").spawn();
+    let wight = scenario.entity("wight");
+    assert!(systems::exhaustion::immune(
+        &scenario.engine_state.world,
+        wight
+    ));
+    assert_eq!(
+        systems::exhaustion::gain(&mut scenario.engine_state, wight, 6),
+        0
+    );
+    assert_eq!(
+        systems::exhaustion::level(&scenario.engine_state.world, wight),
+        0
+    );
+    assert!(scenario.probe("wight").is_alive());
+    scenario
+        .probe("wight")
+        .assert_no_effect("effect.condition.exhaustion_6");
+    // Nor does a saved level come back on it
+    systems::exhaustion::restore(
+        &mut scenario.engine_state,
+        wight,
+        Exhaustion {
+            level: 6,
+            from_malnutrition: 0,
+        },
+        Hunger::default(),
+    );
+    assert_eq!(
+        systems::exhaustion::level(&scenario.engine_state.world, wight),
+        0
+    );
+    assert!(scenario.probe("wight").is_alive());
+    // A Fighter, immune to nothing, gains them
+    let mut scenario = fighter();
+    assert_eq!(gain(&mut scenario, 1), 1);
 }

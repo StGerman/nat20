@@ -10,6 +10,7 @@
     },
     "dropped": {
         "Vampiric Connection": "none",
-        "Climb Speed": "walls"
+        "Climb Speed": "walls",
+        "Immunity: Charmed / Except From Its Vampire Master": "none"
     }
 }

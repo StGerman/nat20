@@ -234,6 +234,12 @@ pub struct EffectDefinition {
     /// restores Hit Points to the target")
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ends_on_spell_healing: bool,
+    /// The effect holds only with its children: a creature immune to one of them
+    /// (by its condition immunities) gets none of it, and the end of a child
+    /// ends the effect (the Bearded Devil's Beard: "Until this poison ends, the
+    /// target can't regain Hit Points", so no poison, no hold on healing)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub requires_children: bool,
     /// The creature loses this many Hit Points at the start of each of its turns
     /// while the effect lasts (the infernal wound: "the target loses 5 (1d10) Hit
     /// Points at the start of each of its turns"). Hit Point loss, not damage:
@@ -615,6 +621,7 @@ impl From<EffectDefinition> for Effect {
             effect.cant_regain_hit_points = definition.cant_regain_hit_points;
             effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
             effect.ends_on_spell_healing = definition.ends_on_spell_healing;
+            effect.requires_children = definition.requires_children;
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }

@@ -32,6 +32,7 @@ use crate::{
             },
             targeting::TargetInstance,
         },
+        d20::{D20CheckDC, D20CheckResult},
         effects::effect_manager::EffectManager,
         health::life_state::LifeState,
         id::{ActionId, EntityIdentifier},
@@ -108,59 +109,92 @@ fn run(engine_state: &mut EngineState, source: Entity, target: Entity, action_id
             continue;
         };
         let dc = saving_throw(&engine_state.world, source, &context);
-        let event = systems::d20::check_with_action(engine_state, target, &dc, Some(action_id));
-        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
-            unreachable!("systems::d20::check always produces a D20CheckPerformed");
-        };
-        let save = save.clone();
-        engine_state.process_event(event);
-        let resolution = ActionConditionResolution::Conditional {
-            dc: dc.clone(),
-            result: save,
-        };
-
-        let mut components = Vec::new();
-        for component in phase.payload.components() {
-            let ActionPayloadComponent::Effect(template) = component else {
-                continue;
-            };
-            // For a saving throw, a "success" of the action is a failed save
-            let result = if resolution.is_success() {
-                match systems::effects::add_effect_template(
+        // The effects follow the save once it is settled, after any reaction
+        // that changes it (Indomitable's reroll)
+        let action = action_id.clone();
+        let action_data = action_data.clone();
+        let payload: Vec<ActionPayloadComponent> = phase.payload.components().to_vec();
+        systems::d20::check_then(
+            engine_state,
+            target,
+            &dc,
+            Some(action_id),
+            move |engine_state, save, dc| {
+                after_save(
                     engine_state,
                     source,
                     target,
-                    ModifierSource::Action(action_id.clone()),
-                    template,
-                    Some(&context),
-                    resolution.clone(),
-                ) {
-                    EffectApplicationResult::Added(_) => EffectResultKind::Applied,
-                    _ => EffectResultKind::None,
-                }
-            } else {
-                EffectResultKind::None
-            };
-            components.push(ActionResultComponent::Effect(EffectResult {
-                resolution: resolution.clone(),
-                effects: vec![template.effect_id.clone()],
-                result,
-            }));
-        }
-        let result = ActionResult {
-            target: EntityIdentifier::from_world(&engine_state.world, target),
-            components,
+                    &action,
+                    &action_data,
+                    &payload,
+                    dc,
+                    save,
+                );
+            },
+        );
+    }
+}
+
+/// `target`'s save against the aura is settled: on a failure it gets the
+/// phase's effects, and the source's riders see the result.
+#[allow(clippy::too_many_arguments)]
+fn after_save(
+    engine_state: &mut EngineState,
+    source: Entity,
+    target: Entity,
+    action_id: &ActionId,
+    action_data: &ActionData,
+    payload: &[ActionPayloadComponent],
+    dc: &D20CheckDC,
+    save: &D20CheckResult,
+) {
+    let context = &action_data.context;
+    let resolution = ActionConditionResolution::Conditional {
+        dc: dc.clone(),
+        result: save.clone(),
+    };
+
+    let mut components = Vec::new();
+    for component in payload {
+        let ActionPayloadComponent::Effect(template) = component else {
+            continue;
         };
-        engine_state.process_event(Event::new(EventKind::ActionResult {
-            result: result.clone(),
-            actor: Some(action_data.actor),
-            action: Some(action_id.clone()),
+        // For a saving throw, a "success" of the action is a failed save
+        let result = if resolution.is_success() {
+            match systems::effects::add_effect_template(
+                engine_state,
+                source,
+                target,
+                ModifierSource::Action(action_id.clone()),
+                template,
+                Some(context),
+                resolution.clone(),
+            ) {
+                EffectApplicationResult::Added(_) => EffectResultKind::Applied,
+                _ => EffectResultKind::None,
+            }
+        } else {
+            EffectResultKind::None
+        };
+        components.push(ActionResultComponent::Effect(EffectResult {
+            resolution: resolution.clone(),
+            effects: vec![template.effect_id.clone()],
+            result,
         }));
-        // The source's riders (Vile Appearance's immunity on a success)
-        let hooks = systems::effects::effects(&engine_state.world, source)
-            .collect_hooks(|effect| effect.on_action_result.as_ref());
-        for hook in hooks {
-            hook(engine_state, &action_data, &result);
-        }
+    }
+    let result = ActionResult {
+        target: EntityIdentifier::from_world(&engine_state.world, target),
+        components,
+    };
+    engine_state.process_event(Event::new(EventKind::ActionResult {
+        result: result.clone(),
+        actor: Some(action_data.actor),
+        action: Some(action_id.clone()),
+    }));
+    // The source's riders (Vile Appearance's immunity on a success)
+    let hooks = systems::effects::effects(&engine_state.world, source)
+        .collect_hooks(|effect| effect.on_action_result.as_ref());
+    for hook in hooks {
+        hook(engine_state, action_data, &result);
     }
 }

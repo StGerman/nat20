@@ -13,9 +13,10 @@ use std::str::FromStr;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::ActionContext,
-        d20::{D20CheckKind, D20CheckOutcome},
+        actions::action::{ActionContext, ActionResultComponent},
+        d20::{D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageRoll, DamageType},
+        effects::condition_immunity::ConditionImmunities,
         health::hit_points::HitPoints,
         id::{ActionId, ItemId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
@@ -24,6 +25,7 @@ use nat20_core::{
         saving_throw::SavingThrowKind,
         time::{TimeMode, TimeStep, TurnBoundary},
     },
+    engine::event::EventKind,
     registry::registry::ActionsRegistry,
     systems,
     test_utils::scenario::Scenario,
@@ -45,6 +47,7 @@ const STR_SAVE: D20CheckKind =
 const RESTRAINED: &str = "effect.condition.restrained";
 const POISONED: &str = "effect.condition.poisoned";
 const PRONE: &str = "effect.condition.prone";
+const GRAPPLED: &str = "effect.condition.grappled";
 const SPIDER_WEB: &str = "action.monster.giant_spider_web";
 const SPIDER_WEBBED: &str = "effect.monster.giant_spider_web";
 const WEB_STRAND: &str = "action.monster.ettercap_web_strand";
@@ -426,6 +429,42 @@ fn the_charge_tramples_each_medium_creature_whose_space_it_enters() {
 }
 
 #[test]
+fn each_failed_saves_1d6_plus_4_is_logged_as_a_damage_roll_before_the_damage() {
+    // Codex review finding 5: the charge's damage is a logged damage roll, the
+    // same roll its result carries
+    let mut scenario = charge_scenario();
+    charge(&mut scenario, 45.0, D20CheckOutcome::Failure);
+    let centaur = scenario.entity("attacker");
+    let mut rolled = None;
+    let mut results = 0;
+    // The filter lists the newest event first
+    for event in scenario.event_filter().filter().into_iter().rev() {
+        match &event.kind {
+            EventKind::DamageRollResolved { actor, result } if actor.id() == centaur => {
+                rolled = Some(result.clone());
+            }
+            EventKind::ActionResult {
+                result,
+                action: Some(action),
+                ..
+            } if action
+                .to_string()
+                .ends_with("centaur_trooper_trampling_charge") =>
+            {
+                for component in &result.components {
+                    if let ActionResultComponent::Damage(damage) = component {
+                        assert_eq!(damage.damage_roll, rolled.take(), "logged first");
+                        results += 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(results, 2);
+}
+
+#[test]
 fn a_successful_save_against_the_charge_has_no_effect() {
     let mut scenario = charge_scenario();
     let before = scenario.probe("fighter").hp();
@@ -539,5 +578,104 @@ fn the_centaur_makes_two_attacks_with_pike_or_longbow_in_any_combination() {
         }
         // Two in all
         pike(&mut scenario, false);
+    }
+}
+
+#[test]
+fn a_creature_immune_to_restrained_gets_no_strand_and_reel_can_t_pull_it() {
+    // Codex review finding 19: Reel pulls "one creature [...] that is
+    // Restrained by its Web Strand"; a creature that can't be Restrained is not
+    let mut scenario = block_and_heroes("ettercap", 20.0);
+    let fighter = scenario.entity("fighter");
+    scenario
+        .engine_state
+        .world
+        .insert_one(fighter, ConditionImmunities(vec!["restrained".to_string()]))
+        .unwrap();
+    web(&mut scenario, WEB_STRAND, D20CheckOutcome::Failure);
+    assert!(!has(&mut scenario, "fighter", RESTRAINED));
+    assert!(!has(&mut scenario, "fighter", STRANDED));
+    scenario
+        .act("attacker", REEL)
+        .target_entity("fighter")
+        .assert_perform_fails();
+}
+
+/// The roll mode of `handle`'s last melee attack roll.
+fn last_attack_roll_mode(scenario: &Scenario, handle: &str) -> RollMode {
+    let entity = scenario.entity(handle);
+    scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .rev()
+        .find_map(|event| match &event.kind {
+            EventKind::D20CheckPerformed { actor, result, .. }
+                if actor.id() == entity && result.check.kind() == &MELEE_ATTACK_ROLL =>
+            {
+                Some(result.check.advantage_tracker().roll_mode())
+            }
+            _ => None,
+        })
+        .expect("a melee attack roll")
+}
+
+#[test]
+fn an_attack_on_a_web_takes_no_advantage_from_the_restrained_creature_it_holds() {
+    // Codex review 26: "Attack rolls against the [Restrained] creature have
+    // Advantage", but the attack is on the web (AC 10), not on the creature
+    let mut scenario = block_and_heroes("giant_spider", 10.0);
+    web(&mut scenario, SPIDER_WEB, D20CheckOutcome::Failure);
+    assert!(has(&mut scenario, "fighter", RESTRAINED));
+    hit_web(&mut scenario);
+    assert_eq!(last_attack_roll_mode(&scenario, "cleric"), RollMode::Normal);
+}
+
+#[test]
+fn an_attack_on_a_web_lays_no_rider_on_the_creature_it_holds() {
+    // Codex review 25: a hit on the web is no hit on the creature, so a Claw
+    // that grapples what it hits grapples no one
+    let mut scenario = block_and_heroes("giant_spider", 10.0);
+    scenario
+        .spawn_monster("crab", "monster.giant_crab")
+        .position([feet(10.0), 0.0, feet(-5.0)], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    web(&mut scenario, SPIDER_WEB, D20CheckOutcome::Failure);
+    let fighter_hp = scenario.probe("fighter").hp();
+    scenario
+        .probe("crab")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act(ATTACK_WEB)
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .event_filter()
+        .actor("crab")
+        .d20_dc(MELEE_ATTACK_ROLL, 10)
+        .assert_event_count(1);
+    assert!(!has(&mut scenario, "fighter", GRAPPLED));
+    assert_eq!(scenario.probe("fighter").hp(), fighter_hp);
+}
+
+#[test]
+fn a_centaur_at_speed_0_charges_nowhere() {
+    // Codex review 27: "The centaur moves up to its Speed": Grappled, its Speed
+    // is 0, and it neither moves nor tramples
+    let mut scenario = charge_scenario();
+    scenario
+        .probe("attacker")
+        .apply_effect("effect.condition.grappled");
+    charge(&mut scenario, 45.0, D20CheckOutcome::Failure);
+    let position = scenario.probe("attacker").position();
+    assert!(position.x.abs() < feet(0.5), "{position:?}");
+    for handle in ["fighter", "cleric"] {
+        scenario
+            .event_filter()
+            .actor(handle)
+            .d20_dc(STR_SAVE, 14)
+            .assert_event_count(0);
+        assert!(!has(&mut scenario, handle, PRONE), "{handle}");
     }
 }

@@ -24,6 +24,7 @@
     "dropped": {
         "Amorphous": "long-tail",
         "Sunlight Weakness": "own-hero",
-        "Shadow Stealth": "own-hero"
+        "Shadow Stealth": "own-hero",
+        "Draining Swipe / A Shadow Rising From a Slain Humanoid": "summons"
     }
 }

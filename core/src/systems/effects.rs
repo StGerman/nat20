@@ -265,6 +265,21 @@ fn add_effect_instance(
 
         let effect = instance.effect();
 
+        // An effect that holds only with its children is not laid at all on a
+        // creature immune to one of them (no poison, no hold on healing)
+        if effect.requires_children
+            && effect
+                .children
+                .iter()
+                .any(|child| is_immune(&engine_state.world, entity, child))
+        {
+            debug!(
+                "Entity {:?} is immune to a child of {:?}; leaving it out",
+                entity, instance.effect_id
+            );
+            return EffectApplicationResult::Immune;
+        }
+
         match instance.effect().stacking_policy {
             EffectStackingPolicy::Stack => { /* Don't need to do anything here? */ }
 
@@ -451,10 +466,12 @@ pub fn remove_effect(
             });
 
         // A grapple has no duration but its end is news, as is what was tied to it
-        // and so is a web's (destroyed)
+        // and so is a web's (destroyed), and that of an effect that ended with its
+        // child (the Death Dog's poison)
         if (!effect_instance.is_permanent()
             || effect_instance.grapple.is_some()
-            || effect.web.is_some())
+            || effect.web.is_some()
+            || effect.requires_children)
             && effect_instance.is_parent()
         {
             let mut effects = systems::effects::effect_id_and_children(&effect_instance.effect_id);
@@ -473,6 +490,15 @@ pub fn remove_effect(
 
         for child_id in effect_instance.children.iter() {
             removed_effects.extend(remove_effect(engine_state, entity, child_id));
+        }
+
+        // The end of a child ends a parent that holds only with its children
+        if let Some(parent_id) = effect_instance.parent
+            && systems::effects::effects(&engine_state.world, entity)
+                .get(&parent_id)
+                .is_some_and(|parent| parent.effect().requires_children)
+        {
+            removed_effects.extend(remove_effect(engine_state, entity, &parent_id));
         }
 
         removed_effects.push(effect_instance);
@@ -547,7 +573,10 @@ pub fn end_condition(
             // does an effect that lasts until something ends it, named itself
             // (Burning, put out by action.extinguish_burning)
             let lasts_until_ended = root_id == *id && root.effect().lasts_until_ended;
-            if (!root.is_permanent() || root.grapple.is_some() || lasts_until_ended)
+            // An effect that holds only with this condition ends with it (the
+            // Death Dog's poison, ended on a successful repeated save)
+            let tied = root.effect().requires_children;
+            if (!root.is_permanent() || root.grapple.is_some() || lasts_until_ended || tied)
                 && !roots.contains(&root_id)
             {
                 roots.push(root_id);

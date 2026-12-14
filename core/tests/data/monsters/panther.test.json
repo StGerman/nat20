@@ -6,6 +6,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Climb Speed": "walls"
+        "Climb Speed": "walls",
+        "Nimble Escape / Hide": "walls"
     }
 }

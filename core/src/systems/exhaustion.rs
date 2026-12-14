@@ -102,6 +102,12 @@ fn effect_id(level: u8) -> EffectId {
     EffectId::new("nat20_core", format!("effect.condition.exhaustion_{level}"))
 }
 
+/// Whether the creature is immune to the Exhaustion condition (its stat block's
+/// condition immunities list `exhaustion`).
+pub fn immune(world: &World, entity: Entity) -> bool {
+    systems::effects::is_immune(world, entity, &effect_id(1))
+}
+
 fn source() -> ModifierSource {
     ModifierSource::Custom("Exhaustion".to_string())
 }
@@ -139,6 +145,10 @@ pub fn gain(engine_state: &mut EngineState, entity: Entity, levels: u8) -> u8 {
 fn gain_from(engine_state: &mut EngineState, entity: Entity, levels: u8, malnutrition: bool) -> u8 {
     let mut new = exhaustion(&engine_state.world, entity);
     let before = new.level;
+    // A creature immune to Exhaustion (the Wight, the Mummy) gains no level
+    if immune(&engine_state.world, entity) {
+        return before;
+    }
     new.level = new.level.saturating_add(levels).min(MAX_EXHAUSTION_LEVEL);
     if malnutrition {
         new.from_malnutrition += new.level - before;
@@ -156,7 +166,12 @@ pub fn restore(
     exhaustion: Exhaustion,
     hunger: Hunger,
 ) {
-    let level = exhaustion.level.min(MAX_EXHAUSTION_LEVEL);
+    // A creature immune to Exhaustion has no level to put back
+    let level = if immune(&engine_state.world, entity) {
+        0
+    } else {
+        exhaustion.level.min(MAX_EXHAUSTION_LEVEL)
+    };
     set(
         engine_state,
         entity,

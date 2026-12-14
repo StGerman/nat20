@@ -12,6 +12,9 @@
 //! at once, out of turn and with no resource spent, so the saves and the damage
 //! are resolved here, not by the action's timeline (a dead creature acts no
 //! more). Only damage is dealt: a death action's other payloads are not run.
+//! The damage roll is logged once, as a `DamageRollResolved` with the dead
+//! creature as its actor, before any save; each creature's damage follows its
+//! save once the save is settled, after any reaction that changes it.
 //!
 //! A creature at 0 Hit Points that is still conscious in its life state is
 //! dying itself (two magmins that die together), and is passed over.
@@ -28,7 +31,7 @@ use crate::{
             },
             targeting::TargetInstance,
         },
-        d20::D20CheckDC,
+        d20::{D20CheckDC, D20CheckResult},
         effects::hooks::DeathHook,
         health::{hit_points::HitPoints, life_state::LifeState},
         id::{ActionId, EntityIdentifier},
@@ -104,8 +107,13 @@ fn run(engine_state: &mut EngineState, actor: Entity, action_id: &ActionId) {
             else {
                 continue;
             };
-            // Rolled once for every creature in the area
+            // Rolled once for every creature in the area, and logged once before
+            // any of them takes it: a success's half is the same roll, halved
             let roll = damage(&engine_state.world, actor, &context).roll(false);
+            engine_state.process_event(Event::new(EventKind::DamageRollResolved {
+                actor: EntityIdentifier::from_world(&engine_state.world, actor),
+                result: roll.clone(),
+            }));
             let half = matches!(damage_on_failure, Some(DamageOnFailure::Half));
             for &target in &targets {
                 save_and_damage(engine_state, actor, target, action_id, &dc, &roll, half);
@@ -125,17 +133,39 @@ fn save_and_damage(
     roll: &crate::components::damage::DamageRollResult,
     half: bool,
 ) {
-    let event = systems::d20::check_with_action(engine_state, target, dc, Some(action_id));
-    let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
-        unreachable!("systems::d20::check always produces a D20CheckPerformed");
-    };
-    let save = save.clone();
-    // Logged first so the event log reads save-then-damage
-    engine_state.process_event(event);
+    // The damage follows the save once it is settled, after any reaction that
+    // changes it (Indomitable's reroll)
+    let action = action_id.clone();
+    let roll = roll.clone();
+    systems::d20::check_then(
+        engine_state,
+        target,
+        dc,
+        Some(action_id),
+        move |engine_state, save, dc| {
+            damage_after_save(engine_state, actor, target, &action, dc, save, &roll, half);
+        },
+    );
+}
+
+/// The damage `target` takes once its save is settled: all of `roll` on a
+/// failure, half of it on a success when `half`, none otherwise.
+#[allow(clippy::too_many_arguments)]
+fn damage_after_save(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    action_id: &ActionId,
+    dc: &D20CheckDC,
+    save: &D20CheckResult,
+    roll: &crate::components::damage::DamageRollResult,
+    half: bool,
+) {
     let saved = save.is_success(dc);
     if saved && !half {
         return;
     }
+    let save = save.clone();
     let resolution = ActionConditionResolution::Conditional {
         dc: dc.clone(),
         result: save,

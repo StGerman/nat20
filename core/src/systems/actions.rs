@@ -787,7 +787,7 @@ fn entities_in_area(
     // Only keep the entities that are valid targets
     entities_in_shape.retain(|entity| {
         targeting_context
-            .allowed_target(&engine_state.world, *entity, Some(action_data.actor.id()))
+            .allowed_target(engine_state, *entity, Some(action_data.actor.id()))
             .is_ok()
     });
     // A swallowed creature has Total Cover from an area outside its swallower

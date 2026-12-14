@@ -1,8 +1,9 @@
 //! Condition immunity by word (ENG-56): a creature whose stat block lists a
 //! condition's word never gets the effect `effect.condition.<word>`, from any
 //! source, while the rest of what laid it still applies (I1); a block may list
-//! a word core has no condition effect for yet, and `"exhaustion"` is accepted
-//! and not enforced (I2).
+//! a word core has no condition effect for yet, and `"exhaustion"` holds against
+//! every Exhaustion level's effect (I2; Codex review finding 20; the levels
+//! themselves are refused in `exhaustion.rs`).
 
 extern crate nat20_core;
 
@@ -200,7 +201,7 @@ fn a_block_listing_a_word_core_has_no_condition_for_loads_and_spawns() {
 }
 
 #[test]
-fn exhaustion_is_accepted_and_not_enforced() {
+fn exhaustion_blocks_every_exhaustion_level_s_effect() {
     let set = load_goblin_immune_to("exhaustion", &["exhaustion"]);
     let (mut engine_state, goblin) = spawn_goblin_from(&set);
     let level_1 = EffectId::from("effect.condition.exhaustion_1");
@@ -213,7 +214,7 @@ fn exhaustion_is_accepted_and_not_enforced() {
         None,
     );
 
-    assert!(systems::effects::has_effect(
+    assert!(!systems::effects::has_effect(
         &engine_state,
         goblin,
         &level_1

@@ -2,7 +2,8 @@
     "id": "nat20_core::effect.monster.death_dog_poison",
     "kind": "debuff",
     "description": "Poisoned by a death dog's Bite: while Poisoned, the creature's Hit Point maximum doesn't return to normal when finishing a Long Rest, and each further failed save against a death dog's Bite decreases it by 5 (1d10).",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Death Dog, Bite. Poisoned is its child, so both end together. The SRD ends it only on a success on the save repeated every 24 hours, which is not modelled (long-tail), so it is permanent.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Death Dog, Bite. Poisoned is its child, so both end together. The SRD ends it only on a success on the save repeated every 24 hours, which is not modelled (long-tail), so it is permanent. It requires its child: a creature immune to Poisoned gets none of it (no held maximum, no further decreases), and ending the Poisoned condition (the repeated save, Lesser Restoration) ends it.",
+    "requires_children": true,
     "children": [
         "nat20_core::effect.condition.poisoned"
     ],

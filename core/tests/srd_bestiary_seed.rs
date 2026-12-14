@@ -7,7 +7,9 @@
 //! (trait, action, bonus action, reaction) to the item, effect or action that
 //! carries it, and `dropped` maps an entry, other speed, sense, damage modifier
 //! or condition immunity that the block leaves out to the box that will bring
-//! it. Registry files carry no field for this.
+//! it. A `dropped` key `<entry> / <clause>` names a part of a carried entry that
+//! the block leaves out (`"Smother / Suffocating": "long-tail"`): its entry must
+//! be carried and its reason a box. Registry files carry no field for this.
 
 use std::{
     collections::{BTreeMap, HashMap},
@@ -39,7 +41,7 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
             ),
             ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[],
+        &[("Nimble Escape / Hide", "walls")],
     ),
     (
         "goblin_minion",
@@ -49,7 +51,7 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
             ("Nimble Escape", "nat20_core::action.monster.nimble_escape"),
             ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[],
+        &[("Nimble Escape / Hide", "walls")],
     ),
     (
         "goblin_warrior",
@@ -60,7 +62,7 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
             ("Nimble Escape", "nat20_core::effect.monster.nimble_escape"),
             ("Darkvision", "nat20_core::effect.senses.darkvision_60"),
         ],
-        &[],
+        &[("Nimble Escape / Hide", "walls")],
     ),
 ];
 
@@ -79,6 +81,9 @@ const BOXES: &[&str] = &[
     "godmother",
     "none",
 ];
+
+/// Separates an entry from the clause of it that an account leaves out.
+const QUALIFIER: &str = " / ";
 
 /// The rules' XP for each Challenge Rating in the seed; at CR 0 the SRD gives
 /// 0 or 10.
@@ -425,7 +430,36 @@ fn every_block_is_accounted_for() {
                 }
             }
         }
-        for name in account.entries.keys().chain(account.dropped.keys()) {
+        // A qualified omission: a clause of a carried entry, left out to a box.
+        for (key, destination) in &account.dropped {
+            let Some((entry, clause)) = key.split_once(QUALIFIER) else {
+                continue;
+            };
+            if clause.trim().is_empty() {
+                failures.push(format!("{block}: {key} names no clause"));
+            }
+            if !names.iter().any(|name| name == entry) {
+                failures.push(format!(
+                    "{block}: {key}'s entry {entry} is not in seed row {}",
+                    account.source
+                ));
+            } else if !account.entries.contains_key(entry) {
+                failures.push(format!(
+                    "{block}: {key} qualifies {entry}, which the block does not carry"
+                ));
+            }
+            if !BOXES.contains(&destination.as_str()) {
+                failures.push(format!(
+                    "{block}: {key} is dropped to {destination}, not a box"
+                ));
+            }
+        }
+        for name in account.entries.keys().chain(
+            account
+                .dropped
+                .keys()
+                .filter(|key| !key.contains(QUALIFIER)),
+        ) {
             if !names.contains(name) {
                 failures.push(format!(
                     "{block}: {name} is not in seed row {}",
@@ -450,9 +484,7 @@ fn every_block_is_accounted_for() {
             Some(_) if landed => failures.push(format!("{id}: landed and held")),
             Some(_) => {}
             None if landed => {}
-            // Not landed yet: a later block PR lands it. B7 is the box's exit
-            // row, so it only checks the rows that are landed or held today.
-            None => {}
+            None => failures.push(format!("{id}: neither landed nor held")),
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

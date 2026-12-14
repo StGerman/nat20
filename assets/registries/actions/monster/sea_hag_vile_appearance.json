@@ -2,7 +2,7 @@
     "id": "nat20_core::action.monster.sea_hag_vile_appearance",
     "description": "Wisdom Saving Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of the hag and can see the hag's true form. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this hag's Vile Appearance for 24 hours.",
     "summary": "A beast or humanoid that starts its turn within 30 feet of the hag and can see her makes a Wisdom saving throw: frightened until its next turn on a failure, immune to her for a day on a success.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag, Vile Appearance. DC 11 is 8 + Wisdom 1 + PB 2. Not an action the hag takes: effect.monster.sea_hag_vile_appearance names it as its turn_start_aura, so it runs at the start of another creature's turn with that creature as its one target (core/src/components/effects/aura.rs). Its range, line of sight (\"can see\") and filters (Beast or Humanoid, not immune to this hag's) say whom it reaches. Illusory Appearance is not modelled, so the hag always shows her true form. The hag is the Frightened condition's applier, so its source of fear. A success lays effect.monster.sea_hag_vile_appearance_immunity (the rider on effect.monster.sea_hag_vile_appearance).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sea Hag, Vile Appearance. DC 11 is 8 + Wisdom 1 + PB 2. Not an action the hag takes: effect.monster.sea_hag_vile_appearance names it as its turn_start_aura, so it runs at the start of another creature's turn with that creature as its one target (core/src/components/effects/aura.rs). Its range, line of sight and filters (one is sees_actor, \"can see the hag's true form\": a Blinded creature, or one that sees the hag in Darkness, makes no save) (Beast or Humanoid, not immune to this hag's) say whom it reaches. Illusory Appearance is not modelled, so the hag always shows her true form. The hag is the Frightened condition's applier, so its source of fear. A success lays effect.monster.sea_hag_vile_appearance_immunity (the rider on effect.monster.sea_hag_vile_appearance).",
     "kind": {
         "standard": {
             "phases": [
@@ -40,6 +40,9 @@
             "trajectory": "ray"
         },
         "allowed_targets": [
+            {
+                "tag": "sees_actor"
+            },
             {
                 "tag": "not_self"
             },

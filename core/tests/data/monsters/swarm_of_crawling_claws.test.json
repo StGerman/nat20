@@ -22,6 +22,7 @@
     },
     "dropped": {
         "Climb Speed": "walls",
-        "Blindsight": "own-hero"
+        "Blindsight": "own-hero",
+        "Swarm / Through a Tiny Opening": "walls"
     }
 }

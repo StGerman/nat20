@@ -12,5 +12,7 @@
         "Immunity: Poisoned": "condition_immunities.poisoned",
         "Darkvision": "nat20_core::effect.senses.darkvision_120"
     },
-    "dropped": {}
+    "dropped": {
+        "Darkvision / Unimpeded by Magical Darkness": "own-hero"
+    }
 }

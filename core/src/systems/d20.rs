@@ -13,7 +13,7 @@ use crate::{
     },
     engine::{
         engine_state::EngineState,
-        event::{Event, EventKind},
+        event::{CallbackResult, Event, EventCallback, EventKind},
     },
     systems,
 };
@@ -150,6 +150,30 @@ pub fn check(engine_state: &mut EngineState, entity: Entity, dc: &D20CheckDC) ->
     check_with_action(engine_state, entity, dc, None)
 }
 
+/// `entity`'s check against `dc` (with `action`), logged, and `then` once it is
+/// settled: called with the [`EventKind::D20CheckResolved`] result and DC, after
+/// any reaction that changes the roll (Indomitable's reroll), as an effect's
+/// repeat save waits for it. With no reaction to wait for, `then` runs before this
+/// returns.
+pub fn check_then(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
+) {
+    let event = check_with_action(engine_state, entity, dc, action);
+    engine_state.process_event_with_response_callback(
+        event,
+        EventCallback::new(move |engine_state, event, _| {
+            if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind {
+                then(engine_state, result, dc);
+            }
+            CallbackResult::None
+        }),
+    );
+}
+
 #[must_use]
 pub fn check_with_action(
     engine_state: &mut EngineState,
@@ -171,14 +195,25 @@ pub fn preview_attack_roll(
     check: &mut D20Check,
 ) {
     check.set_target(target);
-    systems::effects::effects(&engine_state.world, target).on_attacked(
-        engine_state,
-        target,
-        attacker,
-        check,
-    );
-    systems::vision::apply_to_attack(engine_state, attacker, target, check);
-    systems::grapple::apply_to_attack(engine_state, attacker, target, check);
+    // An attack on the web holding `target` is made against the web, not the
+    // creature: the creature's own defences and conditions (Restrained's
+    // Advantage, its sight of the attacker) don't count, the attacker's own do
+    let at_web = check
+        .action()
+        .is_some_and(crate::components::effects::web::attacks_web);
+    if at_web {
+        systems::vision::apply_to_attack_on_object(engine_state, attacker, target, check);
+        systems::grapple::apply_to_attack(engine_state, attacker, None, check);
+    } else {
+        systems::effects::effects(&engine_state.world, target).on_attacked(
+            engine_state,
+            target,
+            attacker,
+            check,
+        );
+        systems::vision::apply_to_attack(engine_state, attacker, target, check);
+        systems::grapple::apply_to_attack(engine_state, attacker, Some(target), check);
+    }
     systems::frightened::apply_to_attack(engine_state, attacker, check);
 
     check.apply_pre_roll_hooks(engine_state, attacker);

@@ -8,6 +8,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Running Leap": "long-tail"
+        "Running Leap": "long-tail",
+        "Multiattack / Roar in Place of an Attack": "none"
     }
 }

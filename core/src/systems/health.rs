@@ -133,11 +133,53 @@ pub fn announce_damage(
     ));
 }
 
+/// Decreases the creature's Hit Point maximum by `amount` (a Death Dog's 1d10, a
+/// Specter's Life Drain), logged as [`EventKind::HitPointMaximumDecreased`] with
+/// the `roll` it came from, if a die set it. Current Hit Points above the new
+/// maximum are lost. "A creature dies if its Hit Point maximum reaches 0" (SRD
+/// 5.2.1, Damage and Healing): one whose maximum is now 0 dies, `actor` its killer.
+pub fn reduce_hit_point_maximum(
+    engine_state: &mut EngineState,
+    target: Entity,
+    amount: u32,
+    actor: Option<Entity>,
+    roll: Option<DiceSetResult>,
+) {
+    if amount == 0 {
+        return;
+    }
+    let Ok(max) = engine_state
+        .world
+        .query_one_mut::<&mut HitPoints>(target)
+        .map(|hit_points| {
+            hit_points.reduce_max(amount);
+            hit_points.max()
+        })
+    else {
+        return;
+    };
+    engine_state.process_event(Event::new(EventKind::HitPointMaximumDecreased {
+        entity: EntityIdentifier::from_world(&engine_state.world, target),
+        amount,
+        max,
+        actor: actor.map(|actor| EntityIdentifier::from_world(&engine_state.world, actor)),
+        roll,
+    }));
+    if max == 0
+        && engine_state
+            .world
+            .get::<&LifeState>(target)
+            .is_ok_and(|life_state| *life_state != LifeState::Dead)
+    {
+        die(engine_state, target, actor);
+    }
+}
+
 /// The creature loses `amount` Hit Points: not damage, so no resistance, immunity,
 /// Temporary Hit Points or concentration save meets it. Logged as
 /// [`EventKind::HitPointsLost`]. Reduced to 0 from above it, the creature falls as
-/// damage would leave it (its [`DeathPolicy`]); at 0 already it loses nothing more.
-/// A dead creature is left unchanged.
+/// damage would leave it (its [`DeathPolicy`]), its Concentration broken; at 0
+/// already it loses nothing more. A dead creature is left unchanged.
 pub fn lose_hit_points(engine_state: &mut EngineState, target: Entity, amount: u32) {
     lose(engine_state, target, amount, None);
 }
@@ -182,6 +224,10 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
         if let Ok(mut life_state) = engine_state.world.get::<&mut LifeState>(target) {
             *life_state = new_state;
         }
+        // Down at 0, it is Incapacitated: "Your Concentration ends if you have the
+        // Incapacitated condition", as it does when damage drops it (no save, as
+        // a loss calls for none)
+        systems::spells::break_concentration(engine_state, target);
         engine_state.process_event(Event::new(EventKind::LifeStateChanged {
             entity: EntityIdentifier::from_world(&engine_state.world, target),
             new_state,

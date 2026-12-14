@@ -12,14 +12,16 @@ extern crate nat20_core;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::{ActionContext, ActionResultComponent},
+        actions::action::{ActionContext, ActionResultComponent, HealingResult},
         d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageType},
+        effects::condition_immunity::ConditionImmunities,
         health::{hit_points::HitPoints, life_state::LifeState},
         id::EffectId,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         saving_throw::SavingThrowKind,
         skill::Skill,
+        spells::spellbook::Spellbook,
         time::{TimeMode, TimeStep, TurnBoundary},
     },
     engine::event::EventKind,
@@ -106,8 +108,8 @@ fn cure_wounds(scenario: &mut Scenario, target: &str) {
         .perform();
 }
 
-/// Each healing the action pipeline logged, as the result says it.
-fn healed(scenario: &Scenario) -> Vec<i32> {
+/// Each healing result the action pipeline logged.
+fn healing_results(scenario: &Scenario) -> Vec<HealingResult> {
     scenario
         .event_filter()
         .filter()
@@ -118,7 +120,7 @@ fn healed(scenario: &Scenario) -> Vec<i32> {
         })
         .flatten()
         .filter_map(|component| match component {
-            ActionResultComponent::Healing(healing) => Some(healing.healing.total()),
+            ActionResultComponent::Healing(healing) => Some(healing),
             _ => None,
         })
         .collect()
@@ -278,8 +280,12 @@ fn rotting_fist_curses_and_a_cursed_creature_regains_no_hit_points() {
     assert!(before < scenario.probe("fighter").max_hp());
     cure_wounds(&mut scenario, "fighter");
     assert_eq!(scenario.probe("fighter").hp(), before);
-    // The result says 0 healed
-    assert_eq!(healed(&scenario), vec![0]);
+    // The result keeps the roll as rolled, so a log can cite it, and says the
+    // healing was prevented
+    let results = healing_results(&scenario);
+    assert_eq!(results.len(), 1);
+    assert!(results[0].healing.total() >= 2, "{:?}", results[0]);
+    assert!(results[0].prevented);
     // The curse has no end: still there hours later
     pass_hours(&mut scenario, "fighter", 48.0);
     scenario.probe("fighter").assert_effect(CURSE);
@@ -552,6 +558,9 @@ fn a_spell_that_restores_hit_points_closes_the_wound_and_a_potion_does_not() {
         .target_entity("fighter")
         .perform();
     scenario.probe("fighter").assert_effect(WOUND);
+    // The potion may have healed the fighter to full; a spell that restores
+    // nothing leaves the wound open, so make room for the spell to heal
+    scenario.probe("fighter").damage(10, DamageType::Slashing);
     cure_wounds(&mut scenario, "fighter");
     scenario.probe("fighter").assert_no_effect(WOUND);
 }
@@ -605,4 +614,179 @@ fn the_registry_forms_read() {
     let wound =
         nat20_core::registry::registry::EffectsRegistry::get(&EffectId::from(WOUND)).unwrap();
     assert!(wound.ends_on_spell_healing && wound.on_turn_start.is_some());
+}
+
+#[test]
+fn a_creature_that_loses_hit_points_down_to_0_loses_its_concentration() {
+    // SRD 5.2.1, Concentration: "Your Concentration ends if you have the
+    // Incapacitated condition or you die." A creature at 0 Hit Points is
+    // Unconscious, so Incapacitated, whether damage or a loss (the infernal
+    // wound) took it there (Codex review finding 21)
+    let mut scenario = heroes_and("mummy");
+    scenario
+        .act("cleric", "action.bless")
+        .context_spell_level(1)
+        .target_entities(vec!["cleric"])
+        .perform();
+    scenario
+        .probe("cleric")
+        .assert_concentration("effect.spell.bless");
+    let cleric = scenario.entity("cleric");
+    systems::health::lose_hit_points(&mut scenario.engine_state, cleric, 1000);
+    assert!(matches!(
+        life_state(&scenario, "cleric"),
+        LifeState::Unconscious(_)
+    ));
+    let concentrating =
+        systems::helpers::get_component::<Spellbook>(&scenario.engine_state.world, cleric)
+            .concentration_tracker()
+            .is_concentrating();
+    assert!(!concentrating);
+    scenario
+        .probe("cleric")
+        .assert_no_effect("effect.spell.bless");
+}
+
+#[test]
+fn the_glare_s_fear_lasts_until_the_end_of_the_mummy_s_next_turn() {
+    // Codex review finding 2: "until the end of the mummy's next turn", where
+    // the glare comes on the mummy's own turn, through real turn transitions
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([0.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    // Played by the test, so the mummy's turn ends when the test says
+    scenario
+        .spawn_monster("attacker", "monster.mummy")
+        .player_controlled()
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    sturdy(&mut scenario, "fighter");
+    scenario
+        .encounter()
+        .initiative_order(vec!["attacker", "fighter"])
+        .build();
+    glare(
+        &mut scenario,
+        "attacker",
+        "fighter",
+        D20CheckOutcome::Failure,
+    );
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    // The end of the turn it glared on is not its next turn's
+    scenario.probe("attacker").end_turn();
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    scenario.probe("fighter").end_turn();
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    // The end of the mummy's next turn
+    scenario.probe("attacker").end_turn();
+    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
+}
+
+/// Makes `handle` immune to the condition `word`, as a stat block lists it.
+fn immune_to(scenario: &mut Scenario, handle: &str, word: &str) {
+    let entity = scenario.entity(handle);
+    scenario
+        .engine_state
+        .world
+        .insert_one(entity, ConditionImmunities(vec![word.to_string()]))
+        .unwrap();
+}
+
+#[test]
+fn a_second_devil_s_beard_poisons_until_the_start_of_that_devil_s_next_turn() {
+    // Codex review finding 14: each devil's poison lasts "until the start of
+    // the devil's next turn", so a second devil's hit is its own poison
+    let mut scenario = heroes_and("bearded_devil");
+    scenario
+        .spawn_monster("second", "monster.bearded_devil")
+        .position([-1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario.probe("fighter").damage(10, DamageType::Slashing);
+    let beard = devil_slot(&scenario, "Beard");
+    melee_hit(&mut scenario, "attacker", beard, "fighter");
+    melee_hit(&mut scenario, "second", beard, "fighter");
+    // The first devil's turn starts: its poison ends, the second's holds
+    turn_start_of(&mut scenario, "fighter", "attacker");
+    scenario
+        .probe("fighter")
+        .assert_effect(BEARD_POISON)
+        .assert_effect(POISONED);
+    let before = scenario.probe("fighter").hp();
+    cure_wounds(&mut scenario, "fighter");
+    assert_eq!(scenario.probe("fighter").hp(), before);
+    // The second devil's turn starts: no poison is left, and healing works
+    turn_start_of(&mut scenario, "fighter", "second");
+    scenario
+        .probe("fighter")
+        .assert_no_effect(BEARD_POISON)
+        .assert_no_effect(POISONED);
+    scenario.probe("cleric").end_turn();
+    cure_wounds(&mut scenario, "fighter");
+    assert!(scenario.probe("fighter").hp() > before);
+}
+
+#[test]
+fn a_creature_immune_to_poisoned_gets_no_beard_poison_and_regains_hit_points() {
+    // Codex review finding 17: "Until this poison ends, the target can't regain
+    // Hit Points": with no poison there is nothing to end
+    let mut scenario = heroes_and("bearded_devil");
+    immune_to(&mut scenario, "fighter", "poisoned");
+    scenario.probe("fighter").damage(10, DamageType::Slashing);
+    let beard = devil_slot(&scenario, "Beard");
+    melee_hit(&mut scenario, "attacker", beard, "fighter");
+    scenario
+        .probe("fighter")
+        .assert_no_effect(BEARD_POISON)
+        .assert_no_effect(POISONED);
+    let before = scenario.probe("fighter").hp();
+    cure_wounds(&mut scenario, "fighter");
+    assert!(scenario.probe("fighter").hp() > before);
+}
+
+#[test]
+fn ending_the_beard_s_poisoned_condition_ends_its_hold_on_healing() {
+    // The poison is the Poisoned condition: when something ends that condition
+    // (Lesser Restoration), the hold on healing goes with it
+    let mut scenario = heroes_and("bearded_devil");
+    scenario.probe("fighter").damage(10, DamageType::Slashing);
+    let beard = devil_slot(&scenario, "Beard");
+    melee_hit(&mut scenario, "attacker", beard, "fighter");
+    let fighter = scenario.entity("fighter");
+    systems::effects::end_condition(&mut scenario.engine_state, fighter, &POISONED.into());
+    scenario
+        .probe("fighter")
+        .assert_no_effect(BEARD_POISON)
+        .assert_no_effect(POISONED);
+    let before = scenario.probe("fighter").hp();
+    cure_wounds(&mut scenario, "fighter");
+    assert!(scenario.probe("fighter").hp() > before);
+}
+
+#[test]
+fn a_healing_spell_that_restores_no_hit_points_leaves_the_wound_open() {
+    // Codex review finding 24: the wound closes "after a spell restores Hit
+    // Points to the target"; on a creature at its maximum it restores none
+    let mut scenario = heroes_and("bearded_devil");
+    glaive_hit(&mut scenario, D20CheckOutcome::Failure);
+    scenario.probe("fighter").assert_effect(WOUND);
+    let fighter = scenario.entity("fighter");
+    let max = scenario.probe("fighter").max_hp();
+    scenario
+        .engine_state
+        .world
+        .insert_one(fighter, HitPoints::new(max))
+        .unwrap();
+    cure_wounds(&mut scenario, "fighter");
+    scenario.probe("fighter").assert_effect(WOUND);
+    // Hurt again, the same spell restores some and closes it
+    scenario.probe("fighter").damage(5, DamageType::Slashing);
+    scenario.probe("cleric").end_turn();
+    cure_wounds(&mut scenario, "fighter");
+    scenario.probe("fighter").assert_no_effect(WOUND);
 }

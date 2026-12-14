@@ -14,5 +14,7 @@
         "Immunity: Poisoned": "condition_immunities.poisoned",
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
-    "dropped": {}
+    "dropped": {
+        "Rotting Fist / The Hit Point Maximum Decrease Every 24 Hours": "long-tail"
+    }
 }

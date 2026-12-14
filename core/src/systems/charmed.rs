@@ -6,9 +6,11 @@
 //! The charmer is the Charmed instance's applier, as the source of fear is a
 //! Frightened instance's. An action the charmed creature takes that attacks, or
 //! that deals damage, is refused on the charmer as a target
-//! ([`EntityFilter::NotCharmer`]). Not modelled: a magical effect that deals no
-//! damage (no spell names its target as hostile yet), an area that takes the
-//! charmer in without targeting it, and the charmer's Advantage on social
+//! ([`EntityFilter::NotCharmer`]), and so is a spell that forces its target's
+//! saving throw (Hold Person, Command): a magical effect that harms without
+//! damage. A spell that helps its target (Cure Wounds, Bless) is not refused,
+//! as the clause is "Can't Harm the Charmer". Not modelled: an area that takes
+//! the charmer in without targeting it, and the charmer's Advantage on social
 //! checks, which waits for Charm Person.
 
 use hecs::{Entity, World};
@@ -22,6 +24,7 @@ use crate::{
         id::{ActionVariantId, EffectId},
     },
     engine::engine_state::EngineState,
+    registry::registry::SpellsRegistry,
     systems,
 };
 
@@ -41,12 +44,15 @@ pub fn charmers(world: &World, entity: Entity) -> Vec<Entity> {
         .collect()
 }
 
-/// Whether the action harms what it targets: an attack, or any phase that
-/// makes an attack roll or deals damage.
+/// Whether the action harms what it targets: an attack, any phase that makes
+/// an attack roll or deals damage, or a spell with a phase that forces a
+/// saving throw (a magical effect such as Hold Person's, which deals none).
 pub fn harms(action: &Action, variant: Option<&ActionVariantId>, context: &ActionContext) -> bool {
+    let spell = SpellsRegistry::get(&action.id.clone().into()).is_some();
     context.is_attack_action()
         || action.kind.phases(variant).iter().any(|phase| {
             matches!(phase.condition, ActionCondition::AttackRoll(_))
+                || (spell && matches!(phase.condition, ActionCondition::SavingThrow(_)))
                 || phase
                     .payload
                     .components()
