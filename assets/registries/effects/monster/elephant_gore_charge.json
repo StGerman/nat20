@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.elephant_gore_charge",
+    "kind": "buff",
+    "description": "If the Gore hits a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elephant, Gore: \"If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.\" A charging attack rider with Prone and no extra damage, no saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.elephant_gore",
+        "max_size": "huge",
+        "charge": {
+            "feet": 20
+        },
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Elephant's Gore (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 2d8 Piercing damage; after a charge, effect.monster.elephant_gore_charge knocks the target Prone. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.elephant_gore",
+        "name": "Gore",
+        "description": "The elephant's tusks.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "2d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -1,6 +1,6 @@
-//! The SRD bestiary's CR 4 blocks (MON-21): Archelon, Ettin, Hippopotamus and
-//! Tough Boss. The Elephant is held: its Trample targets only a creature that
-//! has the Prone condition, and core's targeting has no filter on a condition.
+//! The SRD bestiary's CR 4 blocks (MON-21): Archelon, Elephant (ENG-68 part 2,
+//! whose Trample targets only a creature that has the Prone condition), Ettin,
+//! Hippopotamus and Tough Boss.
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack's bonus, damage dice and damage type, as the engine
 //! derives them from the block, with the seed's `attacks` (B5), and tests each
@@ -12,12 +12,14 @@ mod common;
 
 use nat20_core::{
     components::{
+        ability::Ability,
         actions::action::ActionContext,
         d20::{D20CheckKind, D20CheckOutcome, RollMode},
         damage::AttackSource,
         id::EffectId,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         modifier::ModifierSource,
+        saving_throw::SavingThrowKind,
         species::CreatureSize,
         time::TimeMode,
     },
@@ -33,12 +35,14 @@ use uom::si::{
 /// Block id -> seed row.
 const CR_4: &[(&str, &str)] = &[
     ("archelon", "archelon"),
+    ("elephant", "elephant"),
     ("ettin", "ettin"),
     ("hippopotamus", "hippopotamus"),
     ("tough_boss", "tough-boss"),
 ];
 
 const PRONE: &str = "effect.condition.prone";
+const TRAMPLE: &str = "action.monster.elephant_trample";
 const SAPPED: &str = "effect.monster.ettin_morningstar_sapped";
 const PACK_TACTICS: &str = "effect.monster.pack_tactics";
 const MELEE_ATTACK_ROLL: D20CheckKind =
@@ -348,6 +352,7 @@ fn the_tough_boss_has_advantage_beside_an_ally() {
 fn the_cr_4_blocks_see_in_the_dark_as_far_as_the_srd_says() {
     for (block, feet) in [
         ("archelon", 0),
+        ("elephant", 0),
         ("ettin", 60),
         ("hippopotamus", 0),
         ("tough_boss", 0),
@@ -359,5 +364,128 @@ fn the_cr_4_blocks_see_in_the_dark_as_far_as_the_srd_says() {
             feet,
             "{block}"
         );
+    }
+}
+
+/// The radius of `handle`'s body, in meters.
+fn radius(scenario: &Scenario, handle: &str) -> f32 {
+    let (shape, _) =
+        systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
+            .unwrap();
+    shape.radius
+}
+
+/// A level 5 fighter at x = 12 meters and an elephant at `x`, each on its own
+/// turn clock.
+fn elephant_and_fighter(x: f32) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([12.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("attacker", "monster.elephant")
+        .position([x, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+/// Where the elephant stands to reach the fighter: its body and the
+/// fighter's, and half a meter (under 5 feet) between them.
+fn elephant_reach_x() -> f32 {
+    let probe = elephant_and_fighter(0.0);
+    12.0 - (radius(&probe, "attacker") + radius(&probe, "fighter") + 0.5)
+}
+
+fn trample(scenario: &mut Scenario, save: D20CheckOutcome) {
+    scenario.probe("fighter").d20_force_outcome(DEX_SAVE, save);
+    scenario
+        .probe("attacker")
+        .act(TRAMPLE)
+        .target_entity("fighter")
+        .perform();
+}
+
+const DEX_SAVE: D20CheckKind =
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Dexterity));
+
+#[test]
+fn the_elephant_makes_two_gore_attacks_and_may_still_trample() {
+    // SRD 5.2.1, Elephant: "The elephant makes two Gore attacks." Trample is a
+    // Bonus Action, outside the Multiattack.
+    let mut scenario = elephant_and_fighter(elephant_reach_x());
+    scenario.probe("fighter").apply_effect(PRONE);
+    melee(&mut scenario, D20CheckOutcome::Failure);
+    assert_eq!(scenario.probe("attacker").resource("resource.action"), 0);
+    melee(&mut scenario, D20CheckOutcome::Failure);
+    scenario
+        .event_filter()
+        .actor("attacker")
+        .action_performed("action.melee_attack")
+        .assert_event_count(2);
+    scenario
+        .probe("attacker")
+        .assert_action_unavailable("action.melee_attack")
+        .assert_action_available(TRAMPLE);
+    trample(&mut scenario, D20CheckOutcome::Failure);
+    assert_eq!(
+        scenario.probe("attacker").resource("resource.bonus_action"),
+        0
+    );
+}
+
+#[test]
+fn the_elephant_s_charge_knocks_its_target_prone() {
+    // SRD 5.2.1, Elephant, Gore: "If the target is a Huge or smaller creature
+    // and the elephant moved 20+ feet straight toward it immediately before the
+    // hit, the target has the Prone condition."
+    let end = elephant_reach_x();
+    for (walk, prone) in [(true, true), (false, false)] {
+        let mut scenario = elephant_and_fighter(if walk { end - 8.0 } else { end });
+        if walk {
+            scenario.movement("attacker", [end, 0.0, 0.0]);
+        }
+        let before = scenario.probe("fighter").hp();
+        melee(&mut scenario, D20CheckOutcome::Success);
+        let lost = before - scenario.probe("fighter").hp();
+        // 2d8 + 6 either way: the charge adds no damage
+        assert!((8..=22).contains(&lost), "charged: {walk}, lost {lost}");
+        assert_eq!(
+            scenario.probe("fighter").has_effect(PRONE),
+            prone,
+            "charged: {walk}"
+        );
+    }
+}
+
+#[test]
+fn the_elephant_tramples_only_a_prone_creature() {
+    // SRD 5.2.1, Elephant, Trample: "Dexterity Saving Throw: DC 16, one
+    // creature within 5 feet that has the Prone condition. Failure: 17 (2d10 +
+    // 6) Bludgeoning damage. Success: Half damage."
+    let mut scenario = elephant_and_fighter(elephant_reach_x());
+    scenario
+        .probe("attacker")
+        .act(TRAMPLE)
+        .target_entity("fighter")
+        .assert_perform_fails();
+    assert_eq!(
+        scenario.probe("attacker").resource("resource.bonus_action"),
+        1
+    );
+
+    for (save, low, high) in [
+        (D20CheckOutcome::Failure, 8, 26),
+        (D20CheckOutcome::Success, 4, 13),
+    ] {
+        let mut scenario = elephant_and_fighter(elephant_reach_x());
+        scenario.probe("fighter").apply_effect(PRONE);
+        let before = scenario.probe("fighter").hp();
+        trample(&mut scenario, save);
+        let lost = before - scenario.probe("fighter").hp();
+        assert!((low..=high).contains(&lost), "{save:?}: lost {lost}");
     }
 }

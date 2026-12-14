@@ -25,6 +25,7 @@ use crate::{
         },
         faction::Attitude,
         health::life_state::LifeState,
+        id::EffectId,
         species::{CreatureSize, CreatureType},
     },
     registry::serialize::{
@@ -342,6 +343,15 @@ pub enum EntityFilterDefinition {
         #[serde(default)]
         invert: bool,
     },
+    /// A creature that has this condition, e.g. `{"condition":
+    /// "nat20_core::effect.condition.prone"}` for the Elephant's Trample. With
+    /// `"by_actor": true`, only a condition the acting creature applied counts
+    /// (the Chuul's "one creature Grappled by the chuul").
+    Condition {
+        condition: EffectId,
+        #[serde(default)]
+        by_actor: bool,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -400,6 +410,14 @@ impl EntityFilterDefinition {
                     EntityFilter::Attitudes(attitudes.clone())
                 }
             }
+
+            EntityFilterDefinition::Condition {
+                condition,
+                by_actor,
+            } => EntityFilter::Condition {
+                effect: condition.clone(),
+                by_actor: *by_actor,
+            },
         }
     }
 }

@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.elephant_multiattack",
+    "kind": "buff",
+    "description": "The elephant makes two Gore attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elephant, Multiattack. Trample is a Bonus Action, not part of the Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.elephant_gore",
+                "count": 2
+            }
+        ]
+    }
+}
