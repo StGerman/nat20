@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monster.mummy_dreadful_glare_immunity",
+    "kind": "buff",
+    "description": "Immune to this mummy's Dreadful Glare for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mummy, Dreadful Glare: \"Success: The target is immune to this mummy's Dreadful Glare for 24 hours.\" Laid by the action rider effect.monster.mummy_dreadful_glare with the mummy as its applier; the glare's targets skip a creature that has it from that mummy (an inverted condition filter by_actor). Data only."
+}

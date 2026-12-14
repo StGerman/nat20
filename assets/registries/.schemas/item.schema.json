@@ -301,7 +301,7 @@
                     ]
                 },
                 {
-                    "description": "A creature that has this condition, e.g. `{\"condition\":\n\"nat20_core::effect.condition.prone\"}` for the Elephant's Trample. With\n`\"by_actor\": true`, only a condition the acting creature applied counts\n(the Chuul's \"one creature Grappled by the chuul\").",
+                    "description": "A creature that has this condition, e.g. `{\"condition\":\n\"nat20_core::effect.condition.prone\"}` for the Elephant's Trample. With\n`\"by_actor\": true`, only a condition the acting creature applied counts\n(the Chuul's \"one creature Grappled by the chuul\"). With `\"invert\": true`, a\ncreature that does not have it (the Mummy's Dreadful Glare skips a\ncreature immune to this mummy's glare).",
                     "type": "object",
                     "properties": {
                         "by_actor": {
@@ -310,6 +310,10 @@
                         },
                         "condition": {
                             "$ref": "#/definitions/EffectId"
+                        },
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     "required": [

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.monster.infernal_wound",
+    "kind": "debuff",
+    "description": "An infernal wound: the creature loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the creature, or after it or a creature within 5 feet of it takes an action to stanch the wound with a successful DC 12 Wisdom (Medicine) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Infernal Glaive: \"While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.\" Hit Point loss, not damage. The minute is the rider's lifetime; the stanch is action.stanch_infernal_wound, which every creature has.",
+    "hit_point_loss_at_turn_start": "1d10",
+    "ends_on_spell_healing": true
+}

@@ -302,11 +302,15 @@ pub fn on_rest_end(
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Long));
                 // "If your Hit Point maximum was reduced, it returns to normal"
                 // (SRD 5.2.1), before the rest heals up to it
-                if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
+                // unless an effect holds it there (the Mummy's curse)
+                if !systems::health::holds_hit_point_maximum(world, entity)
+                    && let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity)
+                {
                     hit_points.restore_max();
                 }
-                // A swarm regains no Hit Points (systems::swarm)
-                let new_life_state = if systems::swarm::is_swarm(world, entity) {
+                // A swarm, or a creature an effect keeps from it, regains no Hit
+                // Points (systems::swarm, systems::health::cant_regain_hit_points)
+                let new_life_state = if systems::health::cant_regain_hit_points(world, entity) {
                     None
                 } else {
                     systems::health::heal_full(world, entity)

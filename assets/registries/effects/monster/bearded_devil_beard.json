@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.bearded_devil_beard",
+    "kind": "buff",
+    "description": "If the Beard hits, the target has the Poisoned condition until the start of the devil's next turn, and can't regain Hit Points until this poison ends.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil, Beard. No saving throw: every hit lays effect.monster.bearded_devil_beard_poison until the start of the devil's next turn.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.bearded_devil_beard",
+        "effect": "nat20_core::effect.monster.bearded_devil_beard_poison",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "start",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

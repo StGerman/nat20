@@ -1262,7 +1262,7 @@
                     ]
                 },
                 {
-                    "description": "A creature that has this condition, e.g. `{\"condition\":\n\"nat20_core::effect.condition.prone\"}` for the Elephant's Trample. With\n`\"by_actor\": true`, only a condition the acting creature applied counts\n(the Chuul's \"one creature Grappled by the chuul\").",
+                    "description": "A creature that has this condition, e.g. `{\"condition\":\n\"nat20_core::effect.condition.prone\"}` for the Elephant's Trample. With\n`\"by_actor\": true`, only a condition the acting creature applied counts\n(the Chuul's \"one creature Grappled by the chuul\"). With `\"invert\": true`, a\ncreature that does not have it (the Mummy's Dreadful Glare skips a\ncreature immune to this mummy's glare).",
                     "type": "object",
                     "properties": {
                         "by_actor": {
@@ -1271,6 +1271,10 @@
                         },
                         "condition": {
                             "$ref": "#/definitions/EffectId"
+                        },
+                        "invert": {
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     "required": [
@@ -1342,6 +1346,11 @@
                     "description": "A rider decreased a creature's Hit Point maximum (the Specter's Life Drain:\n\"its Hit Point maximum decreases by an amount equal to the damage taken\").",
                     "type": "string",
                     "const": "hit_point_maximum_decreased"
+                },
+                {
+                    "description": "A creature lost Hit Points, not to damage (the infernal wound: \"the target\nloses 5 (1d10) Hit Points at the start of each of its turns\"): no\nresistance or Temporary Hit Points met it.",
+                    "type": "string",
+                    "const": "hit_points_lost"
                 },
                 {
                     "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",

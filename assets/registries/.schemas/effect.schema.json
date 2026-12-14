@@ -33,6 +33,10 @@
             ],
             "default": null
         },
+        "cant_regain_hit_points": {
+            "description": "While the effect lasts the creature can't regain Hit Points (the Mummy's\ncurse: \"While cursed, the target can't regain Hit Points\"; the Bearded\nDevil's Beard: \"Until this poison ends, the target can't regain Hit\nPoints\"): healing restores nothing and is logged as 0",
+            "type": "boolean"
+        },
         "children": {
             "type": "array",
             "default": [],
@@ -50,6 +54,25 @@
             "items": {
                 "$ref": "#/definitions/EffectEndCondition"
             }
+        },
+        "ends_on_spell_healing": {
+            "description": "A spell that restores Hit Points to the creature ends the effect (the\nBearded Devil's infernal wound: \"The wound closes [...] after a spell\nrestores Hit Points to the target\")",
+            "type": "boolean"
+        },
+        "hit_point_loss_at_turn_start": {
+            "description": "The creature loses this many Hit Points at the start of each of its turns\nwhile the effect lasts (the infernal wound: \"the target loses 5 (1d10) Hit\nPoints at the start of each of its turns\"). Hit Point loss, not damage:\nno resistance, Temporary Hit Points or concentration save meets it",
+            "type": [
+                "string",
+                "null"
+            ],
+            "examples": [
+                "1d8",
+                "2d6"
+            ]
+        },
+        "holds_hit_point_maximum": {
+            "description": "While the effect lasts a Long Rest doesn't return the creature's decreased\nHit Point maximum to normal (the Mummy's curse: \"its Hit Point maximum\ndoesn't return to normal when finishing a Long Rest\")",
+            "type": "boolean"
         },
         "id": {
             "$ref": "#/definitions/EffectId"
@@ -365,6 +388,17 @@
                 "hit_point_maximum_drain": {
                     "description": "When true a failed save decreases the target's Hit Point maximum by the\ndamage the action dealt it (\"the target's Hit Point maximum decreases by\nan amount equal to the damage taken\")",
                     "type": "boolean"
+                },
+                "on_success": {
+                    "description": "The effect a successful save lays on the target, the actor its applier\n(the Mummy's Dreadful Glare: \"Success: The target is immune to this\nmummy's Dreadful Glare for 24 hours\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/RiderEffect"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 }
             },
             "required": [
@@ -461,6 +495,10 @@
                         "null"
                     ],
                     "format": "int32"
+                },
+                "dies_at_zero_hit_points": {
+                    "description": "When true a creature this hit reduces to 0 Hit Points dies outright, where\nit would fall Unconscious (the Mummy's Rotting Fist: \"A creature dies and\nturns to dust if reduced to 0 Hit Points by this attack\"); past the size\nand type limits, and not guarded by a saving throw",
+                    "type": "boolean"
                 },
                 "effect": {
                     "description": "The effect the rider applies, e.g. `effect.condition.paralyzed`; none for a\nrider that only changes the damage (the Goat's Ram)",
@@ -1440,6 +1478,11 @@
                     "const": "hit_point_maximum_decreased"
                 },
                 {
+                    "description": "A creature lost Hit Points, not to damage (the infernal wound: \"the target\nloses 5 (1d10) Hit Points at the start of each of its turns\"): no\nresistance or Temporary Hit Points met it.",
+                    "type": "string",
+                    "const": "hit_points_lost"
+                },
+                {
                     "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
                     "type": "string",
                     "const": "recharge_rolled"
@@ -1779,6 +1822,32 @@
             "required": [
                 "dice",
                 "damage_type"
+            ]
+        },
+        "RiderEffect": {
+            "description": "An effect a rider lays, and how long it lasts.",
+            "type": "object",
+            "properties": {
+                "effect": {
+                    "description": "The effect, e.g. `effect.monster.mummy_dreadful_glare_immunity`",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "lifetime": {
+                    "description": "How long it lasts, e.g. 24 hours",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectLifetimeTemplate"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "effect",
+                "lifetime"
             ]
         },
         "SaveAgainst": {

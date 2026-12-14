@@ -190,6 +190,12 @@ impl HitPoints {
         removed_temp_hp_source
     }
 
+    /// Loses `amount` Hit Points, not to damage: Temporary Hit Points are left
+    /// as they are. Never below 0.
+    pub(crate) fn lose(&mut self, amount: u32) {
+        self.current = self.current.saturating_sub(amount);
+    }
+
     pub(crate) fn heal(&mut self, amount: u32) {
         self.current = (self.current + amount).min(self.max());
     }

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.bearded_devil_armor_class",
+    "kind": "buff",
+    "description": "The Bearded Devil's Armor Class is 13, 1 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bearded Devil: AC 13 with no Gear. The +1 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+1"
+        }
+    ]
+}

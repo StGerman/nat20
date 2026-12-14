@@ -5,7 +5,8 @@
         "nat20_core::action.dodge",
         "nat20_core::action.help.assist_ability_check",
         "nat20_core::action.help.assist_attack_roll",
-        "nat20_core::action.help.stabilize"
+        "nat20_core::action.help.stabilize",
+        "nat20_core::action.stanch_infernal_wound"
     ],
     "loadout_attack_actions": [
         "nat20_core::action.melee_attack",

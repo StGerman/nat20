@@ -1,7 +1,6 @@
 //! The SRD bestiary's fear and swarms (MON-23): Quasit (CR 1), Swarm of
-//! Crawling Claws (CR 3) and Swarm of Venomous Snakes (CR 2). The Mummy is
-//! held (B7): its Multiattack uses Dreadful Glare, a non-attack action, and its
-//! Rotting Fist curse has no part in core.
+//! Crawling Claws (CR 3) and Swarm of Venomous Snakes (CR 2). The Mummy landed
+//! with ENG-68 parts 9 and 10 (`srd_bestiary_cr_3.rs`, `curse_and_wound.rs`).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack and save action with the seed (B5), and tests each
 //! action or trait that lays a condition or uses a rule of the box (B6).

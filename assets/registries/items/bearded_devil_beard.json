@@ -1,0 +1,22 @@
+{
+    "_comment": "Monster weapon: the Bearded Devil's Beard (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 1d8 + 3 Piercing from Strength 16 and PB +2. The poison is the rider effect.monster.bearded_devil_beard. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.bearded_devil_beard",
+        "name": "Beard",
+        "description": "The devil's barbed beard.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

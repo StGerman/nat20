@@ -168,6 +168,12 @@ pub struct AttackRiderDefinition {
     /// amount equal to the damage taken"); with a saving throw, only on a failure
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hit_point_maximum_drain: bool,
+    /// When true a creature this hit reduces to 0 Hit Points dies outright, where
+    /// it would fall Unconscious (the Mummy's Rotting Fist: "A creature dies and
+    /// turns to dust if reduced to 0 Hit Points by this attack"); past the size
+    /// and type limits, and not guarded by a saving throw
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dies_at_zero_hit_points: bool,
     /// The hit grants one more attack, against the same target and costing no
     /// Action (the Allosaurus's Claws: "and the allosaurus can make one Bite
     /// attack against it"); past the size and type limits and the charge, and not
@@ -349,6 +355,7 @@ impl AttackRiderDefinition {
         self.effect_and_lifetime();
         assert!(
             self.effect.is_some()
+                || self.dies_at_zero_hit_points
                 || self.damage.is_some()
                 || self.push.is_some()
                 || self.drains()
@@ -504,6 +511,11 @@ impl AttackRiderDefinition {
         }
         let target = result.target.id();
         if self.is_exempt(engine_state, target) {
+            return;
+        }
+        if self.dies_at_zero_hit_points && reduced_to_zero(result) {
+            // Dies outright, where it would fall Unconscious
+            systems::health::die(engine_state, target, Some(actor));
             return;
         }
         let effect = self.effect_and_lifetime();
@@ -723,6 +735,18 @@ fn drain_ability(
 
 /// Decreases the target's Hit Point maximum by the damage the hit dealt it, after
 /// resistances and immunities; nothing when it took none.
+/// Whether the hit's damage reduced its target to 0 Hit Points and left it
+/// Unconscious: it had more before, so it starts its Death Saving Throws afresh.
+fn reduced_to_zero(result: &ActionResult) -> bool {
+    result.components.iter().any(|component| {
+        matches!(
+            component,
+            ActionResultComponent::Damage(damage)
+                if damage.new_life_state == Some(LifeState::unconscious())
+        )
+    })
+}
+
 pub(crate) fn drain_hit_point_maximum(
     engine_state: &mut EngineState,
     actor: Entity,

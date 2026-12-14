@@ -346,11 +346,15 @@ pub enum EntityFilterDefinition {
     /// A creature that has this condition, e.g. `{"condition":
     /// "nat20_core::effect.condition.prone"}` for the Elephant's Trample. With
     /// `"by_actor": true`, only a condition the acting creature applied counts
-    /// (the Chuul's "one creature Grappled by the chuul").
+    /// (the Chuul's "one creature Grappled by the chuul"). With `"invert": true`, a
+    /// creature that does not have it (the Mummy's Dreadful Glare skips a
+    /// creature immune to this mummy's glare).
     Condition {
         condition: EffectId,
         #[serde(default)]
         by_actor: bool,
+        #[serde(default)]
+        invert: bool,
     },
 }
 
@@ -414,10 +418,20 @@ impl EntityFilterDefinition {
             EntityFilterDefinition::Condition {
                 condition,
                 by_actor,
-            } => EntityFilter::Condition {
-                effect: condition.clone(),
-                by_actor: *by_actor,
-            },
+                invert,
+            } => {
+                if *invert {
+                    EntityFilter::NotCondition {
+                        effect: condition.clone(),
+                        by_actor: *by_actor,
+                    }
+                } else {
+                    EntityFilter::Condition {
+                        effect: condition.clone(),
+                        by_actor: *by_actor,
+                    }
+                }
+            }
         }
     }
 }
