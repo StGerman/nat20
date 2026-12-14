@@ -1,0 +1,28 @@
+{
+    "_comment": "Monster weapon: the Wight's Necrotic Bow (SRD 5.2.1, CC-BY-4.0), +4, range 150/600 ft. (45.72 / 182.88 m), 1d8 + 2 Piercing from Dexterity 14 and PB +2, plus 1d8 Necrotic; the stat block's attack has no Ammunition. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.wight_necrotic_bow",
+        "name": "Necrotic Bow",
+        "description": "The wight's bow, its arrows cold with necrotic energy.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Range (45.72 / 182.88 m)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ],
+        [
+            "1d8",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

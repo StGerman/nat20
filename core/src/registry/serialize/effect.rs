@@ -14,6 +14,7 @@ use crate::{
             DamageRoll, DamageRollResult,
         },
         effects::{
+            action_rider::ActionRiderDefinition,
             attack_rider::AttackRiderDefinition,
             effect::{
                 Effect, EffectEndCondition, EffectEntiyReference, EffectGrantedAction,
@@ -188,6 +189,12 @@ pub struct EffectDefinition {
     /// DC, and on a failure it gets the effect for its lifetime
     #[serde(default)]
     pub attack_rider: Option<AttackRiderDefinition>,
+
+    /// A rider bound to one of the creature's save actions, e.g. the Wight's Life
+    /// Drain: on a failed save against the named action the target's Hit Point
+    /// maximum decreases by the damage the action dealt it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_rider: Option<ActionRiderDefinition>,
 
     /// A Rampage (the Giant Hyena's: "Immediately after dealing damage to a creature
     /// that was already Bloodied, the hyena can move up to half its Speed, and it
@@ -454,6 +461,12 @@ impl From<EffectDefinition> for Effect {
             hooks.extend(
                 definition
                     .attack_rider
+                    .as_ref()
+                    .map(|rider| rider.on_action_result(&effect_id)),
+            );
+            hooks.extend(
+                definition
+                    .action_rider
                     .as_ref()
                     .map(|rider| rider.on_action_result(&effect_id)),
             );

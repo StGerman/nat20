@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.chuul_pincer_grapple",
+    "kind": "buff",
+    "description": "If the Pincer hits a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of two pincers.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Chuul, Pincer. Two pincers hold two creatures, as the Giant Crab's two claws; holding two, the Pincer can target only one of them. Core does not track which pincer holds whom: a grapple is the chuul's.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.chuul_pincer",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 14,
+            "holds": 2
+        }
+    }
+}

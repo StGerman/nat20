@@ -9,6 +9,17 @@
 //! An attack with a weapon that has none left still costs the action, which is
 //! spent, so it can't be made. Like Extra Attack, the charges lapse at the start
 //! of the creature's next turn.
+//!
+//! A Multiattack may also take uses of named actions (ENG-68 part 5): "The snake
+//! makes one Bite attack and uses Constrict", "two Pincer attacks and uses
+//! Paralyzing Tentacles". Each listed action is one more part of the
+//! Multiattack, made with a charge in place of the action like an attack, and
+//! starts the Multiattack when it spends the action itself. A use that
+//! `replaces_attack` stands in for one of the attacks instead ("It can replace
+//! one attack with a use of Life Drain"): it counts against the attacks, so the
+//! Multiattack makes no more parts with it than without it. `total` caps the
+//! attacks over all listed weapons ("two attacks, using Necrotic Sword or
+//! Necrotic Bow in any combination"); with none, it is the sum of their counts.
 
 use std::{str::FromStr, sync::Arc};
 
@@ -20,7 +31,7 @@ use crate::{
     components::{
         actions::action::ActionContext,
         effects::hooks::{ActionHook, ResourceCostHook, TurnStartHook},
-        id::{EffectId, ItemId, ResourceId},
+        id::{ActionId, EffectId, ItemId, ResourceId},
         modifier::ModifierSource,
         resource::{
             ResourceAmount, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
@@ -35,10 +46,67 @@ use crate::{
 const ACTION: &str = "nat20_core::resource.action";
 const EXTRA_ATTACK: &str = "nat20_core::resource.extra_attack";
 
-/// The attacks a Multiattack is made of, e.g. one Bite and one Claw.
+/// The attacks a Multiattack is made of, e.g. one Bite and one Claw, and the uses
+/// of named actions it takes, e.g. Constrict.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct MultiattackDefinition {
+    #[serde(default)]
     pub attacks: Vec<MultiattackAttack>,
+    /// How many attacks the Multiattack makes in all, with the listed weapons in
+    /// any combination ("two attacks, using Necrotic Sword or Necrotic Bow in any
+    /// combination"); the sum of the attacks' counts when absent
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total: Option<u8>,
+    /// The uses of named actions the Multiattack takes ("and uses Constrict") or
+    /// may take in place of an attack ("It can replace one attack with a use of
+    /// Life Drain")
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<MultiattackAction>,
+}
+
+/// One named action of a Multiattack: the action, how many times the
+/// Multiattack uses it, and whether each use replaces an attack.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct MultiattackAction {
+    pub action: ActionId,
+    #[serde(default = "one")]
+    pub count: u8,
+    /// When true a use takes the place of one of the attacks and the Multiattack
+    /// makes one attack fewer ("It can replace one attack with a use of Life
+    /// Drain"); when false it is made besides the attacks ("and uses Constrict")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub replaces_attack: bool,
+}
+
+/// What one action of a creature is to a Multiattack: an attack with a listed
+/// weapon, or a use of a listed action.
+#[derive(Debug, Clone)]
+enum Part {
+    Weapon(ItemId),
+    Action {
+        action: ActionId,
+        replaces_attack: bool,
+    },
+}
+
+impl Part {
+    /// The scratchpad key of how many of this part have been made.
+    fn key(&self, key_prefix: &str) -> String {
+        match self {
+            Part::Weapon(weapon) => format!("{key_prefix}{weapon}"),
+            Part::Action { action, .. } => format!("{key_prefix}{action}"),
+        }
+    }
+
+    /// Whether the part counts against the attacks.
+    fn is_attack(&self) -> bool {
+        match self {
+            Part::Weapon(_) => true,
+            Part::Action {
+                replaces_attack, ..
+            } => *replaces_attack,
+        }
+    }
 }
 
 /// One named attack of a Multiattack: the weapon item it is made with and how
@@ -62,8 +130,22 @@ pub struct MultiattackHooks {
 }
 
 impl MultiattackDefinition {
+    /// How many attacks the Multiattack makes.
+    fn attack_total(&self) -> u8 {
+        self.total
+            .unwrap_or_else(|| self.attacks.iter().map(|attack| attack.count).sum())
+    }
+
+    /// How many parts the Multiattack makes: its attacks and the uses of actions
+    /// made besides them.
     fn total(&self) -> u8 {
-        self.attacks.iter().map(|attack| attack.count).sum()
+        self.attack_total()
+            + self
+                .actions
+                .iter()
+                .filter(|action| !action.replaces_attack)
+                .map(|action| action.count)
+                .sum::<u8>()
     }
 
     fn count(&self, weapon: &ItemId) -> u8 {
@@ -72,6 +154,56 @@ impl MultiattackDefinition {
             .filter(|attack| &attack.weapon == weapon)
             .map(|attack| attack.count)
             .sum()
+    }
+
+    fn part_count(&self, part: &Part) -> u8 {
+        match part {
+            Part::Weapon(weapon) => self.count(weapon),
+            Part::Action { action, .. } => self
+                .actions
+                .iter()
+                .filter(|listed| &listed.action == action)
+                .map(|listed| listed.count)
+                .sum(),
+        }
+    }
+
+    /// The part the action is of this Multiattack: an attack with a listed weapon,
+    /// or a listed action.
+    fn part(
+        &self,
+        engine_state: &EngineState,
+        entity: Entity,
+        action_id: &ActionId,
+        context: &ActionContext,
+    ) -> Option<Part> {
+        if let Some(weapon) = listed_weapon(engine_state, self, entity, context) {
+            return Some(Part::Weapon(weapon));
+        }
+        self.actions
+            .iter()
+            .find(|listed| &listed.action == action_id)
+            .map(|listed| Part::Action {
+                action: listed.action.clone(),
+                replaces_attack: listed.replaces_attack,
+            })
+    }
+
+    /// Whether the Multiattack has this part left to make: its own count, and,
+    /// for an attack, the attacks in all.
+    fn has_left(
+        &self,
+        engine_state: &EngineState,
+        entity: Entity,
+        part: &Part,
+        key_prefix: &str,
+    ) -> bool {
+        let made_part = made(engine_state, entity, &part.key(key_prefix));
+        if i32::from(self.part_count(part)) <= made_part {
+            return false;
+        }
+        !part.is_attack()
+            || i32::from(self.attack_total()) > made(engine_state, entity, &attacks_key(key_prefix))
     }
 
     pub fn hooks(&self, effect_id: &EffectId) -> MultiattackHooks {
@@ -86,7 +218,8 @@ impl MultiattackDefinition {
             let source = ModifierSource::Effect(effect_id.clone());
             Arc::new(move |engine_state, data| {
                 let actor = data.actor.id();
-                let Some(weapon) = listed_weapon(engine_state, &definition, actor, &data.context)
+                let Some(part) =
+                    definition.part(engine_state, actor, &data.action_id, &data.context)
                 else {
                     return;
                 };
@@ -119,10 +252,18 @@ impl MultiattackDefinition {
                     // opportunity attack: not part of the Multiattack
                     return;
                 }
-                let key = format!("{key_prefix}{weapon}");
-                let made = made(engine_state, actor, &key);
-                systems::helpers::get_component_mut::<Scratchpad>(&mut engine_state.world, actor)
+                let mut keys = vec![part.key(&key_prefix)];
+                if part.is_attack() {
+                    keys.push(attacks_key(&key_prefix));
+                }
+                for key in keys {
+                    let made = made(engine_state, actor, &key);
+                    systems::helpers::get_component_mut::<Scratchpad>(
+                        &mut engine_state.world,
+                        actor,
+                    )
                     .insert(key, made + 1);
+                }
             })
         };
 
@@ -130,19 +271,18 @@ impl MultiattackDefinition {
             let definition = self.clone();
             let (action, extra_attack) = (action.clone(), extra_attack.clone());
             let key_prefix = key_prefix.clone();
-            Arc::new(move |engine_state, entity, _action_id, context, cost| {
+            Arc::new(move |engine_state, entity, action_id, context, cost| {
                 if !cost.contains_key(&action) {
                     return;
                 }
-                let Some(weapon) = listed_weapon(engine_state, &definition, entity, context) else {
+                let Some(part) = definition.part(engine_state, entity, action_id, context) else {
                     return;
                 };
                 let charge = ResourceAmount::Flat(1);
                 let has_charge =
                     systems::helpers::get_component::<ResourceMap>(&engine_state.world, entity)
                         .can_afford(&extra_attack, &charge);
-                let made = made(engine_state, entity, &format!("{key_prefix}{weapon}"));
-                if has_charge && i32::from(definition.count(&weapon)) > made {
+                if has_charge && definition.has_left(engine_state, entity, &part, &key_prefix) {
                     cost.replace_resource(&action, &extra_attack, &charge);
                 }
             })
@@ -178,7 +318,12 @@ fn listed_weapon(
     (definition.count(weapon) > 0).then(|| weapon.clone())
 }
 
-/// How many attacks with the weapon under `key` this Multiattack has made.
+/// The scratchpad key of how many attacks this Multiattack has made in all.
+fn attacks_key(key_prefix: &str) -> String {
+    format!("{key_prefix}attacks")
+}
+
+/// How many parts under `key` this Multiattack has made.
 fn made(engine_state: &EngineState, entity: Entity, key: &str) -> i32 {
     systems::helpers::get_component::<Scratchpad>(&engine_state.world, entity)
         .get::<i32>(key)
@@ -226,6 +371,8 @@ mod tests {
         let bite = ItemId::new("nat20_core", "item.brown_bear_bite");
         let claw = ItemId::new("nat20_core", "item.brown_bear_claw");
         let definition = MultiattackDefinition {
+            total: None,
+            actions: vec![],
             attacks: vec![
                 MultiattackAttack {
                     weapon: claw,

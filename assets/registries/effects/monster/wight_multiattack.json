@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::effect.monster.wight_multiattack",
+    "kind": "buff",
+    "description": "The wight makes two attacks, using Necrotic Sword or Necrotic Bow in any combination. It can replace one attack with a use of Life Drain.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wight, Multiattack. Two attacks in all (total), each weapon up to both; Life Drain once, in place of one of them.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.wight_necrotic_sword",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.wight_necrotic_bow",
+                "count": 2
+            }
+        ],
+        "total": 2,
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.wight_life_drain",
+                "count": 1,
+                "replaces_attack": true
+            }
+        ]
+    }
+}

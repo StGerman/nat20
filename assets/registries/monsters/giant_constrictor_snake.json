@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::monster.giant_constrictor_snake",
+    "name": "Giant Constrictor Snake",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Constrictor Snake. AC 12 is 10 + Dex 2 with no armour. Bite +6, reach 10 ft., and 2d6 + 4 Piercing from Strength and PB +2. Constrict (DC 14 Strength save by a Large or smaller creature within 10 feet, 2d8 + 4 Bludgeoning and Grappled, escape DC 14) is action.monster.giant_constrictor_snake_constrict. Multiattack (one Bite attack and Constrict) is effect.monster.giant_constrictor_snake_multiattack. Perception +2 is proficiency. The Swim Speed and Blindsight 10 ft. are out of scope.",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 60,
+        "dice": "8d12 + 8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_constrictor_snake_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.giant_constrictor_snake_constrict"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_constrictor_snake_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

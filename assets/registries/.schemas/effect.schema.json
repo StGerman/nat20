@@ -3,6 +3,17 @@
     "title": "EffectDefinition",
     "type": "object",
     "properties": {
+        "action_rider": {
+            "description": "A rider bound to one of the creature's save actions, e.g. the Wight's Life\nDrain: on a failed save against the named action the target's Hit Point\nmaximum decreases by the damage the action dealt it",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ActionRiderDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "actions": {
             "type": "array",
             "default": [],
@@ -337,6 +348,27 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "ActionRiderDefinition": {
+            "description": "What a failed saving throw against one of the creature's actions does besides\nthe action's payload.",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "The action whose failed saves carry the rider, e.g. the Wight's Life Drain",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        }
+                    ]
+                },
+                "hit_point_maximum_drain": {
+                    "description": "When true a failed save decreases the target's Hit Point maximum by the\ndamage the action dealt it (\"the target's Hit Point maximum decreases by\nan amount equal to the damage taken\")",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "action"
             ]
         },
         "ActionUsabilityHookDefinition": {
@@ -1497,6 +1529,29 @@
                 "dim_feet"
             ]
         },
+        "MultiattackAction": {
+            "description": "One named action of a Multiattack: the action, how many times the\nMultiattack uses it, and whether each use replaces an attack.",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "$ref": "#/definitions/ActionId"
+                },
+                "count": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "default": 1,
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "replaces_attack": {
+                    "description": "When true a use takes the place of one of the attacks and the Multiattack\nmakes one attack fewer (\"It can replace one attack with a use of Life\nDrain\"); when false it is made besides the attacks (\"and uses Constrict\")",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "action"
+            ]
+        },
         "MultiattackAttack": {
             "description": "One named attack of a Multiattack: the weapon item it is made with and how\nmany times the Multiattack makes it.",
             "type": "object",
@@ -1517,19 +1572,34 @@
             ]
         },
         "MultiattackDefinition": {
-            "description": "The attacks a Multiattack is made of, e.g. one Bite and one Claw.",
+            "description": "The attacks a Multiattack is made of, e.g. one Bite and one Claw, and the uses\nof named actions it takes, e.g. Constrict.",
             "type": "object",
             "properties": {
+                "actions": {
+                    "description": "The uses of named actions the Multiattack takes (\"and uses Constrict\") or\nmay take in place of an attack (\"It can replace one attack with a use of\nLife Drain\")",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/MultiattackAction"
+                    }
+                },
                 "attacks": {
                     "type": "array",
+                    "default": [],
                     "items": {
                         "$ref": "#/definitions/MultiattackAttack"
                     }
+                },
+                "total": {
+                    "description": "How many attacks the Multiattack makes in all, with the listed weapons in\nany combination (\"two attacks, using Necrotic Sword or Necrotic Bow in any\ncombination\"); the sum of the attacks' counts when absent",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 }
-            },
-            "required": [
-                "attacks"
-            ]
+            }
         },
         "PostDamageMitigationHookDefinition": {
             "anyOf": [
