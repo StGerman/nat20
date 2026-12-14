@@ -198,6 +198,10 @@ pub enum EventKind {
         amount: u32,
         /// Its Hit Points after the loss
         current: u32,
+        /// The roll the loss came from (the wound's 1d10), so a log can cite it;
+        /// `None` for a loss no die set (the Sea Hag's Death Glare drops a creature
+        /// to 0)
+        roll: Option<DiceSetResult>,
     },
     /// The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it
     /// is spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the

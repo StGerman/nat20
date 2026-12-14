@@ -517,6 +517,22 @@ fn the_wound_loses_1d10_hit_points_at_the_start_of_each_turn_for_a_minute() {
     logged.sort_unstable();
     losses.sort_unstable();
     assert_eq!(logged, losses);
+    // Each loss carries the 1d10 it came from, so a log can cite the roll
+    let rolls: Vec<_> = scenario
+        .event_filter()
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::HitPointsLost { amount, roll, .. } => Some((*amount, roll.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(rolls.len(), 10);
+    for (amount, roll) in rolls {
+        let roll = roll.expect("the wound's loss carries its roll");
+        assert_eq!(roll.dice().to_string(), "1d10");
+        assert_eq!(roll.total(), amount);
+    }
 }
 
 #[test]

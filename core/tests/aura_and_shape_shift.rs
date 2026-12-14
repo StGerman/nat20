@@ -177,6 +177,17 @@ fn death_glare_drops_a_frightened_creature_at_20_hit_points_or_fewer_to_0() {
         .iter()
         .any(|event| matches!(event.kind, EventKind::HitPointsLost { amount: 20, .. }));
     assert!(lost);
+    // One fall, logged once: the loss's own, not again for the action's result
+    let fighter = scenario.entity("fighter");
+    let falls = scenario
+        .event_filter()
+        .filter()
+        .iter()
+        .filter(|event| {
+            matches!(&event.kind, EventKind::LifeStateChanged { entity, .. } if entity.id() == fighter)
+        })
+        .count();
+    assert_eq!(falls, 1);
 }
 
 #[test]
