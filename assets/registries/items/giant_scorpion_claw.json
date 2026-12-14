@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Giant Scorpion's Claw (SRD 5.2.1, CC-BY-4.0), +5 and 1d6 + 3 from Strength 16 and PB +2. Its grapple is effect.monster.giant_scorpion_claw_grapple on the block. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.giant_scorpion_claw",
+        "name": "Claw",
+        "description": "The giant scorpion's pincers.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

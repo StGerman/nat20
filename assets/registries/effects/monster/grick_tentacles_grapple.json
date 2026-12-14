@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.grick_tentacles_grapple",
+    "kind": "buff",
+    "description": "If the Tentacles hit a Medium or smaller creature, it has the Grappled condition (escape DC 12) from all four tentacles.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Grick, Tentacles. All four tentacles hold one creature; holding one, the Tentacles can target only that one.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.grick_tentacles",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 12
+        }
+    }
+}

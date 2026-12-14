@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.giant_scorpion_multiattack",
+    "kind": "buff",
+    "description": "The scorpion makes two Claw attacks and one Sting attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Scorpion, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.giant_scorpion_claw",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.giant_scorpion_sting",
+                "count": 1
+            }
+        ]
+    }
+}

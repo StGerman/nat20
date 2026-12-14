@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.giant_scorpion",
+    "name": "Giant Scorpion",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Scorpion. AC 15 is 10 + Dex 1 + 4 from effect.monster.giant_scorpion_armor_class (no Gear). Claw +5 and 1d6 + 3 Bludgeoning, Sting +5 and 1d8 + 3 Piercing plus 2d10 Poison, from Strength and PB +2; Claw is held in the main hand and Sting in the off hand. Multiattack (two Claws and one Sting) is effect.monster.giant_scorpion_multiattack; the Claw's grapple (Large or smaller, escape DC 13, two claws) is effect.monster.giant_scorpion_claw_grapple. Blindsight 60 ft. is out of scope.",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 52,
+        "dice": "7d10 + 14"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 15,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 3
+    },
+    "gear": [
+        "nat20_core::item.giant_scorpion_claw",
+        "nat20_core::item.giant_scorpion_sting"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_scorpion_armor_class",
+        "nat20_core::effect.monster.giant_scorpion_multiattack",
+        "nat20_core::effect.monster.giant_scorpion_claw_grapple"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.grick",
+    "name": "Grick",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Grick. AC 14 is 10 + Dex 2 + 2 from effect.monster.grick_armor_class (no Gear). Beak +4 and 2d6 + 2 Piercing, Tentacles +4 and 1d10 + 2 Slashing, from Strength and PB +2; Beak is held in the main hand and Tentacles in the off hand. Multiattack (one Beak and one Tentacles) is effect.monster.grick_multiattack; the Tentacles' grapple (Medium or smaller, escape DC 12) is effect.monster.grick_tentacles_grapple. Stealth +4 is proficiency. Darkvision 60 ft. is effect.senses.darkvision_60. The Climb Speed is out of scope.",
+    "size": "medium",
+    "creature_type": "aberration",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 54,
+        "dice": "12d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 3,
+        "wisdom": 14,
+        "charisma": 5
+    },
+    "skills": {
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.grick_beak",
+        "nat20_core::item.grick_tentacles"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.grick_armor_class",
+        "nat20_core::effect.monster.grick_multiattack",
+        "nat20_core::effect.monster.grick_tentacles_grapple"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

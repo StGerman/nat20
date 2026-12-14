@@ -1,0 +1,12 @@
+{
+    "source": "grick",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.grick_multiattack",
+        "Beak": "nat20_core::item.grick_beak",
+        "Tentacles": "nat20_core::item.grick_tentacles",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

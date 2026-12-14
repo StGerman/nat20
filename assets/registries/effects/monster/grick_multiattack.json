@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.grick_multiattack",
+    "kind": "buff",
+    "description": "The grick makes one Beak attack and one Tentacles attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Grick, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.grick_beak",
+                "count": 1
+            },
+            {
+                "weapon": "nat20_core::item.grick_tentacles",
+                "count": 1
+            }
+        ]
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "source": "giant-scorpion",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.giant_scorpion_multiattack",
+        "Claw": "nat20_core::item.giant_scorpion_claw",
+        "Sting": "nat20_core::item.giant_scorpion_sting"
+    },
+    "dropped": {
+        "Blindsight": "own-hero"
+    }
+}

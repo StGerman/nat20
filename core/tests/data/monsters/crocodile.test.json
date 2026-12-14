@@ -1,0 +1,10 @@
+{
+    "source": "crocodile",
+    "entries": {
+        "Bite": "nat20_core::item.crocodile_bite"
+    },
+    "dropped": {
+        "Hold Breath": "water",
+        "Swim Speed": "water"
+    }
+}
