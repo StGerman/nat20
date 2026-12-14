@@ -92,7 +92,9 @@ fn each_breath_is_recharge_5_6_as_the_seed_states() {
 }
 
 /// `monster` at the origin, a level 5 fighter in front of it at 1.5 m and
-/// another behind it at -1.5 m, each on its own turn clock.
+/// another behind it at -1.5 m, each on its own turn clock. The fighters are
+/// Orcs: the template's White Dragonborn resists Cold, which would halve the
+/// Winter Wolf's breath and put a failed save's damage below 4d8's floor.
 fn breath_scenario(monster: &str) -> Scenario {
     let mut scenario = Scenario::new();
     scenario
@@ -104,9 +106,21 @@ fn breath_scenario(monster: &str) -> Scenario {
         scenario
             .spawn_hero(handle, "hero.fighter")
             .level(5)
+            .species("species.orc", None)
             .position([x, 0.0, 0.0], false)
             .time_mode(TimeMode::TurnBased { encounter_id: None })
             .spawn();
+    }
+    for (_, _, _, _, _, damage_type, ..) in BREATHS {
+        scenario
+            .probe("fighter")
+            .component(|resistances: &DamageResistances| {
+                assert_eq!(
+                    resistances.effective_resistance(*damage_type),
+                    None,
+                    "{damage_type:?}"
+                )
+            });
     }
     scenario
 }
