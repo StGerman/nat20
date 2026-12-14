@@ -1,0 +1,8 @@
+{
+    "source": "worg",
+    "entries": {
+        "Bite": "nat20_core::item.worg_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

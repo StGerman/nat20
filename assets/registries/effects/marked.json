@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.marked",
+    "kind": "debuff",
+    "description": "The next attack roll made against you has Advantage.",
+    "_comment": "A mark an attack rider lays (the Worg's Bite: \"the next attack roll made against the target before the start of the worg's next turn has Advantage\"). Whoever makes the next attack roll against the marked creature has Advantage, and that roll spends the mark; the rider gives its lifetime.",
+    "on_attacked": [
+        {
+            "modifier": "advantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "attack_roll",
+                    "against": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

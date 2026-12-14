@@ -449,6 +449,16 @@ pub fn action_usable_on_targets(
         {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
+        // A rider's follow-up attack is made only against the creature it hit
+        if let Some(reason) = crate::components::effects::attack_rider::refused_follow_up_target(
+            engine_state,
+            actor,
+            context,
+            resource_cost,
+            entity.id(),
+        ) {
+            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+        }
     }
 
     // A charmed creature can't attack the charmer or target it with damaging

@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.allosaurus_claws_charge",
+    "kind": "buff",
+    "description": "If the Claws hit a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Allosaurus, Claws: \"If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it.\" A charging attack rider that lays Prone and grants a follow-up Bite against the same target, costing no Action; no saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.allosaurus_claws",
+        "max_size": "large",
+        "charge": {
+            "feet": 30
+        },
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent",
+        "follow_up": {
+            "weapon": "nat20_core::item.allosaurus_bite"
+        }
+    }
+}

@@ -424,12 +424,17 @@ impl From<EffectDefinition> for Effect {
             .rampage
             .as_ref()
             .map(|rampage| rampage.hooks(&effect_id));
+        let follow_up = definition
+            .attack_rider
+            .as_ref()
+            .and_then(|rider| rider.follow_up_hooks(&effect_id));
 
         // Build resource cost hooks
         {
             let mut hooks = collect_effect_hooks(&definition.on_resource_cost, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_resource_cost.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_resource_cost.clone()));
+            hooks.extend(follow_up.as_ref().map(|f| f.on_resource_cost.clone()));
             if !hooks.is_empty() {
                 effect.on_resource_cost = Some(ResourceCostHookDefinition::combine_hooks(hooks));
             }
@@ -450,6 +455,7 @@ impl From<EffectDefinition> for Effect {
             let mut hooks = collect_effect_hooks(&definition.on_action, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_action.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_action.clone()));
+            hooks.extend(follow_up.as_ref().map(|f| f.on_action.clone()));
             if !hooks.is_empty() {
                 effect.on_action = Some(ActionHookDefinition::combine_hooks(hooks));
             }
@@ -508,6 +514,7 @@ impl From<EffectDefinition> for Effect {
             let mut hooks = collect_effect_hooks(&definition.on_turn_start, &effect_id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_turn_start.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_turn_start.clone()));
+            hooks.extend(follow_up.as_ref().map(|f| f.on_turn_start.clone()));
             if !hooks.is_empty() {
                 effect.on_turn_start = Some(TurnStartHookDefinition::combine_hooks(hooks));
             }
