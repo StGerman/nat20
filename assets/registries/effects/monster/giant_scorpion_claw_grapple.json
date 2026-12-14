@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.giant_scorpion_claw_grapple",
+    "kind": "buff",
+    "description": "If the Claw hits a Large or smaller creature, it has the Grappled condition (escape DC 13) from one of two claws.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Scorpion, Claw. Two claws hold two creatures; holding two, the Claw can target only one of them.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.giant_scorpion_claw",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 13,
+            "holds": 2
+        }
+    }
+}

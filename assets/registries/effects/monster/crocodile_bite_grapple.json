@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.crocodile_bite_grapple",
+    "kind": "buff",
+    "description": "If the Bite hits a Medium or smaller creature, it has the Grappled condition (escape DC 12). While Grappled, the target has the Restrained condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Crocodile, Bite. One set of jaws holds one creature. The Restrained is tied to the grapple: it starts and ends with it.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.crocodile_bite",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 12,
+            "tied": [
+                "nat20_core::effect.condition.restrained"
+            ]
+        }
+    }
+}
