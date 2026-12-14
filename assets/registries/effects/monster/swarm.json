@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.swarm",
+    "kind": "buff",
+    "description": "The swarm can occupy another creature's space and vice versa. The swarm can't regain Hit Points or gain Temporary Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the Swarm trait (Swarm of Rats): \"The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny rat. The swarm can't regain Hit Points or gain Temporary Hit Points.\" Shared by every swarm block; moving through a Tiny opening is not modelled (it waits for walls and cover).",
+    "swarm": true
+}

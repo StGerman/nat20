@@ -399,8 +399,14 @@ fn free_spot_around_target(
 
 /// Whether `entity` could end its move at `point`: standing there, it would
 /// share no space with another creature that is not dead. A creature can move
-/// through another creature's space, but it can't end its move there.
+/// through another creature's space, but it can't end its move there. A swarm
+/// can, and another creature can end its move in a swarm's ([`systems::swarm`]).
 pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f32>) -> bool {
+    let world = &engine_state.world;
+    if systems::swarm::is_swarm(world, entity) {
+        return systems::geometry::get_shape_at_point(world, &engine_state.geometry, entity, point)
+            .is_some();
+    }
     let Some((shape, pose)) = systems::geometry::get_shape_at_point(
         &engine_state.world,
         &engine_state.geometry,
@@ -413,6 +419,7 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
         .into_iter()
         .all(|other| {
             other == entity
+                || systems::swarm::is_swarm(world, other)
                 || matches!(
                     engine_state.world.get::<&LifeState>(other).as_deref(),
                     Ok(LifeState::Dead)

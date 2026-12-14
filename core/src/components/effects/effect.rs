@@ -96,6 +96,11 @@ pub struct Effect {
     /// A save that leaves the creature at 1 Hit Point when damage reduces it to 0
     /// (the Zombie's Undead Fortitude)
     pub undead_fortitude: Option<UndeadFortitudeDefinition>,
+
+    /// The creature is a swarm (the Swarm of Rats' Swarm trait): it may share
+    /// another creature's space, and it regains no Hit Points and gains no
+    /// Temporary Hit Points ([`crate::systems::swarm`])
+    pub swarm: bool,
 }
 
 impl Effect {
@@ -136,6 +141,7 @@ impl Effect {
             on_rest: None,
             attack_rider: None,
             undead_fortitude: None,
+            swarm: false,
         }
     }
 

@@ -1,0 +1,22 @@
+{
+    "source": "swarm-of-rats",
+    "entries": {
+        "Swarm": "nat20_core::effect.monster.swarm",
+        "Bites": "nat20_core::item.swarm_of_rats_bites",
+        "Darkvision": "nat20_core::effect.senses.darkvision_30",
+        "Resistance: Bludgeoning": "nat20_core::effect.monster.bludgeoning_resistance",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance",
+        "Resistance: Slashing": "nat20_core::effect.monster.slashing_resistance",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Stunned": "condition_immunities.stunned"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

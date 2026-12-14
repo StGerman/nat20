@@ -27,6 +27,10 @@
 //! damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight
 //! toward the target immediately before the hit").
 //!
+//! A rider may fire only while the attacker is in a state: the Swarm of Rats'
+//! Bites deal "2 (1d4) Piercing damage if the swarm is Bloodied", dice that
+//! stand in for the weapon's own while it is.
+//!
 //! A draining rider lowers what the target is: one of its ability scores, by a
 //! roll (the Shadow's Draining Swipe: "the target's Strength score decreases by
 //! 1d4. The target dies if this reduces that score to 0"), or its Hit Point
@@ -69,7 +73,7 @@ use crate::{
             grapple::GrappleTemplate,
             hooks::{ActionResultHook, DamageRollHook},
         },
-        health::{hit_points::HitPoints, life_state::LifeState},
+        health::{bloodied::CreatureState, hit_points::HitPoints, life_state::LifeState},
         id::{EffectId, EntityIdentifier, ItemId, SpeciesId},
         modifier::{KeyedFlatModifiable, Modifiable, ModifierKind, ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
@@ -127,6 +131,11 @@ pub struct AttackRiderDefinition {
     /// straight toward the target immediately before the hit")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub charge: Option<ChargeDefinition>,
+    /// The rider fires only while the attacker is in this state (the Swarm of
+    /// Rats' Bites: "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the
+    /// swarm is Bloodied"); always when absent
+    #[serde(default, rename = "while", skip_serializing_if = "Option::is_none")]
+    pub while_state: Option<CreatureState>,
     /// Damage the rider deals with the hit, past the target's size and type limits
     /// and the charge, before any saving throw (which guards only the effect)
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -259,7 +268,9 @@ impl AttackRiderDefinition {
                 if !resolution.is_attack_roll() || !resolution.is_success() {
                     return;
                 }
-                if !rider.is_rider_weapon(engine_state, actor, data) {
+                if !rider.is_rider_weapon(engine_state, actor, data)
+                    || !rider.attacker_in_state(engine_state, actor)
+                {
                     return;
                 }
                 let [TargetInstance::Entity { entity, .. }] = data.targets.as_slice() else {
@@ -274,6 +285,12 @@ impl AttackRiderDefinition {
                 add_damage(roll, &damage, &source);
             },
         ))
+    }
+
+    /// Whether the attacker is in the state the rider fires in, if it names one.
+    fn attacker_in_state(&self, engine_state: &EngineState, actor: Entity) -> bool {
+        self.while_state
+            .is_none_or(|state| state.holds(&engine_state.world, actor))
     }
 
     /// Whether the action is a weapon attack with the rider's weapon.
@@ -326,6 +343,9 @@ impl AttackRiderDefinition {
         }
         let context = &data.context;
         let actor = data.actor.id();
+        if !self.attacker_in_state(engine_state, actor) {
+            return;
+        }
         if !self.is_rider_weapon(engine_state, actor, data) {
             return;
         }

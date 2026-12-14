@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.swarm_of_rats_bites_bloodied",
+    "kind": "buff",
+    "description": "The Bites deal 2 (1d4) Piercing damage instead of 5 (2d4) while the swarm is Bloodied.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Rats, Bites: \"Hit: 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.\" An attack rider whose 1d4 replaces the 2d4 while the attacker is Bloodied; it lays no effect.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.swarm_of_rats_bites",
+        "while": "bloodied",
+        "damage": {
+            "dice": "1d4",
+            "damage_type": "piercing",
+            "replaces": true
+        }
+    }
+}

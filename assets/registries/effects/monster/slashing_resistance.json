@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.slashing_resistance",
+    "kind": "buff",
+    "description": "Resistance to Slashing damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: ... Slashing' line of a stat block (Swarm of Rats).",
+    "modifiers": [
+        {
+            "resistance": "slashing resistance"
+        }
+    ]
+}

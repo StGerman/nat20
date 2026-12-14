@@ -304,7 +304,12 @@ pub fn on_rest_end(
                 if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
                     hit_points.restore_max();
                 }
-                let new_life_state = systems::health::heal_full(world, entity);
+                // A swarm regains no Hit Points (systems::swarm)
+                let new_life_state = if systems::swarm::is_swarm(world, entity) {
+                    None
+                } else {
+                    systems::health::heal_full(world, entity)
+                };
                 if let Ok(mut hit_point_dice) = world.get::<&mut HitPointDice>(entity) {
                     hit_point_dice.restore_all();
                 }

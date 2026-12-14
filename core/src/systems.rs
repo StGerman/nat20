@@ -26,5 +26,6 @@ pub mod resources;
 pub mod scripts;
 pub mod species;
 pub mod spells;
+pub mod swarm;
 pub mod time;
 pub mod vision;
