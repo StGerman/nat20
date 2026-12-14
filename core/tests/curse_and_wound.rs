@@ -558,6 +558,9 @@ fn a_spell_that_restores_hit_points_closes_the_wound_and_a_potion_does_not() {
         .target_entity("fighter")
         .perform();
     scenario.probe("fighter").assert_effect(WOUND);
+    // The potion may have healed the fighter to full; a spell that restores
+    // nothing leaves the wound open, so make room for the spell to heal
+    scenario.probe("fighter").damage(10, DamageType::Slashing);
     cure_wounds(&mut scenario, "fighter");
     scenario.probe("fighter").assert_no_effect(WOUND);
 }
