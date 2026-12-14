@@ -618,6 +618,10 @@ impl EngineState {
                 if let Some(parent) = event.parent.as_ref()
                     && let Some(parent_event) = self.event_log.get(parent)
                     && let EventKind::ActionRequested { action } = &parent_event.kind
+                    // An attack on a web hits the web, not the creature it holds:
+                    // what a hit does to a creature (a rider's grapple or mark,
+                    // Adhesive) has no creature to befall
+                    && !crate::components::effects::web::attacks_web(&action.action_id)
                 {
                     let action = action.clone();
                     let hooks = systems::effects::effects(&self.world, action.actor.id())

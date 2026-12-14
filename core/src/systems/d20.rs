@@ -195,14 +195,25 @@ pub fn preview_attack_roll(
     check: &mut D20Check,
 ) {
     check.set_target(target);
-    systems::effects::effects(&engine_state.world, target).on_attacked(
-        engine_state,
-        target,
-        attacker,
-        check,
-    );
-    systems::vision::apply_to_attack(engine_state, attacker, target, check);
-    systems::grapple::apply_to_attack(engine_state, attacker, target, check);
+    // An attack on the web holding `target` is made against the web, not the
+    // creature: the creature's own defences and conditions (Restrained's
+    // Advantage, its sight of the attacker) don't count, the attacker's own do
+    let at_web = check
+        .action()
+        .is_some_and(crate::components::effects::web::attacks_web);
+    if at_web {
+        systems::vision::apply_to_attack_on_object(engine_state, attacker, target, check);
+        systems::grapple::apply_to_attack(engine_state, attacker, None, check);
+    } else {
+        systems::effects::effects(&engine_state.world, target).on_attacked(
+            engine_state,
+            target,
+            attacker,
+            check,
+        );
+        systems::vision::apply_to_attack(engine_state, attacker, target, check);
+        systems::grapple::apply_to_attack(engine_state, attacker, Some(target), check);
+    }
     systems::frightened::apply_to_attack(engine_state, attacker, check);
 
     check.apply_pre_roll_hooks(engine_state, attacker);

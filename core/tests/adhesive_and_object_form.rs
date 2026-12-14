@@ -261,6 +261,34 @@ fn in_object_form_a_creature_that_hits_the_mimic_in_melee_is_grappled() {
 }
 
 #[test]
+fn adhesive_lets_go_when_the_mimic_returns_to_its_true_form() {
+    // SRD 5.2.1, Mimic: "Adhesive (Object Form Only)". Codex review 30: the
+    // Adhesive grapple outlived the object form.
+    let mut scenario = fighter_and("monster.mimic");
+    scenario.act("attacker", SHAPE_SHIFT).perform();
+    hit(
+        &mut scenario,
+        "fighter",
+        "attacker",
+        EquipmentSlot::MeleeMainHand,
+    );
+    assert!(grappled_by_attacker(&scenario));
+    scenario.probe("attacker").end_turn();
+    scenario.act("attacker", TRUE_FORM).perform();
+    assert!(!grappled_by_attacker(&scenario));
+    scenario.probe("fighter").assert_no_effect(GRAPPLED);
+
+    // A Pseudopod grapple is its own, and holds on through a change of form
+    scenario.probe("attacker").end_turn();
+    hit(&mut scenario, "attacker", "fighter", PSEUDOPOD);
+    assert!(grappled_by_attacker(&scenario));
+    scenario.act("attacker", SHAPE_SHIFT).perform();
+    scenario.probe("attacker").end_turn();
+    scenario.act("attacker", TRUE_FORM).perform();
+    assert!(grappled_by_attacker(&scenario));
+}
+
+#[test]
 fn the_registry_forms_read() {
     let clause: WeaponTargetClauseDefinition = serde_json::from_value(json!({
         "target": {

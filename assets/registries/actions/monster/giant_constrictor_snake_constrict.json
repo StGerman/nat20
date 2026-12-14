@@ -20,7 +20,8 @@
                                     "effect_id": "nat20_core::effect.condition.grappled",
                                     "lifetime": "permanent",
                                     "grapple": {
-                                        "escape_dc": 14
+                                        "escape_dc": 14,
+                                        "range_feet": 10
                                     }
                                 }
                             }

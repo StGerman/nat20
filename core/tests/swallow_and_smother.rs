@@ -9,9 +9,10 @@ use nat20_core::{
     components::{
         actions::action::ActionContext,
         d20::{D20CheckKind, D20CheckOutcome},
-        damage::{AttackSource, DamageType},
+        damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
         health::hit_points::HitPoints,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+        modifier::{ModifierMap, ModifierSource},
         time::TimeMode,
     },
     engine::event::EventKind,
@@ -350,4 +351,29 @@ fn while_grappling_the_rug_halves_its_damage_and_the_target_takes_the_same() {
     scenario.probe("attacker").damage(9, DamageType::Slashing);
     assert_eq!(rug - scenario.probe("attacker").hp(), 9);
     assert_eq!(scenario.probe("fighter").hp(), 500);
+}
+
+#[test]
+fn the_rug_shares_each_damage_type_in_its_own_part() {
+    // Codex review 29: 8 Slashing and 6 Fire on the rug left the held creature 7
+    // Slashing. Each type keeps its half (4 Slashing, 3 Fire), so a held creature
+    // immune to Fire takes only the Slashing
+    let mut scenario = smothered_fighter();
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.monster.fire_immunity");
+    let rug = scenario.entity("attacker");
+    let rug_hp = scenario.probe("attacker").hp();
+    let mut damage = DamageRoll::new(
+        ModifierMap::from(ModifierSource::Custom("Test".to_string()), 8),
+        DamageType::Slashing,
+    );
+    damage.components.push(DamageComponent::new(
+        ModifierMap::from(ModifierSource::Custom("Test".to_string()), 6),
+        DamageType::Fire,
+    ));
+    let mut roll = damage.roll(false);
+    systems::health::damage(&mut scenario.engine_state, rug, &mut roll, None, None);
+    assert_eq!(rug_hp - scenario.probe("attacker").hp(), 7);
+    assert_eq!(scenario.probe("fighter").hp(), 500 - 4);
 }

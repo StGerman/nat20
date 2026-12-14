@@ -8,8 +8,9 @@
 //! Throw: DC 14. Failure: 7 (1d6 + 4) Bludgeoning damage, and the target has the
 //! Prone condition."
 //!
-//! The action picks a point within its range (the Speed) and moves the actor
-//! there in a straight line with the teleport displacement, which provokes no
+//! The action picks a point within its range (the Speed on the block) and moves
+//! the actor toward it, no farther than its Speed at the time (0 while Grappled),
+//! in a straight line with the teleport displacement, which provokes no
 //! Opportunity Attacks. The line stops short of the first creature it can't move
 //! through. Each creature whose space the actor's space enters on the way (the
 //! line passes closer to its centre than the two half-spaces together) makes the
@@ -111,7 +112,8 @@ fn nearest_on_line(from: &Point3<f32>, to: &Point3<f32>, point: &Point3<f32>) ->
 
 /// Where the charge from `from` toward `to` ends, stopped short of the first
 /// creature it can't move through, and the creatures whose space it enters on
-/// the way, nearest first.
+/// the way, nearest first. "Moves up to its Speed": the line is cut at the
+/// actor's Speed as it is now, so a Grappled centaur (Speed 0) goes nowhere.
 pub fn path(
     engine_state: &EngineState,
     actor: Entity,
@@ -119,6 +121,7 @@ pub fn path(
     from: Point3<f32>,
     to: Point3<f32>,
 ) -> (Point3<f32>, Vec<Entity>) {
+    let to = within_speed(engine_state, actor, from, to);
     // Some slack so a creature beside the line, or adjacent at the start, is
     // not entered
     let slack = Length::new::<foot>(0.5).get::<meter>();
@@ -178,6 +181,25 @@ pub fn path(
         break;
     }
     (end, entered.into_iter().map(|(_, entity)| entity).collect())
+}
+
+/// `to`, or the point the actor's Speed reaches on the way there.
+fn within_speed(
+    engine_state: &EngineState,
+    actor: Entity,
+    from: Point3<f32>,
+    to: Point3<f32>,
+) -> Point3<f32> {
+    let speed = systems::movement::speed(engine_state, actor)
+        .total_speed()
+        .get::<meter>()
+        .max(0.0);
+    let line = to - from;
+    let length = (line.x * line.x + line.z * line.z).sqrt();
+    if length <= speed {
+        return to;
+    }
+    from + line * (speed / length)
 }
 
 /// Each creature the charge entered makes the save; a failure takes the damage

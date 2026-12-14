@@ -603,7 +603,7 @@ impl AttackRiderDefinition {
 
         if let Some((effect, _)) = effect
             && !self.stacks
-            && systems::effects::has_effect(engine_state, target, effect)
+            && self.already_laid(engine_state, actor, target, source, effect)
         {
             if let Some(subsequent) = &self.subsequent_failure {
                 let dice = subsequent.hit_point_maximum_decrease;
@@ -635,6 +635,26 @@ impl AttackRiderDefinition {
                 rider.on_failure(engine_state, &data, &result, &rider_source, resolution);
             },
         );
+    }
+
+    /// Whether `target` already has what this rider lays, so the hit adds nothing.
+    /// A grapple is one grappler's hold through one source, so only a hold of
+    /// `actor` through `source` counts: a second crab's claw still grabs a creature
+    /// the first crab holds (SRD 5.2.1, Rules Glossary > Grappling: "A creature can
+    /// grapple another creature", each grapple with its grappler, escape DC and
+    /// range). Any other effect counts from any applier
+    fn already_laid(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        target: Entity,
+        source: &ModifierSource,
+        effect: &EffectId,
+    ) -> bool {
+        if self.grapple.is_some() {
+            return systems::grapple::held_by(engine_state, actor, source).contains(&target);
+        }
+        systems::effects::has_effect(engine_state, target, effect)
     }
 
     /// What the rider does to the target once its save failed (or at once, for a

@@ -10,6 +10,7 @@
         "lifetime": "permanent",
         "grapple": {
             "escape_dc": 14,
+            "range_feet": 10,
             "holds": 2
         }
     }

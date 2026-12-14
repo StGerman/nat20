@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         actions::action::ActionContext,
-        damage::{DamageMitigationResult, DamageRoll, DamageType},
+        damage::{DamageComponent, DamageMitigationResult, DamageRoll, DamageType},
         effects::{effect::EffectInstanceId, effect_manager::EffectManager},
         health::life_state::LifeState,
         id::{ActionId, EffectId, ItemId},
@@ -198,14 +198,23 @@ pub fn settle(engine_state: &mut EngineState) {
     }
 }
 
+/// The damage a holder shares with one creature it holds: that creature, the
+/// damage of each type it takes, and the effect it comes from.
+pub type SharedDamage = (Entity, Vec<(DamageType, i32)>, EffectId);
+
 /// Halves the damage `target` takes (round down) while it holds a creature by an
-/// effect that shares its damage; returns each such creature with the amount it
-/// takes in turn and its damage type (the largest share's).
+/// effect that shares its damage; returns each such creature with the damage it
+/// takes in turn: the same amount, of the same types as the holder keeps.
+///
+/// Each type keeps half its damage, rounded down, and the odd points left over
+/// make up the rounded-down half of the whole, the largest type first (8
+/// Slashing and 6 Fire keep 4 and 3, so a Fire-immune creature held takes the 4
+/// Slashing only).
 pub fn share_damage(
     engine_state: &EngineState,
     target: Entity,
     mitigation: &mut DamageMitigationResult,
-) -> Vec<(Entity, i32, DamageType, EffectId)> {
+) -> Vec<SharedDamage> {
     let world = &engine_state.world;
     let mut shares = Vec::new();
     for (held, manager) in world.query::<(Entity, &EffectManager)>().iter() {
@@ -219,48 +228,70 @@ pub fn share_damage(
         return Vec::new();
     }
     let half = mitigation.total / 2;
-    let damage_type = mitigation
+    let before: Vec<i32> = mitigation
         .components
         .iter()
-        .max_by_key(|component| component.after_mods)
-        .map(|component| component.damage_type);
-    // Take the halving off the components, the largest first, so they add up
-    let mut cut = mitigation.total - half;
-    let mut order: Vec<usize> = (0..mitigation.components.len()).collect();
-    order.sort_by_key(|i| -mitigation.components[*i].after_mods);
-    for i in order {
-        let component = &mut mitigation.components[i];
-        let take = cut.min(component.after_mods.max(0));
-        component.after_mods -= take;
-        cut -= take;
+        .map(|component| component.after_mods.max(0))
+        .collect();
+    let mut kept = 0;
+    for (component, before) in mitigation.components.iter_mut().zip(&before) {
+        component.after_mods = before / 2;
+        kept += component.after_mods;
+    }
+    // The odd points: one more to a type that had one, the largest first, until
+    // the whole is half
+    let mut odd: Vec<usize> = (0..before.len()).filter(|i| before[*i] % 2 == 1).collect();
+    odd.sort_by_key(|i| -before[*i]);
+    for i in odd {
+        if kept >= half {
+            break;
+        }
+        mitigation.components[i].after_mods += 1;
+        kept += 1;
     }
     mitigation.total = half;
-    let Some(damage_type) = damage_type else {
-        return Vec::new();
-    };
+    let mut by_type: Vec<(DamageType, i32)> = Vec::new();
+    for component in &mitigation.components {
+        if component.after_mods <= 0 {
+            continue;
+        }
+        match by_type
+            .iter_mut()
+            .find(|(damage_type, _)| *damage_type == component.damage_type)
+        {
+            Some((_, amount)) => *amount += component.after_mods,
+            None => by_type.push((component.damage_type, component.after_mods)),
+        }
+    }
     shares
         .into_iter()
-        .map(|(held, effect_id)| (held, half, damage_type, effect_id))
+        .map(|(held, effect_id)| (held, by_type.clone(), effect_id))
         .collect()
 }
 
-/// Deals each shared amount as damage to its held creature.
-pub fn deal_shared_damage(
-    engine_state: &mut EngineState,
-    shares: Vec<(Entity, i32, DamageType, EffectId)>,
-) {
-    for (held, amount, damage_type, effect_id) in shares {
-        if amount <= 0 {
+/// Deals each shared share as one damage, of the types it came in, to its held
+/// creature, whose own Resistances and Immunities then apply to each type.
+pub fn deal_shared_damage(engine_state: &mut EngineState, shares: Vec<SharedDamage>) {
+    for (held, amounts, effect_id) in shares {
+        let source = ModifierSource::Effect(effect_id);
+        let mut components =
+            amounts
+                .into_iter()
+                .filter(|(_, amount)| *amount > 0)
+                .map(|(damage_type, amount)| {
+                    DamageComponent::new(
+                        ModifierMap::from(source.clone(), ModifierKind::Flat(amount)),
+                        damage_type,
+                    )
+                });
+        let Some(first) = components.next() else {
             continue;
-        }
-        let mut roll = DamageRoll::new(
-            ModifierMap::from(
-                ModifierSource::Effect(effect_id),
-                ModifierKind::Flat(amount),
-            ),
-            damage_type,
-        )
-        .roll(false);
+        };
+        let mut damage = DamageRoll {
+            components: vec![first],
+        };
+        damage.components.extend(components);
+        let mut roll = damage.roll(false);
         let (damage_taken, new_life_state) =
             systems::health::damage(engine_state, held, &mut roll, None, None);
         systems::health::announce_damage(engine_state, held, roll, damage_taken, new_life_state);
