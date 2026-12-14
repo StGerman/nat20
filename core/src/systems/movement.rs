@@ -58,6 +58,9 @@ pub enum MovementError {
     // handle in the engine state if we put it here ;)
     NotYourTurn,
     NotAlive,
+    /// A condition forbids this willing move (Frightened: a path that comes
+    /// closer to the source of fear). Nothing is spent
+    ConditionPrevents,
 }
 
 #[derive(Debug, Clone, PartialEq)]

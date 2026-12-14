@@ -209,6 +209,11 @@ impl EffectInstance {
         self.applier?.live_entity(world)
     }
 
+    /// Whether a creature laid this instance, alive or gone since
+    pub fn has_applier(&self) -> bool {
+        self.applier.is_some()
+    }
+
     pub fn effect(&self) -> &Effect {
         EffectsRegistry::get(&self.effect_id)
             .unwrap_or_else(|| panic!("Effect definition not found for ID `{}`", self.effect_id))

@@ -1,5 +1,6 @@
 //! The SRD bestiary's CR 1 blocks (MON-18): Animated Armor, Dire Wolf, Spy and
-//! Tiger. The Brown Bear and the Giant Hyena landed earlier and keep their
+//! Tiger, and the Lion (ENG-59), whose Roar's Frightened has its rule tests in
+//! `frightened.rs`. The Brown Bear and the Giant Hyena landed earlier and keep their
 //! tests where they are. `stat_blocks_match_the_srd` already compares their
 //! numbers; this file compares each attack's bonus, damage dice and damage
 //! type, as the engine derives them from the block, with the seed's `attacks`
@@ -12,11 +13,13 @@ mod common;
 
 use nat20_core::{
     components::{
+        ability::Ability,
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
         id::EffectId,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         modifier::ModifierSource,
+        saving_throw::SavingThrowKind,
         species::CreatureSize,
         time::TimeMode,
     },
@@ -29,6 +32,7 @@ use uom::si::length::foot;
 const CR_1: &[(&str, &str)] = &[
     ("animated_armor", "animated-armor"),
     ("dire_wolf", "dire-wolf"),
+    ("lion", "lion"),
     ("spy", "spy"),
     ("tiger", "tiger"),
 ];
@@ -275,6 +279,7 @@ fn the_cr_1_blocks_see_in_the_dark_as_far_as_the_srd_says() {
     for (block, feet) in [
         ("animated_armor", 0),
         ("dire_wolf", 60),
+        ("lion", 60),
         ("spy", 0),
         ("tiger", 60),
     ] {
@@ -286,4 +291,65 @@ fn the_cr_1_blocks_see_in_the_dark_as_far_as_the_srd_says() {
             "{block}"
         );
     }
+}
+
+#[test]
+fn the_lion_makes_two_rend_attacks() {
+    // SRD 5.2.1, Lion, Multiattack: "The lion makes two Rend attacks."
+    let mut scenario = fighter_and("monster.lion", None);
+    melee(&mut scenario, D20CheckOutcome::Failure);
+    assert_eq!(
+        scenario.probe("attacker").resource("resource.extra_attack"),
+        1
+    );
+    melee(&mut scenario, D20CheckOutcome::Failure);
+    scenario
+        .event_filter()
+        .actor("attacker")
+        .action_performed("action.melee_attack")
+        .assert_event_count(2);
+    scenario
+        .probe("attacker")
+        .assert_action_unavailable("action.melee_attack");
+}
+
+#[test]
+fn the_lion_has_advantage_beside_an_ally() {
+    // SRD 5.2.1, Lion, Pack Tactics: "The lion has Advantage on an attack roll
+    // against a creature if at least one of the lion's allies is within 5 feet
+    // of the creature and the ally doesn't have the Incapacitated condition."
+    let mut scenario = fighter_and("monster.lion", Some([-1.0, 0.0, 0.0]));
+    assert_eq!(
+        pack_tactics(&mut scenario),
+        (Some(AdvantageType::Advantage), RollMode::Advantage)
+    );
+
+    let mut scenario = fighter_and("monster.lion", None);
+    assert_eq!(pack_tactics(&mut scenario).0, None);
+}
+
+#[test]
+fn the_lion_s_roar_frightens_on_a_failed_dc_11_wisdom_save() {
+    // SRD 5.2.1, Lion, Roar: "Wisdom Saving Throw: DC 11, one creature within
+    // 15 feet. Failure: The target has the Frightened condition until the start
+    // of the lion's next turn."
+    let mut scenario = fighter_and("monster.lion", None);
+    let wisdom = D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom));
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(wisdom.clone(), D20CheckOutcome::Failure);
+    scenario
+        .probe("attacker")
+        .act("action.monster.lion_roar")
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_dc(wisdom, 11)
+        .assert_event();
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.condition.frightened");
+    // Its end at the lion's next turn is frightened.rs's Fr3, in a fight
 }

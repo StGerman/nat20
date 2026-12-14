@@ -11,6 +11,7 @@ pub mod exhaustion;
 pub mod experience;
 pub mod factions;
 pub mod feats;
+pub mod frightened;
 pub mod geometry;
 pub mod grapple;
 pub mod health;

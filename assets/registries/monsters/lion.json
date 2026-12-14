@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.lion",
+    "name": "Lion",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Lion. AC 12 is 10 + Dex 2 with no armour. Rend +5 and 1d8 + 3 Slashing from Strength and PB +2; Multiattack (two Rend attacks) is effect.monster.lion_multiattack, whose option to replace one attack with Roar is not modelled. Roar (Wisdom save DC 11, Frightened until the start of the lion's next turn) is action.monster.lion_roar. Pack Tactics is effect.monster.pack_tactics. Perception +3 and Stealth +4 are proficiency. Darkvision 60 ft. is effect.senses.darkvision_60. Running Leap is dropped (long-tail).",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 22,
+        "dice": "4d10"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.lion_rend"
+    ],
+    "actions": [
+        "nat20_core::action.monster.lion_roar"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.lion_multiattack",
+        "nat20_core::effect.monster.pack_tactics"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

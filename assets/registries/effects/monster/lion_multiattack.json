@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.lion_multiattack",
+    "kind": "buff",
+    "description": "The lion makes two Rend attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Lion, Multiattack. Replacing one attack with a use of Roar is not modelled: core's Multiattack makes only attacks, so Roar is the lion's action on its own.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.lion_rend",
+                "count": 2
+            }
+        ]
+    }
+}

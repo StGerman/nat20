@@ -158,6 +158,12 @@ impl EngineState {
         // where one stands, or a path cut to the movement left, ends on the last
         // free spot along the way (SRD 5.2.1, Moving Around Other Creatures).
         let path = systems::movement::stop_on_free_spot(self, entity, path, in_combat)?;
+        // A Frightened creature can't willingly move closer to the source of
+        // fear (SRD 5.2.1, Conditions > Frightened); forced movement never
+        // comes through here
+        if systems::frightened::refuses_path(self, entity, &path.taken_path) {
+            return Err(MovementError::ConditionPrevents);
+        }
 
         if systems::movement::speed(self, entity).remaining_movement() <= Length::new::<meter>(0.0)
         {
@@ -372,6 +378,8 @@ impl EngineState {
         // A grapple ends once its grappler can't hold on (Incapacitated, at 0 Hit
         // Points, dead, gone) or is out of its range, whatever event did that
         systems::grapple::end_broken_grapples(self);
+        // So does a Frightened condition whose source is dead or gone
+        systems::frightened::end_orphaned(self);
 
         // Reaction window
         if let Some(actor) = event.actor()
@@ -757,6 +765,8 @@ impl EngineState {
 
         // A grapple whose grappler is gone ends
         systems::grapple::end_broken_grapples(self);
+        // So does a Frightened condition whose source is dead or gone
+        systems::frightened::end_orphaned(self);
 
         Ok(())
     }

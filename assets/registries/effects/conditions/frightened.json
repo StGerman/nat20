@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.condition.frightened",
+    "kind": "debuff",
+    "description": "Frightened: you have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight. You can't willingly move closer to the source of fear.",
+    "_comment": "SRD 5.2.1, Conditions > Frightened. The source of fear is the instance's applier, and only the instance knows it, so both clauses are core's (systems::frightened). \"Within line of sight\" stands in as the source being alive and in the same fight (out of combat: both out of combat) until vision decides it. A willing move whose path comes at any point closer to the source than where it started is refused (MovementError::ConditionPrevents) and spends nothing; forced movement is not refused. The condition lasts as long as what laid it says (a turn boundary, a repeated save), and ends at once when its source is dead or gone, whose turn would never come. With no source recorded (laid by no creature) the Disadvantage always holds and no move is refused."
+}
