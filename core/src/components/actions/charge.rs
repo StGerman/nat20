@@ -28,7 +28,7 @@ use crate::{
             ActionConditionResolution, ActionResult, ActionResultComponent, DamageResult,
             EffectResult, EffectResultKind,
         },
-        d20::D20CheckDC,
+        d20::{D20CheckDC, D20CheckResult},
         damage::{DamageRoll, DamageType},
         dice::DiceSet,
         effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
@@ -189,77 +189,102 @@ pub fn trample(
     charge: &ChargeDefinition,
     entered: &[Entity],
 ) {
-    let source = ModifierSource::Action(action_id.clone());
     let dc = D20CheckDC::SavingThrow {
         saving_throw: SavingThrowKind::Ability(charge.saving_throw),
         dc: ModifierMap::from(ModifierSource::Base, charge.dc as i32).evaluate(),
     };
     for &target in entered {
-        let event = systems::d20::check_with_action(engine_state, target, &dc, Some(action_id));
-        let EventKind::D20CheckPerformed { result: save, .. } = &event.kind else {
-            unreachable!("systems::d20::check always produces a D20CheckPerformed");
-        };
-        let save = save.clone();
-        engine_state.process_event(event);
-        if save.is_success(&dc) {
-            continue;
-        }
-        let resolution = ActionConditionResolution::Conditional {
-            dc: dc.clone(),
-            result: save,
-        };
-        let kind = ModifierKind::Composite(vec![
-            ModifierKind::Dice(charge.damage.dice),
-            ModifierKind::Flat(charge.damage.bonus),
-        ]);
-        let mut damage_roll = DamageRoll::new(
-            ModifierMap::from(source.clone(), kind),
-            charge.damage.damage_type,
-        )
-        .roll(false);
-        let (damage_taken, new_life_state) = systems::health::damage(
+        // The consequences follow the save once it is settled, after any
+        // reaction that changes it (Indomitable's reroll)
+        let action = action_id.clone();
+        let charge = charge.clone();
+        systems::d20::check_then(
             engine_state,
             target,
-            &mut damage_roll,
-            None,
-            Some(&resolution),
-        );
-        let mut components = vec![ActionResultComponent::Damage(DamageResult {
-            resolution: resolution.clone(),
-            damage_roll: Some(damage_roll),
-            damage_taken,
-            new_life_state,
-        })];
-        if let Some(effect_id) = &charge.effect_on_failure {
-            let applied = systems::effects::add_effect_template(
-                engine_state,
-                actor,
-                target,
-                source.clone(),
-                &EffectInstanceTemplate {
-                    effect_id: effect_id.clone(),
-                    lifetime: EffectLifetimeTemplate::Permanent,
-                    end_condition: None,
-                    grapple: None,
-                },
-                None,
-                resolution.clone(),
-            );
-            if let EffectApplicationResult::Added(_) = applied {
-                components.push(ActionResultComponent::Effect(EffectResult {
-                    resolution,
-                    effects: systems::effects::effect_id_and_children(effect_id),
-                    result: EffectResultKind::Applied,
-                }));
-            }
-        }
-        engine_state.process_event(Event::new(EventKind::ActionResult {
-            result: ActionResult {
-                target: EntityIdentifier::from_world(&engine_state.world, target),
-                components,
+            &dc,
+            Some(action_id),
+            move |engine_state, save, dc| {
+                trample_one(engine_state, actor, target, &action, &charge, dc, save);
             },
-            actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
-            action: Some(action_id.clone()),
-        }));
+        );
     }
+}
+
+/// `target`'s save is settled: a failure takes the charge's damage, its roll
+/// logged first, and the charge's effect.
+fn trample_one(
+    engine_state: &mut EngineState,
+    actor: Entity,
+    target: Entity,
+    action_id: &ActionId,
+    charge: &ChargeDefinition,
+    dc: &D20CheckDC,
+    save: &D20CheckResult,
+) {
+    if save.is_success(dc) {
+        return;
+    }
+    let source = ModifierSource::Action(action_id.clone());
+    let resolution = ActionConditionResolution::Conditional {
+        dc: dc.clone(),
+        result: save.clone(),
+    };
+    let kind = ModifierKind::Composite(vec![
+        ModifierKind::Dice(charge.damage.dice),
+        ModifierKind::Flat(charge.damage.bonus),
+    ]);
+    let mut damage_roll = DamageRoll::new(
+        ModifierMap::from(source.clone(), kind),
+        charge.damage.damage_type,
+    )
+    .roll(false);
+    // Logged as an action's damage roll is, before the damage it deals
+    engine_state.process_event(Event::new(EventKind::DamageRollResolved {
+        actor: EntityIdentifier::from_world(&engine_state.world, actor),
+        result: damage_roll.clone(),
+    }));
+    let (damage_taken, new_life_state) = systems::health::damage(
+        engine_state,
+        target,
+        &mut damage_roll,
+        None,
+        Some(&resolution),
+    );
+    let mut components = vec![ActionResultComponent::Damage(DamageResult {
+        resolution: resolution.clone(),
+        damage_roll: Some(damage_roll),
+        damage_taken,
+        new_life_state,
+    })];
+    if let Some(effect_id) = &charge.effect_on_failure {
+        let applied = systems::effects::add_effect_template(
+            engine_state,
+            actor,
+            target,
+            source.clone(),
+            &EffectInstanceTemplate {
+                effect_id: effect_id.clone(),
+                lifetime: EffectLifetimeTemplate::Permanent,
+                end_condition: None,
+                grapple: None,
+            },
+            None,
+            resolution.clone(),
+        );
+        if let EffectApplicationResult::Added(_) = applied {
+            components.push(ActionResultComponent::Effect(EffectResult {
+                resolution,
+                effects: systems::effects::effect_id_and_children(effect_id),
+                result: EffectResultKind::Applied,
+            }));
+        }
+    }
+    engine_state.process_event(Event::new(EventKind::ActionResult {
+        result: ActionResult {
+            target: EntityIdentifier::from_world(&engine_state.world, target),
+            components,
+        },
+        actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+        action: Some(action_id.clone()),
+    }));
 }

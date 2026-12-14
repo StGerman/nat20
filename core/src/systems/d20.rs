@@ -13,7 +13,7 @@ use crate::{
     },
     engine::{
         engine_state::EngineState,
-        event::{Event, EventKind},
+        event::{CallbackResult, Event, EventCallback, EventKind},
     },
     systems,
 };
@@ -148,6 +148,30 @@ fn check_no_event_escaping(
 #[must_use]
 pub fn check(engine_state: &mut EngineState, entity: Entity, dc: &D20CheckDC) -> Event {
     check_with_action(engine_state, entity, dc, None)
+}
+
+/// `entity`'s check against `dc` (with `action`), logged, and `then` once it is
+/// settled: called with the [`EventKind::D20CheckResolved`] result and DC, after
+/// any reaction that changes the roll (Indomitable's reroll), as an effect's
+/// repeat save waits for it. With no reaction to wait for, `then` runs before this
+/// returns.
+pub fn check_then(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
+) {
+    let event = check_with_action(engine_state, entity, dc, action);
+    engine_state.process_event_with_response_callback(
+        event,
+        EventCallback::new(move |engine_state, event, _| {
+            if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind {
+                then(engine_state, result, dc);
+            }
+            CallbackResult::None
+        }),
+    );
 }
 
 #[must_use]

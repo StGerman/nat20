@@ -12,7 +12,7 @@ extern crate nat20_core;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::{ActionContext, ActionResultComponent},
+        actions::action::{ActionContext, ActionResultComponent, HealingResult},
         d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageType},
         health::{hit_points::HitPoints, life_state::LifeState},
@@ -20,6 +20,7 @@ use nat20_core::{
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         saving_throw::SavingThrowKind,
         skill::Skill,
+        spells::spellbook::Spellbook,
         time::{TimeMode, TimeStep, TurnBoundary},
     },
     engine::event::EventKind,
@@ -106,8 +107,8 @@ fn cure_wounds(scenario: &mut Scenario, target: &str) {
         .perform();
 }
 
-/// Each healing the action pipeline logged, as the result says it.
-fn healed(scenario: &Scenario) -> Vec<i32> {
+/// Each healing result the action pipeline logged.
+fn healing_results(scenario: &Scenario) -> Vec<HealingResult> {
     scenario
         .event_filter()
         .filter()
@@ -118,7 +119,7 @@ fn healed(scenario: &Scenario) -> Vec<i32> {
         })
         .flatten()
         .filter_map(|component| match component {
-            ActionResultComponent::Healing(healing) => Some(healing.healing.total()),
+            ActionResultComponent::Healing(healing) => Some(healing),
             _ => None,
         })
         .collect()
@@ -278,8 +279,12 @@ fn rotting_fist_curses_and_a_cursed_creature_regains_no_hit_points() {
     assert!(before < scenario.probe("fighter").max_hp());
     cure_wounds(&mut scenario, "fighter");
     assert_eq!(scenario.probe("fighter").hp(), before);
-    // The result says 0 healed
-    assert_eq!(healed(&scenario), vec![0]);
+    // The result keeps the roll as rolled, so a log can cite it, and says the
+    // healing was prevented
+    let results = healing_results(&scenario);
+    assert_eq!(results.len(), 1);
+    assert!(results[0].healing.total() >= 2, "{:?}", results[0]);
+    assert!(results[0].prevented);
     // The curse has no end: still there hours later
     pass_hours(&mut scenario, "fighter", 48.0);
     scenario.probe("fighter").assert_effect(CURSE);
@@ -605,4 +610,35 @@ fn the_registry_forms_read() {
     let wound =
         nat20_core::registry::registry::EffectsRegistry::get(&EffectId::from(WOUND)).unwrap();
     assert!(wound.ends_on_spell_healing && wound.on_turn_start.is_some());
+}
+
+#[test]
+fn a_creature_that_loses_hit_points_down_to_0_loses_its_concentration() {
+    // SRD 5.2.1, Concentration: "Your Concentration ends if you have the
+    // Incapacitated condition or you die." A creature at 0 Hit Points is
+    // Unconscious, so Incapacitated, whether damage or a loss (the infernal
+    // wound) took it there (Codex review finding 21)
+    let mut scenario = heroes_and("mummy");
+    scenario
+        .act("cleric", "action.bless")
+        .context_spell_level(1)
+        .target_entities(vec!["cleric"])
+        .perform();
+    scenario
+        .probe("cleric")
+        .assert_concentration("effect.spell.bless");
+    let cleric = scenario.entity("cleric");
+    systems::health::lose_hit_points(&mut scenario.engine_state, cleric, 1000);
+    assert!(matches!(
+        life_state(&scenario, "cleric"),
+        LifeState::Unconscious(_)
+    ));
+    let concentrating =
+        systems::helpers::get_component::<Spellbook>(&scenario.engine_state.world, cleric)
+            .concentration_tracker()
+            .is_concentrating();
+    assert!(!concentrating);
+    scenario
+        .probe("cleric")
+        .assert_no_effect("effect.spell.bless");
 }

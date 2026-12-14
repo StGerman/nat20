@@ -14,9 +14,24 @@ use nat20_core::{
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         time::TimeMode,
     },
+    engine::event::EventKind,
     systems,
     test_utils::scenario::Scenario,
 };
+
+/// The damage rolls logged with `handle` as their actor: a periodic damage's
+/// rolls (Codex review finding 6)
+fn damage_rolls(scenario: &Scenario, handle: &str) -> usize {
+    let entity = scenario.entity(handle);
+    scenario
+        .event_filter()
+        .filter()
+        .iter()
+        .filter(|event| {
+            matches!(&event.kind, EventKind::DamageRollResolved { actor, .. } if actor.id() == entity)
+        })
+        .count()
+}
 
 const MELEE_ATTACK_ROLL: D20CheckKind =
     D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
@@ -154,7 +169,8 @@ fn a_swallowed_creature_takes_3d6_acid_at_the_end_of_each_of_the_toads_turns() {
         scenario.probe("attacker").end_turn();
         let lost = before - scenario.probe("fighter").hp();
         assert!((3..=18).contains(&lost), "lost {lost}");
-    }
+    } // Each 3d6 is logged as a damage roll
+    assert_eq!(damage_rolls(&scenario, "fighter"), 5);
 }
 
 #[test]
@@ -275,7 +291,8 @@ fn a_smothered_creature_is_blinded_restrained_and_takes_2d6_plus_3_at_its_turn_s
         scenario.probe("fighter").end_turn();
         let lost = before - scenario.probe("fighter").hp();
         assert!((5..=15).contains(&lost), "lost {lost}");
-    }
+    } // Each 2d6 + 3 is logged as a damage roll
+    assert_eq!(damage_rolls(&scenario, "fighter"), 5);
 }
 
 #[test]

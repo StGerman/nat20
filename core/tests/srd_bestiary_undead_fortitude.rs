@@ -128,6 +128,23 @@ fn a_successful_save_leaves_the_zombie_at_1_hit_point() {
 }
 
 #[test]
+fn a_successful_save_holds_at_1_hit_point_even_when_the_zombie_cant_regain_hit_points() {
+    // "the zombie drops to 1 Hit Point instead": the damage leaves it at 1, which
+    // is no healing, so a curse that stops healing (the Mummy's Rotting Fist:
+    // "the target can't regain Hit Points") doesn't stop it (Codex review
+    // finding 22)
+    let mut scenario = undead("zombie");
+    scenario
+        .probe("undead")
+        .apply_effect("effect.monster.mummy_curse")
+        .d20_force_outcome(CON_SAVE, D20CheckOutcome::Success);
+    let full = hit_points(&scenario);
+    deal(&mut scenario, &[(full as i32, DamageType::Slashing)], false);
+    assert_eq!(hit_points(&scenario), 1);
+    assert_eq!(life_state(&scenario), LifeState::Normal);
+}
+
+#[test]
 fn a_failed_save_drops_the_zombie() {
     let mut scenario = undead("zombie");
     scenario

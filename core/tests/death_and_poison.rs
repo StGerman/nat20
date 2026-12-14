@@ -476,3 +476,110 @@ fn the_registry_forms_read() {
     let poison = EffectsRegistry::get(&EffectId::from(DOG_POISON)).unwrap();
     assert!(poison.holds_hit_point_maximum);
 }
+
+#[test]
+fn the_death_bursts_roll_is_logged_once_before_the_saves_and_each_result_carries_it() {
+    // Codex review finding 4: the shared 2d6 is a logged damage roll
+    let mut scenario = heroes_and("magmin");
+    sturdy(&mut scenario, "fighter");
+    sturdy(&mut scenario, "cleric");
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(DEXTERITY_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .probe("cleric")
+        .d20_force_outcome(DEXTERITY_SAVE, D20CheckOutcome::Success);
+    let magmin = scenario.entity("attacker");
+    systems::health::die(&mut scenario.engine_state, magmin, None);
+    // The filter lists the newest event first
+    let filter = scenario.event_filter();
+    let events: Vec<_> = filter.filter().into_iter().rev().collect();
+    let rolls: Vec<_> = events
+        .iter()
+        .enumerate()
+        .filter_map(|(i, event)| match &event.kind {
+            EventKind::DamageRollResolved { actor, result } if actor.id() == magmin => {
+                Some((i, result.clone()))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(rolls.len(), 1);
+    let (at, roll) = &rolls[0];
+    let first_save = events
+        .iter()
+        .position(|event| matches!(event.kind, EventKind::D20CheckPerformed { .. }))
+        .unwrap();
+    assert!(*at < first_save, "the roll comes before the saves");
+    let results: Vec<_> = events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::ActionResult { result, .. } => Some(result.components.clone()),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|component| match component {
+            ActionResultComponent::Damage(damage) => damage.damage_roll,
+            _ => None,
+        })
+        .collect();
+    assert_eq!(results.len(), 2);
+    // The failure's is the roll itself; the success's is the same roll, halved
+    assert!(results.contains(roll));
+    let halved = results.iter().find(|result| *result != roll).unwrap();
+    assert_eq!(halved.total, roll.total / 2);
+}
+
+#[test]
+fn a_later_failed_saves_1d10_rides_on_the_maximum_decrease() {
+    // Codex review finding 7: the die that decreases the maximum is logged
+    let mut scenario = heroes_and("death_dog");
+    sturdy(&mut scenario, "fighter");
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    bite(&mut scenario, D20CheckOutcome::Failure);
+    let decreases: Vec<_> = scenario
+        .event_filter()
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::HitPointMaximumDecreased { amount, roll, .. } => {
+                Some((*amount, roll.clone()))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(decreases.len(), 1);
+    let (amount, roll) = &decreases[0];
+    let roll = roll.as_ref().expect("the 1d10 rides on the event");
+    assert_eq!(roll.total(), *amount);
+}
+
+#[test]
+fn a_creature_whose_hit_point_maximum_reaches_0_dies() {
+    // SRD 5.2.1, Damage and Healing: "Hit Point Maximum of 0. A creature dies if
+    // its Hit Point maximum reaches 0."
+    let mut scenario = heroes_and("death_dog");
+    let fighter = scenario.entity("fighter");
+    scenario
+        .engine_state
+        .world
+        .insert_one(fighter, HitPoints::new(4))
+        .unwrap();
+    systems::health::reduce_hit_point_maximum(&mut scenario.engine_state, fighter, 6, None, None);
+    assert_eq!(hit_points(&scenario, "fighter").max(), 0);
+    assert_eq!(life_state(&scenario, "fighter"), LifeState::Dead);
+    let deaths = scenario
+        .event_filter()
+        .filter()
+        .iter()
+        .filter(|event| {
+            matches!(&event.kind, EventKind::LifeStateChanged { entity, new_state: LifeState::Dead, .. } if entity.id() == fighter)
+        })
+        .count();
+    assert_eq!(deaths, 1);
+    // A decrease short of 0 leaves it alive
+    let mut scenario = heroes_and("death_dog");
+    let fighter = scenario.entity("fighter");
+    systems::health::reduce_hit_point_maximum(&mut scenario.engine_state, fighter, 1, None, None);
+    assert_eq!(life_state(&scenario, "fighter"), LifeState::Normal);
+}

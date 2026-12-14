@@ -188,6 +188,10 @@ pub enum EventKind {
         max: u32,
         /// The entity whose attack caused the decrease
         actor: Option<EntityIdentifier>,
+        /// The roll the decrease came from, so a log can cite it (the Death Dog's
+        /// 1d10); `None` when it follows an amount already logged (the Specter's
+        /// Life Drain decreases it by the damage taken)
+        roll: Option<DiceSetResult>,
     },
     /// A creature lost Hit Points, not to damage (the infernal wound: "the target
     /// loses 5 (1d10) Hit Points at the start of each of its turns"): no

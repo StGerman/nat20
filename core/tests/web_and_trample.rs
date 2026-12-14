@@ -13,7 +13,7 @@ use std::str::FromStr;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::ActionContext,
+        actions::action::{ActionContext, ActionResultComponent},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageRoll, DamageType},
         health::hit_points::HitPoints,
@@ -24,6 +24,7 @@ use nat20_core::{
         saving_throw::SavingThrowKind,
         time::{TimeMode, TimeStep, TurnBoundary},
     },
+    engine::event::EventKind,
     registry::registry::ActionsRegistry,
     systems,
     test_utils::scenario::Scenario,
@@ -423,6 +424,42 @@ fn the_charge_tramples_each_medium_creature_whose_space_it_enters() {
             .resource("nat20_core::resource.bonus_action"),
         0
     );
+}
+
+#[test]
+fn each_failed_saves_1d6_plus_4_is_logged_as_a_damage_roll_before_the_damage() {
+    // Codex review finding 5: the charge's damage is a logged damage roll, the
+    // same roll its result carries
+    let mut scenario = charge_scenario();
+    charge(&mut scenario, 45.0, D20CheckOutcome::Failure);
+    let centaur = scenario.entity("attacker");
+    let mut rolled = None;
+    let mut results = 0;
+    // The filter lists the newest event first
+    for event in scenario.event_filter().filter().into_iter().rev() {
+        match &event.kind {
+            EventKind::DamageRollResolved { actor, result } if actor.id() == centaur => {
+                rolled = Some(result.clone());
+            }
+            EventKind::ActionResult {
+                result,
+                action: Some(action),
+                ..
+            } if action
+                .to_string()
+                .ends_with("centaur_trooper_trampling_charge") =>
+            {
+                for component in &result.components {
+                    if let ActionResultComponent::Damage(damage) = component {
+                        assert_eq!(damage.damage_roll, rolled.take(), "logged first");
+                        results += 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(results, 2);
 }
 
 #[test]

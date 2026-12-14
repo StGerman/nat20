@@ -9,7 +9,10 @@
 //! rolled and logged like any other, at the stated DC plus the damage taken after
 //! resistances and immunities. Damage of a listed type (any part of it that still
 //! deals damage) or from a Critical Hit calls for none. On a success the creature
-//! is at 1 Hit Point, so it never falls or dies.
+//! is at 1 Hit Point, so it never falls or dies: the damage leaves it there,
+//! which is not healing, so an effect that stops healing doesn't stop it. The
+//! save settles at once: it does not yet wait for a reaction that would change
+//! it, as the saves of riders and auras do.
 
 use hecs::Entity;
 use schemars::JsonSchema;
@@ -19,6 +22,7 @@ use crate::{
     components::{
         d20::D20CheckDC,
         damage::{DamageMitigationResult, DamageType},
+        health::hit_points::HitPoints,
         modifier::{ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
     },
@@ -99,7 +103,12 @@ pub(crate) fn on_reduced_to_zero(
         // Logged first so the event log reads save-then-consequences
         engine_state.process_event(event);
         if success {
-            systems::health::heal(&mut engine_state.world, target, 1);
+            // "drops to 1 Hit Point instead": the damage leaves it at 1, which is
+            // no healing, so what keeps a creature from regaining Hit Points (the
+            // Mummy's curse) doesn't stop it
+            if let Ok(mut hit_points) = engine_state.world.get::<&mut HitPoints>(target) {
+                hit_points.restore(1);
+            }
         }
     }
 }

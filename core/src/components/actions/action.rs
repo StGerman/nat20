@@ -797,8 +797,13 @@ impl EffectResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HealingResult {
     // TODO: Dedicated type for healing rolls?
+    /// The healing as rolled, whether or not the target regained it
     pub healing: ModifierResult,
     pub new_life_state: Option<LifeState>,
+    /// The target can't regain Hit Points (the Mummy's curse) and regained none
+    /// of `healing`, which stays as rolled so a log can cite the roll
+    #[serde(default)]
+    pub prevented: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
