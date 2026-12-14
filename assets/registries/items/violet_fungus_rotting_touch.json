@@ -1,0 +1,25 @@
+{
+    "_comment": "Natural weapon: the Violet Fungus's Rotting Touch (SRD 5.2.1, CC-BY-4.0), Melee Attack Roll +2, reach 10 ft., 4 (1d8) Necrotic damage. Str 3 (-4) and PB +2 would give +0 and 1d8 - 4, so the stated +2 is attack_bonus and the dice take no ability modifier. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.violet_fungus_rotting_touch",
+        "name": "Rotting Touch",
+        "description": "The violet fungus's rotting stalks.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Reach"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "necrotic"
+        ]
+    ],
+    "attack_bonus": 2,
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -2,7 +2,8 @@
 //! batch of MON-16, Axe Beak, Elk, Giant Badger, Giant Centipede, Giant
 //! Lizard, Giant Venomous Snake, Grimlock, Panther and Riding Horse, and the
 //! Swarm of Rats (ENG-61; its Swarm trait and Bloodied Bites in `swarm.rs`),
-//! and the Blink Dog (ENG-62; its Teleport's Recharge 4-6 in `recharge.rs`).
+//! the Blink Dog (ENG-62; its Teleport's Recharge 4-6 in `recharge.rs`), and
+//! the Violet Fungus (ENG-68 part 1; its Rotting Touch states its bonus).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares their attacks and the Dretch's save action (ability, DC, damage)
 //! with the seed (B5), and tests each clause of Fetid Cloud and the 10-foot
@@ -16,6 +17,7 @@ mod common;
 use nat20_core::{
     components::{
         ability::Ability,
+        actions::action::AttackRollProvider,
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
         items::equipment::weapon::{MELEE_RANGE_REACH, WeaponKind},
@@ -25,7 +27,10 @@ use nat20_core::{
         time::TimeMode,
     },
     systems::{self, time::RestKind},
-    test_utils::{fixtures, scenario::Scenario},
+    test_utils::{
+        fixtures,
+        scenario::{Operator, Scenario},
+    },
 };
 
 /// Block id -> seed row.
@@ -42,6 +47,7 @@ const CR_1_4: &[(&str, &str)] = &[
     ("panther", "panther"),
     ("riding_horse", "riding-horse"),
     ("swarm_of_rats", "swarm-of-rats"),
+    ("violet_fungus", "violet-fungus"),
 ];
 
 const FETID_CLOUD: &str = "action.monster.dretch_fetid_cloud";
@@ -471,4 +477,51 @@ fn the_panther_disengages_as_a_bonus_action() {
     scenario
         .probe("panther")
         .assert_action_unavailable("action.monster.nimble_escape");
+}
+
+#[test]
+fn the_violet_fungus_s_rotting_touch_is_plus_2_and_reaches_10_feet() {
+    // SRD 5.2.1, Violet Fungus, Rotting Touch: "Melee Attack Roll: +2, reach
+    // 10 ft. Hit: 4 (1d8) Necrotic damage." Str 3 (-4) and PB +2 would give
+    // +0 and 1d8 - 4: the stated bonus replaces both, with no proficiency.
+    let mut engine_state = fixtures::engine::engine_state();
+    let fungus = common::spawn(&mut engine_state, "violet_fungus");
+    let (slot, context) = common::weapon_slot(&engine_state, fungus, "melee", "Rotting Touch");
+    let world = &engine_state.world;
+    let (_, check) =
+        systems::loadout::loadout(world, fungus).attack_roll(world, fungus, fungus, &context);
+    assert_eq!(check.roll().total_modifier(), 2);
+    assert!(check.proficiency().is_none());
+    assert_eq!(
+        systems::loadout::weapon_damage_roll(world, fungus, &slot).min_max_rolls(),
+        [(1, 8, DamageType::Necrotic)]
+    );
+    assert_eq!(
+        systems::loadout::attack_targeting_range(world, fungus, &context),
+        *MELEE_RANGE_REACH
+    );
+}
+
+#[test]
+fn the_violet_fungus_makes_two_rotting_touch_attacks() {
+    // SRD 5.2.1, Violet Fungus, Multiattack: "The fungus makes two Rotting
+    // Touch attacks."
+    let mut scenario = fighter_and("fungus", "monster.violet_fungus");
+    for _ in 0..2 {
+        scenario
+            .probe("fungus")
+            .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+            .act("action.melee_attack")
+            .target_entity("fighter")
+            .perform();
+    }
+    scenario
+        .probe("fungus")
+        .assert_resource("resource.extra_attack", Operator::Equal(0))
+        .assert_action_unavailable("action.melee_attack");
+    scenario
+        .event_filter()
+        .actor("fungus")
+        .action_performed("action.melee_attack")
+        .assert_event_count(2);
 }

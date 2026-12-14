@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::monster.violet_fungus",
+    "name": "Violet Fungus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Violet Fungus. AC 5 is 10 + Dex -5 with no armour. Rotting Touch states +2 to hit and 4 (1d8) Necrotic damage, which Str -4 and PB +2 cannot give, so the weapon carries attack_bonus 2 and its dice take no ability modifier. Multiattack is two Rotting Touch attacks. Blindsight 30 ft. is not modelled.",
+    "size": "medium",
+    "creature_type": "plant",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 18,
+        "dice": "4d8"
+    },
+    "speed": "5 feet",
+    "abilities": {
+        "strength": 3,
+        "dexterity": 1,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "skills": {},
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened"
+    ],
+    "gear": [
+        "nat20_core::item.violet_fungus_rotting_touch"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.violet_fungus_multiattack"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

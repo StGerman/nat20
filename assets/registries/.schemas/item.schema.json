@@ -270,6 +270,14 @@
         "WeaponDefinition": {
             "type": "object",
             "properties": {
+                "attack_bonus": {
+                    "description": "A monster attack's stated bonus to hit (\"Melee Attack Roll: +2\"), for a\nstat block whose bonus is not its ability modifier plus its Proficiency\nBonus. It replaces the computed bonus (ability modifier, proficiency and\nenchantment), and the stated damage dice then take no ability modifier\nor enchantment.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "int32"
+                },
                 "category": {
                     "$ref": "#/definitions/WeaponCategory"
                 },

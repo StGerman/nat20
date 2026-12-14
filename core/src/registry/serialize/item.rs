@@ -57,6 +57,13 @@ pub struct WeaponDefinition {
     pub extra_weapon_actions: Vec<ActionId>,
     #[serde(default)]
     pub effects: Vec<EffectId>,
+    /// A monster attack's stated bonus to hit ("Melee Attack Roll: +2"), for a
+    /// stat block whose bonus is not its ability modifier plus its Proficiency
+    /// Bonus. It replaces the computed bonus (ability modifier, proficiency and
+    /// enchantment), and the stated damage dice then take no ability modifier
+    /// or enchantment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attack_bonus: Option<i32>,
 }
 
 impl From<WeaponDefinition> for Weapon {
@@ -70,6 +77,7 @@ impl From<WeaponDefinition> for Weapon {
             def.extra_weapon_actions,
             def.effects,
         )
+        .with_attack_bonus(def.attack_bonus)
     }
 }
 
