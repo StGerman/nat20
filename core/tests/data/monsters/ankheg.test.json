@@ -1,0 +1,13 @@
+{
+    "source": "ankheg",
+    "entries": {
+        "Bite": "nat20_core::item.ankheg_bite",
+        "Acid Spray": "nat20_core::action.monster.ankheg_acid_spray",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Burrow Speed": "long-tail",
+        "Tunneler": "long-tail",
+        "Tremorsense": "own-hero"
+    }
+}

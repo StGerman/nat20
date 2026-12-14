@@ -1,6 +1,7 @@
 //! The SRD bestiary's CR 1/2 blocks (MON-17): Black Bear, Giant Goat,
 //! Hobgoblin Warrior, Sahuagin Warrior, Scout, Tough, Warhorse and Warhorse
-//! Skeleton. `stat_blocks_match_the_srd` already compares their numbers; this
+//! Skeleton, and the Ape (ENG-68 part 6), whose Rock (Recharge 6) has its rule
+//! tests in `recharge_attacks_and_line.rs`. `stat_blocks_match_the_srd` already compares their numbers; this
 //! file compares each attack's bonus, damage dice and damage type, as the
 //! engine derives them from the block, with the seed's `attacks` (B5), and
 //! tests each trait or action that uses a rule (B6).
@@ -24,6 +25,7 @@ use nat20_core::{
 
 /// Block id -> seed row.
 const CR_1_2: &[(&str, &str)] = &[
+    ("ape", "ape"),
     ("black_bear", "black-bear"),
     ("giant_goat", "giant-goat"),
     ("hobgoblin_warrior", "hobgoblin-warrior"),

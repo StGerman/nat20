@@ -212,6 +212,9 @@ pub struct Weapon {
     attack_bonus: Option<i32>,
     /// Parts of the attack that hold only against some targets.
     against: Vec<WeaponTargetClause>,
+    /// The weapon's own attack action, in place of the loadout's, e.g. a
+    /// Recharge attack.
+    attack_action: Option<ActionId>,
 }
 
 impl Weapon {
@@ -273,6 +276,7 @@ impl Weapon {
             effects,
             attack_bonus: None,
             against: Vec::new(),
+            attack_action: None,
         }
     }
 
@@ -291,6 +295,19 @@ impl Weapon {
     pub fn with_against(mut self, against: Vec<WeaponTargetClause>) -> Self {
         self.against = against;
         self
+    }
+
+    /// The weapon's own attack action, for a monster attack with a Recharge
+    /// (the Ape's "Rock (Recharge 6)"): an action like the loadout's attack
+    /// action for the weapon's slot, with its own id and cooldown. The weapon
+    /// is attacked with only through it.
+    pub fn with_attack_action(mut self, attack_action: Option<ActionId>) -> Self {
+        self.attack_action = attack_action;
+        self
+    }
+
+    pub fn attack_action(&self) -> Option<&ActionId> {
+        self.attack_action.as_ref()
     }
 
     pub fn against(&self) -> &[WeaponTargetClause] {

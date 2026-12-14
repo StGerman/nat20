@@ -1,0 +1,11 @@
+{
+    "source": "ape",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.ape_multiattack",
+        "Fist": "nat20_core::item.ape_fist",
+        "Rock": "nat20_core::item.ape_rock"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

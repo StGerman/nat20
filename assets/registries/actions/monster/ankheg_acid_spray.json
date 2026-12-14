@@ -1,0 +1,62 @@
+{
+    "id": "nat20_core::action.monster.ankheg_acid_spray",
+    "description": "Dexterity Saving Throw: DC 12, each creature in a 30-foot-long, 5-foot-wide Line. Failure: 14 (4d6) Acid damage. Success: Half damage.",
+    "summary": "The ankheg spits acid in a 30-foot line, 5 feet wide: each creature in it makes a Dexterity saving throw, full acid damage on a failure, half on a success. It comes back on a 6 on a d6 at the start of the ankheg's turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ankheg, Acid Spray (Recharge 6). DC 12 is 8 + Constitution 2 + PB 2. The 30-foot-long, 5-foot-wide Line starts at the ankheg and points where it aims, as a Dragonborn's line Breath Weapon; the ankheg itself is not in it (not_self). Half damage on a success. Recharge 6 is the action's cooldown recharge_6, rolled at the start of each of the ankheg's turns and regained on a Short or Long Rest.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "4d6;acid",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "line": {
+                        "length": "30 feet",
+                        "width": "5 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_6",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -74,6 +74,14 @@ pub struct WeaponDefinition {
     /// its actor.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub against: Vec<WeaponTargetClauseDefinition>,
+    /// The weapon's own attack action, for a monster attack with a Recharge
+    /// (the Ape's "Rock (Recharge 6). Ranged Attack Roll"): an action shaped
+    /// like the loadout's attack action for the weapon's slot (e.g.
+    /// `action.ranged_attack`) with its own id and `cooldown`. The weapon is
+    /// then attacked with only through it, so the attack is spent until its
+    /// recharge roll succeeds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attack_action: Option<ActionId>,
 }
 
 /// A part of a weapon's attack that holds only against the targets a filter
@@ -108,6 +116,7 @@ impl From<WeaponDefinition> for Weapon {
                 })
                 .collect(),
         )
+        .with_attack_action(def.attack_action)
     }
 }
 

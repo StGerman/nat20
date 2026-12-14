@@ -1,0 +1,23 @@
+{
+    "_comment": "Natural weapon: the Minotaur of Baphomet's Gore (Recharge 5-6) (SRD 5.2.1, CC-BY-4.0), +6, reach 5 ft., 4d6 + 4 Piercing from Strength 18 and PB +2; after a 10-foot charge, effect.monster.minotaur_of_baphomet_gore_charge adds 3d6 Piercing and Prone. It is attacked with only through its own attack action, action.monster.minotaur_of_baphomet_gore, whose cooldown is the Recharge. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.minotaur_of_baphomet_gore",
+        "name": "Gore",
+        "description": "The minotaur's horns.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "4d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": [],
+    "attack_action": "nat20_core::action.monster.minotaur_of_baphomet_gore"
+}

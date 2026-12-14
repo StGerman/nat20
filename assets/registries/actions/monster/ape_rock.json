@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.monster.ape_rock",
+    "description": "Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage.",
+    "summary": "The ape hurls a rock at a creature within 50 feet, with Disadvantage past 25 feet. It comes back on a 6 on a d6 at the start of the ape's turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ape, Rock (Recharge 6). The Rock's attack: action.ranged_attack with its own id and cooldown recharge_6, rolled at the start of each of the ape's turns and regained on a Short or Long Rest. item.ape_rock names it as its attack_action, so the Rock is attacked with only through it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": {
+                            "projectile": {
+                                "trajectory": "parabola",
+                                "velocity": "60 m/s"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        {
+            "attack": {
+                "kind": "ranged_weapon",
+                "slot": "ranged_main_hand"
+            }
+        },
+        {
+            "attack": {
+                "kind": "ranged_weapon",
+                "slot": "ranged_off_hand"
+            }
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_6",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
