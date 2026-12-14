@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.giant_constrictor_snake_multiattack",
+    "kind": "buff",
+    "description": "The snake makes one Bite attack and uses Constrict.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Constrictor Snake, Multiattack. Constrict is a use of the action, made besides the Bite in either order.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.giant_constrictor_snake_bite",
+                "count": 1
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.giant_constrictor_snake_constrict",
+                "count": 1
+            }
+        ]
+    }
+}

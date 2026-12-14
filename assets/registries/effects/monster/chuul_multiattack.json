@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.chuul_multiattack",
+    "kind": "buff",
+    "description": "The chuul makes two Pincer attacks and uses Paralyzing Tentacles.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Chuul, Multiattack. Paralyzing Tentacles is a use of the action, made besides the two Pincers in any order.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.chuul_pincer",
+                "count": 2
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.chuul_paralyzing_tentacles",
+                "count": 1
+            }
+        ]
+    }
+}

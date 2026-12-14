@@ -561,7 +561,7 @@ fn drain_ability(
 
 /// Decreases the target's Hit Point maximum by the damage the hit dealt it, after
 /// resistances and immunities; nothing when it took none.
-fn drain_hit_point_maximum(
+pub(crate) fn drain_hit_point_maximum(
     engine_state: &mut EngineState,
     actor: Entity,
     target: Entity,

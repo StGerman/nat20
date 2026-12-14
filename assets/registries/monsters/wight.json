@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::monster.wight",
+    "name": "Wight",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wight. AC 14 comes from the gear (Studded Leather 12 + Dex 2). Necrotic Sword +4 and 1d8 + 2 Slashing plus 1d8 Necrotic from Strength and PB +2; Necrotic Bow +4, range 150/600 ft., and 1d8 + 2 Piercing plus 1d8 Necrotic from Dexterity and PB +2. Life Drain (DC 13 Constitution save, 1d8 + 2 Necrotic and the Hit Point maximum decreased by as much) is action.monster.wight_life_drain with the rider effect.monster.wight_life_drain. Multiattack (two attacks, Sword or Bow in any combination, one of which Life Drain may replace) is effect.monster.wight_multiattack. Initiative +4 is proficiency in Initiative; Perception +3 and Stealth +4 are proficiency. Resistant to Necrotic damage, immune to Poison damage and the Exhaustion and Poisoned conditions. Darkvision 60 ft. is effect.senses.darkvision_60. Sunlight Sensitivity needs light where the wight stands and is out of scope, as the Kobold Warrior's.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 82,
+        "dice": "11d8 + 33"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "skills": {
+        "initiative": "proficient",
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.studded_leather_armor",
+        "nat20_core::item.wight_necrotic_sword",
+        "nat20_core::item.wight_necrotic_bow"
+    ],
+    "actions": [
+        "nat20_core::action.monster.wight_life_drain"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.wight_multiattack",
+        "nat20_core::effect.monster.wight_life_drain",
+        "nat20_core::effect.monster.necrotic_resistance",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

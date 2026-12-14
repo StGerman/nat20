@@ -1,8 +1,10 @@
 //! The SRD bestiary's CR 3 blocks (MON-20): Ankylosaurus, Knight, Owlbear and
 //! Warrior Veteran, and the Bugbear Stalker (ENG-68 parts 3 and 4), whose
 //! thrown Javelin and Advantage against a creature it grapples have their rule
-//! tests in `thrown_and_grapple_advantage.rs`. The Bearded Devil, the Vampire
-//! Familiar and the Wight are held, and the Basilisk is held elsewhere. `stat_blocks_match_the_srd`
+//! tests in `thrown_and_grapple_advantage.rs`, and the Wight (ENG-68 part 5),
+//! whose Multiattack may swap an attack for Life Drain, tested in
+//! `multiattack_actions.rs`. The Bearded Devil and the Vampire Familiar are
+//! held, and the Basilisk is held elsewhere. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
 //! the seed's `attacks` (B5), and tests each trait or action that lays a
@@ -44,6 +46,7 @@ const CR_3: &[(&str, &str)] = &[
     ("knight", "knight"),
     ("owlbear", "owlbear"),
     ("warrior_veteran", "warrior-veteran"),
+    ("wight", "wight"),
 ];
 
 const PRONE: &str = "effect.condition.prone";

@@ -1,0 +1,43 @@
+{
+    "id": "nat20_core::monster.chuul",
+    "name": "Chuul",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Chuul. AC 16 is 10 + Dex 0 + 6 from effect.monster.chuul_armor_class (no Gear). Pincer +6, reach 10 ft., and 1d10 + 4 Bludgeoning from Strength and PB +2; its grapple (Large or smaller, escape DC 14, two pincers) is effect.monster.chuul_pincer_grapple. Paralyzing Tentacles (DC 13 Constitution save by one creature the chuul grapples, Poisoned and Paralyzed with a repeat save, 1 minute) is action.monster.chuul_paralyzing_tentacles. Multiattack (two Pincer attacks and Paralyzing Tentacles) is effect.monster.chuul_multiattack. Perception +4 is expertise. Immune to Poison damage and the Poisoned condition. Darkvision 60 ft. is effect.senses.darkvision_60. Amphibious, the Swim Speed and Sense Magic are out of scope; it understands Deep Speech.",
+    "size": "large",
+    "creature_type": "aberration",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 76,
+        "dice": "9d10 + 27"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 19,
+        "dexterity": 10,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 11,
+        "charisma": 5
+    },
+    "skills": {
+        "perception": "expertise"
+    },
+    "condition_immunities": [
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.chuul_pincer"
+    ],
+    "actions": [
+        "nat20_core::action.monster.chuul_paralyzing_tentacles"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.chuul_armor_class",
+        "nat20_core::effect.monster.chuul_pincer_grapple",
+        "nat20_core::effect.monster.chuul_multiattack",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

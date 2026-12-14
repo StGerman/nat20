@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::action.monster.wight_life_drain",
+    "description": "Constitution Saving Throw: DC 13, one creature within 5 feet. Failure: 6 (1d8 + 2) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the damage taken.",
+    "summary": "The wight drains the life of one creature within 5 feet: on a failed Constitution saving throw it takes necrotic damage and its Hit Point maximum drops by as much.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wight, Life Drain. DC 13 is 8 + Constitution 3 + PB 2; 1d8 + 2 is the stated damage. A success deals no damage. The Hit Point maximum's decrease is effect.monster.wight_life_drain (an action rider); a Long Rest returns it to normal. A Humanoid slain by it rising as a Zombie under the wight's control waits for the summons box. May replace one attack of the Multiattack (effect.monster.wight_multiattack).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d8 + 2;necrotic"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

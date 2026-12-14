@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.wight_life_drain",
+    "kind": "buff",
+    "description": "A creature that fails its save against Life Drain has its Hit Point maximum decreased by an amount equal to the damage taken.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wight, Life Drain. The save, target and damage are action.monster.wight_life_drain's; this rider lowers the maximum on a failure, as the Specter's attack rider does on a hit. A Long Rest returns the maximum to normal (Rules Glossary, Long Rest).",
+    "action_rider": {
+        "action": "nat20_core::action.monster.wight_life_drain",
+        "hit_point_maximum_drain": true
+    }
+}

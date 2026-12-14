@@ -1,0 +1,16 @@
+{
+    "source": "chuul",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.chuul_multiattack",
+        "Pincer": "nat20_core::item.chuul_pincer",
+        "Paralyzing Tentacles": "nat20_core::action.monster.chuul_paralyzing_tentacles",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Swim Speed": "water",
+        "Sense Magic": "own-hero"
+    }
+}

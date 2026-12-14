@@ -1,6 +1,7 @@
 //! The SRD bestiary's CR 4 blocks (MON-21): Archelon, Elephant (ENG-68 part 2,
 //! whose Trample targets only a creature that has the Prone condition), Ettin,
-//! Hippopotamus and Tough Boss.
+//! Hippopotamus and Tough Boss, and the Chuul (ENG-68 part 5, whose Multiattack
+//! uses Paralyzing Tentacles; its rule tests are in `multiattack_actions.rs`).
 //! `stat_blocks_match_the_srd` already compares their numbers; this file
 //! compares each attack's bonus, damage dice and damage type, as the engine
 //! derives them from the block, with the seed's `attacks` (B5), and tests each
@@ -35,6 +36,7 @@ use uom::si::{
 /// Block id -> seed row.
 const CR_4: &[(&str, &str)] = &[
     ("archelon", "archelon"),
+    ("chuul", "chuul"),
     ("elephant", "elephant"),
     ("ettin", "ettin"),
     ("hippopotamus", "hippopotamus"),

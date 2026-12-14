@@ -1,0 +1,17 @@
+{
+    "source": "wight",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.wight_multiattack",
+        "Necrotic Sword": "nat20_core::item.wight_necrotic_sword",
+        "Necrotic Bow": "nat20_core::item.wight_necrotic_bow",
+        "Life Drain": "nat20_core::action.monster.wight_life_drain",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Resistance: Necrotic": "nat20_core::effect.monster.necrotic_resistance",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity"
+    },
+    "dropped": {
+        "Sunlight Sensitivity": "own-hero"
+    }
+}
