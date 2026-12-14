@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.mimic",
+    "name": "Mimic",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mimic. AC 12 is 10 + Dex 1 + 1 from effect.monster.mimic_armor_class (no Gear). Initiative +3 is Dex 1 and proficiency (PB +2); Stealth +5 is expertise. Bite +5 and 1d8 + 3 Piercing plus 1d8 Acid from Strength and PB +2; against a creature it grapples, Advantage and 2d8 + 3 Piercing in place of 1d8 + 3 (the Bite's `against` clause). Pseudopod +5 and 1d8 + 3 Bludgeoning plus 1d8 Acid; its grapple (Large or smaller, escape DC 13, escape checks at Disadvantage) is effect.monster.mimic_pseudopod_grapple. Shape-Shift (Bonus Action) is action.monster.mimic_shape_shift and action.monster.mimic_true_form; the object form (effect.monster.mimic_object_form) carries Adhesive (Object Form Only): a Huge or smaller creature that hits the mimic with a melee attack has the Grappled condition (escape DC 13, escape checks at Disadvantage). Immune to Acid damage (effect.monster.acid_immunity) and the Prone condition. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 58,
+        "dice": "9d8 + 18"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 5,
+        "wisdom": 13,
+        "charisma": 8
+    },
+    "skills": {
+        "initiative": "proficient",
+        "stealth": "expertise"
+    },
+    "condition_immunities": [
+        "prone"
+    ],
+    "gear": [
+        "nat20_core::item.mimic_bite",
+        "nat20_core::item.mimic_pseudopod"
+    ],
+    "actions": [
+        "nat20_core::action.monster.mimic_shape_shift",
+        "nat20_core::action.monster.mimic_true_form"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.acid_immunity",
+        "nat20_core::effect.monster.mimic_armor_class",
+        "nat20_core::effect.monster.mimic_pseudopod_grapple",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

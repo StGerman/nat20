@@ -21,6 +21,17 @@
                 "$ref": "#/definitions/EffectGrantedAction"
             }
         },
+        "adhesive": {
+            "description": "A creature no larger than `max_size` that hits this creature with a melee\nattack has the Grappled condition, this creature its grappler, by\n`grapple` (the Mimic's Adhesive, Object Form Only: \"The mimic adheres to\nanything that touches it. A Huge or smaller creature adhered to the mimic\nhas the Grappled condition (escape DC 13). Ability checks made to escape\nthis grapple have Disadvantage\"). See\n[`crate::components::effects::adhesive`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/AdhesiveDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "attack_rider": {
             "description": "A rider bound to one of the creature's attacks, e.g. the Ghoul's Claw: on a\nhit with the named weapon the target makes a saving throw against the stated\nDC, and on a failure it gets the effect for its lifetime",
             "anyOf": [
@@ -503,6 +514,32 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "AdhesiveDefinition": {
+            "description": "What sticks to the creature and how it is held.",
+            "type": "object",
+            "properties": {
+                "grapple": {
+                    "description": "The grapple it is held by: its escape DC and whether escape checks have\nDisadvantage",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/GrappleTemplate"
+                        }
+                    ]
+                },
+                "max_size": {
+                    "description": "The largest creature that sticks (\"A Huge or smaller creature\")",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CreatureSize"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "max_size",
+                "grapple"
             ]
         },
         "ArmorClassHookDefinition": {
@@ -1693,6 +1730,10 @@
                     "format": "uint8",
                     "maximum": 255,
                     "minimum": 0
+                },
+                "escape_disadvantage": {
+                    "description": "When true, ability checks made to escape this grapple have Disadvantage\n(the Mimic's Pseudopod and Adhesive: \"Ability checks made to escape this\ngrapple have Disadvantage\")",
+                    "type": "boolean"
                 },
                 "holds": {
                     "description": "How many creatures this source holds at once, one unless the block says\notherwise (the Giant Crab's two claws). At that number the source can\ntarget only a creature it already holds",

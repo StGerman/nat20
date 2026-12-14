@@ -93,6 +93,13 @@ pub struct WeaponTargetClauseDefinition {
     /// The attack roll has Advantage against such a target
     #[serde(default)]
     pub advantage: bool,
+    /// Damage the hit deals such a target: `{"dice": "2d8", "damage_type":
+    /// "piercing", "replaces": true}` stands in for the weapon's first dice,
+    /// keeping its ability modifier (the Mimic's Bite: "or 12 (2d8 + 3)
+    /// Piercing damage if the target is Grappled by the mimic"); without
+    /// `replaces` the dice are extra damage
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage: Option<crate::components::effects::attack_rider::RiderDamage>,
 }
 
 impl From<WeaponDefinition> for Weapon {
@@ -113,6 +120,7 @@ impl From<WeaponDefinition> for Weapon {
                 .map(|clause| WeaponTargetClause {
                     target: clause.target.evaluate(),
                     advantage: clause.advantage,
+                    damage: clause.damage,
                 })
                 .collect(),
         )

@@ -1,6 +1,7 @@
 pub mod action_rider;
-pub mod aura;
+pub mod adhesive;
 pub mod attack_rider;
+pub mod aura;
 pub mod condition_immunity;
 pub mod death_action;
 pub mod effect;

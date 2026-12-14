@@ -150,6 +150,10 @@ pub struct Effect {
     /// The size the creature has while the effect lasts, a form it shape-shifts
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
+
+    /// A creature that hits the effect's creature in melee sticks to it, Grappled
+    /// ([`crate::components::effects::adhesive`])
+    pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
 }
 
 impl Effect {
@@ -202,6 +206,7 @@ impl Effect {
             web: None,
             turn_start_aura: None,
             size: None,
+            adhesive: None,
         }
     }
 

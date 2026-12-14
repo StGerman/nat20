@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.monster.mimic_pseudopod_grapple",
+    "kind": "buff",
+    "description": "If the Pseudopod hits a Large or smaller creature, it has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mimic, Pseudopod: \"If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage.\"",
+    "attack_rider": {
+        "weapon": "nat20_core::item.mimic_pseudopod",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.grappled",
+        "lifetime": "permanent",
+        "grapple": {
+            "escape_dc": 13,
+            "escape_disadvantage": true
+        }
+    }
+}

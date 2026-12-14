@@ -100,6 +100,33 @@ pub fn check_no_event(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> D20CheckResult {
+    check_no_event_escaping(engine_state, entity, dc, action, false)
+}
+
+/// The Escape action's check against a grapple's escape DC: like
+/// [`check_with_action`], with Disadvantage when a grapple on `entity` imposes
+/// it ([`systems::grapple::apply_to_escape_check`]).
+#[must_use]
+pub fn check_escape(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+) -> Event {
+    Event::new(EventKind::D20CheckPerformed {
+        actor: EntityIdentifier::from_world(&engine_state.world, entity),
+        result: check_no_event_escaping(engine_state, entity, dc, action, true),
+        dc: dc.clone(),
+    })
+}
+
+fn check_no_event_escaping(
+    engine_state: &EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    escaping: bool,
+) -> D20CheckResult {
     // TODO: Figure out a way around this
     if let D20CheckDC::AttackRoll { .. } = dc {
         panic!("check_no_event cannot be used for attack rolls; use check_attack instead");
@@ -111,6 +138,9 @@ pub fn check_no_event(
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
+    if escaping {
+        systems::grapple::apply_to_escape_check(engine_state, entity, &mut check);
+    }
 
     check.roll_dc(engine_state, entity, dc).unwrap()
 }

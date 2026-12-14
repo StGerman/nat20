@@ -1583,6 +1583,10 @@
                     "maximum": 255,
                     "minimum": 0
                 },
+                "escape_disadvantage": {
+                    "description": "When true, ability checks made to escape this grapple have Disadvantage\n(the Mimic's Pseudopod and Adhesive: \"Ability checks made to escape this\ngrapple have Disadvantage\")",
+                    "type": "boolean"
+                },
                 "holds": {
                     "description": "How many creatures this source holds at once, one unless the block says\notherwise (the Giant Crab's two claws). At that number the source can\ntarget only a creature it already holds",
                     "type": "integer",

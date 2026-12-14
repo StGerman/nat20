@@ -10,7 +10,9 @@
 //! `swallow_and_smother.rs`), the Ettercap and the Centaur Trooper (ENG-68
 //! parts 17 and 18, whose Web Strand, Reel and Trampling Charge are tested in
 //! `web_and_trample.rs`), and the Sea Hag (ENG-68 part 19, whose Vile
-//! Appearance and Death Glare are tested in `aura_and_shape_shift.rs`). The Ogre
+//! Appearance and Death Glare are tested in `aura_and_shape_shift.rs`), and the
+//! Mimic (ENG-68 part 21, whose Bite, Pseudopod, Shape-Shift and Adhesive are
+//! tested in `adhesive_and_object_form.rs`). The Ogre
 //! Zombie landed
 //! earlier and keeps its tests where they are. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
@@ -51,6 +53,7 @@ const CR_2: &[(&str, &str)] = &[
     ("giant_boar", "giant-boar"),
     ("giant_constrictor_snake", "giant-constrictor-snake"),
     ("giant_elk", "giant-elk"),
+    ("mimic", "mimic"),
     ("minotaur_skeleton", "minotaur-skeleton"),
     ("ogre", "ogre"),
     ("plesiosaurus", "plesiosaurus"),

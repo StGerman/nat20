@@ -195,6 +195,10 @@ pub struct WeaponTargetClause {
     pub target: EntityFilter,
     /// The attack roll has Advantage against such a target
     pub advantage: bool,
+    /// Damage the hit deals such a target, in place of the weapon's first dice
+    /// or as extra dice (the Mimic's Bite: "7 (1d8 + 3) Piercing damage—or 12
+    /// (2d8 + 3) Piercing damage if the target is Grappled by the mimic")
+    pub damage: Option<crate::components::effects::attack_rider::RiderDamage>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]

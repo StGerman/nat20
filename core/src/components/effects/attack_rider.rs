@@ -819,7 +819,7 @@ fn decrease_hit_point_maximum(
 
 /// Adds the rider's damage to the roll: in place of the weapon's own dice when it
 /// replaces them, as a damage component of its own otherwise.
-fn add_damage(roll: &mut DamageRoll, damage: &RiderDamage, source: &ModifierSource) {
+pub fn add_damage(roll: &mut DamageRoll, damage: &RiderDamage, source: &ModifierSource) {
     if damage.replaces
         && let Some(component) = roll.components.first_mut()
     {

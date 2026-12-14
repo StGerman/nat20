@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::action.monster.mimic_true_form",
+    "description": "The mimic returns to its true blob form.",
+    "summary": "The mimic drops its disguise as an object and takes its true blob form again.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mimic, Shape-Shift (Bonus Action). \"or it returns to its true blob form\": ends effect.monster.mimic_object_form, and with it Adhesive. Only a mimic in its object form can take it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.monster.mimic_object_form"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.mimic_object_form"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

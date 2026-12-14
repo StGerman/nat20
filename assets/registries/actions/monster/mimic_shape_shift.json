@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::action.monster.mimic_shape_shift",
+    "description": "The mimic shape-shifts to resemble a Medium or Small object while retaining its game statistics, or it returns to its true blob form. Any equipment it is wearing or carrying isn't transformed.",
+    "summary": "The mimic takes the look of an object. Its statistics stay the same, and it sticks to whatever touches it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mimic, Shape-Shift (Bonus Action). The shift into an object lays effect.monster.mimic_object_form, which keeps the mimic's size and carries Adhesive. Only a mimic in its true blob form can take it; action.monster.mimic_true_form returns it. Equipment is not modelled as transformed.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.mimic_object_form",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.mimic_object_form",
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

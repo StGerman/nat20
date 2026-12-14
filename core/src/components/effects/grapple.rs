@@ -32,6 +32,11 @@ pub struct GrappleTemplate {
     /// start with it and end with it
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tied: Vec<EffectId>,
+    /// When true, ability checks made to escape this grapple have Disadvantage
+    /// (the Mimic's Pseudopod and Adhesive: "Ability checks made to escape this
+    /// grapple have Disadvantage")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub escape_disadvantage: bool,
 }
 
 fn default_range_feet() -> u16 {
