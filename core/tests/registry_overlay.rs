@@ -69,3 +69,14 @@ fn an_id_defined_in_core_and_in_an_overlay_is_refused() {
         "{errors:?}"
     );
 }
+
+#[test]
+fn an_overlay_script_is_refused() {
+    let dir = overlay("script");
+    fs::create_dir_all(dir.join("effects")).unwrap();
+    fs::write(dir.join("effects/trick.lua"), "return {}").unwrap();
+    let error = RegistrySet::load_from_root_directories(&*REGISTRY_ROOT, &[dir])
+        .err()
+        .expect("an overlay script is an error");
+    assert!(error.to_string().contains("JSON only"), "{error}");
+}

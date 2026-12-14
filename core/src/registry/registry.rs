@@ -106,12 +106,25 @@ fn registry_overlays() -> Vec<PathBuf> {
                 .collect()
         })
         .unwrap_or_default();
-    for folder in overlays.drain(..) {
-        if !folders.contains(&folder) {
-            folders.push(folder);
+    folders.extend(overlays.drain(..));
+    // One folder named two ways (`a/../b` and `b`, a link) loads once.
+    let root = canonical(&REGISTRY_ROOT);
+    let mut seen = vec![root];
+    folders.retain(|folder| {
+        let key = canonical(folder);
+        if seen.contains(&key) {
+            false
+        } else {
+            seen.push(key);
+            true
         }
-    }
+    });
     folders
+}
+
+/// The folder's canonical path, or the path as given when it does not exist.
+fn canonical(folder: &Path) -> PathBuf {
+    std::fs::canonicalize(folder).unwrap_or_else(|_| folder.to_path_buf())
 }
 
 pub static REGISTRIES: LazyLock<RegistrySet> = LazyLock::new(|| {
@@ -438,11 +451,20 @@ impl RegistrySet {
         .iter()
         .flat_map(|name| under(name))
         .collect();
-        let all_directories: Vec<&Path> = all_directories.iter().map(PathBuf::as_path).collect();
+        // Scripts come from the root alone: a script's id is its path below the root, in core's
+        // namespace, and the Lua search path is the root's. An overlay holds JSON only.
+        let all_directories: Vec<&Path> = all_directories
+            .iter()
+            .map(PathBuf::as_path)
+            .filter(|d| d.starts_with(root_directory))
+            .collect();
 
         let rules_path = root_directory.join("rules.json");
 
         let mut errors: Vec<RegistryError> = Vec::new();
+        for overlay in overlays {
+            Self::refuse_overlay_scripts(overlay, &mut errors);
+        }
 
         let (
             (
@@ -557,6 +579,26 @@ impl RegistrySet {
         }
 
         Ok(set)
+    }
+
+    /// An overlay with a Lua script in it is an error: overlays carry JSON only for now.
+    fn refuse_overlay_scripts(directory: &Path, errors: &mut Vec<RegistryError>) {
+        let Ok(entries) = fs::read_dir(directory) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                Self::refuse_overlay_scripts(&path, errors);
+            } else if path.extension().and_then(|e| e.to_str()) == Some(LUA_FILE_EXTENSION) {
+                errors.push(RegistryError::ReadFile {
+                    path,
+                    message:
+                        "an overlay folder holds JSON only; scripts load from the registry root"
+                            .into(),
+                });
+            }
+        }
     }
 
     fn load_scripts_from_directories(
