@@ -1,0 +1,27 @@
+{
+    "source": "swarm-of-crawling-claws",
+    "entries": {
+        "Swarm": "nat20_core::effect.monster.swarm",
+        "Swarm of Grasping Hands": "nat20_core::item.swarm_of_crawling_claws_grasping_hands",
+        "Resistance: Bludgeoning": "nat20_core::effect.monster.bludgeoning_resistance",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance",
+        "Resistance: Slashing": "nat20_core::effect.monster.slashing_resistance",
+        "Immunity: Necrotic": "nat20_core::effect.monster.necrotic_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Incapacitated": "condition_immunities.incapacitated",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Stunned": "condition_immunities.stunned"
+    },
+    "dropped": {
+        "Climb Speed": "walls",
+        "Blindsight": "own-hero"
+    }
+}

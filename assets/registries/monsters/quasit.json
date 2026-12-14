@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.quasit",
+    "name": "Quasit",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Quasit, a Tiny Fiend (Demon). AC 13 is 10 + Dex 3 with no Gear. Rend +5 and 1d4 + 3 Slashing from Dexterity (Finesse) and PB +2; a hit lays Poisoned until the start of the quasit's next turn (effect.monster.quasit_rend_poisoned). Scare (1/Day, DC 10 Wisdom, Frightened with a repeat save at the end of each of the target's turns, 1 minute at most) is action.monster.quasit_scare. Magic Resistance is effect.monster.magic_resistance. Invisibility (the spell on itself) and Shape-Shift (a bat, centipede or toad with other speeds) are dropped. Resistance to Cold, Fire and Lightning and Immunity to Poison damage are effects; it is immune to the Poisoned condition. Stealth +5 is proficient. Darkvision 120 ft. is effect.senses.darkvision_120.",
+    "size": "tiny",
+    "creature_type": "fiend",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 25,
+        "dice": "10d4"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 5,
+        "dexterity": 17,
+        "constitution": 10,
+        "intelligence": 7,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "skills": {
+        "stealth": "proficient"
+    },
+    "condition_immunities": [
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.quasit_rend"
+    ],
+    "actions": [
+        "nat20_core::action.monster.quasit_scare"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_120",
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.monster.quasit_rend_poisoned",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_resistance",
+        "nat20_core::effect.monster.lightning_resistance",
+        "nat20_core::effect.monster.poison_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

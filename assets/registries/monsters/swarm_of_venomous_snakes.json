@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.swarm_of_venomous_snakes",
+    "name": "Swarm of Venomous Snakes",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Venomous Snakes, a Medium Swarm of Tiny Beasts. AC 14 is 10 + Dex 4 with no armour. The finesse Bites are +6 and 1d8 + 4 Piercing plus 3d6 Poison from Dexterity and PB +2; effect.monster.swarm_of_venomous_snakes_bites_bloodied puts 1d4 in place of the 1d8 while the swarm is Bloodied. The Swarm trait is effect.monster.swarm; moving through an opening large enough for a Tiny snake is not modelled. Resistance to Bludgeoning, Piercing and Slashing damage are effects; it is immune to the Charmed, Frightened, Grappled, Paralyzed, Petrified, Prone, Restrained and Stunned conditions. Blindsight 10 ft. and Swim Speed are out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 36,
+        "dice": "8d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 8,
+        "dexterity": 18,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {},
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "gear": [
+        "nat20_core::item.swarm_of_venomous_snakes_bites"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.swarm",
+        "nat20_core::effect.monster.swarm_of_venomous_snakes_bites_bloodied",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.piercing_resistance",
+        "nat20_core::effect.monster.slashing_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

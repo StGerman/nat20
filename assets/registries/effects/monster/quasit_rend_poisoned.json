@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.quasit_rend_poisoned",
+    "kind": "buff",
+    "description": "If the Rend hits, the target has the Poisoned condition until the start of the quasit's next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Quasit, Rend: \"Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.\" No saving throw: every hit lays it.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.quasit_rend",
+        "effect": "nat20_core::effect.condition.poisoned",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "start",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

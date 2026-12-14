@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.swarm_of_crawling_claws_grasping_hands_prone",
+    "kind": "buff",
+    "description": "If the Swarm of Grasping Hands hits a Medium or smaller creature, it has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Crawling Claws, Swarm of Grasping Hands: \"If the target is a Medium or smaller creature, it has the Prone condition.\" No saving throw: every hit on a Medium or smaller creature applies it, unless the target is already Prone.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.swarm_of_crawling_claws_grasping_hands",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

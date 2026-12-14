@@ -1,0 +1,51 @@
+{
+    "id": "nat20_core::monster.swarm_of_crawling_claws",
+    "name": "Swarm of Crawling Claws",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Swarm of Crawling Claws, a Medium Swarm of Tiny Undead. AC 12 is 10 + Dex 2 with no armour. Swarm of Grasping Hands +4 and 4d8 + 2 Necrotic from Strength and PB +2; effect.monster.swarm_of_crawling_claws_grasping_hands_bloodied puts 2d8 in place of the 4d8 while the swarm is Bloodied, and effect.monster.swarm_of_crawling_claws_grasping_hands_prone knocks a Medium or smaller target Prone. The Swarm trait is effect.monster.swarm; moving through an opening large enough for a Tiny creature is not modelled. Resistance to Bludgeoning, Piercing and Slashing and Immunity to Necrotic and Poison damage are effects; it is immune to the Charmed, Exhaustion, Frightened, Grappled, Incapacitated, Paralyzed, Petrified, Poisoned, Prone, Restrained and Stunned conditions (Exhaustion is accepted and not enforced). Blindsight 30 ft. and Climb Speed are out of scope.",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 49,
+        "dice": "11d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skills": {},
+    "condition_immunities": [
+        "charmed",
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "incapacitated",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "gear": [
+        "nat20_core::item.swarm_of_crawling_claws_grasping_hands"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.swarm",
+        "nat20_core::effect.monster.swarm_of_crawling_claws_grasping_hands_bloodied",
+        "nat20_core::effect.monster.swarm_of_crawling_claws_grasping_hands_prone",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.piercing_resistance",
+        "nat20_core::effect.monster.slashing_resistance",
+        "nat20_core::effect.monster.necrotic_immunity",
+        "nat20_core::effect.monster.poison_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

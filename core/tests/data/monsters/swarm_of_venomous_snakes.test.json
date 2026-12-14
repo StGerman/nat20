@@ -1,0 +1,22 @@
+{
+    "source": "swarm-of-venomous-snakes",
+    "entries": {
+        "Swarm": "nat20_core::effect.monster.swarm",
+        "Bites": "nat20_core::item.swarm_of_venomous_snakes_bites",
+        "Resistance: Bludgeoning": "nat20_core::effect.monster.bludgeoning_resistance",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance",
+        "Resistance: Slashing": "nat20_core::effect.monster.slashing_resistance",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Stunned": "condition_immunities.stunned"
+    },
+    "dropped": {
+        "Swim Speed": "water",
+        "Blindsight": "own-hero"
+    }
+}

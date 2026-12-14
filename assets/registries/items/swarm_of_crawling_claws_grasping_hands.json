@@ -1,0 +1,22 @@
+{
+    "_comment": "Natural weapon: the Swarm of Crawling Claws' Swarm of Grasping Hands (SRD 5.2.1, CC-BY-4.0), which uses Strength and deals 4d8 Necrotic damage; while the swarm is Bloodied, effect.monster.swarm_of_crawling_claws_grasping_hands_bloodied puts 2d8 in their place, and effect.monster.swarm_of_crawling_claws_grasping_hands_prone lays Prone on a Medium or smaller target. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.swarm_of_crawling_claws_grasping_hands",
+        "name": "Swarm of Grasping Hands",
+        "description": "The claws' grasping fingers.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "4d8",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}
