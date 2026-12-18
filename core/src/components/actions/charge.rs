@@ -135,19 +135,26 @@ pub fn path(
         else {
             continue;
         };
-        let reach = (actor_half + half_space(engine_state, entity)).get::<meter>() - slack;
-        let (t, distance) = nearest_on_line(&from, &to, &position);
+        let full_reach = (actor_half + half_space(engine_state, entity)).get::<meter>();
+        let reach = full_reach - slack;
+        let (_, distance) = nearest_on_line(&from, &to, &position);
         // Already touching at the start: the charge does not enter it
         let (_, at_start) = nearest_on_line(&from, &from, &position);
         if distance < reach && at_start >= reach {
-            crossed.push((first_contact(&from, &to, t, distance, reach), t, entity));
+            crossed.push((
+                first_contact(&from, &to, &position, reach),
+                first_contact(&from, &to, &position, full_reach),
+                entity,
+            ));
         }
     }
-    crossed.sort_by(|a, b| a.0.total_cmp(&b.0));
 
-    let mut end = to;
+    // The charge stops where the actor's space would first touch a creature it
+    // can't move through, whichever blocker that is
+    let line = to - from;
+    let mut stop: Option<f32> = None;
     let mut entered = Vec::new();
-    for (entry, t, entity) in crossed {
+    for (entry, touch, entity) in crossed {
         let size = engine_state
             .world
             .get::<&CreatureSize>(entity)
@@ -155,45 +162,38 @@ pub fn path(
             .unwrap_or(CreatureSize::Medium);
         if charge.through_sizes.contains(&size) {
             entered.push((entry, entity));
-            continue;
+        } else {
+            stop = Some(stop.map_or(touch, |stop: f32| stop.min(touch)));
         }
-        // Stop where the actor's space would touch the blocker's
-        let position =
-            systems::geometry::get_foot_position(&engine_state.world, entity).expect("found above");
-        let reach = (actor_half + half_space(engine_state, entity)).get::<meter>();
-        let line = to - from;
-        let length = (line.x * line.x + line.z * line.z).sqrt();
-        let mut stop = 0.0;
-        let steps = 100;
-        for step in 0..=steps {
-            let s = t * step as f32 / steps as f32;
-            let point = from + line * s;
-            let (_, d) = nearest_on_line(&point, &point, &position);
-            if d < reach {
-                break;
-            }
-            stop = s;
-        }
-        if length > 0.0 {
-            end = from + line * stop;
-        }
-        // A creature whose space the actor's entered before the stop was
-        // entered, though the line's nearest point to it lies past the stop
-        entered.retain(|(entry, _)| *entry <= stop);
-        break;
     }
+    let end = match stop {
+        Some(stop) => from + line * stop,
+        None => to,
+    };
+    // A creature whose space the actor's entered before the stop was entered,
+    // though the line's nearest point to it lies past the stop
+    let stop = stop.unwrap_or(1.0);
+    entered.retain(|(entry, _)| *entry <= stop);
+    entered.sort_by(|a, b| a.0.total_cmp(&b.0));
     (end, entered.into_iter().map(|(_, entity)| entity).collect())
 }
 
 /// Where along the line from `from` to `to` (0 to 1) the actor's space first
-/// touches a creature's, `reach` apart centre to centre, given the line's
-/// nearest point to it (`t`, `distance` away).
-fn first_contact(from: &Point3<f32>, to: &Point3<f32>, t: f32, distance: f32, reach: f32) -> f32 {
-    let length = ((to.x - from.x).powi(2) + (to.z - from.z).powi(2)).sqrt();
-    if length <= 0.0 {
+/// touches a creature's standing at `point`, `reach` apart centre to centre:
+/// the nearer root of |point - line(s)| = reach on the whole line, so a creature
+/// past the line's end is touched where the actor's space reaches it, not where
+/// the end does. 0 when the line starts inside that reach.
+fn first_contact(from: &Point3<f32>, to: &Point3<f32>, point: &Point3<f32>, reach: f32) -> f32 {
+    let (dx, dz) = (to.x - from.x, to.z - from.z);
+    let length_squared = dx * dx + dz * dz;
+    if length_squared <= 0.0 {
         return 0.0;
     }
-    let back = (reach * reach - distance * distance).max(0.0).sqrt() / length;
+    let (px, pz) = (point.x - from.x, point.z - from.z);
+    // Unclamped: where the whole line passes nearest the point, and how near
+    let t = (px * dx + pz * dz) / length_squared;
+    let distance_squared = (px - dx * t).powi(2) + (pz - dz * t).powi(2);
+    let back = (reach * reach - distance_squared).max(0.0).sqrt() / length_squared.sqrt();
     (t - back).max(0.0)
 }
 

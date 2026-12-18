@@ -758,3 +758,65 @@ fn a_frightened_centaur_cannot_charge_closer_to_the_source_of_its_fear() {
         .perform();
     assert!(scenario.probe("attacker").position().x < feet(-15.0));
 }
+
+/// The centaur at the origin, and a Large centaur at each of `blockers` (x, z
+/// in feet); the Fighter at `fighter`, the Cleric well off the line.
+fn blocked_charge(fighter: (f32, f32), blockers: &[(f32, f32)]) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("attacker", "monster.centaur_trooper")
+        .position([0.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    hero(
+        &mut scenario,
+        "fighter",
+        "hero.fighter",
+        fighter.0,
+        fighter.1,
+    );
+    hero(&mut scenario, "cleric", "hero.cleric", 0.0, -30.0);
+    for (index, (x, z)) in blockers.iter().enumerate() {
+        scenario
+            .spawn_monster(&format!("large_{index}"), "monster.centaur_trooper")
+            .position([feet(*x), 0.0, feet(*z)], true)
+            .time_mode(TimeMode::TurnBased { encounter_id: None })
+            .spawn();
+    }
+    scenario
+}
+
+#[test]
+fn a_creature_past_the_line_end_is_not_trampled_before_the_charge_reaches_it() {
+    // Copilot on core #170: a 20-foot charge, the Fighter at (23, 4) feet and a
+    // Large centaur at (22, -8). The charge stops at 16 feet, short of the Large
+    // one, 8 feet from the Fighter's centre: its space never entered the
+    // Fighter's, so no save
+    let mut scenario = blocked_charge((23.0, 4.0), &[(22.0, -8.0)]);
+    charge(&mut scenario, 20.0, D20CheckOutcome::Failure);
+    let position = scenario.probe("attacker").position();
+    assert!(
+        (position.x - feet(16.0)).abs() < feet(0.5),
+        "stopped at 16 feet: {position:?}"
+    );
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_dc(STR_SAVE, 14)
+        .assert_event_count(0);
+}
+
+#[test]
+fn the_charge_stops_at_the_first_blocker_its_space_would_touch() {
+    // Copilot on core #170: a 45-foot charge with Large centaurs at (19, 6) and
+    // (15, -9) feet, both off the line so it can see its end. The nearer to the
+    // line comes first by the trample's measure, but the farther one's space is
+    // touched first, at 10.6 feet: the charge stops there, not inside its space
+    let mut scenario = blocked_charge((0.0, 30.0), &[(19.0, 6.0), (15.0, -9.0)]);
+    charge(&mut scenario, 45.0, D20CheckOutcome::Failure);
+    let position = scenario.probe("attacker").position();
+    let off_line = scenario.probe("large_1").position();
+    let apart = ((position.x - off_line.x).powi(2) + (position.z - off_line.z).powi(2)).sqrt();
+    assert!(apart >= feet(9.95), "{apart} m apart: {position:?}");
+    assert!(position.x < feet(10.8), "{position:?}");
+}
