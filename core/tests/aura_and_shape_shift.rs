@@ -393,3 +393,31 @@ fn unsettling_visage_skips_a_creature_that_cannot_see_the_doppelganger() {
         .perform();
     assert!(!has(&mut scenario, "fighter", FRIGHTENED));
 }
+
+#[test]
+fn unsettling_visage_passes_over_an_item_on_the_ground() {
+    // A dagger lying in the Emanation sees nothing and is no creature: the
+    // Visage frightens the fighter and leaves the dagger be
+    let mut scenario = block_and_fighter("doppelganger", 10.0, 500);
+    scenario
+        .probe("fighter")
+        .give_item("item.dagger")
+        .drop_item(
+            nat20_core::systems::inventory::ItemLocation::Inventory(
+                nat20_core::components::items::inventory::InventoryItemIdentifier::Id {
+                    id: "item.dagger".into(),
+                    filter: nat20_core::components::items::inventory::ItemIdFilter::First,
+                },
+            ),
+            "dagger",
+        );
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .act("attacker", VISAGE)
+        .target_point([feet(10.0), 0.0, 0.0])
+        .perform();
+    assert!(has(&mut scenario, "fighter", FRIGHTENED));
+    scenario.assert_world_item("dagger", Some("item.dagger"));
+}

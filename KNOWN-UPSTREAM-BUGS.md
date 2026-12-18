@@ -27,6 +27,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | Pick up ignores line of sight, so an item within 5 feet can be taken through a wall | `actions/pick_up.json`, `line_of_sight.trajectory: ignore` | Read | Open |
 | Sight and projectile rays hit items on the ground and projectiles in flight as well as creatures (upstream's own commented-out test `only_the_cursor_hits_items`) | `systems/geometry.rs`, `RaycastFilter::All`, `all_except` | Read | Open |
 | The object interaction recharges only at a turn boundary, so outside a fight a creature picks up one item and no more | `resources/object_interaction.json` | Claimed | Open; the table's own pick up outside a fight won't spend it |
+| `RaycastResult::creature_hit` returns the first creature hit in query order, not the nearest (nothing here calls it) | `systems/geometry.rs`, `RaycastResult::creature_hit` | Read | Open |
 | An odd ability score below 10 gets a modifier one too high (5 gives -2, not -3): integer division rounds toward zero. A score bonus is also halved on its own, not added to the score first (15 with a +1 bonus gives +2, not the +3 of a 16); the GUI's level-up window repeats the rounding | `components/ability.rs`, `AbilityScore::ability_modifier`; `gui/src/windows/level_up.rs` | Seen (the Lemure's Dex 5 gives AC 10, not the SRD's 9) | Fixed in core #120 |
 
 ## Keeping it current
