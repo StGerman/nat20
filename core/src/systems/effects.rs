@@ -8,7 +8,7 @@ use crate::{
             EffectResultKind,
         },
         effects::{
-            condition_immunity::ConditionImmunities,
+            condition_immunity::{ConditionImmunities, condition_word},
             effect::{
                 EffectGrantedAction, EffectInstance, EffectInstanceId, EffectInstanceTemplate,
                 EffectLifetime, EffectLifetimeTemplate, EffectStackingPolicy, EffectsMap,
@@ -76,6 +76,20 @@ pub fn add_effect_template(
             target, template.effect_id
         );
         return EffectApplicationResult::Immune;
+    }
+
+    // A new failure against an effect the creature already has is its second
+    // failure, for an effect that turns into another one then
+    if let Some(second_failure) =
+        EffectsRegistry::get(&template.effect_id).and_then(|effect| effect.second_failure.clone())
+    {
+        let existing = effects(&engine_state.world, target)
+            .iter()
+            .find(|(_, instance)| instance.effect_id == template.effect_id)
+            .map(|(id, _)| *id);
+        if let Some(existing) = existing {
+            return replace_with_second_failure(engine_state, target, &existing, &second_failure);
+        }
     }
 
     let (parent_id, mut effect_instances) = template.instantiate(
@@ -240,9 +254,64 @@ pub fn add_permanent_effects(
 /// Whether `entity` is immune to the condition `effect_id` by its
 /// [`ConditionImmunities`]; always `false` for an effect that isn't a condition.
 pub fn is_immune(world: &World, entity: Entity, effect_id: &EffectId) -> bool {
-    world
+    if world
         .get::<&ConditionImmunities>(entity)
         .is_ok_and(|immunities| immunities.blocks(effect_id))
+    {
+        return true;
+    }
+    // An effect the creature has may make it immune for as long as it lasts
+    // (Petrified: "You have Immunity to the Poisoned condition")
+    let Some(word) = condition_word(effect_id) else {
+        return false;
+    };
+    world.get::<&EffectManager>(entity).is_ok_and(|manager| {
+        manager.values().any(|instance| {
+            instance
+                .effect()
+                .condition_immunities
+                .iter()
+                .any(|immune| immune == word)
+        })
+    })
+}
+
+/// Ends the effect instance `id` on `entity` and lays, permanent and from the
+/// same applier and source, the effect a second failed save against it turns it
+/// into (the Basilisk's Petrifying Gaze: "Second Failure: The target has the
+/// Petrified condition instead of the Restrained condition").
+pub fn replace_with_second_failure(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    id: &EffectInstanceId,
+    second_failure: &EffectId,
+) -> EffectApplicationResult {
+    let Some((applier, source)) = effects(&engine_state.world, entity)
+        .get(id)
+        .map(|instance| {
+            (
+                instance.applier(&engine_state.world).unwrap_or(entity),
+                instance.source.clone(),
+            )
+        })
+    else {
+        return EffectApplicationResult::Immune;
+    };
+    remove_effect(engine_state, entity, id);
+    add_effect_template(
+        engine_state,
+        applier,
+        entity,
+        source,
+        &EffectInstanceTemplate {
+            effect_id: second_failure.clone(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    )
 }
 
 fn add_effect_instance(

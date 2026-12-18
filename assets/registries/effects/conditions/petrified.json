@@ -1,0 +1,67 @@
+{
+    "id": "nat20_core::effect.condition.petrified",
+    "kind": "debuff",
+    "description": "Petrified: you are turned to stone with what you wear and carry. You have the Incapacitated condition, your Speed is 0 and can't increase, attack rolls against you have Advantage, you automatically fail Strength and Dexterity saving throws, you have Resistance to all damage and Immunity to the Poisoned condition.",
+    "_comment": "SRD 5.2.1, Conditions > Petrified. Incapacitated is its child. The x0 multiplier keeps the Speed at 0 whatever adds to it. Resistance to all damage is one resistance per damage type; Immunity to the Poisoned condition is condition_immunities, so a Poisoned laid while it lasts is refused, while a Poisoned the creature already has stays. Turned to Inanimate Substance (stone, weight x10, no aging) is the narrator's: core has no weight of a creature or aging. Nothing in core ends it: no spell or item restores a petrified creature yet.",
+    "children": [
+        "nat20_core::effect.condition.incapacitated"
+    ],
+    "modifiers": [
+        {
+            "speed": "x0"
+        },
+        {
+            "saving_throw": "strength failure"
+        },
+        {
+            "saving_throw": "dexterity failure"
+        },
+        {
+            "resistance": "acid resistance"
+        },
+        {
+            "resistance": "bludgeoning resistance"
+        },
+        {
+            "resistance": "cold resistance"
+        },
+        {
+            "resistance": "fire resistance"
+        },
+        {
+            "resistance": "force resistance"
+        },
+        {
+            "resistance": "lightning resistance"
+        },
+        {
+            "resistance": "necrotic resistance"
+        },
+        {
+            "resistance": "piercing resistance"
+        },
+        {
+            "resistance": "poison resistance"
+        },
+        {
+            "resistance": "psychic resistance"
+        },
+        {
+            "resistance": "radiant resistance"
+        },
+        {
+            "resistance": "slashing resistance"
+        },
+        {
+            "resistance": "thunder resistance"
+        }
+    ],
+    "on_attacked": [
+        {
+            "modifier": "advantage"
+        }
+    ],
+    "condition_immunities": [
+        "poisoned"
+    ]
+}

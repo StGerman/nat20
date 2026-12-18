@@ -57,9 +57,8 @@ BOX = [
 ]
 
 # Held by decision, whatever the numbers say.
-HELD_BY_DECISION = {
-    "Basilisk": "held with Petrified until a box brings a way back from stone, Stas 2026-12-12",
-}
+# The Basilisk was held here with Petrified until Stas landed it (2026-12-18).
+HELD_BY_DECISION = {}
 
 ABILITIES = {
     "str": "strength", "dex": "dexterity", "con": "constitution",
@@ -343,6 +342,11 @@ SKILL_ABILITY = {
 }
 
 
+# Skill bonuses read on the official page that no multiple of PB gives; the
+# block carries them as stated (srd_bestiary_seed.rs keeps the same list).
+STATED_SKILLS = {("Giant Frog", "stealth", 4)}
+
+
 def self_check(seed):
     """Each bonus the self-check cannot derive from the row's own numbers."""
     out = []
@@ -354,7 +358,7 @@ def self_check(seed):
     for group, ability_of in (("saving_throws", lambda k: k), ("skills", SKILL_ABILITY.get)):
         for key, bonus in seed[group].items():
             base = modifier(ability_of(key))
-            if bonus not in (base, base + pb, base + 2 * pb):
+            if bonus not in (base, base + pb, base + 2 * pb) and (seed["name"], key, bonus) not in STATED_SKILLS:
                 out.append(f"{key.replace('_', ' ').title()} {bonus:+d} (modifier {base:+d}, PB +{pb})")
     return out
 

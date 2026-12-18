@@ -18,7 +18,7 @@ mod tests {
             health::hit_points::HitPoints,
             id::MonsterId,
             level::{ChallengeRating, Level},
-            modifier::FlatModifiable,
+            modifier::{FlatModifiable, Modifiable},
             saving_throw::{SavingThrowKind, SavingThrowSet},
             skill::{Skill, SkillSet},
             species::{CreatureSize, CreatureType},
@@ -196,9 +196,17 @@ mod tests {
             for skill in Skill::iter() {
                 let key = serde_json::to_value(skill).unwrap();
                 let key = key.as_str().unwrap();
+                let check = skills.get(&skill);
+                // A flat bonus an effect states (the Giant Frog's Stealth +1)
+                let stated_bonus = check.modifiers().min();
+                assert_eq!(
+                    stated_bonus,
+                    check.modifiers().max(),
+                    "{id} {skill:?}: a skill modifier that is not flat"
+                );
                 let bonus = modifier(&skill.ability())
-                    + skills
-                        .get(&skill)
+                    + stated_bonus
+                    + check
                         .proficiency()
                         .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
                 // The seed holds Initiative on the AC line, not among the skills.

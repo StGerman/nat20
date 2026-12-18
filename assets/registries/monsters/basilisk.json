@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::monster.basilisk",
+    "name": "Basilisk",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Basilisk. AC 15 is 10 + Dex -1 + 6 from effect.monster.basilisk_armor_class (natural armour). Bite +5 and 2d6 + 3 Piercing plus 2d6 Poison from Strength and PB +2. Petrifying Gaze (Recharge 4-6) is a Bonus Action with cooldown recharge_4: Restrained on a first failed Constitution save, Petrified on the second. Darkvision 60 ft. is effect.senses.darkvision_60. Writers: nothing in core restores a petrified creature, so a hero the gaze petrifies stays stone for the rest of the game; use it with care.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "hit_points": {
+        "average": 52,
+        "dice": "8d8 + 16"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 8,
+        "charisma": 7
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.basilisk_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.basilisk_petrifying_gaze"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.basilisk_armor_class",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

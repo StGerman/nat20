@@ -556,6 +556,14 @@
                         "minItems": 2
                     }
                 },
+                "damage_bonus": {
+                    "description": "A monster attack's stated flat damage on its first dice (\"Hit: 5 (1d6 +\n2)\"), for a stat block whose damage is not its dice plus its ability\nmodifier (the Giant Frog's Bite, Strength +1). It replaces the ability\nmodifier and enchantment on that damage; the bonus to hit is computed\nas usual.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "int32"
+                },
                 "effects": {
                     "type": "array",
                     "default": [],

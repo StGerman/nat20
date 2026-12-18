@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::monster.mule",
+    "name": "Mule",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Mule. AC 10 is 10 + Dex 0 with no armour. Hooves +4 and 1d4 + 2 Bludgeoning from Strength and PB +2, as the official page states (5e-bits has no Hooves). The Strength save +4 is proficiency. Beast of Burden is left out: core has no carrying capacity. A working animal, so the townsfolk faction, as the Pony and the Draft Horse.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skills": {},
+    "saving_throws": {
+        "strength": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.mule_hooves"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

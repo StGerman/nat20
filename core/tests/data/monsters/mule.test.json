@@ -1,0 +1,9 @@
+{
+    "source": "mule",
+    "entries": {
+        "Hooves": "nat20_core::item.mule_hooves"
+    },
+    "dropped": {
+        "Beast of Burden": "long-tail"
+    }
+}

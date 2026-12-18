@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.basilisk_armor_class",
+    "kind": "buff",
+    "description": "The Basilisk's Armor Class is 15, six more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Basilisk: AC 15 with Dex modifier -1 and no Gear. The +6 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+6"
+        }
+    ]
+}

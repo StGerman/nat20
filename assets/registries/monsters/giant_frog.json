@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.giant_frog",
+    "name": "Giant Frog",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Frog. AC 11 is 10 + Dex 1 (no Gear). Bite +3 from Strength and PB +2, 1d6 + 2 Piercing as stated (damage_bonus 2); its grapple (Medium or smaller, escape DC 11) is effect.monster.giant_frog_bite_grapple. Swallow is action.monster.giant_frog_swallow. Perception +2 is proficiency; Stealth +4 is proficiency plus the stated +1 of effect.monster.giant_frog_stealth. Darkvision 30 ft. is effect.senses.darkvision_30. Amphibious, Standing Leap and the Swim Speed are out of scope.",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 18,
+        "dice": "4d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 13,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.giant_frog_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.giant_frog_swallow"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.giant_frog_bite_grapple",
+        "nat20_core::effect.monster.giant_frog_stealth",
+        "nat20_core::effect.senses.darkvision_30"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

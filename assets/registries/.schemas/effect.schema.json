@@ -66,6 +66,13 @@
                 "$ref": "#/definitions/EffectId"
             }
         },
+        "condition_immunities": {
+            "description": "Conditions the creature is immune to while the effect lasts, by word as a\nstat block lists them (Petrified: \"You have Immunity to the Poisoned\ncondition\"): `[\"poisoned\"]`. A condition it already has stays",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
         "damage_at_turn_start": {
             "description": "The creature takes this damage at the start of each of its turns while the\neffect lasts (Burning: \"A burning creature or object takes 1d4 Fire damage\nat the start of each of its turns\"). Damage, so resistance and immunity\nmeet it",
             "anyOf": [
@@ -324,6 +331,17 @@
         "requires_children": {
             "description": "The effect holds only with its children: a creature immune to one of them\n(by its condition immunities) gets none of it, and the end of a child\nends the effect (the Bearded Devil's Beard: \"Until this poison ends, the\ntarget can't regain Hit Points\", so no poison, no hold on healing)",
             "type": "boolean"
+        },
+        "second_failure": {
+            "description": "The effect a second failed save against this one turns it into, laid\npermanent in its place (the Basilisk's Petrifying Gaze: \"First Failure:\nThe target has the Restrained condition and repeats the save at the end\nof its next turn [...]. Second Failure: The target has the Petrified\ncondition instead of the Restrained condition\"). The second failure is a\nfailed repeat save (`repeat_apply_condition`) or a new failure while the\ncreature has the effect",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/EffectId"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "shares_applier_damage": {
             "description": "While the effect lasts its applier takes half the damage dealt to it\n(round down) and this creature takes the same amount (the Animated Rug of\nSmothering: \"the rug halves the damage it takes (round down), and the\ntarget takes the same amount of damage\")",
@@ -2259,6 +2277,21 @@
                     "anyOf": [
                         {
                             "$ref": "#/definitions/TurnStartDamage"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "damage_once": {
+                    "description": "When true the damage comes once, at the end of the swallower's next turn,\nnot at the end of the turn it swallowed in (the Giant Frog: \"At the end\nof the frog's next turn, the swallowed target takes 5 (2d4) Acid\ndamage\")",
+                    "type": "boolean"
+                },
+                "disgorges_with": {
+                    "description": "The effect the creature leaves with when the damage doesn't kill it, the\nswallow ending (the Giant Frog: \"If that damage doesn't kill it, the frog\ndisgorges it, causing it to exit Prone\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
                         },
                         {
                             "type": "null"

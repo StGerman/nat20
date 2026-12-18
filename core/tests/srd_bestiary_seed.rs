@@ -226,6 +226,10 @@ fn hit_dice(text: &str) -> Option<(i64, i64, i64)> {
 
 #[test]
 fn the_seed_agrees_with_itself() {
+    // Skill bonuses read on the official page that no multiple of the
+    // Proficiency Bonus gives: the block carries them as stated (the Giant
+    // Frog's Stealth +4 with Dex +1 and PB +2 is proficiency and a stated +1).
+    const STATED_SKILLS: &[(&str, &str, i64)] = &[("Giant Frog", "stealth", 4)];
     let experience: HashMap<&str, &[u64]> = EXPERIENCE.iter().copied().collect();
     let ability_of_skill: HashMap<&str, &str> = ABILITY_OF_SKILL.iter().copied().collect();
     let mut failures = Vec::new();
@@ -282,7 +286,9 @@ fn the_seed_agrees_with_itself() {
                 failures.push(format!("{name} skills.{skill}: not a skill"));
                 continue;
             };
-            if !bonus_fits(bonus, modifier(score(ability))) {
+            if !bonus_fits(bonus, modifier(score(ability)))
+                && !STATED_SKILLS.contains(&(name, skill.as_str(), bonus))
+            {
                 failures.push(format!(
                     "{name} skills.{skill}: {bonus} is not the modifier plus 0, 1 or 2 x PB"
                 ));

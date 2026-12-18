@@ -1,0 +1,60 @@
+{
+    "id": "nat20_core::action.monster.giant_frog_swallow",
+    "description": "The frog swallows a Small or smaller target it is grappling. While swallowed, the target isn't Grappled but has the Blinded and Restrained conditions, and it has Total Cover against attacks and other effects outside the frog. While swallowing the target, the frog can't use Bite, and if the frog dies, the swallowed target is no longer Restrained and can escape from the corpse using 5 feet of movement, exiting with the Prone condition. At the end of the frog's next turn, the swallowed target takes 5 (2d4) Acid damage. If that damage doesn't kill it, the frog disgorges it, causing it to exit Prone.",
+    "summary": "The frog swallows a small creature it holds in its mouth: blinded and restrained inside it, the creature takes acid damage at the end of the frog's next turn and, if it lives, is spat out prone.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Frog, Swallow. No roll: \"a Small or smaller target it is grappling\" is the condition filter with by_actor and the size filter, at the Bite's reach. The swallow is effect.monster.giant_frog_swallowed, laid permanent: it ends the frog's grapple, bars the Bite while it lasts, deals its acid once and disgorges, and ends when the frog dies.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.giant_frog_swallowed",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "condition": "nat20_core::effect.condition.grappled",
+                "by_actor": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small"
+                ]
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

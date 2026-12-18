@@ -49,6 +49,17 @@ pub struct SwallowDefinition {
     /// swallow ending ("exiting with the Prone condition")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exits_dead_swallower_with: Option<EffectId>,
+    /// When true the damage comes once, at the end of the swallower's next turn,
+    /// not at the end of the turn it swallowed in (the Giant Frog: "At the end
+    /// of the frog's next turn, the swallowed target takes 5 (2d4) Acid
+    /// damage")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub damage_once: bool,
+    /// The effect the creature leaves with when the damage doesn't kill it, the
+    /// swallow ending (the Giant Frog: "If that damage doesn't kill it, the frog
+    /// disgorges it, causing it to exit Prone")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disgorges_with: Option<EffectId>,
 }
 
 /// What the effect's applier can't use while the effect lasts.
@@ -123,32 +134,74 @@ pub fn barred(
 }
 
 /// The end of `entity`'s turn: each creature it has swallowed takes the swallow's
-/// damage.
+/// damage. A swallow whose damage comes once waits for the end of the
+/// swallower's next turn, and then disgorges a creature the damage didn't kill.
 pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
-    let hits: Vec<(Entity, TurnStartDamage, EffectId)> = {
+    type Hit = (
+        Entity,
+        EffectInstanceId,
+        TurnStartDamage,
+        EffectId,
+        Option<EffectId>,
+    );
+    let mut hits: Vec<Hit> = Vec::new();
+    let mut waiting: Vec<(Entity, EffectInstanceId, SwallowDefinition, EffectId)> = Vec::new();
+    {
         let world = &engine_state.world;
-        let mut hits = Vec::new();
         for (held, manager) in world.query::<(Entity, &EffectManager)>().iter() {
-            for instance in manager.values() {
-                if let Some(swallow) = &instance.effect().swallow
-                    && let Some(damage) = swallow.damage_at_swallower_turn_end
-                    && instance.applier(world) == Some(entity)
+            for (id, instance) in manager.iter() {
+                let Some(swallow) = &instance.effect().swallow else {
+                    continue;
+                };
+                if swallow.damage_at_swallower_turn_end.is_none()
+                    || instance.applier(world) != Some(entity)
                 {
-                    hits.push((held, damage, instance.effect_id.clone()));
+                    continue;
                 }
+                waiting.push((held, *id, swallow.clone(), instance.effect_id.clone()));
             }
         }
-        hits
-    };
-    for (held, damage, effect_id) in hits {
+    }
+    for (held, id, swallow, effect_id) in waiting {
+        if swallow.damage_once {
+            // The turn it swallowed in ends first; the next one hurts
+            let manager = systems::effects::effects_mut(&mut engine_state.world, held);
+            let Some(instance) = manager.get_mut(&id) else {
+                continue;
+            };
+            instance.swallower_turn_ends += 1;
+            if instance.swallower_turn_ends != 2 {
+                continue;
+            }
+        }
+        if let Some(damage) = swallow.damage_at_swallower_turn_end {
+            hits.push((held, id, damage, effect_id, swallow.disgorges_with));
+        }
+    }
+    for (held, id, damage, effect_id, disgorges_with) in hits {
+        let source = ModifierSource::Effect(effect_id);
         systems::health::take_rolled_damage(
             engine_state,
             held,
             &damage.dice,
             damage.bonus,
             damage.damage_type,
-            &ModifierSource::Effect(effect_id),
+            &source,
         );
+        let Some(exit) = disgorges_with else {
+            continue;
+        };
+        let killed = engine_state
+            .world
+            .get::<&LifeState>(held)
+            .is_ok_and(|state| *state == LifeState::Dead);
+        let still_swallowed = systems::effects::effects(&engine_state.world, held)
+            .get(&id)
+            .is_some();
+        if !killed && still_swallowed {
+            systems::effects::remove_effect(engine_state, held, &id);
+            systems::effects::add_permanent_effect(engine_state, held, exit, &source, None);
+        }
     }
 }
 
