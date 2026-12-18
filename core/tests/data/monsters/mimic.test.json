@@ -9,5 +9,8 @@
         "Immunity: Prone": "condition_immunities.prone",
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
-    "dropped": {}
+    "dropped": {
+        "Adhesive / Non-attack Contact": "long-tail",
+        "Adhesive / Adhering Objects": "long-tail"
+    }
 }
