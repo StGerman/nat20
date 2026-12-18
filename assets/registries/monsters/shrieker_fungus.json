@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.shrieker_fungus",
+    "name": "Shrieker Fungus",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Shrieker Fungus. AC 5 is 10 + Dex -5 with no armour. CR 0 with XP 0: no experience is stated, so the CR 0 default of 0 holds. Immune to the Blinded, Charmed, Deafened and Frightened conditions. It has no attack. Blindsight 30 ft. is not modelled. Shriek, its only entry, is left out: core has no trigger for a creature or a light coming within 30 feet and no hearing for the shriek to reach.",
+    "size": "medium",
+    "creature_type": "plant",
+    "challenge_rating": "0",
+    "hit_points": {
+        "average": 13,
+        "dice": "3d8"
+    },
+    "speed": "5 feet",
+    "abilities": {
+        "strength": 1,
+        "dexterity": 1,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "skills": {},
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened"
+    ],
+    "gear": [],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

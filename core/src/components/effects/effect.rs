@@ -159,6 +159,16 @@ pub struct Effect {
     /// A creature that hits the effect's creature in melee sticks to it, Grappled
     /// ([`crate::components::effects::adhesive`])
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
+
+    /// Conditions the creature is immune to while the effect lasts, by word
+    /// (Petrified: "You have Immunity to the Poisoned condition")
+    pub condition_immunities: Vec<String>,
+
+    /// The effect a second failed save against this one turns it into: the
+    /// failed repeat save, or a new failure while the creature has it (the
+    /// Basilisk's Petrifying Gaze: "Second Failure: The target has the Petrified
+    /// condition instead of the Restrained condition")
+    pub second_failure: Option<EffectId>,
 }
 
 impl Effect {
@@ -213,6 +223,8 @@ impl Effect {
             turn_start_aura: None,
             size: None,
             adhesive: None,
+            condition_immunities: Vec::new(),
+            second_failure: None,
         }
     }
 
@@ -261,6 +273,15 @@ pub struct EffectInstance {
     /// ([`crate::components::effects::web`])
     #[serde(default)]
     pub web_damage: u32,
+    /// The ends of its swallower's turns this instance has seen, for a swallow
+    /// whose damage comes once, at the end of the swallower's next turn
+    /// ([`crate::components::effects::swallow`])
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub swallower_turn_ends: u32,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
 }
 
 impl EffectInstance {
@@ -284,6 +305,7 @@ impl EffectInstance {
             end_condition,
             grapple: None,
             web_damage: 0,
+            swallower_turn_ends: 0,
         }
     }
 
@@ -737,13 +759,23 @@ fn repeat_apply_condition_callback() -> EventCallback {
                 ..
             } => {
                 let event = systems::d20::check(engine_state, entity, dc);
+                let second_failure = instance.effect().second_failure.clone();
                 engine_state.process_event_with_response_callback(
                     event,
                     EventCallback::new(move |engine_state, event, _| {
-                        if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind
-                            && result.is_success(dc)
-                        {
-                            systems::effects::remove_effect(engine_state, entity, &instance_id);
+                        if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind {
+                            if result.is_success(dc) {
+                                systems::effects::remove_effect(engine_state, entity, &instance_id);
+                            } else if let Some(second_failure) = &second_failure {
+                                // A failed repeat save is the second failure: the
+                                // effect gives way to the one it turns into
+                                systems::effects::replace_with_second_failure(
+                                    engine_state,
+                                    entity,
+                                    &instance_id,
+                                    second_failure,
+                                );
+                            }
                         }
                         CallbackResult::None
                     }),

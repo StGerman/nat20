@@ -1,0 +1,11 @@
+{
+    "source": "basilisk",
+    "entries": {
+        "Bite": "nat20_core::item.basilisk_bite",
+        "Petrifying Gaze": "nat20_core::action.monster.basilisk_petrifying_gaze",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Petrifying Gaze / Its Own Reflection in the Cone": "long-tail"
+    }
+}

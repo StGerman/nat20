@@ -1,0 +1,13 @@
+{
+    "source": "shrieker-fungus",
+    "entries": {
+        "Immunity: Blinded": "condition_immunities.blinded",
+        "Immunity: Charmed": "condition_immunities.charmed",
+        "Immunity: Deafened": "condition_immunities.deafened",
+        "Immunity: Frightened": "condition_immunities.frightened"
+    },
+    "dropped": {
+        "Blindsight": "own-hero",
+        "Shriek": "none"
+    }
+}

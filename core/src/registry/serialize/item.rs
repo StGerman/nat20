@@ -66,6 +66,13 @@ pub struct WeaponDefinition {
     /// or enchantment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attack_bonus: Option<i32>,
+    /// A monster attack's stated flat damage on its first dice ("Hit: 5 (1d6 +
+    /// 2)"), for a stat block whose damage is not its dice plus its ability
+    /// modifier (the Giant Frog's Bite, Strength +1). It replaces the ability
+    /// modifier and enchantment on that damage; the bonus to hit is computed
+    /// as usual.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_bonus: Option<i32>,
     /// Parts of the attack that hold only against some targets, e.g. the
     /// Bugbear Warrior's Light Hammer, "with Advantage if the target is
     /// Grappled by the bugbear": `{"target": {"condition":
@@ -114,6 +121,7 @@ impl From<WeaponDefinition> for Weapon {
             def.effects,
         )
         .with_attack_bonus(def.attack_bonus)
+        .with_damage_bonus(def.damage_bonus)
         .with_against(
             def.against
                 .iter()

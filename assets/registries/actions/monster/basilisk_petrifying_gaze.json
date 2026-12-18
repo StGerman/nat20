@@ -1,0 +1,73 @@
+{
+    "id": "nat20_core::action.monster.basilisk_petrifying_gaze",
+    "description": "Constitution Saving Throw: DC 12, each creature in a 30-foot Cone. First Failure: The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition instead of the Restrained condition.",
+    "summary": "The basilisk's gaze sweeps a 30-foot cone: a creature that fails a Constitution save is restrained, and turns to stone if it fails again at the end of its next turn. It returns on a 4-6 at the start of the basilisk's turns.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Basilisk, Petrifying Gaze (Recharge 4-6), a Bonus Action. DC 12 is 8 + Constitution 2 + PB 2. The 30-foot Cone is fixed on the basilisk, 60 degrees wide as the Hell Hound's breath; the basilisk itself is not in it (not_self), so the reflection clause (the basilisk saving against its own gaze) is left out. A success has no effect. The failure lays effect.monster.basilisk_petrifying_gaze, permanent, with the repeat save at the end of the target's turn; its second failure is Petrified. Recharge 4-6 is the cooldown recharge_4, rolled at the start of each of the basilisk's turns and regained on a Short or Long Rest.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(constitution);constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.basilisk_petrifying_gaze",
+                                    "lifetime": "permanent",
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "cone": {
+                        "angle": "60 degrees",
+                        "length": "30 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "cooldown": "recharge_4",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

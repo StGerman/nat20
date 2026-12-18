@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.giant_frog_stealth",
+    "kind": "buff",
+    "description": "The Giant Frog's Stealth is +4, one more than its Dexterity modifier plus its Proficiency Bonus.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Frog: Stealth +4 with Dex modifier +1 and PB +2, which neither proficiency (+3) nor expertise (+5) gives. The block is proficient and this +1 is the stat block's own number, as the Violet Fungus's stated attack bonus is.",
+    "modifiers": [
+        {
+            "skill": "stealth +1"
+        }
+    ]
+}

@@ -1074,8 +1074,7 @@
             ],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "held with Petrified until a box brings a way back from stone, Stas 2026-12-12"
+            "spell_save_dcs": []
         },
         {
             "id": "bearded-devil",
@@ -3891,8 +3890,7 @@
                 }
             ],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "the seed's self-check fails on Stealth +4 (modifier +1, PB +2); awaits a read of the official page"
+            "spell_save_dcs": []
         },
         {
             "id": "giant-goat",
@@ -6555,8 +6553,7 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "export and 5e-bits disagree on Hooves (missing from 5e-bits); awaits a read of the official page"
+            "spell_save_dcs": []
         },
         {
             "id": "mummy",
@@ -8166,8 +8163,7 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "Shriek, its only entry, changes no rule core has: a reaction whose only result is a sound heard 300 feet off, and core has no hearing or alert for it to change (ENG-63)"
+            "spell_save_dcs": []
         },
         {
             "id": "skeleton",

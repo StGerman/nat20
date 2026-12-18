@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.basilisk_petrifying_gaze",
+    "kind": "debuff",
+    "description": "Caught by a basilisk's Petrifying Gaze: the creature has the Restrained condition and repeats the save at the end of its next turn, ending the effect on a success. On a second failure it has the Petrified condition instead of the Restrained condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Basilisk, Petrifying Gaze. Restrained is its child. The repeat save is the end condition the action lays (repeat_apply_condition at the end of the target's turn); its failure, or a new failed save against another gaze while the creature has this, is the second failure: second_failure lays effect.condition.petrified, permanent, in its place.",
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "second_failure": "nat20_core::effect.condition.petrified"
+}

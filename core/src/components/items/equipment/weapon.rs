@@ -214,6 +214,9 @@ pub struct Weapon {
     effects: Vec<EffectId>,
     /// A stat block's fixed bonus to hit, replacing the computed one.
     attack_bonus: Option<i32>,
+    /// A stat block's flat damage on the first dice, replacing the ability
+    /// modifier there.
+    damage_bonus: Option<i32>,
     /// Parts of the attack that hold only against some targets.
     against: Vec<WeaponTargetClause>,
     /// The weapon's own attack action, in place of the loadout's, e.g. a
@@ -279,6 +282,7 @@ impl Weapon {
             extra_actions,
             effects,
             attack_bonus: None,
+            damage_bonus: None,
             against: Vec::new(),
             attack_action: None,
         }
@@ -291,6 +295,15 @@ impl Weapon {
     /// enchantment.
     pub fn with_attack_bonus(mut self, attack_bonus: Option<i32>) -> Self {
         self.attack_bonus = attack_bonus;
+        self
+    }
+
+    /// A monster attack whose stat block states the flat part of its damage
+    /// outright ("Hit: 5 (1d6 + 2)" on a creature whose ability modifier is
+    /// +1). The first damage dice then take that number in place of the
+    /// ability modifier and enchantment; the bonus to hit is untouched.
+    pub fn with_damage_bonus(mut self, damage_bonus: Option<i32>) -> Self {
+        self.damage_bonus = damage_bonus;
         self
     }
 
@@ -408,6 +421,13 @@ impl Weapon {
                 .get(&ModifierSource::Base),
             Some(ModifierKind::Flat(_))
         );
+        if let Some(bonus) = self.damage_bonus {
+            // A stated flat part stands in for the ability modifier and
+            // enchantment ("Hit: 5 (1d6 + 2)")
+            damage_roll.components[0]
+                .add_modifier(ModifierSource::Custom("Stated damage".to_string()), bonus);
+            return damage_roll;
+        }
         if !flat_damage && self.attack_bonus.is_none() {
             self.add_ability_modifier(ability_scores, damage_roll.components[0].modifiers_mut());
         }

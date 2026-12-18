@@ -310,6 +310,20 @@ pub struct EffectDefinition {
     /// [`crate::components::effects::adhesive`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
+    /// Conditions the creature is immune to while the effect lasts, by word as a
+    /// stat block lists them (Petrified: "You have Immunity to the Poisoned
+    /// condition"): `["poisoned"]`. A condition it already has stays
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub condition_immunities: Vec<String>,
+    /// The effect a second failed save against this one turns it into, laid
+    /// permanent in its place (the Basilisk's Petrifying Gaze: "First Failure:
+    /// The target has the Restrained condition and repeats the save at the end
+    /// of its next turn [...]. Second Failure: The target has the Petrified
+    /// condition instead of the Restrained condition"). The second failure is a
+    /// failed repeat save (`repeat_apply_condition`) or a new failure while the
+    /// creature has the effect
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second_failure: Option<EffectId>,
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -650,6 +664,8 @@ impl From<EffectDefinition> for Effect {
             effect.bars_applier = definition.bars_applier.clone();
             effect.shares_applier_damage = definition.shares_applier_damage;
             effect.web = definition.web.clone();
+            effect.condition_immunities = definition.condition_immunities.clone();
+            effect.second_failure = definition.second_failure.clone();
             if !hooks.is_empty() {
                 effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
             }

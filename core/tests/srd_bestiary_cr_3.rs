@@ -10,7 +10,7 @@
 //! Familiar (ENG-68 part 13), whose Umbral Dagger is tested in
 //! `death_and_poison.rs`, and the Doppelganger (ENG-68 part 20), whose Slam,
 //! Unsettling Visage and Shape-Shift are tested in `aura_and_shape_shift.rs`.
-//! The Basilisk is held elsewhere. `stat_blocks_match_the_srd`
+//! The Basilisk is in `srd_bestiary_last_four.rs`. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
 //! damage dice and damage type, as the engine derives them from the block, with
 //! the seed's `attacks` (B5), and tests each trait or action that lays a
