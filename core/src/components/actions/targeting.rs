@@ -10,7 +10,6 @@ use tracing::error;
 use uom::{
     Conversion,
     si::{
-        angle::radian,
         f32::{Angle, Length, Velocity},
         length::{Unit, meter},
     },
@@ -339,7 +338,9 @@ impl TargetingKind {
 // TODO: parry3d shapes?
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum AreaShape {
-    // e.g. Cone of Cold
+    // e.g. Cone of Cold. `angle` is what the file states; the area is the SRD
+    // Cone of `length`, as wide at each point as its distance from the origin
+    // (a full angle of about 53.13 degrees)
     Cone { angle: Angle, length: Length },
     // e.g. Fireball
     Sphere { radius: Length },
@@ -371,10 +372,15 @@ impl AreaShape {
         };
 
         match self {
-            AreaShape::Cone { angle, length } => {
+            AreaShape::Cone { length, .. } => {
+                // SRD 5.2.1, Rules Glossary, Cone: "A Cone's width at any point
+                // along its length is equal to that point's distance from the
+                // point of origin", so its end is as wide as it is long, whatever
+                // angle the file states (upstream's "60 degrees" made it 15%
+                // wider)
                 let length = length.get::<meter>();
                 let half_height = length / 2.0;
-                let radius = length * (angle.get::<radian>() / 2.0).tan();
+                let radius = length / 2.0;
                 let shape = Cone::new(half_height, radius);
 
                 let mut transform = Isometry3::new(translation, Vector3::zeros());

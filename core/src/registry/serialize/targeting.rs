@@ -231,6 +231,10 @@ pub enum AreaShapeDefinition {
     Sphere {
         radius: LengthExpressionDefinition,
     },
+    /// A Cone of `length` from its point of origin. Its area is the SRD 5.2.1
+    /// Cone, as wide at each point as that point's distance from the origin (a
+    /// full angle of about 53.13 degrees); `angle` is kept as the file states it
+    /// and doesn't change the area.
     Cone {
         angle: AngleExpressionDefinition,
         length: LengthExpressionDefinition,
