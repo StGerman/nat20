@@ -331,7 +331,8 @@
                 "creatures",
                 "not_self",
                 "sees_actor",
-                "world_items"
+                "world_items",
+                "seen_by_actor"
             ]
         },
         "EquipmentItem": {

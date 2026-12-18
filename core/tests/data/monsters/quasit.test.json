@@ -13,6 +13,7 @@
     },
     "dropped": {
         "Invisibility": "own-hero",
-        "Shape-Shift": "long-tail"
+        "Shape-Shift": "long-tail",
+        "Magic Resistance / Non-spell Magical Effects": "long-tail"
     }
 }

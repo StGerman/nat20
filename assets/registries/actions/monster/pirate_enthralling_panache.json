@@ -2,7 +2,7 @@
     "id": "nat20_core::action.monster.pirate_enthralling_panache",
     "description": "Wisdom Saving Throw: DC 12, one creature the pirate can see within 30 feet. Failure: The target has the Charmed condition until the start of the pirate's next turn.",
     "summary": "The pirate dazzles one creature within 30 feet: on a failed Wisdom saving throw it is charmed by the pirate until the pirate's next turn.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pirate, Enthralling Panache. DC 12 is 8 + Charisma 2 + PB 2. A success has no effect. \"Can see\" is line of sight. The pirate is the Charmed condition's applier, so its charmer; it ends at the start of the pirate's next turn. Multiattack's option to replace one Dagger attack with it is not modelled, so it is the pirate's action on its own.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pirate, Enthralling Panache. DC 12 is 8 + Charisma 2 + PB 2. A success has no effect. \"Can see\" is line of sight and seen_by_actor (the creature not Blinded, the target not in Darkness as it sees it). The pirate is the Charmed condition's applier, so its charmer; it ends at the start of the pirate's next turn. Multiattack's option to replace one Dagger attack with it is not modelled, so it is the pirate's action on its own.",
     "kind": {
         "standard": {
             "phases": [
@@ -48,6 +48,9 @@
                     "dead"
                 ],
                 "invert": true
+            },
+            {
+                "tag": "seen_by_actor"
             }
         ]
     },

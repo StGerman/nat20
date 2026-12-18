@@ -29,6 +29,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | The object interaction recharges only at a turn boundary, so outside a fight a creature picks up one item and no more | `resources/object_interaction.json` | Claimed | Open; the table's own pick up outside a fight won't spend it |
 | `RaycastResult::creature_hit` returns the first creature hit in query order, not the nearest (nothing here calls it) | `systems/geometry.rs`, `RaycastResult::creature_hit` | Read | Open |
 | An odd ability score below 10 gets a modifier one too high (5 gives -2, not -3): integer division rounds toward zero. A score bonus is also halved on its own, not added to the score first (15 with a +1 bonus gives +2, not the +3 of a 16); the GUI's level-up window repeats the rounding | `components/ability.rs`, `AbilityScore::ability_modifier`; `gui/src/windows/level_up.rs` | Seen (the Lemure's Dex 5 gives AC 10, not the SRD's 9) | Fixed in core #120 |
+| A Cone's area is built from the angle its file states, and upstream's files state 60 degrees (Burning Hands, the Dragonborn's breath), so a 15-foot Cone is 17.3 feet wide at its end; SRD 5.2.1: a Cone's width at any point equals that point's distance from the origin | `components/actions/targeting.rs`, `AreaShape::parry3d_shape` | Seen (review finding 12 on core #141) | Fixed in core #166 |
 
 ## Keeping it current
 
