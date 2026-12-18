@@ -289,3 +289,35 @@ fn rope_is_dropped_and_picked_up(mut scenario: Scenario) {
     scenario.probe("hero").assert_inventory(&["item.rope"]);
     scenario.assert_world_item("rope", None);
 }
+
+/// An item on the ground doesn't occupy a space: Misty Step can land on it, and the warlock,
+/// not the item, is teleported.
+#[test]
+fn misty_step_lands_on_an_item() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("warlock", "hero.warlock")
+        .level(4)
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    let destination = [4.0, 0.0, 0.0];
+    scenario
+        .probe("warlock")
+        .give_item("item.dagger")
+        .teleport(destination)
+        .drop_item(dagger(), "dagger")
+        .teleport([0.0, 0.0, 0.0]);
+
+    scenario
+        .act("warlock", "action.misty_step")
+        .context_spell_level(2)
+        .target_point(destination)
+        .perform();
+
+    scenario.probe("warlock").assert_position(
+        destination,
+        uom::si::f32::Length::new::<uom::si::length::foot>(0.01),
+    );
+    let distance = (scenario.position("dagger") - parry3d::na::Point3::from(destination)).norm();
+    assert!(distance < 0.01, "The dagger moved {distance} m");
+}
