@@ -561,8 +561,14 @@ impl EntityFilter {
         actor: Option<Entity>,
     ) -> bool {
         match self {
+            // Only a creature sees: an item on the ground never does
             EntityFilter::SeesActor => actor.is_none_or(|actor| {
-                entity == actor || systems::vision::can_see(engine_state, entity, actor)
+                entity == actor
+                    || (engine_state
+                        .world
+                        .get::<&EntityKind>(entity)
+                        .is_ok_and(|kind| kind.is_creature())
+                        && systems::vision::can_see(engine_state, entity, actor))
             }),
             _ => self.matches(&engine_state.world, entity, actor),
         }
