@@ -424,3 +424,35 @@ fn fr1_no_disadvantage_while_the_world_hides_the_source_and_still_no_approach() 
         RollMode::Disadvantage
     );
 }
+
+#[test]
+fn fr1_the_condition_ends_when_the_source_leaves_the_fight_off_its_turn() {
+    // Copilot on core #164: leaving an encounter hands the lifetimes timed on
+    // the lion's turns to the next creature, so the Roar no longer read as the
+    // lion's own; despawned on the Fighter's turn, the lion still takes it along
+    let mut scenario = lion_scenario();
+    scenario
+        .encounter()
+        .initiative_order(vec!["lion", "fighter", "goblin"])
+        .build();
+    let lion = scenario.entity("lion");
+    let current = |scenario: &Scenario| {
+        let encounter = scenario.engine_state.encounter_for_entity(lion).unwrap();
+        encounter.current_entity()
+    };
+    while current(&scenario) != lion {
+        let entity = current(&scenario);
+        systems::combat::end_turn(&mut scenario.engine_state, entity);
+        scenario.update(0.0);
+    }
+    roar(&mut scenario, D20CheckOutcome::Failure);
+    let fighter = scenario.entity("fighter");
+    while current(&scenario) != fighter {
+        let entity = current(&scenario);
+        systems::combat::end_turn(&mut scenario.engine_state, entity);
+        scenario.update(0.0);
+    }
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    scenario.despawn("lion");
+    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
+}
