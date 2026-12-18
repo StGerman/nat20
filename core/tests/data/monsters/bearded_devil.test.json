@@ -13,6 +13,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_120"
     },
     "dropped": {
-        "Darkvision / Unimpeded by Magical Darkness": "own-hero"
+        "Darkvision / Unimpeded by Magical Darkness": "own-hero",
+        "Magic Resistance / Non-spell Magical Effects": "long-tail"
     }
 }

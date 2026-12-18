@@ -74,19 +74,29 @@ pub struct BarsApplierDefinition {
 }
 
 /// Why `actor` can't target `target`: `target` is swallowed by another creature
-/// and has Total Cover against everything outside it.
+/// and has Total Cover against everything outside it, or `actor` is swallowed
+/// and everything outside its swallower has Total Cover from it, the swallower's
+/// body between them. From inside, the swallower itself is still a target.
 pub fn refused_target(engine_state: &EngineState, actor: Entity, target: Entity) -> Option<String> {
     if actor == target {
         return None;
     }
-    let swallower = swallower(&engine_state.world, target)?;
-    (swallower != actor).then(|| "the target is swallowed, with Total Cover".to_string())
+    let world = &engine_state.world;
+    if swallower(world, target).is_some_and(|swallower| swallower != actor) {
+        return Some("the target is swallowed, with Total Cover".to_string());
+    }
+    swallower(world, actor)
+        .is_some_and(|swallower| swallower != target)
+        .then(|| "the actor is swallowed: the target has Total Cover from it".to_string())
 }
 
-/// Whether `entity` is swallowed by a creature other than `actor`: an area
-/// effect from outside does not reach it.
+/// Whether `entity` is swallowed by a creature other than `actor`, or `actor` is
+/// swallowed and `entity` isn't its swallower: an area effect doesn't cross the
+/// swallower's body, from outside in or from inside out.
 pub fn covered_from(world: &World, actor: Entity, entity: Entity) -> bool {
-    actor != entity && swallower(world, entity).is_some_and(|swallower| swallower != actor)
+    actor != entity
+        && (swallower(world, entity).is_some_and(|swallower| swallower != actor)
+            || swallower(world, actor).is_some_and(|swallower| swallower != entity))
 }
 
 fn swallower(world: &World, entity: Entity) -> Option<Entity> {
@@ -205,12 +215,13 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
-/// Settles every swallow: the swallowed creature isn't Grappled by its swallower,
-/// and a swallow whose swallower is dead or gone ends, laying the effect the
-/// creature exits with.
+/// Settles every swallow: the swallowed creature isn't Grappled, by its swallower
+/// or anyone else (each grapple ends with what is tied to it, and frees the hold
+/// it took), and a swallow whose swallower is dead or gone ends, laying the
+/// effect the creature exits with.
 pub fn settle(engine_state: &mut EngineState) {
     let grappled = systems::grapple::grappled();
-    let mut released: Vec<(Entity, EffectInstanceId)> = Vec::new();
+    let mut released: Vec<Entity> = Vec::new();
     let mut exits: Vec<(Entity, EffectInstanceId, Option<EffectId>)> = Vec::new();
     {
         let world = &engine_state.world;
@@ -229,16 +240,18 @@ pub fn settle(engine_state: &mut EngineState) {
                     exits.push((held, *id, swallow.exits_dead_swallower_with.clone()));
                     continue;
                 }
-                for (grapple_id, grapple) in manager.iter() {
-                    if grapple.effect_id == grappled && grapple.applier(world) == swallower {
-                        released.push((held, *grapple_id));
-                    }
+                if manager
+                    .values()
+                    .any(|grapple| grapple.effect_id == grappled)
+                    && !released.contains(&held)
+                {
+                    released.push(held);
                 }
             }
         }
     }
-    for (held, id) in released {
-        systems::effects::remove_effect(engine_state, held, &id);
+    for held in released {
+        systems::effects::end_condition(engine_state, held, &grappled);
     }
     for (held, id, exit) in exits {
         let source = systems::effects::effects(&engine_state.world, held)

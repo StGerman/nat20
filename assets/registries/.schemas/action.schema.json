@@ -683,6 +683,7 @@
                     ]
                 },
                 {
+                    "description": "A Cone of `length` from its point of origin. Its area is the SRD 5.2.1\nCone, as wide at each point as that point's distance from the origin (a\nfull angle of about 53.13 degrees); `angle` is kept as the file states it\nand doesn't change the area.",
                     "type": "object",
                     "properties": {
                         "cone": {
@@ -1443,7 +1444,8 @@
                 "characters",
                 "monsters",
                 "not_self",
-                "sees_actor"
+                "sees_actor",
+                "seen_by_actor"
             ]
         },
         "EquipmentSlot": {

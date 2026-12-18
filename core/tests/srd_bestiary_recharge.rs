@@ -19,6 +19,7 @@ use std::str::FromStr;
 use nat20_core::{
     components::{
         ability::Ability,
+        actions::{action::ActionContext, targeting::TargetingKind},
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageResistances, DamageType, MitigationOperation},
         id::{ActionId, EffectId},
@@ -32,6 +33,11 @@ use nat20_core::{
     registry::registry::ActionsRegistry,
     systems,
     test_utils::{fixtures, scenario::Scenario},
+};
+use parry3d::na::{Point3, Vector3};
+use uom::si::{
+    f32::Length,
+    length::{foot, meter},
 };
 
 /// Block id -> seed row.
@@ -387,4 +393,62 @@ fn the_winter_wolf_s_bite_knocks_a_large_creature_prone() {
     let mut scenario = sized_fighter_and_winter_wolf(CreatureSize::Medium);
     melee(&mut scenario, D20CheckOutcome::Failure);
     scenario.probe("fighter").assert_no_effect(PRONE);
+}
+
+#[test]
+fn a_15_foot_cone_is_15_feet_wide_at_its_end() {
+    // Review finding 12 on core #141. SRD 5.2.1, Rules Glossary, Cone: "A Cone's
+    // width at any point along its length is equal to that point's distance from
+    // the point of origin." The breath's Cone, aimed east from the hound's
+    // centre: 15 feet out it reaches 7.5 feet to either side and no farther
+    let scenario = breath_scenario("monster.hell_hound");
+    let hound = scenario.entity("attacker");
+    let action = ActionsRegistry::get(&ActionId::from_str(FIRE_BREATH).unwrap()).unwrap();
+    let targeting = action.targeting()(
+        &scenario.engine_state.world,
+        hound,
+        &ActionContext::default(),
+    );
+    let TargetingKind::Area { shape, .. } = &targeting.kind else {
+        panic!("the breath is an area");
+    };
+    let origin = systems::geometry::get_shape(&scenario.engine_state.world, hound)
+        .unwrap()
+        .1
+        .translation
+        .vector;
+    let area = shape.parry3d_shape(
+        &scenario.engine_state.world,
+        hound,
+        true,
+        &Point3::from(origin + Vector3::new(3.0, 0.0, 0.0)),
+    );
+    let feet = |x: f32, z: f32| {
+        Point3::from(
+            origin
+                + Vector3::new(
+                    Length::new::<foot>(x).get::<meter>(),
+                    0.0,
+                    Length::new::<foot>(z).get::<meter>(),
+                ),
+        )
+    };
+    for side in [-1.0, 1.0] {
+        assert!(
+            area.shape.contains_point(&area.transform, &feet(14.9, 7.2 * side)),
+            "inside the Cone's end, {side}"
+        );
+        assert!(
+            !area.shape.contains_point(&area.transform, &feet(14.9, 7.9 * side)),
+            "outside the Cone's end, where a 60-degree cone would still reach, {side}"
+        );
+        assert!(
+            !area.shape.contains_point(&area.transform, &feet(7.5, 4.0 * side)),
+            "halfway out it is 7.5 feet wide, {side}"
+        );
+        assert!(
+            area.shape.contains_point(&area.transform, &feet(7.5, 3.5 * side)),
+            "halfway out, inside, {side}"
+        );
+    }
 }

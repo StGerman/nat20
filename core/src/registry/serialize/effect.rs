@@ -240,6 +240,14 @@ pub struct EffectDefinition {
     /// target can't regain Hit Points", so no poison, no hold on healing)
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub requires_children: bool,
+    /// The children the effect holds only with, when not all of them: a creature
+    /// immune to one of these gets none of the effect, and the end of one ends it,
+    /// while a child left out of this list is only left out (the Chuul's
+    /// Paralyzing Tentacles: "While Poisoned, the target has the Paralyzed
+    /// condition", so no Poisoned, no Paralyzed, but a creature immune to
+    /// Paralyzed is still Poisoned). Each must be one of `children`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub requires: Vec<EffectId>,
     /// The creature loses this many Hit Points at the start of each of its turns
     /// while the effect lasts (the infernal wound: "the target loses 5 (1d10) Hit
     /// Points at the start of each of its turns"). Hit Point loss, not damage:
@@ -636,6 +644,7 @@ impl From<EffectDefinition> for Effect {
             effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
             effect.ends_on_spell_healing = definition.ends_on_spell_healing;
             effect.requires_children = definition.requires_children;
+            effect.requires = definition.requires.clone();
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }
