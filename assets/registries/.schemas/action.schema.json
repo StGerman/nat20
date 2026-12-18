@@ -1167,7 +1167,7 @@
                             "type": "object",
                             "properties": {
                                 "against": {
-                                    "description": "Who the roll is made against. Only attack rolls have a target, so a\nfilter with `against` never matches saving throws or skill checks.",
+                                    "description": "Who the roll is made against. Only attack rolls have a target, so a\nfilter with `against` never matches saving throws or skill checks,\nnor an attack on the web holding the creature, made against the web.",
                                     "anyOf": [
                                         {
                                             "$ref": "#/definitions/EffectEntiyReference"
