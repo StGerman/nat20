@@ -244,6 +244,18 @@
                     "required": [
                         "end_condition"
                     ]
+                },
+                {
+                    "description": "Ends a condition on the acting creature when the condition succeeds, only\nthe instances the target laid on it, each with the effect that imposed it\nand its children (the Escape action: \"nat20_core::effect.condition.grappled\"\nfrom the targeted grappler; another grappler's hold stays)",
+                    "type": "object",
+                    "properties": {
+                        "end_condition_from_target": {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    },
+                    "required": [
+                        "end_condition_from_target"
+                    ]
                 }
             ]
         },

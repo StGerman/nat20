@@ -367,6 +367,13 @@ pub enum ActionPayloadComponentDefinition {
     EndCondition {
         end_condition: EffectId,
     },
+    /// Ends a condition on the acting creature when the condition succeeds, only
+    /// the instances the target laid on it, each with the effect that imposed it
+    /// and its children (the Escape action: "nat20_core::effect.condition.grappled"
+    /// from the targeted grappler; another grappler's hold stays)
+    EndConditionFromTarget {
+        end_condition_from_target: EffectId,
+    },
 }
 
 impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
@@ -417,6 +424,9 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             ActionPayloadComponentDefinition::EndCondition { end_condition } => {
                 ActionPayloadComponent::EndCondition(end_condition)
             }
+            ActionPayloadComponentDefinition::EndConditionFromTarget {
+                end_condition_from_target,
+            } => ActionPayloadComponent::EndConditionFromTarget(end_condition_from_target),
         }
     }
 }

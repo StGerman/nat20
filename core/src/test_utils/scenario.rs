@@ -499,6 +499,27 @@ impl ScenarioActionBuilder<'_> {
         self
     }
 
+    /// Targets a creature by its entity rather than its handle (a grappler the
+    /// test found through the grapple, e.g. for the Escape action)
+    pub fn target_entity_id(mut self, entity: Entity) -> Self {
+        self.builder
+            .target_entity(&mut self.scenario.engine_state, entity);
+        self
+    }
+
+    /// Targets the first creature that holds the actor in a grapple: the Escape
+    /// action's target when one grapple holds it
+    pub fn target_grappler(self) -> Self {
+        let actor = self.builder.actor().id();
+        let grappler = systems::grapple::grapplers(&self.scenario.engine_state, actor)
+            .first()
+            .copied();
+        match grappler {
+            Some(grappler) => self.target_entity_id(grappler),
+            None => self,
+        }
+    }
+
     pub fn target_entities(mut self, handles: Vec<impl Into<String>>) -> Self {
         let targets = handles
             .into_iter()

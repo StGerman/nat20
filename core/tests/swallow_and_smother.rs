@@ -307,6 +307,7 @@ fn the_smothering_ends_with_the_grapple() {
         )
         .act(ESCAPE)
         .variant("variant.escape.athletics")
+        .target_grappler()
         .perform();
     assert!(!has(&mut scenario, "fighter", GRAPPLED));
     assert!(!has(&mut scenario, "fighter", SMOTHERED));

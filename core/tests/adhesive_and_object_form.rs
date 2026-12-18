@@ -74,6 +74,7 @@ fn escape_roll_mode(scenario: &mut Scenario) -> RollMode {
         .d20_force_outcome(ACROBATICS, D20CheckOutcome::Failure)
         .act(ESCAPE)
         .variant("variant.escape.acrobatics")
+        .target_grappler()
         .perform();
     let fighter = scenario.entity("fighter");
     scenario

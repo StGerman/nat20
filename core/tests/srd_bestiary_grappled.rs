@@ -112,6 +112,7 @@ fn escape(scenario: &mut Scenario, skill: D20CheckKind, outcome: D20CheckOutcome
         .d20_force_outcome(skill, outcome)
         .act(ESCAPE)
         .variant(variant)
+        .target_grappler()
         .perform();
 }
 

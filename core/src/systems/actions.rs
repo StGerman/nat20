@@ -68,7 +68,12 @@ pub fn add_action_to_map(
     action_map
         .entry(action_id.clone())
         .and_modify(|action_data| {
-            action_data.push((context.clone(), resource_cost.clone()));
+            // Granted twice (Grappled by two grapplers, each granting Escape), it
+            // is still one way to take the action
+            let entry = (context.clone(), resource_cost.clone());
+            if !action_data.contains(&entry) {
+                action_data.push(entry);
+            }
         })
         .or_insert(vec![(context.clone(), resource_cost.clone())]);
 }

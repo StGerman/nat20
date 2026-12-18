@@ -526,6 +526,9 @@ pub enum EntityFilter {
     /// A creature a web holds (the Giant Spider's Web): an attack on the web
     /// takes it as its target ([`crate::components::effects::web`])
     HeldByWeb,
+    /// A creature that holds the actor in a grapple (the Escape action's target:
+    /// "against the grapple's escape DC", one grappler's hold at a time)
+    Grappler,
     /// A creature that does not have this effect; with `by_actor`, not one the
     /// actor applied (the Mummy's Dreadful Glare: a creature immune to "this
     /// mummy's Dreadful Glare" is no target of it).
@@ -592,6 +595,10 @@ impl EntityFilter {
             }
 
             EntityFilter::HeldByWeb => crate::components::effects::web::holds(world, entity),
+
+            EntityFilter::Grappler => {
+                actor.is_some_and(|actor| systems::grapple::holds(world, entity, actor))
+            }
 
             EntityFilter::NotCondition { effect, by_actor } => !EntityFilter::Condition {
                 effect: effect.clone(),

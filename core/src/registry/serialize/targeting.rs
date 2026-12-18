@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use uom::si::{
     f32::{Length, Velocity},
-    length::meter,
+    length::{foot, meter},
     velocity::meter_per_second,
 };
 
@@ -102,6 +102,27 @@ static TARGETING_DEFAULTS: LazyLock<HashMap<String, Arc<TargetingFunction>>> =
                         }
                     },
                 ) as Arc<TargetingFunction>,
+            ),
+            (
+                // The Escape action: one creature whose grapple holds the actor. A
+                // grapple ends beyond its range, so its grappler is within it; and
+                // breaking free needs no sight of the grappler
+                "grappler".to_string(),
+                Arc::new(|world: &World, entity: Entity, _: &ActionContext| {
+                    let range_feet = systems::effects::effects(world, entity)
+                        .values()
+                        .filter_map(|instance| instance.grapple.as_ref())
+                        .map(|grapple| grapple.range_feet)
+                        .max()
+                        .unwrap_or(5);
+                    TargetingContext {
+                        kind: TargetingKind::Single,
+                        // Shapes touching at 5 feet stand a hair apart in meters
+                        range: TargetingRange::new::<foot>(f32::from(range_feet) + 1.0),
+                        line_of_sight: LineOfSight::ignore(),
+                        allowed_entities: vec![EntityFilter::Grappler],
+                    }
+                }) as Arc<TargetingFunction>,
             ),
             (
                 "self".to_string(),
