@@ -443,16 +443,18 @@ fn apply_and_replace(
     replaced
 }
 
-/// Ends every instance of `effect_id` that a creature laid and whose layer is
-/// now dead or gone, e.g. a condition that lasts until its source's next turn,
-/// a turn that never comes (Frightened, Charmed).
+/// Ends every instance of `effect_id` that waits for a turn of the creature that
+/// laid it, now dead or gone: a condition that lasts until its source's next
+/// turn, a turn that never comes (the Lion's Roar, the Pirate's Enthralling
+/// Panache). An instance timed by its target's own turns stays, with its repeat
+/// saves: the Quasit's Scare lasts its minute after the Quasit dies.
 pub fn end_orphaned(engine_state: &mut EngineState, effect_id: &EffectId) {
     let orphaned: Vec<(Entity, EffectInstanceId)> = {
         let world = &engine_state.world;
         let mut orphaned = Vec::new();
         for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
             for (id, instance) in manager.iter() {
-                if instance.effect_id != *effect_id || !instance.has_applier() {
+                if instance.effect_id != *effect_id || !instance.timed_by_applier() {
                     continue;
                 }
                 let gone = match instance.applier(world) {

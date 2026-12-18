@@ -318,6 +318,17 @@ impl EffectInstance {
         self.applier.is_some()
     }
 
+    /// Whether this instance ends on one of its applier's turns (the Lion's Roar:
+    /// "until the start of the lion's next turn"), alive or gone since. An
+    /// instance timed by its target's own turns (the Quasit's Scare, a minute
+    /// with a save at the end of each of the target's turns) is not.
+    pub fn timed_by_applier(&self) -> bool {
+        match (&self.applier, &self.lifetime) {
+            (Some(applier), EffectLifetime::TurnBoundary { entity, .. }) => *entity == applier.id(),
+            _ => false,
+        }
+    }
+
     pub fn effect(&self) -> &Effect {
         EffectsRegistry::get(&self.effect_id)
             .unwrap_or_else(|| panic!("Effect definition not found for ID `{}`", self.effect_id))
