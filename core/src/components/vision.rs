@@ -94,6 +94,11 @@ impl LightSources {
     pub fn is_empty(&self) -> bool {
         self.sources.is_empty()
     }
+
+    /// Whether `source` casts any light here
+    pub fn contains(&self, source: &ModifierSource) -> bool {
+        self.sources.iter().any(|(s, _)| s == source)
+    }
 }
 
 /// Darkvision ranges, one entry per effect instance; the longest counts

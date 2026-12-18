@@ -9,13 +9,16 @@ use nat20_core::{
     components::{
         d20::{D20CheckDC, D20CheckKind, RollMode},
         id::{EffectId, ItemId},
-        items::equipment::slots::EquipmentSlot,
+        items::{
+            equipment::slots::EquipmentSlot,
+            inventory::{InventoryItemIdentifier, ItemIdFilter},
+        },
         modifier::{ModifierMap, ModifierSource},
         skill::Skill,
         time::TimeMode,
         vision::LightLevel,
     },
-    systems::{self, vision},
+    systems::{self, inventory::ItemLocation, vision},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -430,5 +433,38 @@ fn the_light_and_darkvision_survive_a_save_and_load() {
     assert_eq!(
         attack(&mut scenario, "fighter", "goblin").0,
         RollMode::Normal
+    );
+}
+
+#[test]
+fn a_dropped_lamp_takes_its_light_from_the_carrier() {
+    let mut scenario = scenario(LightLevel::Darkness);
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(1)
+        .position([0.0, 1.0, 0.0], false)
+        .spawn();
+    let cleric = scenario.entity("cleric");
+    let goblin = scenario.entity("goblin");
+    let unlit = vision::light_seen(&scenario.engine_state, cleric, goblin);
+    give(&mut scenario, "cleric", OIL, 1);
+    scenario.act("cleric", "action.item.light_lamp").perform();
+    scenario.probe("cleric").assert_effect("effect.light.lamp");
+
+    scenario.probe("cleric").drop_item(
+        ItemLocation::Inventory(InventoryItemIdentifier::Id {
+            id: LAMP.into(),
+            filter: ItemIdFilter::First,
+        }),
+        "lamp",
+    );
+
+    scenario
+        .probe("cleric")
+        .assert_no_effect("effect.light.lamp");
+    assert_eq!(
+        vision::light_seen(&scenario.engine_state, cleric, goblin),
+        unlit,
+        "the goblin is as dark to the cleric as before the lamp was lit"
     );
 }

@@ -8,8 +8,9 @@ use crate::{
             inventory::{Inventory, InventoryItemIdentifier, ItemInstance},
             money::{MonetaryValue, MonetaryValueError},
         },
+        modifier::ModifierSource,
+        vision::LightSources,
     },
-    registry::registry::ItemsRegistry,
     engine::{
         engine_state::EngineState,
         event::{Event, EventKind},
@@ -18,6 +19,7 @@ use crate::{
         common::EntityTemplate,
         item::{WorldItem, WorldItemTemplate},
     },
+    registry::registry::ItemsRegistry,
     systems,
 };
 
@@ -41,6 +43,16 @@ pub fn take(
     entity: Entity,
     location: &ItemLocation,
 ) -> Result<Vec<ItemId>, TakeItemError> {
+    let items = take_items(engine_state, entity, location)?;
+    put_out_lights(engine_state, entity, &items);
+    Ok(items)
+}
+
+fn take_items(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    location: &ItemLocation,
+) -> Result<Vec<ItemId>, TakeItemError> {
     match location {
         ItemLocation::Inventory(item) => {
             let items = remove_item(&mut engine_state.world, entity, item.clone());
@@ -54,6 +66,32 @@ pub fn take(
         ItemLocation::Equipped(slot) => systems::loadout::unequip(engine_state, entity, slot)
             .map(|item| vec![item])
             .ok_or_else(|| TakeItemError::SlotEmpty(slot.clone())),
+    }
+}
+
+/// A light goes with its carrier (a lit Lamp, Torch or Hooded Lantern): once the creature
+/// holds none of the item that lit it, the light it cast goes out. The light's effect comes
+/// from the item's action; the world item on the ground casts none.
+fn put_out_lights(engine_state: &mut EngineState, entity: Entity, items: &[ItemId]) {
+    for item in items {
+        let Some(ItemInstance::Consumable(consumable)) = ItemsRegistry::get(item) else {
+            continue;
+        };
+        if item_count(&engine_state.world, entity, item) > 0 {
+            continue;
+        }
+        let action = ModifierSource::Action(consumable.action.clone());
+        let Ok(lights) = engine_state
+            .world
+            .get::<&LightSources>(entity)
+            .map(|l| (*l).clone())
+        else {
+            continue;
+        };
+        systems::effects::remove_effects_by_filter(engine_state, entity, |instance| {
+            instance.source == action
+                && lights.contains(&ModifierSource::Effect(instance.effect_id.clone()))
+        });
     }
 }
 

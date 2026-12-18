@@ -310,3 +310,48 @@ fn the_mark_ends_at_the_start_of_the_worg_next_turn() {
     worg_bite(&mut scenario, "attacker", D20CheckOutcome::Failure);
     assert!(!last_roll_marked(&scenario));
 }
+
+#[test]
+fn an_attack_on_the_web_holding_the_target_leaves_its_mark() {
+    // Codex review finding 8: an attack on the web is made against the web, not
+    // the creature it holds, so it neither gets the mark's Advantage nor spends it
+    const DEX_SAVE: D20CheckKind = D20CheckKind::SavingThrow(
+        nat20_core::components::saving_throw::SavingThrowKind::Ability(
+            nat20_core::components::ability::Ability::Dexterity,
+        ),
+    );
+    let mut scenario = worgs();
+    scenario
+        .spawn_monster("spider", "monster.giant_spider")
+        .player_controlled()
+        .position([0.0, 0.0, 2.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(DEX_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .act("spider", "action.monster.giant_spider_web")
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.monster.giant_spider_web");
+    worg_bite(&mut scenario, "attacker", D20CheckOutcome::Success);
+    scenario.probe("fighter").assert_effect(MARKED);
+
+    scenario
+        .probe("packmate")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Failure)
+        .act("action.attack_web")
+        .target_entity("fighter")
+        .perform();
+    assert!(!last_roll_marked(&scenario));
+    scenario.probe("fighter").assert_effect(MARKED);
+
+    // The next attack on the fighter has it and spends it
+    scenario.probe("packmate").end_turn();
+    worg_bite(&mut scenario, "packmate", D20CheckOutcome::Failure);
+    assert!(last_roll_marked(&scenario));
+    assert!(!scenario.probe("fighter").has_effect(MARKED));
+}
