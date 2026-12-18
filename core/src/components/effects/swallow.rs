@@ -90,10 +90,13 @@ pub fn refused_target(engine_state: &EngineState, actor: Entity, target: Entity)
         .then(|| "the actor is swallowed: the target has Total Cover from it".to_string())
 }
 
-/// Whether `entity` is swallowed by a creature other than `actor`: an area
-/// effect from outside does not reach it.
+/// Whether `entity` is swallowed by a creature other than `actor`, or `actor` is
+/// swallowed and `entity` isn't its swallower: an area effect doesn't cross the
+/// swallower's body, from outside in or from inside out.
 pub fn covered_from(world: &World, actor: Entity, entity: Entity) -> bool {
-    actor != entity && swallower(world, entity).is_some_and(|swallower| swallower != actor)
+    actor != entity
+        && (swallower(world, entity).is_some_and(|swallower| swallower != actor)
+            || swallower(world, actor).is_some_and(|swallower| swallower != entity))
 }
 
 fn swallower(world: &World, entity: Entity) -> Option<Entity> {

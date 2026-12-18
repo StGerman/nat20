@@ -7,9 +7,10 @@ extern crate nat20_core;
 
 use nat20_core::{
     components::{
-        actions::action::ActionContext,
+        actions::action::{ActionConditionResolution, ActionContext},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
+        effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         health::hit_points::HitPoints,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         modifier::{ModifierMap, ModifierSource},
@@ -441,4 +442,64 @@ fn swallowing_ends_another_creature_s_grapple_too() {
         crab,
         fighter
     ));
+}
+
+#[test]
+fn a_swallowed_creature_s_area_reaches_only_the_toad() {
+    // The same Total Cover for an area: a Wizard swallowed by the toad casts
+    // Thunderwave; the toad makes the save, the Cleric outside doesn't
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("wizard", "hero.wizard")
+        .level(7)
+        .position([0.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(2)
+        .position([1.0, 0.0, 1.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("attacker", "monster.giant_toad")
+        .position([1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    // Laid as the Swallow lays it (a Wizard's Shield would turn the Bite away)
+    let (toad, wizard) = (scenario.entity("attacker"), scenario.entity("wizard"));
+    systems::effects::add_effect_template(
+        &mut scenario.engine_state,
+        toad,
+        wizard,
+        ModifierSource::Custom("Swallow".into()),
+        &EffectInstanceTemplate {
+            effect_id: SWALLOWED.into(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+    assert!(has(&mut scenario, "wizard", SWALLOWED));
+    scenario
+        .act("wizard", "action.thunderwave")
+        .context_spell_level(1)
+        .target_point([1.0, 0.0, 0.5])
+        .perform();
+    let saves = |scenario: &Scenario, handle: &str| {
+        scenario
+            .event_filter()
+            .actor(handle)
+            .filter()
+            .iter()
+            .filter(|event| {
+                matches!(&event.kind, EventKind::D20CheckPerformed { result, .. }
+                    if matches!(result.check.kind(), D20CheckKind::SavingThrow(_)))
+            })
+            .count()
+    };
+    assert_eq!(saves(&scenario, "attacker"), 1, "the toad is caught");
+    assert_eq!(saves(&scenario, "cleric"), 0, "the cleric is outside");
 }
