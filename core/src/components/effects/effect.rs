@@ -121,6 +121,11 @@ pub struct Effect {
     /// poison: no Poisoned, no hold on healing)
     pub requires_children: bool,
 
+    /// The children the effect holds only with when not all of them
+    /// (`requires_children`): the Chuul's tentacles hold with their Poisoned,
+    /// not with their Paralyzed
+    pub requires: Vec<EffectId>,
+
     /// The save action the creature's death sets off (the Magmin's Death Burst:
     /// "The magmin explodes when it dies"), kept so a stat block's stated save
     /// can be read back ([`crate::components::effects::death_action`])
@@ -214,6 +219,7 @@ impl Effect {
             holds_hit_point_maximum: false,
             ends_on_spell_healing: false,
             requires_children: false,
+            requires: Vec::new(),
             death_action: None,
             lasts_until_ended: false,
             swallow: None,
@@ -230,6 +236,12 @@ impl Effect {
 
     pub fn id(&self) -> &EffectId {
         &self.id
+    }
+
+    /// Whether the effect holds only with its child `child`: every child with
+    /// `requires_children`, those it names in `requires` otherwise
+    pub fn requires_child(&self, child: &EffectId) -> bool {
+        self.requires_children || self.requires.contains(child)
     }
 }
 
@@ -316,6 +328,17 @@ impl EffectInstance {
     /// Whether a creature laid this instance, alive or gone since
     pub fn has_applier(&self) -> bool {
         self.applier.is_some()
+    }
+
+    /// Whether this instance ends on one of its applier's turns (the Lion's Roar:
+    /// "until the start of the lion's next turn"), alive or gone since. An
+    /// instance timed by its target's own turns (the Quasit's Scare, a minute
+    /// with a save at the end of each of the target's turns) is not.
+    pub fn timed_by_applier(&self) -> bool {
+        match (&self.applier, &self.lifetime) {
+            (Some(applier), EffectLifetime::TurnBoundary { entity, .. }) => *entity == applier.id(),
+            _ => false,
+        }
     }
 
     pub fn effect(&self) -> &Effect {
@@ -758,7 +781,14 @@ fn repeat_apply_condition_callback() -> EventCallback {
                 dc: dc @ D20CheckDC::SavingThrow { .. },
                 ..
             } => {
-                let event = systems::d20::check(engine_state, entity, dc);
+                // The repeat is a save against what laid the effect, as the first
+                // was: Magic Resistance and the DC's source read the action
+                let action = match &instance.source {
+                    ModifierSource::Action(action) => Some(action.clone()),
+                    _ => None,
+                };
+                let event =
+                    systems::d20::check_with_action(engine_state, entity, dc, action.as_ref());
                 let second_failure = instance.effect().second_failure.clone();
                 engine_state.process_event_with_response_callback(
                     event,

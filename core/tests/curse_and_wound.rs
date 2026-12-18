@@ -790,3 +790,53 @@ fn a_healing_spell_that_restores_no_hit_points_leaves_the_wound_open() {
     cure_wounds(&mut scenario, "fighter");
     scenario.probe("fighter").assert_no_effect(WOUND);
 }
+
+#[test]
+fn a_blinded_mummy_cannot_use_its_glare() {
+    // Review finding 3 on core #149. SRD 5.2.1, Mummy, Dreadful Glare: "one
+    // creature the mummy can see within 60 feet"
+    let mut scenario = heroes_and("mummy");
+    scenario
+        .probe("attacker")
+        .apply_effect("effect.condition.blinded");
+    glare_fails(&mut scenario, "attacker", "fighter");
+    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
+}
+
+#[test]
+fn every_monster_action_on_a_creature_it_can_see_asks_that_it_sees_it() {
+    // Review finding 3's audit: each monster save action whose SRD text takes
+    // "one [...] creature the <monster> can see" has the seen_by_actor filter
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../assets/registries/actions/monster");
+    let mut missing = Vec::new();
+    let mut checked = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "json") {
+            continue;
+        }
+        let action: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let description = action["description"].as_str().unwrap_or_default();
+        let one_it_sees = description.split(". ").next().is_some_and(|clause| {
+            clause.starts_with(char::is_alphabetic)
+                && clause.contains(" one ")
+                && clause.contains("creature the ")
+                && clause.contains(" can see")
+        });
+        if !one_it_sees {
+            continue;
+        }
+        checked += 1;
+        let filters = action["targeting"]["allowed_targets"].as_array().unwrap();
+        if !filters
+            .iter()
+            .any(|filter| filter["tag"] == "seen_by_actor")
+        {
+            missing.push(path.file_name().unwrap().to_string_lossy().to_string());
+        }
+    }
+    assert!(checked >= 9, "{checked}");
+    assert!(missing.is_empty(), "{missing:?}");
+}

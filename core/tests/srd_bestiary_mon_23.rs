@@ -408,3 +408,22 @@ fn the_quasit_s_scare_does_not_frighten_a_creature_immune_to_frightened() {
         .perform();
     scenario.probe("other").assert_no_effect(FRIGHTENED);
 }
+
+#[test]
+fn the_quasit_s_scare_outlasts_the_quasit() {
+    // Review finding 9 on core #135: Scare is timed by the target's own turns
+    // (a minute, a save at the end of each), so the Quasit's death doesn't end
+    // it; the repeat saves go on
+    let mut scenario = fighter_and("monster.quasit");
+    wisdom_action(&mut scenario, SCARE, D20CheckOutcome::Failure);
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    scenario.probe("attacker").kill();
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    scenario.probe("fighter").end_turn();
+    scenario.probe("fighter").assert_effect(FRIGHTENED);
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Success);
+    scenario.probe("fighter").end_turn();
+    scenario.probe("fighter").assert_no_effect(FRIGHTENED);
+}

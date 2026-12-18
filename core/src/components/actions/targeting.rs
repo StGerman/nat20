@@ -10,7 +10,6 @@ use tracing::error;
 use uom::{
     Conversion,
     si::{
-        angle::radian,
         f32::{Angle, Length, Velocity},
         length::{Unit, meter},
     },
@@ -343,7 +342,9 @@ impl TargetingKind {
 // TODO: parry3d shapes?
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum AreaShape {
-    // e.g. Cone of Cold
+    // e.g. Cone of Cold. `angle` is what the file states; the area is the SRD
+    // Cone of `length`, as wide at each point as its distance from the origin
+    // (a full angle of about 53.13 degrees)
     Cone { angle: Angle, length: Length },
     // e.g. Fireball
     Sphere { radius: Length },
@@ -375,10 +376,15 @@ impl AreaShape {
         };
 
         match self {
-            AreaShape::Cone { angle, length } => {
+            AreaShape::Cone { length, .. } => {
+                // SRD 5.2.1, Rules Glossary, Cone: "A Cone's width at any point
+                // along its length is equal to that point's distance from the
+                // point of origin", so its end is as wide as it is long, whatever
+                // angle the file states (upstream's "60 degrees" made it 15%
+                // wider)
                 let length = length.get::<meter>();
                 let half_height = length / 2.0;
-                let radius = length * (angle.get::<radian>() / 2.0).tan();
+                let radius = length / 2.0;
                 let shape = Cone::new(half_height, radius);
 
                 let mut transform = Isometry3::new(translation, Vector3::zeros());
@@ -545,6 +551,11 @@ pub enum EntityFilter {
     /// as the creature sees it. Line of sight is the targeting's own. It needs the
     /// engine's light, so only [`EntityFilter::matches_in`] decides it.
     SeesActor,
+    /// A creature the actor can see (the Mummy's Dreadful Glare: "one creature
+    /// the mummy can see"), by [`systems::vision::can_see`] the other way round
+    /// from [`EntityFilter::SeesActor`]; only [`EntityFilter::matches_in`]
+    /// decides it.
+    SeenByActor,
 }
 
 impl EntityFilter {
@@ -553,7 +564,8 @@ impl EntityFilter {
     }
 
     /// [`Self::matches`], with what only the engine can tell: whether `entity`
-    /// can see the actor ([`EntityFilter::SeesActor`]).
+    /// can see the actor ([`EntityFilter::SeesActor`]) or the actor it
+    /// ([`EntityFilter::SeenByActor`]).
     pub fn matches_in(
         &self,
         engine_state: &EngineState,
@@ -561,7 +573,7 @@ impl EntityFilter {
         actor: Option<Entity>,
     ) -> bool {
         match self {
-            // Only a creature sees: an item on the ground never does
+            // Only a creature sees or is a creature seen: an item on the ground is neither
             EntityFilter::SeesActor => actor.is_none_or(|actor| {
                 entity == actor
                     || (engine_state
@@ -570,15 +582,24 @@ impl EntityFilter {
                         .is_ok_and(|kind| kind.is_creature())
                         && systems::vision::can_see(engine_state, entity, actor))
             }),
+            EntityFilter::SeenByActor => actor.is_none_or(|actor| {
+                entity == actor
+                    || (engine_state
+                        .world
+                        .get::<&EntityKind>(entity)
+                        .is_ok_and(|kind| kind.is_creature())
+                        && systems::vision::can_see(engine_state, actor, entity))
+            }),
             _ => self.matches(&engine_state.world, entity, actor),
         }
     }
 
     /// Whether `entity` passes the filter, as the world alone tells it;
-    /// [`EntityFilter::SeesActor`] passes here, and [`Self::matches_in`] decides it.
+    /// [`EntityFilter::SeesActor`] and [`EntityFilter::SeenByActor`] pass here, and
+    /// [`Self::matches_in`] decides them.
     pub fn matches(&self, world: &World, entity: Entity, actor: Option<Entity>) -> bool {
         match self {
-            EntityFilter::SeesActor => true,
+            EntityFilter::SeesActor | EntityFilter::SeenByActor => true,
             EntityFilter::All => true,
             EntityFilter::Creatures => world
                 .get::<&EntityKind>(entity)

@@ -2,7 +2,7 @@
     "id": "nat20_core::action.monster.giant_constrictor_snake_constrict",
     "description": "Strength Saving Throw: DC 14, one Large or smaller creature the snake can see within 10 feet. Failure: 13 (2d8 + 4) Bludgeoning damage, and the target has the Grappled condition (escape DC 14).",
     "summary": "The snake coils around one creature within 10 feet: on a failed Strength saving throw it takes bludgeoning damage and is held.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Constrictor Snake, Constrict. DC 14 is 8 + Strength 4 + PB 2, and 2d8 + 4 takes Strength's +4. A success deals no damage. One coil, as the Constrictor Snake's: holding a creature, it can target only that one. Part of the Multiattack (effect.monster.giant_constrictor_snake_multiattack).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Giant Constrictor Snake, Constrict. DC 14 is 8 + Strength 4 + PB 2, and 2d8 + 4 takes Strength's +4. A success deals no damage. One coil, as the Constrictor Snake's: holding a creature, it can target only that one. Part of the Multiattack (effect.monster.giant_constrictor_snake_multiattack). \"Can see\" is line of sight and seen_by_actor (the creature not Blinded, the target not in Darkness as it sees it).",
     "kind": {
         "standard": {
             "phases": [
@@ -55,6 +55,9 @@
                     "medium",
                     "large"
                 ]
+            },
+            {
+                "tag": "seen_by_actor"
             }
         ]
     },

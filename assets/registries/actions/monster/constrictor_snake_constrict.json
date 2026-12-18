@@ -2,7 +2,7 @@
     "id": "nat20_core::action.monster.constrictor_snake_constrict",
     "description": "Strength Saving Throw: DC 12, one Medium or smaller creature the snake can see within 5 feet. Failure: 7 (3d4) Bludgeoning damage, and the target has the Grappled condition (escape DC 12).",
     "summary": "The snake coils around one creature within 5 feet: on a failed Strength saving throw it takes bludgeoning damage and is held.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Constrictor Snake, Constrict. DC 12 is 8 + Strength 2 + PB 2. A success deals no damage. One coil: holding a creature, it can target only that one.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Constrictor Snake, Constrict. DC 12 is 8 + Strength 2 + PB 2. A success deals no damage. One coil: holding a creature, it can target only that one. \"Can see\" is line of sight and seen_by_actor (the creature not Blinded, the target not in Darkness as it sees it).",
     "kind": {
         "standard": {
             "phases": [
@@ -53,6 +53,9 @@
                     "small",
                     "medium"
                 ]
+            },
+            {
+                "tag": "seen_by_actor"
             }
         ]
     },

@@ -2,7 +2,7 @@
     "id": "nat20_core::action.monster.bugbear_stalker_quick_grapple",
     "description": "Dexterity Saving Throw: DC 13, one Medium or smaller creature the bugbear can see within 10 feet. Failure: The target has the Grappled condition (escape DC 13).",
     "summary": "The bugbear snatches at one creature within 10 feet: on a failed Dexterity saving throw it is held.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bugbear Stalker, Quick Grapple, a Bonus Action. DC 13 is 8 + Strength 3 + PB 2. A success does nothing. The grapple holds while the two are within 10 feet; holding one creature, it can target only that one.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bugbear Stalker, Quick Grapple, a Bonus Action. DC 13 is 8 + Strength 3 + PB 2. A success does nothing. The grapple holds while the two are within 10 feet; holding one creature, it can target only that one. \"Can see\" is line of sight and seen_by_actor (the creature not Blinded, the target not in Darkness as it sees it).",
     "kind": {
         "standard": {
             "phases": [
@@ -51,6 +51,9 @@
                     "small",
                     "medium"
                 ]
+            },
+            {
+                "tag": "seen_by_actor"
             }
         ]
     },

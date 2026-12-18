@@ -328,6 +328,13 @@
             ],
             "default": null
         },
+        "requires": {
+            "description": "The children the effect holds only with, when not all of them: a creature\nimmune to one of these gets none of the effect, and the end of one ends it,\nwhile a child left out of this list is only left out (the Chuul's\nParalyzing Tentacles: \"While Poisoned, the target has the Paralyzed\ncondition\", so no Poisoned, no Paralyzed, but a creature immune to\nParalyzed is still Poisoned). Each must be one of `children`.",
+            "type": "array",
+            "items": {
+                "$ref": "#/definitions/EffectId"
+            }
+        },
         "requires_children": {
             "description": "The effect holds only with its children: a creature immune to one of them\n(by its condition immunities) gets none of it, and the end of a child\nends the effect (the Bearded Devil's Beard: \"Until this poison ends, the\ntarget can't regain Hit Points\", so no poison, no hold on healing)",
             "type": "boolean"
@@ -2084,7 +2091,7 @@
             "description": "What a saving throw is made against, for a trait that holds only for some\nsaves (Magic Resistance: \"Advantage on saving throws against spells and other\nmagical effects\").",
             "oneOf": [
                 {
-                    "description": "Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical\nEffect: \"created by a spell, a magic item, or a phenomenon that a rule\nlabels as magical\"). The engine tells a save against a spell: one that a\nspell's action calls for. A magic item's or a labelled phenomenon's save,\nand a save an effect calls for later, are not told apart yet.",
+                    "description": "Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical\nEffect: \"created by a spell, a magic item, or a phenomenon that a rule\nlabels as magical\"). The engine tells a save against a spell: one that a\nspell's action calls for, first or repeated (a repeat save carries the\naction that laid its effect). A magic item's or a labelled phenomenon's\nsave is not told apart yet.",
                     "type": "string",
                     "const": "magic"
                 }

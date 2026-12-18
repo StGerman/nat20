@@ -13,12 +13,18 @@ use std::ops::Deref;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::ActionContext,
+        actions::action::{ActionConditionResolution, ActionContext},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::AttackSource,
-        effects::multiattack::MultiattackDefinition,
+        effects::{
+            condition_immunity::ConditionImmunities,
+            effect::{EffectInstanceId, EffectInstanceTemplate, EffectLifetimeTemplate},
+            multiattack::MultiattackDefinition,
+        },
         health::hit_points::HitPoints,
+        id::EffectId,
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+        modifier::ModifierSource,
         saving_throw::SavingThrowKind,
         time::TimeMode,
     },
@@ -304,4 +310,95 @@ fn a_successful_save_against_life_drain_takes_nothing() {
     assert_eq!(after.current(), before.current());
     assert_eq!(after.max(), before.max());
     assert!(maximum_decreases(&scenario).is_empty());
+}
+
+fn make_immune(scenario: &mut Scenario, handle: &str, words: &[&str]) {
+    let entity = scenario.entity(handle);
+    scenario
+        .engine_state
+        .world
+        .insert_one(
+            entity,
+            ConditionImmunities(words.iter().map(|word| word.to_string()).collect()),
+        )
+        .unwrap();
+}
+
+fn instances(scenario: &Scenario, handle: &str, effect: &str) -> Vec<EffectInstanceId> {
+    let effect = EffectId::from(effect);
+    systems::effects::effects(&scenario.engine_state.world, scenario.entity(handle))
+        .iter()
+        .filter(|(_, instance)| instance.effect_id == effect)
+        .map(|(id, _)| *id)
+        .collect()
+}
+
+/// The chuul holds the fighter and its tentacles take it on a failed save.
+fn tentacles_on_the_fighter(scenario: &mut Scenario) {
+    melee_hit(scenario, "fighter");
+    scenario.probe("fighter").assert_effect(GRAPPLED);
+    save_action(scenario, TENTACLES, "fighter", CONSTITUTION_SAVE);
+}
+
+#[test]
+fn a_creature_immune_to_poisoned_is_not_paralyzed_by_the_tentacles() {
+    // Review finding 1 on core #146. SRD 5.2.1, Chuul, Paralyzing Tentacles:
+    // "the target has the Poisoned condition [...]. While Poisoned, the target
+    // has the Paralyzed condition": no poison, no paralysis
+    let mut scenario = heroes_and("chuul");
+    make_immune(&mut scenario, "fighter", &["poisoned"]);
+    tentacles_on_the_fighter(&mut scenario);
+    scenario.probe("fighter").assert_no_effect(TENTACLES_EFFECT);
+    scenario.probe("fighter").assert_no_effect(POISONED);
+    scenario.probe("fighter").assert_no_effect(PARALYZED);
+}
+
+#[test]
+fn a_creature_immune_to_paralyzed_is_still_poisoned_by_the_tentacles() {
+    let mut scenario = heroes_and("chuul");
+    make_immune(&mut scenario, "fighter", &["paralyzed"]);
+    tentacles_on_the_fighter(&mut scenario);
+    scenario.probe("fighter").assert_effect(TENTACLES_EFFECT);
+    scenario.probe("fighter").assert_effect(POISONED);
+    scenario.probe("fighter").assert_no_effect(PARALYZED);
+}
+
+#[test]
+fn ending_the_tentacles_poison_ends_its_paralysis_and_no_other() {
+    // Review finding 2 on core #150: the paralysis lasts as long as this poison.
+    // A Paralyzed from elsewhere stays
+    for end_by_condition in [false, true] {
+        let mut scenario = heroes_and("chuul");
+        let (chuul, fighter) = (scenario.entity("attacker"), scenario.entity("fighter"));
+        systems::effects::add_effect_template(
+            &mut scenario.engine_state,
+            chuul,
+            fighter,
+            ModifierSource::Custom("Another paralysis".into()),
+            &EffectInstanceTemplate {
+                effect_id: PARALYZED.into(),
+                lifetime: EffectLifetimeTemplate::Permanent,
+                end_condition: None,
+                grapple: None,
+            },
+            None,
+            ActionConditionResolution::Unconditional,
+        );
+        tentacles_on_the_fighter(&mut scenario);
+        assert_eq!(instances(&scenario, "fighter", PARALYZED).len(), 2);
+
+        if end_by_condition {
+            systems::effects::end_condition(&mut scenario.engine_state, fighter, &POISONED.into());
+        } else {
+            let poisoned = instances(&scenario, "fighter", POISONED);
+            systems::effects::remove_effects(&mut scenario.engine_state, fighter, &poisoned);
+        }
+        scenario.probe("fighter").assert_no_effect(TENTACLES_EFFECT);
+        scenario.probe("fighter").assert_no_effect(POISONED);
+        assert_eq!(
+            instances(&scenario, "fighter", PARALYZED).len(),
+            1,
+            "only the other paralysis is left, {end_by_condition}"
+        );
+    }
 }
