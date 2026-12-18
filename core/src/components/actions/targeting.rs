@@ -549,6 +549,11 @@ pub enum EntityFilter {
     /// as the creature sees it. Line of sight is the targeting's own. It needs the
     /// engine's light, so only [`EntityFilter::matches_in`] decides it.
     SeesActor,
+    /// A creature the actor can see (the Mummy's Dreadful Glare: "one creature
+    /// the mummy can see"), by [`systems::vision::can_see`] the other way round
+    /// from [`EntityFilter::SeesActor`]; only [`EntityFilter::matches_in`]
+    /// decides it.
+    SeenByActor,
 }
 
 impl EntityFilter {
@@ -557,7 +562,8 @@ impl EntityFilter {
     }
 
     /// [`Self::matches`], with what only the engine can tell: whether `entity`
-    /// can see the actor ([`EntityFilter::SeesActor`]).
+    /// can see the actor ([`EntityFilter::SeesActor`]) or the actor it
+    /// ([`EntityFilter::SeenByActor`]).
     pub fn matches_in(
         &self,
         engine_state: &EngineState,
@@ -568,15 +574,19 @@ impl EntityFilter {
             EntityFilter::SeesActor => actor.is_none_or(|actor| {
                 entity == actor || systems::vision::can_see(engine_state, entity, actor)
             }),
+            EntityFilter::SeenByActor => actor.is_none_or(|actor| {
+                entity == actor || systems::vision::can_see(engine_state, actor, entity)
+            }),
             _ => self.matches(&engine_state.world, entity, actor),
         }
     }
 
     /// Whether `entity` passes the filter, as the world alone tells it;
-    /// [`EntityFilter::SeesActor`] passes here, and [`Self::matches_in`] decides it.
+    /// [`EntityFilter::SeesActor`] and [`EntityFilter::SeenByActor`] pass here, and
+    /// [`Self::matches_in`] decides them.
     pub fn matches(&self, world: &World, entity: Entity, actor: Option<Entity>) -> bool {
         match self {
-            EntityFilter::SeesActor => true,
+            EntityFilter::SeesActor | EntityFilter::SeenByActor => true,
             EntityFilter::All => true,
             EntityFilter::Characters => world
                 .get::<&EntityKind>(entity)
