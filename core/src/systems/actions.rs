@@ -691,9 +691,14 @@ pub fn get_targeted_entities(
             for target in &targets {
                 match target {
                     TargetInstance::Entity { entity, .. } => entities.push(entity.id()),
+                    // Whatever lies at the point is a target only if the action may target it:
+                    // an attack aimed at a dropped item finds no creature there
                     TargetInstance::Point(point) => {
                         if let Some(entity) =
                             systems::geometry::get_entity_at_point(&engine_state.world, *point)
+                            && targeting_context
+                                .allowed_target(engine_state, entity, Some(action_data.actor.id()))
+                                .is_ok()
                         {
                             entities.push(entity);
                         }

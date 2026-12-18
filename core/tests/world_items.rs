@@ -321,3 +321,22 @@ fn misty_step_lands_on_an_item() {
     let distance = (scenario.position("dagger") - parry3d::na::Point3::from(destination)).norm();
     assert!(distance < 0.01, "The dagger moved {distance} m");
 }
+
+/// An attack aimed at a point on a dropped item finds no creature there: it hits nothing,
+/// and the item is never treated as one.
+#[rstest]
+fn an_attack_at_an_item_on_the_ground_finds_no_creature(mut scenario: Scenario) {
+    scenario
+        .probe("hero")
+        .give_item("item.dagger")
+        .drop_item(dagger(), "dagger")
+        // Out of the dagger's way, still within reach of it
+        .teleport([1.0, 0.0, 0.0]);
+    let point = scenario.position("dagger");
+    scenario
+        .probe("hero")
+        .act("action.unarmed_attack")
+        .target_point([point.x, point.y + 0.05, point.z])
+        .perform();
+    scenario.assert_world_item("dagger", Some("item.dagger"));
+}
