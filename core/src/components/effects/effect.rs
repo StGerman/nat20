@@ -625,7 +625,8 @@ pub enum EffectEventFilter {
         #[serde(default)]
         roller: Option<EffectEntiyReference>,
         /// Who the roll is made against. Only attack rolls have a target, so a
-        /// filter with `against` never matches saving throws or skill checks.
+        /// filter with `against` never matches saving throws or skill checks,
+        /// nor an attack on the web holding the creature, made against the web.
         #[serde(default)]
         against: Option<EffectEntiyReference>,
         /// Only checks made with this skill. `None` matches any skill.
@@ -680,7 +681,7 @@ impl EffectEventFilter {
                 let roller = roller.map(|entity| entity.resolve(applier, target));
                 let against = against.map(|entity| entity.resolve(applier, target));
                 EventFilter::new(move |event| {
-                    let EventKind::D20CheckPerformed { actor, dc, .. } = &event.kind else {
+                    let EventKind::D20CheckPerformed { actor, dc, result } = &event.kind else {
                         return false;
                     };
 
@@ -698,8 +699,14 @@ impl EffectEventFilter {
 
                     match (against, dc) {
                         (None, _) => true,
+                        // An attack on the web holding the target is made against
+                        // the web, not the creature (`web::attacks_web`)
                         (Some(against), D20CheckDC::AttackRoll { target, .. }) => {
                             against == target.id()
+                                && !result
+                                    .check
+                                    .action()
+                                    .is_some_and(crate::components::effects::web::attacks_web)
                         }
                         (Some(_), _) => false,
                     }
