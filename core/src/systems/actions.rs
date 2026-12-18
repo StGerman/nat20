@@ -478,6 +478,21 @@ pub fn action_usable_on_targets(
         }
     }
 
+    // A Frightened creature's charge may not take it closer to the source of
+    // its fear (SRD 5.2.1, Conditions > Frightened)
+    if let Some(charge) = get_action(action_id).and_then(|action| action.charge.as_ref()) {
+        for target in targets {
+            let TargetInstance::Point(point) = target else {
+                continue;
+            };
+            if let Some(reason) =
+                crate::components::actions::charge::refused(engine_state, actor, charge, *point)
+            {
+                return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+            }
+        }
+    }
+
     // A charmed creature can't attack the charmer or target it with damaging
     // abilities (SRD 5.2.1, Conditions > Charmed)
     if let Some(action) = get_action(action_id) {
