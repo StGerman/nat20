@@ -196,9 +196,8 @@ fn grapple_sources(
     let mut sources = Vec::new();
 
     let weapon = context
-        .attack
-        .as_ref()
-        .and_then(|attack| attack.slot)
+        .equipped_slot()
+        .copied()
         .and_then(|slot| {
             systems::loadout::loadout(world, actor)
                 .item_in_slot(&slot)

@@ -285,7 +285,7 @@ impl ActionProvider for Inventory {
                 continue;
             };
             for context in &action.contexts {
-                if context.item.as_ref() == Some(item_id) {
+                if context.carried_item() == Some(item_id) {
                     systems::actions::add_action_to_map(
                         &mut action_map,
                         &consumable.action,

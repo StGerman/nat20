@@ -312,7 +312,7 @@ fn listed_weapon(
     if !context.is_weapon_attack() {
         return None;
     }
-    let slot = context.attack.as_ref()?.slot?;
+    let slot = *context.equipped_slot()?;
     let loadout = systems::loadout::loadout(&engine_state.world, entity);
     let weapon = loadout.item_in_slot(&slot)?;
     (definition.count(weapon) > 0).then(|| weapon.clone())

@@ -4,7 +4,7 @@ Bugs in upstream's own code that `master` still carries, or fixed here first. We
 code as it is unless the table needs the fix, so that syncs stay cheap; nothing here is reported
 upstream (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
-Checked against upstream `main` at `9627e3a` (2026-12-11).
+Checked against upstream `main` at `cb9473d` (2026-12-18).
 **Seen**: a test showed it. **Read**: the code shows it; not run. **Claimed**: a reviewer's
 report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lua`.
 

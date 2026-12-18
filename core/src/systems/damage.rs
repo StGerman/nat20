@@ -57,10 +57,9 @@ fn weapon_against_damage(
     }
     let Some(slot) = action
         .context
-        .attack
-        .as_ref()
+        .equipped_slot()
+        .copied()
         .filter(|_| action.context.is_weapon_attack())
-        .and_then(|attack| attack.slot)
     else {
         return;
     };

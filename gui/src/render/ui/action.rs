@@ -205,6 +205,9 @@ impl ImguiRenderableWithContext<(&World, Entity, &ActionContext, Option<&ActionV
                             TextSegment::new("Stabilize", TextKind::Healing).render(ui)
                         }
                     },
+                    ActionPayloadComponent::Script(_) => {
+                        /* The script doesn't have an obvious description to render */
+                    }
                 }
             }
         }
@@ -576,6 +579,11 @@ impl ImguiRenderableWithContext<(&EngineState, Option<&EntityIdentifier>, &str)>
                     (text, TextKind::Normal),
                 ])
                 .render(ui);
+            }
+            ActionResultComponent::Script(_) => {
+                // The script should be responsible for affecting the game state
+                // or entities involved in such a way that the outcome is reflected
+                // in the other events that are triggered as a result.
             }
         }
     }

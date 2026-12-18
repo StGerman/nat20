@@ -72,6 +72,8 @@ pub fn recommeneded_target_attitude(
                     ActionPayloadComponent::EndConditionFromTarget(_) => {
                         return Attitude::Hostile;
                     }
+                    // TODO: Scripts can be hostile or friendly
+                    ActionPayloadComponent::Script(_) => {}
                 }
             }
             Attitude::Neutral

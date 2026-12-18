@@ -2,7 +2,7 @@ use hecs::{Entity, World};
 use parry3d::{
     math::Isometry,
     na::Point3,
-    query::{PointQuery, Ray, RayCast},
+    query::{Ray, RayCast},
     shape::Ball,
 };
 use tracing::{debug, error, trace};
@@ -16,7 +16,7 @@ use crate::{
         actions::{
             action::{ActionConditionResolution, ActionResultComponent, DamageResult},
             targeting::{
-                LineOfSight, LineOfSightTrajectory, TargetInstance, TargetingCheck, TargetingError,
+                EntityFilter, LineOfSight, LineOfSightTrajectory, TargetInstance, TargetingCheck, TargetingError,
                 TargetingKind,
             },
         },
@@ -147,11 +147,10 @@ pub fn path_in_range_of_target(
         .position(&engine_state.world)
         .unwrap_or_else(|| panic!("Failed to get position of {target:?}"));
 
-    let (shape, pose) = systems::geometry::get_shape(&engine_state.world, entity)
+    let shape = systems::geometry::get_shape(&engine_state.world, entity)
         .expect("Failed to get shape of entity for path_in_range_of_target");
 
-    let distance_to_target =
-        Length::new::<meter>(shape.distance_to_point(&pose, &target_point, true));
+    let distance_to_target = Length::new::<meter>(shape.distance_to_point(&target_point));
 
     let line_of_sight_result = systems::geometry::line_of_sight_entity_target(
         &engine_state.world,
@@ -314,7 +313,7 @@ fn line_of_sight_from_point(
     target: &TargetInstance,
 ) -> Option<LineOfSightResult> {
     // Entity shouldn't block its own line of sight
-    let raycast_filter = RaycastFilter::ExcludeCreatures(vec![entity]);
+    let raycast_filter = RaycastFilter::all_except(&[entity]);
     let target_point = target.position(&engine_state.world)?;
     let ground = systems::geometry::ground_position(&engine_state.geometry, point)?;
     let eye_position =
@@ -407,7 +406,7 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
         return systems::geometry::get_shape_at_point(world, &engine_state.geometry, entity, point)
             .is_some();
     }
-    let Some((shape, pose)) = systems::geometry::get_shape_at_point(
+    let Some(shape) = systems::geometry::get_shape_at_point(
         &engine_state.world,
         &engine_state.geometry,
         entity,
@@ -415,7 +414,14 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
     ) else {
         return false;
     };
-    systems::geometry::entities_in_shape(&engine_state.world, &shape, &pose)
+    // Only creatures take up space: an item on the ground doesn't
+    systems::geometry::entities_in_shape(
+        &engine_state.world,
+        &*shape.shape,
+        &shape.transform,
+        &[EntityFilter::Creatures],
+        None,
+    )
         .into_iter()
         .all(|other| {
             other == entity
@@ -808,7 +814,7 @@ fn get_opportunity_attack_point(
     };
 
     let attacker_reach = {
-        let Some((attacker_shape, _)) = systems::geometry::get_shape(&engine_state.world, attacker)
+        let Some(attacker_shape) = systems::geometry::get_shape(&engine_state.world, attacker)
         else {
             error!(
                 "Failed to get shape of potential attacker {:?} for opportunity attack",
@@ -816,8 +822,15 @@ fn get_opportunity_attack_point(
             );
             return None;
         };
+        let Some(capsule) = attacker_shape.shape.as_capsule() else {
+            error!(
+                "Failed to get capsule of potential attacker {:?} for opportunity attack",
+                attacker
+            );
+            return None;
+        };
         let attacker_loadout = systems::loadout::loadout(&engine_state.world, attacker);
-        attacker_loadout.melee_range().max().get::<meter>() + attacker_shape.radius
+        attacker_loadout.melee_range().max().get::<meter>() + capsule.radius
     };
     let attacker_reach_squared = attacker_reach.powi(2);
 

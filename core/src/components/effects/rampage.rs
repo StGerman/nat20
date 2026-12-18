@@ -93,7 +93,7 @@ fn attacks_with(
     if !context.is_weapon_attack() {
         return false;
     }
-    let Some(slot) = context.attack.as_ref().and_then(|attack| attack.slot) else {
+    let Some(slot) = context.equipped_slot().copied() else {
         return false;
     };
     systems::loadout::loadout(&engine_state.world, entity).item_in_slot(&slot) == Some(weapon)

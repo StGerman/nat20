@@ -20,7 +20,10 @@ use crate::{
         damage::{AttackSource, DamageMitigationResult, DamageRoll, DamageRollResult},
         effects::effect::EffectInstanceTemplate,
         health::life_state::{LifeState, LifeStateChange},
-        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, IdProvider, ItemId, SpellId},
+        id::{
+            ActionId, ActionVariantId, EffectId, EntityIdentifier, IdProvider, ItemId, ScriptId,
+            SpellId,
+        },
         items::equipment::slots::EquipmentSlot,
         modifier::{ModifierMap, ModifierResult},
         resource::{RechargeRule, ResourceAmountMap},
@@ -324,37 +327,6 @@ pub enum ActionAttackKind {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 pub struct ActionAttackContext {
     pub kind: ActionAttackKind,
-    pub slot: Option<EquipmentSlot>,
-}
-
-impl ActionAttackContext {
-    pub fn melee_weapon(slot: EquipmentSlot) -> Self {
-        Self {
-            kind: ActionAttackKind::MeleeWeapon,
-            slot: Some(slot),
-        }
-    }
-
-    pub fn ranged_weapon(slot: EquipmentSlot) -> Self {
-        Self {
-            kind: ActionAttackKind::RangedWeapon,
-            slot: Some(slot),
-        }
-    }
-
-    pub fn thrown_weapon(slot: EquipmentSlot) -> Self {
-        Self {
-            kind: ActionAttackKind::ThrownWeapon,
-            slot: Some(slot),
-        }
-    }
-
-    pub fn unarmed() -> Self {
-        Self {
-            kind: ActionAttackKind::Unarmed,
-            slot: None,
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
@@ -364,16 +336,24 @@ pub struct ActionSpellContext {
     pub level: u8,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActionItemContext {
+    Equipped(EquipmentSlot),
+    /// Somewhere in the inventory. Items are immutable registry content, so any
+    /// copy of the item will do
+    Carried(ItemId),
+}
+
 /// Represents the context in which an action is performed.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Hash, Serialize, Deserialize)]
 pub struct ActionContext {
     #[serde(default)]
     pub attack: Option<ActionAttackContext>,
     #[serde(default)]
     pub spell: Option<ActionSpellContext>,
-    /// The carried item the action uses up, e.g. a potion
     #[serde(default)]
-    pub item: Option<ItemId>,
+    pub item: Option<ActionItemContext>,
 }
 
 impl ActionContext {
@@ -383,49 +363,69 @@ impl ActionContext {
 
     pub fn melee_weapon(slot: EquipmentSlot) -> Self {
         Self {
-            attack: Some(ActionAttackContext::melee_weapon(slot)),
-            spell: None,
-            item: None,
+            attack: Some(ActionAttackContext {
+                kind: ActionAttackKind::MeleeWeapon,
+            }),
+            item: Some(ActionItemContext::Equipped(slot)),
+            ..Self::default()
         }
     }
 
     pub fn ranged_weapon(slot: EquipmentSlot) -> Self {
         Self {
-            attack: Some(ActionAttackContext::ranged_weapon(slot)),
-            spell: None,
-            item: None,
+            attack: Some(ActionAttackContext {
+                kind: ActionAttackKind::RangedWeapon,
+            }),
+            item: Some(ActionItemContext::Equipped(slot)),
+            ..Self::default()
         }
     }
 
     pub fn thrown_weapon(slot: EquipmentSlot) -> Self {
         Self {
-            attack: Some(ActionAttackContext::thrown_weapon(slot)),
-            spell: None,
-            item: None,
+            attack: Some(ActionAttackContext {
+                kind: ActionAttackKind::ThrownWeapon,
+            }),
+            item: Some(ActionItemContext::Equipped(slot)),
+            ..Self::default()
         }
     }
 
     pub fn unarmed_attack() -> Self {
         Self {
-            attack: Some(ActionAttackContext::unarmed()),
-            spell: None,
-            item: None,
+            attack: Some(ActionAttackContext {
+                kind: ActionAttackKind::Unarmed,
+            }),
+            ..Self::default()
         }
     }
 
     pub fn spell(id: SpellId, source: SpellSource, level: u8) -> Self {
         Self {
-            attack: None,
             spell: Some(ActionSpellContext { id, source, level }),
-            item: None,
+            ..Self::default()
         }
     }
 
+    /// The carried item the action uses up, e.g. a potion
     pub fn item(id: ItemId) -> Self {
         Self {
-            attack: None,
-            spell: None,
-            item: Some(id),
+            item: Some(ActionItemContext::Carried(id)),
+            ..Self::default()
+        }
+    }
+
+    pub fn carried_item(&self) -> Option<&ItemId> {
+        match &self.item {
+            Some(ActionItemContext::Carried(id)) => Some(id),
+            _ => None,
+        }
+    }
+
+    pub fn equipped_slot(&self) -> Option<&EquipmentSlot> {
+        match &self.item {
+            Some(ActionItemContext::Equipped(slot)) => Some(slot),
+            _ => None,
         }
     }
 
@@ -566,6 +566,7 @@ pub enum ActionPayloadComponent {
     /// together with the effect that imposed each and its children (the Escape
     /// action breaks the targeted grappler's hold, and another grappler's stays)
     EndConditionFromTarget(EffectId),
+    Script(ScriptId),
 }
 
 #[derive(Clone)]
@@ -833,6 +834,7 @@ pub enum ActionResultComponent {
     Displacement(Option<Displacement>),
     LifeState(LifeStateResult),
     Narrated(NarratedResult),
+    Script(bool),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

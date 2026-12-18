@@ -8,13 +8,14 @@ use crate::{
     components::{
         actions::action::{
             Action, ActionCondition, ActionContext, ActionKind, ActionPayload,
-            ActionPayloadComponent, ActionPhaseSpec, ActionTimeline, ActionUsabilityFunction,
-            ActionVariant, DamageOnFailure, PayloadDelivery, PhaseRequirement, PhaseTargets,
-            TargetUsabilityFunction,
+            ActionPayloadComponent, ActionPhaseSpec, ActionSpellContext, ActionTimeline,
+            ActionUsabilityFunction, ActionVariant, DamageOnFailure, PayloadDelivery,
+            PhaseRequirement, PhaseTargets, TargetUsabilityFunction,
         },
         effects::effect::EffectInstanceTemplate,
         health::life_state::LifeStateChange,
-        id::{ActionId, ActionVariantId, EffectId, ScriptId},
+        id::{ActionId, ActionVariantId, EffectId, ItemId, ScriptId},
+        items::equipment::slots::EquipmentSlot,
         proficiency::ProficiencyLevel,
         resource::{RechargeRule, ResourceAmountMap},
         skill::{Skill, SkillSet},
@@ -50,7 +51,7 @@ pub struct ActionDefinition {
     /// empty, the default context is used, which is appropriate for actions like
     /// `Dash` or `Action Surge`, which don't require a specific context
     #[serde(default)]
-    pub contexts: Vec<ActionContext>,
+    pub contexts: Vec<ActionContextDefinition>,
     pub targeting: TargetingDefinition,
     /// e.g. Action, Bonus Action, Reaction
     pub resource_cost: ResourceAmountMap,
@@ -161,12 +162,59 @@ fn validate_phase_sequence<'a>(
     }
 }
 
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ActionContextDefinition {
+    MeleeMainHand,
+    MeleeOffHand,
+    RangedMainHand,
+    RangedOffHand,
+    /// A melee weapon with the Thrown property, thrown from the main hand
+    ThrownMainHand,
+    /// A melee weapon with the Thrown property, thrown from the off hand
+    ThrownOffHand,
+    Unarmed,
+    Spell(ActionSpellContext),
+    /// A carried item the action uses up, e.g. a potion
+    Item(ItemId),
+}
+
+impl From<ActionContextDefinition> for ActionContext {
+    fn from(definition: ActionContextDefinition) -> Self {
+        match definition {
+            ActionContextDefinition::MeleeMainHand => {
+                ActionContext::melee_weapon(EquipmentSlot::MeleeMainHand)
+            }
+            ActionContextDefinition::MeleeOffHand => {
+                ActionContext::melee_weapon(EquipmentSlot::MeleeOffHand)
+            }
+            ActionContextDefinition::RangedMainHand => {
+                ActionContext::ranged_weapon(EquipmentSlot::RangedMainHand)
+            }
+            ActionContextDefinition::RangedOffHand => {
+                ActionContext::ranged_weapon(EquipmentSlot::RangedOffHand)
+            }
+            ActionContextDefinition::ThrownMainHand => {
+                ActionContext::thrown_weapon(EquipmentSlot::MeleeMainHand)
+            }
+            ActionContextDefinition::ThrownOffHand => {
+                ActionContext::thrown_weapon(EquipmentSlot::MeleeOffHand)
+            }
+            ActionContextDefinition::Unarmed => ActionContext::unarmed_attack(),
+            ActionContextDefinition::Item(id) => ActionContext::item(id),
+            ActionContextDefinition::Spell(ActionSpellContext { id, source, level }) => {
+                ActionContext::spell(id, source, level)
+            }
+        }
+    }
+}
+
 impl From<ActionDefinition> for Action {
     fn from(value: ActionDefinition) -> Self {
         let contexts = if value.contexts.is_empty() {
             vec![ActionContext::default()]
         } else {
-            value.contexts
+            value.contexts.into_iter().map(Into::into).collect()
         };
 
         if let Some(reaction_trigger) = &value.reaction_trigger {
@@ -374,6 +422,10 @@ pub enum ActionPayloadComponentDefinition {
     EndConditionFromTarget {
         end_condition_from_target: EffectId,
     },
+    Script {
+        #[serde(deserialize_with = "script::action_payload")]
+        script: ScriptId,
+    },
 }
 
 impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
@@ -408,6 +460,9 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             }
             ActionPayloadComponentDefinition::Reaction { reaction } => {
                 ActionPayloadComponent::Reaction(reaction.into())
+            }
+            ActionPayloadComponentDefinition::Script { script } => {
+                ActionPayloadComponent::Script(script)
             }
             ActionPayloadComponentDefinition::Displacement { displacement } => {
                 ActionPayloadComponent::Displacement(Arc::new(
@@ -626,5 +681,36 @@ impl TargetUsabilityDefinition {
                 }
             }),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(json: &str) -> Result<ActionContext, serde_json::Error> {
+        serde_json::from_str::<ActionContextDefinition>(json).map(Into::into)
+    }
+
+    #[test]
+    fn weapon_context() {
+        assert_eq!(
+            parse(r#""melee_main_hand""#).unwrap(),
+            ActionContext::melee_weapon(EquipmentSlot::MeleeMainHand)
+        );
+        assert_eq!(
+            parse(r#""unarmed""#).unwrap(),
+            ActionContext::unarmed_attack()
+        );
+    }
+
+    #[rstest::rstest]
+    #[case::non_hand_slot(r#""armor""#)]
+    #[case::unarmed_with_slot(r#"{"unarmed": "melee_main_hand"}"#)]
+    #[case::old_shape(r#"{"attack": {"kind": "melee_weapon", "slot": "melee_main_hand"}}"#)]
+    #[case::kind_and_slot(r#"{"weapon": "melee_main_hand"}"#)]
+    #[case::carried_item(r#"{"carried": "nat20_core::item.dagger"}"#)]
+    fn malformed_context_doesnt_parse(#[case] json: &str) {
+        assert!(parse(json).is_err());
     }
 }
