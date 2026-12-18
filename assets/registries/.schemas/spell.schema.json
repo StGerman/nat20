@@ -1326,7 +1326,8 @@
                 "characters",
                 "monsters",
                 "not_self",
-                "sees_actor"
+                "sees_actor",
+                "seen_by_actor"
             ]
         },
         "EquipmentSlot": {
