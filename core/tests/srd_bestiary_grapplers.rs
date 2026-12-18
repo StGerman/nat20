@@ -110,6 +110,7 @@ fn escape(scenario: &mut Scenario, handle: &str, outcome: D20CheckOutcome) {
         .d20_force_outcome(ATHLETICS, outcome)
         .act(ESCAPE)
         .variant("variant.escape.athletics")
+        .target_grappler()
         .perform();
 }
 

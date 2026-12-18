@@ -7,7 +7,7 @@
 //! Left out: Movable (the grappler dragging the held) and the grappler's release
 //! at will (no action required); no policy uses either.
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use uom::si::length::foot;
 
 use crate::{
@@ -92,9 +92,9 @@ pub fn apply_to_attack(
     );
 }
 
-/// The escape DC the Escape action's check is made against: the highest of the
-/// grapples on `entity`, since one success ends the condition. None when no
-/// grapple on it states one.
+/// The highest escape DC of the grapples on `entity`. None when no grapple on
+/// it states one. The Escape action breaks one grappler's hold at a time
+/// ([`escape_dc_from`]); this is what the hardest of them asks.
 pub fn escape_dc(engine_state: &EngineState, entity: Entity) -> Option<u8> {
     systems::effects::effects(&engine_state.world, entity)
         .values()
@@ -103,13 +103,54 @@ pub fn escape_dc(engine_state: &EngineState, entity: Entity) -> Option<u8> {
         .max()
 }
 
-/// "Ability checks made to escape this grapple have Disadvantage" (the Mimic):
-/// the Escape action's check has Disadvantage when a grapple on `entity` says
-/// so. One check escapes every grapple on it, so one such grapple is enough.
-pub fn apply_to_escape_check(engine_state: &EngineState, entity: Entity, check: &mut D20Check) {
-    let at_disadvantage = systems::effects::effects(&engine_state.world, entity)
+/// Whether `grappler` holds `held` in a grapple: a grapple on `held` that
+/// `grappler` laid.
+pub fn holds(world: &World, grappler: Entity, held: Entity) -> bool {
+    world.get::<&EffectManager>(held).is_ok_and(|manager| {
+        manager
+            .values()
+            .any(|instance| instance.grapple.is_some() && instance.applier(world) == Some(grappler))
+    })
+}
+
+/// The grapples `grappler` laid on `entity`
+fn grapples_from(
+    engine_state: &EngineState,
+    entity: Entity,
+    grappler: Entity,
+) -> Vec<GrappleTemplate> {
+    let world = &engine_state.world;
+    systems::effects::effects(world, entity)
         .values()
-        .filter_map(|instance| instance.grapple.as_ref())
+        .filter(|instance| instance.applier(world) == Some(grappler))
+        .filter_map(|instance| instance.grapple.clone())
+        .collect()
+}
+
+/// The escape DC the Escape action's check is made against when `entity`
+/// breaks `grappler`'s hold: "against the grapple's escape DC" (SRD 5.2.1, Rules
+/// Glossary > Grappling). Held by two, each grapple keeps its own DC, and the
+/// Escape action targets one grappler. Should one grappler lay two grapples on
+/// it, one success breaks both, so the higher DC counts. None when `grappler`
+/// holds no grapple on `entity`.
+pub fn escape_dc_from(engine_state: &EngineState, entity: Entity, grappler: Entity) -> Option<u8> {
+    grapples_from(engine_state, entity, grappler)
+        .iter()
+        .map(|grapple| grapple.escape_dc)
+        .max()
+}
+
+/// "Ability checks made to escape this grapple have Disadvantage" (the Mimic):
+/// the Escape action's check on `grappler`'s hold has Disadvantage when that
+/// grapple says so. Another grappler's grapple on `entity` has no say in it.
+pub fn apply_to_escape_check(
+    engine_state: &EngineState,
+    entity: Entity,
+    grappler: Entity,
+    check: &mut D20Check,
+) {
+    let at_disadvantage = grapples_from(engine_state, entity, grappler)
+        .iter()
         .any(|grapple| grapple.escape_disadvantage);
     if at_disadvantage {
         check.add_advantage(

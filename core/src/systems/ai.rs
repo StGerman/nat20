@@ -68,6 +68,10 @@ pub fn recommeneded_target_attitude(
                     ActionPayloadComponent::Displacement(_) => todo!(),
                     ActionPayloadComponent::LifeState(_) => return Attitude::Friendly,
                     ActionPayloadComponent::EndCondition(_) => return Attitude::Friendly,
+                    // The target laid the condition on the actor (its grappler)
+                    ActionPayloadComponent::EndConditionFromTarget(_) => {
+                        return Attitude::Hostile;
+                    }
                 }
             }
             Attitude::Neutral

@@ -501,7 +501,22 @@ pub fn remove_effect(
 
             match action {
                 EffectGrantedAction::Action { id } => {
-                    systems::actions::remove_action(&mut engine_state.world, entity, id);
+                    // Another instance may still grant it: held by two grapplers,
+                    // the creature escaped from one keeps its Escape action
+                    let still_granted =
+                        self::effects(&engine_state.world, entity)
+                            .values()
+                            .any(|other| {
+                                other.effect().actions.iter().any(|granted| match granted {
+                                    EffectGrantedAction::Action { id: granted_id } => {
+                                        granted_id == id
+                                    }
+                                    EffectGrantedAction::Spell { .. } => false,
+                                })
+                            });
+                    if !still_granted {
+                        systems::actions::remove_action(&mut engine_state.world, entity, id);
+                    }
                 }
                 EffectGrantedAction::Spell { id, level, .. } => {
                     let _ = systems::spells::remove_spell(
@@ -625,11 +640,23 @@ pub fn end_condition(
     entity: Entity,
     condition: &EffectId,
 ) -> Vec<EffectInstance> {
+    end_condition_where(engine_state, entity, condition, |_, _| true)
+}
+
+/// [`end_condition`] for only the instances of `condition` that `filter` keeps
+/// (the Escape action ends one grappler's Grappled, not another's)
+pub fn end_condition_where(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    condition: &EffectId,
+    filter: impl Fn(&World, &EffectInstance) -> bool,
+) -> Vec<EffectInstance> {
     let roots: Vec<EffectInstanceId> = {
-        let manager = effects(&engine_state.world, entity);
+        let world = &engine_state.world;
+        let manager = effects(world, entity);
         let mut roots = Vec::new();
         for (id, instance) in manager.iter() {
-            if instance.effect_id != *condition {
+            if instance.effect_id != *condition || !filter(world, instance) {
                 continue;
             }
             let (mut root_id, mut root) = (*id, instance);

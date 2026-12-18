@@ -100,22 +100,23 @@ pub fn check_no_event(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> D20CheckResult {
-    check_no_event_escaping(engine_state, entity, dc, action, false)
+    check_no_event_escaping(engine_state, entity, dc, action, None)
 }
 
-/// The Escape action's check against a grapple's escape DC: like
-/// [`check_with_action`], with Disadvantage when a grapple on `entity` imposes
-/// it ([`systems::grapple::apply_to_escape_check`]).
+/// The Escape action's check against `grappler`'s grapple's escape DC: like
+/// [`check_with_action`], with Disadvantage when that grapple imposes it
+/// ([`systems::grapple::apply_to_escape_check`]).
 #[must_use]
 pub fn check_escape(
     engine_state: &mut EngineState,
     entity: Entity,
+    grappler: Entity,
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> Event {
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event_escaping(engine_state, entity, dc, action, true),
+        result: check_no_event_escaping(engine_state, entity, dc, action, Some(grappler)),
         dc: dc.clone(),
     })
 }
@@ -125,7 +126,7 @@ fn check_no_event_escaping(
     entity: Entity,
     dc: &D20CheckDC,
     action: Option<&ActionId>,
-    escaping: bool,
+    escaping: Option<Entity>,
 ) -> D20CheckResult {
     // TODO: Figure out a way around this
     if let D20CheckDC::AttackRoll { .. } = dc {
@@ -138,8 +139,8 @@ fn check_no_event_escaping(
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
-    if escaping {
-        systems::grapple::apply_to_escape_check(engine_state, entity, &mut check);
+    if let Some(grappler) = escaping {
+        systems::grapple::apply_to_escape_check(engine_state, entity, grappler, &mut check);
     }
 
     check.roll_dc(engine_state, entity, dc).unwrap()

@@ -562,6 +562,10 @@ pub enum ActionPayloadComponent {
     LifeState(LifeStateChange),
     /// Ends a condition on the target, together with the effect that imposed it
     EndCondition(EffectId),
+    /// Ends a condition on the actor, only the instances the target laid on it,
+    /// together with the effect that imposed each and its children (the Escape
+    /// action breaks the targeted grappler's hold, and another grappler's stays)
+    EndConditionFromTarget(EffectId),
 }
 
 #[derive(Clone)]

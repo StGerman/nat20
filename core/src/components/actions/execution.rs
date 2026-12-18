@@ -527,7 +527,9 @@ impl StepState {
             }
 
             ActionCondition::EscapeCheck(skill) => {
-                let escape_dc = systems::grapple::escape_dc(engine_state, actor).unwrap_or(0);
+                // The Escape action targets the grappler whose hold it breaks
+                let escape_dc =
+                    systems::grapple::escape_dc_from(engine_state, actor, self.target).unwrap_or(0);
                 let dc = D20CheckDC::Skill {
                     skill: *skill,
                     dc: ModifierMap::from(
@@ -536,7 +538,13 @@ impl StepState {
                     )
                     .evaluate(),
                 };
-                systems::d20::check_escape(engine_state, actor, &dc, Some(&action.action_id))
+                systems::d20::check_escape(
+                    engine_state,
+                    actor,
+                    self.target,
+                    &dc,
+                    Some(&action.action_id),
+                )
             }
         }
         .with_parent(engine_state.event_log.action_event_id(&action.instance_id));
@@ -846,7 +854,8 @@ impl StepComponent {
                 true
             }
 
-            ActionPayloadComponent::EndCondition(_) => {
+            ActionPayloadComponent::EndCondition(_)
+            | ActionPayloadComponent::EndConditionFromTarget(_) => {
                 self.payload_result =
                     Awaitable::Ready(PayloadResult::EndCondition(resolution.is_success()));
                 true
@@ -912,13 +921,24 @@ impl StepComponent {
             PayloadResult::LifeState(change) => {
                 Self::apply_life_state(engine_state, action, target, resolution, change)
             }
-            PayloadResult::EndCondition(ends) => {
-                let ActionPayloadComponent::EndCondition(condition) = &self.payload else {
-                    unreachable!()
-                };
-                let condition = condition.clone();
-                Self::apply_end_condition(engine_state, target, resolution, condition, ends)
-            }
+            PayloadResult::EndCondition(ends) => match &self.payload {
+                ActionPayloadComponent::EndCondition(condition) => {
+                    let condition = condition.clone();
+                    Self::apply_end_condition(engine_state, target, resolution, condition, ends)
+                }
+                ActionPayloadComponent::EndConditionFromTarget(condition) => {
+                    let condition = condition.clone();
+                    Self::apply_end_condition_from_target(
+                        engine_state,
+                        action.actor.id(),
+                        target,
+                        resolution,
+                        condition,
+                        ends,
+                    )
+                }
+                _ => unreachable!(),
+            },
         });
     }
 
@@ -1081,6 +1101,34 @@ impl StepComponent {
     ) -> ActionResultComponent {
         let ended =
             ends && !systems::effects::end_condition(engine_state, target, &condition).is_empty();
+        ActionResultComponent::Effect(EffectResult {
+            resolution: resolution.clone(),
+            effects: vec![condition],
+            result: if ended {
+                EffectResultKind::Removed
+            } else {
+                EffectResultKind::None
+            },
+        })
+    }
+
+    /// Ends `condition` on the actor, only the instances `target` laid on it
+    fn apply_end_condition_from_target(
+        engine_state: &mut EngineState,
+        actor: Entity,
+        target: Entity,
+        resolution: &ActionConditionResolution,
+        condition: EffectId,
+        ends: bool,
+    ) -> ActionResultComponent {
+        let ended = ends
+            && !systems::effects::end_condition_where(
+                engine_state,
+                actor,
+                &condition,
+                |world, instance| instance.applier(world) == Some(target),
+            )
+            .is_empty();
         ActionResultComponent::Effect(EffectResult {
             resolution: resolution.clone(),
             effects: vec![condition],
