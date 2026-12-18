@@ -378,3 +378,67 @@ fn the_rug_shares_each_damage_type_in_its_own_part() {
     assert_eq!(rug_hp - scenario.probe("attacker").hp(), 7);
     assert_eq!(scenario.probe("fighter").hp(), 500 - 4);
 }
+
+#[test]
+fn a_swallowed_creature_can_strike_only_the_toad() {
+    // Review finding 4 on core #151: the toad's body stands between the
+    // swallowed creature and everything outside, both ways (Total Cover). A
+    // goblin stands a metre from the Fighter's place
+    let mut scenario = swallowed_fighter();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([0.0, 0.0, 1.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("goblin")
+        .assert_perform_fails();
+    scenario
+        .probe("fighter")
+        .act("action.melee_attack")
+        .context_filter(|context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_entity("attacker")
+        .perform();
+}
+
+#[test]
+fn swallowing_ends_another_creature_s_grapple_too() {
+    // Review finding 5 on core #151: "the target is swallowed, and the Grappled
+    // condition ends", whoever grappled it. A Giant Crab's Claw holds the
+    // Fighter too; once the toad swallows it, the crab holds nothing
+    let mut scenario = heroes_and("giant_toad");
+    scenario
+        .spawn_monster("crab", "monster.giant_crab")
+        .position([-1.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("crab")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .target_entity("fighter")
+        .perform();
+    melee_hit(&mut scenario, "fighter");
+    let (fighter, crab) = (scenario.entity("fighter"), scenario.entity("crab"));
+    assert_eq!(
+        systems::grapple::grapplers(&scenario.engine_state, fighter).len(),
+        2
+    );
+    scenario.probe("attacker").end_turn();
+    scenario
+        .act("attacker", SWALLOW)
+        .target_entity("fighter")
+        .perform();
+    assert!(has(&mut scenario, "fighter", SWALLOWED));
+    assert!(!has(&mut scenario, "fighter", GRAPPLED));
+    assert!(systems::grapple::grapplers(&scenario.engine_state, fighter).is_empty());
+    assert!(!systems::grapple::holds(
+        &scenario.engine_state.world,
+        crab,
+        fighter
+    ));
+}
