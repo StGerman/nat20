@@ -366,3 +366,34 @@ fn a_charmed_caster_can_t_target_the_charmer_with_a_magical_effect_that_deals_no
     // Another Humanoid is fair game
     assert!(usable_on(&scenario, "warlock", "action.hold_person", "fighter").is_ok());
 }
+
+#[test]
+fn fr3_the_condition_ends_when_the_charmer_leaves_the_fight_off_its_turn() {
+    // Copilot on core #164: as the Lion's Roar, Enthralling Panache timed on
+    // the pirate's turns ends when the pirate is despawned on another's turn
+    let mut scenario = pirate_scenario();
+    scenario
+        .encounter()
+        .initiative_order(vec!["pirate", "fighter", "goblin"])
+        .build();
+    let pirate = scenario.entity("pirate");
+    let current = |scenario: &Scenario| {
+        let encounter = scenario.engine_state.encounter_for_entity(pirate).unwrap();
+        encounter.current_entity()
+    };
+    while current(&scenario) != pirate {
+        let entity = current(&scenario);
+        systems::combat::end_turn(&mut scenario.engine_state, entity);
+        scenario.update(0.0);
+    }
+    panache(&mut scenario, "fighter", D20CheckOutcome::Failure);
+    let fighter = scenario.entity("fighter");
+    while current(&scenario) != fighter {
+        let entity = current(&scenario);
+        systems::combat::end_turn(&mut scenario.engine_state, entity);
+        scenario.update(0.0);
+    }
+    scenario.probe("fighter").assert_effect(CHARMED);
+    scenario.despawn("pirate");
+    scenario.probe("fighter").assert_no_effect(CHARMED);
+}

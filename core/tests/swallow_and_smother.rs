@@ -503,3 +503,47 @@ fn a_swallowed_creature_s_area_reaches_only_the_toad() {
     assert_eq!(saves(&scenario, "attacker"), 1, "the toad is caught");
     assert_eq!(saves(&scenario, "cleric"), 0, "the cleric is outside");
 }
+
+#[test]
+fn a_swallowed_creature_cannot_strike_outside_by_aiming_at_a_point() {
+    // Copilot on core #169: a point aimed by a single-target attack targets
+    // the creature standing there (`get_targeted_entities`), so aiming at a
+    // point inside the goblin is refused for the swallow, as aiming at the
+    // goblin is (before, only the toad's body hiding the point refused it)
+    let mut scenario = swallowed_fighter();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([0.0, 0.0, 1.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    let goblin = scenario.probe("goblin").position();
+    let fighter = scenario.entity("fighter");
+    let attack = "nat20_core::action.melee_attack"
+        .parse::<nat20_core::components::id::ActionId>()
+        .unwrap();
+    let context = ActionContext::melee_weapon(MAIN);
+    let cost = systems::actions::all_actions(&scenario.engine_state, fighter)[&attack]
+        .iter()
+        .find(|(c, _)| c == &context)
+        .expect("the Fighter's main-hand attack")
+        .1
+        .clone();
+    let refused = systems::actions::action_usable_on_targets(
+        &scenario.engine_state,
+        fighter,
+        &attack,
+        None,
+        &context,
+        &cost,
+        &[
+            nat20_core::components::actions::targeting::TargetInstance::Point(
+                [goblin.x, goblin.y + 0.5, goblin.z].into(),
+            ),
+        ],
+        &[],
+    );
+    assert!(
+        matches!(&refused, Err(systems::actions::ActionUsabilityError::UsabilityFunctionError(reason)) if reason.contains("swallowed")),
+        "{refused:?}"
+    );
+}
