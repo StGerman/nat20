@@ -140,21 +140,21 @@ pub fn path(
         // Already touching at the start: the charge does not enter it
         let (_, at_start) = nearest_on_line(&from, &from, &position);
         if distance < reach && at_start >= reach {
-            crossed.push((t, entity));
+            crossed.push((first_contact(&from, &to, t, distance, reach), t, entity));
         }
     }
     crossed.sort_by(|a, b| a.0.total_cmp(&b.0));
 
     let mut end = to;
     let mut entered = Vec::new();
-    for (t, entity) in crossed {
+    for (entry, t, entity) in crossed {
         let size = engine_state
             .world
             .get::<&CreatureSize>(entity)
             .map(|size| CreatureSize::clone(&size))
             .unwrap_or(CreatureSize::Medium);
         if charge.through_sizes.contains(&size) {
-            entered.push((t, entity));
+            entered.push((entry, entity));
             continue;
         }
         // Stop where the actor's space would touch the blocker's
@@ -177,10 +177,41 @@ pub fn path(
         if length > 0.0 {
             end = from + line * stop;
         }
-        entered.retain(|(entered_t, _)| *entered_t <= stop);
+        // A creature whose space the actor's entered before the stop was
+        // entered, though the line's nearest point to it lies past the stop
+        entered.retain(|(entry, _)| *entry <= stop);
         break;
     }
     (end, entered.into_iter().map(|(_, entity)| entity).collect())
+}
+
+/// Where along the line from `from` to `to` (0 to 1) the actor's space first
+/// touches a creature's, `reach` apart centre to centre, given the line's
+/// nearest point to it (`t`, `distance` away).
+fn first_contact(from: &Point3<f32>, to: &Point3<f32>, t: f32, distance: f32, reach: f32) -> f32 {
+    let length = ((to.x - from.x).powi(2) + (to.z - from.z).powi(2)).sqrt();
+    if length <= 0.0 {
+        return 0.0;
+    }
+    let back = (reach * reach - distance * distance).max(0.0).sqrt() / length;
+    (t - back).max(0.0)
+}
+
+/// Why the charge toward `to` is refused: the actor is Frightened and its line,
+/// cut where it stops, would take it closer to the source of its fear ("You
+/// can't willingly move closer to the source of fear"). The charge spares it
+/// Opportunity Attacks, not its fear.
+pub fn refused(
+    engine_state: &EngineState,
+    actor: Entity,
+    charge: &ChargeDefinition,
+    to: Point3<f32>,
+) -> Option<String> {
+    let from = systems::geometry::get_foot_position(&engine_state.world, actor)?;
+    let (end, _) = path(engine_state, actor, charge, from, to);
+    let line = crate::engine::geometry::WorldPath::new(vec![from, end]);
+    systems::frightened::refuses_path(engine_state, actor, &line)
+        .then(|| "Frightened: the charge would take it closer to the source of its fear".into())
 }
 
 /// `to`, or the point the actor's Speed reaches on the way there.

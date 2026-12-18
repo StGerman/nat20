@@ -679,3 +679,82 @@ fn a_centaur_at_speed_0_charges_nowhere() {
         assert!(!has(&mut scenario, handle, PRONE), "{handle}");
     }
 }
+
+#[test]
+fn a_creature_entered_before_the_charge_stops_is_trampled() {
+    // Review finding 7 on core #153: the Fighter 20 feet ahead, a Large
+    // centaur 25 feet ahead and 8 feet off the line. The charge stops short of
+    // the Large one, after its space has entered the Fighter's: the Fighter
+    // saves once
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("attacker", "monster.centaur_trooper")
+        .position([0.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    hero(&mut scenario, "fighter", "hero.fighter", 20.0, 0.0);
+    hero(&mut scenario, "cleric", "hero.cleric", 0.0, -30.0);
+    scenario
+        .spawn_monster("large", "monster.centaur_trooper")
+        .position([feet(25.0), 0.0, feet(8.0)], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    charge(&mut scenario, 45.0, D20CheckOutcome::Failure);
+    let position = scenario.probe("attacker").position();
+    assert!(position.x < feet(20.0), "stopped short: {position:?}");
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_dc(STR_SAVE, 14)
+        .assert_event_count(1);
+}
+
+#[test]
+fn a_frightened_centaur_cannot_charge_closer_to_the_source_of_its_fear() {
+    // Review finding 6 on core #153. The charge spares the centaur Opportunity
+    // Attacks, not its fear: "You can't willingly move closer to the source of
+    // fear." A Lion 12 feet ahead and 7 to the side roars; a charge along x
+    // would come closer to it and is refused, spending nothing; one away is not
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("attacker", "monster.centaur_trooper")
+        .position([0.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("lion", "monster.lion")
+        .position([feet(12.0), 0.0, feet(7.0)], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario.probe("attacker").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
+        D20CheckOutcome::Failure,
+    );
+    scenario
+        .probe("lion")
+        .act("action.monster.lion_roar")
+        .target_entity("attacker")
+        .perform();
+    assert!(has(
+        &mut scenario,
+        "attacker",
+        "effect.condition.frightened"
+    ));
+    let start = scenario.probe("attacker").position();
+    scenario
+        .act("attacker", CHARGE)
+        .target_point([feet(10.0), 0.0, 0.0])
+        .assert_perform_fails();
+    assert_eq!(scenario.probe("attacker").position(), start);
+    assert_eq!(
+        scenario
+            .probe("attacker")
+            .resource("nat20_core::resource.bonus_action"),
+        1
+    );
+    scenario
+        .act("attacker", CHARGE)
+        .target_point([feet(-20.0), 0.0, 0.0])
+        .perform();
+    assert!(scenario.probe("attacker").position().x < feet(-15.0));
+}
