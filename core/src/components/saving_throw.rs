@@ -22,8 +22,9 @@ pub enum SaveAgainst {
     /// Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical
     /// Effect: "created by a spell, a magic item, or a phenomenon that a rule
     /// labels as magical"). The engine tells a save against a spell: one that a
-    /// spell's action calls for. A magic item's or a labelled phenomenon's save,
-    /// and a save an effect calls for later, are not told apart yet.
+    /// spell's action calls for, first or repeated (a repeat save carries the
+    /// action that laid its effect). A magic item's or a labelled phenomenon's
+    /// save is not told apart yet.
     Magic,
 }
 

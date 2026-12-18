@@ -769,7 +769,14 @@ fn repeat_apply_condition_callback() -> EventCallback {
                 dc: dc @ D20CheckDC::SavingThrow { .. },
                 ..
             } => {
-                let event = systems::d20::check(engine_state, entity, dc);
+                // The repeat is a save against what laid the effect, as the first
+                // was: Magic Resistance and the DC's source read the action
+                let action = match &instance.source {
+                    ModifierSource::Action(action) => Some(action.clone()),
+                    _ => None,
+                };
+                let event =
+                    systems::d20::check_with_action(engine_state, entity, dc, action.as_ref());
                 let second_failure = instance.effect().second_failure.clone();
                 engine_state.process_event_with_response_callback(
                     event,

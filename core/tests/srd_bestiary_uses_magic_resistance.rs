@@ -360,3 +360,65 @@ fn the_hooves_push_no_large_target() {
         .probe("hyena")
         .assert_position(start, Length::new::<foot>(0.1));
 }
+
+#[test]
+fn a_repeat_save_against_a_spell_keeps_the_spell_and_magic_resistance() {
+    // Review findings 10 and 11 on core #126 and table #773: Hold Person's repeat
+    // save at the end of each of the target's turns is still a save against the
+    // spell, so it carries the spell's action and Magic Resistance gives it
+    // Advantage, as it gave the first one
+    let hold_person = ActionId::from_str("nat20_core::action.hold_person").unwrap();
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([0.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_hero("warlock", "hero.warlock")
+        .level(4)
+        .position([3.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.monster.magic_resistance")
+        .d20_force_outcome(WIS_SAVE, D20CheckOutcome::Failure);
+    scenario
+        .probe("warlock")
+        .act("action.hold_person")
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.spell.hold_person");
+    scenario.probe("fighter").end_turn();
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.spell.hold_person");
+
+    let saves: Vec<(Option<ActionId>, RollMode)> = scenario
+        .event_filter()
+        .actor("fighter")
+        .filter()
+        .iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::D20CheckPerformed { result, .. } if result.check.kind() == &WIS_SAVE => {
+                Some((
+                    result.check.action().cloned(),
+                    result.advantage_tracker().roll_mode(),
+                ))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        saves,
+        vec![
+            (Some(hold_person.clone()), RollMode::Advantage),
+            (Some(hold_person), RollMode::Advantage),
+        ],
+        "the first save and its repeat"
+    );
+}
