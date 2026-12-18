@@ -335,13 +335,11 @@ fn add_effect_instance(
         let effect = instance.effect();
 
         // An effect that holds only with its children is not laid at all on a
-        // creature immune to one of them (no poison, no hold on healing)
-        if effect.requires_children
-            && effect
-                .children
-                .iter()
-                .any(|child| is_immune(&engine_state.world, entity, child))
-        {
+        // creature immune to one of them (no poison, no hold on healing; no
+        // poison, no paralysis)
+        if effect.children.iter().any(|child| {
+            effect.requires_child(child) && is_immune(&engine_state.world, entity, child)
+        }) {
             debug!(
                 "Entity {:?} is immune to a child of {:?}; leaving it out",
                 entity, instance.effect_id
@@ -557,7 +555,8 @@ pub fn remove_effect(
         if (!effect_instance.is_permanent()
             || effect_instance.grapple.is_some()
             || effect.web.is_some()
-            || effect.requires_children)
+            || effect.requires_children
+            || !effect.requires.is_empty())
             && effect_instance.is_parent()
         {
             let mut effects = systems::effects::effect_id_and_children(&effect_instance.effect_id);
@@ -578,11 +577,12 @@ pub fn remove_effect(
             removed_effects.extend(remove_effect(engine_state, entity, child_id));
         }
 
-        // The end of a child ends a parent that holds only with its children
+        // The end of a child ends a parent that holds only with it (the Chuul's
+        // tentacles end with their Poisoned, and their Paralyzed with them)
         if let Some(parent_id) = effect_instance.parent
             && systems::effects::effects(&engine_state.world, entity)
                 .get(&parent_id)
-                .is_some_and(|parent| parent.effect().requires_children)
+                .is_some_and(|parent| parent.effect().requires_child(&effect_instance.effect_id))
         {
             removed_effects.extend(remove_effect(engine_state, entity, &parent_id));
         }
@@ -673,7 +673,7 @@ pub fn end_condition_where(
             let lasts_until_ended = root_id == *id && root.effect().lasts_until_ended;
             // An effect that holds only with this condition ends with it (the
             // Death Dog's poison, ended on a successful repeated save)
-            let tied = root.effect().requires_children;
+            let tied = root.effect().requires_child(condition);
             if (!root.is_permanent() || root.grapple.is_some() || lasts_until_ended || tied)
                 && !roots.contains(&root_id)
             {

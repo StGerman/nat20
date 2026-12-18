@@ -2,7 +2,10 @@
     "id": "nat20_core::effect.monster.chuul_paralyzing_tentacles",
     "kind": "debuff",
     "description": "Poisoned by a chuul's Paralyzing Tentacles: while Poisoned, the creature has the Paralyzed condition.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Chuul, Paralyzing Tentacles. Poisoned and Paralyzed are its children, so both end together with it: on the repeated save, or after 1 minute. A creature immune to Paralyzed is left Poisoned only. A creature immune to Poisoned but not Paralyzed is still Paralyzed here: core has no child that lapses with its sibling.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Chuul, Paralyzing Tentacles. Poisoned and Paralyzed are its children, so both end with it: on the repeated save, or after 1 minute. It requires its Poisoned: a creature immune to Poisoned gets none of it (no Paralyzed), and the end of that Poisoned ends it and its Paralyzed, leaving any other Paralyzed. A creature immune to Paralyzed is left Poisoned only.",
+    "requires": [
+        "nat20_core::effect.condition.poisoned"
+    ],
     "children": [
         "nat20_core::effect.condition.poisoned",
         "nat20_core::effect.condition.paralyzed"
