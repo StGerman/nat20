@@ -629,3 +629,47 @@ fn ending_the_dog_s_poisoned_condition_ends_the_poison() {
     scenario.probe("fighter").assert_effect(DOG_POISON);
     assert!(maximum_decreases(&scenario).is_empty());
 }
+
+#[test]
+fn the_umbral_dagger_s_paralysis_lasts_only_while_its_poison_does() {
+    // Review finding 2 on core #150: "While it has the Poisoned condition, the
+    // target has the Paralyzed condition." A creature immune to Poisoned is not
+    // paralyzed; the end of the poison ends the paralysis at once
+    for immune in [true, false] {
+        let mut scenario = heroes_and("vampire_familiar");
+        if immune {
+            let fighter = scenario.entity("fighter");
+            scenario
+                .engine_state
+                .world
+                .insert_one(fighter, ConditionImmunities(vec!["poisoned".to_string()]))
+                .unwrap();
+        }
+        let hp = scenario.probe("fighter").hp();
+        scenario
+            .probe("fighter")
+            .damage(hp - 1, DamageType::Slashing);
+        melee_hit(&mut scenario, "Umbral Dagger", "fighter");
+        assert_eq!(life_state(&scenario, "fighter"), LifeState::Stable);
+        if immune {
+            scenario
+                .probe("fighter")
+                .assert_no_effect(UMBRAL_POISON)
+                .assert_no_effect(POISONED)
+                .assert_no_effect(PARALYZED);
+            continue;
+        }
+        scenario.probe("fighter").assert_effect(PARALYZED);
+        let fighter = scenario.entity("fighter");
+        let poisoned: Vec<_> = systems::effects::effects(&scenario.engine_state.world, fighter)
+            .iter()
+            .filter(|(_, instance)| instance.effect_id == POISONED.into())
+            .map(|(id, _)| *id)
+            .collect();
+        systems::effects::remove_effects(&mut scenario.engine_state, fighter, &poisoned);
+        scenario
+            .probe("fighter")
+            .assert_no_effect(UMBRAL_POISON)
+            .assert_no_effect(PARALYZED);
+    }
+}

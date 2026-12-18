@@ -121,6 +121,11 @@ pub struct Effect {
     /// poison: no Poisoned, no hold on healing)
     pub requires_children: bool,
 
+    /// The children the effect holds only with when not all of them
+    /// (`requires_children`): the Chuul's tentacles hold with their Poisoned,
+    /// not with their Paralyzed
+    pub requires: Vec<EffectId>,
+
     /// The save action the creature's death sets off (the Magmin's Death Burst:
     /// "The magmin explodes when it dies"), kept so a stat block's stated save
     /// can be read back ([`crate::components::effects::death_action`])
@@ -214,6 +219,7 @@ impl Effect {
             holds_hit_point_maximum: false,
             ends_on_spell_healing: false,
             requires_children: false,
+            requires: Vec::new(),
             death_action: None,
             lasts_until_ended: false,
             swallow: None,
@@ -230,6 +236,12 @@ impl Effect {
 
     pub fn id(&self) -> &EffectId {
         &self.id
+    }
+
+    /// Whether the effect holds only with its child `child`: every child with
+    /// `requires_children`, those it names in `requires` otherwise
+    pub fn requires_child(&self, child: &EffectId) -> bool {
+        self.requires_children || self.requires.contains(child)
     }
 }
 
