@@ -707,6 +707,13 @@ pub fn get_targeted_entities(
             fixed_on_actor,
             filters,
         } => {
+            // An unoccupied area (Misty Step) is about creatures: an item lying there is
+            // neither in the way nor a target
+            let caught = if filters.contains(&AreaFilter::Unoccupied) {
+                EntityFilter::Creatures
+            } else {
+                EntityFilter::All
+            };
             for target in &targets {
                 let point = target_point(engine_state, target);
                 entities.extend(entities_in_area(
@@ -716,7 +723,7 @@ pub fn get_targeted_entities(
                     shape,
                     *fixed_on_actor,
                     &point,
-                    &[EntityFilter::All],
+                    &[caught.clone()],
                 ));
             }
 

@@ -715,8 +715,8 @@ impl AreaFilter {
                     world,
                     shape.shape.as_ref(),
                     &shape.transform,
-                    // TODO: Not sure about the filter here
-                    &[EntityFilter::All],
+                    // Only a creature occupies a space: an item on the ground doesn't
+                    &[EntityFilter::Creatures],
                     None,
                 )
                 .is_empty()
