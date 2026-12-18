@@ -98,6 +98,19 @@ pub fn get_entity_at_point(world: &World, point: Point3<f32>) -> Option<Entity> 
     None
 }
 
+/// Every entity whose shape holds the point (a creature and the item dropped at its feet
+/// both do), in the order [`get_entity_at_point`] would find them
+pub fn entities_at_point(world: &World, point: Point3<f32>) -> Vec<Entity> {
+    world
+        .query::<(Entity, &Pose)>()
+        .iter()
+        .map(|(entity, _)| entity)
+        .filter(|entity| {
+            get_shape(world, *entity).is_some_and(|shape| shape.contains_point(&point))
+        })
+        .collect()
+}
+
 // TODO: Could also be a component directly on the entity?
 pub struct ShapeTransform {
     pub shape: Box<dyn Shape>,

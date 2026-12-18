@@ -691,14 +691,23 @@ pub fn get_targeted_entities(
             for target in &targets {
                 match target {
                     TargetInstance::Entity { entity, .. } => entities.push(entity.id()),
-                    // Whatever lies at the point is a target only if the action may target it:
-                    // an attack aimed at a dropped item finds no creature there
+                    // The target at a point is the first thing there the action may target:
+                    // an attack aimed at a dropped item finds no creature, and an item dropped
+                    // at a creature's feet hides neither the creature from an attack nor
+                    // itself from a pick-up
                     TargetInstance::Point(point) => {
                         if let Some(entity) =
-                            systems::geometry::get_entity_at_point(&engine_state.world, *point)
-                            && targeting_context
-                                .allowed_target(engine_state, entity, Some(action_data.actor.id()))
-                                .is_ok()
+                            systems::geometry::entities_at_point(&engine_state.world, *point)
+                                .into_iter()
+                                .find(|entity| {
+                                    targeting_context
+                                        .allowed_target(
+                                            engine_state,
+                                            *entity,
+                                            Some(action_data.actor.id()),
+                                        )
+                                        .is_ok()
+                                })
                         {
                             entities.push(entity);
                         }

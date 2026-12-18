@@ -1,19 +1,22 @@
-use std::collections::HashSet;
+use std::{collections::HashSet, str::FromStr};
 
 use nat20_core::{
     components::{
         actions::targeting::{EntityFilter, TargetFilter, TargetInstance, TargetingError},
         health::life_state::LifeState,
+        id::ActionId,
         items::{
             equipment::slots::EquipmentSlot,
             inventory::{InventoryItemIdentifier, ItemIdFilter},
         },
     },
+    engine::action_prompt::ActionData,
+    parry3d::na::Point3,
     persistence::{
         engine::{SaveFileSource, SaveFileTarget},
         registry::LoadPolicy,
     },
-    systems::{actions::ActionUsabilityError, inventory::ItemLocation},
+    systems::{self, actions::ActionUsabilityError, inventory::ItemLocation},
     test_utils::scenario::{Operator, Scenario},
 };
 use rstest::{fixture, rstest};
@@ -262,6 +265,11 @@ fn world_item_survives_save(mut scenario: Scenario) {
         .act("action.pick_up")
         .target_entity("dagger")
         .perform();
+    eprintln!("NEVENTS2 {}", scenario.engine_state.event_log.events.len());
+    for e in &scenario.engine_state.event_log.events {
+        let k = format!("{:?}", e.kind);
+        eprintln!("EW {}", &k[..k.len().min(200)]);
+    }
     scenario.probe("hero").assert_inventory(&["item.dagger"]);
     scenario.assert_world_items(&[]);
 }
@@ -315,4 +323,59 @@ fn an_attack_at_an_item_on_the_ground_finds_no_creature(mut scenario: Scenario) 
         .target_point([point.x, point.y + 0.05, point.z])
         .perform();
     scenario.assert_world_item("dagger", Some("item.dagger"));
+}
+
+/// A goblin stands on the dagger it dropped: a point aimed there holds both. An attack
+/// aimed at it is made against the goblin and a pick-up takes the dagger, whichever of the
+/// two the world lists first.
+#[rstest]
+fn an_item_at_a_creature_s_feet_hides_neither(mut scenario: Scenario) {
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([1.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .probe("goblin")
+        .give_item("item.dagger")
+        .drop_item(dagger(), "dagger");
+    let point = scenario.position("dagger");
+    let point = Point3::new(point.x, point.y + 0.05, point.z);
+    assert_eq!(
+        systems::geometry::entities_at_point(&scenario.engine_state.world, point).len(),
+        2,
+        "the point holds the goblin and the dagger"
+    );
+
+    let targeted = |scenario: &Scenario, action: &str| {
+        let action_id = ActionId::from_str(&format!("nat20_core::{action}")).unwrap();
+        let hero = scenario.entity("hero");
+        let (context, cost) = systems::actions::all_actions(&scenario.engine_state, hero)
+            .remove(&action_id)
+            .and_then(|contexts| contexts.into_iter().next())
+            .expect("the hero has the action");
+        let action_data = ActionData::new(
+            scenario.entity_identifier("hero"),
+            action_id,
+            context,
+            cost,
+            vec![TargetInstance::Point(point)],
+        );
+        systems::actions::get_targeted_entities(&scenario.engine_state, &action_data, None)
+    };
+    assert_eq!(
+        targeted(&scenario, "action.unarmed_attack"),
+        vec![scenario.entity("goblin")]
+    );
+    assert_eq!(
+        targeted(&scenario, "action.pick_up"),
+        vec![scenario.entity("dagger")]
+    );
+
+    scenario
+        .probe("hero")
+        .act("action.pick_up")
+        .target_point(point)
+        .perform();
+    scenario.probe("hero").assert_inventory(&["item.dagger"]);
+    scenario.assert_world_items(&[]);
 }
