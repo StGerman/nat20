@@ -414,7 +414,7 @@ fn a_15_foot_cone_is_15_feet_wide_at_its_end() {
     };
     let origin = systems::geometry::get_shape(&scenario.engine_state.world, hound)
         .unwrap()
-        .1
+        .transform
         .translation
         .vector;
     let area = shape.parry3d_shape(

@@ -371,10 +371,10 @@ fn the_cr_4_blocks_see_in_the_dark_as_far_as_the_srd_says() {
 
 /// The radius of `handle`'s body, in meters.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let (shape, _) =
+    let shape =
         systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
             .unwrap();
-    shape.radius
+    shape.shape.as_capsule().unwrap().radius
 }
 
 /// A level 5 fighter at x = 12 meters and an elephant at `x`, each on its own

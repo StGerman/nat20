@@ -141,26 +141,15 @@ pub fn attack_targeting_range(
         .expect("Attack targeting requires an attack context");
 
     match attack.kind {
+        // Only a weapon with the Thrown property is thrown, at its Thrown range
         ActionAttackKind::ThrownWeapon => loadout
-            .weapon_in_hand(
-                attack
-                    .slot
-                    .as_ref()
-                    .expect("Weapon attacks require an equipment slot"),
-            )
-            .and_then(|weapon| weapon.thrown_range())
+            .context_weapon(context)
+            .thrown_range()
             .expect("No thrown weapon equipped in the specified slot")
             .clone(),
-        ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => loadout
-            .weapon_in_hand(
-                attack
-                    .slot
-                    .as_ref()
-                    .expect("Weapon attacks require an equipment slot"),
-            )
-            .expect("No weapon equipped in the specified slot")
-            .range()
-            .clone(),
+        ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => {
+            loadout.context_weapon(context).range().clone()
+        }
         ActionAttackKind::Unarmed => MELEE_RANGE_DEFAULT.clone(),
     }
 }

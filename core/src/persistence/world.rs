@@ -48,7 +48,7 @@ use crate::{
         time::EntityClock,
         vision::{Darkvision, LightSources},
     },
-    entities::projectile::ProjectileData,
+    entities::{item::WorldItem, projectile::ProjectileData},
     registry::registry_reference,
     systems::{
         combat::CombatState,
@@ -195,6 +195,7 @@ saved_components! {
     "exhaustion" => Exhaustion,
     "hunger" => Hunger,
     "projectile_data" => ProjectileData,
+    "world_item" => WorldItem,
 }
 
 /// Components that are always empty at a save point, so they're rebuilt rather than saved

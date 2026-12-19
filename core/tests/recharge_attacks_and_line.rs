@@ -259,10 +259,10 @@ fn the_ape_makes_two_fist_attacks() {
 
 /// The radius of a spawned creature's space, as the engine shapes it.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let (shape, _) =
+    let shape =
         systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
             .unwrap();
-    shape.radius
+    shape.shape.as_capsule().unwrap().radius
 }
 
 /// A level 5 fighter at x = 12 meters and the Minotaur at `x`, on the ground.
@@ -358,10 +358,10 @@ fn the_acid_spray_catches_the_creatures_in_its_line_and_not_those_beside_it() {
         .probe("further")
         .d20_force_outcome(DEX_SAVE, D20CheckOutcome::Success);
     // Aimed level, at the height of the Ankheg's middle, down the x axis
-    let (_, pose) =
+    let shape =
         systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity("attacker"))
             .unwrap();
-    let height = pose.translation.vector.y;
+    let height = shape.transform.translation.vector.y;
     scenario
         .act("attacker", ACID_SPRAY)
         .target_point([7.5, height, 0.0])

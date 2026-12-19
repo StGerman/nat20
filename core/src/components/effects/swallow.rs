@@ -117,9 +117,8 @@ pub fn barred(
 ) -> Option<String> {
     let world = &engine_state.world;
     let weapon = context
-        .attack
-        .as_ref()
-        .and_then(|attack| attack.slot)
+        .equipped_slot()
+        .copied()
         .and_then(|slot| {
             systems::loadout::loadout(world, actor)
                 .item_in_slot(&slot)

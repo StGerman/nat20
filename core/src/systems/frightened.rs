@@ -91,7 +91,7 @@ fn in_fight(engine_state: &EngineState, entity: Entity, source: Entity) -> bool 
 /// to measure, nothing stands between them.
 fn line_of_sight(engine_state: &EngineState, entity: Entity, source: Entity) -> bool {
     let world = &engine_state.world;
-    let (Some(eyes), Some((shape, pose))) = (
+    let (Some(eyes), Some(shape)) = (
         systems::geometry::get_eye_position(world, entity),
         systems::geometry::get_shape(world, source),
     ) else {
@@ -101,10 +101,10 @@ fn line_of_sight(engine_state: &EngineState, entity: Entity, source: Entity) -> 
         world,
         &engine_state.geometry,
         &eyes,
-        &shape,
-        &pose,
+        &*shape.shape,
+        &shape.transform,
         &LineOfSightTrajectory::Ray,
-        &RaycastFilter::WorldOnly,
+        &RaycastFilter::World,
     )
     .has_line_of_sight
 }

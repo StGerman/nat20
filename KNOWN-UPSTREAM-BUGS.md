@@ -4,7 +4,7 @@ Bugs in upstream's own code that `master` still carries, or fixed here first. We
 code as it is unless the table needs the fix, so that syncs stay cheap; nothing here is reported
 upstream (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
-Checked against upstream `main` at `9627e3a` (2026-12-11).
+Checked against upstream `main` at `cb9473d` (2026-12-18).
 **Seen**: a test showed it. **Read**: the code shows it; not run. **Claimed**: a reviewer's
 report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lua`.
 
@@ -22,6 +22,13 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | GUI: the XP bar underflows for a character levelled with no XP; "Add Experience" panics on a monster | `gui/src/render/ui/components.rs`, `gui/src/windows/creature_debug.rs` | Read | Open; the GUI is not maintained here |
 | Temporary Hit Points never end: nothing clears them at the end of a Long Rest, and the effect modifier's Unapply arm can't run (it waits for an action context an ending effect never has), so Temporary Hit Points from False Life or Adrenaline Rush outlast every rest | `systems/time.rs`, `on_rest_end`; `registry/serialize/effect.rs`, `EffectModifier::TemporaryHitPoints` | Seen (Long Rest), Read (Unapply) | Fixed for the Long Rest, `a28af78` (core #107); the dead Unapply arm is left as upstream wrote it, since the SRD keeps them past their effect |
 | The Shortsword deals Slashing damage; SRD 5.2.1: 1d6 Piercing | `items/shortsword.json` | Seen (the MON-13 pilot's attack comparison, Skeleton) | Fixed in the MON-13 pilot PR |
+| A dropped item took up a space: it made an Unoccupied area occupied (Misty Step couldn't land on it) | `components/actions/targeting.rs`, `AreaFilter::Unoccupied`; `systems/actions.rs`, area targets | Seen (core #161's `misty_step_lands_on_an_item`) | Fixed in core #161 |
+| Two creatures picking up one item at once: the second's payload builds the target's identifier from the despawned item and panics | `components/actions/execution.rs`, `apply_payload` | Read | Open; the table plays turn by turn |
+| Pick up ignores line of sight, so an item within 5 feet can be taken through a wall | `actions/pick_up.json`, `line_of_sight.trajectory: ignore` | Read | Open |
+| Sight and projectile rays hit items on the ground and projectiles in flight as well as creatures (upstream's own commented-out test `only_the_cursor_hits_items`) | `systems/geometry.rs`, `RaycastFilter::All`, `all_except` | Read | Open |
+| The object interaction recharges only at a turn boundary, so outside a fight a creature picks up one item and no more | `resources/object_interaction.json` | Claimed | Open; the table's own pick up outside a fight won't spend it |
+| `RaycastResult::creature_hit` returns the first creature hit in query order, not the nearest (nothing here calls it) | `systems/geometry.rs`, `RaycastResult::creature_hit` | Read | Open |
+| A conditional phase whose payload holds only scripts reports `Unconditional`: `ActionResult::resolution()` skips `Script`, so a Lua result hook or a rider can't tell that the roll failed and the script was skipped (no action has such a phase; `pick_up` is unconditional) | `components/actions/action.rs`, `ActionResultComponent::Script` | Read (review on core #161) | Open |
 | An odd ability score below 10 gets a modifier one too high (5 gives -2, not -3): integer division rounds toward zero. A score bonus is also halved on its own, not added to the score first (15 with a +1 bonus gives +2, not the +3 of a 16); the GUI's level-up window repeats the rounding | `components/ability.rs`, `AbilityScore::ability_modifier`; `gui/src/windows/level_up.rs` | Seen (the Lemure's Dex 5 gives AC 10, not the SRD's 9) | Fixed in core #120 |
 | A Cone's area is built from the angle its file states, and upstream's files state 60 degrees (Burning Hands, the Dragonborn's breath), so a 15-foot Cone is 17.3 feet wide at its end; SRD 5.2.1: a Cone's width at any point equals that point's distance from the origin | `components/actions/targeting.rs`, `AreaShape::parry3d_shape` | Seen (review finding 12 on core #141) | Fixed in core #166 |
 

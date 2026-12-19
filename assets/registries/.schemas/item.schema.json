@@ -328,8 +328,10 @@
                 "all",
                 "characters",
                 "monsters",
+                "creatures",
                 "not_self",
                 "sees_actor",
+                "world_items",
                 "seen_by_actor"
             ]
         },

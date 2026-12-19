@@ -26,7 +26,11 @@ use crate::{
     },
     engine::{engine_state::EngineState, geometry::WorldGeometry},
     registry::serialize::schema::impl_string_schema,
-    systems::{self, entities::EntityKind, geometry::EPSILON},
+    systems::{
+        self,
+        entities::EntityKind,
+        geometry::{EPSILON, ShapeTransform},
+    },
 };
 
 #[derive(Debug, Clone)]
@@ -362,8 +366,8 @@ impl AreaShape {
         fixed_on_actor: bool,
         target_point: &Point3<f32>,
     ) -> ShapeTransform {
-        let (_, actor_shape_pose) = systems::geometry::get_shape(world, actor).unwrap();
-        let actor_position = actor_shape_pose.translation.vector;
+        let actor_shape = systems::geometry::get_shape(world, actor).unwrap();
+        let actor_position = actor_shape.translation();
 
         let mut translation = if fixed_on_actor {
             actor_position
@@ -488,19 +492,17 @@ impl AreaShape {
     }
 }
 
-pub struct ShapeTransform {
-    pub shape: Box<dyn Shape>,
-    pub transform: Isometry3<f32>,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub enum EntityFilter {
     All,
+    Creatures,
     Characters,
     Monsters,
+    WorldItems,
 
     NotSelf,
     Specific(HashSet<Entity>),
+    NotSpecific(HashSet<Entity>),
 
     LifeStates(HashSet<LifeState>),
     NotLifeStates(HashSet<LifeState>),
@@ -571,11 +573,22 @@ impl EntityFilter {
         actor: Option<Entity>,
     ) -> bool {
         match self {
+            // Only a creature sees or is a creature seen: an item on the ground is neither
             EntityFilter::SeesActor => actor.is_none_or(|actor| {
-                entity == actor || systems::vision::can_see(engine_state, entity, actor)
+                entity == actor
+                    || (engine_state
+                        .world
+                        .get::<&EntityKind>(entity)
+                        .is_ok_and(|kind| kind.is_creature())
+                        && systems::vision::can_see(engine_state, entity, actor))
             }),
             EntityFilter::SeenByActor => actor.is_none_or(|actor| {
-                entity == actor || systems::vision::can_see(engine_state, actor, entity)
+                entity == actor
+                    || (engine_state
+                        .world
+                        .get::<&EntityKind>(entity)
+                        .is_ok_and(|kind| kind.is_creature())
+                        && systems::vision::can_see(engine_state, actor, entity))
             }),
             _ => self.matches(&engine_state.world, entity, actor),
         }
@@ -588,6 +601,12 @@ impl EntityFilter {
         match self {
             EntityFilter::SeesActor | EntityFilter::SeenByActor => true,
             EntityFilter::All => true,
+            EntityFilter::Creatures => world
+                .get::<&EntityKind>(entity)
+                .is_ok_and(|kind| kind.is_creature()),
+            EntityFilter::WorldItems => world
+                .get::<&EntityKind>(entity)
+                .is_ok_and(|kind| *kind == EntityKind::WorldItem),
             EntityFilter::Characters => world
                 .get::<&EntityKind>(entity)
                 .is_ok_and(|kind| *kind == EntityKind::Character),
@@ -622,39 +641,35 @@ impl EntityFilter {
             }
             .matches(world, entity, actor),
 
+            EntityFilter::NotSpecific(entities) => !entities.contains(&entity),
+
             EntityFilter::LifeStates(states) => world
                 .get::<&LifeState>(entity)
                 .is_ok_and(|life_state| states.contains(&life_state)),
             EntityFilter::NotLifeStates(states) => world
                 .get::<&LifeState>(entity)
-                .map_or(true, |life_state| !states.contains(&life_state)),
+                .map_or(false, |life_state| !states.contains(&life_state)),
 
             EntityFilter::CreatureTypes(types) => world
                 .get::<&CreatureType>(entity)
                 .is_ok_and(|creature_type| types.contains(&creature_type)),
             EntityFilter::NotCreatureTypes(types) => world
                 .get::<&CreatureType>(entity)
-                .map_or(true, |creature_type| !types.contains(&creature_type)),
+                .map_or(false, |creature_type| !types.contains(&creature_type)),
 
             EntityFilter::Sizes(sizes) => world
                 .get::<&CreatureSize>(entity)
                 .is_ok_and(|size| sizes.contains(&size)),
             EntityFilter::NotSizes(sizes) => world
                 .get::<&CreatureSize>(entity)
-                .map_or(true, |size| !sizes.contains(&size)),
+                .map_or(false, |size| !sizes.contains(&size)),
 
-            EntityFilter::Attitudes(attitudes) => {
-                let Some(actor) = actor else {
-                    return false;
-                };
+            EntityFilter::Attitudes(attitudes) => actor.map_or(false, |actor| {
                 attitudes.contains(&systems::factions::mutual_attitude(world, entity, actor))
-            }
-            EntityFilter::NotAttitudes(attitudes) => {
-                let Some(actor) = actor else {
-                    return false;
-                };
+            }),
+            EntityFilter::NotAttitudes(attitudes) => actor.map_or(false, |actor| {
                 !attitudes.contains(&systems::factions::mutual_attitude(world, entity, actor))
-            }
+            }),
         }
     }
 }
@@ -723,12 +738,19 @@ impl AreaFilter {
                     return false;
                 }
 
-                systems::geometry::entities_in_shape(world, shape.shape.as_ref(), &shape.transform)
-                    .is_empty()
+                systems::geometry::entities_in_shape(
+                    world,
+                    shape.shape.as_ref(),
+                    &shape.transform,
+                    // Only a creature occupies a space: an item on the ground doesn't
+                    &[EntityFilter::Creatures],
+                    None,
+                )
+                .is_empty()
             }
 
             AreaFilter::Walkable => {
-                let point = shape.transform.translation.vector.into();
+                let point = shape.position().into();
                 if let Some(nearest_walkable) =
                     systems::geometry::navmesh_nearest_point(geometry, point)
                 {
@@ -784,8 +806,8 @@ impl TargetInstance {
                 if let Some(point_on_entity) = point_on_entity {
                     Some(*point_on_entity)
                 } else {
-                    let (_, shape_pose) = systems::geometry::get_shape(world, entity.id()).unwrap();
-                    Some(shape_pose.translation.vector.into())
+                    let shape = systems::geometry::get_shape(world, entity.id())?;
+                    Some(shape.position().into())
                 }
             }
             TargetInstance::Point(point) => Some(*point),

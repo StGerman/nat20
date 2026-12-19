@@ -1,6 +1,6 @@
 use hecs::{Entity, World};
 use parry3d::na::Point3;
-use tracing::debug;
+use tracing::{debug, trace};
 
 use crate::{
     components::{
@@ -12,8 +12,8 @@ use crate::{
             execution::{ActionExecution, ExecutionStatus, PhaseState, WaitReason},
             reaction::ReactionTargets,
             targeting::{
-                AreaFilter, AreaShape, LineOfSightTrajectory, TargetInstance, TargetingCheck,
-                TargetingContext, TargetingError, TargetingKind,
+                AreaFilter, AreaShape, EntityFilter, LineOfSightTrajectory, TargetInstance,
+                TargetingCheck, TargetingContext, TargetingError, TargetingKind,
             },
         },
         activity::ActivityState,
@@ -289,7 +289,7 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if let Some(item) = &action_context.item
+    if let Some(item) = action_context.carried_item()
         && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
             || systems::inventory::item_count(
                 &engine_state.world,
@@ -300,9 +300,9 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if let Some(attack_context) = &action_context.attack {
+    if action_context.attack.is_some() {
         let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
-        if !loadout.is_valid_context(attack_context) {
+        if !loadout.is_valid_context(action_context) {
             return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
         }
     }
@@ -592,7 +592,7 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
     }
 
     // A consumable is used up as its action starts
-    if let Some(item) = &action_data.context.item {
+    if let Some(item) = action_data.context.carried_item() {
         let spent = systems::inventory::spent_item(item);
         systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &spent);
     }
@@ -719,9 +719,23 @@ pub fn get_targeted_entities(
             for target in &targets {
                 match target {
                     TargetInstance::Entity { entity, .. } => entities.push(entity.id()),
+                    // The target at a point is the first thing there the action may target:
+                    // an attack aimed at a dropped item finds no creature, and an item dropped
+                    // at a creature's feet hides neither the creature from an attack nor
+                    // itself from a pick-up
                     TargetInstance::Point(point) => {
                         if let Some(entity) =
-                            systems::geometry::get_entity_at_point(&engine_state.world, *point)
+                            systems::geometry::entities_at_point(&engine_state.world, *point)
+                                .into_iter()
+                                .find(|entity| {
+                                    targeting_context
+                                        .allowed_target(
+                                            engine_state,
+                                            *entity,
+                                            Some(action_data.actor.id()),
+                                        )
+                                        .is_ok()
+                                })
                         {
                             entities.push(entity);
                         }
@@ -735,6 +749,13 @@ pub fn get_targeted_entities(
             fixed_on_actor,
             filters,
         } => {
+            // An unoccupied area (Misty Step) is about creatures: an item lying there is
+            // neither in the way nor a target
+            let caught = if filters.contains(&AreaFilter::Unoccupied) {
+                EntityFilter::Creatures
+            } else {
+                EntityFilter::All
+            };
             for target in &targets {
                 let point = target_point(engine_state, target);
                 entities.extend(entities_in_area(
@@ -744,6 +765,7 @@ pub fn get_targeted_entities(
                     shape,
                     *fixed_on_actor,
                     &point,
+                    &[caught.clone()],
                 ));
             }
 
@@ -769,6 +791,7 @@ pub fn entities_in_shape_at_target(
     action_data: &ActionData,
     target: &TargetInstance,
     shape: &AreaShapeFunction,
+    filters: &[EntityFilter],
 ) -> Vec<Entity> {
     let targeting_context = targeting_context_data(&engine_state.world, action_data);
     let shape = shape(
@@ -784,6 +807,7 @@ pub fn entities_in_shape_at_target(
         &shape,
         false,
         &point,
+        filters,
     )
 }
 
@@ -803,6 +827,7 @@ fn entities_in_area(
     shape: &AreaShape,
     fixed_on_actor: bool,
     point: &Point3<f32>,
+    filters: &[EntityFilter],
 ) -> Vec<Entity> {
     let shape_transform = shape.parry3d_shape(
         &engine_state.world,
@@ -815,6 +840,8 @@ fn entities_in_area(
         &engine_state.world,
         shape_transform.shape.as_ref(),
         &shape_transform.transform,
+        filters,
+        Some(action_data.actor.id()),
     );
 
     // Only keep the entities that are valid targets
@@ -837,9 +864,9 @@ fn entities_in_area(
     // depends on the shape?
 
     if fixed_on_actor {
-        let (_, actor_shape_pose) =
+        let actor_shape =
             systems::geometry::get_shape(&engine_state.world, action_data.actor.id()).unwrap();
-        let actor_position = Point3::from(actor_shape_pose.translation.vector);
+        let actor_position = actor_shape.position();
 
         entities_in_shape.retain(|entity| {
             systems::geometry::line_of_sight_entity_point_filter(
@@ -848,7 +875,7 @@ fn entities_in_area(
                 *entity,
                 &actor_position,
                 &LineOfSightTrajectory::Ray,
-                &RaycastFilter::WorldOnly,
+                &RaycastFilter::World,
             )
             .has_line_of_sight
         });
@@ -861,7 +888,7 @@ fn entities_in_area(
                 point,
                 &LineOfSightTrajectory::Ray,
                 // TODO: Can't hide behind other entities?
-                &RaycastFilter::WorldOnly,
+                &RaycastFilter::World,
             )
             .has_line_of_sight
         });
@@ -900,62 +927,65 @@ pub fn available_reactions_to_event(
     let available = systems::actions::available_actions(engine_state, reactor);
     let world = &engine_state.world;
     for (reaction_id, contexts_and_costs) in available {
-        let reaction = systems::actions::get_action(&reaction_id);
-        if reaction.is_none() {
+        let Some(reaction) = systems::actions::get_action(&reaction_id) else {
+            continue;
+        };
+
+        let Some(trigger) = &reaction.reaction_trigger else {
+            continue;
+        };
+
+        // Only run the (Lua) trigger function for event kinds it has declared
+        if !trigger.events.contains(&EventKindTag::from(&event.kind)) {
             continue;
         }
-        let reaction = reaction.unwrap();
 
-        if let Some(trigger) = &reaction.reaction_trigger {
-            // Only run the (Lua) trigger function for event kinds it has declared
-            if !trigger.events.contains(&EventKindTag::from(&event.kind)) {
-                continue;
-            }
-
-            if (trigger.function)(engine_state, &reactor, event) {
-                for (context, resource_cost) in &contexts_and_costs {
-                    let candidates = match trigger.targets {
-                        ReactionTargets::Reactor => vec![reactor],
-                        ReactionTargets::TriggerActor => vec![event.actor().unwrap()],
-                        // Only a broad phase; `action_usable_on_targets` does the
-                        // exact range, filter and line of sight checks
-                        ReactionTargets::Choose => systems::geometry::entities_in_range_of_entity(
+        if (trigger.function)(engine_state, &reactor, event) {
+            for (context, resource_cost) in &contexts_and_costs {
+                let candidates = match trigger.targets {
+                    ReactionTargets::Reactor => vec![reactor],
+                    ReactionTargets::TriggerActor => vec![event.actor().unwrap()],
+                    // Only a broad phase; `action_usable_on_targets` does the
+                    // exact range, filter and line of sight checks
+                    ReactionTargets::Choose => {
+                        let targeting_context =
+                            targeting_context(world, reactor, &reaction_id, context);
+                        systems::geometry::entities_in_range_of_entity(
                             world,
                             reactor,
-                            &targeting_context(world, reactor, &reaction_id, context)
-                                .range
-                                .max(),
-                        ),
-                    };
+                            &targeting_context.range.max(),
+                            &targeting_context.allowed_entities,
+                        )
+                    }
+                };
 
-                    for candidate in candidates {
-                        let target =
-                            TargetInstance::entity(EntityIdentifier::from_world(world, candidate));
+                for candidate in candidates {
+                    let target =
+                        TargetInstance::entity(EntityIdentifier::from_world(world, candidate));
 
-                        let usability_result = action_usable_on_targets(
-                            engine_state,
-                            reactor,
-                            &reaction_id,
-                            // TODO: For now assume that no reaction has variants
-                            None,
-                            context,
-                            resource_cost,
-                            &[target.clone()],
-                            skip_checks,
+                    let usability_result = action_usable_on_targets(
+                        engine_state,
+                        reactor,
+                        &reaction_id,
+                        // TODO: For now assume that no reaction has variants
+                        None,
+                        context,
+                        resource_cost,
+                        &[target.clone()],
+                        skip_checks,
+                    );
+
+                    if usability_result.is_ok() {
+                        reactions.push(
+                            ActionData::new(
+                                EntityIdentifier::from_world(world, reactor),
+                                reaction_id.clone(),
+                                context.clone(),
+                                resource_cost.clone(),
+                                vec![target],
+                            )
+                            .with_trigger_event(event.id),
                         );
-
-                        if usability_result.is_ok() {
-                            reactions.push(
-                                ActionData::new(
-                                    EntityIdentifier::from_world(world, reactor),
-                                    reaction_id.clone(),
-                                    context.clone(),
-                                    resource_cost.clone(),
-                                    vec![target],
-                                )
-                                .with_trigger_event(event.id),
-                            );
-                        }
                     }
                 }
             }

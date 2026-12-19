@@ -8,8 +8,8 @@ use crate::{
         ability::{Ability, AbilityScoreMap},
         actions::{
             action::{
-                ActionAttackContext, ActionAttackKind, ActionContext, ActionMap, ActionProvider,
-                AttackRollProvider, SavingThrowProvider,
+                ActionAttackKind, ActionContext, ActionMap, ActionProvider, AttackRollProvider,
+                SavingThrowProvider,
             },
             targeting::TargetingRange,
         },
@@ -361,15 +361,26 @@ impl Loadout {
         match attack.kind {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
-            | ActionAttackKind::ThrownWeapon => self.weapon_damage_roll(
-                world,
-                entity,
-                &attack
-                    .slot
-                    .expect("Weapon attacks require an equipment slot"),
-            ),
+            | ActionAttackKind::ThrownWeapon => self
+                .weapon_damage_roll(
+                    world,
+                    entity,
+                    context
+                        .equipped_slot()
+                        .expect("Weapon attacks require an equipment slot"),
+                ),
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
         }
+    }
+
+    /// The weapon a weapon attack context is performed with
+    #[track_caller]
+    pub fn context_weapon(&self, context: &ActionContext) -> &Weapon {
+        let slot = context
+            .equipped_slot()
+            .expect("Weapon attacks require an equipment slot");
+        self.weapon_in_hand(slot)
+            .expect("No weapon equipped in the specified slot")
     }
 
     pub fn melee_range(&self) -> TargetingRange {
@@ -384,17 +395,16 @@ impl Loadout {
         melee_range
     }
 
-    pub fn is_valid_context(&self, context: &ActionAttackContext) -> bool {
-        match context.kind {
-            ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => {
-                if let Some(slot) = context.slot.as_ref() {
-                    self.weapon_in_hand(slot).is_some()
-                } else {
-                    false
-                }
-            }
+    pub fn is_valid_context(&self, context: &ActionContext) -> bool {
+        let Some(attack) = &context.attack else {
+            return false;
+        };
+        match attack.kind {
+            ActionAttackKind::MeleeWeapon | ActionAttackKind::RangedWeapon => context
+                .equipped_slot()
+                .is_some_and(|slot| self.weapon_in_hand(slot).is_some()),
             // Only a weapon with the Thrown property can be thrown
-            ActionAttackKind::ThrownWeapon => context.slot.as_ref().is_some_and(|slot| {
+            ActionAttackKind::ThrownWeapon => context.equipped_slot().is_some_and(|slot| {
                 self.weapon_in_hand(slot)
                     .is_some_and(|weapon| weapon.thrown_range().is_some())
             }),
@@ -426,14 +436,7 @@ impl AttackRollProvider for Loadout {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
-                let slot = attack_context
-                    .slot
-                    .as_ref()
-                    .expect("Weapon attacks require an equipment slot");
-
-                let weapon = self
-                    .weapon_in_hand(slot)
-                    .expect("No weapon equipped in the specified slot");
+                let weapon = self.context_weapon(context);
                 let mut attack_roll = weapon.attack_roll(
                     &systems::helpers::get_component::<AbilityScoreMap>(world, actor),
                     systems::helpers::get_component::<WeaponProficiencyMap>(world, actor)
@@ -515,13 +518,7 @@ impl SavingThrowProvider for Loadout {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
-                let slot = attack_context
-                    .slot
-                    .as_ref()
-                    .expect("Weapon attacks require an equipment slot");
-                let weapon = self
-                    .weapon_in_hand(slot)
-                    .expect("No weapon equipped in the specified slot");
+                let weapon = self.context_weapon(context);
                 (*weapon.kind(), weapon.determine_ability(&ability_scores))
             }
             ActionAttackKind::Unarmed => (WeaponKind::Unarmed, Ability::Strength),
@@ -562,16 +559,13 @@ impl ActionProvider for Loadout {
             };
 
             for context in &action.contexts {
-                if let Some(attack_context) = &context.attack
-                    && self.is_valid_context(&attack_context)
-                {
+                if self.is_valid_context(context) {
                     // A weapon with its own attack action (a Recharge attack) is
                     // attacked with only through it, in the same context: not
                     // with the loadout's attack actions, nor as an Opportunity
                     // Attack
-                    let own = attack_context
-                        .slot
-                        .as_ref()
+                    let own = context
+                        .equipped_slot()
                         .and_then(|slot| self.weapon_in_hand(slot))
                         .and_then(|weapon| weapon.attack_action())
                         .and_then(|own_id| {

@@ -57,12 +57,7 @@
         ]
     },
     "contexts": [
-        {
-            "attack": {
-                "kind": "melee_weapon",
-                "slot": "melee_main_hand"
-            }
-        }
+        "melee_main_hand"
     ],
     "resource_cost": {
         "nat20_core::resource.action": 1

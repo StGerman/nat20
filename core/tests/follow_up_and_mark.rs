@@ -39,10 +39,10 @@ const MELEE_ATTACK_ROLL: D20CheckKind =
 
 /// The radius of a spawned creature's space, as the engine shapes it.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let (shape, _) =
+    let shape =
         systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
             .unwrap();
-    shape.radius
+    shape.shape.as_capsule().unwrap().radius
 }
 
 /// The slot `handle` holds the weapon named `name` in.
