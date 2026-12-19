@@ -778,6 +778,13 @@ impl EngineState {
 
         systems::effects::unregister_all_end_conditions(self, entity);
 
+        // A Frightened or Charmed condition timed by this entity's turns ends
+        // with it. Ended here, while it is still in the world: leaving its
+        // encounter hands the lifetimes timed on its turns to the next
+        // participant, and after that they no longer read as its own
+        systems::effects::end_timed_by(self, entity, &systems::frightened::frightened());
+        systems::effects::end_timed_by(self, entity, &systems::charmed::charmed());
+
         self.entity_census.record_departure(&self.world, entity);
         self.world.despawn(entity)?;
 

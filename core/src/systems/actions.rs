@@ -451,18 +451,33 @@ pub fn action_usable_on_targets(
         }
     }
 
-    for target in targets {
-        let TargetInstance::Entity { entity, .. } = target else {
-            continue;
-        };
+    let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
+
+    // The creatures targeted: a point aimed by a single- or multiple-target
+    // action targets the creature standing there (`get_targeted_entities`)
+    let resolves_points = matches!(
+        targeting_context.kind,
+        TargetingKind::SelfTarget | TargetingKind::Single | TargetingKind::Multiple { .. }
+    );
+    let targeted: Vec<Entity> = targets
+        .iter()
+        .filter_map(|target| match target {
+            TargetInstance::Entity { entity, .. } => Some(entity.id()),
+            TargetInstance::Point(point) if resolves_points => {
+                systems::geometry::get_entity_at_point(&engine_state.world, *point)
+            }
+            TargetInstance::Point(_) => None,
+        })
+        .collect();
+    for entity in targeted {
         if let Some(reason) =
-            systems::grapple::refused_target(engine_state, actor, action_id, context, entity.id())
+            systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
         {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
         // A swallowed creature has Total Cover from everything outside its swallower
         if let Some(reason) =
-            crate::components::effects::swallow::refused_target(engine_state, actor, entity.id())
+            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
         {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
@@ -472,7 +487,7 @@ pub fn action_usable_on_targets(
             actor,
             context,
             resource_cost,
-            entity.id(),
+            entity,
         ) {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
@@ -509,8 +524,6 @@ pub fn action_usable_on_targets(
             }
         }
     }
-
-    let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
 
     let targeting_check = skip_checks
         .iter()

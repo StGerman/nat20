@@ -474,6 +474,31 @@ pub fn end_orphaned(engine_state: &mut EngineState, effect_id: &EffectId) {
     }
 }
 
+/// Ends every `effect_id` instance `applier` laid that is timed by its own
+/// turns: the ones [`end_orphaned`] would end once `applier` is gone, ended
+/// while it is still here (it is about to leave the world).
+pub fn end_timed_by(engine_state: &mut EngineState, applier: Entity, effect_id: &EffectId) {
+    let timed: Vec<(Entity, EffectInstanceId)> = {
+        let world = &engine_state.world;
+        let mut timed = Vec::new();
+        for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
+            for (id, instance) in manager.iter() {
+                if instance.effect_id == *effect_id
+                    && instance.timed_by_applier()
+                    && instance.applier(world) == Some(applier)
+                {
+                    timed.push((entity, *id));
+                }
+            }
+        }
+        timed
+    };
+
+    for (entity, id) in timed {
+        remove_effect(engine_state, entity, &id);
+    }
+}
+
 pub fn remove_effect(
     engine_state: &mut EngineState,
     entity: Entity,

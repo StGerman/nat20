@@ -265,11 +265,6 @@ fn world_item_survives_save(mut scenario: Scenario) {
         .act("action.pick_up")
         .target_entity("dagger")
         .perform();
-    eprintln!("NEVENTS2 {}", scenario.engine_state.event_log.events.len());
-    for e in &scenario.engine_state.event_log.events {
-        let k = format!("{:?}", e.kind);
-        eprintln!("EW {}", &k[..k.len().min(200)]);
-    }
     scenario.probe("hero").assert_inventory(&["item.dagger"]);
     scenario.assert_world_items(&[]);
 }
