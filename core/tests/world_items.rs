@@ -269,6 +269,30 @@ fn world_item_survives_save(mut scenario: Scenario) {
     scenario.assert_world_items(&[]);
 }
 
+/// SRD 5.2.1 Rope (1 GP, 5 lb.), as it lies coiled where a scene puts it: dropped, then picked
+/// up again by whoever reaches it first.
+#[rstest]
+fn rope_is_dropped_and_picked_up(mut scenario: Scenario) {
+    let rope = ItemLocation::Inventory(InventoryItemIdentifier::Id {
+        id: "item.rope".into(),
+        filter: ItemIdFilter::First,
+    });
+    scenario
+        .probe("hero")
+        .give_item("item.rope")
+        .drop_item(rope, "rope")
+        .assert_inventory(&[]);
+    scenario.assert_world_item("rope", Some("item.rope"));
+
+    scenario
+        .probe("hero")
+        .act("action.pick_up")
+        .target_entity("rope")
+        .perform();
+    scenario.probe("hero").assert_inventory(&["item.rope"]);
+    scenario.assert_world_item("rope", None);
+}
+
 /// An item on the ground doesn't occupy a space: Misty Step can land on it, and the warlock,
 /// not the item, is teleported.
 #[test]

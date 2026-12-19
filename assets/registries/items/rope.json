@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.rope",
+    "name": "Rope",
+    "description": "Fifty feet of rope. Tying a knot with it is a Utilize action and a DC 10 Dexterity (Sleight of Hand) check; bursting it takes a DC 20 Strength (Athletics) check. It binds an unwilling creature only while that creature is Grappled, Incapacitated or Restrained; a creature whose legs are bound has the Restrained condition until it escapes, which takes an action and a DC 15 Dexterity (Acrobatics) check.",
+    "weight": "5 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}
