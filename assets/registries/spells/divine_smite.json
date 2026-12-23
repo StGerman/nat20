@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::spell.divine_smite",
+    "description": "The target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead. Using a Higher-Level Spell Slot: the damage increases by 1d8 for each spell slot level above 1.",
+    "summary": "You hit with a Melee weapon or an Unarmed Strike on your turn: spend a Bonus Action to deal 2d8 more Radiant damage, 3d8 to a Fiend or an Undead, and 1d8 more for each slot level above 1.",
+    "_comment": "Offered once the hit's damage is rolled, so its dice join that roll and double on a Critical Hit.",
+    "base_level": 1,
+    "school": "evocation",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.spell.divine_smite"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.spell.divine_smite",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 0.5,
+        "perform_time": 0.0
+    }
+}

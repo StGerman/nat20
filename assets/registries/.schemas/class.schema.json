@@ -124,6 +124,20 @@
             ],
             "default": null
         },
+        "spells_by_level": {
+            "description": "Spells the class always has prepared from each level, e.g. the Paladin's\nDivine Smite. They don't count against the number of spells it prepares.",
+            "type": "object",
+            "additionalProperties": false,
+            "default": {},
+            "patternProperties": {
+                "^\\d+$": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/SpellId"
+                    }
+                }
+            }
+        },
         "subclass_level": {
             "type": "integer",
             "format": "uint8",
@@ -915,7 +929,7 @@
                     "const": "full"
                 },
                 {
-                    "description": "Half spellcasting progression, e.g. Cleric.",
+                    "description": "Half spellcasting progression, rounded up, e.g. Paladin.",
                     "type": "string",
                     "const": "half"
                 },

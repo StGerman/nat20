@@ -44,7 +44,7 @@ use crate::{
         },
         saving_throw::SavingThrowKind,
         scratchpad::{ScratchValue, Scratchpad},
-        species::CreatureSize,
+        species::{CreatureSize, CreatureType},
         speed::Speed,
         time::{TimeDuration, TurnBoundary},
     },
@@ -712,6 +712,9 @@ impl UserData for ActionContext {
             Ok(this.is_unarmed_attack())
         });
         methods.add_method("is_melee_attack", |_, this, ()| Ok(this.is_melee_attack()));
+        methods.add_method("is_melee_weapon_or_unarmed_attack", |_, this, ()| {
+            Ok(this.is_melee_weapon_or_unarmed_attack())
+        });
         methods.add_method(
             "is_ranged_attack",
             |_, this, ()| Ok(this.is_ranged_attack()),
@@ -903,6 +906,20 @@ impl UserData for Event {
                     scope.create_userdata_ref_mut(dc)?,
                 ))
             })?;
+            Ok(())
+        });
+        methods.add_method("as_damage_roll_performed", |_, this, ()| {
+            let EventKind::DamageRollPerformed { actor, result } = &this.kind else {
+                return Ok((None, None));
+            };
+            Ok((Some(ScriptEntity::from(actor.id())), Some(result.clone())))
+        });
+        methods.add_method_mut("with_damage_roll", |lua, this, callback: Function| {
+            let EventKind::DamageRollPerformed { result, .. } = &mut this.kind else {
+                return Ok(());
+            };
+            lua.scope(|scope| callback.call::<()>(scope.create_userdata_ref_mut(result)?))?;
+            result.recalculate_total();
             Ok(())
         });
         methods.add_method("as_action_requested", |_, this, ()| {
@@ -1105,6 +1122,31 @@ impl UserData for EngineState {
             let size = systems::helpers::get_component::<CreatureSize>(&this.world, entity.into());
             serde_plain::to_string(&*size)
                 .map_err(|e| LuaError::RuntimeError(format!("Failed to serialize size: {e}")))
+        });
+
+        methods.add_method("creature_type", |_, this, entity: ScriptEntity| {
+            let Ok(creature_type) = this.world.get::<&CreatureType>(entity.into()) else {
+                return Ok(None);
+            };
+            serde_plain::to_string(&*creature_type)
+                .map(Some)
+                .map_err(|e| {
+                    LuaError::RuntimeError(format!("Failed to serialize creature type: {e}"))
+                })
+        });
+
+        // -- Events --
+        // The action an event came from, e.g. the attack behind a damage roll
+        methods.add_method("event_action", |_, this, event: AnyUserData| {
+            event.borrow_scoped(|event: &Event| {
+                event
+                    .parent
+                    .and_then(|parent| this.event_log.get(&parent))
+                    .and_then(|parent| match &parent.kind {
+                        EventKind::ActionRequested { action } => Some(action.clone()),
+                        _ => None,
+                    })
+            })
         });
 
         // -- Movement --

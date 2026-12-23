@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.lay_on_hands.five",
+    "description": "The creature regains 5 Hit Points, up to what the pool holds and what it is missing.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.paladin.lay_on_hands"
+                    },
+                    {
+                        "healing": "0"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

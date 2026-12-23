@@ -55,7 +55,8 @@ pub struct ClassBase {
     #[serde(default)]
     pub actions_by_level: HashMap<u8, Vec<ActionId>>,
     /// Spells that are always prepared from each level, e.g. a Cleric domain's
-    /// spells. They don't count against the number of spells the class prepares.
+    /// spells or the Paladin's Divine Smite. They don't count against the number of
+    /// spells the class prepares.
     #[serde(default)]
     pub spells_by_level: HashMap<u8, Vec<SpellId>>,
 }
@@ -86,7 +87,7 @@ pub enum CastingReadinessModel {
 pub enum SpellcastingProgression {
     /// Full spellcasting progression, e.g. Wizard.
     Full,
-    /// Half spellcasting progression, e.g. Cleric.
+    /// Half spellcasting progression, rounded up, e.g. Paladin.
     Half,
     /// Third spellcasting progression, e.g. Bard.
     Third,
@@ -205,10 +206,15 @@ impl Class {
                 resources_by_level,
                 prompts_by_level,
                 actions_by_level,
-                // Only subclasses always prepare spells so far
                 spells_by_level: HashMap::new(),
             },
         }
+    }
+
+    /// Sets the spells the class always has prepared, e.g. the Paladin's Divine Smite.
+    pub fn with_spells_by_level(mut self, spells_by_level: HashMap<u8, Vec<SpellId>>) -> Self {
+        self.base.spells_by_level = spells_by_level;
+        self
     }
 
     pub fn subclass(&self, subclass_id: &SubclassId) -> Option<&Subclass> {

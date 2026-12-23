@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::variant.lay_on_hands.poisoned",
+    "description": "Spend 5 Hit Points from the pool: the Poisoned condition ends on the creature, along with the effect that imposed it.",
+    "usability": {
+        "script": "nat20_core::script.action.paladin.lay_on_hands_poisoned"
+    },
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.paladin.lay_on_hands_poisoned"
+                    },
+                    {
+                        "end_condition": "nat20_core::effect.condition.poisoned"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
