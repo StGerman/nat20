@@ -69,6 +69,10 @@ pub struct FeatDefinition {
     /// with any other amount fails to load. Cantrips are always free
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
+    /// Whether a levelled spell this feat grants can also be cast with any spell
+    /// slots the creature has, e.g. Magic Initiate's level 1 spell
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub granted_spells_use_slots: bool,
 }
 
 impl TryFrom<FeatDefinition> for Feat {
@@ -95,7 +99,8 @@ impl TryFrom<FeatDefinition> for Feat {
             value.repeatable,
         )
         .with_training(value.armor_training, value.weapon_proficiencies)
-        .with_granted_spell_costs(value.granted_spell_costs))
+        .with_granted_spell_costs(value.granted_spell_costs)
+        .with_granted_spells_use_slots(value.granted_spells_use_slots))
     }
 }
 

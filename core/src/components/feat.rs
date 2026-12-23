@@ -39,6 +39,8 @@ pub struct Feat {
     weapon_proficiencies: HashSet<WeaponCategory>,
     /// Extra cost of casting a levelled spell this feat grants, by spell level
     granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
+    /// Whether a levelled spell this feat grants can also be cast with spell slots
+    granted_spells_use_slots: bool,
 }
 
 impl Feat {
@@ -60,6 +62,7 @@ impl Feat {
             armor_training: HashSet::new(),
             weapon_proficiencies: HashSet::new(),
             granted_spell_costs: BTreeMap::new(),
+            granted_spells_use_slots: false,
         }
     }
 
@@ -81,6 +84,16 @@ impl Feat {
     ) -> Self {
         self.granted_spell_costs = granted_spell_costs;
         self
+    }
+
+    /// Lets the levelled spells the feat grants be cast with spell slots too.
+    pub fn with_granted_spells_use_slots(mut self, granted_spells_use_slots: bool) -> Self {
+        self.granted_spells_use_slots = granted_spells_use_slots;
+        self
+    }
+
+    pub fn granted_spells_use_slots(&self) -> bool {
+        self.granted_spells_use_slots
     }
 
     /// The extra cost of casting a spell of `level` that this feat grants

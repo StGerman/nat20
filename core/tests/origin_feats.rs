@@ -7,7 +7,7 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponentResult, DamageRollResult, DamageType},
         dice::{DiceSet, DiceSetResult, DieSize},
-        id::{BackgroundId, ClassId, FeatId, SpeciesId},
+        id::{BackgroundId, ClassId, FeatId, ResourceId, SpeciesId},
         items::equipment::weapon::WeaponKind,
         level_up::{ChoiceItem, LevelUpPrompt},
         modifier::{ModifierKindResult, ModifierResult, ModifierSource},
@@ -120,6 +120,9 @@ fn human_asks_for_a_skill_and_an_origin_feat() {
     assert_eq!(
         versatile.options,
         vec![
+            ChoiceItem::Feat(id(ALERT)),
+            ChoiceItem::Feat(id(MAGIC_INITIATE_CLERIC)),
+            ChoiceItem::Feat(id(MAGIC_INITIATE_WIZARD)),
             ChoiceItem::Feat(id(SAVAGE_ATTACKER)),
             ChoiceItem::Feat(id(SKILLED)),
         ]
@@ -421,48 +424,145 @@ fn magic_initiate_asks_for_two_cantrips_and_a_level_1_spell_from_its_list() {
     }
 }
 
-/// The Acolyte cleric of the fixtures took Thaumaturgy, Mending and Command
+/// The Acolyte Paladin of the fixtures took Healing Word, which no Paladin prepares:
+/// one free cast a Long Rest, and any spell slot
 #[test]
-fn magic_initiate_casts_its_level_1_spell_once_per_long_rest() {
+fn magic_initiate_casts_its_level_1_spell_free_once_then_with_slots() {
+    const FREE_CAST: &str = "nat20_core::resource.feat.magic_initiate.cleric";
+    const SLOT: &str = "nat20_core::resource.spell_slot";
+    const HEALING_WORD: &str = "action.healing_word";
+
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("paladin", "hero.paladin")
+        .level(2)
+        .spawn();
+
+    for (paid_with, free_left, slots_left) in [(FREE_CAST, 0, 2), (SLOT, 0, 1), (SLOT, 0, 0)] {
+        scenario
+            .probe("paladin")
+            .assert_action_available(HEALING_WORD)
+            .act(HEALING_WORD)
+            .context_filter(|_, cost| cost.contains_key(&id::<ResourceId>(paid_with)))
+            .target_entity("paladin")
+            .perform();
+        scenario
+            .probe("paladin")
+            .end_turn()
+            .assert_resource(FREE_CAST, Operator::Equal(free_left))
+            .assert_resource_tiered(SLOT, 1, Operator::Equal(slots_left));
+    }
+
+    scenario
+        .probe("paladin")
+        .assert_action_unavailable(HEALING_WORD)
+        .rest(RestKind::Long)
+        .assert_resource(FREE_CAST, Operator::Equal(1))
+        .assert_action_available(HEALING_WORD);
+}
+
+/// "any spell slots you have": a level 3 Cleric's level 2 slots too, for a spell the
+/// Cleric hasn't prepared
+#[test]
+fn magic_initiate_casts_its_level_1_spell_with_higher_slots() {
     let mut scenario = Scenario::new();
     scenario
         .spawn_hero("cleric", "hero.cleric")
-        .level(1)
+        .level(3)
         .spawn();
-    scenario
-        .spawn_monster("goblin", "monster.goblin_warrior")
-        .spawn();
+    let cleric = scenario.entity("cleric");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        cleric,
+        &id("nat20_core::spell.unseen_servant"),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Feat(id(MAGIC_INITIATE_WIZARD)),
+            level: 1,
+        },
+    )
+    .unwrap();
 
-    let free_cast = "nat20_core::resource.feat.magic_initiate.cleric";
-    let slots_before = scenario
-        .probe("cleric")
-        .resource_tiered("nat20_core::resource.spell_slot", 1);
+    let actions = systems::actions::all_actions(&scenario.engine_state, cleric);
+    let mut levels: Vec<u8> = actions[&id("nat20_core::action.unseen_servant")]
+        .iter()
+        .map(|(context, _)| context.spell.as_ref().unwrap().level)
+        .collect();
+    levels.sort();
+    // The free cast, then a slot of each level
+    assert_eq!(levels, [1, 1, 2]);
+}
 
-    scenario
-        .probe("cleric")
-        .assert_action_available("action.thaumaturgy")
-        .assert_action_available("action.mending")
-        .assert_resource(free_cast, Operator::Equal(1))
-        .act("action.command")
-        .variant("variant.command.halt")
-        .target_entity("goblin")
-        .perform();
+/// A Human takes the Wizard feat with Versatile and the Cleric one from Acolyte
+#[test]
+fn a_human_acolyte_has_both_magic_initiates() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let character =
+        nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
+    let decisions = [
+        vec![
+            LevelUpDecision::single_choice(ChoiceItem::Species(id("nat20_core::species.human"))),
+            LevelUpDecision::SkillProficiency(HashSet::from([Skill::Performance])),
+            LevelUpDecision::single_choice_with_id(
+                "choice.human.versatile",
+                ChoiceItem::Feat(id(MAGIC_INITIATE_WIZARD)),
+            ),
+            fixtures::creatures::heroes::magic_initiate_cantrips(
+                "wizard",
+                ["spell.prestidigitation", "spell.minor_illusion"],
+            ),
+            fixtures::creatures::heroes::magic_initiate_level_1("wizard", "spell.unseen_servant"),
+        ],
+        // The rest of the fixture's level 1, after its species and subspecies
+        fixtures::creatures::heroes::paladin(1).level_up_decisions[2..].to_vec(),
+    ]
+    .concat();
 
-    scenario
-        .probe("cleric")
-        .assert_resource(free_cast, Operator::Equal(0))
-        .assert_resource_tiered(
-            "nat20_core::resource.spell_slot",
-            1,
-            Operator::Equal(slots_before),
+    systems::level_up::apply_level_up_decision(&mut engine_state, character, 1, &decisions);
+
+    let feats = systems::feats::feats(&engine_state.world, character).clone();
+    assert!(feats.contains(&id(MAGIC_INITIATE_CLERIC)), "{feats:?}");
+    assert!(feats.contains(&id(MAGIC_INITIATE_WIZARD)), "{feats:?}");
+    let actions = systems::actions::all_actions(&engine_state, character);
+    for action in [
+        "thaumaturgy",
+        "guidance",
+        "healing_word",
+        "prestidigitation",
+        "minor_illusion",
+        "unseen_servant",
+    ] {
+        assert!(
+            actions.contains_key(&id(&format!("nat20_core::action.{action}"))),
+            "{action}"
+        );
+    }
+}
+
+/// Each Magic Initiate is taken once, so a Human who took the Cleric one can't be an
+/// Acolyte, who is granted it
+#[test]
+fn a_background_whose_feat_is_already_taken_is_refused() {
+    let mut engine_state = fixtures::engine::engine_state();
+    let character =
+        nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
+    systems::feats::add_feat(&mut engine_state, character, &id(MAGIC_INITIATE_CLERIC)).unwrap();
+    let mut session = systems::level_up::LevelUpSession::new(&engine_state.world, character);
+    session
+        .advance(
+            &mut engine_state,
+            &LevelUpDecision::single_choice(ChoiceItem::Species(id("nat20_core::species.orc"))),
         )
-        .assert_action_unavailable("action.command");
+        .unwrap();
 
-    scenario.probe("cleric").rest(RestKind::Long);
-    scenario
-        .probe("cleric")
-        .assert_resource(free_cast, Operator::Equal(1))
-        .assert_action_available("action.command");
+    for (background, taken) in [("acolyte", false), ("sage", true)] {
+        let result = session.advance(
+            &mut engine_state,
+            &LevelUpDecision::single_choice(ChoiceItem::Background(id(&format!(
+                "nat20_core::background.{background}"
+            )))),
+        );
+        assert_eq!(result.is_ok(), taken, "{background}: {result:?}");
+    }
 }
 
 /// A spell the cleric prepares and also took with Magic Initiate keeps its slot

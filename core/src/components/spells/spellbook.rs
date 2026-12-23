@@ -14,7 +14,7 @@
 
 use std::{
     cmp::max,
-    collections::{HashMap, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
 };
 
 use hecs::{Entity, World};
@@ -37,7 +37,7 @@ use crate::{
         proficiency::{Proficiency, ProficiencyLevel},
         resource::{ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap},
         saving_throw::SavingThrowKind,
-        spells::concentration::ConcentrationTracker,
+        spells::{concentration::ConcentrationTracker, spell::Spell},
     },
     registry::registry::{ClassesRegistry, EffectsRegistry, FeatsRegistry, SpellsRegistry},
     systems,
@@ -197,8 +197,9 @@ pub enum GrantedSpellSource {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GrantedSpellMap {
     /// Spells that are castable without being prepared/known by any class state.
-    /// These do not consume spell slots. The value is the level at which they are
-    /// castable
+    /// These do not consume spell slots, except the extra casts of a feat that
+    /// allows them (`Feat::granted_spells_use_slots`). The value is the level at
+    /// which they are castable
     pub spells: HashMap<SpellId, u8>,
 }
 
@@ -787,6 +788,18 @@ impl Spellbook {
         castable
     }
 
+    /// The spell slots of every class that casts, e.g. a Warlock's Pact Magic
+    fn spellcasting_resources(&self) -> BTreeSet<ResourceId> {
+        self.class_states
+            .keys()
+            .filter_map(|class_and_subclass| {
+                ClassesRegistry::get(&class_and_subclass.class)?
+                    .spellcasting_rules(&class_and_subclass.subclass)
+                    .map(|rules| rules.spellcasting_resource.clone())
+            })
+            .collect()
+    }
+
     pub fn max_spell_level(spellcasting_resource: &ResourceId, resources: &ResourceMap) -> u8 {
         resources
             .get(spellcasting_resource)
@@ -944,6 +957,36 @@ impl Spellbook {
     }
 }
 
+/// Adds a cast of `spell` for each slot level of `spellcasting_resource` that can hold it
+fn add_slot_casts(
+    actions: &mut ActionMap,
+    spell: &Spell,
+    source: &SpellSource,
+    spellcasting_resource: &ResourceId,
+    resources: &ResourceMap,
+) {
+    let Some(ResourceBudgetKind::Tiered(tiers)) = resources.get(spellcasting_resource) else {
+        return;
+    };
+    let min_spell_level = max(tiers.keys().copied().min().unwrap_or(0), spell.base_level());
+    let max_spell_level = tiers.keys().copied().max().unwrap_or(0);
+
+    for cast_level in min_spell_level..=max_spell_level {
+        let context = ActionContext::spell(spell.id().clone(), source.clone(), cast_level);
+
+        let mut resource_cost: ResourceAmountMap = spell.action().resource_cost().clone();
+        resource_cost.insert(
+            spellcasting_resource.clone(),
+            ResourceAmount::Tiered {
+                tier: cast_level,
+                amount: 1,
+            },
+        );
+
+        systems::actions::add_action_to_map(actions, spell.action().id(), &context, &resource_cost);
+    }
+}
+
 impl ActionProvider for Spellbook {
     fn actions(&self, world: &World, entity: Entity) -> ActionMap {
         let mut actions = ActionMap::new();
@@ -1012,7 +1055,22 @@ impl ActionProvider for Spellbook {
                         &context,
                         &resource_cost,
                     );
-                    continue;
+
+                    // "You can also cast the spell using any spell slots you have":
+                    // a class that readies the same spell already offers those casts
+                    let slots_of_the_feat = matches!(
+                        granted_source,
+                        GrantedSpellSource::Feat(feat_id) if FeatsRegistry::get(feat_id)
+                            .is_some_and(|feat| feat.granted_spells_use_slots())
+                    );
+                    let cast_by_a_class = castable_spell_ids.iter().any(|(id, source)| {
+                        id == spell_id && matches!(source, SpellSource::Class(_))
+                    });
+                    if slots_of_the_feat && !cast_by_a_class {
+                        for slot in self.spellcasting_resources() {
+                            add_slot_casts(&mut actions, spell, source, &slot, &resources);
+                        }
+                    }
                 }
 
                 SpellSource::Class(class_and_subclass) => {
@@ -1020,48 +1078,13 @@ impl ActionProvider for Spellbook {
                     let spellcasting_rules = class
                         .spellcasting_rules(&class_and_subclass.subclass)
                         .unwrap();
-                    let spellcasting_resource = &spellcasting_rules.spellcasting_resource;
-
-                    let Some(spellcasting_resource_budget) = resources.get(spellcasting_resource)
-                    else {
-                        continue;
-                    };
-
-                    let available_spell_levels = match spellcasting_resource_budget {
-                        ResourceBudgetKind::Tiered(tiers) => {
-                            tiers.keys().cloned().collect::<Vec<_>>()
-                        }
-                        _ => continue,
-                    };
-
-                    let min_spell_level = max(
-                        *available_spell_levels.iter().min().unwrap_or(&0),
-                        spell.base_level(),
+                    add_slot_casts(
+                        &mut actions,
+                        spell,
+                        source,
+                        &spellcasting_rules.spellcasting_resource,
+                        &resources,
                     );
-                    let max_spell_level = available_spell_levels.iter().max().unwrap_or(&0);
-
-                    for cast_level in min_spell_level..=*max_spell_level {
-                        let context =
-                            ActionContext::spell(spell_id.clone(), source.clone(), cast_level);
-
-                        let mut resource_cost: ResourceAmountMap =
-                            spell.action().resource_cost().clone();
-
-                        resource_cost.insert(
-                            spellcasting_rules.spellcasting_resource.clone(),
-                            ResourceAmount::Tiered {
-                                tier: cast_level,
-                                amount: 1,
-                            },
-                        );
-
-                        systems::actions::add_action_to_map(
-                            &mut actions,
-                            spell.action().id(),
-                            &context,
-                            &resource_cost,
-                        );
-                    }
                 }
             }
         }

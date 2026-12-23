@@ -47,6 +47,10 @@
                 }
             }
         },
+        "granted_spells_use_slots": {
+            "description": "Whether a levelled spell this feat grants can also be cast with any spell\nslots the creature has, e.g. Magic Initiate's level 1 spell",
+            "type": "boolean"
+        },
         "id": {
             "$ref": "#/definitions/FeatId"
         },
