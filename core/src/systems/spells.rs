@@ -32,25 +32,26 @@ use crate::{
 };
 
 pub fn spellcaster_levels(world: &World, entity: Entity) -> u8 {
-    let mut spellcaster_levels = 0.0;
+    let mut spellcaster_levels = 0;
     if let Ok(class_levels) = world.get::<&CharacterLevels>(entity) {
         for (class_id, level_progression) in class_levels.all_classes() {
             if let Some(class) = ClassesRegistry::get(class_id)
                 && let Some(spellcasting_rules) =
                     class.spellcasting_rules(&level_progression.subclass().cloned())
             {
-                let level = level_progression.level() as f32;
+                let level = level_progression.level();
 
                 spellcaster_levels += match spellcasting_rules.progression {
                     SpellcastingProgression::Full => level,
-                    SpellcastingProgression::Half => level / 2.0,
-                    SpellcastingProgression::Third => level / 3.0,
-                    SpellcastingProgression::None => 0.0,
+                    // "Half your levels (round up) in the Paladin and Ranger classes"
+                    SpellcastingProgression::Half => level.div_ceil(2),
+                    SpellcastingProgression::Third => level / 3,
+                    SpellcastingProgression::None => 0,
                 };
             }
         }
     }
-    spellcaster_levels as u8
+    spellcaster_levels
 }
 
 pub static MAX_SPELL_LEVEL: u8 = 9;

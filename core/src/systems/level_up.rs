@@ -489,6 +489,10 @@ fn resolve_level_up_prompt(
                 }
                 ability_score_set.set(*ability, AbilityScore::new(*ability, final_score));
             }
+
+            // The level was gained before the scores were set, so its Hit Points
+            // don't have the Constitution modifier yet
+            systems::health::update_hit_points(&mut engine_state.world, entity);
         }
 
         (

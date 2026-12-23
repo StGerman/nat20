@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.paladin.paladins_smite",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

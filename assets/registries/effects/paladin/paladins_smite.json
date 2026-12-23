@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.paladin.paladins_smite",
+    "kind": "buff",
+    "description": "You always have the Divine Smite spell prepared. In addition, you can cast it without expending a spell slot, but you must finish a Long Rest before you can cast it in this way again.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.divine_smite",
+            "level": 1,
+            "uses": "nat20_core::resource.paladin.paladins_smite"
+        }
+    ]
+}

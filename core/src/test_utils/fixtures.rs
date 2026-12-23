@@ -710,6 +710,83 @@ pub mod creatures {
             }
         }
 
+        /// A Paladin with the Defense style who prepares Bless, Command and, at level 2,
+        /// Cure Wounds. Built for levels 1 and 2.
+        pub fn paladin(levels: u8) -> CharacterTemplate {
+            let paladin = ClassId::new("nat20_core", "class.paladin");
+            let spell = |id: &str| SpellId::new("nat20_core", id);
+            CharacterTemplate {
+                name: Name::new("Billy Paladin"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.white",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.acolyte",
+                    ))),
+                    magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.guidance"]),
+                    magic_initiate_level_1("cleric", "spell.healing_word"),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(paladin.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&paladin)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Intimidation,
+                        Skill::Persuasion,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.paladin",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.chain_mail")),
+                                (1, ItemId::new("nat20_core", "item.shield")),
+                                (1, ItemId::new("nat20_core", "item.longsword")),
+                                (6, ItemId::new("nat20_core", "item.javelin")),
+                                (1, ItemId::new("nat20_core", "item.lamp")),
+                            ],
+                            money: "9 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.acolyte",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::spells(
+                        "choice.spells",
+                        &paladin,
+                        &None,
+                        vec![spell("spell.bless"), spell("spell.command")],
+                    ),
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(paladin.clone())),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.fighting_style",
+                        ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.defense")),
+                    ),
+                    LevelUpDecision::spells(
+                        "choice.spells",
+                        &paladin,
+                        &None,
+                        vec![spell("spell.cure_wounds")],
+                    ),
+                ],
+            }
+        }
+
         pub fn warlock(levels: u8) -> CharacterTemplate {
             CharacterTemplate {
                 name: Name::new("Bobby Warlock"),

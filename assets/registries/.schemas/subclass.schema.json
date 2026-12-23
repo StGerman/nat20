@@ -384,7 +384,7 @@
                     "default": null
                 },
                 "spells_by_level": {
-                    "description": "Spells that are always prepared from each level, e.g. a Cleric domain's\nspells. They don't count against the number of spells the class prepares.",
+                    "description": "Spells that are always prepared from each level, e.g. a Cleric domain's\nspells or the Paladin's Divine Smite. They don't count against the number of\nspells the class prepares.",
                     "type": "object",
                     "additionalProperties": false,
                     "default": {},
@@ -834,7 +834,7 @@
                     "const": "full"
                 },
                 {
-                    "description": "Half spellcasting progression, e.g. Cleric.",
+                    "description": "Half spellcasting progression, rounded up, e.g. Paladin.",
                     "type": "string",
                     "const": "half"
                 },

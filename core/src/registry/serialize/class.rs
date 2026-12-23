@@ -8,7 +8,7 @@ use crate::{
         ability::{Ability, AbilityScoreDistribution},
         class::{Class, SpellcastingRules},
         dice::DieSize,
-        id::{ActionId, ClassId, EffectId, ResourceId, SubclassId},
+        id::{ActionId, ClassId, EffectId, ResourceId, SpellId, SubclassId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -38,6 +38,10 @@ pub struct ClassDefinition {
     pub resources_by_level: HashMap<u8, Vec<ClassResourceDefinition>>,
     pub prompts_by_level: HashMap<u8, Vec<LevelUpPrompt>>,
     pub actions_by_level: HashMap<u8, Vec<ActionId>>,
+    /// Spells the class always has prepared from each level, e.g. the Paladin's
+    /// Divine Smite. They don't count against the number of spells it prepares.
+    #[serde(default)]
+    pub spells_by_level: HashMap<u8, Vec<SpellId>>,
 }
 
 impl From<ClassDefinition> for Class {
@@ -75,6 +79,7 @@ impl From<ClassDefinition> for Class {
             def.prompts_by_level,
             def.actions_by_level,
         )
+        .with_spells_by_level(def.spells_by_level)
     }
 }
 

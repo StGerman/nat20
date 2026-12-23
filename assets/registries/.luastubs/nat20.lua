@@ -101,6 +101,10 @@ function ActionContext:is_unarmed_attack() end
 ---@return boolean
 function ActionContext:is_melee_attack() end
 
+--- An attack made with a Melee weapon, thrown or not, or an Unarmed Strike
+---@return boolean
+function ActionContext:is_melee_weapon_or_unarmed_attack() end
+
 ---@return boolean
 function ActionContext:is_ranged_attack() end
 
@@ -300,6 +304,13 @@ function Event:as_d20_check_performed() end
 ---@param callback fun(result: D20CheckResult, dc: D20CheckDC)
 function Event:with_d20_check(callback) end
 
+--- Returns the entity that rolled the damage, and the roll
+---@return ScriptEntity?, DamageRollResult?
+function Event:as_damage_roll_performed() end
+
+---@param callback fun(result: DamageRollResult)
+function Event:with_damage_roll(callback) end
+
 ---@return ActionData?
 function Event:as_action_requested() end
 
@@ -461,6 +472,15 @@ function EngineState:creatures_within(entity, feet) end
 ---@param entity ScriptEntity
 ---@return string  -- "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan"
 function EngineState:size(entity) end
+
+---@param entity ScriptEntity
+---@return string?  -- e.g. "fiend", "undead"
+function EngineState:creature_type(entity) end
+
+--- The action an event came from, e.g. the attack behind a damage roll
+---@param event Event
+---@return ActionData?
+function EngineState:event_action(event) end
 
 --- Speed in feet with every effect applied
 ---@param entity ScriptEntity

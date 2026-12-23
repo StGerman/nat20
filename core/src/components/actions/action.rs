@@ -467,6 +467,18 @@ impl ActionContext {
         })
     }
 
+    /// An attack made with a Melee weapon, thrown or not, or an Unarmed Strike
+    pub fn is_melee_weapon_or_unarmed_attack(&self) -> bool {
+        self.attack.as_ref().is_some_and(|attack| {
+            matches!(
+                attack.kind,
+                ActionAttackKind::MeleeWeapon
+                    | ActionAttackKind::ThrownWeapon
+                    | ActionAttackKind::Unarmed
+            )
+        })
+    }
+
     pub fn is_ranged_attack(&self) -> bool {
         self.attack.as_ref().is_some_and(|attack| {
             matches!(
