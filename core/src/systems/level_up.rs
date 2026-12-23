@@ -25,7 +25,7 @@ use crate::{
         spells::spellbook::{SpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
-    registry::registry::ClassesRegistry,
+    registry::registry::{BackgroundsRegistry, ClassesRegistry},
     systems::{
         self,
         class::{ClassLevelUpError, SetSubclassError},
@@ -291,6 +291,22 @@ fn resolve_level_up_prompt(
                         systems::actions::add_action(&mut engine_state.world, entity, action_id);
                     }
                     ChoiceItem::Background(background_id) => {
+                        // A Human may already have the background's feat from Versatile
+                        if let Some(background) = BackgroundsRegistry::get(background_id)
+                            && let Err(error) = systems::feats::can_acquire_feat(
+                                &engine_state.world,
+                                entity,
+                                &background.feat,
+                            )
+                        {
+                            return Err(LevelUpPromptError::InvalidDecision {
+                                prompt,
+                                decision: decision.clone(),
+                                message: Some(format!(
+                                    "Background {background_id} grants a feat this creature can't take: {error:?}"
+                                )),
+                            });
+                        }
                         prompts.extend(systems::backgrounds::set_background(
                             engine_state,
                             entity,

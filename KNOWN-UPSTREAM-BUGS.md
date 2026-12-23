@@ -34,6 +34,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | A Cone's area is built from the angle its file states, and upstream's files state 60 degrees (Burning Hands, the Dragonborn's breath), so a 15-foot Cone is 17.3 feet wide at its end; SRD 5.2.1: a Cone's width at any point equals that point's distance from the origin | `components/actions/targeting.rs`, `AreaShape::parry3d_shape` | Seen (review finding 12 on core #141) | Fixed in core #166 |
 | A level 1 character's Hit Points leave out its Constitution modifier: the level sets them before the ability scores are chosen, and nothing sets them again until level 2 | `systems/level_up.rs`, the `AbilityScores` decision | Seen (`class_paladin::a_level_1_paladin_has_the_srd_numbers`) | Fixed in the Paladin's levels 1 and 2 pull request |
 | Multiclass caster levels round down: a level 1 Paladin or Ranger counts as no caster and gets no spell slot; SRD 5.2.1 rounds half casters up | `systems/spells.rs`, `spellcaster_levels` | Seen (`class_paladin::a_level_1_paladin_has_the_srd_numbers`) | Fixed in the Paladin's levels 1 and 2 pull request |
+| A background whose feat the character already has panics (a Human who takes Savage Attacker with Versatile, then Soldier) | `systems/backgrounds.rs`, `set_background` | Read, then Seen as a refusal (`origin_feats::a_background_whose_feat_is_already_taken_is_refused`) | Fixed in the Magic Initiate slots pull request: the level-up refuses the choice |
 
 ## Keeping it current
 

@@ -40,6 +40,15 @@
                 "label": "Versatile: Origin Feat",
                 "options": [
                     {
+                        "feat": "nat20_core::feat.alert"
+                    },
+                    {
+                        "feat": "nat20_core::feat.magic_initiate.cleric"
+                    },
+                    {
+                        "feat": "nat20_core::feat.magic_initiate.wizard"
+                    },
+                    {
                         "feat": "nat20_core::feat.savage_attacker"
                     },
                     {
