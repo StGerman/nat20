@@ -1,5 +1,5 @@
 {
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Spell Scroll; Equipment, Adventuring Gear (cost, weight). Written by core/tests/data/gen_spell_scrolls.py from the spell registry: run it again after a spell is added.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Spell Scroll; Equipment, Adventuring Gear and Scribing Spell Scrolls (cost, weight). Written by core/tests/data/gen_spell_scrolls.py from the spell registry: run it again after a spell is added.",
     "id": "nat20_core::item.spell_scroll_expeditious_retreat",
     "name": "Spell Scroll (Expeditious Retreat)",
     "description": "A sheet of fine paper bearing the words of Expeditious Retreat, a level 1 spell, in a mystical cipher. A creature that has the spell on its spell list can read it to cast the spell, and the scroll crumbles to dust; to anyone else it is unintelligible.",

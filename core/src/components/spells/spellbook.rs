@@ -800,6 +800,16 @@ impl Spellbook {
             .collect()
     }
 
+    /// The highest level of spell the creature can normally cast: the highest
+    /// level of its classes' spell slots, 0 with none
+    pub fn highest_slot_level(&self, resources: &ResourceMap) -> u8 {
+        self.spellcasting_resources()
+            .iter()
+            .map(|resource| Self::max_spell_level(resource, resources))
+            .max()
+            .unwrap_or(0)
+    }
+
     pub fn max_spell_level(spellcasting_resource: &ResourceId, resources: &ResourceMap) -> u8 {
         resources
             .get(spellcasting_resource)

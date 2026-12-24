@@ -6,7 +6,7 @@ use nat20_core::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::action::{ActionContext, AttackRollProvider, SavingThrowProvider},
-        d20::D20CheckDC,
+        d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         id::{ActionId, ItemId, SpellId},
         items::equipment::slots::EquipmentSlot,
         modifier::ModifierSource,
@@ -23,6 +23,7 @@ const WAND: &str = "item.wand_of_magic_missiles";
 const CIRCLET: &str = "item.circlet_of_blasting";
 const MAGIC_MISSILE_SCROLL: &str = "item.spell_scroll_magic_missile";
 const FIRE_BOLT_SCROLL: &str = "item.spell_scroll_fire_bolt";
+const SCORCHING_RAY_SCROLL: &str = "item.spell_scroll_scorching_ray";
 const MAGIC_MISSILE: &str = "spell.magic_missile";
 const SCORCHING_RAY: &str = "spell.scorching_ray";
 const FIRE_BOLT: &str = "spell.fire_bolt";
@@ -320,4 +321,110 @@ fn an_item_that_states_no_numbers_casts_with_its_users() {
         .ability_modifier(&Ability::Intelligence)
         .total();
     assert_eq!(save_dc("wizard"), 10 + intelligence);
+}
+
+/// The reading checks the creature has made: their DCs and whether each passed
+fn reading_checks(scenario: &Scenario, who: &str) -> Vec<(D20CheckDC, bool)> {
+    let entity = scenario.entity(who);
+    scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::D20CheckResolved { actor, result, dc }
+                if actor.id() == entity && matches!(dc, D20CheckDC::Ability { .. }) =>
+            {
+                Some((dc.clone(), result.is_success(dc)))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn attacks_by(scenario: &Scenario, who: &str) -> usize {
+    let entity = scenario.entity(who);
+    scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .filter(|event| {
+            matches!(
+                &event.kind,
+                EventKind::D20CheckPerformed { actor, dc: D20CheckDC::AttackRoll { .. }, .. }
+                    if actor.id() == entity
+            )
+        })
+        .count()
+}
+
+#[test]
+fn a_scroll_of_a_level_the_reader_can_cast_takes_no_reading_check() {
+    let mut scenario = table();
+    scenario.probe("wizard").give_item(MAGIC_MISSILE_SCROLL);
+    cast(
+        &mut scenario,
+        "wizard",
+        MAGIC_MISSILE,
+        MAGIC_MISSILE_SCROLL,
+        1,
+    );
+    assert!(reading_checks(&scenario, "wizard").is_empty());
+}
+
+#[test]
+fn a_scroll_above_the_readers_level_casts_on_a_passed_reading_check() {
+    let mut scenario = table();
+    scenario.probe("wizard").give_item(SCORCHING_RAY_SCROLL);
+    let casts = casts_from(&scenario, "wizard", SCORCHING_RAY, SCORCHING_RAY_SCROLL);
+    assert_eq!(casts.len(), 1);
+    assert_eq!(casts[0].0.spell.as_ref().unwrap().level, 2);
+
+    scenario.probe("wizard").d20_force_outcome(
+        D20CheckKind::Ability(Ability::Intelligence),
+        D20CheckOutcome::Success,
+    );
+    cast(
+        &mut scenario,
+        "wizard",
+        SCORCHING_RAY,
+        SCORCHING_RAY_SCROLL,
+        2,
+    );
+
+    let checks = reading_checks(&scenario, "wizard");
+    assert_eq!(checks.len(), 1);
+    let (D20CheckDC::Ability { ability, dc }, passed) = &checks[0] else {
+        unreachable!()
+    };
+    assert_eq!(*ability, Ability::Intelligence);
+    assert_eq!(dc.total(), 12, "DC 10 plus the spell's level");
+    assert!(passed);
+    assert_eq!(count(&scenario, "wizard", SCORCHING_RAY_SCROLL), 0);
+    // Scorching Ray's three rays, each its own attack roll, at the scroll's +5
+    assert_eq!(attacks_by(&scenario, "wizard"), 3);
+}
+
+#[test]
+fn a_failed_reading_check_loses_the_spell_with_no_other_effect() {
+    let mut scenario = table();
+    scenario.probe("wizard").give_item(SCORCHING_RAY_SCROLL);
+    scenario.probe("wizard").d20_force_outcome(
+        D20CheckKind::Ability(Ability::Intelligence),
+        D20CheckOutcome::Failure,
+    );
+    cast(
+        &mut scenario,
+        "wizard",
+        SCORCHING_RAY,
+        SCORCHING_RAY_SCROLL,
+        2,
+    );
+
+    let checks = reading_checks(&scenario, "wizard");
+    assert_eq!(checks.len(), 1);
+    assert!(!checks[0].1);
+    assert_eq!(count(&scenario, "wizard", SCORCHING_RAY_SCROLL), 0);
+    assert_eq!(attacks_by(&scenario, "wizard"), 0);
 }

@@ -521,11 +521,20 @@
         },
         "D20CheckKindTag": {
             "description": "Auto-generated discriminant enum variants",
-            "type": "string",
-            "enum": [
-                "saving_throw",
-                "skill",
-                "attack_roll"
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "saving_throw",
+                        "skill",
+                        "attack_roll"
+                    ]
+                },
+                {
+                    "description": "An ability check with no skill (SRD 5.2.1, Rules Glossary, Ability Check):\na Spell Scroll's reading check (`systems::d20::ability_check`)",
+                    "type": "string",
+                    "const": "ability"
+                }
             ]
         },
         "DamageOnFailureDefinition": {

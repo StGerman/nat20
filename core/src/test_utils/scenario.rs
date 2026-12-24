@@ -913,15 +913,19 @@ impl ScenarioProbe<'_> {
 
     pub fn d20_force_outcome(&mut self, kind: D20CheckKind, outcome: D20CheckOutcome) -> &mut Self {
         let entity = self.entity();
-        systems::d20::get_mut(&mut self.scenario.engine_state.world, entity, kind)
-            .set_forced_outcome(ModifierSource::Custom("Test outcome".to_string()), outcome);
+        for kind in systems::d20::stored_kinds(kind) {
+            systems::d20::get_mut(&mut self.scenario.engine_state.world, entity, kind)
+                .set_forced_outcome(ModifierSource::Custom("Test outcome".to_string()), outcome);
+        }
         self
     }
 
     pub fn d20_clear_forced_outcome(&mut self, kind: D20CheckKind) -> &mut Self {
         let entity = self.entity();
-        systems::d20::get_mut(&mut self.scenario.engine_state.world, entity, kind)
-            .clear_forced_outcome();
+        for kind in systems::d20::stored_kinds(kind) {
+            systems::d20::get_mut(&mut self.scenario.engine_state.world, entity, kind)
+                .clear_forced_outcome();
+        }
         self
     }
 
@@ -1470,7 +1474,7 @@ impl ScenarioProbe<'_> {
     }
 
     fn get_d20_check(&self, kind: &D20CheckKind) -> D20Check {
-        let mut d20_check = (*systems::d20::get(self.world(), self.entity(), kind.clone())).clone();
+        let mut d20_check = systems::d20::template(self.world(), self.entity(), kind.clone());
 
         systems::effects::effects(self.world(), self.entity()).pre_d20_check(
             &self.scenario.engine_state,

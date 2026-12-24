@@ -256,6 +256,19 @@ impl EffectManager {
             }
             D20CheckKind::Skill(skill) => effect.on_skill_check.get(skill),
             D20CheckKind::AttackRoll(attack_source) => effect.on_attack_roll.get(attack_source),
+            // An effect reaches a plain ability check when it hooks every skill
+            // of the ability (as `"skill": "all"` does), never one skill alone
+            D20CheckKind::Ability(ability) => {
+                let skills = crate::components::skill::Skill::of_ability(*ability);
+                if skills
+                    .iter()
+                    .all(|skill| effect.on_skill_check.contains_key(skill))
+                {
+                    effect.on_skill_check.get(&skills[0])
+                } else {
+                    None
+                }
+            }
         }
     }
 

@@ -1,0 +1,14 @@
+{
+    "source": "Spell Scroll (Level 3)",
+    "carried": {
+        "Scroll, Uncommon": "one plain item per level 3 spell in items/scrolls/ (gen_spell_scrolls.py), rarity uncommon, no weight; worth 300 GP, double the 150 GP to scribe it (Magic Item Rarity, note; Scribing Spell Scrolls)",
+        "If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible": "the entry's `spell_list_only`: offered only to a creature with the spell on a class's list (rule Sc1); a cast from an item needs no components",
+        "If the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect": "systems::item_spells::reading_check: a reader whose highest spell slot is below level 3 makes a plain ability check (D20CheckKind::Ability) with its casting class's ability against DC 13; on a failure the scroll is used up and the spell is not cast",
+        "Casting the spell by reading the scroll requires the spell's normal casting time": "the cast is the spell's own action and cost",
+        "Once the spell is cast, the scroll crumbles to dust": "the entry's `used_up`: the scroll leaves the pack as the cast starts",
+        "Save DC 15, Attack Bonus +7": "the entry's `save_dc` 15 and `attack_bonus` 7"
+    },
+    "dropped": {
+        "If the casting is interrupted, the scroll isn't lost": "core uses the scroll up as the cast starts and has no interrupted cast"
+    }
+}

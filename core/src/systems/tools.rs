@@ -93,7 +93,7 @@ pub fn check_no_event(
         return Err(ToolCheckError::NotCarried(tool_id.clone()));
     }
 
-    let mut check = (*systems::d20::get(&engine_state.world, entity, dc.kind())).clone();
+    let mut check = systems::d20::template(&engine_state.world, entity, dc.kind());
     if let Some(action) = action {
         check.set_action(action.clone());
     }

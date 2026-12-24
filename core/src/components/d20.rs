@@ -150,6 +150,9 @@ pub enum D20CheckKind {
     SavingThrow(SavingThrowKind),
     Skill(Skill),
     AttackRoll(AttackSource),
+    /// An ability check with no skill (SRD 5.2.1, Rules Glossary, Ability Check):
+    /// a Spell Scroll's reading check (`systems::d20::ability_check`)
+    Ability(Ability),
 }
 
 impl D20CheckKind {
@@ -158,6 +161,7 @@ impl D20CheckKind {
             D20CheckKind::SavingThrow(kind) => kind.ability(),
             D20CheckKind::Skill(skill) => Some(skill.ability()),
             D20CheckKind::AttackRoll(_) => None,
+            D20CheckKind::Ability(ability) => Some(*ability),
         }
     }
 }
@@ -479,11 +483,51 @@ impl D20Check {
         Ok(result)
     }
 
+    /// The check of `kind` that has only what this check and every one of
+    /// `others` share: each modifier, Advantage or Disadvantage and forced outcome
+    /// from the same source with the same value, and no proficiency. A plain
+    /// ability check is what every check of the ability's skills shares
+    /// (Poisoned's Disadvantage, a Stone of Good Luck's +1), and not what one
+    /// skill has alone
+    pub fn shared<'a>(
+        &self,
+        kind: D20CheckKind,
+        others: impl IntoIterator<Item = &'a D20Check>,
+    ) -> D20Check {
+        let others: Vec<&D20Check> = others.into_iter().collect();
+        let mut shared = D20Check::new(kind, None);
+        shared.ability = self.ability;
+        for (source, value) in self.modifiers.iter() {
+            if others
+                .iter()
+                .all(|other| other.modifiers.get(source) == Some(value))
+            {
+                shared.modifiers.add_modifier(source.clone(), value.clone());
+            }
+        }
+        for (source, advantage) in self.advantage_tracker.summary() {
+            if others
+                .iter()
+                .all(|other| other.advantage_tracker.summary().get(source) == Some(advantage))
+            {
+                shared.advantage_tracker.add(*advantage, source.clone());
+            }
+        }
+        if others
+            .iter()
+            .all(|other| other.forced_outcome == self.forced_outcome)
+        {
+            shared.forced_outcome = self.forced_outcome.clone();
+        }
+        shared
+    }
+
     pub fn matches_kind(&self, other: &D20CheckKind) -> bool {
         match (&self.kind, other) {
             (D20CheckKind::SavingThrow(a), D20CheckKind::SavingThrow(b)) => a == b,
             (D20CheckKind::Skill(a), D20CheckKind::Skill(b)) => a == b,
             (D20CheckKind::AttackRoll(a), D20CheckKind::AttackRoll(b)) => a == b,
+            (D20CheckKind::Ability(a), D20CheckKind::Ability(b)) => a == b,
             _ => false,
         }
     }
@@ -841,6 +885,11 @@ pub enum D20CheckDC {
         source: AttackSource,
         armor_class: ArmorClass,
     },
+    /// An ability check with no skill against a DC
+    Ability {
+        ability: Ability,
+        dc: ModifierResult,
+    },
 }
 
 impl D20CheckDC {
@@ -851,6 +900,7 @@ impl D20CheckDC {
             }
             D20CheckDC::Skill { skill, .. } => D20CheckKind::Skill(*skill),
             D20CheckDC::AttackRoll { source, .. } => D20CheckKind::AttackRoll(*source),
+            D20CheckDC::Ability { ability, .. } => D20CheckKind::Ability(*ability),
         }
     }
 
@@ -859,6 +909,7 @@ impl D20CheckDC {
             D20CheckDC::SavingThrow { dc, .. } => dc.total(),
             D20CheckDC::Skill { dc, .. } => dc.total(),
             D20CheckDC::AttackRoll { armor_class, .. } => armor_class.total(),
+            D20CheckDC::Ability { dc, .. } => dc.total(),
         }
     }
 }

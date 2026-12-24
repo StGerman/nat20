@@ -581,6 +581,7 @@ impl UserData for D20CheckDC {
             Ok(match this {
                 D20CheckDC::SavingThrow { .. } => None,
                 D20CheckDC::Skill { .. } => None,
+                D20CheckDC::Ability { .. } => None,
                 D20CheckDC::AttackRoll { target, .. } => Some(ScriptEntity::from(target.id())),
             })
         });

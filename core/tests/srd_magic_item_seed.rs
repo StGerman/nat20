@@ -36,8 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Spell Scroll (Level 2)", "ENG-91"),
-    ("Spell Scroll (Level 3)", "ENG-91"),
     ("Boots of Elvenkind", "ITM-11"),
     ("Boots of the Winterlands", "ITM-11"),
     ("Bracers of Archery", "ITM-11"),
@@ -112,6 +110,8 @@ const FAMILIES: &[(&str, &str)] = &[
     ("Mithral Armor", "mithral_armor"),
     ("Spell Scroll (Cantrip)", "spell_scroll_cantrip"),
     ("Spell Scroll (Level 1)", "spell_scroll_level_1"),
+    ("Spell Scroll (Level 2)", "spell_scroll_level_2"),
+    ("Spell Scroll (Level 3)", "spell_scroll_level_3"),
 ];
 
 /// Seed rows that cast once and wait for the next dawn, which core keeps as one
@@ -632,11 +632,22 @@ fn adamantine_armor_turns_a_critical_hit_into_a_normal_hit() {
 /// (`NOT_A_SPELL` in `gen_spell_scrolls.py`)
 const NOT_A_SPELL: &[&str] = &["hex_reapply"];
 
-/// The Spell Scroll family: one scroll for each cantrip and level 1 spell in the
-/// registry, casting it at its level with save DC 13 and +5 to hit, for a
-/// creature with the spell on its list, used up by the cast (rules I4, Sc1)
+/// The Spell Scroll table's row for a level: save DC, attack bonus, rarity
+fn scroll_row(level: u64) -> (u64, u64, &'static str) {
+    match level {
+        0 | 1 => (13, 5, "common"),
+        2 => (13, 5, "uncommon"),
+        3 => (15, 7, "uncommon"),
+        _ => unreachable!("no scroll above level 3 in tier 1"),
+    }
+}
+
+/// The Spell Scroll family: one scroll for each spell of levels 0 to 3 in the
+/// registry, casting it at its level with the Spell Scroll table's save DC and
+/// attack bonus, for a creature with the spell on its list, used up by the cast
+/// (rules I4, Sc1)
 #[test]
-fn every_cantrip_and_level_1_spell_has_its_scroll() {
+fn every_spell_up_to_level_3_has_its_scroll() {
     let mut spells = BTreeMap::new();
     for entry in fs::read_dir(root().join("../assets/registries/spells")).unwrap() {
         let path = entry.unwrap().path();
@@ -646,7 +657,7 @@ fn every_cantrip_and_level_1_spell_has_its_scroll() {
         let spell = read(&path);
         let key = path.file_stem().unwrap().to_str().unwrap().to_string();
         let level = spell["base_level"].as_u64().unwrap();
-        if level <= 1 && !NOT_A_SPELL.contains(&key.as_str()) {
+        if level <= 3 && !NOT_A_SPELL.contains(&key.as_str()) {
             spells.insert(key, level);
         }
     }
@@ -665,13 +676,14 @@ fn every_cantrip_and_level_1_spell_has_its_scroll() {
         };
         let entries = scroll["spells"].as_array().unwrap();
         let entry = &entries[0];
+        let (save_dc, attack_bonus, rarity) = scroll_row(*level);
         let agrees = entries.len() == 1
             && scroll["id"] == format!("nat20_core::item.{id}")
-            && scroll["rarity"] == "common"
+            && scroll["rarity"] == rarity
             && entry["spell"] == format!("nat20_core::spell.{key}")
             && entry["level"] == *level
-            && entry["save_dc"] == 13
-            && entry["attack_bonus"] == 5
+            && entry["save_dc"] == save_dc
+            && entry["attack_bonus"] == attack_bonus
             && entry["spell_list_only"] == true
             && entry["used_up"] == true;
         if !agrees {
@@ -689,5 +701,5 @@ fn every_cantrip_and_level_1_spell_has_its_scroll() {
         errors.len(),
         errors.join("\n")
     );
-    assert!(spells.len() >= 30, "only {} spells", spells.len());
+    assert!(spells.len() >= 40, "only {} spells", spells.len());
 }
