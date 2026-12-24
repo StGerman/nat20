@@ -22,6 +22,7 @@ use crate::{
         effects::effect::EffectInstanceId,
         health::life_state::LifeState,
         id::{ActionId, EntityIdentifier, ItemId},
+        items::attunement::AttunementEnd,
         spells::concentration::ConcentrationInstance,
         time::TurnBoundary,
     },
@@ -122,6 +123,7 @@ impl Event {
             EventKind::MovingOutOfReach { mover, .. } => Some(mover.id()),
             EventKind::EquipmentChanged { entity, .. } => Some(entity.id()),
             EventKind::ItemPickedUp { entity, .. } => Some(entity.id()),
+            EventKind::AttunementChanged { entity, .. } => Some(entity.id()),
         }
     }
 
@@ -281,6 +283,15 @@ pub enum EventKind {
     ItemPickedUp {
         entity: EntityIdentifier,
         item: ItemId,
+    },
+
+    /// A creature attuned to an item, or its attunement ended
+    AttunementChanged {
+        entity: EntityIdentifier,
+        item: ItemId,
+        attuned: bool,
+        /// Why it ended, when it did
+        ended: Option<AttunementEnd>,
     },
 }
 

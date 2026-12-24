@@ -400,6 +400,9 @@ pub fn on_rest_end(
             systems::exhaustion::reduce_after_long_rest(engine_state, entity);
         }
 
+        // An attunement to an item no longer carried ends at the end of any rest
+        systems::attunement::on_rest_end(engine_state, entity);
+
         // Hooks run last so they see the recharged, healed-up creature
         let rest_hooks = systems::effects::effects(&engine_state.world, entity)
             .collect_hooks(|effect| effect.on_rest.as_ref());

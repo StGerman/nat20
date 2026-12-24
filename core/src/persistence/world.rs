@@ -32,6 +32,7 @@ use crate::{
             SubspeciesId,
         },
         items::{
+            attunement::Attunements,
             equipment::{armor::ArmorTrainingMap, loadout::Loadout, weapon::WeaponProficiencyMap},
             inventory::Inventory,
             tool::ToolProficiencyMap,
@@ -245,6 +246,7 @@ saved_components! {
     "tool_proficiencies" => ToolProficiencies(ToolProficiencyMap),
     "inventory" => Inventory(Inventory),
     "loadout" => Loadout(Loadout),
+    "attunements" => Attunements(Attunements),
     "spellbook" => Spellbook(Spellbook),
     "resources" => Resources(ResourceMap),
     "effects" => Effects(EffectManager),

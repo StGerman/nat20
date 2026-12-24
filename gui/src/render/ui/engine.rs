@@ -64,6 +64,7 @@ pub fn event_log_level(event: &Event) -> LogLevel {
         EventKind::ActionResult { .. } => LogLevel::Info,
         EventKind::EquipmentChanged { .. } => LogLevel::Debug,
         EventKind::ItemPickedUp { .. } => LogLevel::Info,
+        EventKind::AttunementChanged { .. } => LogLevel::Info,
     }
 }
 
@@ -287,6 +288,29 @@ impl ImguiRenderableWithContext<&(&EngineState, &LogLevel)> for Event {
                         TextKind::Actor,
                     ),
                     ("picked up".to_string(), TextKind::Normal),
+                    (item.to_string(), TextKind::Details),
+                ])
+                .render(ui);
+            }
+            EventKind::AttunementChanged {
+                entity,
+                item,
+                attuned,
+                ..
+            } => {
+                TextSegments::new(vec![
+                    (
+                        engine_state.entity_name(&entity).to_string(),
+                        TextKind::Actor,
+                    ),
+                    (
+                        if *attuned {
+                            "attuned to".to_string()
+                        } else {
+                            "is no longer attuned to".to_string()
+                        },
+                        TextKind::Normal,
+                    ),
                     (item.to_string(), TextKind::Details),
                 ])
                 .render(ui);

@@ -6,7 +6,10 @@ use strum::Display;
 use uom::si::{f32::Mass, mass::kilogram};
 
 use crate::{
-    components::{id::ItemId, items::money::MonetaryValue},
+    components::{
+        id::ItemId,
+        items::{attunement::AttunementRequirement, money::MonetaryValue},
+    },
     registry::serialize::{item::ItemDefinition, schema::impl_schema_via},
 };
 
@@ -31,6 +34,10 @@ pub struct Item {
     pub weight: Mass,
     pub value: MonetaryValue,
     pub rarity: ItemRarity,
+    /// Who can attune to the item, for an item that requires attunement: its
+    /// effects then work only for a creature attuned to it
+    /// (`systems::attunement`)
+    pub attunement: Option<AttunementRequirement>,
 }
 
 impl Default for Item {
@@ -42,6 +49,7 @@ impl Default for Item {
             weight: Mass::new::<kilogram>(0.0),
             value: MonetaryValue::from_str("0 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         }
     }
 }

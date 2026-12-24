@@ -1,0 +1,8 @@
+{
+    "source": "Cloak of Protection",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.cloak_of_protection: its cloak slot, rarity and `attunement: any`",
+        "You gain a +1 bonus to Armor Class and saving throws while you wear this cloak": "nat20_core::effect.item.cloak_of_protection, which works only while it is worn by a creature attuned to it (tests/attunement.rs)"
+    },
+    "dropped": {}
+}

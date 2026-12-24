@@ -10,7 +10,7 @@ use crate::{
             consumable::ConsumableItem,
             equipment::{
                 armor::{Armor, Shield},
-                equipment::EquipmentItem,
+                equipment::{EquipmentItem, EquipmentKind},
                 slots::{EquipmentSlot, SlotProvider},
                 weapon::Weapon,
             },
@@ -39,13 +39,11 @@ pub enum ItemInstance {
 
 impl ItemInstance {
     pub fn is_equippable(&self) -> bool {
-        matches!(
-            self,
-            ItemInstance::Armor(_)
-                | ItemInstance::Shield(_)
-                | ItemInstance::Weapon(_)
-                | ItemInstance::Equipment(_)
-        )
+        match self {
+            ItemInstance::Armor(_) | ItemInstance::Shield(_) | ItemInstance::Weapon(_) => true,
+            ItemInstance::Equipment(equipment) => equipment.kind != EquipmentKind::Carried,
+            _ => false,
+        }
     }
 
     pub fn effects(&self) -> &[EffectId] {

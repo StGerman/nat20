@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.item.stone_of_good_luck",
+    "kind": "buff",
+    "description": "Stone of Good Luck: +1 to ability checks and saving throws.",
+    "modifiers": [
+        {
+            "skill": "all +1"
+        },
+        {
+            "saving_throw": "all +1"
+        }
+    ]
+}
