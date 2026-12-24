@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.jewelers_tools",
+        "name": "Jeweler's Tools",
+        "description": "Pliers, tweezers, a loupe and small files. Utilize: Discern a gem's value (DC 15).",
+        "weight": "2 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Discern a gem's value",
+            "dc": 15
+        }
+    ]
+}

@@ -113,6 +113,13 @@ pub mod creatures {
                         },
                     ),
                     LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
                         "choice.starting_equipment.soldier",
                         ChoiceItem::Equipment {
                             items: Vec::new(),
@@ -293,6 +300,13 @@ pub mod creatures {
                             ],
                             money: "4 GP".to_string(),
                         },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
                     ),
                     LevelUpDecision::single_choice_with_id(
                         "choice.starting_equipment.soldier",
@@ -491,6 +505,9 @@ pub mod creatures {
                         ChoiceItem::Equipment {
                             items: vec![
                                 (1, ItemId::new("nat20_core", "item.quarterstaff")),
+                                (1, ItemId::new("nat20_core", "item.calligraphers_supplies")),
+                                (1, ItemId::new("nat20_core", "item.book")),
+                                (8, ItemId::new("nat20_core", "item.parchment")),
                                 (1, ItemId::new("nat20_core", "item.robe")),
                             ],
                             money: "8 GP".to_string(),
@@ -844,7 +861,13 @@ pub mod creatures {
                     LevelUpDecision::single_choice_with_id(
                         "choice.starting_equipment.acolyte",
                         ChoiceItem::Equipment {
-                            items: vec![(1, ItemId::new("nat20_core", "item.robe"))],
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.calligraphers_supplies")),
+                                (1, ItemId::new("nat20_core", "item.book")),
+                                (1, ItemId::new("nat20_core", "item.holy_symbol_amulet")),
+                                (10, ItemId::new("nat20_core", "item.parchment")),
+                                (1, ItemId::new("nat20_core", "item.robe")),
+                            ],
                             money: "8 GP".to_string(),
                         },
                     ),

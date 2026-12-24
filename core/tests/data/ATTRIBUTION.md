@@ -28,3 +28,11 @@ same licence and attribution as above. No rules text is included.
 which of core's registry entries carries each entry of a stat block or each feature and table
 column of a class, and which are left out and why; the spells' file says which box brings each
 spell core lacks.
+
+`srd-5.2.1-equipment.json` holds the names, costs, weights and numbers of the SRD 5.2.1's
+equipment: its 38 weapons (damage, properties, mastery), 13 armours (Armor Class, Dexterity cap,
+Strength, Stealth), its adventuring gear, the contents of its 7 packs, its ammunition, its spellcasting
+focuses and its 25 tools (ability, the short phrase and DC of each Utilize use, variants). It comes from
+the SRD 5.2.1's Equipment chapter, under the same licence and attribution as above, by
+`gen_equipment_seed.py` from the same community Markdown conversion. Changes made: weights are in
+ounces and costs in copper pieces, in a JSON layout of our own; no other rules text is included.

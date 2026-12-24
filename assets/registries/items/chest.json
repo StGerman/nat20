@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.chest",
+    "name": "Chest",
+    "description": "A wooden chest that holds up to 12 cubic feet.",
+    "weight": "25 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

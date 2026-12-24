@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.arrows",
+    "name": "Arrows (20)",
+    "description": "A bundle of 20 arrows for a bow, kept in a Quiver.",
+    "weight": "1 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

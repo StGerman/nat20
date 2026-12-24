@@ -6,7 +6,7 @@ use uom::si::{
     angle::{degree, radian},
     f32::{Angle, Length, Mass, Time, Velocity},
     length::{foot, meter},
-    mass::{kilogram, pound},
+    mass::{kilogram, ounce, pound},
     time::{hour, minute, second},
     velocity::{foot_per_second, kilometer_per_hour, meter_per_second, mile_per_hour},
 };
@@ -121,12 +121,15 @@ impl QuantityDimension for MassDim {
     type Quantity = uom::si::f32::Mass;
 
     const SCHEMA_NAME: &'static str = "MassExpression";
-    const SCHEMA_UNITS: &'static str = "`kg`/`kilogram(s)`, `lb`/`pound(s)`";
+    const SCHEMA_UNITS: &'static str = "`kg`/`kilogram(s)`, `lb`/`pound(s)`, `oz`/`ounce(s)`";
 
     fn make_quantity(value: f32, unit_name: &str) -> Result<Self::Quantity, String> {
         match unit_name.to_ascii_lowercase().as_str() {
             "kg" | "kilogram" | "kilograms" => Ok(Mass::new::<kilogram>(value)),
             "lb" | "pound" | "pounds" => Ok(Mass::new::<pound>(value)),
+            // The SRD weighs some gear in fractions of a pound ("1/4 lb."); an
+            // expression is whole numbers, so such an item is weighed in ounces
+            "oz" | "ounce" | "ounces" => Ok(Mass::new::<ounce>(value)),
             other => Err(format!("Unknown mass unit: '{}'", other)),
         }
     }
@@ -331,6 +334,13 @@ mod tests {
 
         assert_eq!(expr.raw, expr_str);
         assert_eq!(expr.unit_name, "kg");
+    }
+
+    #[test]
+    fn mass_in_ounces() {
+        let expr: MassExpressionDefinition = "4 oz".parse().unwrap();
+        let mass = expr.evaluate_without_variables().unwrap();
+        assert!((mass.get::<pound>() - 0.25).abs() < 1e-6);
     }
 
     #[test]

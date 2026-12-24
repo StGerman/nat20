@@ -250,7 +250,21 @@ pub fn unequip(
     }
 }
 
+/// Adds the item and returns its index. A pack adds what it holds instead, and the
+/// index is that of the last item it added (SRD 5.2.1, Equipment: a pack is
+/// carried as its contents)
 pub fn add_item(world: &mut World, entity: Entity, item: ItemId) -> usize {
+    if let Some(ItemInstance::Pack(pack)) = ItemsRegistry::get(&item) {
+        let mut last = None;
+        for (count, content) in &pack.contents {
+            for _ in 0..*count {
+                last = Some(add_item(world, entity, content.clone()));
+            }
+        }
+        if let Some(index) = last {
+            return index;
+        }
+    }
     systems::helpers::get_component_mut::<Inventory>(world, entity).add_item(item)
 }
 

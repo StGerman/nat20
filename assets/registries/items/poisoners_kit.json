@@ -1,0 +1,17 @@
+{
+    "item": {
+        "id": "nat20_core::item.poisoners_kit",
+        "name": "Poisoner's Kit",
+        "description": "Vials, chemicals and tools for making and finding poisons. Utilize: Detect a poisoned object (DC 10).",
+        "weight": "2 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "utilize": [
+        {
+            "description": "Detect a poisoned object",
+            "dc": 10
+        }
+    ]
+}

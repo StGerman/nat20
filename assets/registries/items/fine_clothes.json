@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.fine_clothes",
+    "name": "Fine Clothes",
+    "description": "Clothes of fine cloth, cut for a court, a guild hall or a feast.",
+    "weight": "6 lb",
+    "value": "15 GP",
+    "rarity": "common"
+}

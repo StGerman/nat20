@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.trident",
+        "name": "Trident",
+        "description": "A three-pronged spear, for the hand or a throw.",
+        "weight": "4 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Thrown (6.096 / 18.288 m)",
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

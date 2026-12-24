@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.ring_mail",
+        "name": "Ring Mail",
+        "description": "Leather armour with heavy rings sewn into it.",
+        "weight": "40 lb",
+        "value": "30 GP",
+        "rarity": "common"
+    },
+    "armor_type": "heavy",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

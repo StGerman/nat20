@@ -7,7 +7,7 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponentResult, DamageRollResult, DamageType},
         dice::{DiceSet, DiceSetResult, DieSize},
-        id::{BackgroundId, ClassId, FeatId, ResourceId, SpeciesId},
+        id::{BackgroundId, ClassId, FeatId, ItemId, ResourceId, SpeciesId},
         items::equipment::weapon::WeaponKind,
         level_up::{ChoiceItem, LevelUpPrompt},
         modifier::{ModifierKindResult, ModifierResult, ModifierSource},
@@ -81,6 +81,10 @@ fn human_fighter_decisions() -> Vec<LevelUpDecision> {
                 items: Vec::new(),
                 money: "155 GP".to_string(),
             },
+        ),
+        LevelUpDecision::single_choice_with_id(
+            "choice.tool_proficiency.soldier",
+            ChoiceItem::ToolProficiency(ItemId::new("nat20_core", "item.gaming_set_dice")),
         ),
         LevelUpDecision::single_choice_with_id(
             "choice.starting_equipment.soldier",

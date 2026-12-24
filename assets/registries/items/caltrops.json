@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.caltrops",
+    "name": "Caltrops",
+    "description": "A bag of spiked iron. Spread as a Utilize action, they cover a 5-foot square within 5 feet; a creature that first enters it on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Gathering them up takes 10 minutes.",
+    "weight": "2 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

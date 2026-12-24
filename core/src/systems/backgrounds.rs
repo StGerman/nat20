@@ -54,7 +54,17 @@ pub fn set_background(
         );
     }
 
-    // Set tool proficiencies
+    for tool in &background.tool_proficiencies {
+        systems::tools::set_proficient(
+            &mut engine_state.world,
+            entity,
+            tool.clone(),
+            ModifierSource::Background(background_id.clone()),
+        );
+    }
+    if let Some(choice) = &background.tool_proficiency_choice {
+        prompts.push(LevelUpPrompt::Choice(choice.clone()));
+    }
 
     // Set languages
 

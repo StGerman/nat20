@@ -10,6 +10,9 @@
         "insight",
         "religion"
     ],
+    "tool_proficiencies": [
+        "nat20_core::item.calligraphers_supplies"
+    ],
     "equipment": {
         "id": "choice.starting_equipment.acolyte",
         "label": "Acolyte Starting Equipment",
@@ -17,6 +20,22 @@
             {
                 "equipment": {
                     "items": [
+                        [
+                            1,
+                            "nat20_core::item.calligraphers_supplies"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.book"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.holy_symbol_amulet"
+                        ],
+                        [
+                            10,
+                            "nat20_core::item.parchment"
+                        ],
                         [
                             1,
                             "nat20_core::item.robe"

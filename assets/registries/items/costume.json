@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.costume",
+    "name": "Costume",
+    "description": "Clothes made to look like someone else. Wearing one gives Advantage on ability checks made to pass as the person or kind of person it shows.",
+    "weight": "4 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

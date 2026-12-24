@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.leatherworkers_tools",
+        "name": "Leatherworker's Tools",
+        "description": "A knife, a mallet, an edger and thread. Utilize: Add a design to a leather item (DC 10).",
+        "weight": "5 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Add a design to a leather item",
+            "dc": 10
+        }
+    ]
+}

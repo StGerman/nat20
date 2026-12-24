@@ -34,6 +34,7 @@ use crate::{
         items::{
             equipment::{armor::ArmorTrainingMap, loadout::Loadout, weapon::WeaponProficiencyMap},
             inventory::Inventory,
+            tool::ToolProficiencyMap,
         },
         level::{ChallengeRating, CharacterLevels, ExperienceAwarded, StatedExperience},
         ownership::OwnedBy,
@@ -241,6 +242,7 @@ saved_components! {
     "resistances" => Resistances(DamageResistances),
     "weapon_proficiencies" => WeaponProficiencies(WeaponProficiencyMap),
     "armor_training" => ArmorTraining(ArmorTrainingMap),
+    "tool_proficiencies" => ToolProficiencies(ToolProficiencyMap),
     "inventory" => Inventory(Inventory),
     "loadout" => Loadout(Loadout),
     "spellbook" => Spellbook(Spellbook),

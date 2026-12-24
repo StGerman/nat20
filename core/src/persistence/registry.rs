@@ -23,6 +23,7 @@ use crate::{
                 weapon::{WeaponCategory, WeaponKind, WeaponProficiencyMap},
             },
             inventory::{Inventory, InventoryItemIdentifier, ItemIdFilter},
+            tool::ToolProficiencyMap,
         },
         modifier::{KeyedFlatModifiable, Modifiable, ModifierSource},
         resource::ResourceMap,
@@ -207,7 +208,10 @@ fn missing_policy(reference: &RegistryReference) -> MissingPolicy {
         RegistryReference::Effect(effect_id) => MissingPolicy::Droppable(Box::new({
             let effect_id = effect_id.clone();
             move |engine_state| {
-                for (entity, effect_manager) in engine_state.world.query_mut::<(Entity, &mut EffectManager)>() {
+                for (entity, effect_manager) in engine_state
+                    .world
+                    .query_mut::<(Entity, &mut EffectManager)>()
+                {
                     let mut all_instances_to_remove = HashSet::new();
 
                     for (id, _) in effect_manager
@@ -372,6 +376,9 @@ fn remove_modifier(world: &mut World, source: &ModifierSource) {
         for weapon_category in WeaponCategory::iter() {
             weapon_proficiency.remove_proficient(&weapon_category, source);
         }
+    }
+    for tool_proficiencies in world.query_mut::<&mut ToolProficiencyMap>() {
+        tool_proficiencies.remove_source(source);
     }
     for loadout in world.query_mut::<&mut Loadout>() {
         for weapon_kind in WeaponKind::iter() {

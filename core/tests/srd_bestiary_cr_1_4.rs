@@ -66,9 +66,8 @@ fn cr_1_4_attacks_and_save_actions_match_the_srd() {
 
 /// The radius of a spawned creature's space, as the engine shapes it.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let shape =
-        systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
-            .unwrap();
+    let shape = systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
+        .unwrap();
     shape.shape.as_capsule().unwrap().radius
 }
 

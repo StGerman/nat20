@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.cooks_utensils",
+        "name": "Cook's Utensils",
+        "description": "A pot, knives, forks, a ladle and a stirring spoon. Utilize: Improve food's flavor (DC 10); detect spoiled or poisoned food (DC 15).",
+        "weight": "8 lb",
+        "value": "1 GP",
+        "rarity": "common"
+    },
+    "ability": "wisdom",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Improve food's flavor",
+            "dc": 10
+        },
+        {
+            "description": "detect spoiled or poisoned food",
+            "dc": 15
+        }
+    ]
+}

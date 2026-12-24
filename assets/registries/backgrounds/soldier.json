@@ -10,6 +10,26 @@
         "athletics",
         "intimidation"
     ],
+    "tool_proficiency_choice": {
+        "id": "choice.tool_proficiency.soldier",
+        "label": "Soldier Gaming Set",
+        "options": [
+            {
+                "tool_proficiency": "nat20_core::item.gaming_set_dice"
+            },
+            {
+                "tool_proficiency": "nat20_core::item.gaming_set_dragonchess"
+            },
+            {
+                "tool_proficiency": "nat20_core::item.gaming_set_playing_cards"
+            },
+            {
+                "tool_proficiency": "nat20_core::item.gaming_set_three_dragon_ante"
+            }
+        ],
+        "picks": 1,
+        "allow_duplicates": false
+    },
     "equipment": {
         "id": "choice.starting_equipment.soldier",
         "label": "Soldier Starting Equipment",
@@ -24,6 +44,127 @@
                         [
                             1,
                             "nat20_core::item.shortbow"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.arrows"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.gaming_set_dice"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.healers_kit"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.quiver"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.travelers_clothes"
+                        ]
+                    ],
+                    "money": "14 GP"
+                }
+            },
+            {
+                "equipment": {
+                    "items": [
+                        [
+                            1,
+                            "nat20_core::item.spear"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.shortbow"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.arrows"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.gaming_set_dragonchess"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.healers_kit"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.quiver"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.travelers_clothes"
+                        ]
+                    ],
+                    "money": "14 GP"
+                }
+            },
+            {
+                "equipment": {
+                    "items": [
+                        [
+                            1,
+                            "nat20_core::item.spear"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.shortbow"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.arrows"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.gaming_set_playing_cards"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.healers_kit"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.quiver"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.travelers_clothes"
+                        ]
+                    ],
+                    "money": "14 GP"
+                }
+            },
+            {
+                "equipment": {
+                    "items": [
+                        [
+                            1,
+                            "nat20_core::item.spear"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.shortbow"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.arrows"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.gaming_set_three_dragon_ante"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.healers_kit"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.quiver"
                         ],
                         [
                             1,

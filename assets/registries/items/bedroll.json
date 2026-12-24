@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.bedroll",
+    "name": "Bedroll",
+    "description": "A padded roll to sleep on. It sleeps one Small or Medium creature.",
+    "weight": "7 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

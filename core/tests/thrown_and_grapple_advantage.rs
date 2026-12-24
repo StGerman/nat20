@@ -146,11 +146,7 @@ fn a_thrown_weapon_offers_its_melee_attack_with_its_reach_and_its_thrown_attack(
     let loadout = systems::loadout::loadout(world, bugbear);
     for (slot, thrown) in [(GRAB_HAND, false), (HAMMER_HAND, true)] {
         let context = ActionContext::thrown_weapon(slot);
-        assert_eq!(
-            loadout.is_valid_context(&context),
-            thrown,
-            "{slot:?}"
-        );
+        assert_eq!(loadout.is_valid_context(&context), thrown, "{slot:?}");
     }
     // The thrown form is a ranged weapon attack, the melee form a melee one
     let thrown = ActionContext::thrown_weapon(HAMMER_HAND);
@@ -267,9 +263,7 @@ fn advantage_only_against_a_creature_the_attacker_grapples() {
         .probe("bugbear")
         .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
         .act("action.melee_attack")
-        .context_filter(|context, _| {
-            context.equipped_slot().copied() == Some(GRAB_HAND)
-        })
+        .context_filter(|context, _| context.equipped_slot().copied() == Some(GRAB_HAND))
         .target_entity("fighter")
         .perform();
     scenario.probe("fighter").assert_effect(GRAPPLED);

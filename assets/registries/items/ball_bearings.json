@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.ball_bearings",
+    "name": "Ball Bearings",
+    "description": "A pouch of a thousand tiny metal balls. Spread on the ground as a Utilize action, they cover a 10-foot square, and a creature that enters it must succeed on a DC 10 Dexterity saving throw or fall Prone.",
+    "weight": "2 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

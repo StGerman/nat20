@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.weavers_tools",
+        "name": "Weaver's Tools",
+        "description": "Thread, needles and scraps of cloth. Utilize: Mend a tear in clothing (DC 10); sew a Tiny design (DC 10).",
+        "weight": "5 lb",
+        "value": "1 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Mend a tear in clothing",
+            "dc": 10
+        },
+        {
+            "description": "sew a Tiny design",
+            "dc": 10
+        }
+    ]
+}

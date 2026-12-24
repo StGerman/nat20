@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.tinderbox",
+    "name": "Tinderbox",
+    "description": "Flint, fire steel and tinder. Lighting a Candle, Lamp, Lantern or Torch with it takes a Bonus Action; lighting any other fire takes 1 minute.",
+    "weight": "1 lb",
+    "value": "5 SP",
+    "rarity": "common"
+}

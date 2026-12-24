@@ -245,6 +245,16 @@ fn apply_class_base(
         }
     }
 
+    // Tool proficiencies
+    for tool in class_base.tool_proficiencies.iter() {
+        systems::tools::set_proficient(
+            &mut engine_state.world,
+            entity,
+            tool.clone(),
+            id.modifier_source(),
+        );
+    }
+
     // Armor training
     {
         let armor_training = systems::helpers::get_component_mut::<ArmorTrainingMap>(

@@ -1,0 +1,21 @@
+{
+    "item": {
+        "id": "nat20_core::item.navigators_tools",
+        "name": "Navigator's Tools",
+        "description": "Instruments for finding a way at sea or by the stars. Utilize: Plot a course (DC 10); determine position by stargazing (DC 15).",
+        "weight": "2 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "ability": "wisdom",
+    "utilize": [
+        {
+            "description": "Plot a course",
+            "dc": 10
+        },
+        {
+            "description": "determine position by stargazing",
+            "dc": 15
+        }
+    ]
+}
