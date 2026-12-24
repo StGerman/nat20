@@ -1,0 +1,23 @@
+{
+    "source": "cleric",
+    "columns": {
+        "Channel Divinity": {
+            "resource": "nat20_core::resource.cleric.channel_divinity"
+        }
+    },
+    "entries": {
+        "Spellcasting": "spellcasting",
+        "Divine Order": "choice.divine_order",
+        "Channel Divinity": "nat20_core::action.cleric.divine_spark",
+        "Cleric Subclass": "nat20_core::subclass.cleric.life_domain",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Disciple of Life": "nat20_core::effect.cleric.life_domain.disciple_of_life",
+        "Life Domain Spells": "nat20_core::subclass.cleric.life_domain",
+        "Preserve Life": "nat20_core::action.cleric.life_domain.preserve_life"
+    },
+    "told": {},
+    "dropped": {
+        "Divine Order / Thaumaturge": "new-trades",
+        "Channel Divinity / Turn Undead": "new-trades"
+    }
+}

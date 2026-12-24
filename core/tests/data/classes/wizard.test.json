@@ -1,0 +1,17 @@
+{
+    "source": "wizard",
+    "columns": {},
+    "entries": {
+        "Spellcasting": "spellcasting",
+        "Wizard Subclass": "nat20_core::subclass.wizard.evoker",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Potent Cantrip": "nat20_core::effect.wizard.evoker.potent_cantrip"
+    },
+    "told": {},
+    "dropped": {
+        "Ritual Adept": "new-trades",
+        "Arcane Recovery": "new-trades",
+        "Scholar": "new-trades",
+        "Evocation Savant": "new-trades"
+    }
+}

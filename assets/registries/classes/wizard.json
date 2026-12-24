@@ -35,12 +35,11 @@
         "arcana",
         "medicine",
         "insight",
-        "investigation"
+        "investigation",
+        "nature"
     ],
     "skill_prompts": 2,
-    "armor_proficiencies": [
-        "light"
-    ],
+    "armor_proficiencies": [],
     "weapon_proficiencies": [
         "simple"
     ],
@@ -98,7 +97,11 @@
         "spell_list": [
             "nat20_core::spell.acid_splash",
             "nat20_core::spell.burning_hands",
+            "nat20_core::spell.chill_touch",
             "nat20_core::spell.counterspell",
+            "nat20_core::spell.dancing_lights",
+            "nat20_core::spell.darkness",
+            "nat20_core::spell.detect_magic",
             "nat20_core::spell.expeditious_retreat",
             "nat20_core::spell.false_life",
             "nat20_core::spell.fire_bolt",
@@ -113,6 +116,7 @@
             "nat20_core::spell.misty_step",
             "nat20_core::spell.poison_spray",
             "nat20_core::spell.prestidigitation",
+            "nat20_core::spell.ray_of_enfeeblement",
             "nat20_core::spell.ray_of_frost",
             "nat20_core::spell.ray_of_sickness",
             "nat20_core::spell.scorching_ray",
