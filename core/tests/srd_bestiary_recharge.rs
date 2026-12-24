@@ -435,19 +435,25 @@ fn a_15_foot_cone_is_15_feet_wide_at_its_end() {
     };
     for side in [-1.0, 1.0] {
         assert!(
-            area.shape.contains_point(&area.transform, &feet(14.9, 7.2 * side)),
+            area.shape
+                .contains_point(&area.transform, &feet(14.9, 7.2 * side)),
             "inside the Cone's end, {side}"
         );
         assert!(
-            !area.shape.contains_point(&area.transform, &feet(14.9, 7.9 * side)),
+            !area
+                .shape
+                .contains_point(&area.transform, &feet(14.9, 7.9 * side)),
             "outside the Cone's end, where a 60-degree cone would still reach, {side}"
         );
         assert!(
-            !area.shape.contains_point(&area.transform, &feet(7.5, 4.0 * side)),
+            !area
+                .shape
+                .contains_point(&area.transform, &feet(7.5, 4.0 * side)),
             "halfway out it is 7.5 feet wide, {side}"
         );
         assert!(
-            area.shape.contains_point(&area.transform, &feet(7.5, 3.5 * side)),
+            area.shape
+                .contains_point(&area.transform, &feet(7.5, 3.5 * side)),
             "halfway out, inside, {side}"
         );
     }

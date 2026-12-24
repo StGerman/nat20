@@ -1,0 +1,48 @@
+{
+    "item": {
+        "id": "nat20_core::item.dungeoneers_pack",
+        "name": "Dungeoneer's Pack",
+        "description": "Gear for going underground. It holds: Backpack, Caltrops, Crowbar, 2 x Oil, 10 x Rations, Rope, Tinderbox, 10 x Torch, Waterskin. It is carried as what it holds.",
+        "weight": "55 lb",
+        "value": "12 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.caltrops"
+        ],
+        [
+            1,
+            "nat20_core::item.crowbar"
+        ],
+        [
+            2,
+            "nat20_core::item.oil"
+        ],
+        [
+            10,
+            "nat20_core::item.rations"
+        ],
+        [
+            1,
+            "nat20_core::item.rope"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ],
+        [
+            10,
+            "nat20_core::item.torch"
+        ],
+        [
+            1,
+            "nat20_core::item.waterskin"
+        ]
+    ]
+}

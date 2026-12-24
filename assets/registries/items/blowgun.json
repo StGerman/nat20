@@ -1,0 +1,25 @@
+{
+    "item": {
+        "id": "nat20_core::item.blowgun",
+        "name": "Blowgun",
+        "description": "A hollow tube that shoots Needles with a breath.",
+        "weight": "1 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (7.62 / 30.48 m)",
+        "Loading"
+    ],
+    "damage": [
+        [
+            "1",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

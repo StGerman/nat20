@@ -1,0 +1,52 @@
+{
+    "item": {
+        "id": "nat20_core::item.entertainers_pack",
+        "name": "Entertainer's Pack",
+        "description": "Gear for a travelling performer. It holds: Backpack, Bedroll, Bell, Bullseye Lantern, 3 x Costume, Mirror, 8 x Oil, 9 x Rations, Tinderbox, Waterskin. It is carried as what it holds.",
+        "weight": "936 oz",
+        "value": "40 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.bedroll"
+        ],
+        [
+            1,
+            "nat20_core::item.bell"
+        ],
+        [
+            1,
+            "nat20_core::item.bullseye_lantern"
+        ],
+        [
+            3,
+            "nat20_core::item.costume"
+        ],
+        [
+            1,
+            "nat20_core::item.mirror"
+        ],
+        [
+            8,
+            "nat20_core::item.oil"
+        ],
+        [
+            9,
+            "nat20_core::item.rations"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ],
+        [
+            1,
+            "nat20_core::item.waterskin"
+        ]
+    ]
+}

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.bullseye_lantern",
+    "name": "Bullseye Lantern",
+    "description": "A lantern that burns Oil and casts Bright Light in a 60-foot cone and Dim Light for 60 feet more.",
+    "weight": "2 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

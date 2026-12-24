@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.glassblowers_tools",
+        "name": "Glassblower's Tools",
+        "description": "A blowpipe, a marver, blocks and tweezers. Utilize: Discern what a glass object held in the past 24 hours (DC 15).",
+        "weight": "5 lb",
+        "value": "30 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Discern what a glass object held in the past 24 hours",
+            "dc": 15
+        }
+    ]
+}

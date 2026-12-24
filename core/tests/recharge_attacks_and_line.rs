@@ -259,9 +259,8 @@ fn the_ape_makes_two_fist_attacks() {
 
 /// The radius of a spawned creature's space, as the engine shapes it.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let shape =
-        systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
-            .unwrap();
+    let shape = systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
+        .unwrap();
     shape.shape.as_capsule().unwrap().radius
 }
 

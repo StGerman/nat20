@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.holy_symbol_amulet",
+    "name": "Amulet (Holy Symbol)",
+    "description": "A holy symbol on a chain, worn or held, to channel divine magic. A Cleric or Paladin can use it as a Spellcasting Focus.",
+    "weight": "1 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

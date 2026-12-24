@@ -36,6 +36,25 @@
             },
             "maxItems": 2,
             "minItems": 2
+        },
+        "tool_proficiencies": {
+            "description": "Tools the background makes the character proficient with, by item id",
+            "type": "array",
+            "default": [],
+            "items": {
+                "$ref": "#/definitions/ItemId"
+            }
+        },
+        "tool_proficiency_choice": {
+            "description": "A tool proficiency the player chooses, e.g. the Soldier's one kind of\nGaming Set: a choice of `tool_proficiency` items",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ChoiceSpec"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         }
     },
     "required": [
@@ -214,6 +233,19 @@
                     "additionalProperties": false,
                     "required": [
                         "equipment"
+                    ]
+                },
+                {
+                    "description": "Proficiency with a tool, by the tool's item id (a Soldier's \"one kind of\nGaming Set\")",
+                    "type": "object",
+                    "properties": {
+                        "tool_proficiency": {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "tool_proficiency"
                     ]
                 }
             ]

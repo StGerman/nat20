@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.book",
+    "name": "Book",
+    "description": "A bound book of lore, prayers or tales.",
+    "weight": "5 lb",
+    "value": "25 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,44 @@
+{
+    "item": {
+        "id": "nat20_core::item.scholars_pack",
+        "name": "Scholar's Pack",
+        "description": "Gear for study on the road. It holds: Backpack, Book, Ink, Ink Pen, Lamp, 10 x Oil, 10 x Parchment, Tinderbox. It is carried as what it holds.",
+        "weight": "22 lb",
+        "value": "40 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.book"
+        ],
+        [
+            1,
+            "nat20_core::item.ink"
+        ],
+        [
+            1,
+            "nat20_core::item.ink_pen"
+        ],
+        [
+            1,
+            "nat20_core::item.lamp"
+        ],
+        [
+            10,
+            "nat20_core::item.oil"
+        ],
+        [
+            10,
+            "nat20_core::item.parchment"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ]
+    ]
+}

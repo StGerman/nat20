@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.light_hammer",
+        "name": "Light Hammer",
+        "description": "A small hammer, balanced for the hand or for a throw.",
+        "weight": "2 lb",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Light",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

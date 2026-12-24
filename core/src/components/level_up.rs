@@ -59,6 +59,9 @@ pub enum ChoiceItem {
         items: Vec<(u8, ItemId)>,
         money: String, // e.g., "10 GP"
     },
+    /// Proficiency with a tool, by the tool's item id (a Soldier's "one kind of
+    /// Gaming Set")
+    ToolProficiency(ItemId),
 }
 
 impl ChoiceItem {
@@ -74,6 +77,7 @@ impl ChoiceItem {
             ChoiceItem::Species(_) => "choice.species",
             ChoiceItem::Subspecies(_) => "choice.subspecies",
             ChoiceItem::Equipment { .. } => "choice.equipment",
+            ChoiceItem::ToolProficiency(_) => "choice.tool_proficiency",
         }
     }
 
@@ -86,6 +90,7 @@ impl ChoiceItem {
             ChoiceItem::Class(_) => 3,
             ChoiceItem::Subclass(_) => 4,
             ChoiceItem::Equipment { .. } => 5,
+            ChoiceItem::ToolProficiency(_) => 5,
             ChoiceItem::Action(_) => 6,
             ChoiceItem::Spell(_, _) => 6,
             ChoiceItem::Effect(_) => 7,
@@ -106,6 +111,7 @@ impl std::fmt::Display for ChoiceItem {
             ChoiceItem::Subclass(id) => write!(f, "{}", id),
             ChoiceItem::Species(id) => write!(f, "{}", id),
             ChoiceItem::Subspecies(id) => write!(f, "{}", id),
+            ChoiceItem::ToolProficiency(id) => write!(f, "{}", id),
             ChoiceItem::Equipment { items, money } => {
                 let mut lines: Vec<String> = items
                     .iter()

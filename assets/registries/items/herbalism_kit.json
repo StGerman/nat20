@@ -1,0 +1,17 @@
+{
+    "item": {
+        "id": "nat20_core::item.herbalism_kit",
+        "name": "Herbalism Kit",
+        "description": "Clippers, a mortar and pestle, pouches and vials for herbs. Utilize: Identify a plant (DC 10).",
+        "weight": "3 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "utilize": [
+        {
+            "description": "Identify a plant",
+            "dc": 10
+        }
+    ]
+}

@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::components::{
     ability::Ability,
-    id::{BackgroundId, FeatId, IdProvider},
+    id::{BackgroundId, FeatId, IdProvider, ItemId},
     level_up::ChoiceSpec,
     skill::Skill,
 };
@@ -15,8 +15,13 @@ pub struct Background {
     pub ability_scores: [Ability; 3],
     pub feat: FeatId,
     pub skill_proficiencies: [Skill; 2],
-    // TODO: Not sure what to do with these yet
-    // tool_proficiencies
+    /// Tools the background makes the character proficient with, by item id
+    #[serde(default)]
+    pub tool_proficiencies: Vec<ItemId>,
+    /// A tool proficiency the player chooses, e.g. the Soldier's one kind of
+    /// Gaming Set: a choice of `tool_proficiency` items
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_proficiency_choice: Option<ChoiceSpec>,
     pub equipment: ChoiceSpec,
 }
 

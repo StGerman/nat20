@@ -371,9 +371,8 @@ fn the_cr_4_blocks_see_in_the_dark_as_far_as_the_srd_says() {
 
 /// The radius of `handle`'s body, in meters.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let shape =
-        systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
-            .unwrap();
+    let shape = systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
+        .unwrap();
     shape.shape.as_capsule().unwrap().radius
 }
 

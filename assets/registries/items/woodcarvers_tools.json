@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.woodcarvers_tools",
+        "name": "Woodcarver's Tools",
+        "description": "A knife, a gouge and a small saw. Utilize: Carve a pattern in wood (DC 10).",
+        "weight": "5 lb",
+        "value": "1 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Carve a pattern in wood",
+            "dc": 10
+        }
+    ]
+}

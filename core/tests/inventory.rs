@@ -14,6 +14,15 @@ use nat20_core::{
 fn wizard_scenario() -> Scenario {
     let mut scenario = Scenario::new();
     scenario.spawn_hero("wizard", "hero.wizard").spawn();
+    // Put the Sage's gear aside
+    let wizard = scenario.entity("wizard");
+    while !systems::inventory::remove_item(
+        &mut scenario.engine_state.world,
+        wizard,
+        InventoryItemIdentifier::Index(0),
+    )
+    .is_empty()
+    {}
     // Free the hands, without the quarterstaff ending up in the inventory
     scenario
         .probe("wizard")
@@ -183,7 +192,8 @@ fn inventory_survives_save_and_reload() {
         .spawn_monster("minion", "monster.goblin_minion")
         .spawn();
 
-    let SaveFileSource::Struct(save_file) = scenario.save_to_target(SaveFileTarget::Struct).unwrap()
+    let SaveFileSource::Struct(save_file) =
+        scenario.save_to_target(SaveFileTarget::Struct).unwrap()
     else {
         panic!("Expected save file to be in memory");
     };

@@ -92,6 +92,19 @@ where
         }
     }
 
+    /// Every category with at least one source
+    pub fn categories(&self) -> impl Iterator<Item = &K> {
+        self.map.keys()
+    }
+
+    /// Takes the source away from every category
+    pub fn remove_source(&mut self, source: &ModifierSource) {
+        self.map.retain(|_, sources| {
+            sources.remove(source);
+            !sources.is_empty()
+        });
+    }
+
     pub fn sources(&self, category: &K) -> Option<&HashSet<ModifierSource>> {
         self.map.get(category)
     }

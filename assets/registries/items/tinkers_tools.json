@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.tinkers_tools",
+        "name": "Tinker's Tools",
+        "description": "Hand tools, thread, needles and scraps for mending small things. Utilize: Assemble a Tiny item composed of scrap, which falls apart in 1 minute (DC 20).",
+        "weight": "10 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Assemble a Tiny item composed of scrap, which falls apart in 1 minute",
+            "dc": 20
+        }
+    ]
+}

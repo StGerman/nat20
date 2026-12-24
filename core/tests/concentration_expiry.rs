@@ -9,7 +9,10 @@ const BLESS: &str = "effect.spell.bless";
 #[test]
 fn concentration_ends_when_the_spells_effects_expire() {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("cleric", "hero.cleric").level(2).spawn();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(2)
+        .spawn();
     scenario
         .spawn_hero("fighter", "hero.fighter")
         .level(2)

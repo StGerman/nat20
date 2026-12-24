@@ -116,14 +116,11 @@ pub fn barred(
     context: &ActionContext,
 ) -> Option<String> {
     let world = &engine_state.world;
-    let weapon = context
-        .equipped_slot()
-        .copied()
-        .and_then(|slot| {
-            systems::loadout::loadout(world, actor)
-                .item_in_slot(&slot)
-                .cloned()
-        });
+    let weapon = context.equipped_slot().copied().and_then(|slot| {
+        systems::loadout::loadout(world, actor)
+            .item_in_slot(&slot)
+            .cloned()
+    });
     for (_, manager) in world.query::<(Entity, &EffectManager)>().iter() {
         for instance in manager.values() {
             let Some(bars) = &instance.effect().bars_applier else {

@@ -1,0 +1,56 @@
+{
+    "item": {
+        "id": "nat20_core::item.burglars_pack",
+        "name": "Burglar's Pack",
+        "description": "Gear for getting in where no one asked you. It holds: Backpack, Ball Bearings, Bell, 10 x Candle, Crowbar, Hooded Lantern, 7 x Oil, 5 x Rations, Rope, Tinderbox, Waterskin. It is carried as what it holds.",
+        "weight": "42 lb",
+        "value": "16 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.ball_bearings"
+        ],
+        [
+            1,
+            "nat20_core::item.bell"
+        ],
+        [
+            10,
+            "nat20_core::item.candle"
+        ],
+        [
+            1,
+            "nat20_core::item.crowbar"
+        ],
+        [
+            1,
+            "nat20_core::item.hooded_lantern"
+        ],
+        [
+            7,
+            "nat20_core::item.oil"
+        ],
+        [
+            5,
+            "nat20_core::item.rations"
+        ],
+        [
+            1,
+            "nat20_core::item.rope"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ],
+        [
+            1,
+            "nat20_core::item.waterskin"
+        ]
+    ]
+}

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.holy_symbol_reliquary",
+    "name": "Reliquary (Holy Symbol)",
+    "description": "A small case holding a relic, held to channel divine magic. A Cleric or Paladin can use it as a Spellcasting Focus.",
+    "weight": "2 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

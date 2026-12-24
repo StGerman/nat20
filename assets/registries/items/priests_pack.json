@@ -1,0 +1,40 @@
+{
+    "item": {
+        "id": "nat20_core::item.priests_pack",
+        "name": "Priest's Pack",
+        "description": "Gear for a travelling servant of a faith. It holds: Backpack, Blanket, Holy Water, Lamp, 7 x Rations, Robe, Tinderbox. It is carried as what it holds.",
+        "weight": "29 lb",
+        "value": "33 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.blanket"
+        ],
+        [
+            1,
+            "nat20_core::item.holy_water"
+        ],
+        [
+            1,
+            "nat20_core::item.lamp"
+        ],
+        [
+            7,
+            "nat20_core::item.rations"
+        ],
+        [
+            1,
+            "nat20_core::item.robe"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ]
+    ]
+}

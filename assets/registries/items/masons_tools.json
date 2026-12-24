@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.masons_tools",
+        "name": "Mason's Tools",
+        "description": "A trowel, a hammer, chisels and brushes. Utilize: Chisel a symbol or hole in stone (DC 10).",
+        "weight": "8 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "ability": "strength",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Chisel a symbol or hole in stone",
+            "dc": 10
+        }
+    ]
+}

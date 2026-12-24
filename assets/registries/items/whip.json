@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.whip",
+        "name": "Whip",
+        "description": "A long braided leather lash.",
+        "weight": "3 lb",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Finesse",
+        "Reach"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "slashing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

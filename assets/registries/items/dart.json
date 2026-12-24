@@ -1,0 +1,25 @@
+{
+    "item": {
+        "id": "nat20_core::item.dart",
+        "name": "Dart",
+        "description": "A small weighted point, thrown by hand.",
+        "weight": "4 oz",
+        "value": "5 CP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Finesse",
+        "Thrown (6.096 / 18.288 m)",
+        "Range (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

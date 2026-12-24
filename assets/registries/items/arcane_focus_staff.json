@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.arcane_focus_staff",
+        "name": "Staff (Arcane Focus)",
+        "description": "A carved staff that channels arcane magic. It is also a Quarterstaff. A Sorcerer, Warlock or Wizard can use it as a Spellcasting Focus.",
+        "weight": "4 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "ability": "Strength",
+    "extra_weapon_actions": [],
+    "effects": []
+}

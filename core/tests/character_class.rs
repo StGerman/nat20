@@ -84,6 +84,10 @@ mod tests {
                     },
                 ),
                 LevelUpDecision::single_choice_with_id(
+                    "choice.tool_proficiency.soldier",
+                    ChoiceItem::ToolProficiency(ItemId::new("nat20_core", "item.gaming_set_dice")),
+                ),
+                LevelUpDecision::single_choice_with_id(
                     "choice.starting_equipment.soldier",
                     ChoiceItem::Equipment {
                         items: Vec::new(),

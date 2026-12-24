@@ -1,0 +1,44 @@
+{
+    "item": {
+        "id": "nat20_core::item.explorers_pack",
+        "name": "Explorer's Pack",
+        "description": "Gear for the road and the wild. It holds: Backpack, Bedroll, 2 x Oil, 10 x Rations, Rope, Tinderbox, 10 x Torch, Waterskin. It is carried as what it holds.",
+        "weight": "55 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.backpack"
+        ],
+        [
+            1,
+            "nat20_core::item.bedroll"
+        ],
+        [
+            2,
+            "nat20_core::item.oil"
+        ],
+        [
+            10,
+            "nat20_core::item.rations"
+        ],
+        [
+            1,
+            "nat20_core::item.rope"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ],
+        [
+            10,
+            "nat20_core::item.torch"
+        ],
+        [
+            1,
+            "nat20_core::item.waterskin"
+        ]
+    ]
+}

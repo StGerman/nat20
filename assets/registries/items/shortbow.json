@@ -2,7 +2,7 @@
   "item": {
     "id": "nat20_core::item.shortbow",
     "name": "Shortbow",
-    "description": "A lightweight bMass::new::<pound>(ow,) ideal for quick shots.",
+    "description": "A lightweight bow, ideal for quick shots.",
     "weight": "2 lb",
     "value": "25 GP",
     "rarity": "common"
@@ -10,6 +10,7 @@
   "category": "simple",
   "kind": "ranged",
   "properties": [
+    "Ammunition",
     "Range (24.384 / 97.536 m)",
     "Two-Handed"
   ],

@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.gaming_set_playing_cards",
+        "name": "Gaming Set (Playing cards)",
+        "description": "A deck of playing cards. Utilize: Discern whether someone is cheating (DC 10); win the game (DC 20).",
+        "weight": "0 lb",
+        "value": "5 SP",
+        "rarity": "common"
+    },
+    "ability": "wisdom",
+    "group": "gaming_set",
+    "utilize": [
+        {
+            "description": "Discern whether someone is cheating",
+            "dc": 10
+        },
+        {
+            "description": "win the game",
+            "dc": 20
+        }
+    ]
+}

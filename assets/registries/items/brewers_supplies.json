@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.brewers_supplies",
+        "name": "Brewer's Supplies",
+        "description": "A kettle, hops and tubing for brewing. Utilize: Detect poisoned drink (DC 15); identify alcohol (DC 10).",
+        "weight": "9 lb",
+        "value": "20 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Detect poisoned drink",
+            "dc": 15
+        },
+        {
+            "description": "identify alcohol",
+            "dc": 10
+        }
+    ]
+}

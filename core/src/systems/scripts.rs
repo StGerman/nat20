@@ -265,9 +265,14 @@ pub fn evaluate_healing_hook(
             healing_hook
         )
     });
-    if let Err(err) =
-        ScriptEngine::current().evaluate_healing_hook(script, engine_state, healer, target, action, healing)
-    {
+    if let Err(err) = ScriptEngine::current().evaluate_healing_hook(
+        script,
+        engine_state,
+        healer,
+        target,
+        action,
+        healing,
+    ) {
         error!(
             "Error evaluating healing hook script {:?} for entity {:?}: {:?}",
             healing_hook, healer, err

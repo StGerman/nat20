@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.druidic_focus_yew_wand",
+    "name": "Yew wand (Druidic Focus)",
+    "description": "A wand of yew, carved to channel primal magic. A Druid or Ranger can use it as a Spellcasting Focus.",
+    "weight": "1 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.smiths_tools",
+        "name": "Smith's Tools",
+        "description": "Hammers, tongs, charcoal and rags. Utilize: Pry open a door or container (DC 20).",
+        "weight": "8 lb",
+        "value": "20 GP",
+        "rarity": "common"
+    },
+    "ability": "strength",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Pry open a door or container",
+            "dc": 20
+        }
+    ]
+}
