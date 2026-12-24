@@ -151,6 +151,15 @@
             },
             "uniqueItems": true
         },
+        "tool_proficiencies": {
+            "description": "Tools the class makes the character proficient with, by item id, e.g. the\nRogue's Thieves' Tools",
+            "type": "array",
+            "default": [],
+            "items": {
+                "$ref": "#/definitions/ItemId"
+            },
+            "uniqueItems": true
+        },
         "weapon_proficiencies": {
             "type": "array",
             "items": {
@@ -422,6 +431,19 @@
                     "additionalProperties": false,
                     "required": [
                         "equipment"
+                    ]
+                },
+                {
+                    "description": "Proficiency with a tool, by the tool's item id (a Soldier's \"one kind of\nGaming Set\")",
+                    "type": "object",
+                    "properties": {
+                        "tool_proficiency": {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "tool_proficiency"
                     ]
                 }
             ]

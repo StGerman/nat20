@@ -1,0 +1,25 @@
+{
+    "item": {
+        "id": "nat20_core::item.glaive",
+        "name": "Glaive",
+        "description": "A long pole ending in a single cutting blade.",
+        "weight": "6 lb",
+        "value": "20 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Heavy",
+        "Reach",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d10",
+            "slashing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

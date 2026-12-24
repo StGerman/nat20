@@ -1,0 +1,23 @@
+{
+    "item": {
+        "id": "nat20_core::item.greatclub",
+        "name": "Greatclub",
+        "description": "A heavy length of hardwood, swung with both hands.",
+        "weight": "10 lb",
+        "value": "2 SP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

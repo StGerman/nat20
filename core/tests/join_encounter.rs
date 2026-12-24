@@ -25,7 +25,10 @@ fn set_initiative_bonus(scenario: &mut Scenario, entity: Entity, bonus: i32) {
 /// arrives after it started with the given Initiative bonus
 fn fight_with_reinforcement(bonus: i32) -> (Scenario, EncounterId, [Entity; 3]) {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("fighter", "hero.fighter").level(1).spawn();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(1)
+        .spawn();
     scenario
         .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)

@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.sling",
+        "name": "Sling",
+        "description": "A leather cord and pouch that hurls Sling Bullets.",
+        "weight": "0 lb",
+        "value": "1 SP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

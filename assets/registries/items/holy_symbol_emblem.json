@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.holy_symbol_emblem",
+    "name": "Emblem (Holy Symbol)",
+    "description": "A holy symbol borne on fabric, such as a tabard or a banner, or on a Shield. A Cleric or Paladin can use it as a Spellcasting Focus.",
+    "weight": "0 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

@@ -217,6 +217,19 @@
                     "required": [
                         "equipment"
                     ]
+                },
+                {
+                    "description": "Proficiency with a tool, by the tool's item id (a Soldier's \"one kind of\nGaming Set\")",
+                    "type": "object",
+                    "properties": {
+                        "tool_proficiency": {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "tool_proficiency"
+                    ]
                 }
             ]
         },
@@ -396,6 +409,15 @@
                             }
                         }
                     }
+                },
+                "tool_proficiencies": {
+                    "description": "Tools the (sub)class makes the character proficient with, by item id, e.g.\nthe Rogue's Thieves' Tools. A choice of tools is a `tool_proficiency`\nchoice in `prompts_by_level`",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/ItemId"
+                    },
+                    "uniqueItems": true
                 },
                 "weapon_proficiencies": {
                     "type": "array",

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.crossbow_bolt_case",
+    "name": "Crossbow Bolt Case",
+    "description": "A wooden case that holds up to 20 Bolts.",
+    "weight": "1 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

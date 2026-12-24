@@ -10,6 +10,9 @@
         "stealth",
         "sleight_of_hand"
     ],
+    "tool_proficiencies": [
+        "nat20_core::item.thieves_tools"
+    ],
     "equipment": {
         "id": "choice.starting_equipment.criminal",
         "label": "Criminal Starting Equipment",
@@ -20,6 +23,18 @@
                         [
                             2,
                             "nat20_core::item.dagger"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.thieves_tools"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.crowbar"
+                        ],
+                        [
+                            2,
+                            "nat20_core::item.pouch"
                         ],
                         [
                             1,

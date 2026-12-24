@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.cartographers_tools",
+        "name": "Cartographer's Tools",
+        "description": "Quills, inks, a compass and calipers for making maps. Utilize: Draft a map of a small area (DC 15).",
+        "weight": "6 lb",
+        "value": "15 GP",
+        "rarity": "common"
+    },
+    "ability": "wisdom",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Draft a map of a small area",
+            "dc": 15
+        }
+    ]
+}

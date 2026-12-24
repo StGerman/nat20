@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.mirror",
+    "name": "Mirror",
+    "description": "A small hand mirror of polished steel.",
+    "weight": "8 oz",
+    "value": "5 GP",
+    "rarity": "common"
+}

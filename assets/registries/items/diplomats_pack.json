@@ -1,0 +1,56 @@
+{
+    "item": {
+        "id": "nat20_core::item.diplomats_pack",
+        "name": "Diplomat's Pack",
+        "description": "Gear for a meeting with people of rank. It holds: Chest, Fine Clothes, Ink, 5 x Ink Pen, Lamp, 2 x Map or Scroll Case, 4 x Oil, 5 x Paper, 5 x Parchment, Perfume, Tinderbox. It is carried as what it holds.",
+        "weight": "39 lb",
+        "value": "39 GP",
+        "rarity": "common"
+    },
+    "contents": [
+        [
+            1,
+            "nat20_core::item.chest"
+        ],
+        [
+            1,
+            "nat20_core::item.fine_clothes"
+        ],
+        [
+            1,
+            "nat20_core::item.ink"
+        ],
+        [
+            5,
+            "nat20_core::item.ink_pen"
+        ],
+        [
+            1,
+            "nat20_core::item.lamp"
+        ],
+        [
+            2,
+            "nat20_core::item.map_or_scroll_case"
+        ],
+        [
+            4,
+            "nat20_core::item.oil"
+        ],
+        [
+            5,
+            "nat20_core::item.paper"
+        ],
+        [
+            5,
+            "nat20_core::item.parchment"
+        ],
+        [
+            1,
+            "nat20_core::item.perfume"
+        ],
+        [
+            1,
+            "nat20_core::item.tinderbox"
+        ]
+    ]
+}

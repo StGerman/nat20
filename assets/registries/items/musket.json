@@ -1,0 +1,26 @@
+{
+    "item": {
+        "id": "nat20_core::item.musket",
+        "name": "Musket",
+        "description": "A long firearm, loaded with powder and a bullet for each shot. It fires Firearm Bullets.",
+        "weight": "10 lb",
+        "value": "500 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (12.192 / 36.576 m)",
+        "Loading",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d12",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

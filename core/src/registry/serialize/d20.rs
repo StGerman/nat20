@@ -6,11 +6,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
+        ability::{Ability, AbilityScoreMap},
         actions::action::{
             ActionContext, AttackRollFunction, AttackRollProvider, SavingThrowFunction,
             SavingThrowProvider,
         },
-        ability::{Ability, AbilityScoreMap},
         d20::D20CheckDC,
         id::ClassId,
         modifier::{ModifierMap, ModifierSource},
@@ -139,53 +139,54 @@ impl FromStr for SavingThrowDefinition {
 
         let kind: SavingThrowKind = serde_plain::from_str(parts[1]).unwrap();
 
-        let function =
-            match parts[0] {
-                "weapon_save_dc" => Arc::new({
-                    move |world: &World, entity: Entity, action_context: &ActionContext| {
-                        systems::loadout::loadout(world, entity).saving_throw(
-                            world,
-                            entity,
-                            action_context,
-                            kind,
-                        )
+        let function = match parts[0] {
+            "weapon_save_dc" => Arc::new({
+                move |world: &World, entity: Entity, action_context: &ActionContext| {
+                    systems::loadout::loadout(world, entity).saving_throw(
+                        world,
+                        entity,
+                        action_context,
+                        kind,
+                    )
+                }
+            }) as Arc<SavingThrowFunction>,
+            "spell_save_dc" => Arc::new({
+                move |world: &World, entity: Entity, action_context: &ActionContext| {
+                    systems::helpers::get_component::<Spellbook>(world, entity).saving_throw(
+                        world,
+                        entity,
+                        action_context,
+                        kind,
+                    )
+                }
+            }) as Arc<SavingThrowFunction>,
+            provider if provider.starts_with("ability_save_dc(") => {
+                let ability: Ability = provider
+                    .strip_prefix("ability_save_dc(")
+                    .and_then(|rest| rest.strip_suffix(')'))
+                    .and_then(|ability| serde_plain::from_str(ability).ok())
+                    .ok_or_else(|| format!("Invalid ability in SavingThrowDefinition: {}", s))?;
+                Arc::new({
+                    move |world: &World, entity: Entity, _action_context: &ActionContext| {
+                        ability_saving_throw(world, entity, ability, kind)
                     }
-                }) as Arc<SavingThrowFunction>,
-                "spell_save_dc" => {
-                    Arc::new({
-                        move |world: &World, entity: Entity, action_context: &ActionContext| {
-                            systems::helpers::get_component::<Spellbook>(world, entity)
-                                .saving_throw(world, entity, action_context, kind)
-                        }
-                    }) as Arc<SavingThrowFunction>
-                }
-                provider if provider.starts_with("ability_save_dc(") => {
-                    let ability: Ability = provider
-                        .strip_prefix("ability_save_dc(")
-                        .and_then(|rest| rest.strip_suffix(')'))
-                        .and_then(|ability| serde_plain::from_str(ability).ok())
-                        .ok_or_else(|| format!("Invalid ability in SavingThrowDefinition: {}", s))?;
-                    Arc::new({
-                        move |world: &World, entity: Entity, _action_context: &ActionContext| {
-                            ability_saving_throw(world, entity, ability, kind)
-                        }
-                    }) as Arc<SavingThrowFunction>
-                }
-                provider => {
-                    let class: ClassId = provider
-                        .strip_prefix("spell_save_dc(")
-                        .and_then(|rest| rest.strip_suffix(')'))
-                        .ok_or_else(|| format!("Unknown SavingThrowDefinition: {}", s))?
-                        .parse()
-                        .map_err(|_| format!("Invalid class id in SavingThrowDefinition: {}", s))?;
-                    Arc::new({
-                        move |world: &World, entity: Entity, _action_context: &ActionContext| {
-                            systems::helpers::get_component::<Spellbook>(world, entity)
-                                .class_saving_throw(world, entity, &class, kind)
-                        }
-                    }) as Arc<SavingThrowFunction>
-                }
-            };
+                }) as Arc<SavingThrowFunction>
+            }
+            provider => {
+                let class: ClassId = provider
+                    .strip_prefix("spell_save_dc(")
+                    .and_then(|rest| rest.strip_suffix(')'))
+                    .ok_or_else(|| format!("Unknown SavingThrowDefinition: {}", s))?
+                    .parse()
+                    .map_err(|_| format!("Invalid class id in SavingThrowDefinition: {}", s))?;
+                Arc::new({
+                    move |world: &World, entity: Entity, _action_context: &ActionContext| {
+                        systems::helpers::get_component::<Spellbook>(world, entity)
+                            .class_saving_throw(world, entity, &class, kind)
+                    }
+                }) as Arc<SavingThrowFunction>
+            }
+        };
 
         Ok(Self {
             raw: s.to_string(),

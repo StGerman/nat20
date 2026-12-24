@@ -1,0 +1,21 @@
+{
+    "item": {
+        "id": "nat20_core::item.thieves_tools",
+        "name": "Thieves' Tools",
+        "description": "A file, lock picks, a mirror, scissors and pliers. Utilize: Pick a lock (DC 15); disarm a trap (DC 15).",
+        "weight": "1 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "utilize": [
+        {
+            "description": "Pick a lock",
+            "dc": 15
+        },
+        {
+            "description": "disarm a trap",
+            "dc": 15
+        }
+    ]
+}

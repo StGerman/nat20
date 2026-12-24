@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.firearm_bullets",
+    "name": "Firearm Bullets (10)",
+    "description": "Ten lead bullets with their powder, for a Musket or a Pistol, kept in a Pouch.",
+    "weight": "2 lb",
+    "value": "3 GP",
+    "rarity": "common"
+}

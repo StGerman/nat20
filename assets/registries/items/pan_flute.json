@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.pan_flute",
+        "name": "Pan flute",
+        "description": "A pan flute, a musical instrument. Utilize: Play a known tune (DC 10); improvise a song (DC 15).",
+        "weight": "2 lb",
+        "value": "12 GP",
+        "rarity": "common"
+    },
+    "ability": "charisma",
+    "group": "musical_instrument",
+    "utilize": [
+        {
+            "description": "Play a known tune",
+            "dc": 10
+        },
+        {
+            "description": "improvise a song",
+            "dc": 15
+        }
+    ]
+}

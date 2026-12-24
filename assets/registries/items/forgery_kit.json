@@ -1,0 +1,21 @@
+{
+    "item": {
+        "id": "nat20_core::item.forgery_kit",
+        "name": "Forgery Kit",
+        "description": "Papers, inks, seals and wax for copying documents. Utilize: Mimic 10 or fewer words of someone else's handwriting (DC 15); duplicate a wax seal (DC 20).",
+        "weight": "5 lb",
+        "value": "15 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "utilize": [
+        {
+            "description": "Mimic 10 or fewer words of someone else's handwriting",
+            "dc": 15
+        },
+        {
+            "description": "duplicate a wax seal",
+            "dc": 20
+        }
+    ]
+}

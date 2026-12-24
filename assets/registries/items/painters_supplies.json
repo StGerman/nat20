@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.painters_supplies",
+        "name": "Painter's Supplies",
+        "description": "An easel, canvas, paints and brushes. Utilize: Paint a recognizable image of something you've seen (DC 10).",
+        "weight": "5 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "ability": "wisdom",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Paint a recognizable image of something you've seen",
+            "dc": 10
+        }
+    ]
+}

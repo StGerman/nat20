@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.ink",
+    "name": "Ink",
+    "description": "A one-ounce bottle of ink, enough for about 500 pages.",
+    "weight": "0 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

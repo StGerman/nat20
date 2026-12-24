@@ -16,8 +16,8 @@ use crate::{
         actions::{
             action::{ActionConditionResolution, ActionResultComponent, DamageResult},
             targeting::{
-                EntityFilter, LineOfSight, LineOfSightTrajectory, TargetInstance, TargetingCheck, TargetingError,
-                TargetingKind,
+                EntityFilter, LineOfSight, LineOfSightTrajectory, TargetInstance, TargetingCheck,
+                TargetingError, TargetingKind,
             },
         },
         activity::ActivityState,
@@ -422,15 +422,15 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
         &[EntityFilter::Creatures],
         None,
     )
-        .into_iter()
-        .all(|other| {
-            other == entity
-                || systems::swarm::is_swarm(world, other)
-                || matches!(
-                    engine_state.world.get::<&LifeState>(other).as_deref(),
-                    Ok(LifeState::Dead)
-                )
-        })
+    .into_iter()
+    .all(|other| {
+        other == entity
+            || systems::swarm::is_swarm(world, other)
+            || matches!(
+                engine_state.world.get::<&LifeState>(other).as_deref(),
+                Ok(LifeState::Dead)
+            )
+    })
 }
 
 /// The furthest point along `path` where `entity` could end its move, if any.

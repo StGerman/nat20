@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.quiver",
+    "name": "Quiver",
+    "description": "A quiver that holds up to 20 Arrows.",
+    "weight": "1 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

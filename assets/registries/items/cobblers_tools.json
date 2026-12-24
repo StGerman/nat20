@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.cobblers_tools",
+        "name": "Cobbler's Tools",
+        "description": "A hammer, an awl, a knife and leather for mending shoes. Utilize: Modify footwear to give Advantage on the wearer's next Dexterity (Acrobatics) check (DC 10).",
+        "weight": "5 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Modify footwear to give Advantage on the wearer's next Dexterity (Acrobatics) check",
+            "dc": 10
+        }
+    ]
+}

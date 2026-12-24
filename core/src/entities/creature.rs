@@ -28,6 +28,7 @@ use crate::{
         items::{
             equipment::{armor::ArmorTrainingMap, loadout::Loadout, weapon::WeaponProficiencyMap},
             inventory::Inventory,
+            tool::ToolProficiencyMap,
         },
         level::{ChallengeRating, CharacterLevels},
         resource::ResourceMap,
@@ -84,6 +85,7 @@ pub struct Character {
     pub resistances: DamageResistances,
     pub weapon_proficiencies: WeaponProficiencyMap,
     pub armor_training: ArmorTrainingMap,
+    pub tool_proficiencies: ToolProficiencyMap,
     pub inventory: Inventory,
     pub loadout: Loadout,
     pub spellbook: Spellbook,
@@ -127,6 +129,7 @@ impl Character {
             resistances: DamageResistances::new(),
             armor_training: ArmorTrainingMap::default(),
             weapon_proficiencies: WeaponProficiencyMap::default(),
+            tool_proficiencies: ToolProficiencyMap::default(),
             loadout: Loadout::new(),
             inventory: Inventory::new(),
             spellbook: Spellbook::new(),

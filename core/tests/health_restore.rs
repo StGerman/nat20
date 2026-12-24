@@ -8,7 +8,9 @@ use nat20_core::{
 
 fn captain() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn_monster("guard", "monster.guard_captain").spawn();
+    scenario
+        .spawn_monster("guard", "monster.guard_captain")
+        .spawn();
     scenario
 }
 

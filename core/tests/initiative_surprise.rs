@@ -14,7 +14,10 @@ use nat20_core::{
 
 fn fighter_and_goblin() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("fighter", "hero.fighter").level(1).spawn();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(1)
+        .spawn();
     scenario
         .spawn_monster("goblin", "monster.goblin_warrior")
         .position([1.0, 0.0, 0.0], false)

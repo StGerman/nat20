@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.alchemists_supplies",
+        "name": "Alchemist's Supplies",
+        "description": "Glassware, a burner and reagents for alchemy. Utilize: Identify a substance (DC 15); start a fire (DC 15).",
+        "weight": "8 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "ability": "intelligence",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Identify a substance",
+            "dc": 15
+        },
+        {
+            "description": "start a fire",
+            "dc": 15
+        }
+    ]
+}

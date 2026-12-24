@@ -1,0 +1,17 @@
+{
+    "item": {
+        "id": "nat20_core::item.disguise_kit",
+        "name": "Disguise Kit",
+        "description": "Cosmetics, hair dye and small props for changing a look. Utilize: Apply makeup (DC 10).",
+        "weight": "3 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "ability": "charisma",
+    "utilize": [
+        {
+            "description": "Apply makeup",
+            "dc": 10
+        }
+    ]
+}

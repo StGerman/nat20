@@ -169,9 +169,8 @@ fn charger_and_fighter(monster: &str, x: f32) -> Scenario {
 
 /// The radius of a spawned creature's space, as the engine shapes it.
 fn radius(scenario: &Scenario, handle: &str) -> f32 {
-    let shape =
-        systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
-            .unwrap();
+    let shape = systems::geometry::get_shape(&scenario.engine_state.world, scenario.entity(handle))
+        .unwrap();
     shape.shape.as_capsule().unwrap().radius
 }
 
