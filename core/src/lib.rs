@@ -1,6 +1,5 @@
 extern crate rand;
 extern crate strum;
-extern crate uuid;
 
 // Crates whose types appear in this crate's public API, re-exported so dependents name them
 // through `nat20_core::<crate>` and always get the versions core was built with.
@@ -8,6 +7,7 @@ pub use hecs;
 pub use parry3d;
 pub use rerecast;
 pub use uom;
+pub use uuid;
 
 pub mod components;
 pub mod engine;
