@@ -19,32 +19,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Barrel", "ITM-10"),
-    ("Basket", "ITM-10"),
-    ("Block and Tackle", "ITM-10"),
-    ("Bottle, Glass", "ITM-10"),
-    ("Bucket", "ITM-10"),
-    ("Chain", "ITM-10"),
-    ("Climber's Kit", "ITM-10"),
-    ("Component Pouch", "ITM-10"),
-    ("Flask", "ITM-10"),
-    ("Grappling Hook", "ITM-10"),
-    ("Jug", "ITM-10"),
-    ("Ladder", "ITM-10"),
-    ("Lock", "ITM-10"),
-    ("Magnifying Glass", "ITM-10"),
-    ("Map", "ITM-10"),
-    ("Pole", "ITM-10"),
-    ("Pot, Iron", "ITM-10"),
-    ("Ram, Portable", "ITM-10"),
-    ("Sack", "ITM-10"),
-    ("Shovel", "ITM-10"),
-    ("Signal Whistle", "ITM-10"),
-    ("Spikes, Iron", "ITM-10"),
-    ("Spyglass", "ITM-10"),
-    ("String", "ITM-10"),
-    ("Tent", "ITM-10"),
-    ("Vial", "ITM-10"),
 ];
 
 /// Gear rows that name a family, whose members are the rows of their own table

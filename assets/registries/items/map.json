@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.map",
+    "name": "Map",
+    "description": "A map of a place. Consulting an accurate one gives +5 to Wisdom (Survival) checks to find your way there.",
+    "weight": "0 oz",
+    "value": "1 GP",
+    "rarity": "common"
+}

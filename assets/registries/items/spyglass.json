@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.spyglass",
+    "name": "Spyglass",
+    "description": "A brass spyglass. Through it things look twice their size.",
+    "weight": "1 lb",
+    "value": "1000 GP",
+    "rarity": "common"
+}

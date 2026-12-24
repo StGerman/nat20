@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.tent",
+    "name": "Tent",
+    "description": "A canvas tent that sleeps two Small or Medium creatures.",
+    "weight": "20 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

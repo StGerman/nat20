@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.bucket",
+    "name": "Bucket",
+    "description": "A bucket. It holds up to half a cubic foot.",
+    "weight": "2 lb",
+    "value": "5 CP",
+    "rarity": "common"
+}

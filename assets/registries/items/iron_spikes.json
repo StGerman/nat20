@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.iron_spikes",
+    "name": "Iron Spikes",
+    "description": "Ten iron spikes. Hammering one into wood, earth or the like with a blunt object is a Utilize action, to jam a door shut or to tie a rope or chain to.",
+    "weight": "5 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

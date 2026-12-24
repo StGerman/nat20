@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.chain",
+    "name": "Chain",
+    "description": "Ten feet of heavy chain. Wrapping it around an unwilling creature within 5 feet that is Grappled, Incapacitated or Restrained is a Utilize action and a DC 13 Strength (Athletics) check. A creature whose legs are bound has the Restrained condition until it escapes, which takes an action and a DC 18 Dexterity (Acrobatics) check; bursting the chain takes an action and a DC 20 Strength (Athletics) check.",
+    "weight": "10 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

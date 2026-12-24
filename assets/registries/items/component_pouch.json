@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.component_pouch",
+    "name": "Component Pouch",
+    "description": "A watertight pouch of small compartments that holds the free Material components of your spells.",
+    "weight": "2 lb",
+    "value": "25 GP",
+    "rarity": "common"
+}

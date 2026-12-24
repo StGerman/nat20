@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.string",
+    "name": "String",
+    "description": "Ten feet of string. Tying a knot in it is a Utilize action.",
+    "weight": "0 oz",
+    "value": "1 SP",
+    "rarity": "common"
+}
