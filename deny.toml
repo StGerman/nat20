@@ -48,6 +48,12 @@ crate = "nat20_core"
 expression = "MIT"
 license-files = []
 
+# Upstream's multiplayer crate, like core: in his MIT repository, with no licence field of its own
+[[licenses.clarify]]
+crate = "nat20_net"
+expression = "MIT"
+license-files = []
+
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
