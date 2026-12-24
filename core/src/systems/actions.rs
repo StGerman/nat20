@@ -603,6 +603,9 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
     systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, action_data.actor.id())
         .begin_action();
 
+    // An attack of the Attack action with a Light weapon leaves the other hand its extra attack
+    systems::light::after_attack(engine_state, action_data);
+
     let phases = action.perform(engine_state, action_data);
 
     start_execution(engine_state, action, action_data.clone(), phases);
