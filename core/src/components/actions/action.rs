@@ -98,6 +98,10 @@ pub struct Action {
     /// The charge the action moves its actor in, through the creatures on its
     /// line (the Centaur Trooper's Trampling Charge)
     pub charge: Option<super::charge::ChargeDefinition>,
+    /// The charges the action spends from the item in its context (the Pipes of
+    /// Haunting's one): it is offered only while that many are left
+    /// (`systems::charges`)
+    pub item_charges: Option<u32>,
 }
 
 impl Action {

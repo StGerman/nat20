@@ -10,6 +10,7 @@ use crate::{
         id::{ActionId, EffectId, ItemId},
         items::{
             attunement::AttunementRequirement,
+            charges::ChargesDefinition,
             equipment::{
                 armor::{Armor, ArmorDexterityBonus, ArmorType, Shield},
                 weapon::{
@@ -43,6 +44,10 @@ pub struct ItemDefinition {
     /// to it; what its base gives (a shield's +2) needs none
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attunement: Option<AttunementRequirement>,
+    /// The charges it holds: `max`, what it regains at dawn, the d20 roll that
+    /// destroys it when its last charge is spent
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charges: Option<ChargesDefinition>,
 }
 
 impl From<ItemDefinition> for Item {
@@ -58,6 +63,7 @@ impl From<ItemDefinition> for Item {
             value: def.value,
             rarity: def.rarity,
             attunement: def.attunement,
+            charges: def.charges,
         }
     }
 }

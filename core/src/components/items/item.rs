@@ -8,7 +8,9 @@ use uom::si::{f32::Mass, mass::kilogram};
 use crate::{
     components::{
         id::ItemId,
-        items::{attunement::AttunementRequirement, money::MonetaryValue},
+        items::{
+            attunement::AttunementRequirement, charges::ChargesDefinition, money::MonetaryValue,
+        },
     },
     registry::serialize::{item::ItemDefinition, schema::impl_schema_via},
 };
@@ -38,6 +40,9 @@ pub struct Item {
     /// effects then work only for a creature attuned to it
     /// (`systems::attunement`)
     pub attunement: Option<AttunementRequirement>,
+    /// The charges it holds, for an item whose actions spend them
+    /// (`systems::charges`)
+    pub charges: Option<ChargesDefinition>,
 }
 
 impl Default for Item {
@@ -50,6 +55,7 @@ impl Default for Item {
             value: MonetaryValue::from_str("0 GP").unwrap(),
             rarity: ItemRarity::Common,
             attunement: None,
+            charges: None,
         }
     }
 }

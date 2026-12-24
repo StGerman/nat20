@@ -334,6 +334,7 @@ mod tests {
                 entity_directory: EntityCensus::default(),
                 geometry: String::new(),
                 ambient_light: Default::default(),
+                item_charges: Default::default(),
                 path: Default::default(),
                 references: Default::default(),
             }),

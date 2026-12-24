@@ -57,13 +57,14 @@
                     "type": "object",
                     "properties": {
                         "saving_throw": {
-                            "description": "`<dc provider>;<ability>` where the DC provider is `spell_save_dc`, `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), e.g. `spell_save_dc;dexterity`.",
+                            "description": "`<dc provider>;<ability>` where the DC provider is `spell_save_dc`, `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), or a number for a DC the source states (an item's \"DC 15\"), e.g. `spell_save_dc;dexterity`.",
                             "type": "string",
                             "examples": [
                                 "spell_save_dc;dexterity",
                                 "weapon_save_dc;constitution",
                                 "spell_save_dc(nat20_core::class.cleric);constitution",
-                                "ability_save_dc(constitution);dexterity"
+                                "ability_save_dc(constitution);dexterity",
+                                "15;wisdom"
                             ]
                         }
                     },
@@ -914,6 +915,21 @@
                     "description": "A creature attuned to an item, or its attunement ended",
                     "type": "string",
                     "const": "attunement_changed"
+                },
+                {
+                    "description": "An item's action spent its charges",
+                    "type": "string",
+                    "const": "charges_spent"
+                },
+                {
+                    "description": "At dawn an item regained charges, by its roll if it has one",
+                    "type": "string",
+                    "const": "charges_regained"
+                },
+                {
+                    "description": "Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it\nis destroyed and leaves its holder",
+                    "type": "string",
+                    "const": "last_charge_rolled"
                 }
             ]
         },

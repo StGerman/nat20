@@ -1,4 +1,5 @@
 pub mod attunement;
+pub mod charges;
 pub mod consumable;
 pub mod equipment;
 pub mod inventory;

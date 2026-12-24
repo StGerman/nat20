@@ -207,6 +207,12 @@ pub enum ActionUsabilityError {
     },
     VariantError(VariantUsabilityError),
     ReactionError(ReactionUsabilityError),
+    /// The item in the action's context has fewer charges left than the action
+    /// spends
+    NotEnoughCharges {
+        item: crate::components::id::ItemId,
+        left: u32,
+    },
 }
 
 // TODO: Not sure if this is the best way to handle skipping checks. All the call
@@ -287,6 +293,16 @@ pub fn action_usable(
 
     if !action.contexts.is_empty() && !action.contexts.contains(action_context) {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+    }
+
+    if let Some(cost) = action.item_charges
+        && let Some(item) = action_context.carried_item()
+        && !systems::charges::can_spend(engine_state, item, cost)
+    {
+        return Err(ActionUsabilityError::NotEnoughCharges {
+            item: item.clone(),
+            left: systems::charges::left(engine_state, item).unwrap_or(0),
+        });
     }
 
     if let Some(item) = action_context.carried_item()
@@ -618,10 +634,20 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
         );
     }
 
-    // A consumable is used up as its action starts
+    // A consumable is used up as its action starts; an item with charges spends
+    // them, and may be destroyed by its last
     if let Some(item) = action_data.context.carried_item() {
-        let spent = systems::inventory::spent_item(item);
-        systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &spent);
+        if systems::inventory::is_consumable(item) {
+            let spent = systems::inventory::spent_item(item);
+            systems::inventory::use_up_item(
+                &mut engine_state.world,
+                action_data.actor.id(),
+                &spent,
+            );
+        }
+        if let Some(cost) = action.item_charges {
+            systems::charges::spend(engine_state, action_data.actor.id(), item, cost);
+        }
     }
 
     // The walk before this action is what a charge rider on it reads; a later

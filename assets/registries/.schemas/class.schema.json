@@ -547,15 +547,24 @@
             }
         },
         "DieSize": {
-            "type": "string",
-            "enum": [
-                "d4",
-                "d6",
-                "d8",
-                "d10",
-                "d12",
-                "d20",
-                "d100"
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "d4",
+                        "d6",
+                        "d8",
+                        "d10",
+                        "d12",
+                        "d20",
+                        "d100"
+                    ]
+                },
+                {
+                    "description": "\"1d3\" (the Pipes of Haunting's charges): a d6 halved, rounded up, which has\nthe odds of a three-sided die",
+                    "type": "string",
+                    "const": "d3"
+                }
             ]
         },
         "EffectId": {

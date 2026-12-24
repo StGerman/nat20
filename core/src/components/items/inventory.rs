@@ -279,27 +279,38 @@ impl Inventory {
 /// Each consumable carried grants its action, once per distinct item, in the
 /// action's context for that item. Using the last one removes the action.
 impl ActionProvider for Inventory {
-    fn actions(&self, _world: &World, _entity: Entity) -> ActionMap {
+    fn actions(&self, world: &World, entity: Entity) -> ActionMap {
         let mut action_map = ActionMap::new();
 
         for (index, item_id) in self.items.iter().enumerate() {
             if self.items[..index].contains(item_id) {
                 continue;
             }
-            let Some(ItemInstance::Consumable(consumable)) = ItemsRegistry::get(item_id) else {
-                continue;
+            // A consumable's action, and the actions of a magic item that works
+            // while carried (for a creature attuned to it, if it needs that)
+            let action_ids = match ItemsRegistry::get(item_id) {
+                Some(ItemInstance::Consumable(consumable)) => vec![consumable.action.clone()],
+                Some(ItemInstance::Equipment(equipment))
+                    if equipment.kind == EquipmentKind::Carried
+                        && systems::attunement::works_for(world, entity, item_id) =>
+                {
+                    equipment.actions.clone()
+                }
+                _ => continue,
             };
-            let Some(action) = systems::actions::get_action(&consumable.action) else {
-                continue;
-            };
-            for context in &action.contexts {
-                if context.carried_item() == Some(item_id) {
-                    systems::actions::add_action_to_map(
-                        &mut action_map,
-                        &consumable.action,
-                        context,
-                        &action.resource_cost,
-                    );
+            for action_id in &action_ids {
+                let Some(action) = systems::actions::get_action(action_id) else {
+                    continue;
+                };
+                for context in &action.contexts {
+                    if context.carried_item() == Some(item_id) {
+                        systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &action.resource_cost,
+                        );
+                    }
                 }
             }
         }

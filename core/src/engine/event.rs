@@ -124,6 +124,9 @@ impl Event {
             EventKind::EquipmentChanged { entity, .. } => Some(entity.id()),
             EventKind::ItemPickedUp { entity, .. } => Some(entity.id()),
             EventKind::AttunementChanged { entity, .. } => Some(entity.id()),
+            EventKind::ChargesSpent { entity, .. } => Some(entity.id()),
+            EventKind::ChargesRegained { .. } => None,
+            EventKind::LastChargeRolled { entity, .. } => Some(entity.id()),
         }
     }
 
@@ -292,6 +295,33 @@ pub enum EventKind {
         attuned: bool,
         /// Why it ended, when it did
         ended: Option<AttunementEnd>,
+    },
+
+    /// An item's action spent its charges
+    ChargesSpent {
+        entity: EntityIdentifier,
+        item: ItemId,
+        spent: u32,
+        /// How many are left of the item's
+        left: u32,
+    },
+
+    /// At dawn an item regained charges, by its roll if it has one
+    ChargesRegained {
+        item: ItemId,
+        roll: Option<DiceSetResult>,
+        regained: u32,
+        left: u32,
+    },
+
+    /// Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it
+    /// is destroyed and leaves its holder
+    LastChargeRolled {
+        entity: EntityIdentifier,
+        item: ItemId,
+        roll: DiceSetResult,
+        destroyed_on: u32,
+        destroyed: bool,
     },
 }
 

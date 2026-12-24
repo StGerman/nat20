@@ -72,6 +72,10 @@ pub struct ActionDefinition {
     /// Trooper's Trampling Charge); see [`crate::components::actions::charge`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub charge: Option<crate::components::actions::charge::ChargeDefinition>,
+    /// The charges the action spends from the item in its context; it is
+    /// offered only while that many are left
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_charges: Option<u32>,
 }
 
 impl ActionKindDefinition {
@@ -237,6 +241,7 @@ impl From<ActionDefinition> for Action {
                 .target_usability
                 .map(|target_usability| target_usability.function()),
             charge: value.charge,
+            item_charges: value.item_charges,
         }
     }
 }

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.item.pipes_of_haunting_immunity",
+    "kind": "buff",
+    "description": "Immune to the tune of these Pipes of Haunting for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of Haunting: \"A creature that succeeds on its save is immune to the effect of these pipes for 24 hours.\" Laid by the rider on effect.item.pipes_of_haunting with the piper as its applier; the tune skips a creature that has it from that piper (an inverted condition filter by_actor), which stands in for \"these pipes\" while core keeps no item instances. Data only."
+}

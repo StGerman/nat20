@@ -1739,6 +1739,21 @@
                     "description": "A creature attuned to an item, or its attunement ended",
                     "type": "string",
                     "const": "attunement_changed"
+                },
+                {
+                    "description": "An item's action spent its charges",
+                    "type": "string",
+                    "const": "charges_spent"
+                },
+                {
+                    "description": "At dawn an item regained charges, by its roll if it has one",
+                    "type": "string",
+                    "const": "charges_regained"
+                },
+                {
+                    "description": "Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it\nis destroyed and leaves its holder",
+                    "type": "string",
+                    "const": "last_charge_rolled"
                 }
             ]
         },
