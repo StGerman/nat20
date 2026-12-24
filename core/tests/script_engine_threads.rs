@@ -1,8 +1,8 @@
-//! The script engine is process-wide, so engines on several threads share it (one engine per
-//! test thread in a test binary, for one). The Wolf's Bite result hook runs inside Lua and knocks
-//! its target Prone, which collects reactions and so reads usability modules from the cache while
-//! holding the Lua lock. Reading a cached module from outside Lua must not hold the cache lock
-//! while it waits for the Lua lock, or the two threads deadlock.
+//! Engines on several threads run scripts at once (one engine per test thread in a test binary,
+//! for one, and one per game in the table). Each thread now has its own script engine; this test
+//! stays from when they shared one, whose cache and Lua locks deadlocked: the Wolf's Bite result
+//! hook runs inside Lua and knocks its target Prone, which collects reactions and so loads
+//! usability modules from inside a script.
 
 extern crate nat20_core;
 

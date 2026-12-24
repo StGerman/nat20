@@ -26,7 +26,7 @@ use nat20_core::{
     },
     engine::event::EventKind,
     systems::{self, time::RestKind},
-    test_utils::scenario::Scenario,
+    test_utils::{players::HOST, scenario::Scenario},
 };
 
 const MELEE_ATTACK_ROLL: D20CheckKind =
@@ -661,7 +661,7 @@ fn the_glare_s_fear_lasts_until_the_end_of_the_mummy_s_next_turn() {
     // Played by the test, so the mummy's turn ends when the test says
     scenario
         .spawn_monster("attacker", "monster.mummy")
-        .player_controlled()
+        .owner(Some(HOST))
         .position([1.0, 0.0, 0.0], false)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();

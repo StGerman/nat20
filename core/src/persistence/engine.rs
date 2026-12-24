@@ -1,6 +1,7 @@
 use std::{
     collections::HashMap,
     fs::File,
+    mem,
     path::{Path, PathBuf},
 };
 
@@ -16,6 +17,7 @@ use crate::{
         event::{EventDispatcher, EventLog},
         geometry::{GeometrySourceError, WorldGeometry, WorldGeometrySource},
         prompt::PromptManager,
+        session::Session,
     },
     persistence::{
         self,
@@ -35,15 +37,7 @@ pub fn save_engine_state<'engine>(
 ) -> Result<SaveFileSource, EngineSaveBlocker> {
     can_save(engine_state)?;
 
-    let save_file = SaveFileRef {
-        world: &engine_state.world,
-        event_log: &engine_state.event_log,
-        entity_directory: &engine_state.entity_census,
-        encounters: &engine_state.encounters,
-        prompts: &engine_state.prompts,
-        geometry: engine_state.geometry.identifier.clone(),
-        ambient_light: engine_state.ambient_light,
-    };
+    let save_file = SaveFileRef::from(engine_state);
 
     match target.into() {
         SaveFileTarget::Path(path_buf) => {
@@ -69,6 +63,24 @@ pub fn save_engine_state<'engine>(
     }
 }
 
+/// The contents of a save file, but possibly from the middle of an action, which can't
+/// be resumed after loading it. Only good enough for a replica.
+pub(crate) fn serialize_unchecked(engine_state: &EngineState) -> serde_json::Result<String> {
+    serde_json::to_string(&SaveFileRef::from(engine_state))
+}
+
+/// Everything about loading a save that the player may have to decide on, without
+/// actually loading it. Nothing is dropped yet, so load the result with the same policy.
+pub fn read_save_file(
+    save_file_source: impl Into<SaveFileSource>,
+    policy: LoadPolicy,
+) -> Result<SaveFile, EngineLoadBlocker> {
+    let save_file = SaveFile::try_from(save_file_source.into())?;
+    Ok(persistence::registry::validate_registry_references(
+        save_file, policy,
+    )?)
+}
+
 /// Loads the engine state from the specified [`SaveFileSource`].
 /// The `policy` parameter determines how registry references are validated.
 /// Returns the reconstructed [`EngineState`] if successful.
@@ -76,12 +88,26 @@ pub fn load_engine_state(
     save_file_source: impl Into<SaveFileSource>,
     policy: LoadPolicy,
 ) -> Result<EngineState, EngineLoadBlocker> {
-    let save_file = persistence::registry::validate_registry_references(
-        SaveFile::try_from(save_file_source.into())?,
-        policy,
-    )?;
+    let mut save_file = read_save_file(save_file_source, policy)?;
+    let references = mem::take(&mut save_file.references);
 
-    let mut engine_state = EngineState {
+    let mut engine_state = build_engine_state(save_file)?;
+    if policy == LoadPolicy::DropDroppable {
+        persistence::registry::drop_missing_references(&mut engine_state, &references);
+    }
+    register_end_conditions(&mut engine_state);
+    Ok(engine_state)
+}
+
+/// The counterpart of [`serialize_unchecked`]. Whoever made the original has already
+/// decided what to do about missing content, and a replica has to show the same world.
+/// It's never updated, so it doesn't need any listeners either.
+pub(crate) fn load_unchecked(json: &str) -> Result<EngineState, EngineLoadBlocker> {
+    build_engine_state(serde_json::from_str(json)?)
+}
+
+fn build_engine_state(save_file: SaveFile) -> Result<EngineState, EngineLoadBlocker> {
+    Ok(EngineState {
         world: save_file.world,
         geometry: WorldGeometry::try_from(WorldGeometrySource::Cached {
             identifier: save_file.geometry.clone(),
@@ -92,9 +118,12 @@ pub fn load_engine_state(
         event_dispatcher: EventDispatcher::default(),
         entity_census: save_file.entity_directory,
         ambient_light: save_file.ambient_light,
-    };
+        session: Session::default(),
+    })
+}
 
-    // End condition listeners are closures, so the dispatcher can't be saved
+/// The listeners are closures, so the dispatcher can't be saved
+fn register_end_conditions(engine_state: &mut EngineState) {
     let entities: Vec<_> = engine_state
         .world
         .query::<(Entity, &EffectManager)>()
@@ -102,10 +131,8 @@ pub fn load_engine_state(
         .map(|(entity, _)| entity)
         .collect();
     for entity in entities {
-        systems::effects::register_all_end_conditions(&mut engine_state, entity);
+        systems::effects::register_all_end_conditions(engine_state, entity);
     }
-
-    Ok(engine_state)
 }
 
 /// A reference to the current engine state for serialization purposes.
@@ -121,6 +148,20 @@ struct SaveFileRef<'engine> {
     entity_directory: &'engine EntityCensus,
     geometry: String,
     ambient_light: LightLevel,
+}
+
+impl<'engine> From<&'engine EngineState> for SaveFileRef<'engine> {
+    fn from(engine_state: &'engine EngineState) -> Self {
+        Self {
+            world: &engine_state.world,
+            event_log: &engine_state.event_log,
+            entity_directory: &engine_state.entity_census,
+            encounters: &engine_state.encounters,
+            prompts: &engine_state.prompts,
+            geometry: engine_state.geometry.identifier.clone(),
+            ambient_light: engine_state.ambient_light,
+        }
+    }
 }
 
 pub enum SaveFileTarget {
@@ -188,12 +229,17 @@ pub struct SaveFile {
     pub references: ReferenceMap,
 }
 
+#[derive(Serialize, Deserialize)]
 pub enum SaveFileSource {
     Path(PathBuf),
     // TODO: It is only the registry references stored in the `references` field
     // on the SaveFile that are actually validated, so if the World is modified
     // such that it refers to some different registry entries, those aren't
     // actually validated during the load process.
+    //
+    // Not serializable for the same reason: `references` would be lost on the
+    // way, so missing content would pass validation.
+    #[serde(skip)]
     Struct(SaveFile),
     String(String),
 }
@@ -242,6 +288,18 @@ where
 impl From<SaveFile> for SaveFileSource {
     fn from(save_file: SaveFile) -> Self {
         SaveFileSource::Struct(save_file)
+    }
+}
+
+impl std::fmt::Debug for SaveFileSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SaveFileSource::Path(path) => f.debug_struct("Path").field("path", path).finish(),
+            SaveFileSource::Struct(_) => write!(f, "Struct(...)"),
+            SaveFileSource::String(string) => {
+                f.debug_struct("String").field("string", string).finish()
+            }
+        }
     }
 }
 

@@ -1,5 +1,13 @@
+use std::collections::BTreeMap;
+
 use hecs::Entity;
-use nat20_core::engine::engine_state::EngineState;
+use nat20_core::{
+    engine::{
+        command::{CharacterCommand, Command, PlayerId},
+        engine_state::EngineState,
+    },
+    systems,
+};
 use strum::IntoEnumIterator;
 
 use crate::{
@@ -9,13 +17,14 @@ use crate::{
             ImguiRenderableMutWithContext, ImguiRenderableWithContext, render_uniform_buttons,
         },
     },
-    windows::creature_debug::CreatureDebugWindow,
+    windows::{creature_debug::CreatureDebugWindow, multiplayer::player_label},
 };
 
 pub enum CreatureRightClickState {
     MainMenu,
     InspectCreature(CreatureRenderMode),
     DebugCreature(CreatureDebugWindow),
+    TransferControl,
 }
 
 pub struct CreatureRightClickWindow {
@@ -32,11 +41,35 @@ impl CreatureRightClickWindow {
     }
 }
 
-impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureRightClickWindow {
-    fn render_mut_with_context(&mut self, ui: &imgui::Ui, engine_state: &mut EngineState) {
+impl
+    ImguiRenderableMutWithContext<(
+        &EngineState,
+        &mut Vec<Command>,
+        &BTreeMap<PlayerId, String>,
+        PlayerId,
+    )> for CreatureRightClickWindow
+{
+    fn render_mut_with_context(
+        &mut self,
+        ui: &imgui::Ui,
+        (engine_state, commands, players, player): (
+            &EngineState,
+            &mut Vec<Command>,
+            &BTreeMap<PlayerId, String>,
+            PlayerId,
+        ),
+    ) {
+        let others: Vec<_> = players.iter().filter(|(id, _)| **id != player).collect();
+        let can_transfer = !others.is_empty()
+            && systems::control::controller(engine_state, self.entity) == Some(player);
+
         match &mut self.state {
             CreatureRightClickState::MainMenu => {
-                if let Some(index) = render_uniform_buttons(ui, ["Inspect", "Debug"]) {
+                let mut labels = vec!["Inspect", "Debug"];
+                if can_transfer {
+                    labels.push("Give to");
+                }
+                if let Some(index) = render_uniform_buttons(ui, labels) {
                     match index {
                         0 => {
                             self.state = CreatureRightClickState::InspectCreature(
@@ -48,6 +81,7 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureRightClickWindo
                                 CreatureDebugWindow::new(self.entity),
                             );
                         }
+                        2 => self.state = CreatureRightClickState::TransferControl,
                         _ => {}
                     }
                 }
@@ -68,10 +102,29 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureRightClickWindo
                 ui.separator();
 
                 self.entity
-                    .render_with_context(ui, (engine_state, render_mode));
+                    .render_with_context(ui, (engine_state, &*render_mode));
             }
             CreatureRightClickState::DebugCreature(debug_gui) => {
-                debug_gui.render_mut_with_context(ui, engine_state);
+                debug_gui.render_mut_with_context(ui, (engine_state, commands, players));
+            }
+            CreatureRightClickState::TransferControl => {
+                // Either can change while this is open
+                if !can_transfer {
+                    ui.close_current_popup();
+                    return;
+                }
+                ui.separator_with_text("Give to");
+                let labels: Vec<_> = others
+                    .iter()
+                    .map(|(id, name)| player_label(**id, name))
+                    .collect();
+                if let Some(index) = render_uniform_buttons(ui, &labels) {
+                    commands.push(Command::Character(CharacterCommand::TransferControl {
+                        entity: self.entity,
+                        player: *others[index].0,
+                    }));
+                    ui.close_current_popup();
+                }
             }
         }
     }

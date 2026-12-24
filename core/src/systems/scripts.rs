@@ -16,7 +16,7 @@ use crate::{
     },
     engine::{action_prompt::ActionData, engine_state::EngineState, event::Event},
     registry::registry::ScriptsRegistry,
-    scripts::{script::ScriptError, script_engine::SCRIPT_ENGINE},
+    scripts::{script::ScriptError, script_engine::ScriptEngine},
     systems::time::RestKind,
 };
 
@@ -35,7 +35,7 @@ pub fn evaluate_reaction_trigger(
             reaction_trigger
         )
     });
-    match SCRIPT_ENGINE.evaluate_reaction_trigger(script, engine_state, reactor, event) {
+    match ScriptEngine::current().evaluate_reaction_trigger(script, engine_state, reactor, event) {
         Ok(result) => result,
         Err(err) => {
             error!(
@@ -59,7 +59,7 @@ pub fn evaluate_event_filter(
             event_filter
         )
     });
-    match SCRIPT_ENGINE.evaluate_event_filter(script, event, applier, target) {
+    match ScriptEngine::current().evaluate_event_filter(script, event, applier, target) {
         Ok(result) => result,
         Err(err) => {
             error!(
@@ -79,7 +79,9 @@ pub fn evaluate_reaction_body(
 ) {
     let script = ScriptsRegistry::get(reaction_body)
         .unwrap_or_else(|| panic!("Reaction script not found in registry: {:?}", reaction_body));
-    if let Err(err) = SCRIPT_ENGINE.evaluate_reaction_body(script, engine_state, reaction, event) {
+    if let Err(err) =
+        ScriptEngine::current().evaluate_reaction_body(script, engine_state, reaction, event)
+    {
         error!(
             "Error evaluating reaction body script {:?} for reactor {:?}: {:?}",
             reaction_body,
@@ -102,9 +104,13 @@ pub fn evaluate_action_payload(
             action_payload
         )
     });
-    if let Err(err) =
-        SCRIPT_ENGINE.evaluate_action_payload(script, engine_state, action, target, resolution)
-    {
+    if let Err(err) = ScriptEngine::current().evaluate_action_payload(
+        script,
+        engine_state,
+        action,
+        target,
+        resolution,
+    ) {
         error!(
             "Error evaluating action payload script {:?} for target {:?}: {:?}",
             action_payload, target, err
@@ -126,7 +132,7 @@ pub fn evaluate_resource_cost_hook(
             resource_cost_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_resource_cost_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_resource_cost_hook(
         script,
         engine_state,
         entity,
@@ -152,7 +158,7 @@ pub fn evaluate_action_hook(
             action_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_action_hook(script, engine_state, action) {
+    if let Err(err) = ScriptEngine::current().evaluate_action_hook(script, engine_state, action) {
         error!(
             "Error evaluating action hook script {:?}: {:?}",
             action_hook, err
@@ -173,7 +179,7 @@ pub fn evaluate_action_result_hook(
         )
     });
     if let Err(err) =
-        SCRIPT_ENGINE.evaluate_action_result_hook(script, engine_state, action, results)
+        ScriptEngine::current().evaluate_action_result_hook(script, engine_state, action, results)
     {
         error!(
             "Error evaluating action result hook script {:?}: {:?}",
@@ -195,7 +201,7 @@ pub fn evaluate_armor_class_hook(
         )
     });
     if let Err(err) =
-        SCRIPT_ENGINE.evaluate_armor_class_hook(script, engine_state, entity, armor_class)
+        ScriptEngine::current().evaluate_armor_class_hook(script, engine_state, entity, armor_class)
     {
         error!(
             "Error evaluating armor class hook script {:?} for entity {:?}: {:?}",
@@ -212,7 +218,9 @@ pub fn evaluate_speed_hook(
 ) {
     let script = ScriptsRegistry::get(speed_hook)
         .unwrap_or_else(|| panic!("Speed hook script not found in registry: {:?}", speed_hook));
-    if let Err(err) = SCRIPT_ENGINE.evaluate_speed_hook(script, engine_state, entity, speed) {
+    if let Err(err) =
+        ScriptEngine::current().evaluate_speed_hook(script, engine_state, entity, speed)
+    {
         error!(
             "Error evaluating speed hook script {:?} for entity {:?}: {:?}",
             speed_hook, entity, err
@@ -232,7 +240,7 @@ pub fn evaluate_damage_on_failure_hook(
             damage_on_failure_hook
         )
     });
-    SCRIPT_ENGINE
+    ScriptEngine::current()
         .evaluate_damage_on_failure_hook(script, engine_state, actor, action)
         .unwrap_or_else(|err| {
             error!(
@@ -258,7 +266,7 @@ pub fn evaluate_healing_hook(
         )
     });
     if let Err(err) =
-        SCRIPT_ENGINE.evaluate_healing_hook(script, engine_state, healer, target, action, healing)
+        ScriptEngine::current().evaluate_healing_hook(script, engine_state, healer, target, action, healing)
     {
         error!(
             "Error evaluating healing hook script {:?} for entity {:?}: {:?}",
@@ -281,7 +289,7 @@ pub fn evaluate_effect_lifetime_hook(
             effect_lifetime_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_effect_lifetime_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_effect_lifetime_hook(
         script,
         engine_state,
         applier,
@@ -308,7 +316,7 @@ pub fn evaluate_d20_ability_hook(
             ability_hook
         )
     });
-    match SCRIPT_ENGINE.evaluate_d20_ability_hook(script, engine_state, entity, check) {
+    match ScriptEngine::current().evaluate_d20_ability_hook(script, engine_state, entity, check) {
         Ok(result) => result,
         Err(err) => {
             error!(
@@ -332,7 +340,9 @@ pub fn evaluate_d20_check_hook(
             check_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_d20_check_hook(script, engine_state, entity, check) {
+    if let Err(err) =
+        ScriptEngine::current().evaluate_d20_check_hook(script, engine_state, entity, check)
+    {
         error!(
             "Error evaluating d20 check hook script {:?} for entity {:?}: {:?}",
             check_hook, entity, err
@@ -352,7 +362,9 @@ pub fn evaluate_d20_result_hook(
             result_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_d20_result_hook(script, engine_state, entity, result) {
+    if let Err(err) =
+        ScriptEngine::current().evaluate_d20_result_hook(script, engine_state, entity, result)
+    {
         error!(
             "Error evaluating d20 result hook script {:?} for entity {:?}: {:?}",
             result_hook, entity, err
@@ -374,7 +386,7 @@ pub fn evaluate_damage_roll_hook(
             damage_roll_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_damage_roll_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_damage_roll_hook(
         script,
         engine_state,
         entity,
@@ -403,7 +415,7 @@ pub fn evaluate_damage_roll_result_hook(
             damage_roll_result_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_damage_roll_result_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_damage_roll_result_hook(
         script,
         engine_state,
         entity,
@@ -433,7 +445,7 @@ pub fn evaluate_pre_damage_mitigation_hook(
             pre_damage_mitigation_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_pre_damage_mitigation_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_pre_damage_mitigation_hook(
         script,
         engine_state,
         entity,
@@ -463,7 +475,7 @@ pub fn evaluate_post_damage_mitigation_hook(
             damage_mitigation_hook
         )
     });
-    if let Err(err) = SCRIPT_ENGINE.evaluate_post_damage_mitigation_hook(
+    if let Err(err) = ScriptEngine::current().evaluate_post_damage_mitigation_hook(
         script,
         engine_state,
         entity,
@@ -488,7 +500,7 @@ pub fn evaluate_death_hook(
     let script = ScriptsRegistry::get(death_hook)
         .unwrap_or_else(|| panic!("Death hook script not found in registry: {:?}", death_hook));
     if let Err(err) =
-        SCRIPT_ENGINE.evaluate_death_hook(script, engine_state, victim, killer, applier)
+        ScriptEngine::current().evaluate_death_hook(script, engine_state, victim, killer, applier)
     {
         error!(
             "Error evaluating death hook script {:?} for entity {:?}: {:?}",
@@ -510,9 +522,13 @@ pub fn evaluate_pre_death_hook(
             script_id
         )
     });
-    if let Err(err) =
-        SCRIPT_ENGINE.evaluate_pre_death_hook(script, engine_state, victim, killer, applier)
-    {
+    if let Err(err) = ScriptEngine::current().evaluate_pre_death_hook(
+        script,
+        engine_state,
+        victim,
+        killer,
+        applier,
+    ) {
         error!(
             "Error evaluating pre-death hook script {:?} for entity {:?}: {:?}",
             script_id, victim, err
@@ -528,7 +544,8 @@ pub fn evaluate_rest_hook(
 ) {
     let script = ScriptsRegistry::get(script_id)
         .unwrap_or_else(|| panic!("Rest hook script not found in registry: {:?}", script_id));
-    if let Err(err) = SCRIPT_ENGINE.evaluate_rest_hook(script, engine_state, entity, kind) {
+    if let Err(err) = ScriptEngine::current().evaluate_rest_hook(script, engine_state, entity, kind)
+    {
         error!(
             "Error evaluating rest hook script {:?} for entity {:?}: {:?}",
             script_id, entity, err
@@ -543,7 +560,8 @@ pub fn evaluate_turn_start_hook(
 ) {
     let script = ScriptsRegistry::get(script_id)
         .unwrap_or_else(|| panic!("Turn start hook script not found: {:?}", script_id));
-    if let Err(err) = SCRIPT_ENGINE.evaluate_turn_start_hook(script, engine_state, entity) {
+    if let Err(err) = ScriptEngine::current().evaluate_turn_start_hook(script, engine_state, entity)
+    {
         error!(
             "Error evaluating turn start hook script {:?} for entity {:?}: {:?}",
             script_id, entity, err
@@ -564,7 +582,7 @@ pub fn evaluate_action_usability(
             action_usability
         )
     });
-    match SCRIPT_ENGINE.evaluate_action_usability(
+    match ScriptEngine::current().evaluate_action_usability(
         script,
         engine_state,
         entity,
@@ -589,7 +607,7 @@ pub fn evaluate_action_usability_hook(
             action_usability_hook
         )
     });
-    match SCRIPT_ENGINE.evaluate_action_usability_hook(
+    match ScriptEngine::current().evaluate_action_usability_hook(
         script,
         engine_state,
         entity,
@@ -615,7 +633,7 @@ pub fn evaluate_target_usability(
             target_usability
         )
     });
-    match SCRIPT_ENGINE.evaluate_target_usability(
+    match ScriptEngine::current().evaluate_target_usability(
         script,
         engine_state,
         entity,
@@ -650,9 +668,14 @@ pub fn evaluate_attacked_hook(
             attacked_hook
         )
     });
-    if let Err(err) =
-        SCRIPT_ENGINE.evaluate_attacked_hook(script, engine_state, effect, victim, attacker, check)
-    {
+    if let Err(err) = ScriptEngine::current().evaluate_attacked_hook(
+        script,
+        engine_state,
+        effect,
+        victim,
+        attacker,
+        check,
+    ) {
         error!(
             "Error evaluating attacked hook script {:?} for victim {:?}: {:?}",
             attacked_hook, victim, err

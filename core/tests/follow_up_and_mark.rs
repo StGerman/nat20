@@ -27,7 +27,7 @@ use nat20_core::{
     },
     engine::event::EventKind,
     systems,
-    test_utils::scenario::Scenario,
+    test_utils::{players::HOST, scenario::Scenario},
 };
 
 const PRONE: &str = "effect.condition.prone";
@@ -201,7 +201,7 @@ fn worgs() -> Scenario {
     for (handle, x) in [("attacker", 2.0), ("packmate", -2.0)] {
         scenario
             .spawn_monster(handle, "monster.worg")
-            .player_controlled()
+            .owner(Some(HOST))
             .position([x, 0.0, 0.0], false)
             .time_mode(TimeMode::TurnBased { encounter_id: None })
             .spawn();
@@ -323,7 +323,7 @@ fn an_attack_on_the_web_holding_the_target_leaves_its_mark() {
     let mut scenario = worgs();
     scenario
         .spawn_monster("spider", "monster.giant_spider")
-        .player_controlled()
+        .owner(Some(HOST))
         .position([0.0, 0.0, 2.0], false)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();

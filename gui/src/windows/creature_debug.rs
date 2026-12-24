@@ -1,26 +1,28 @@
-use std::u32;
+use std::{collections::BTreeMap, iter, u32};
 
 use hecs::Entity;
 use nat20_core::{
     components::{
-        ai::PlayerControlledTag,
         d20::D20CheckDC,
         damage::DamageRollResult,
-        level::CharacterLevels,
         modifier::{ModifierKindResult, ModifierResult, ModifierSource},
         resource::RechargeRule,
         saving_throw::SavingThrowKind,
         skill::Skill,
         time::{EntityClock, TimeStep, TurnBoundary},
     },
-    engine::engine_state::EngineState,
+    engine::{
+        command::{Command, DebugCommand, HostCommand, PlayerId},
+        engine_state::EngineState,
+    },
     systems::{self, geometry::Pose, time::RestKind},
 };
 use parry3d::na::UnitQuaternion;
 use strum::IntoEnumIterator;
 
-use crate::render::ui::utils::{
-    ImguiRenderableMutWithContext, render_uniform_buttons_with_padding,
+use crate::{
+    render::ui::utils::{ImguiRenderableMutWithContext, render_uniform_buttons_with_padding},
+    windows::multiplayer::player_label,
 };
 
 pub enum CreatureDebugState {
@@ -34,7 +36,7 @@ pub enum CreatureDebugState {
         dc_value: i32,
     },
     Clock,
-    TogglePlayerControl,
+    AssignOwner,
     MoveTo {
         starting_pose: Pose,
         target_pose: Pose,
@@ -63,8 +65,18 @@ impl CreatureDebugWindow {
     }
 }
 
-impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
-    fn render_mut_with_context(&mut self, ui: &imgui::Ui, engine_state: &mut EngineState) {
+impl ImguiRenderableMutWithContext<(&EngineState, &mut Vec<Command>, &BTreeMap<PlayerId, String>)>
+    for CreatureDebugWindow
+{
+    fn render_mut_with_context(
+        &mut self,
+        ui: &imgui::Ui,
+        (engine_state, commands, players): (
+            &EngineState,
+            &mut Vec<Command>,
+            &BTreeMap<PlayerId, String>,
+        ),
+    ) {
         match &mut self.state {
             CreatureDebugState::MainMenu => {
                 if let Some(index) = render_uniform_buttons_with_padding(
@@ -74,7 +86,7 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                         "Health",
                         "Restore All Resources",
                         "Clock (Advance Time)",
-                        "Toggle Player Control",
+                        "Change Owner",
                         "Saving Throw",
                         "Skill Check",
                         "Move To",
@@ -84,7 +96,9 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                 ) {
                     match index {
                         0 => {
-                            engine_state.despawn(self.creature).ok();
+                            commands.push(Command::Debug(DebugCommand::Despawn {
+                                entity: self.creature,
+                            }));
                             ui.close_current_popup();
                         }
                         1 => {
@@ -94,18 +108,17 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                             };
                         }
                         2 => {
-                            systems::resources::recharge(
-                                &mut engine_state.world,
-                                self.creature,
-                                &RechargeRule::Daily,
-                            );
+                            commands.push(Command::Debug(DebugCommand::RechargeResources {
+                                entity: self.creature,
+                                rule: RechargeRule::Daily,
+                            }));
                             ui.close_current_popup();
                         }
                         3 => {
                             self.state = CreatureDebugState::Clock;
                         }
                         4 => {
-                            self.state = CreatureDebugState::TogglePlayerControl;
+                            self.state = CreatureDebugState::AssignOwner;
                         }
                         5 => {
                             self.state = CreatureDebugState::Check {
@@ -150,7 +163,10 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                     .build();
                 ui.same_line();
                 if ui.button("Heal") {
-                    systems::health::heal(&mut engine_state.world, self.creature, *healing_amount);
+                    commands.push(Command::Debug(DebugCommand::Heal {
+                        entity: self.creature,
+                        amount: *healing_amount,
+                    }));
                 }
 
                 ui.input_int("Damage Amount", damage_amount)
@@ -165,13 +181,12 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                         ModifierKindResult::Flat(*damage_amount),
                     );
                     damage_roll_result.recalculate_total();
-                    systems::health::damage(
-                        engine_state,
-                        self.creature,
-                        &mut damage_roll_result,
-                        None,
-                        None,
-                    );
+                    commands.push(Command::Debug(DebugCommand::Damage {
+                        entity: self.creature,
+                        damage: damage_roll_result,
+                        action: None,
+                        resolution: None,
+                    }));
                 }
 
                 width_token.end();
@@ -205,8 +220,10 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                                 ModifierKindResult::Flat(*dc_value),
                             )]),
                         };
-                        let event = systems::d20::check(engine_state, self.creature, &dc);
-                        engine_state.process_event(event);
+                        commands.push(Command::Debug(DebugCommand::D20Check {
+                            entity: self.creature,
+                            dc,
+                        }));
                         ui.close_current_popup();
                     }
                 }
@@ -236,8 +253,10 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                                 ModifierKindResult::Flat(*dc_value),
                             )]),
                         };
-                        let event = systems::d20::check(engine_state, self.creature, &dc);
-                        engine_state.process_event(event);
+                        commands.push(Command::Debug(DebugCommand::D20Check {
+                            entity: self.creature,
+                            dc,
+                        }));
                         ui.close_current_popup();
                     }
                 }
@@ -265,14 +284,13 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                 ) {
                     match index {
                         0 => {
-                            systems::time::advance_time(
-                                engine_state,
-                                self.creature,
-                                TimeStep::TurnBoundary {
+                            commands.push(Command::Debug(DebugCommand::TimeStep {
+                                entity: self.creature,
+                                time_step: TimeStep::TurnBoundary {
                                     entity: self.creature,
                                     boundary: TurnBoundary::Start,
                                 },
-                            );
+                            }));
                         }
                         1 | 2 => {
                             let rest_kind = match index {
@@ -280,14 +298,10 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                                 2 => RestKind::Long,
                                 _ => unreachable!(),
                             };
-                            // A refused rest (such as a second Long Rest too soon) does nothing
-                            if systems::time::start_rest(engine_state, vec![self.creature], &rest_kind)
-                                .is_ok()
-                            {
-                                // For debugging, immediately finish the rest
-                                systems::time::finish_rest(engine_state, vec![self.creature])
-                                    .unwrap();
-                            }
+                            commands.push(Command::Debug(DebugCommand::Rest {
+                                entities: vec![self.creature],
+                                rest_kind,
+                            }));
                         }
                         _ => unreachable!(),
                     };
@@ -296,27 +310,19 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
                 }
             }
 
-            CreatureDebugState::TogglePlayerControl => {
-                if let Some(index) = render_uniform_buttons_with_padding(
-                    ui,
-                    ["Set Player Controlled", "Set AI Controlled"],
-                    [20.0, 5.0],
-                ) {
-                    match index {
-                        0 => {
-                            engine_state
-                                .world
-                                .insert_one(self.creature, PlayerControlledTag)
-                                .ok();
-                        }
-                        1 => {
-                            engine_state
-                                .world
-                                .remove_one::<PlayerControlledTag>(self.creature)
-                                .ok();
-                        }
-                        _ => unreachable!(),
-                    }
+            CreatureDebugState::AssignOwner => {
+                let labels: Vec<_> = players
+                    .iter()
+                    .map(|(id, name)| player_label(*id, name))
+                    .chain(iter::once("The AI".to_string()))
+                    .collect();
+                if let Some(index) = render_uniform_buttons_with_padding(ui, &labels, [20.0, 5.0]) {
+                    commands.push(Command::Host(HostCommand::AssignOwner {
+                        entity: self.creature,
+                        // The AI comes after the players
+                        player: players.keys().nth(index).copied(),
+                    }));
+
                     ui.close_current_popup();
                 }
             }
@@ -359,18 +365,18 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
 
                 ui.separator();
                 if ui.button("Set Position") {
-                    engine_state
-                        .world
-                        .insert_one(self.creature, *target_pose)
-                        .ok();
+                    commands.push(Command::Debug(DebugCommand::SetPosition {
+                        entity: self.creature,
+                        pose: *target_pose,
+                    }));
                 }
                 ui.same_line();
                 if ui.button("Reset Position") {
                     // Revert to starting pose
-                    engine_state
-                        .world
-                        .insert_one(self.creature, *starting_pose)
-                        .ok();
+                    commands.push(Command::Debug(DebugCommand::SetPosition {
+                        entity: self.creature,
+                        pose: *starting_pose,
+                    }));
                     ui.close_current_popup();
                 }
             }
@@ -389,11 +395,10 @@ impl ImguiRenderableMutWithContext<&mut EngineState> for CreatureDebugWindow {
 
                 ui.separator();
                 if ui.button("Add Experience") {
-                    systems::helpers::get_component_mut::<CharacterLevels>(
-                        &mut engine_state.world,
-                        self.creature,
-                    )
-                    .add_experience(*amount);
+                    commands.push(Command::Debug(DebugCommand::AddExperience {
+                        entity: self.creature,
+                        amount: *amount,
+                    }));
                     ui.close_current_popup();
                 }
             }

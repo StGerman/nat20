@@ -28,7 +28,7 @@ use nat20_core::{
     engine::event::EventKind,
     registry::registry::ActionsRegistry,
     systems,
-    test_utils::scenario::Scenario,
+    test_utils::{players::HOST, scenario::Scenario},
 };
 use uom::si::{
     f32::Length,
@@ -311,7 +311,7 @@ fn vile_appearance_s_fear_lasts_through_the_hag_s_turn_until_the_creature_s_next
     // Played by the test, so the hag only ends its turns
     scenario
         .spawn_monster("attacker", "monster.sea_hag")
-        .player_controlled()
+        .owner(Some(HOST))
         .position([0.0, 0.0, 0.0], true)
         .time_mode(TimeMode::TurnBased { encounter_id: None })
         .spawn();

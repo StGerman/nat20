@@ -198,7 +198,19 @@ pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId)
     }
 }
 
-pub fn end_turn(engine_state: &mut EngineState, entity: Entity) {
+#[derive(Debug)]
+pub enum EndTurnError {
+    NotCurrentEntity {
+        entity: Entity,
+        current_entity: Entity,
+    },
+    PendingPrompt {
+        entity: Entity,
+        prompt_for: Entity,
+    },
+}
+
+pub fn end_turn(engine_state: &mut EngineState, entity: Entity) -> Result<(), EndTurnError> {
     if let Some(scope) = engine_state.scope_for_entity(entity)
         && !scope.pending_events().is_empty()
     {
@@ -210,16 +222,16 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) {
     }
 
     let Some(encounter) = engine_state.encounter_for_entity(entity) else {
-        return;
+        // TODO: Not in an encounter, should this be an error?
+        return Ok(());
     };
     let encounter_id = *encounter.id();
 
     if entity != encounter.current_entity() {
-        panic!(
-            "Cannot end turn for entity {:?} that is not the current entity {:?}",
+        return Err(EndTurnError::NotCurrentEntity {
             entity,
-            encounter.current_entity()
-        );
+            current_entity: encounter.current_entity(),
+        });
     }
 
     advance_time(engine_state, encounter_id, TurnBoundary::End);
@@ -230,7 +242,7 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) {
         .encounter(&encounter_id)
         .is_none_or(|encounter| encounter.current_entity() != entity)
     {
-        return;
+        return Ok(());
     }
 
     let scope = engine_state
@@ -240,16 +252,18 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) {
     for prompt in scope.pending_prompts().iter() {
         for respondent in prompt.actors() {
             if respondent != entity {
-                panic!(
-                    "Attempted to end turn for {:?} but there is a pending prompt for {:?}",
-                    entity, respondent
-                );
+                return Err(EndTurnError::PendingPrompt {
+                    entity,
+                    prompt_for: respondent,
+                });
             }
         }
     }
 
     advance_turn(engine_state, encounter_id);
     start_turn(engine_state, encounter_id);
+
+    Ok(())
 }
 
 /// Hands the turn to the next participant, without starting it
@@ -275,6 +289,7 @@ fn start_turn(engine_state: &mut EngineState, encounter_id: EncounterId) {
     let current_entity = current_entity(engine_state, encounter_id);
 
     if should_skip_turn(engine_state, current_entity) {
+        // TODO: EndTurnError?
         end_turn(engine_state, current_entity);
         return;
     }
