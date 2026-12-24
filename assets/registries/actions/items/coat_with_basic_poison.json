@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.coat_with_basic_poison",
+    "description": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first.",
+    "summary": "Coat a weapon with it: the next hit that cuts or pierces within a minute deals an extra 1d4 Poison damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Poison, Basic. Core does not tell one carried weapon from another (item instances wait for v2), so the coat is on the wielder: the next weapon hit that deals Piercing or Slashing damage carries the 1d4, with whichever weapon or ammunition makes it, and the poison is then spent (one hit, also for ammunition).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.basic_poison",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.basic_poison"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

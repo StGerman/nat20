@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::item.hunting_trap",
+    "name": "Hunting Trap",
+    "description": "A sawtooth steel ring on a heavy chain that snaps shut when a creature steps on its plate. Set as a Utilize action; a creature that enters its space must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn, then stay within the chain's length until it breaks free with a DC 13 Strength (Athletics) check as an action (1 Piercing damage on each failure).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Hunting Trap. Data only: a patch of ground that acts on whoever enters waits on zones (Wings), as Caltrops and Ball Bearings do; the Narrator tells it until then.",
+    "weight": "25 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

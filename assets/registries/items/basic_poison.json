@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.basic_poison",
+        "name": "Poison, Basic",
+        "description": "A vial of basic poison. Applied as a Bonus Action, it coats a weapon or up to three pieces of ammunition: the next Piercing or Slashing damage it deals within 1 minute carries an extra 1d4 Poison damage.",
+        "weight": "0 lb",
+        "value": "100 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.coat_with_basic_poison"
+}

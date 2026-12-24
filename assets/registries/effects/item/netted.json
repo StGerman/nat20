@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.item.netted",
+    "kind": "debuff",
+    "description": "Caught in a Net: the creature has the Restrained condition until it, or a creature within 5 feet of it, frees it with a DC 10 Strength (Athletics) check, or until the Net is destroyed (AC 10; HP 5; Immunity to Bludgeoning, Poison, and Psychic damage).",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Net. Restrained is its child. The Net is the effect's `web`, attacked with action.attack_web; at 5 damage it is destroyed and the effect ends. It requires its child: a creature immune to Restrained is not netted.",
+    "requires_children": true,
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "web": {
+        "armor_class": 10,
+        "hit_points": 5,
+        "immunities": [
+            "bludgeoning",
+            "poison",
+            "psychic"
+        ]
+    }
+}

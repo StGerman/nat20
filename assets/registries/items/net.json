@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.net",
+        "name": "Net",
+        "description": "A weighted net. Thrown in place of an attack at a creature within 15 feet, it Restrains a creature that fails a Dexterity saving throw until it escapes or the Net is cut apart.",
+        "weight": "3 lb",
+        "value": "1 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_net"
+}
