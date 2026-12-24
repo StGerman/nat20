@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::feat.skilled",
     "description": "You gain proficiency in any combination of three skills or tools of your choice. You can take this feat more than once.",
+    "category": "origin",
     "_comment": "Tools are not modelled yet, so the three picks are skills.",
     "prompts": [
         {

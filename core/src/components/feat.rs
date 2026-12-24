@@ -4,7 +4,8 @@ use std::{
 };
 
 use hecs::{Entity, World};
-use serde::Deserialize;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
@@ -17,6 +18,22 @@ use crate::{
 };
 
 pub type FeatPrerequisite = dyn Fn(&World, Entity) -> bool + Send + Sync;
+
+/// The kinds of feat of the SRD 5.2.1 a hero can take by level 4 (Epic Boon, from level 19, is not
+/// here). A feat without one is a class's option written as a feat (Divine
+/// Order's Protector), which only its class's own choice offers.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatCategory {
+    /// Ability Score Improvement and the feats like it, from level 4
+    General,
+    /// Taken at level 1 from a background or a species; also open at level 4
+    Origin,
+    /// Open at level 4 only to a creature with the Fighting Style feature
+    FightingStyle,
+}
 
 #[derive(Clone, Deserialize)]
 #[serde(try_from = "FeatDefinition")]
@@ -37,6 +54,8 @@ pub struct Feat {
     armor_training: HashSet<ArmorType>,
     /// Weapon proficiencies the feat grants, e.g. Martial weapons for the Protector.
     weapon_proficiencies: HashSet<WeaponCategory>,
+    /// The feat's kind, which decides when a level's Feat choice offers it
+    category: Option<FeatCategory>,
     /// Extra cost of casting a levelled spell this feat grants, by spell level
     granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
     /// Whether a levelled spell this feat grants can also be cast with spell slots
@@ -61,6 +80,7 @@ impl Feat {
             repeatable,
             armor_training: HashSet::new(),
             weapon_proficiencies: HashSet::new(),
+            category: None,
             granted_spell_costs: BTreeMap::new(),
             granted_spells_use_slots: false,
         }
@@ -75,6 +95,16 @@ impl Feat {
         self.armor_training = armor_training;
         self.weapon_proficiencies = weapon_proficiencies;
         self
+    }
+
+    /// Sets the feat's kind.
+    pub fn with_category(mut self, category: Option<FeatCategory>) -> Self {
+        self.category = category;
+        self
+    }
+
+    pub fn category(&self) -> Option<FeatCategory> {
+        self.category
     }
 
     /// Sets the extra cost of casting the levelled spells the feat grants.

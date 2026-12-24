@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::feat.fighting_style.archery",
     "description": "You gain a +2 bonus to attack rolls you make with Ranged weapons.",
+    "category": "fighting_style",
     "effects": [
         "nat20_core::effect.fighting_style.archery"
     ]

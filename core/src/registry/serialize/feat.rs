@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
-        feat::{Feat, FeatPrerequisite},
+        feat::{Feat, FeatCategory, FeatPrerequisite},
         id::{EffectId, FeatId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level::CharacterLevels,
@@ -57,6 +57,10 @@ pub struct FeatDefinition {
     pub prompts: Vec<LevelUpPrompt>,
     #[serde(default)]
     pub repeatable: bool,
+    /// The SRD's kind of feat: `general`, `origin` or `fighting_style`. A level's Feat choice
+    /// offers only feats with a kind; leave it out for a class's option written as a feat
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<FeatCategory>,
     /// Armor training the feat grants.
     #[serde(default, skip_serializing_if = "HashSet::is_empty")]
     pub armor_training: HashSet<ArmorType>,
@@ -99,6 +103,7 @@ impl TryFrom<FeatDefinition> for Feat {
             value.repeatable,
         )
         .with_training(value.armor_training, value.weapon_proficiencies)
+        .with_category(value.category)
         .with_granted_spell_costs(value.granted_spell_costs)
         .with_granted_spells_use_slots(value.granted_spells_use_slots))
     }

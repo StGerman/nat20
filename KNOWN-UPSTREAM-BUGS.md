@@ -51,6 +51,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | Hex is a Necromancy spell; SRD 5.2.1: Enchantment | `spells/hex.json`, `school` | Seen (`srd_trades_seed::core_spells_match_the_spell_seed`) | Fixed in this row's PR |
 | Expeditious Retreat is cast with an action; SRD 5.2.1: a Bonus Action | `spells/expeditious_retreat.json`, `resource_cost` | Seen (`srd_trades_seed::core_spells_match_the_spell_seed`) | Fixed in this row's PR |
 | A creature left to the AI with nothing to do never ends its turn when INFO logging is off: `end_turn` is called inside the `info!` that reports it, and a disabled log line doesn't run its arguments (`srd_bestiary_cr_1_4::the_giant_centipede_s_bite_poisons_until_the_start_of_its_next_turn` fails under `RUST_LOG=warn`) | `entities/creature.rs`, `handle_ai` | Seen | Fixed in this row's PR |
+| An Ability Score Improvement that raises Constitution doesn't recount Hit Points until the next level (a Barbarian at level 4 with Constitution 16 to 18 keeps 45 instead of 49) | `systems/level_up.rs`, the `AbilityScoreImprovement` decision; the TODO in `systems/class.rs` | Seen (`level_four::every_class_in_core_reaches_level_4_by_ability_score_improvement`) | Fixed in this row's PR |
 
 ## Keeping it current
 
