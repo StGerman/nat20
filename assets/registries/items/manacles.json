@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::item.manacles",
+    "name": "Manacles",
+    "description": "Iron cuffs with a key. As a Utilize action they can bind an unwilling Small or Medium creature within 5 feet that is Grappled, Incapacitated or Restrained, on a DC 13 Dexterity (Sleight of Hand) check. A bound creature has Disadvantage on attack rolls, and is Restrained if the Manacles are fixed to a chain or hook. It escapes on a DC 20 Dexterity (Sleight of Hand) check as an action, or bursts them on a DC 25 Strength (Athletics) check; without the key, Thieves' Tools pick the lock on a DC 15 Dexterity (Sleight of Hand) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear. Narrated: no binding rule in core; the Narrator asks for the checks the description names.",
+    "weight": "6 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

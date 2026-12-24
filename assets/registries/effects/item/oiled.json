@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::effect.item.oiled",
+    "kind": "debuff",
+    "description": "Covered in oil: the next time the creature takes Fire damage before the oil dries, it takes an extra 5 Fire damage from burning oil.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Oil: \"If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\" The oil burns off with that damage.",
+    "stacking_policy": "replace",
+    "pre_damage_mitigation": [
+        {
+            "script": "nat20_core::script.effect.item.oiled"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "script": {
+                    "events": [
+                        "action_result"
+                    ],
+                    "script": "nat20_core::script.effect.item.oiled"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

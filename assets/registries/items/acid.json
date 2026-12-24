@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.acid",
+        "name": "Acid",
+        "description": "A vial of acid. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet: unless it succeeds on a Dexterity saving throw (DC 8 + Dexterity modifier + Proficiency Bonus), it takes 2d6 Acid damage.",
+        "weight": "1 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_acid"
+}

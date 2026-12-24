@@ -1,8 +1,11 @@
 {
-    "id": "nat20_core::item.candle",
-    "name": "Candle",
-    "description": "A wax candle. For 1 hour it sheds Bright Light in a 5-foot radius and Dim Light for 5 feet more.",
-    "weight": "0 lb",
-    "value": "1 CP",
-    "rarity": "common"
+    "item": {
+        "id": "nat20_core::item.candle",
+        "name": "Candle",
+        "description": "A wax candle. For 1 hour it sheds Bright Light in a 5-foot radius and Dim Light for 5 feet more.",
+        "weight": "0 lb",
+        "value": "1 CP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.light_candle"
 }

@@ -1,0 +1,69 @@
+{
+    "id": "nat20_core::action.item.throw_alchemists_fire",
+    "description": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist's Fire. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning.",
+    "summary": "Throw it at a creature within 20 feet. Unless it dodges, it takes 1d4 Fire damage and starts burning.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear. It replaces one attack of the Attack action; Extra Attack is not modelled with it, so it costs the Action, which is the whole Attack action until a character has Extra Attack (no character has it before level 5). Objects are out of scope: the target is a creature. Burning (effect.burning) lasts until it is put out (action.extinguish_burning).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(dexterity);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d4;fire"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.burning",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": {
+                            "projectile": {
+                                "trajectory": "parabola",
+                                "velocity": "20 m/s"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.alchemists_fire"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "20 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
