@@ -208,3 +208,27 @@ fn the_fighter_and_the_paladin_may_take_two_weapon_fighting() {
         );
     }
 }
+
+#[test]
+fn a_monster_with_a_light_weapon_in_each_hand_does_only_what_its_stat_block_says() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_minion")
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("goblin")
+        .unequip(&MAIN)
+        .unequip(&OFF)
+        .equip("item.dagger")
+        .equip("item.dagger");
+    scenario
+        .probe("goblin")
+        .act("action.melee_attack")
+        .context_filter(move |context, _| context == &ActionContext::melee_weapon(MAIN))
+        .target_point([1.0, 0.0, 0.0])
+        .perform();
+    scenario
+        .probe("goblin")
+        .assert_no_resource("resource.light_attack.melee_off_hand");
+}

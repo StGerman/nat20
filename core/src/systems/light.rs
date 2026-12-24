@@ -17,6 +17,7 @@ use crate::{
         damage::DamageRoll,
         id::{ActionId, EffectId, ResourceId},
         items::equipment::{loadout::Loadout, slots::EquipmentSlot, weapon::WeaponProperties},
+        level::CharacterLevels,
         modifier::{Modifiable, ModifierKind, ModifierSource},
         resource::{
             ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
@@ -78,10 +79,14 @@ pub fn offered_charge(loadout: &Loadout, context: &ActionContext) -> Option<Reso
     charge(slot)
 }
 
-/// After an attack of the Attack action (paid with the action or one of Extra Attack's attacks)
-/// with a Light weapon, a charge for a Light weapon in the other hand
+/// After a hero's attack of the Attack action (paid with the action or one of Extra Attack's
+/// attacks) with a Light weapon, a charge for a Light weapon in the other hand. A monster does
+/// only what its stat block says: a Goblin Minion with a Dagger in each hand gets no extra attack.
 pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
     let actor = action.actor.id();
+    if engine_state.world.get::<&CharacterLevels>(actor).is_err() {
+        return;
+    }
     let attack_action = action.resource_cost.contains_key(&action_resource())
         || action.resource_cost.contains_key(&extra_attack_resource());
     if !attack_action || !action.context.is_weapon_attack() {
