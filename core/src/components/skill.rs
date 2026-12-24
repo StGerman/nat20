@@ -7,7 +7,7 @@ use crate::components::{
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use strum::EnumIter;
+use strum::{EnumIter, IntoEnumIterator};
 
 #[derive(EnumIter, Debug, Hash, Eq, PartialEq, Clone, Copy, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -65,6 +65,20 @@ impl Skill {
             Skill::Deception | Skill::Intimidation | Skill::Performance | Skill::Persuasion => {
                 Ability::Charisma
             }
+        }
+    }
+
+    /// The skills whose checks a plain `ability` check shares what they all
+    /// have with: the skills of that ability, or every skill for Constitution,
+    /// which has none (so only what applies to every check reaches it)
+    pub fn of_ability(ability: Ability) -> Vec<Skill> {
+        let skills: Vec<Skill> = Skill::iter()
+            .filter(|skill| skill.ability() == ability)
+            .collect();
+        if skills.is_empty() {
+            Skill::iter().collect()
+        } else {
+            skills
         }
     }
 }

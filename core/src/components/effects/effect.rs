@@ -775,7 +775,10 @@ fn repeat_apply_condition_callback() -> EventCallback {
             ActionConditionResolution::Unconditional => { /* No check to repeat */ }
 
             ActionConditionResolution::Conditional {
-                dc: _dc @ (D20CheckDC::AttackRoll { .. } | D20CheckDC::Skill { .. }),
+                dc:
+                    _dc @ (D20CheckDC::AttackRoll { .. }
+                    | D20CheckDC::Skill { .. }
+                    | D20CheckDC::Ability { .. }),
                 ..
             } => {
                 // TODO: Is this used anywhere?

@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Spell Scroll; Equipment, Adventuring Gear and Scribing Spell Scrolls (cost, weight). Written by core/tests/data/gen_spell_scrolls.py from the spell registry: run it again after a spell is added.",
+    "id": "nat20_core::item.spell_scroll_hold_person",
+    "name": "Spell Scroll (Hold Person)",
+    "description": "A sheet of fine paper bearing the words of Hold Person, a level 2 spell, in a mystical cipher. A creature that has the spell on its spell list can read it to cast the spell, and the scroll crumbles to dust; to anyone else it is unintelligible. A reader who cannot yet cast spells of its level may fail to read it, and the spell is lost.",
+    "weight": "0 oz",
+    "value": "200 GP",
+    "rarity": "uncommon",
+    "spells": [
+        {
+            "spell": "nat20_core::spell.hold_person",
+            "level": 2,
+            "save_dc": 13,
+            "attack_bonus": 5,
+            "spell_list_only": true,
+            "used_up": true
+        }
+    ]
+}

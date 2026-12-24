@@ -676,7 +676,9 @@ impl EngineState {
             EventKind::D20CheckPerformed { actor, result, dc } => {
                 let dc = match dc {
                     // TODO: Do we ever need to recalculate DCs for saving throws or skills?
-                    D20CheckDC::SavingThrow { .. } | D20CheckDC::Skill { .. } => dc.clone(),
+                    D20CheckDC::SavingThrow { .. }
+                    | D20CheckDC::Skill { .. }
+                    | D20CheckDC::Ability { .. } => dc.clone(),
                     D20CheckDC::AttackRoll { target, source, .. } => {
                         // Recalculate AC in case it changed due to reactions; an
                         // attack on a web is made against the web's

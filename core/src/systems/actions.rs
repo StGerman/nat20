@@ -652,6 +652,35 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
         systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &item);
     }
 
+    // A scroll's spell above what the reader can cast takes a reading check
+    // first; on a failure the spell is gone with no other effect
+    if let Some(dc) = systems::item_spells::reading_check(
+        &engine_state.world,
+        action_data.actor.id(),
+        &action_data.context,
+    ) {
+        let reading = action_data.clone();
+        systems::d20::check_then(
+            engine_state,
+            action_data.actor.id(),
+            &dc,
+            Some(&action_data.action_id),
+            move |engine_state, result, dc| {
+                if result.is_success(dc) {
+                    let action = get_action(&reading.action_id)
+                        .expect("the action was found when it was performed");
+                    begin_action(engine_state, action, &reading);
+                }
+            },
+        );
+        return;
+    }
+
+    begin_action(engine_state, action, action_data);
+}
+
+/// Performs an action whose costs are paid: its phases start
+fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &ActionData) {
     // The walk before this action is what a charge rider on it reads; a later
     // action finds the walk since this one began, so an action between a walk and
     // an attack spoils the charge

@@ -13,6 +13,9 @@
 //!   class, or +0 without one, plus the Proficiency Bonus (Cs1).
 //! - A Spell Scroll's spell is offered only to a creature with the spell on a
 //!   class's spell list, and the scroll is gone once the spell is cast (Sc1).
+//!   A spell of a higher level than the reader can normally cast first takes
+//!   the reading check ([`reading_check`]); on a failure the scroll is gone and
+//!   the spell is not cast.
 
 use hecs::{Entity, World};
 use strum::IntoEnumIterator;
@@ -21,6 +24,7 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::action::{ActionContext, ActionItemContext, ActionMap},
+        d20::D20CheckDC,
         id::{ItemId, SpellId},
         items::{
             equipment::{equipment::EquipmentKind, slots::EquipmentSlot},
@@ -28,7 +32,9 @@ use crate::{
             item_spell::ItemSpell,
         },
         level::CharacterLevels,
-        spells::spellbook::{GrantedSpellSource, SpellSource},
+        modifier::{ModifierMap, ModifierSource},
+        resource::ResourceMap,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     registry::registry::{ClassesRegistry, ItemsRegistry, SpellsRegistry},
     systems,
@@ -81,6 +87,31 @@ pub fn used_up(context: &ActionContext) -> Option<ItemId> {
     cast_of(context)
         .filter(|(_, entry)| entry.used_up)
         .map(|(item, _)| item)
+}
+
+/// The check a creature makes to read a spell from the item, if it must: a Spell
+/// Scroll's spell of a higher level than the reader can normally cast takes an
+/// ability check with the reader's spellcasting ability against DC 10 plus the
+/// spell's level, and on a failure the spell is gone with no other effect (SRD
+/// 5.2.1, Magic Items, Spell Scroll)
+pub fn reading_check(world: &World, entity: Entity, context: &ActionContext) -> Option<D20CheckDC> {
+    let (item, entry) = cast_of(context)?;
+    if !entry.spell_list_only || entry.level == 0 {
+        return None;
+    }
+    let highest = {
+        let spellbook = world.get::<&Spellbook>(entity).ok()?;
+        let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
+        spellbook.highest_slot_level(&resources)
+    };
+    if entry.level <= highest {
+        return None;
+    }
+    let ability = casting_ability(world, entity)?;
+    Some(D20CheckDC::Ability {
+        ability,
+        dc: ModifierMap::from(ModifierSource::Item(item), 10 + i32::from(entry.level)).evaluate(),
+    })
 }
 
 /// Whether the spell is on the spell list of one of the creature's classes

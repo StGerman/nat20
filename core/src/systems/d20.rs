@@ -18,8 +18,14 @@ use crate::{
     systems,
 };
 
+/// The stored check of `kind`. A plain ability check is not stored: it is
+/// built from the skills' checks by [`template`], so asking for one here panics
 pub fn get(world: &World, entity: Entity, kind: D20CheckKind) -> Ref<'_, D20Check> {
     match kind {
+        D20CheckKind::Ability(_) => {
+            panic!("an ability check is built, not stored: use systems::d20::template")
+        }
+
         D20CheckKind::SavingThrow(saving_throw) => Ref::map(
             systems::helpers::get_component::<SavingThrowSet>(world, entity),
             |set| set.get(&saving_throw),
@@ -44,8 +50,14 @@ pub fn get(world: &World, entity: Entity, kind: D20CheckKind) -> Ref<'_, D20Chec
     }
 }
 
+/// The stored check of `kind`, to change. A plain ability check is not stored
+/// (see [`template`]): change the skills' checks instead
 pub fn get_mut(world: &mut World, entity: Entity, kind: D20CheckKind) -> &mut D20Check {
     match kind {
+        D20CheckKind::Ability(_) => {
+            panic!("an ability check is built, not stored: change its skills' checks")
+        }
+
         D20CheckKind::SavingThrow(saving_throw) => {
             systems::helpers::get_component_mut::<SavingThrowSet>(world, entity)
                 .get_mut(&saving_throw)
@@ -67,13 +79,45 @@ pub fn get_mut(world: &mut World, entity: Entity, kind: D20CheckKind) -> &mut D2
     }
 }
 
+/// The check of `kind` an entity would roll before this roll's own hooks: the
+/// stored one, or for a plain ability check the part every check of the
+/// ability's skills shares ([`D20Check::shared`], [`Skill::of_ability`])
+pub fn template(world: &World, entity: Entity, kind: D20CheckKind) -> D20Check {
+    match kind {
+        D20CheckKind::Ability(ability) => {
+            let skills = systems::helpers::get_component::<SkillSet>(world, entity);
+            let checks: Vec<&D20Check> = Skill::of_ability(ability)
+                .iter()
+                .map(|skill| skills.get(skill))
+                .collect();
+            let mut check = checks[0].shared(kind, checks[1..].iter().copied());
+            check.set_ability(Some(ability));
+            check
+        }
+        kind => (*get(world, entity, kind)).clone(),
+    }
+}
+
+/// The stored checks a change to a check of `kind` goes to: the check itself, or
+/// for a plain ability check the checks of its skills ([`Skill::of_ability`]),
+/// whose shared part it is
+pub fn stored_kinds(kind: D20CheckKind) -> Vec<D20CheckKind> {
+    match kind {
+        D20CheckKind::Ability(ability) => Skill::of_ability(ability)
+            .into_iter()
+            .map(D20CheckKind::Skill)
+            .collect(),
+        kind => vec![kind],
+    }
+}
+
 /// The passive score of a skill (SRD 5.2.1, Rules Glossary > Passive
 /// Perception): 10 plus every flat modifier the skill's check gets, plus 5 with
 /// Advantage or minus 5 with Disadvantage. The formula is the SRD's for
 /// Perception and works the same for any skill. A passive score rolls nothing,
 /// so dice modifiers (such as Guidance) do not count.
 pub fn passive_score(engine_state: &EngineState, entity: Entity, skill: Skill) -> i32 {
-    let mut check = (*get(&engine_state.world, entity, D20CheckKind::Skill(skill))).clone();
+    let mut check = template(&engine_state.world, entity, D20CheckKind::Skill(skill));
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
     check.apply_pre_roll_hooks(engine_state, entity);
@@ -134,7 +178,7 @@ fn check_no_event_escaping(
         panic!("check_no_event cannot be used for attack rolls; use check_attack instead");
     }
 
-    let mut check = (*get(&engine_state.world, entity, dc.kind())).clone();
+    let mut check = template(&engine_state.world, entity, dc.kind());
     if let Some(action) = action {
         check.set_action(action.clone());
     }

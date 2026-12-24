@@ -18,8 +18,7 @@ use nat20_core::{
 use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
-const NOT_YET: &[(&str, &str)] = &[
-];
+const NOT_YET: &[(&str, &str)] = &[];
 
 /// Gear rows that name a family, whose members are the rows of their own table
 /// (ammunition, focuses).
