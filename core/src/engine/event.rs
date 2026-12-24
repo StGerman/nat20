@@ -347,6 +347,12 @@ impl EventLog {
 
     pub fn push(&mut self, mut event: Event) {
         event.seq = NEXT_EVENT_SEQ.fetch_add(1, Ordering::Relaxed);
+        self.push_keeping_seq(event);
+    }
+
+    /// For an event that was already pushed to another log, e.g. a replica's copy of the
+    /// server's, so it keeps the order it happened in there
+    pub(crate) fn push_keeping_seq(&mut self, event: Event) {
         match &event.kind {
             // EventKind::ActionRequested { action } | EventKind::ActionPerformed { action, .. } => {
             EventKind::ActionRequested { action } => {

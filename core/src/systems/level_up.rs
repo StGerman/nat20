@@ -5,6 +5,7 @@ use std::{
 };
 
 use hecs::{Entity, World};
+use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 use tracing::error;
 use uuid::Uuid;
@@ -14,7 +15,7 @@ use crate::{
         ability::{Ability, AbilityScore, AbilityScoreDistribution, AbilityScoreMap},
         class::ClassAndSubclass,
         health::hit_points::HitPoints,
-        id::{ActionId, ClassId, EffectId, Name, ResourceId, SpellId, SubclassId},
+        id::{ActionId, ClassId, EffectId, ResourceId, SpellId, SubclassId},
         items::money::MonetaryValue,
         level::CharacterLevels,
         level_up::{ChoiceItem, LevelUpPrompt},
@@ -32,7 +33,7 @@ use crate::{
     },
 };
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LevelUpDecision {
     Choice {
         id: String,
@@ -663,16 +664,29 @@ fn resolve_level_up_prompt(
     Ok(prompts)
 }
 
+#[derive(Debug, Clone)]
+pub enum ApplyLevelUpError {
+    InvalidDecision {
+        level: u8,
+        error: LevelUpPromptError,
+    },
+    Incomplete {
+        level: u8,
+        pending_prompts: Vec<LevelUpPrompt>,
+    },
+}
+
+/// Replays `decisions` level by level. On an error the character is left with
+/// whatever levels were applied before it.
 pub fn apply_level_up_decision(
     engine_state: &mut EngineState,
     entity: Entity,
     levels: u8,
     decisions: &Vec<LevelUpDecision>,
-) {
+) -> Result<(), ApplyLevelUpError> {
     let mut decisions = decisions.clone();
 
     for level in 1..=levels {
-        let name = systems::helpers::get_component_clone::<Name>(&engine_state.world, entity);
         let mut level_up_session = LevelUpSession::new(&engine_state.world, entity);
 
         // Some of the responses are identical, e.g. selecting the same class
@@ -680,8 +694,7 @@ pub fn apply_level_up_decision(
         // so we need to track the indices of the used responses.
         let mut used_indices = Vec::new();
         for (i, decision) in decisions.iter().enumerate() {
-            let result = level_up_session.advance(engine_state, decision);
-            match result {
+            match level_up_session.advance(engine_state, decision) {
                 Ok(_) | Err(LevelUpPromptError::MissingChoiceForDecision { .. }) => {
                     // This is expected to happen since the responses cover all
                     // levels, but the session only advances one level at a time.
@@ -690,14 +703,7 @@ pub fn apply_level_up_decision(
                         break;
                     }
                 }
-                _ => {
-                    panic!(
-                        "Failed to apply level up response for {} at level {}: {:#?}",
-                        name.as_str(),
-                        level,
-                        result
-                    );
-                }
+                Err(error) => return Err(ApplyLevelUpError::InvalidDecision { level, error }),
             }
         }
 
@@ -707,14 +713,14 @@ pub fn apply_level_up_decision(
         }
 
         if !level_up_session.is_complete() {
-            panic!(
-                "Level up session for {} at level {} did not complete. Pending prompts: {:#?}",
-                name.as_str(),
+            return Err(ApplyLevelUpError::Incomplete {
                 level,
-                level_up_session.pending_prompts()
-            );
+                pending_prompts: level_up_session.pending_prompts().clone(),
+            });
         }
     }
+
+    Ok(())
 }
 
 pub struct LevelUpGains {

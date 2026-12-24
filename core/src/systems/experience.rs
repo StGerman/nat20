@@ -11,10 +11,10 @@ use hecs::{Entity, World};
 use crate::{
     components::{
         actions::targeting::EntityFilter,
-        ai::PlayerControlledTag,
         faction::Attitude,
         id::EntityIdentifier,
         level::{ChallengeRating, CharacterLevels, ExperienceAwarded, StatedExperience},
+        ownership::OwnedBy,
     },
     engine::{
         engine_state::EngineState,
@@ -101,18 +101,16 @@ pub fn award_for_defeat(engine_state: &mut EngineState, defeated: Entity, parent
     }
 }
 
-// TODO: This is a heuristic. A PC who is temporarily charmed won't get experience
-// when their allies defeat a creature. We need a definitive notion of which player
-// a creature *belongs to*, as opposed to what they're temporarily controlling (or
-// have lost control of), which also ties into multiplayer.
+/// Goes by who owns a character rather than who controls it, so someone who's being
+/// mind controlled still gets their experience
 fn is_party_member(world: &World, entity: Entity) -> bool {
-    systems::ai::is_player_controlled(world, entity)
+    systems::control::owner(world, entity).is_some()
         && world.get::<&CharacterLevels>(entity).is_ok()
 }
 
 fn party(world: &World) -> Vec<Entity> {
     world
-        .query::<(Entity, &PlayerControlledTag, &CharacterLevels)>()
+        .query::<(Entity, &OwnedBy, &CharacterLevels)>()
         .iter()
         .map(|(entity, _, _)| entity)
         .collect()

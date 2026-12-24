@@ -130,7 +130,7 @@ pub struct PathInRangeOfTargetResult {
 }
 
 pub fn path_in_range_of_target(
-    engine_state: &mut EngineState,
+    engine_state: &EngineState,
     entity: Entity,
     target: &TargetInstance,
     range: Length,
@@ -230,7 +230,7 @@ pub struct PathSphereIntersectionResult {
 }
 
 fn determine_path_sphere_intersections(
-    engine_state: &mut EngineState,
+    engine_state: &EngineState,
     entity: Entity,
     trajectory: &LineOfSightTrajectory,
     range: Length,
@@ -502,10 +502,10 @@ pub enum TargetPathFindingError {
 }
 
 pub fn path_to_target(
-    engine_state: &mut EngineState,
+    engine_state: &EngineState,
     action: &ActionData,
 ) -> Result<TargetPathFindingResult, TargetPathFindingError> {
-    let validation_result = engine_state.validate_action(action, true);
+    let validation_result = engine_state.validate_action(action);
 
     if let Err(action_error) = &validation_result {
         // Check if it's an error that can be resolved with pathfinding

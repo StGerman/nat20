@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 
 use hecs::{Bundle, Entity};
+use serde::{Deserialize, Serialize};
 use tracing::{debug, error, info, warn};
 use uom::si::{f32::Length, length::meter};
 
@@ -15,7 +16,6 @@ use crate::{
             execution::{ActionExecution, ExecutionMailbox, ExecutionStatus},
         },
         activity::{ActivityState, ActivityStateTag},
-        ai::PlayerControlledTag,
         damage::DamageResistances,
         effects::effect_manager::EffectManager,
         faction::FactionSet,
@@ -51,7 +51,7 @@ use crate::{
         combat::CombatState,
         entities::EntityKind,
         geometry::Pose,
-        level_up::LevelUpDecision,
+        level_up::{ApplyLevelUpError, LevelUpDecision},
         movement::{MOVEMENT_SPEED, MoveMode},
         time::RestKind,
     },
@@ -60,11 +60,7 @@ use crate::{
 #[derive(Bundle, Clone)]
 pub struct Character {
     pub entity_kind: EntityKind,
-    /// By default, characters are player controlled. In case the player gets
-    /// possessed or mind controlled, this component can be removed from the
-    /// entity to make it AI controlled.
-    pub player_controlled: PlayerControlledTag,
-    /// AI controller for this character. Ignored if `player_controlled` is present.
+    /// Only used while no player controls this character
     pub brain: AIControllerId,
     pub pose: Pose,
     pub time: EntityClock,
@@ -107,7 +103,6 @@ impl Character {
     pub fn new(name: Name) -> Self {
         Self {
             entity_kind: EntityKind::Character,
-            player_controlled: PlayerControlledTag,
             // TODO: Update to an actual ID
             brain: registry::ai::RANDOM_CONTROLLER_ID.clone(),
             pose: Pose::identity(),
@@ -167,7 +162,7 @@ impl EntityUpdater for CharacterUpdater {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterTemplate {
     pub name: Name,
     pub levels: u8,
@@ -176,7 +171,7 @@ pub struct CharacterTemplate {
 }
 
 impl EntityTemplate for CharacterTemplate {
-    type TemplateError = ();
+    type TemplateError = ApplyLevelUpError;
 
     fn spawn(
         &self,
@@ -185,12 +180,16 @@ impl EntityTemplate for CharacterTemplate {
     ) -> Result<Entity, Self::TemplateError> {
         let character = Character::new(self.name.clone());
         let entity = entities::common::spawn_bundle(engine_state, character, id);
-        systems::level_up::apply_level_up_decision(
+        if let Err(error) = systems::level_up::apply_level_up_decision(
             engine_state,
             entity,
             self.levels,
             &self.level_up_decisions,
-        );
+        ) {
+            // Don't leave a half-built character behind
+            engine_state.despawn(entity).unwrap();
+            return Err(error);
+        }
 
         systems::helpers::get_component_mut::<CharacterLevels>(&mut engine_state.world, entity)
             .add_experience(
@@ -305,7 +304,7 @@ impl EntityUpdater for MonsterUpdater {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MonsterTemplate {
     pub monster_id: MonsterId,
 }
@@ -369,7 +368,7 @@ fn update_effects(engine_state: &mut EngineState, entity: Entity) {
 }
 
 fn handle_ai(engine_state: &mut EngineState, entity: Entity) {
-    if !systems::ai::is_player_controlled(&engine_state.world, entity)
+    if systems::control::controller(engine_state, entity).is_none()
         && systems::helpers::get_component::<ActivityState>(&engine_state.world, entity).is_idle()
         && let Some(prompt) = engine_state.next_prompt_entity(entity).cloned()
         && prompt.kind.actors().contains(&entity)
@@ -378,7 +377,11 @@ fn handle_ai(engine_state: &mut EngineState, entity: Entity) {
             let result = engine_state.submit_activity(activity);
             info!("AI submitted activity: {:?}", result);
         } else {
-            systems::combat::end_turn(engine_state, entity);
+            info!(
+                "Entity {:?} has no decided activity, ending turn: {:?}",
+                entity,
+                systems::combat::end_turn(engine_state, entity)
+            );
         }
     }
 }

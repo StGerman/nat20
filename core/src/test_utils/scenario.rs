@@ -39,6 +39,7 @@ use crate::{
     },
     engine::{
         action_prompt::{ActionData, ActionDecision, ActionDecisionKind},
+        command::PlayerId,
         encounter::EncounterId,
         engine_state::EngineState,
         event::{Event, EventCallback, EventFilter, EventKind, EventKindTag, EventScope},
@@ -386,17 +387,15 @@ impl<'s> ScenarioCreatureBuilder<'s, CharacterTemplate> {
     }
 }
 
-impl<'s> ScenarioCreatureBuilder<'s, MonsterTemplate> {
-    pub fn player_controlled(mut self) -> Self {
-        self.builder.player_controlled();
-        self
-    }
-}
-
 impl<'s, T: EntityTemplate> ScenarioCreatureBuilder<'s, T>
 where
     T::TemplateError: Debug,
 {
+    pub fn owner(mut self, owner: Option<PlayerId>) -> Self {
+        self.builder.owner(owner);
+        self
+    }
+
     #[track_caller]
     fn new(
         scenario: &'s mut Scenario,
@@ -720,7 +719,7 @@ impl ScenarioProbe<'_> {
         let entity = self.entity();
         if systems::combat::is_in_combat(self.engine_state(), entity) {
             // The encounter fires both boundaries and moves initiative on
-            systems::combat::end_turn(&mut self.scenario.engine_state, entity);
+            assert!(systems::combat::end_turn(&mut self.scenario.engine_state, entity).is_ok());
             self.scenario.engine_state.update(0.0);
             self
         } else {

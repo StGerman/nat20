@@ -7,7 +7,6 @@ use crate::{
             targeting::EntityFilter,
         },
         activity::Activity,
-        ai::PlayerControlledTag,
         effects::effect::EffectKind,
         faction::Attitude,
         id::{AIControllerId, ActionVariantId},
@@ -19,10 +18,6 @@ use crate::{
     registry::{self},
     systems,
 };
-
-pub fn is_player_controlled(world: &World, entity: Entity) -> bool {
-    world.get::<&PlayerControlledTag>(entity).is_ok()
-}
 
 pub fn decide_activity(
     engine_state: &mut EngineState,

@@ -1,8 +1,11 @@
 use std::{
+    env,
     num::NonZeroU32,
+    process,
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
+mod args;
 mod render;
 mod state;
 mod utils;
@@ -16,23 +19,25 @@ use tracing_subscriber::{
 };
 
 use crate::{
-    render::ui::utils::ImguiRenderableMut, state::gui_state::GuiState,
+    args::Args,
+    state::{gui_state::GuiState, profile::Profile},
     windows::main_menu::MainMenuWindow,
 };
 
 fn main() {
-    init_logging();
+    let args = Args::parse(env::args().skip(1)).unwrap_or_else(|error| exit_with(error));
+    init_logging(&args.log_level);
+    let profile = Profile::load(&args.profile).unwrap_or_else(|error| exit_with(error));
 
     let (event_loop, window, surface, context) = utils::create_window("Hello, triangle!", None);
     let (mut winit_platform, mut imgui_context) = utils::imgui_init(&window);
     let gl = utils::glow_context(&context);
 
     let mut gui_state = GuiState::new(gl, &mut imgui_context);
-    let mut show_settings = false;
 
     let mut last_frame = Instant::now();
 
-    let mut main_menu = MainMenuWindow::new();
+    let mut main_menu = MainMenuWindow::new(profile);
 
     #[allow(deprecated)]
     event_loop
@@ -61,27 +66,9 @@ fn main() {
 
                 gui_state.new_frame(&window);
 
-                let prev_show_settings = show_settings;
-
-                if ui.is_key_pressed(imgui::Key::Escape) {
-                    show_settings = !show_settings;
+                if main_menu.render(ui, &mut gui_state).is_break() {
+                    window_target.exit();
                 }
-
-                if show_settings {
-                    ui.window("Settings")
-                        .position([0.0, 0.0], imgui::Condition::FirstUseEver)
-                        .size([0.0, 300.0], imgui::Condition::Always)
-                        .opened(&mut show_settings)
-                        .focus_on_appearing(true)
-                        .build(|| {
-                            if !prev_show_settings {
-                                ui.set_keyboard_focus_here();
-                            }
-                            gui_state.settings.render_mut(ui);
-                        });
-                }
-
-                main_menu.render(ui, &mut gui_state);
 
                 render_imgui_windows(&mut gui_state, ui);
 
@@ -193,14 +180,12 @@ fn render_imgui_windows(gui_state: &mut GuiState, ui: &mut imgui::Ui) {
     }
 }
 
-const DEFAULT_LOG_LEVEL: &str = "info";
+fn exit_with(error: String) -> ! {
+    eprintln!("{error}");
+    process::exit(1);
+}
 
-fn init_logging() {
-    let mut log_level = DEFAULT_LOG_LEVEL;
-    let args: Vec<String> = std::env::args().collect();
-    if args.len() > 1 {
-        log_level = &args[1];
-    }
+fn init_logging(log_level: &str) {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(log_level));
 
     tracing_subscriber::fmt()

@@ -1,50 +1,14 @@
-//! mlua-backed script engine. One Lua state per `ScriptEngine` instance,
-//! shared via the [`SCRIPT_ENGINE`] static.
+//! mlua-backed script engine. Every thread has its own, see [`ScriptEngine::current`].
 //!
 //! Each hook closure runs inside [`mlua::Lua::scope`] so any `UserData` we
 //! pass in (especially `&mut EngineState` and other mutable data) is
 //! destroyed when the scope exits, releasing all script-side borrows before
 //! the caller reclaims ownership.
 
-use std::{
-    collections::HashMap,
-    str::FromStr,
-    sync::{Arc, LazyLock, Mutex},
-};
+use std::{cell::RefCell, collections::HashMap, rc::Rc, str::FromStr};
 
 use hecs::Entity;
-use mlua::{Function, Lua, RegistryKey, Table, Value};
-
-// `SCRIPT_ENGINE` exposes `&ScriptEngine` directly — no outer `Mutex`.
-// mlua's `Lua` is internally `Send + Sync` (with the `send` feature) and
-// uses a `parking_lot::ReentrantMutex` internally, so:
-//
-// - Same-thread reentry works. Our hooks reliably do this:
-//   `apply_effect` -> `process_event(GainedEffect)` ->
-//   `available_reactions_to_event` -> another script's `resource_cost_hook`.
-//   An outer `std::sync::Mutex<ScriptEngine>` would deadlock the same thread
-//   here; mlua's reentrant lock handles it.
-// - Cross-thread access is *documented* to serialize via that same reentrant
-//   lock. Empirically, however, multiple OS threads pounding on the same
-//   `Lua` state from `cargo test` reliably hang once you cross ~4 concurrent
-//   scripted tests. One cause was our locking: `load_module` held the
-//   `module_cache` lock while asking Lua for a cached module, and a thread
-//   already inside Lua (a hook reaching `load_module` again) waits for the
-//   cache, so the two locks were taken in opposite orders. `load_module` now
-//   drops the cache lock first; `tests/script_engine_threads.rs` covers it.
-//
-// **Workaround**: `.cargo/config.toml` sets `RUST_TEST_THREADS=1`, so
-// `cargo test` is single-threaded by default. Tests run in ~0.5s total
-// either way, so serializing is essentially free.
-//
-// **Long-term fix** (if you ever care about parallel scripted tests): make
-// the engine thread-local. Each thread gets its own `Lua` state, no shared
-// `module_cache`, no contention. Costs a per-thread init pass through the
-// scripts; for tests that's microseconds.
-//
-// Only the `module_cache` itself needs explicit sync within `ScriptEngine`;
-// it lives behind a short-lived `Mutex` that's never held across a call
-// into Lua.
+use mlua::{Function, Lua, Table, Value};
 
 use crate::{
     components::{
@@ -68,13 +32,14 @@ use crate::{
     systems::time::RestKind,
 };
 
-pub static SCRIPT_ENGINE: LazyLock<ScriptEngine> = LazyLock::new(ScriptEngine::new);
+thread_local! {
+    static SCRIPT_ENGINE: Rc<ScriptEngine> = Rc::new(ScriptEngine::new());
+}
 
 pub struct ScriptEngine {
     lua: Lua,
-    /// Shared keys, so a lookup can drop the cache lock before it asks Lua for the module: a
-    /// thread inside Lua holds the Lua lock and may be waiting for this one.
-    module_cache: Mutex<HashMap<ScriptId, Arc<RegistryKey>>>,
+    /// Scripts can trigger other scripts, so never keep this borrowed while one runs
+    module_cache: RefCell<HashMap<ScriptId, Table>>,
 }
 
 impl Default for ScriptEngine {
@@ -84,6 +49,12 @@ impl Default for ScriptEngine {
 }
 
 impl ScriptEngine {
+    /// The one belonging to this thread. Sharing one between threads used to hang, and
+    /// the GUI would have to wait for the server's scripts.
+    pub fn current() -> Rc<Self> {
+        SCRIPT_ENGINE.with(Rc::clone)
+    }
+
     pub fn new() -> Self {
         let lua = Lua::new();
 
@@ -98,22 +69,13 @@ impl ScriptEngine {
 
         ScriptEngine {
             lua,
-            module_cache: Mutex::new(HashMap::new()),
+            module_cache: RefCell::new(HashMap::new()),
         }
     }
 
     fn load_module(&self, script: &Script) -> Result<Table, ScriptError> {
-        // Brief lock to check the cache; release before potentially compiling
-        // a new script (which may `require(...)` and re-enter `load_module`),
-        // and before asking Lua for a cached one: a thread inside Lua holds the
-        // Lua lock and may be waiting for the cache, so holding both here in the
-        // other order deadlocks.
-        let cached = self.module_cache.lock().unwrap().get(&script.id).cloned();
-        if let Some(key) = cached {
-            return self
-                .lua
-                .registry_value(&key)
-                .map_err(|e| ScriptError::RuntimeError(format!("Lua registry: {e}")));
+        if let Some(module) = self.module_cache.borrow().get(&script.id) {
+            return Ok(module.clone());
         }
 
         let chunk = self
@@ -135,14 +97,9 @@ impl ScriptEngine {
             }
         };
 
-        let key = self
-            .lua
-            .create_registry_value(table.clone())
-            .map_err(|e| ScriptError::LoadError(format!("Lua registry: {e}")))?;
         self.module_cache
-            .lock()
-            .unwrap()
-            .insert(script.id.clone(), Arc::new(key));
+            .borrow_mut()
+            .insert(script.id.clone(), table.clone());
         Ok(table)
     }
 

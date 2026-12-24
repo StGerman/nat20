@@ -1,719 +1,332 @@
-use hecs::Entity;
+use std::{
+    io,
+    net::{SocketAddr, TcpListener, TcpStream},
+    ops::ControlFlow,
+    thread,
+};
 
-use imgui::{ChildFlags, MouseButton};
+use imgui::Key;
 use nat20_core::{
-    components::{
-        activity::ActivityState,
-        health::{hit_points::HitPoints, life_state::LifeState},
-        id::Name,
-        items::inventory::ItemContainer,
-    },
     engine::{
-        action_prompt::ActionPromptKind,
         engine_state::EngineState,
-        event::EventScope,
         geometry::{WorldGeometry, WorldGeometrySource},
     },
-    entities::item::WorldItem,
-    registry::registry::ItemsRegistry,
-    systems::{
-        self,
-        entities::EntityKind,
-        geometry::{Pose, RaycastFilter, RaycastHitKind, RaycastMode},
-    },
+    persistence,
 };
-use parry3d::na::{Matrix4, Point3};
-use strum::IntoEnumIterator;
+use nat20_net::{client::Client, connection::Connection, protocol::ServerMessage, server::Server};
 
 use crate::{
-    render::{
-        common::{
-            colors::Color,
-            utils::{Renderable, RenderableMutWithContext, RenderableWithContext},
-        },
-        ui::{
-            engine::LogLevel,
-            entities::render_if_present,
-            text::item_rarity_color,
-            utils::{
-                ImguiRenderable, ImguiRenderableMutWithContext, ImguiRenderableWithContext,
-                render_button_disabled_conditionally, render_uniform_buttons_with_padding,
-            },
-        },
-        world::{
-            camera::OrbitCamera,
-            mesh::{Mesh, MeshRenderMode},
-        },
-    },
-    state::{self, gui_state::GuiState},
-    windows::{
-        action_bar::action_bar::ActionBarWindow,
-        anchor::{self, AUTO_RESIZE, WindowManager},
-        creature_debug::CreatureDebugWindow,
-        creature_right_click::CreatureRightClickWindow,
-        encounter::EncounterWindow,
-        engine_state_debug::EngineStateDebugWindow,
-        level_up::LevelUpWindow,
-        line_of_sight_debug::LineOfSightDebugWindow,
-        navigation_debug::NavigationDebugWindow,
-        reactions::ReactionsWindow,
-        save_load::SaveLoadWindow,
-        spawn_predefined::SpawnPredefinedWindow,
-        world_item_right_click::WorldItemRightClickWindow,
-    },
+    render::ui::utils::ImguiRenderableMut,
+    state::{gui_state::GuiState, profile::Profile},
+    windows::{save_load::CheckedSave, title_screen::TitleScreen, world_screen::WorldScreen},
 };
 
-pub enum MainMenuState {
-    World {
-        engine_state: EngineState,
-        auto_scroll_event_log: bool,
-        log_level: LogLevel,
-        log_source: usize,
-        encounter: Option<EncounterWindow>,
-        level_up: Option<LevelUpWindow>,
-        spawn_predefined: Option<SpawnPredefinedWindow>,
-        creature_debug: Option<CreatureDebugWindow>,
-        creature_right_click: Option<CreatureRightClickWindow>,
-        world_item_right_click: Option<WorldItemRightClickWindow>,
-        action_bar: Option<ActionBarWindow>,
-        reactions: ReactionsWindow,
-        navigation_debug: NavigationDebugWindow,
-        line_of_sight_debug: LineOfSightDebugWindow,
-        engine_state_debug: EngineStateDebugWindow,
-        save_load: Option<SaveLoadWindow>,
+enum MainMenuState {
+    Title(TitleScreen),
+    World(WorldScreen),
+}
+
+/// What a screen can't do by itself, usually because it replaces the screen
+pub enum MenuAction {
+    StartGame {
+        setup: GameSetup,
+        /// What to listen on for others, `None` in single player
+        address: Option<SocketAddr>,
     },
+    JoinGame {
+        address: String,
+    },
+    OpenSettings,
+    ToTitle {
+        /// Why we're back, if it wasn't the player's choice
+        message: Option<String>,
+    },
+    Quit,
+}
+
+pub enum GameSetup {
+    New { level: String },
+    Load(CheckedSave),
 }
 
 pub struct MainMenuWindow {
     state: MainMenuState,
+    settings_open: bool,
+    profile: Profile,
 }
 
 impl MainMenuWindow {
-    pub fn new() -> Self {
-        // TODO: I guess we should save/load this from/to a config file
-        let mut initial_config = rerecast::ConfigBuilder::default();
-        initial_config.agent_radius = 0.5;
-        initial_config.cell_size_fraction = 8.0;
-        initial_config.min_region_size = 4;
-        initial_config.max_vertices_per_polygon = 4;
-
-        let geometry = WorldGeometry::try_from(WorldGeometrySource::Cached {
-            identifier: "test_terrain_2".to_string(),
-        })
-        .unwrap();
-
+    pub fn new(profile: Profile) -> Self {
         Self {
-            state: MainMenuState::World {
-                auto_scroll_event_log: true,
-                log_level: LogLevel::Info,
-                log_source: 0,
-                engine_state: EngineState::new(geometry),
-                encounter: None,
-                level_up: None,
-                spawn_predefined: None,
-                creature_debug: None,
-                creature_right_click: None,
-                world_item_right_click: None,
-                action_bar: None,
-                reactions: ReactionsWindow::new(),
-                navigation_debug: NavigationDebugWindow::new(&initial_config),
-                line_of_sight_debug: LineOfSightDebugWindow::new(),
-                engine_state_debug: EngineStateDebugWindow::new(),
-                save_load: None,
-            },
+            state: MainMenuState::Title(TitleScreen::new(None)),
+            settings_open: false,
+            profile,
         }
     }
 
-    pub fn render(&mut self, ui: &imgui::Ui, gui_state: &mut GuiState) {
-        match &mut self.state {
-            MainMenuState::World {
-                engine_state,
-                auto_scroll_event_log,
-                log_level,
-                log_source,
-                encounter,
-                level_up,
-                spawn_predefined,
-                creature_debug,
-                creature_right_click,
-                world_item_right_click,
-                action_bar,
-                reactions,
-                navigation_debug,
-                line_of_sight_debug,
-                engine_state_debug,
-                save_load,
-            } => {
-                engine_state_debug.render_mut_with_context(ui, gui_state, engine_state);
+    /// Breaks when the player wants to quit
+    pub fn render(&mut self, ui: &imgui::Ui, gui_state: &mut GuiState) -> ControlFlow<()> {
+        if ui.is_key_pressed_no_repeat(Key::Escape) {
+            self.handle_escape();
+        }
+        self.render_settings(ui, gui_state);
 
-                if *gui_state
-                    .settings
-                    .get::<bool>(state::parameters::UPDATE_ENGINE_STATE)
-                {
-                    engine_state.update(ui.io().delta_time);
-                }
+        let action = match &mut self.state {
+            MainMenuState::Title(title) => title.render(ui, gui_state, &mut self.profile),
+            MainMenuState::World(world) => world.render(ui, gui_state),
+        };
 
-                // In case the selected entity got despawned, deselect it before
-                // the render functions try to access it
-                if let Some(selected_entity) = gui_state.selected_entity
-                    && !engine_state.world.contains(selected_entity)
-                {
-                    gui_state.selected_entity.take();
-                }
-
-                navigation_debug.render_mut_with_context(ui, gui_state, engine_state);
-                line_of_sight_debug.render_mut_with_context(ui, gui_state, engine_state);
-
-                gui_state.camera.render_mut_with_context(
-                    ui,
-                    (
-                        engine_state,
-                        gui_state
-                            .settings
-                            .get_mut::<bool>(state::parameters::RENDER_CAMERA_DEBUG),
-                        &mut gui_state.window_manager,
-                    ),
-                );
-
-                // Make the raycast result available to the other parts of the UI
-                // If anyone of them want to use a mouse click, e.g. spawning a
-                // creature at the cursor, they should .take() it
-                gui_state.cursor_ray_result = if ui.io().want_capture_mouse {
-                    None
-                } else if let Some(ray_from_cursor) = gui_state.camera.ray_from_cursor() {
-                    systems::geometry::raycast(
-                        &engine_state.world,
-                        &engine_state.geometry,
-                        &RaycastMode::Ray(ray_from_cursor),
-                        &RaycastFilter::All,
-                    )
-                } else {
-                    None
+        match action {
+            Some(MenuAction::StartGame { setup, address }) => {
+                let loaded = match &setup {
+                    GameSetup::New { .. } => None,
+                    GameSetup::Load(save) => Some(save.name.clone()),
                 };
-
-                let window_manager_ptr =
-                    unsafe { &mut *(&mut gui_state.window_manager as *mut WindowManager) };
-
-                window_manager_ptr.render_window(
-                    ui,
-                    "World",
-                    &anchor::TOP_LEFT,
-                    AUTO_RESIZE,
-                    &mut true,
-                    || {
-                        Self::render_world_menu(
-                            ui,
-                            gui_state,
-                            engine_state,
-                            level_up,
-                            spawn_predefined,
-                            encounter,
-                            creature_debug,
-                            save_load,
-                            log_source,
-                        );
-                    },
-                );
-
-                if let Some(entity) = gui_state.selected_entity {
-                    if (action_bar.is_some() && action_bar.as_ref().unwrap().actor() != entity)
-                        || action_bar.is_none()
-                    {
-                        action_bar.replace(ActionBarWindow::new(engine_state, entity));
-                    }
-
-                    if !reactions.is_active()
-                        && let Some(prompt) = engine_state.next_prompt_entity(entity)
-                        && let ActionPromptKind::Reactions { event, options } = &prompt.kind
-                    {
-                        reactions.activate(prompt.id, event, options);
-                    }
-                } else {
-                    *action_bar = None;
+                match host_game(setup, address, &self.profile) {
+                    Ok(client) => self.enter_world(client, loaded),
+                    Err(error) => self.show_message(format!("Failed to host the game: {error}")),
                 }
+            }
+            Some(MenuAction::JoinGame { address }) => match join_game(&address, &self.profile) {
+                Ok(client) => self.enter_world(client, None),
+                Err(error) => self.show_message(format!("Failed to join {address}: {error}")),
+            },
+            Some(MenuAction::OpenSettings) => self.settings_open = true,
+            // Dropping the client also stops the server, if it was ours
+            Some(MenuAction::ToTitle { message }) => {
+                self.state = MainMenuState::Title(TitleScreen::new(message));
+            }
+            Some(MenuAction::Quit) => return ControlFlow::Break(()),
+            None => {}
+        }
+        ControlFlow::Continue(())
+    }
 
-                Self::render_event_log(
-                    ui,
-                    &mut gui_state.window_manager,
-                    engine_state,
-                    auto_scroll_event_log,
-                    log_level,
-                    log_source,
-                );
+    fn enter_world(&mut self, client: Client, loaded: Option<String>) {
+        self.state = MainMenuState::World(WorldScreen::new(client, loaded));
+    }
 
-                let mut ended_encounter = None;
-                for (id, encounter) in &engine_state.encounters {
-                    gui_state.window_manager.render_window(
-                        ui,
-                        &format!("Encounter {:?}", id),
-                        &anchor::CENTER_LEFT,
-                        AUTO_RESIZE,
-                        &mut true,
-                        || {
-                            encounter.render_with_context(ui, engine_state);
-
-                            if ui.button("End Encounter") {
-                                ended_encounter = Some(*id);
-                            }
-                        },
-                    );
-                }
-                if let Some(id) = ended_encounter {
-                    systems::combat::end_encounter(engine_state, &id);
-                }
-
-                if let Some(action_bar) = action_bar {
-                    action_bar.render_mut_with_context(ui, gui_state, engine_state);
-                }
-                reactions.render_mut_with_context(ui, gui_state, engine_state);
-
-                let mut take_ray_result = false;
-                if let Some(raycast) = &gui_state.cursor_ray_result
-                    && let Some(closest) = raycast.closest()
-                {
-                    match &closest.kind {
-                        RaycastHitKind::Entity { entity, kind } => {
-                            take_ray_result = true;
-                            // Highlight the entity under the cursor
-                            gui_state.creature_render_mode.insert(
-                                *entity,
-                                MeshRenderMode::MeshWithWireFrame {
-                                    color: Color::White.into(),
-                                    width: 2.0,
-                                },
-                            );
-
-                            match kind {
-                                EntityKind::Projectile => {}
-
-                                EntityKind::WorldItem => {
-                                    let world_item = systems::helpers::get_component::<WorldItem>(
-                                        &engine_state.world,
-                                        *entity,
-                                    );
-
-                                    ui.tooltip_text(world_item.item.to_string());
-
-                                    if ui.is_mouse_clicked(MouseButton::Right) {
-                                        ui.open_popup("WorldItemRightClick");
-                                        world_item_right_click
-                                            .replace(WorldItemRightClickWindow::new(*entity));
-                                    }
-                                }
-
-                                EntityKind::Character | EntityKind::Monster => {
-                                    if ui.is_mouse_clicked(MouseButton::Right) {
-                                        ui.open_popup("CreatureRightClick");
-                                        creature_right_click
-                                            .replace(CreatureRightClickWindow::new(*entity));
-                                    }
-
-                                    if ui.is_mouse_clicked(MouseButton::Left)
-                                        && systems::ai::is_player_controlled(
-                                            &engine_state.world,
-                                            *entity,
-                                        )
-                                    {
-                                        if gui_state
-                                            .selected_entity
-                                            .map(|selected| selected == *entity)
-                                            .unwrap_or(false)
-                                        {
-                                            gui_state.selected_entity.take();
-                                        } else {
-                                            gui_state.selected_entity.replace(*entity);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        RaycastHitKind::World => {
-                            // Nothing for now
-                        }
-                    }
-                }
-
-                if take_ray_result {
-                    gui_state.cursor_ray_result.take();
-                }
-
-                if let Some(creature_right_click) = creature_right_click {
-                    ui.popup("CreatureRightClick", || {
-                        creature_right_click.render_mut_with_context(ui, engine_state);
-                    });
-                }
-
-                if let Some(world_item_right_click) = world_item_right_click {
-                    let actor = gui_state.selected_entity;
-                    ui.popup("WorldItemRightClick", || {
-                        world_item_right_click
-                            .render_mut_with_context(ui, (&mut *engine_state, actor));
-                    });
-                }
-
-                Self::render_world(ui, gui_state, engine_state);
+    fn show_message(&mut self, message: String) {
+        match &mut self.state {
+            MainMenuState::Title(title) => title.show_message(message),
+            MainMenuState::World(_) => {
+                self.state = MainMenuState::Title(TitleScreen::new(Some(message)));
             }
         }
     }
 
-    fn render_world_menu(
-        ui: &imgui::Ui,
-        gui_state: &mut GuiState,
-        engine_state: &mut EngineState,
-        level_up_window: &mut Option<LevelUpWindow>,
-        spawn_predefined_window: &mut Option<SpawnPredefinedWindow>,
-        encounter: &mut Option<EncounterWindow>,
-        debug_window: &mut Option<CreatureDebugWindow>,
-        save_load: &mut Option<SaveLoadWindow>,
-        log_source: &mut usize,
-    ) {
-        ui.child_window("Creatures")
-            .child_flags(
-                ChildFlags::ALWAYS_AUTO_RESIZE
-                    | ChildFlags::AUTO_RESIZE_X
-                    | ChildFlags::AUTO_RESIZE_Y,
-            )
+    fn handle_escape(&mut self) {
+        if self.settings_open {
+            self.settings_open = false;
+            return;
+        }
+        match &mut self.state {
+            MainMenuState::Title(title) => title.back(),
+            MainMenuState::World(world) => world.handle_escape(),
+        }
+    }
+
+    fn render_settings(&mut self, ui: &imgui::Ui, gui_state: &mut GuiState) {
+        if !self.settings_open {
+            return;
+        }
+        ui.window("Settings")
+            .position([0.0, 0.0], imgui::Condition::FirstUseEver)
+            .size([0.0, 300.0], imgui::Condition::Always)
+            .opened(&mut self.settings_open)
+            .focus_on_appearing(true)
             .build(|| {
-                ui.separator_with_text("Creatures");
-
-                let mut entities = engine_state
-                    .world
-                    .query::<(Entity, &Name)>()
-                    .into_iter()
-                    .map(|(entity, name)| (entity, name.clone()))
-                    .collect::<Vec<_>>();
-
-                let entitiy_count = entities.len();
-
-                entities.iter_mut().for_each(|(entity, name)| {
-                    if ui.collapsing_header(
-                        format!("{}##{:?}", name.as_str(), entity),
-                        imgui::TreeNodeFlags::FRAMED,
-                    ) {
-                        entity.render_mut_with_context(ui, engine_state);
-                        ui.separator();
-
-                        if ui.button(format!("Debug##{:?}", entity)) {
-                            *debug_window = Some(CreatureDebugWindow::new(*entity));
-                            ui.open_popup("Debug");
-                        }
-                    }
-                });
-
-                if let Some(debug_gui) = debug_window {
-                    ui.popup("Debug", || {
-                        debug_gui.render_mut_with_context(ui, engine_state);
-                    });
+                if ui.is_window_appearing() {
+                    ui.set_keyboard_focus_here();
                 }
-
-                ui.separator();
-                if ui.button("Spawn Creature") {
-                    ui.open_popup("Spawn Creature");
-                }
-                Self::render_spawn_creature(
-                    ui,
-                    gui_state,
-                    engine_state,
-                    level_up_window,
-                    spawn_predefined_window,
-                );
-
-                ui.separator();
-                if render_button_disabled_conditionally(
-                    ui,
-                    "New Encounter",
-                    [0.0, 0.0],
-                    entitiy_count < 2,
-                    "You must have at least two characters to create an encounter.",
-                ) {
-                    encounter.replace(EncounterWindow::new());
-                    ui.open_popup("EncounterWindow");
-                }
-
-                if let Some(encounter) = encounter {
-                    let mut encounter_id = None;
-                    ui.popup("EncounterWindow", || {
-                        encounter.render_mut_with_context(ui, (engine_state, &mut encounter_id));
-                    });
-                    if encounter_id.is_some() {
-                        *log_source = engine_state.encounters.len();
-                    }
-                }
-
-                // TEMP
-                ui.separator();
-
-                if ui.button("Save & Load") {
-                    ui.open_popup("Save & Load");
-                    save_load.replace(SaveLoadWindow::new());
-                }
-                if let Some(save_load) = save_load {
-                    ui.popup("Save & Load", || {
-                        save_load.render_mut_with_context(ui, engine_state);
-                    });
-                }
+                gui_state.settings.render_mut(ui);
             });
     }
+}
 
-    fn render_spawn_creature(
-        ui: &imgui::Ui,
-        gui_state: &mut GuiState,
-        engine_state: &mut EngineState,
-        level_up_window: &mut Option<LevelUpWindow>,
-        spawn_predefined_window: &mut Option<SpawnPredefinedWindow>,
-    ) {
-        ui.popup("Spawn Creature", || {
-            if let Some(index) = render_uniform_buttons_with_padding(
-                ui,
-                ["New Character", "Predefined Creature"],
-                [20.0, 5.0],
-            ) {
-                match index {
-                    0 => *level_up_window = Some(LevelUpWindow::new(&engine_state.world, None)),
-                    // TODO: Don't create the window from scratch every time
-                    1 => *spawn_predefined_window = Some(SpawnPredefinedWindow::new()),
-                    _ => unreachable!(),
-                }
-                ui.close_current_popup();
+impl GameSetup {
+    /// The error is for the player
+    fn build(self) -> Result<EngineState, String> {
+        match self {
+            GameSetup::New { level } => {
+                WorldGeometry::try_from(WorldGeometrySource::Cached { identifier: level })
+                    .map(EngineState::new)
+                    .map_err(|error| format!("Failed to load the level: {error:?}"))
             }
+            GameSetup::Load(save) => {
+                persistence::engine::load_engine_state(save.save_file, save.policy)
+                    .map_err(|error| format!("Failed to load {}: {error:?}", save.name))
+            }
+        }
+    }
+}
+
+/// Starts a server for a game and joins it. The server stops once the client is gone.
+/// Others can only join if there's an `address` to listen on.
+fn host_game(
+    setup: GameSetup,
+    address: Option<SocketAddr>,
+    profile: &Profile,
+) -> io::Result<Client> {
+    // Not on the server thread, so the menu can show what went wrong
+    let listener = address.map(TcpListener::bind).transpose()?;
+    let (client_end, server_end) = Connection::in_memory_pair();
+
+    thread::Builder::new()
+        .name("server".to_string())
+        .spawn(move || match setup.build() {
+            Ok(engine_state) => {
+                let mut server = Server::new(engine_state, server_end);
+                if let Some(listener) = listener {
+                    server
+                        .listen(listener)
+                        .expect("failed to listen for players");
+                }
+                server.run()
+            }
+            Err(reason) => {
+                // The player can have left already
+                let _ = server_end.send(ServerMessage::Refused { reason });
+            }
+        })?;
+
+    Ok(Client::new(
+        client_end,
+        profile.player_name(),
+        profile.player_key,
+    ))
+}
+
+fn join_game(address: &str, profile: &Profile) -> io::Result<Client> {
+    let connection = Connection::tcp(TcpStream::connect(address)?)?;
+    Ok(Client::new(
+        connection,
+        profile.player_name(),
+        profile.player_key,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use nat20_core::{
+        engine::geometry,
+        persistence::{engine::SaveFileTarget, registry::LoadPolicy},
+    };
+    use nat20_net::client::ClientStatus;
+
+    use super::*;
+
+    fn update_until(client: &mut Client, condition: impl Fn(&Client) -> bool) {
+        let start = Instant::now();
+        while !condition(client) {
+            assert!(start.elapsed() < Duration::from_secs(60), "timed out");
+            client.update();
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+
+    #[test]
+    fn every_level_can_be_played() {
+        let levels = geometry::cached_levels().unwrap();
+        assert!(!levels.is_empty());
+        for level in levels {
+            let mut client = host_game(
+                GameSetup::New {
+                    level: level.clone(),
+                },
+                None,
+                &Profile::unsaved("Player"),
+            )
+            .unwrap();
+            update_until(&mut client, |client| {
+                client.replica().is_some()
+                    || matches!(client.status(), ClientStatus::Disconnected { .. })
+            });
+            assert!(client.replica().is_some(), "{level}: {:?}", client.status());
+        }
+    }
+
+    #[test]
+    fn a_save_can_be_played() {
+        let level = "test_terrain".to_string();
+        let engine_state = GameSetup::New { level }.build().unwrap();
+        let source =
+            persistence::engine::save_engine_state(&engine_state, SaveFileTarget::String).unwrap();
+        let policy = LoadPolicy::Strict;
+        let mut client = host_game(
+            GameSetup::Load(CheckedSave {
+                name: "Test".to_string(),
+                save_file: persistence::engine::read_save_file(source, policy).unwrap(),
+                policy,
+            }),
+            None,
+            &Profile::unsaved("Player"),
+        )
+        .unwrap();
+        update_until(&mut client, |client| {
+            client.replica().is_some()
+                || matches!(client.status(), ClientStatus::Disconnected { .. })
         });
-
-        if let Some(level_up) = level_up_window {
-            level_up.render_mut_with_context(ui, engine_state);
-            if level_up.is_level_up_complete() {
-                level_up_window.take();
-            }
-        }
-
-        if let Some(spawn_predefined) = spawn_predefined_window {
-            spawn_predefined.render_mut_with_context(ui, gui_state, engine_state);
-            if spawn_predefined.is_spawning_completed() {
-                spawn_predefined_window.take();
-            }
-        }
+        let replica = client.replica().expect("the save should have loaded");
+        assert_eq!(replica.geometry.identifier, "test_terrain");
     }
 
-    fn render_event_log(
-        ui: &imgui::Ui,
-        window_manager: &mut WindowManager,
-        engine_state: &mut EngineState,
-        auto_scroll_event_log: &mut bool,
-        log_level: &mut LogLevel,
-        log_source: &mut usize,
-    ) {
-        window_manager.render_window(
-            ui,
-            "Event Log",
-            &anchor::BOTTOM_RIGHT,
-            AUTO_RESIZE,
-            &mut true,
-            || {
-                let mut log_sources = vec!["Global".to_string()];
-                log_sources.extend(
-                    engine_state
-                        .encounters
-                        .iter()
-                        .map(|e| format!("Encounter {}", e.0)),
-                );
-                *log_source = log_sources.len().min(*log_source);
-
-                let width_token = ui.push_item_width(150.0);
-                ui.combo("Log source", log_source, &log_sources[..], |s| {
-                    s.to_string().into()
-                });
-                width_token.end();
-
-                let scope = if *log_source == 0 || engine_state.encounters.len() < *log_source {
-                    EventScope::Global
-                } else {
-                    EventScope::Encounter(
-                        engine_state
-                            .encounters
-                            .keys()
-                            .nth(*log_source - 1)
-                            .cloned()
-                            .unwrap(),
-                    )
-                };
-
-                ui.child_window("Event Log Content")
-                    .child_flags(
-                        ChildFlags::ALWAYS_AUTO_RESIZE
-                            | ChildFlags::AUTO_RESIZE_X
-                            | ChildFlags::BORDERS,
-                    )
-                    .size([0.0, 200.0])
-                    .build(|| {
-                        engine_state
-                            .event_log
-                            .render_with_context(ui, &(&*engine_state, &*log_level, &scope));
-
-                        if *auto_scroll_event_log && ui.scroll_y() >= ui.scroll_max_y() - 5.0 {
-                            ui.set_scroll_here_y_with_ratio(1.0);
-                        }
-                    });
-
-                ui.checkbox("Auto-scroll", auto_scroll_event_log);
-
-                let mut current_log_level = log_level.clone() as usize;
-                let width_token = ui.push_item_width(60.0);
-                if ui.combo(
-                    "Log level",
-                    &mut current_log_level,
-                    &LogLevel::iter().collect::<Vec<_>>()[..],
-                    |lvl| lvl.to_string().into(),
-                ) {
-                    *log_level = current_log_level.into();
-                }
-                width_token.end();
+    #[test]
+    fn player_is_told_why_a_level_does_not_load() {
+        let mut client = host_game(
+            GameSetup::New {
+                level: "no_such_level".to_string(),
             },
-        );
+            None,
+            &Profile::unsaved("Player"),
+        )
+        .unwrap();
+        update_until(&mut client, |client| {
+            matches!(client.status(), ClientStatus::Disconnected { .. })
+        });
+        let ClientStatus::Disconnected { reason } = client.status() else {
+            unreachable!()
+        };
+        assert!(reason.as_ref().unwrap().contains("no_such_level"));
     }
 
-    fn render_world(ui: &imgui::Ui, gui_state: &mut GuiState, engine_state: &mut EngineState) {
-        if *gui_state
-            .settings
-            .get::<bool>(state::parameters::RENDER_GRID)
-        {
-            gui_state
-                .grid_renderer
-                .draw(gui_state.ig_renderer.gl_context());
+    fn test_terrain() -> GameSetup {
+        GameSetup::New {
+            level: "test_terrain".to_string(),
         }
-
-        // TODO: Do something less "hardcoded" with the mesh cache
-        if let Some(mesh) = gui_state.mesh_cache.get("world") {
-            mesh.draw(
-                gui_state.ig_renderer.gl_context(),
-                &gui_state.program,
-                &Matrix4::identity(),
-                [0.75, 0.75, 0.75, 1.0],
-                &MeshRenderMode::MeshOnly,
-            );
-        } else {
-            let mesh = Mesh::from_parry_trimesh(
-                gui_state.ig_renderer.gl_context(),
-                &engine_state.geometry.trimesh,
-            );
-            gui_state.mesh_cache.insert("world".to_string(), mesh);
-        }
-
-        if let Some(mesh) = gui_state.mesh_cache.get("navmesh") {
-            if *gui_state
-                .settings
-                .get_mut::<bool>(state::parameters::RENDER_NAVIGATION_NAVMESH)
-            {
-                mesh.draw(
-                    gui_state.ig_renderer.gl_context(),
-                    &gui_state.program,
-                    &Matrix4::identity(),
-                    [0.2, 0.8, 0.2, 0.5],
-                    &MeshRenderMode::MeshWithWireFrame {
-                        color: [0.0, 0.5, 0.0, 0.5],
-                        width: 2.0,
-                    },
-                );
-            }
-        } else {
-            let mesh = Mesh::from_poly_navmesh(
-                gui_state.ig_renderer.gl_context(),
-                &engine_state.geometry.poly_navmesh,
-            );
-            gui_state.mesh_cache.insert("navmesh".to_string(), mesh);
-        }
-
-        // TODO: I feel like this should be somewhere else
-        for (entity, kind) in engine_state.world.query::<(Entity, &EntityKind)>().iter() {
-            let Some(shape) = systems::geometry::get_shape(&engine_state.world, entity) else {
-                continue;
-            };
-
-            let color = match kind {
-                EntityKind::Projectile => Color::Cyan.into(),
-
-                EntityKind::WorldItem => {
-                    let world_item =
-                        systems::helpers::get_component::<WorldItem>(&engine_state.world, entity);
-                    ItemsRegistry::get(&world_item.item)
-                        .map(|item| item_rarity_color(&item.item().rarity))
-                        .unwrap_or(Color::Red.into())
-                }
-
-                EntityKind::Character | EntityKind::Monster => Color::LightGray.into(),
-            };
-
-            let render_mode = gui_state
-                .creature_render_mode
-                .get(&entity)
-                .cloned()
-                .unwrap_or(MeshRenderMode::MeshOnly);
-
-            shape.render_with_context(ui, gui_state, (color, &render_mode));
-
-            if kind.is_creature() {
-                systems::helpers::get_component::<ActivityState>(&engine_state.world, entity)
-                    .render(ui, gui_state);
-
-                if let Some(current_entity) = gui_state.selected_entity
-                    && current_entity == entity
-                    && let Some(capsule) = shape.shape.as_capsule()
-                    && let Some(foot_position) =
-                        systems::geometry::get_foot_position(&engine_state.world, entity)
-                {
-                    // Render a ring around the feet of the currently selected entity
-                    gui_state.line_renderer.add_circle(
-                        [foot_position.x, foot_position.y + 0.1, foot_position.z],
-                        capsule.radius + 0.1,
-                        Color::White,
-                    );
-                }
-            }
-        }
-
-        Self::render_creature_labels(ui, engine_state, &gui_state.camera);
-
-        // TODO: Not sure where to put this?
-        gui_state.line_renderer.draw(
-            gui_state.ig_renderer.gl_context(),
-            &Matrix4::identity(),
-            2.0,
-        );
     }
 
-    fn render_creature_labels(ui: &imgui::Ui, engine_state: &EngineState, camera: &OrbitCamera) {
-        for (entity, name) in engine_state.world.query::<(Entity, &Name)>().iter() {
-            if let Ok(pose) = engine_state.world.get::<&Pose>(entity) {
-                let translation = pose.translation.vector;
-                let pos = camera.world_to_screen(&Point3::new(
-                    translation.x,
-                    translation.y
-                        + systems::geometry::get_height(&engine_state.world, entity).unwrap() * 1.5,
-                    translation.z,
-                ));
+    #[test]
+    fn a_hosted_game_can_be_joined() {
+        // Let the OS find a free port, then release it for the server
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        drop(listener);
 
-                if let Some((x, y)) = pos {
-                    let height = ui.calc_text_size(name.as_str())[1] * 2.0;
-                    let width = ui.calc_text_size("HP:")[0] + 150.0; // rough estimate for width
-                    let window_pos = [x - width / 2.0, y - height];
-                    ui.window(&format!("Label##{:?}", entity))
-                        .always_auto_resize(true)
-                        .position(window_pos, imgui::Condition::Always)
-                        .bg_alpha(0.5)
-                        .title_bar(false)
-                        .resizable(false)
-                        .movable(false)
-                        .scrollable(false)
-                        .focus_on_appearing(false)
-                        .collapsed(false, imgui::Condition::Always)
-                        .mouse_inputs(false)
-                        .build(|| {
-                            name.render(ui);
-                            render_if_present::<HitPoints>(ui, &engine_state.world, entity);
-                            ui.same_line();
-                            render_if_present::<LifeState>(ui, &engine_state.world, entity);
-                        });
-                }
-            }
+        let mut host = host_game(test_terrain(), Some(address), &Profile::unsaved("Host")).unwrap();
+        let mut guest = join_game(&address.to_string(), &Profile::unsaved("Guest")).unwrap();
+        update_until(&mut host, |client| client.replica().is_some());
+        update_until(&mut guest, |client| client.replica().is_some());
+        update_until(&mut host, |client| client.players().len() == 2);
+
+        for client in [&host, &guest] {
+            let mut names: Vec<_> = client.players().values().collect();
+            names.sort();
+            assert_eq!(names, ["Guest", "Host"]);
         }
+    }
+
+    #[test]
+    fn hosting_on_a_taken_port_is_an_error() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        assert!(host_game(test_terrain(), Some(address), &Profile::unsaved("Player")).is_err());
+    }
+
+    #[test]
+    fn joining_a_bad_address_is_an_error() {
+        assert!(join_game("not an address", &Profile::unsaved("Player")).is_err());
     }
 }

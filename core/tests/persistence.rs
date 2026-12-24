@@ -7,7 +7,7 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome},
         damage::AttackSource,
         id::{EffectId, EntityIdentifier, ItemId, ResourceId, SpeciesId},
-        items::inventory::InventoryItemIdentifier,
+        items::{equipment::slots::EquipmentSlot, inventory::InventoryItemIdentifier},
         modifier::ModifierSource,
         resource::{ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
         saving_throw::SavingThrowKind,
@@ -15,13 +15,15 @@ use nat20_core::{
     engine::event::{EventKindTag, ListenerSource},
     entities::{self, item::WorldItem},
     persistence::{
-        engine::{EngineLoadBlocker, SaveFile, SaveFileSource, SaveFileTarget},
+        engine::{EngineLoadBlocker, SaveFile, SaveFileSource, SaveFileTarget, load_engine_state},
         registry::LoadPolicy,
         world::{should_save, snapshot},
     },
+    replication::Replicator,
     systems::{self, inventory::ItemLocation},
-    test_utils::scenario::Scenario,
+    test_utils::{replication::assert_replica_matches, scenario::Scenario},
 };
+use rstest::rstest;
 
 /// A little sanity check to make sure we didn't forget to save any creature components.
 /// Checks the live entities rather than the bundles, since components can be added
@@ -356,6 +358,41 @@ fn load_drops_missing_world_item() {
         .assert_world_item("kept", Some("item.dagger"));
 }
 
+/// Also has to undo the item's effects, and the event log still mentions it, which
+/// mustn't stop anyone from joining
+#[rstest]
+#[case::only_the_item(&["item.chain_mail"])]
+#[case::and_its_effect(&["item.chain_mail", "effect.item.armor_stealth_disadvantage"])]
+fn load_drops_missing_equipment(#[case] missing: &[&str]) {
+    let mut scenario = Scenario::new();
+    scenario.spawn_hero("fighter", "hero.fighter").spawn();
+    scenario
+        .probe("fighter")
+        .assert_equipped(&EquipmentSlot::Armor, Some("item.chain_mail"))
+        .assert_effect("effect.item.armor_stealth_disadvantage");
+
+    let Ok(SaveFileSource::String(json)) = scenario.save_to_target(SaveFileTarget::String) else {
+        panic!("Expected save file to be a string");
+    };
+    let json = missing.iter().fold(json, |json, id| {
+        json.replace(id, &format!("{id}_is_missing"))
+    });
+
+    let mut load =
+        |policy| scenario.load_from_source(SaveFileSource::String(json.clone()), policy, false);
+    assert!(load(LoadPolicy::Strict).is_err());
+    load(LoadPolicy::DropDroppable).unwrap();
+
+    scenario
+        .probe("fighter")
+        .assert_equipped(&EquipmentSlot::Armor, None)
+        .assert_no_effect("effect.item.armor_stealth_disadvantage")
+        .assert_no_effect("effect.item.armor_stealth_disadvantage_is_missing");
+
+    let (_, snapshot) = Replicator::default().changes_and_snapshot(&scenario.engine_state);
+    assert_replica_matches(&snapshot.into_replica().unwrap(), &scenario.engine_state);
+}
+
 fn spawn_entity_and_save(scenario: &mut Scenario) -> (SaveFile, Entity) {
     scenario
         .spawn_hero("fighter", "hero.fighter")
@@ -419,4 +456,35 @@ fn spellbook_granted_spells_save_as_pairs_and_old_empty_maps_load() {
     old["granted"] = serde_json::json!({});
     let loaded: Spellbook = serde_json::from_value(old).unwrap();
     assert!(loaded.granted_spells().is_empty());
+}
+
+#[test]
+fn custom_modifier_source_keeps_its_case() {
+    let source = ModifierSource::Custom("Death Saving Throw".to_string());
+    let json = serde_json::to_string(&source).unwrap();
+    assert_eq!(
+        serde_json::from_str::<ModifierSource>(&json).unwrap(),
+        source
+    );
+}
+
+/// E.g. from before a component was renamed. Skipping it would quietly lose whatever
+/// was stored in it.
+#[test]
+fn load_blocked_by_unknown_component() {
+    let mut scenario = Scenario::new();
+    scenario.spawn_hero("hero", "hero.fighter").spawn();
+    let Ok(SaveFileSource::String(json)) = scenario.save_to_target(SaveFileTarget::String) else {
+        panic!("Expected save file to be a string");
+    };
+    assert!(json.contains("\"owned_by\""));
+    let json = json.replace("\"owned_by\"", "\"controlled_by\"");
+
+    match load_engine_state(SaveFileSource::String(json), LoadPolicy::DropDroppable) {
+        Err(EngineLoadBlocker::SerdeJson(error)) => {
+            assert!(error.to_string().contains("controlled_by"), "{error}")
+        }
+        Err(other) => panic!("Expected an unknown component, got {other:?}"),
+        Ok(_) => panic!("Expected the unknown component to be rejected"),
+    }
 }
