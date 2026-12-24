@@ -11,7 +11,7 @@ use crate::{
     components::{
         ability::Ability,
         damage::AttackSource,
-        id::{ActionId, EntityIdentifier},
+        id::{ActionId, EffectId, EntityIdentifier},
         items::equipment::armor::ArmorClass,
         modifier::{
             FlatModifiable, FlatModifierMap, KeyedModifiable, Modifiable, ModifierKind,
@@ -178,6 +178,12 @@ pub struct D20Check {
     crit_threshold_reduction: FlatModifierMap,
     /// The creature an attack roll is made against, so the attacker's hooks can see it
     target: Option<Entity>,
+    /// For a saving throw, the effects a failure lays (or the one a repeat save
+    /// would end), so a trait that guards against a condition can tell
+    /// (Antitoxin, Dwarven Resilience: "saving throws to avoid or end the
+    /// Poisoned condition")
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    guards: Vec<EffectId>,
 }
 
 impl D20Check {
@@ -193,6 +199,7 @@ impl D20Check {
             forced_outcome: None,
             crit_threshold_reduction: FlatModifierMap::default(),
             target: None,
+            guards: Vec::new(),
         }
     }
 
@@ -210,6 +217,19 @@ impl D20Check {
 
     pub fn target(&self) -> Option<Entity> {
         self.target
+    }
+
+    /// The effects this saving throw guards against
+    pub fn guards(&self) -> &[EffectId] {
+        &self.guards
+    }
+
+    pub fn add_guards(&mut self, guards: impl IntoIterator<Item = EffectId>) {
+        for guard in guards {
+            if !self.guards.contains(&guard) {
+                self.guards.push(guard);
+            }
+        }
     }
 
     pub fn set_target(&mut self, target: Entity) {

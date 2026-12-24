@@ -2094,6 +2094,16 @@
                     "description": "Spells and other magical effects (SRD 5.2.1 Rules Glossary, Magical\nEffect: \"created by a spell, a magic item, or a phenomenon that a rule\nlabels as magical\"). The engine tells a save against a spell: one that a\nspell's action calls for, first or repeated (a repeat save carries the\naction that laid its effect). A magic item's or a labelled phenomenon's\nsave is not told apart yet.",
                     "type": "string",
                     "const": "magic"
+                },
+                {
+                    "description": "Avoiding or ending the Poisoned condition (Antitoxin, Dwarven\nResilience): a save whose failure lays it, or that would end it, itself\nor as a part of another effect",
+                    "type": "string",
+                    "const": "poisoned"
+                },
+                {
+                    "description": "Avoiding or ending the Charmed condition (Fey Ancestry), as for Poisoned",
+                    "type": "string",
+                    "const": "charmed"
                 }
             ]
         },

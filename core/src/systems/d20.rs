@@ -4,7 +4,7 @@ use crate::{
     components::{
         d20::{D20Check, D20CheckDC, D20CheckKind, D20CheckResult, RollMode},
         damage::AttackSource,
-        id::{ActionId, EntityIdentifier},
+        id::{ActionId, EffectId, EntityIdentifier},
         items::equipment::loadout::Loadout,
         modifier::{Modifiable, ModifierKind},
         saving_throw::SavingThrowSet,
@@ -100,7 +100,7 @@ pub fn check_no_event(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> D20CheckResult {
-    check_no_event_escaping(engine_state, entity, dc, action, None)
+    check_no_event_escaping(engine_state, entity, dc, action, None, &[])
 }
 
 /// The Escape action's check against `grappler`'s grapple's escape DC: like
@@ -116,7 +116,7 @@ pub fn check_escape(
 ) -> Event {
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event_escaping(engine_state, entity, dc, action, Some(grappler)),
+        result: check_no_event_escaping(engine_state, entity, dc, action, Some(grappler), &[]),
         dc: dc.clone(),
     })
 }
@@ -127,6 +127,7 @@ fn check_no_event_escaping(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
     escaping: Option<Entity>,
+    guards: &[EffectId],
 ) -> D20CheckResult {
     // TODO: Figure out a way around this
     if let D20CheckDC::AttackRoll { .. } = dc {
@@ -136,6 +137,13 @@ fn check_no_event_escaping(
     let mut check = (*get(&engine_state.world, entity, dc.kind())).clone();
     if let Some(action) = action {
         check.set_action(action.clone());
+    }
+    if let D20CheckDC::SavingThrow { .. } = dc {
+        // A save against an action guards against the effects it lays
+        if let Some(action) = action {
+            check.add_guards(systems::actions::effects_laid_by(action));
+        }
+        check.add_guards(guards.iter().cloned());
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
@@ -163,7 +171,20 @@ pub fn check_then(
     action: Option<&ActionId>,
     then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
 ) {
-    let event = check_with_action(engine_state, entity, dc, action);
+    check_guarding_then(engine_state, entity, dc, action, &[], then);
+}
+
+/// [`check_then`] for a saving throw against `guards`, the effects a failure lays
+/// (an attack rider's): a trait that guards against a condition reads them
+pub fn check_guarding_then(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    guards: &[EffectId],
+    then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
+) {
+    let event = check_guarding(engine_state, entity, dc, action, guards);
     engine_state.process_event_with_response_callback(
         event,
         EventCallback::new(move |engine_state, event, _| {
@@ -182,9 +203,22 @@ pub fn check_with_action(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> Event {
+    check_guarding(engine_state, entity, dc, action, &[])
+}
+
+/// [`check_with_action`] for a saving throw against `guards` besides the
+/// effects `action` lays (a repeat save against the effect it would end)
+#[must_use]
+pub fn check_guarding(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    guards: &[EffectId],
+) -> Event {
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event(engine_state, entity, dc, action),
+        result: check_no_event_escaping(engine_state, entity, dc, action, None, guards),
         dc: dc.clone(),
     })
 }

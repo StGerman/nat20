@@ -8,9 +8,12 @@ use crate::{
     components::{
         ability::Ability,
         d20::{D20Check, D20CheckKind, D20CheckMap},
-        id::SpellId,
+        id::{EffectId, SpellId},
     },
-    registry::{registry::SpellsRegistry, serialize::schema::impl_string_schema},
+    registry::{
+        registry::{EffectsRegistry, SpellsRegistry},
+        serialize::schema::impl_string_schema,
+    },
 };
 
 /// What a saving throw is made against, for a trait that holds only for some
@@ -26,6 +29,12 @@ pub enum SaveAgainst {
     /// action that laid its effect). A magic item's or a labelled phenomenon's
     /// save is not told apart yet.
     Magic,
+    /// Avoiding or ending the Poisoned condition (Antitoxin, Dwarven
+    /// Resilience): a save whose failure lays it, or that would end it, itself
+    /// or as a part of another effect
+    Poisoned,
+    /// Avoiding or ending the Charmed condition (Fey Ancestry), as for Poisoned
+    Charmed,
 }
 
 impl SaveAgainst {
@@ -35,8 +44,34 @@ impl SaveAgainst {
             SaveAgainst::Magic => check
                 .action()
                 .is_some_and(|action| SpellsRegistry::get(&SpellId::from(action)).is_some()),
+            SaveAgainst::Poisoned => guards_condition(check, "effect.condition.poisoned"),
+            SaveAgainst::Charmed => guards_condition(check, "effect.condition.charmed"),
         }
     }
+}
+
+/// Whether one of the effects `check` guards against is the condition or holds
+/// it among its children
+fn guards_condition(check: &D20Check, condition: &str) -> bool {
+    let condition = EffectId::new("nat20_core", condition);
+    check
+        .guards()
+        .iter()
+        .any(|guard| imposes(guard, &condition, 0))
+}
+
+fn imposes(effect: &EffectId, condition: &EffectId, depth: u8) -> bool {
+    if effect == condition {
+        return true;
+    }
+    // Children nest only a few deep; the bound keeps a cycle from looping
+    depth < 8
+        && EffectsRegistry::get(effect).is_some_and(|effect| {
+            effect
+                .children
+                .iter()
+                .any(|child| imposes(child, condition, depth + 1))
+        })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -2,5 +2,11 @@
     "id": "nat20_core::effect.elf.fey_ancestry",
     "kind": "buff",
     "description": "You have Advantage on saving throws you make to avoid or end the Charmed condition.",
-    "_comment": "Words only: the Charmed condition is not in core, and a saving throw does not know which condition it guards against."
+    "_comment": "SRD 5.2.1, Elf, Fey Ancestry. A save guards against the Charmed condition when its failure lays it, or it would end it, itself or inside another effect (SaveAgainst::Charmed).",
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "charmed"
+        }
+    ]
 }
