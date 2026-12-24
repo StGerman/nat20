@@ -1,0 +1,24 @@
+{
+    "source": "paladin",
+    "columns": {
+        "Channel Divinity": {
+            "dropped": "new-trades"
+        }
+    },
+    "entries": {
+        "Lay On Hands": "nat20_core::action.paladin.lay_on_hands",
+        "Spellcasting": "spellcasting",
+        "Fighting Style": "choice.fighting_style",
+        "Paladin's Smite": "nat20_core::effect.paladin.paladins_smite",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement"
+    },
+    "told": {},
+    "dropped": {
+        "Weapon Mastery": "new-trades",
+        "Channel Divinity": "new-trades",
+        "Paladin Subclass": "new-trades",
+        "Oath of Devotion Spells": "new-trades",
+        "Sacred Weapon": "new-trades",
+        "Fighting Style / Blessed Warrior": "new-trades"
+    }
+}

@@ -905,7 +905,8 @@ fn concentration_blocked(mut scenario: Scenario) {
             1,
         ),
         ResourceAmountMap::from_iter(vec![
-            ("resource.action".into(), ResourceAmount::Flat(1)),
+            // SRD 5.2.1: Expeditious Retreat is cast as a Bonus Action
+            ("resource.bonus_action".into(), ResourceAmount::Flat(1)),
             (
                 "resource.spell_slot".into(),
                 ResourceAmount::Tiered { tier: 1, amount: 1 },

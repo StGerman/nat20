@@ -74,3 +74,40 @@ entry does; and the blocks already in the registry, for how a part is written (`
 
 **The one rule.** When a sentence of the block has no part that does what it says, drop it by
 name in the account file or stop and hold the block. Never approximate it.
+
+## Adding an SRD class or spell
+
+A class is JSON under `assets/registries/classes/` and `subclasses/`, with its effects, actions,
+resources and spells beside the others; the rules it needs that core lacks come first, each in a
+pull request of its own.
+
+**Three inputs.** The class's row in the class seed, `core/tests/data/srd-5.2.1-classes.json`
+(numbers and feature names of levels 1 to 4 and its subclass, made by `gen_trade_seed.py`); its
+pages in SRD 5.2.1, for what each feature does; and the classes already in the registry, for how a
+part is written. A spell's inputs are its row in `core/tests/data/srd-5.2.1-spells.json`, its page,
+and the spells already there. Use no other source.
+
+**Rules.**
+
+- **K1.** `srd_trades_seed::class_tables_match_the_srd` compares the class, as the engine builds it
+  from its test fixture at each level, with its seed row: hit die, saves, armor and weapon training,
+  the skills offered and how many, cantrips, prepared spells, spell slots, and each column the
+  account gives a resource for. A class pull request never edits the seed, and adds its class's
+  fixture levels to the test.
+- **K2.** Every class has an account file, `core/tests/data/classes/<id>.test.json`. Every feature
+  of its seed row is in `entries`, with the id of the registry entry, the prompt id or
+  `spellcasting` that carries it; in `told`, a sheet line the Narrator reads, allowed only for a
+  feature that changes no roll, no number and no legal action; or in `dropped`, with the box that
+  brings it (`new-trades`, `wings`, `summons`, `godmother`, `climb-and-jump`, `long-tail`, or
+  `none`). A clause of a carried feature is dropped as `"<feature> / <clause>"`. Each column of the
+  class table other than the spell columns is in `columns`: a `resource` the test compares, an
+  `effect` whose own test checks the number, or `dropped` with its box.
+- **K3.** Every carried feature has a test per SRD clause in `core/tests/class_<id>.rs` (and
+  `subclass_<id>.rs`), and a row in the class's table in `docs/PROGRESS.md`.
+- **S1.** `core_spells_match_the_spell_seed` compares each spell of levels 0 to 2 with its seed
+  row: level, school, Concentration, casting time, range and the save's ability. A spell core casts
+  in a way the SRD doesn't name is fixed, never approximated.
+- **S2.** A landed spell is on the list of every class in core its row names.
+- **S3.** A seed row is landed or `held` in `core/tests/data/spells.test.json` with its box; the
+  pull request that lands a spell removes its row, and a row moves to another box only in a pull
+  request of its own.

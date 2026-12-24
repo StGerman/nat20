@@ -38,7 +38,8 @@
         "insight",
         "intimidation",
         "perception",
-        "survival"
+        "survival",
+        "persuasion"
     ],
     "skill_prompts": 2,
     "armor_proficiencies": [

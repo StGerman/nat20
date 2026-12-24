@@ -706,6 +706,25 @@ pub mod creatures {
                         &None,
                         vec![spell("spell.hold_person")],
                     ),
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
+                    LevelUpDecision::spells(
+                        "choice.cantrips",
+                        &cleric,
+                        &None,
+                        vec![spell("spell.mending")],
+                    ),
+                    LevelUpDecision::spells(
+                        "choice.spells",
+                        &cleric,
+                        &None,
+                        vec![spell("spell.command")],
+                    ),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
                 ],
             }
         }
@@ -894,6 +913,12 @@ pub mod creatures {
                         &ClassId::new("nat20_core", "class.warlock"),
                         &None,
                         vec![SpellId::new("nat20_core", "spell.misty_step")],
+                    ),
+                    LevelUpDecision::spells(
+                        "choice.cantrips",
+                        &ClassId::new("nat20_core", "class.warlock"),
+                        &None,
+                        vec![SpellId::new("nat20_core", "spell.prestidigitation")],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 5

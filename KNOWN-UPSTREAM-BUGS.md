@@ -43,6 +43,11 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | Dropping an item missing from the registry despawns its world items through the world, not `EngineState::despawn`, so no departure is recorded and the log can't name them | `persistence/registry.rs`, the `Item` policy | Read (review of the 0bc042a sync) | Open; the table loads no saves |
 | A replica doesn't get the event log's reactors or action events, so it never knows a creature already reacted; the replication test helper sorts every array, so order differences pass | `replication.rs`, `Changes`; `test_utils/replication.rs` | Claimed (review of the 0bc042a sync) | Open; the table doesn't replicate |
 | net: a newcomer never times out, accepts are unbounded, each connection's two threads are never joined, a frame header alone can allocate 64 MiB, and a whole world over 64 MiB (a long event log) silently drops the joiner | `net/src/server.rs`, `net/src/connection.rs` | Claimed (review of the 0bc042a sync) | Open; the table doesn't use net |
+| The Warlock knows 2 cantrips at levels 4 and 5; SRD 5.2.1: 3 (the file's own `_cantrips_per_level` has the SRD's numbers) | `classes/warlock.json`, `cantrips_per_level` | Seen (`srd_trades_seed::class_tables_match_the_srd`) | Fixed in this row's PR for levels 4 and 5; its prepared spells from level 5 on are still below the SRD's |
+| The Fighter's skill list lacks Persuasion | `classes/fighter.json`, `skill_proficiencies` | Seen (`srd_trades_seed::class_tables_match_the_srd`) | Fixed in this row's PR |
+| The Wizard has Light armor training and its skill list lacks Nature; SRD 5.2.1: no armor training | `classes/wizard.json` | Seen (`srd_trades_seed::class_tables_match_the_srd`) | Fixed in this row's PR |
+| Hex is a Necromancy spell; SRD 5.2.1: Enchantment | `spells/hex.json`, `school` | Seen (`srd_trades_seed::core_spells_match_the_spell_seed`) | Fixed in this row's PR |
+| Expeditious Retreat is cast with an action; SRD 5.2.1: a Bonus Action | `spells/expeditious_retreat.json`, `resource_cost` | Seen (`srd_trades_seed::core_spells_match_the_spell_seed`) | Fixed in this row's PR |
 
 ## Keeping it current
 

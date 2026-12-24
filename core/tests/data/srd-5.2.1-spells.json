@@ -1,0 +1,2682 @@
+{
+    "_comment": "Numbers and names only, from the SRD 5.2.1 spell descriptions of levels 0 to 2 (CC-BY-4.0, see ATTRIBUTION.md) via the project wiki's SRD export, written by gen_trade_seed.py. `saving_throws` and `dice` are read from the base-level text. No rules text.",
+    "source": "srd-5.2.1",
+    "spells": [
+        {
+            "id": "acid_arrow",
+            "name": "Acid Arrow",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "90 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "4d4",
+                "2d4"
+            ]
+        },
+        {
+            "id": "acid_splash",
+            "name": "Acid Splash",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "1d6"
+            ]
+        },
+        {
+            "id": "aid",
+            "name": "Aid",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "8 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "alarm",
+            "name": "Alarm",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "ranger",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "30 feet",
+            "duration": "8 hours",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "alter_self",
+            "name": "Alter Self",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "animal_friendship",
+            "name": "Animal Friendship",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "24 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "animal_messenger",
+            "name": "Animal Messenger",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "24 hours",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [
+                "charisma"
+            ],
+            "dice": []
+        },
+        {
+            "id": "arcane_lock",
+            "name": "Arcane Lock",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Until dispelled",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "arcanists_magic_aura",
+            "name": "Arcanist's Magic Aura",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "24 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "augury",
+            "name": "Augury",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "cleric",
+                "druid",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "bane",
+            "name": "Bane",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "cleric",
+                "warlock"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "charisma"
+            ],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "barkskin",
+            "name": "Barkskin",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "bless",
+            "name": "Bless",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "blindness_deafness",
+            "name": "Blindness/Deafness",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "cleric",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": []
+        },
+        {
+            "id": "blur",
+            "name": "Blur",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "burning_hands",
+            "name": "Burning Hands",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "3d6"
+            ]
+        },
+        {
+            "id": "calm_emotions",
+            "name": "Calm Emotions",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "cleric"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "charisma"
+            ],
+            "dice": []
+        },
+        {
+            "id": "charm_person",
+            "name": "Charm Person",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "druid",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "chill_touch",
+            "name": "Chill Touch",
+            "level": 0,
+            "school": "necromancy",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d10"
+            ]
+        },
+        {
+            "id": "chromatic_orb",
+            "name": "Chromatic Orb",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "90 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "3d8"
+            ]
+        },
+        {
+            "id": "color_spray",
+            "name": "Color Spray",
+            "level": 1,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": []
+        },
+        {
+            "id": "command",
+            "name": "Command",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "comprehend_languages",
+            "name": "Comprehend Languages",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "continual_flame",
+            "name": "Continual Flame",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "cleric",
+                "druid",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Until dispelled",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "create_or_destroy_water",
+            "name": "Create or Destroy Water",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "cleric",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "cure_wounds",
+            "name": "Cure Wounds",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "dancing_lights",
+            "name": "Dancing Lights",
+            "level": 0,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "darkness",
+            "name": "Darkness",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "darkvision",
+            "name": "Darkvision",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "druid",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "8 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "detect_evil_and_good",
+            "name": "Detect Evil and Good",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "detect_magic",
+            "name": "Detect Magic",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "detect_poison_and_disease",
+            "name": "Detect Poison and Disease",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "detect_thoughts",
+            "name": "Detect Thoughts",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "disguise_self",
+            "name": "Disguise Self",
+            "level": 1,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "dissonant_whispers",
+            "name": "Dissonant Whispers",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": [
+                "3d6"
+            ]
+        },
+        {
+            "id": "divine_favor",
+            "name": "Divine Favor",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "paladin"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "divine_smite",
+            "name": "Divine Smite",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "paladin"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d8",
+                "1d8"
+            ]
+        },
+        {
+            "id": "dragons_breath",
+            "name": "Dragon's Breath",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "3d6"
+            ]
+        },
+        {
+            "id": "druidcraft",
+            "name": "Druidcraft",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "eldritch_blast",
+            "name": "Eldritch Blast",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "warlock"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d10"
+            ]
+        },
+        {
+            "id": "elementalism",
+            "name": "Elementalism",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "enhance_ability",
+            "name": "Enhance Ability",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "enlarge_reduce",
+            "name": "Enlarge/Reduce",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": []
+        },
+        {
+            "id": "ensnaring_strike",
+            "name": "Ensnaring Strike",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "ranger"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "strength"
+            ],
+            "dice": [
+                "1d6"
+            ]
+        },
+        {
+            "id": "entangle",
+            "name": "Entangle",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "90 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "strength"
+            ],
+            "dice": []
+        },
+        {
+            "id": "enthrall",
+            "name": "Enthrall",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "warlock"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "expeditious_retreat",
+            "name": "Expeditious Retreat",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "faerie_fire",
+            "name": "Faerie Fire",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "bard",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": []
+        },
+        {
+            "id": "false_life",
+            "name": "False Life",
+            "level": 1,
+            "school": "necromancy",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d4"
+            ]
+        },
+        {
+            "id": "feather_fall",
+            "name": "Feather Fall",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Reaction",
+            "range": "60 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "find_familiar",
+            "name": "Find Familiar",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "1 hour",
+            "range": "10 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "find_steed",
+            "name": "Find Steed",
+            "level": 2,
+            "school": "conjuration",
+            "classes": [
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "find_traps",
+            "name": "Find Traps",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "cleric",
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "fire_bolt",
+            "name": "Fire Bolt",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d10"
+            ]
+        },
+        {
+            "id": "flame_blade",
+            "name": "Flame Blade",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "druid",
+                "sorcerer"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "3d6"
+            ]
+        },
+        {
+            "id": "flaming_sphere",
+            "name": "Flaming Sphere",
+            "level": 2,
+            "school": "conjuration",
+            "classes": [
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "2d6"
+            ]
+        },
+        {
+            "id": "floating_disk",
+            "name": "Floating Disk",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "fog_cloud",
+            "name": "Fog Cloud",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "druid",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "gentle_repose",
+            "name": "Gentle Repose",
+            "level": 2,
+            "school": "necromancy",
+            "classes": [
+                "cleric",
+                "paladin",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "10 days",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "goodberry",
+            "name": "Goodberry",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "24 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "grease",
+            "name": "Grease",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": []
+        },
+        {
+            "id": "guidance",
+            "name": "Guidance",
+            "level": 0,
+            "school": "divination",
+            "classes": [
+                "cleric",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "guiding_bolt",
+            "name": "Guiding Bolt",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "1 round",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "4d6"
+            ]
+        },
+        {
+            "id": "gust_of_wind",
+            "name": "Gust of Wind",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "druid",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "strength"
+            ],
+            "dice": []
+        },
+        {
+            "id": "healing_word",
+            "name": "Healing Word",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d4"
+            ]
+        },
+        {
+            "id": "heat_metal",
+            "name": "Heat Metal",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "hellish_rebuke",
+            "name": "Hellish Rebuke",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "warlock"
+            ],
+            "casting_time": "Reaction",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "2d10"
+            ]
+        },
+        {
+            "id": "heroism",
+            "name": "Heroism",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "hex",
+            "name": "Hex",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "warlock"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "90 feet",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d6"
+            ]
+        },
+        {
+            "id": "hideous_laughter",
+            "name": "Hideous Laughter",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "hold_person",
+            "name": "Hold Person",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "hunters_mark",
+            "name": "Hunter's Mark",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "ranger"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "90 feet",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d6"
+            ]
+        },
+        {
+            "id": "ice_knife",
+            "name": "Ice Knife",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "1d10",
+                "2d6"
+            ]
+        },
+        {
+            "id": "identify",
+            "name": "Identify",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "illusory_script",
+            "name": "Illusory Script",
+            "level": 1,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "Touch",
+            "duration": "10 days",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "inflict_wounds",
+            "name": "Inflict Wounds",
+            "level": 1,
+            "school": "necromancy",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "2d10"
+            ]
+        },
+        {
+            "id": "invisibility",
+            "name": "Invisibility",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "jump",
+            "name": "Jump",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "druid",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Touch",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "knock",
+            "name": "Knock",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "lesser_restoration",
+            "name": "Lesser Restoration",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "levitate",
+            "name": "Levitate",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": []
+        },
+        {
+            "id": "light",
+            "name": "Light",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "bard",
+                "cleric",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "locate_animals_or_plants",
+            "name": "Locate Animals or Plants",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "locate_object",
+            "name": "Locate Object",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "longstrider",
+            "name": "Longstrider",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "druid",
+                "ranger",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "mage_armor",
+            "name": "Mage Armor",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "8 hours",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "mage_hand",
+            "name": "Mage Hand",
+            "level": 0,
+            "school": "conjuration",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "magic_missile",
+            "name": "Magic Missile",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "magic_mouth",
+            "name": "Magic Mouth",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "30 feet",
+            "duration": "Until dispelled",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "magic_weapon",
+            "name": "Magic Weapon",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "paladin",
+                "ranger",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "mending",
+            "name": "Mending",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "cleric",
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "1 minute",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "message",
+            "name": "Message",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "1 round",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "mind_spike",
+            "name": "Mind Spike",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": [
+                "3d8"
+            ]
+        },
+        {
+            "id": "minor_illusion",
+            "name": "Minor Illusion",
+            "level": 0,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "mirror_image",
+            "name": "Mirror Image",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "misty_step",
+            "name": "Misty Step",
+            "level": 2,
+            "school": "conjuration",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "moonbeam",
+            "name": "Moonbeam",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "2d10"
+            ]
+        },
+        {
+            "id": "pass_without_trace",
+            "name": "Pass without Trace",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "phantasmal_force",
+            "name": "Phantasmal Force",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "intelligence"
+            ],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "poison_spray",
+            "name": "Poison Spray",
+            "level": 0,
+            "school": "necromancy",
+            "classes": [
+                "druid",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d12"
+            ]
+        },
+        {
+            "id": "prayer_of_healing",
+            "name": "Prayer of Healing",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "10 minutes",
+            "range": "30 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "prestidigitation",
+            "name": "Prestidigitation",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "10 feet",
+            "duration": "Up to 1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "produce_flame",
+            "name": "Produce Flame",
+            "level": 0,
+            "school": "conjuration",
+            "classes": [
+                "druid"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "10 minutes",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "protection_from_evil_and_good",
+            "name": "Protection from Evil and Good",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "druid",
+                "paladin",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "protection_from_poison",
+            "name": "Protection from Poison",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "druid",
+                "paladin",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "purify_food_and_drink",
+            "name": "Purify Food and Drink",
+            "level": 1,
+            "school": "transmutation",
+            "classes": [
+                "cleric",
+                "druid",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "10 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "ray_of_enfeeblement",
+            "name": "Ray of Enfeeblement",
+            "level": 2,
+            "school": "necromancy",
+            "classes": [
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "ray_of_frost",
+            "name": "Ray of Frost",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "ray_of_sickness",
+            "name": "Ray of Sickness",
+            "level": 1,
+            "school": "necromancy",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "resistance",
+            "name": "Resistance",
+            "level": 0,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d4"
+            ]
+        },
+        {
+            "id": "rope_trick",
+            "name": "Rope Trick",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "sacred_flame",
+            "name": "Sacred Flame",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "sanctuary",
+            "name": "Sanctuary",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "30 feet",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "scorching_ray",
+            "name": "Scorching Ray",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d6"
+            ]
+        },
+        {
+            "id": "searing_smite",
+            "name": "Searing Smite",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "paladin"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "1d6",
+                "1d6"
+            ]
+        },
+        {
+            "id": "see_invisibility",
+            "name": "See Invisibility",
+            "level": 2,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "shatter",
+            "name": "Shatter",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "3d8"
+            ]
+        },
+        {
+            "id": "shield",
+            "name": "Shield",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Reaction",
+            "range": "Self",
+            "duration": "1 round",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "shield_of_faith",
+            "name": "Shield of Faith",
+            "level": 1,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "shillelagh",
+            "name": "Shillelagh",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "druid"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "shining_smite",
+            "name": "Shining Smite",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "paladin"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d6"
+            ]
+        },
+        {
+            "id": "shocking_grasp",
+            "name": "Shocking Grasp",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "silence",
+            "name": "Silence",
+            "level": 2,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "cleric",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "silent_image",
+            "name": "Silent Image",
+            "level": 1,
+            "school": "illusion",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "sleep",
+            "name": "Sleep",
+            "level": 1,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "sorcerous_burst",
+            "name": "Sorcerous Burst",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "sorcerer"
+            ],
+            "casting_time": "Action",
+            "range": "120 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "spare_the_dying",
+            "name": "Spare the Dying",
+            "level": 0,
+            "school": "necromancy",
+            "classes": [
+                "cleric",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "15 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "speak_with_animals",
+            "name": "Speak with Animals",
+            "level": 1,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "druid",
+                "ranger",
+                "warlock"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "10 minutes",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "spider_climb",
+            "name": "Spider Climb",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "spike_growth",
+            "name": "Spike Growth",
+            "level": 2,
+            "school": "transmutation",
+            "classes": [
+                "druid",
+                "ranger"
+            ],
+            "casting_time": "Action",
+            "range": "150 feet",
+            "duration": "Concentration, up to 10 minutes",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "2d4"
+            ]
+        },
+        {
+            "id": "spiritual_weapon",
+            "name": "Spiritual Weapon",
+            "level": 2,
+            "school": "evocation",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Bonus Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 minute",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "starry_wisp",
+            "name": "Starry Wisp",
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+                "bard",
+                "druid"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": [
+                "1d8"
+            ]
+        },
+        {
+            "id": "suggestion",
+            "name": "Suggestion",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Concentration, up to 8 hours",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": []
+        },
+        {
+            "id": "thaumaturgy",
+            "name": "Thaumaturgy",
+            "level": 0,
+            "school": "transmutation",
+            "classes": [
+                "cleric"
+            ],
+            "casting_time": "Action",
+            "range": "30 feet",
+            "duration": "Up to 1 minute",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "thunderwave",
+            "name": "Thunderwave",
+            "level": 1,
+            "school": "evocation",
+            "classes": [
+                "bard",
+                "druid",
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "constitution"
+            ],
+            "dice": [
+                "2d8"
+            ]
+        },
+        {
+            "id": "true_strike",
+            "name": "True Strike",
+            "level": 0,
+            "school": "divination",
+            "classes": [
+                "bard",
+                "sorcerer",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "Self",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "unseen_servant",
+            "name": "Unseen Servant",
+            "level": 1,
+            "school": "conjuration",
+            "classes": [
+                "bard",
+                "warlock",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": true,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "vicious_mockery",
+            "name": "Vicious Mockery",
+            "level": 0,
+            "school": "enchantment",
+            "classes": [
+                "bard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "wisdom"
+            ],
+            "dice": [
+                "1d6"
+            ]
+        },
+        {
+            "id": "warding_bond",
+            "name": "Warding Bond",
+            "level": 2,
+            "school": "abjuration",
+            "classes": [
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "Touch",
+            "duration": "1 hour",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [],
+            "dice": []
+        },
+        {
+            "id": "web",
+            "name": "Web",
+            "level": 2,
+            "school": "conjuration",
+            "classes": [
+                "sorcerer",
+                "wizard"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "Concentration, up to 1 hour",
+            "concentration": true,
+            "ritual": false,
+            "saving_throws": [
+                "dexterity"
+            ],
+            "dice": [
+                "2d4"
+            ]
+        },
+        {
+            "id": "zone_of_truth",
+            "name": "Zone of Truth",
+            "level": 2,
+            "school": "enchantment",
+            "classes": [
+                "bard",
+                "cleric",
+                "paladin"
+            ],
+            "casting_time": "Action",
+            "range": "60 feet",
+            "duration": "10 minutes",
+            "concentration": false,
+            "ritual": false,
+            "saving_throws": [
+                "charisma"
+            ],
+            "dice": []
+        }
+    ]
+}
