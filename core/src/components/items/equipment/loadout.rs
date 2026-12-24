@@ -30,6 +30,7 @@ use crate::{
         },
         modifier::{FlatModifiable, Modifiable, ModifierMap, ModifierSource},
         proficiency::{Proficiency, ProficiencyLevel},
+        resource::ResourceAmount,
         saving_throw::SavingThrowKind,
     },
     engine::engine_state::EngineState,
@@ -558,6 +559,23 @@ impl ActionProvider for Loadout {
             };
 
             for context in &action.contexts {
+                // The Light property's extra attack: only from the hand an attack of the
+                // Attack action left its charge to, with a Light weapon
+                if *action_id == systems::light::light_extra_attack() {
+                    if self.is_valid_context(context)
+                        && let Some(charge) = systems::light::offered_charge(self, context)
+                    {
+                        let mut cost = action.resource_cost.clone();
+                        cost.insert(charge, ResourceAmount::Flat(1));
+                        systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &cost,
+                        );
+                    }
+                    continue;
+                }
                 if self.is_valid_context(context) {
                     // A weapon with its own attack action (a Recharge attack) is
                     // attacked with only through it, in the same context: not

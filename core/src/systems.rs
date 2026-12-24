@@ -19,6 +19,7 @@ pub mod grapple;
 pub mod health;
 pub mod helpers;
 pub mod inventory;
+pub mod light;
 pub mod level_up;
 pub mod loadout;
 pub mod monsters;
