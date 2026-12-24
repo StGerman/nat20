@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.mastery.slow",
+    "kind": "debuff",
+    "description": "Slowed by a weapon's Slow mastery: your Speed is 10 feet lower until the start of the attacker's next turn.",
+    "modifiers": [
+        {
+            "speed": "-10 ft"
+        }
+    ]
+}

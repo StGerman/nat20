@@ -13,6 +13,7 @@
         "Heavy",
         "Two-Handed"
     ],
+    "mastery": "cleave",
     "damage": [
         [
             "1d12",

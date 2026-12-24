@@ -18,6 +18,7 @@
             "bludgeoning"
         ]
     ],
+    "mastery": "push",
     "extra_weapon_actions": [],
     "effects": []
 }

@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.mastery.sap",
+    "kind": "debuff",
+    "description": "Sapped by a weapon's Sap mastery: you have Disadvantage on your next attack roll before the start of the attacker's next turn.",
+    "on_attack_roll": [
+        {
+            "modifier": "disadvantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "script": {
+                    "events": [
+                        "d20_check_performed"
+                    ],
+                    "script": "nat20_core::script.effect.mastery.sap"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

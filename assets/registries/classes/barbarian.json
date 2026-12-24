@@ -83,11 +83,21 @@
             {
                 "id": "nat20_core::resource.barbarian.rage",
                 "budget": "2"
+            },
+            {
+                "id": "nat20_core::resource.weapon_mastery.melee",
+                "budget": "2"
             }
         ],
         "3": [
             {
                 "id": "nat20_core::resource.barbarian.rage",
+                "budget": "3"
+            }
+        ],
+        "4": [
+            {
+                "id": "nat20_core::resource.weapon_mastery.melee",
                 "budget": "3"
             }
         ],

@@ -89,6 +89,11 @@ pub struct WeaponDefinition {
     /// recharge roll succeeds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attack_action: Option<ActionId>,
+    /// The base weapon's mastery property (SRD 5.2.1, Weapons): `cleave`, `graze`, `nick`,
+    /// `push`, `sap`, `slow`, `topple` or `vex`. Only a hero whose Weapon Mastery covers the
+    /// weapon uses it; a monster's attack has none
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mastery: Option<crate::components::items::equipment::weapon::WeaponMastery>,
 }
 
 /// A part of a weapon's attack that holds only against the targets a filter
@@ -133,6 +138,7 @@ impl From<WeaponDefinition> for Weapon {
                 .collect(),
         )
         .with_attack_action(def.attack_action)
+        .with_mastery(def.mastery)
     }
 }
 

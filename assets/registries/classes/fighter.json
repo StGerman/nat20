@@ -72,6 +72,10 @@
             {
                 "id": "nat20_core::resource.fighter.second_wind",
                 "budget": "2"
+            },
+            {
+                "id": "nat20_core::resource.weapon_mastery",
+                "budget": "3"
             }
         ],
         "2": [
@@ -84,6 +88,10 @@
             {
                 "id": "nat20_core::resource.fighter.second_wind",
                 "budget": "3"
+            },
+            {
+                "id": "nat20_core::resource.weapon_mastery",
+                "budget": "4"
             }
         ],
         "9": [

@@ -45,6 +45,31 @@ pub enum WeaponKind {
     Unarmed,
 }
 
+/// A weapon's mastery property (SRD 5.2.1, Weapons, Mastery Properties): what a hero whose
+/// Weapon Mastery covers the weapon's kind can do with it
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum WeaponMastery {
+    /// A melee hit allows one more attack against a creature within 5 feet of the first target
+    Cleave,
+    /// A miss deals the ability modifier's damage
+    Graze,
+    /// The Light extra attack is part of the Attack action
+    Nick,
+    /// A hit pushes a Large or smaller creature up to 10 feet away
+    Push,
+    /// A hit gives the target Disadvantage on its next attack roll
+    Sap,
+    /// A hit that deals damage lowers the target's Speed by 10 feet
+    Slow,
+    /// A hit forces a Constitution save or the target falls Prone
+    Topple,
+    /// A hit that deals damage gives Advantage on the next attack roll against the target
+    Vex,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub enum WeaponProperties {
@@ -231,6 +256,8 @@ pub struct Weapon {
     /// The weapon's own attack action, in place of the loadout's, e.g. a
     /// Recharge attack.
     attack_action: Option<ActionId>,
+    /// The base weapon's mastery property
+    mastery: Option<WeaponMastery>,
 }
 
 impl Weapon {
@@ -294,7 +321,18 @@ impl Weapon {
             damage_bonus: None,
             against: Vec::new(),
             attack_action: None,
+            mastery: None,
         }
+    }
+
+    pub fn with_mastery(mut self, mastery: Option<WeaponMastery>) -> Self {
+        self.mastery = mastery;
+        self
+    }
+
+    /// The base weapon's mastery property, used only by a hero whose Weapon Mastery covers it
+    pub fn mastery(&self) -> Option<WeaponMastery> {
+        self.mastery
     }
 
     /// A monster attack whose stat block states its bonus to hit outright
