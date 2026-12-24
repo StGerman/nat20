@@ -22,6 +22,7 @@ pub mod inventory;
 pub mod light;
 pub mod level_up;
 pub mod loadout;
+pub mod mastery;
 pub mod monsters;
 pub mod movement;
 pub mod resources;

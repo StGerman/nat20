@@ -5,7 +5,7 @@
             "resource": "nat20_core::resource.fighter.second_wind"
         },
         "Weapon Mastery": {
-            "dropped": "new-trades"
+            "resource": "nat20_core::resource.weapon_mastery"
         }
     },
     "entries": {
@@ -16,10 +16,9 @@
         "Fighter Subclass": "nat20_core::subclass.fighter.champion",
         "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
         "Improved Critical": "nat20_core::effect.fighter.champion.improved_critical",
-        "Remarkable Athlete": "nat20_core::effect.fighter.champion.remarkable_athlete"
+        "Remarkable Athlete": "nat20_core::effect.fighter.champion.remarkable_athlete",
+        "Weapon Mastery": "nat20_core::resource.weapon_mastery"
     },
     "told": {},
-    "dropped": {
-        "Weapon Mastery": "new-trades"
-    }
+    "dropped": {}
 }

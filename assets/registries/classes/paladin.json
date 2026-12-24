@@ -122,6 +122,10 @@
             {
                 "id": "nat20_core::resource.paladin.lay_on_hands",
                 "budget": "5"
+            },
+            {
+                "id": "nat20_core::resource.weapon_mastery",
+                "budget": "2"
             }
         ],
         "2": [

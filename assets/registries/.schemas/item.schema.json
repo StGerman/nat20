@@ -695,6 +695,17 @@
                 "kind": {
                     "$ref": "#/definitions/WeaponKind"
                 },
+                "mastery": {
+                    "description": "The base weapon's mastery property (SRD 5.2.1, Weapons): `cleave`, `graze`, `nick`,\n`push`, `sap`, `slow`, `topple` or `vex`. Only a hero whose Weapon Mastery covers the\nweapon uses it; a monster's attack has none",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/WeaponMastery"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "properties": {
                     "type": "array",
                     "items": {
@@ -724,6 +735,51 @@
                 "melee",
                 "ranged",
                 "unarmed"
+            ]
+        },
+        "WeaponMastery": {
+            "description": "A weapon's mastery property (SRD 5.2.1, Weapons, Mastery Properties): what a hero whose\nWeapon Mastery covers the weapon's kind can do with it",
+            "oneOf": [
+                {
+                    "description": "A melee hit allows one more attack against a creature within 5 feet of the first target",
+                    "type": "string",
+                    "const": "cleave"
+                },
+                {
+                    "description": "A miss deals the ability modifier's damage",
+                    "type": "string",
+                    "const": "graze"
+                },
+                {
+                    "description": "The Light extra attack is part of the Attack action",
+                    "type": "string",
+                    "const": "nick"
+                },
+                {
+                    "description": "A hit pushes a Large or smaller creature up to 10 feet away",
+                    "type": "string",
+                    "const": "push"
+                },
+                {
+                    "description": "A hit gives the target Disadvantage on its next attack roll",
+                    "type": "string",
+                    "const": "sap"
+                },
+                {
+                    "description": "A hit that deals damage lowers the target's Speed by 10 feet",
+                    "type": "string",
+                    "const": "slow"
+                },
+                {
+                    "description": "A hit forces a Constitution save or the target falls Prone",
+                    "type": "string",
+                    "const": "topple"
+                },
+                {
+                    "description": "A hit that deals damage gives Advantage on the next attack roll against the target",
+                    "type": "string",
+                    "const": "vex"
+                }
             ]
         },
         "WeaponTargetClauseDefinition": {
