@@ -140,9 +140,15 @@ pub fn damage_roll(world: &World, entity: Entity, context: &ActionContext) -> Da
     let keeps_modifier = systems::effects::effects(world, entity)
         .iter()
         .any(|(_, effect)| effect.effect_id == two_weapon_fighting());
-    if keeps_modifier {
-        return roll;
+    if !keeps_modifier {
+        drop_positive_ability_modifier(&mut roll);
     }
+    roll
+}
+
+/// Takes a positive ability modifier off a weapon's damage roll ("you don't add your ability
+/// modifier to the extra attack's damage unless that modifier is negative")
+pub fn drop_positive_ability_modifier(roll: &mut DamageRoll) {
     if let Some(component) = roll.components.first_mut() {
         let modifiers = component.modifiers_mut();
         let positive: Vec<ModifierSource> = modifiers
@@ -158,5 +164,4 @@ pub fn damage_roll(world: &World, entity: Entity, context: &ActionContext) -> Da
             modifiers.remove_modifier(&source);
         }
     }
-    roll
 }

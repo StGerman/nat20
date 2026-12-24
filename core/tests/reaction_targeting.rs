@@ -27,6 +27,13 @@ fn redirect_scenario() -> Scenario {
         // Make the boss player controlled so the test can pick the reaction target
         .owner(Some(HOST))
         .spawn();
+    // These tests are about Redirect Attack: without Weapon Mastery, so the attacker's
+    // Greataxe doesn't Cleave the other ally
+    let attacker = scenario.entity("attacker");
+    nat20_core::systems::helpers::get_component_mut::<
+        nat20_core::components::resource::ResourceMap,
+    >(&mut scenario.engine_state.world, attacker)
+    .remove(&nat20_core::systems::mastery::melee_kind());
     scenario
 }
 

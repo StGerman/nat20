@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::action.cleave",
+    "description": "If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon's damage, but don't add your ability modifier to that damage unless that modifier is negative. You can make this extra attack only once per turn.",
+    "summary": "After a melee hit, the engine attacks the nearest foe within 5 feet of the first and within reach, once a turn. Its damage takes no positive ability modifier.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "cleave_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        "melee_main_hand",
+        "melee_off_hand"
+    ],
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

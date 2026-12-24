@@ -351,6 +351,8 @@ pub fn on_rest_end(
 
             RestKind::Long => {
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Long));
+                // The kinds of weapon a hero masters are fixed anew
+                systems::mastery::on_long_rest(world, entity);
                 // "If your Hit Point maximum was reduced, it returns to normal"
                 // (SRD 5.2.1), before the rest heals up to it
                 // unless an effect holds it there (the Mummy's curse)

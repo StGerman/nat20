@@ -594,6 +594,22 @@ impl EngineState {
         Ok(())
     }
 
+    /// Whether the Cleave mastery's attack can be made as it stands: it is the engine's, not one
+    /// of the creature's known actions, and costs nothing
+    pub(crate) fn validate_cleave(&self, action: &ActionData) -> Result<(), ActionError> {
+        systems::actions::action_usable_on_targets(
+            self,
+            action.actor.id(),
+            &action.action_id,
+            None,
+            &action.context,
+            &action.resource_cost,
+            &action.targets,
+            &[systems::actions::ActionUsabilityCheck::ActionKnown],
+        )
+        .map_err(ActionError::Usability)
+    }
+
     // TODO: This had to be moved out of validate_action to make it take a non-mut ref
     pub fn initiate_action(&mut self, action: &ActionData) -> Result<(), ActionError> {
         systems::resources::spend(&mut self.world, action.actor.id(), &action.resource_cost)
@@ -630,7 +646,7 @@ impl EngineState {
                     // A melee hit on an adhesive creature sticks the attacker
                     crate::components::effects::adhesive::on_hit(self, &action, result);
                     // A hero's weapon mastery property
-                    systems::mastery::on_action_result(self, &action, result);
+                    systems::mastery::on_action_result(self, &action, result, &event.id);
                 }
 
                 for new_state in result.new_life_states() {

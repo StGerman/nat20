@@ -7,7 +7,7 @@ use nat20_core::{
         ability::{Ability, AbilityScore, AbilityScoreMap},
         d20::{AdvantageAware, D20CheckKind, D20CheckOutcome, RollMode},
         damage::AttackSource,
-        id::ItemId,
+        id::{ActionId, ItemId, ResourceId},
         items::{
             equipment::{
                 slots::EquipmentSlot,
@@ -15,14 +15,18 @@ use nat20_core::{
             },
             inventory::{Inventory, ItemInstance},
         },
+        resource::ResourceAmountMap,
         saving_throw::SavingThrowKind,
         time::TimeMode,
     },
     registry::registry::ItemsRegistry,
-    systems,
+    systems::{self, time::RestKind},
     test_utils::scenario::Scenario,
 };
-use uom::si::length::foot;
+use uom::si::{
+    f32::Length,
+    length::{foot, meter},
+};
 
 const MAIN: EquipmentSlot = EquipmentSlot::MeleeMainHand;
 const OFF: EquipmentSlot = EquipmentSlot::MeleeOffHand;
@@ -267,4 +271,200 @@ fn a_weapon_beyond_the_hero_s_kinds_has_no_property() {
     scenario.probe("hero").equip("item.mace");
     // Equipped first: the Mace, then the Longsword
     assert_eq!(mastered(&scenario, "hero"), ["item.mace", "item.longsword"]);
+}
+
+fn attack_as(scenario: &mut Scenario, action: &str, target: &str) {
+    scenario
+        .probe("hero")
+        .d20_force_outcome(MELEE_ATTACK, D20CheckOutcome::Success);
+    scenario
+        .act("hero", action)
+        .context_filter(|context, _| context.is_melee_attack())
+        .target_entity(target)
+        .perform();
+}
+
+#[test]
+fn push_is_a_second_form_of_the_attack_and_drives_a_large_target_10_feet_away() {
+    // "Club: knock him back" or "keep him where he is"
+    let mut scenario = hero_with("hero.fighter", 1, "item.warhammer");
+    let start = scenario.probe("ogre").position();
+    attack_as(&mut scenario, "action.melee_attack", "ogre");
+    scenario
+        .probe("ogre")
+        .assert_position(start, Length::new::<foot>(0.1));
+
+    let mut scenario = hero_with("hero.fighter", 1, "item.warhammer");
+    let start = scenario.probe("ogre").position();
+    attack_as(&mut scenario, "action.melee_push_attack", "ogre");
+    let end = start + parry3d::na::Vector3::x() * Length::new::<foot>(10.0).get::<meter>();
+    scenario
+        .probe("ogre")
+        .assert_position(end, Length::new::<foot>(0.1));
+}
+
+#[test]
+fn only_a_push_weapon_has_the_pushing_form() {
+    let scenario = hero_with("hero.fighter", 1, "item.longsword");
+    assert!(costs(&scenario, "action.melee_push_attack").is_empty());
+    let scenario = hero_with("hero.wizard", 1, "item.warhammer");
+    assert!(costs(&scenario, "action.melee_push_attack").is_empty());
+}
+
+/// The cost of each offered `action`, by hand
+fn costs(scenario: &Scenario, action: &str) -> Vec<(EquipmentSlot, ResourceAmountMap)> {
+    systems::actions::available_actions(&scenario.engine_state, scenario.entity("hero"))
+        .get(&ActionId::new("nat20_core", action))
+        .map(|uses| {
+            uses.iter()
+                .filter(|(context, _)| context.is_melee_attack())
+                .filter_map(|(context, cost)| {
+                    context.equipped_slot().map(|slot| (*slot, cost.clone()))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn bonus_action() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.bonus_action")
+}
+
+#[test]
+fn nick_makes_the_light_extra_attack_without_the_bonus_action() {
+    let mut scenario = hero_with("hero.fighter", 1, "item.shortsword");
+    scenario.probe("hero").equip("item.dagger");
+    hit(&mut scenario, D20CheckOutcome::Failure);
+    let offered = costs(&scenario, "action.light_extra_attack");
+    assert!(!offered.is_empty());
+    for (slot, cost) in &offered {
+        assert!(!cost.contains_key(&bonus_action()), "{slot:?}: {cost:?}");
+    }
+
+    // Two Light weapons with no Nick: the Bonus Action
+    let mut scenario = hero_with("hero.fighter", 1, "item.shortsword");
+    scenario.probe("hero").equip("item.handaxe");
+    hit(&mut scenario, D20CheckOutcome::Failure);
+    let offered = costs(&scenario, "action.light_extra_attack");
+    assert!(!offered.is_empty());
+    for (slot, cost) in offered {
+        assert!(cost.contains_key(&bonus_action()), "{slot:?}: {cost:?}");
+    }
+}
+
+/// A Fighter with a Greataxe and foes at `foes`: training dummies of the goblins' faction, so
+/// that none falls
+fn cleaving(foes: &[(&str, [f32; 3])]) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("hero", "hero.fighter")
+        .level(1)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    for (name, at) in foes {
+        scenario
+            .spawn_monster(*name, "monster.training_dummy")
+            .faction("faction.goblins")
+            .position(*at, false)
+            .spawn();
+    }
+    scenario
+        .probe("hero")
+        .unequip(&MAIN)
+        .unequip(&OFF)
+        .equip("item.greataxe");
+    let mut order = vec!["hero"];
+    order.extend(foes.iter().map(|(name, _)| *name));
+    scenario.encounter().initiative_order(order).build();
+    scenario
+}
+
+fn apart(scenario: &Scenario, x: &str, y: &str) -> f32 {
+    systems::geometry::distance_between_entities(
+        &scenario.engine_state.world,
+        scenario.entity(x),
+        scenario.entity(y),
+    )
+    .unwrap()
+    .get::<foot>()
+}
+
+#[test]
+fn cleave_strikes_the_foe_beside_the_first_at_once_without_the_ability_modifier() {
+    let mut scenario = cleaving(&[("a", [1.6, 0.0, 0.0]), ("b", [1.6, 0.0, 1.6])]);
+    assert!(apart(&scenario, "a", "b") <= 5.0);
+    let b = scenario.probe("b").hp();
+    attack_as(&mut scenario, "action.melee_attack", "a");
+    let dealt = b - scenario.probe("b").hp();
+    // A Greataxe's 1d12, with no Strength modifier (the Fighter's is +3)
+    assert!(dealt >= 1, "the second foe was not struck");
+    assert!(dealt <= 12, "{dealt}");
+
+    // Once a turn: a second attack this turn cleaves no one
+    let hero = scenario.entity("hero");
+    if let Some(budget) = systems::helpers::get_component_mut::<
+        nat20_core::components::resource::ResourceMap,
+    >(&mut scenario.engine_state.world, hero)
+    .get_mut(&ResourceId::new("nat20_core", "resource.action"))
+    {
+        budget.recharge_full();
+    }
+    let b = scenario.probe("b").hp();
+    attack_as(&mut scenario, "action.melee_attack", "a");
+    assert_eq!(b, scenario.probe("b").hp());
+}
+
+#[test]
+fn cleave_passes_over_a_creature_more_than_5_feet_from_the_first() {
+    // `far` stands in the Fighter's reach, on its other side
+    let mut scenario = cleaving(&[("a", [1.6, 0.0, 0.0]), ("far", [-1.6, 0.0, 0.0])]);
+    assert!(apart(&scenario, "a", "far") > 5.0 && apart(&scenario, "hero", "far") <= 5.0);
+    let far = scenario.probe("far").hp();
+    attack_as(&mut scenario, "action.melee_attack", "a");
+    assert_eq!(far, scenario.probe("far").hp());
+}
+
+#[test]
+fn cleave_never_strikes_an_ally() {
+    let mut scenario = cleaving(&[("a", [1.6, 0.0, 0.0])]);
+    scenario
+        .spawn_hero("friend", "hero.fighter")
+        .level(1)
+        .position([1.6, 0.0, 1.6], false)
+        .spawn();
+    let friend = scenario.probe("friend").hp();
+    attack_as(&mut scenario, "action.melee_attack", "a");
+    assert_eq!(friend, scenario.probe("friend").hp());
+}
+
+#[test]
+fn the_kinds_are_fixed_at_the_end_of_a_long_rest() {
+    let mut scenario = Scenario::new();
+    scenario.spawn_hero("hero", "hero.paladin").level(1).spawn();
+    scenario
+        .probe("hero")
+        .unequip(&MAIN)
+        .unequip(&OFF)
+        .equip("item.longsword");
+    let hero = scenario.entity("hero");
+    *systems::helpers::get_component_mut::<Inventory>(&mut scenario.engine_state.world, hero) =
+        Inventory::new();
+    systems::inventory::add_item(&mut scenario.engine_state.world, hero, item("item.javelin"));
+    // Before its first Long Rest the kinds follow what it holds
+    assert_eq!(
+        mastered(&scenario, "hero"),
+        ["item.longsword", "item.javelin"]
+    );
+
+    scenario.probe("hero").rest(RestKind::Long);
+    scenario.probe("hero").unequip(&MAIN).equip("item.mace");
+    // Until the next one, a Mace in hand is not among them
+    assert_eq!(
+        mastered(&scenario, "hero"),
+        ["item.longsword", "item.javelin"]
+    );
+
+    // The next Long Rest (a day later) fixes them anew; the Longsword is no longer at hand
+    systems::mastery::on_long_rest(&mut scenario.engine_state.world, hero);
+    assert_eq!(mastered(&scenario, "hero"), ["item.mace", "item.javelin"]);
 }

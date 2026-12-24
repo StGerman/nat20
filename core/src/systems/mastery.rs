@@ -5,24 +5,40 @@
 //! How many kinds a hero masters is a class resource: `resource.weapon_mastery` for any weapon,
 //! `resource.weapon_mastery.melee` for melee weapons only (the Barbarian's "Simple or Martial
 //! Melee weapons"). The kinds are the weapons the hero has equipped, then those it carries, in
-//! that order, the melee-only count first; nobody is asked. A monster does only what its stat
+//! that order, the melee-only count first; nobody is asked (New trades rule M2). They are fixed
+//! at the end of each Long Rest ([`MasteredKinds`]); before the first, and for a count a new
+//! level raises, they follow what the hero holds. A monster does only what its stat
 //! block says and never uses a mastery property.
 //!
-//! Sap, Slow, Topple, Vex and Graze follow an attack's result here; Cleave, Nick and Push have
-//! actions of their own.
+//! Graze, Sap, Slow, Topple and Vex follow an attack's result here, unasked (New trades rule
+//! M3). Cleave, once a turn, makes `action.cleave` at once against the hostile creature nearest
+//! the hero within 5 feet of the first target and in reach, never an ally (M4). Nick takes the
+//! Bonus Action off the Light property's extra attack, which is once a turn already (M6). Push
+//! alone is chosen, before the swing: a Push weapon's attack has a second form,
+//! `action.melee_push_attack` or `action.ranged_push_attack`, and only that one pushes (M3, M7).
 
 use hecs::{Entity, World};
+use parry3d::shape::Ball;
+use uom::si::{f32::Length, length::foot};
 
 use crate::{
     components::{
         ability::AbilityScoreMap,
-        actions::action::{ActionConditionResolution, ActionResult, ActionResultComponent},
+        actions::{
+            action::{
+                ActionConditionResolution, ActionContext, ActionResult, ActionResultComponent,
+            },
+            targeting::{EntityFilter, TargetInstance},
+        },
+        activity::ActivityState,
         d20::D20CheckDC,
         damage::DamageRoll,
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
-        id::{EffectId, ItemId, ResourceId},
+        faction::Attitude,
+        id::{ActionId, EffectId, EntityIdentifier, ItemId, ResourceId},
         items::{
             equipment::{
+                loadout::Loadout,
                 slots::EquipmentSlot,
                 weapon::{Weapon, WeaponKind, WeaponMastery},
             },
@@ -30,13 +46,21 @@ use crate::{
         },
         level::{CharacterLevels, Level},
         modifier::{ModifierKind, ModifierMap, ModifierSource},
-        resource::{ResourceBudgetKind, ResourceMap},
+        resource::{ResourceAmountMap, ResourceBudgetKind, ResourceMap},
         saving_throw::SavingThrowKind,
+        species::CreatureSize,
         time::{TimeDuration, TurnBoundary},
     },
-    engine::{action_prompt::ActionData, engine_state::EngineState},
+    engine::{
+        action_prompt::ActionData,
+        engine_state::EngineState,
+        event::{Event, EventId, EventKind},
+    },
     registry::registry::ItemsRegistry,
-    systems,
+    systems::{
+        self,
+        geometry::{Displacement, DisplacementTemplate},
+    },
 };
 
 /// How many kinds of weapon a hero masters, of any kind
@@ -47,6 +71,21 @@ pub fn any_kind() -> ResourceId {
 /// How many kinds of melee weapon a hero masters (the Barbarian's)
 pub fn melee_kind() -> ResourceId {
     ResourceId::new("nat20_core", "resource.weapon_mastery.melee")
+}
+
+/// The Cleave mastery property's attack
+pub fn cleave() -> ActionId {
+    ActionId::new("nat20_core", "action.cleave")
+}
+
+/// Whether `action_id` is the form of a Push weapon's attack that pushes
+pub fn is_push_attack(action_id: &ActionId) -> bool {
+    *action_id == ActionId::new("nat20_core", "action.melee_push_attack")
+        || *action_id == ActionId::new("nat20_core", "action.ranged_push_attack")
+}
+
+pub fn bonus_action() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.bonus_action")
 }
 
 fn effect(property: &str) -> EffectId {
@@ -71,7 +110,22 @@ fn base_weapon(id: &ItemId) -> Option<&'static Weapon> {
     }
 }
 
-/// The kinds of weapon the hero masters: its equipped weapons, then the ones it carries
+/// The kinds of weapon the hero fixed at the end of its last Long Rest
+#[derive(Debug, Clone, Default)]
+pub struct MasteredKinds(pub Vec<ItemId>);
+
+/// At the end of a Long Rest the hero's kinds are fixed anew: its equipped weapons, then the
+/// ones it carries
+pub fn on_long_rest(world: &mut World, entity: Entity) {
+    let _ = world.remove_one::<MasteredKinds>(entity);
+    let kinds = mastered(world, entity);
+    if !kinds.is_empty() {
+        let _ = world.insert_one(entity, MasteredKinds(kinds));
+    }
+}
+
+/// The kinds of weapon the hero masters: those fixed at its last Long Rest, then its equipped
+/// weapons, then the ones it carries
 pub fn mastered(world: &World, entity: Entity) -> Vec<ItemId> {
     if world.get::<&CharacterLevels>(entity).is_err() {
         return Vec::new();
@@ -84,7 +138,10 @@ pub fn mastered(world: &World, entity: Entity) -> Vec<ItemId> {
         return Vec::new();
     }
 
-    let mut candidates: Vec<ItemId> = Vec::new();
+    let mut candidates: Vec<ItemId> = world
+        .get::<&MasteredKinds>(entity)
+        .map(|kinds| kinds.0.clone())
+        .unwrap_or_default();
     {
         let loadout = systems::loadout::loadout(world, entity);
         for slot in EquipmentSlot::weapon_slots() {
@@ -130,6 +187,154 @@ pub fn property(world: &World, entity: Entity, action: &ActionData) -> Option<We
         mastery
     } else {
         None
+    }
+}
+
+/// Whether the creature uses `property` with the weapon in `slot`
+fn uses_in(
+    world: &World,
+    entity: Entity,
+    loadout: &Loadout,
+    slot: &EquipmentSlot,
+    property: WeaponMastery,
+) -> bool {
+    let Some(id) = loadout.item_in_slot(slot) else {
+        return false;
+    };
+    base_weapon(id).and_then(|weapon| weapon.mastery()) == Some(property)
+        && mastered(world, entity).contains(id)
+}
+
+/// Nick: the Light property's extra attack from `context` costs no Bonus Action when either
+/// hand's Light weapon is one whose Nick the creature uses
+pub fn nick(world: &World, entity: Entity, loadout: &Loadout, context: &ActionContext) -> bool {
+    let Some(slot) = context.equipped_slot() else {
+        return false;
+    };
+    uses_in(world, entity, loadout, slot, WeaponMastery::Nick)
+        || slot
+            .other_hand()
+            .is_some_and(|other| uses_in(world, entity, loadout, &other, WeaponMastery::Nick))
+}
+
+/// Whether the pushing form of the attack is offered in `context`: a weapon attack with a
+/// weapon whose Push the creature uses
+pub fn pushes(world: &World, entity: Entity, loadout: &Loadout, context: &ActionContext) -> bool {
+    context.is_weapon_attack()
+        && context
+            .equipped_slot()
+            .is_some_and(|slot| uses_in(world, entity, loadout, slot, WeaponMastery::Push))
+}
+
+/// The Cleave attack's damage: the weapon's, without a positive ability modifier
+pub fn cleave_damage_roll(world: &World, entity: Entity, context: &ActionContext) -> DamageRoll {
+    let mut roll = systems::loadout::attack_damage_roll(world, entity, context);
+    systems::light::drop_positive_ability_modifier(&mut roll);
+    roll
+}
+
+/// "If you hit a creature with a melee attack roll using this weapon, you can make a melee
+/// attack roll with the weapon against a second creature within 5 feet of the first that is
+/// also within your reach ... You can make this extra attack only once per turn": made at once
+/// against the hostile creature nearest the hero
+fn cleave_after_hit(
+    engine_state: &mut EngineState,
+    action: &ActionData,
+    first: Entity,
+    event: &EventId,
+) {
+    let actor = action.actor.id();
+    let world = &engine_state.world;
+    let Some(shape) = systems::geometry::get_shape(world, first) else {
+        return;
+    };
+    let mut near: Vec<(Length, Entity)> = systems::geometry::entities_in_shape(
+        world,
+        &Ball { radius: 6.0 },
+        &shape.transform,
+        &[EntityFilter::Creatures, EntityFilter::not_dead()],
+        Some(actor),
+    )
+    .into_iter()
+    .filter(|other| *other != first && *other != actor)
+    // At war: either side hostile to the other; never an ally or a creature that has
+    // surrendered
+    .filter(|other| systems::factions::mutual_attitude(world, actor, *other) == Attitude::Hostile)
+    .filter(|other| {
+        systems::geometry::distance_between_entities(world, first, *other)
+            .is_some_and(|distance| distance <= Length::new::<foot>(5.0 + 0.1))
+    })
+    .filter_map(|other| {
+        systems::geometry::distance_between_entities(world, actor, other)
+            .map(|distance| (distance, other))
+    })
+    .collect();
+    near.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+
+    for (_, second) in near {
+        let cleave = ActionData::new(
+            action.actor.clone(),
+            cleave(),
+            action.context.clone(),
+            ResourceAmountMap::new(),
+            vec![TargetInstance::entity(EntityIdentifier::from_world(
+                &engine_state.world,
+                second,
+            ))],
+        );
+        // Out of reach, or a creature it can't attack: the next nearest
+        if engine_state.validate_cleave(&cleave).is_err() {
+            continue;
+        }
+        if !engine_state.use_once_per_turn(actor, "mastery.cleave") {
+            return;
+        }
+        // Made once the hit's own action is over: one action runs at a time
+        let _ = engine_state
+            .world
+            .insert_one(actor, PendingCleave(cleave, *event));
+        return;
+    }
+}
+
+/// The Cleave attack the engine makes once the creature's current action is over, and the
+/// event of the hit it follows
+pub struct PendingCleave(ActionData, EventId);
+
+/// After the creature's action is over, the Cleave attack its hit readied, if it still stands
+pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
+    let Ok(PendingCleave(cleave, hit)) = engine_state.world.remove_one::<PendingCleave>(entity)
+    else {
+        return;
+    };
+    if engine_state.validate_cleave(&cleave).is_err() {
+        return;
+    }
+    let scope = engine_state.scope_id_for_entity(entity);
+    engine_state.process_event_scoped(
+        scope,
+        Event::new(EventKind::ActionRequested { action: cleave }).with_parent(Some(&hit)),
+    );
+}
+
+/// "you can push the creature up to 10 feet straight away from yourself if it is Large or
+/// smaller": the full 10 feet
+fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData) {
+    let too_big = engine_state
+        .world
+        .get::<&CreatureSize>(target)
+        .is_ok_and(|size| *size > CreatureSize::Large);
+    if too_big {
+        return;
+    }
+    let template = DisplacementTemplate::Push {
+        distance: Length::new::<foot>(10.0),
+    };
+    if let Some(Displacement::Push { trajectory }) =
+        template.instantiate(engine_state, action, target)
+    {
+        systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)
+            .set_displaced(trajectory);
     }
 }
 
@@ -189,6 +394,7 @@ pub fn on_action_result(
     engine_state: &mut EngineState,
     action: &ActionData,
     result: &ActionResult,
+    event: &EventId,
 ) {
     let actor = action.actor.id();
     let Some(mastery) = property(&engine_state.world, actor, action) else {
@@ -245,6 +451,14 @@ pub fn on_action_result(
             action,
         ),
         WeaponMastery::Topple => topple(engine_state, actor, target, action),
+        WeaponMastery::Push if is_push_attack(&action.action_id) => {
+            push(engine_state, target, action)
+        }
+        WeaponMastery::Cleave
+            if action.context.is_melee_attack() && action.action_id != cleave() =>
+        {
+            cleave_after_hit(engine_state, action, target, event)
+        }
         _ => {}
     }
 }

@@ -589,11 +589,30 @@ impl ActionProvider for Loadout {
                     {
                         let mut cost = action.resource_cost.clone();
                         cost.insert(charge, ResourceAmount::Flat(1));
+                        // Nick: "as part of the Attack action instead of as a Bonus Action"
+                        if systems::mastery::nick(world, entity, self, context) {
+                            cost.remove(&systems::mastery::bonus_action());
+                        }
                         systems::actions::add_action_to_map(
                             &mut action_map,
                             action_id,
                             context,
                             &cost,
+                        );
+                    }
+                    continue;
+                }
+                // The Push mastery's attack: a second form of the weapon's attack, only with a
+                // weapon whose Push the creature uses
+                if systems::mastery::is_push_attack(action_id) {
+                    if self.is_valid_context(context)
+                        && systems::mastery::pushes(world, entity, self, context)
+                    {
+                        systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &action.resource_cost,
                         );
                     }
                     continue;
@@ -892,11 +911,14 @@ mod tests {
             println!("{:?}", action);
         }
 
-        assert_eq!(
-            actions.len(),
-            registry::rules().loadout_attack_actions.len()
-        );
-        for action_id in registry::rules().loadout_attack_actions.iter() {
+        // Every attack but Push's, which needs a creature that masters a Push weapon
+        let expected: Vec<&ActionId> = registry::rules()
+            .loadout_attack_actions
+            .iter()
+            .filter(|id| !systems::mastery::is_push_attack(id))
+            .collect();
+        assert_eq!(actions.len(), expected.len());
+        for action_id in expected {
             assert!(actions.contains_key(action_id));
             assert!(!actions[action_id].is_empty());
             for (context, _) in &actions[action_id] {

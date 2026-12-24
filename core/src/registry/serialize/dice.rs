@@ -29,7 +29,7 @@ impl_string_schema!(
         "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) \
          or `attack_context` to derive the damage roll from the used attack context \
          (`light_attack_context`: the same without a positive ability modifier, for the Light \
-         property's extra attack). {}", EXPRESSION_VARIABLES_DOC),
+         property's extra attack; `cleave_context`: the same, for the Cleave mastery's attack). {}", EXPRESSION_VARIABLES_DOC),
     "examples": ["8d6;fire", "(1 + spell_level)d4;force", "melee_weapon_damage_roll"]
 );
 
@@ -54,6 +54,11 @@ static DAMAGE_DEFAULTS: LazyLock<HashMap<String, Arc<DamageFunction>>> = LazyLoc
         (
             "light_attack_context".to_string(),
             Arc::new(systems::light::damage_roll) as Arc<DamageFunction>,
+        ),
+        // The Cleave mastery property's attack: no positive ability modifier
+        (
+            "cleave_context".to_string(),
+            Arc::new(systems::mastery::cleave_damage_roll) as Arc<DamageFunction>,
         ),
     ])
 });
