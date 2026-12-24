@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.item.free_from_net",
+    "description": "A creature caught in a Net, or a creature within 5 feet of it, can take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success.",
+    "summary": "Pull a creature within 5 feet, or yourself, free of a Net with a Strength (Athletics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Net: \"To escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success.\" Every creature has it (rules.json default_actions); only a creature a Net holds (effect.item.netted) is a target, the actor itself included.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "athletics",
+                            "dc": 10
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.netted"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.netted"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

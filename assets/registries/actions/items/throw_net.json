@@ -1,0 +1,74 @@
+{
+    "id": "nat20_core::action.item.throw_net",
+    "description": "When you take the Attack action, you can replace one of your attacks with a throw of a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.",
+    "summary": "Throw it over a creature within 15 feet. Unless it dodges, it is Restrained until it gets free or the Net is cut.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Net. It replaces one attack of the Attack action; Extra Attack is not modelled with it, so it costs the Action, as the flasks do. A Huge or larger creature is not a target (the SRD has it succeed automatically; the Net is not thrown). The Net is effect.item.netted, laid permanent: it ends when the target or a creature within 5 feet frees it (action.item.free_from_net, DC 10 Strength (Athletics)) or when the Net is destroyed (its `web`: AC 10, HP 5, Immunity to Bludgeoning, Poison and Psychic), which action.attack_web does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(dexterity);dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.netted",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": {
+                            "projectile": {
+                                "trajectory": "parabola",
+                                "velocity": "15 m/s"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.net"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "15 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium",
+                    "large"
+                ]
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

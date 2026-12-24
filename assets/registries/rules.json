@@ -7,6 +7,7 @@
         "nat20_core::action.help.assist_ability_check",
         "nat20_core::action.help.assist_attack_roll",
         "nat20_core::action.help.stabilize",
+        "nat20_core::action.item.free_from_net",
         "nat20_core::action.pick_up",
         "nat20_core::action.stanch_infernal_wound"
     ],
