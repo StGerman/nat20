@@ -10,6 +10,8 @@
     "category": "martial",
     "kind": "ranged",
     "properties": [
+        "Ammunition",
+        "Loading",
         "Two-Handed",
         "Heavy",
         "Range (30.48 / 121.92 m)"

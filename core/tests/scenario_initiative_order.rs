@@ -12,7 +12,10 @@ fn a_forced_initiative_order_is_never_overtaken_by_a_roll() {
     for seed in 0..500 {
         rng::seed(seed);
         let mut scenario = Scenario::new();
-        scenario.spawn_hero("cleric", "hero.cleric").level(1).spawn();
+        scenario
+            .spawn_hero("cleric", "hero.cleric")
+            .level(1)
+            .spawn();
         scenario
             .spawn_hero("barbarian", "hero.barbarian")
             .level(10)

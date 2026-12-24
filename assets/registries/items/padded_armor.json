@@ -1,0 +1,16 @@
+{
+    "item": {
+        "id": "nat20_core::item.padded_armor",
+        "name": "Padded Armor",
+        "description": "Quilted layers of cloth and batting.",
+        "weight": "8 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "armor_type": "light",
+    "armor_class": 11,
+    "dexterity_bonus": "unlimited",
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

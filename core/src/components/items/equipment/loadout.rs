@@ -361,14 +361,13 @@ impl Loadout {
         match attack.kind {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
-            | ActionAttackKind::ThrownWeapon => self
-                .weapon_damage_roll(
-                    world,
-                    entity,
-                    context
-                        .equipped_slot()
-                        .expect("Weapon attacks require an equipment slot"),
-                ),
+            | ActionAttackKind::ThrownWeapon => self.weapon_damage_roll(
+                world,
+                entity,
+                context
+                    .equipped_slot()
+                    .expect("Weapon attacks require an equipment slot"),
+            ),
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
         }
     }

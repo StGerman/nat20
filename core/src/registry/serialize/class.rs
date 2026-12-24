@@ -8,7 +8,7 @@ use crate::{
         ability::{Ability, AbilityScoreDistribution},
         class::{Class, SpellcastingRules},
         dice::DieSize,
-        id::{ActionId, ClassId, EffectId, ResourceId, SpellId, SubclassId},
+        id::{ActionId, ClassId, EffectId, ItemId, ResourceId, SpellId, SubclassId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -42,6 +42,10 @@ pub struct ClassDefinition {
     /// Divine Smite. They don't count against the number of spells it prepares.
     #[serde(default)]
     pub spells_by_level: HashMap<u8, Vec<SpellId>>,
+    /// Tools the class makes the character proficient with, by item id, e.g. the
+    /// Rogue's Thieves' Tools
+    #[serde(default)]
+    pub tool_proficiencies: HashSet<ItemId>,
 }
 
 impl From<ClassDefinition> for Class {
@@ -80,6 +84,7 @@ impl From<ClassDefinition> for Class {
             def.actions_by_level,
         )
         .with_spells_by_level(def.spells_by_level)
+        .with_tool_proficiencies(def.tool_proficiencies)
     }
 }
 

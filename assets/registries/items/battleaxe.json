@@ -1,0 +1,23 @@
+{
+    "item": {
+        "id": "nat20_core::item.battleaxe",
+        "name": "Battleaxe",
+        "description": "A broad-bladed axe for one hand or two.",
+        "weight": "4 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

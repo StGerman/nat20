@@ -270,7 +270,11 @@ mod tests {
             "dexterity_bonus": "unlimited"
         }"#;
         let error = serde_json::from_str::<Armor>(json).unwrap_err();
-        assert!(error.to_string().contains("shields are their own item type"));
+        assert!(
+            error
+                .to_string()
+                .contains("shields are their own item type")
+        );
     }
 
     #[test]

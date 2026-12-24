@@ -28,7 +28,16 @@ fn scenario() -> Scenario {
         .spawn_hero("hero", "hero.wizard")
         .position([0.0, 0.0, 0.0], true)
         .spawn();
-    // The wizard's bag starts empty, and the quarterstaff is put away without ending up in it
+    // The wizard's bag is emptied of the Sage's gear, and the quarterstaff is put
+    // away without ending up in it
+    let hero = scenario.entity("hero");
+    while !systems::inventory::remove_item(
+        &mut scenario.engine_state.world,
+        hero,
+        InventoryItemIdentifier::Index(0),
+    )
+    .is_empty()
+    {}
     scenario
         .probe("hero")
         .unequip(&EquipmentSlot::MeleeMainHand)

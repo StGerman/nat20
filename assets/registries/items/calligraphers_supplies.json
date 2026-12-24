@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.calligraphers_supplies",
+        "name": "Calligrapher's Supplies",
+        "description": "Inks, pens and parchment for fine lettering. Utilize: Write text with impressive flourishes that guard against forgery (DC 15).",
+        "weight": "5 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "ability": "dexterity",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Write text with impressive flourishes that guard against forgery",
+            "dc": 15
+        }
+    ]
+}

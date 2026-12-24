@@ -195,14 +195,11 @@ fn grapple_sources(
     let world = &engine_state.world;
     let mut sources = Vec::new();
 
-    let weapon = context
-        .equipped_slot()
-        .copied()
-        .and_then(|slot| {
-            systems::loadout::loadout(world, actor)
-                .item_in_slot(&slot)
-                .cloned()
-        });
+    let weapon = context.equipped_slot().copied().and_then(|slot| {
+        systems::loadout::loadout(world, actor)
+            .item_in_slot(&slot)
+            .cloned()
+    });
     if let Some(weapon) = weapon {
         for instance in systems::effects::effects(world, actor).values() {
             if let Some(rider) = &instance.effect().attack_rider

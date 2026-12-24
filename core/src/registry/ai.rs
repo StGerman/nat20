@@ -168,9 +168,7 @@ impl AIController for RandomController {
                                         allow_duplicates,
                                     } => {
                                         let chosen_targets = if allow_duplicates {
-                                            possible_targets
-                                                .iter()
-                                                .sample(rng, max_targets)
+                                            possible_targets.iter().sample(rng, max_targets)
                                         } else {
                                             let max_unique_targets =
                                                 max_targets.min(possible_targets.len());

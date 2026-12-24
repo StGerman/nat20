@@ -7,7 +7,10 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome},
         damage::AttackSource,
         id::{EffectId, EntityIdentifier, ItemId, ResourceId, SpeciesId},
-        items::{equipment::slots::EquipmentSlot, inventory::InventoryItemIdentifier},
+        items::{
+            equipment::slots::EquipmentSlot,
+            inventory::{InventoryItemIdentifier, ItemIdFilter},
+        },
         modifier::ModifierSource,
         resource::{ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
         saving_throw::SavingThrowKind,
@@ -331,11 +334,17 @@ fn load_drops_missing_world_item() {
         .give_item("item.dagger")
         .give_item("item.dagger")
         .drop_item(
-            ItemLocation::Inventory(InventoryItemIdentifier::Index(0)),
+            ItemLocation::Inventory(InventoryItemIdentifier::Id {
+                id: "item.dagger".into(),
+                filter: ItemIdFilter::First,
+            }),
             "missing",
         )
         .drop_item(
-            ItemLocation::Inventory(InventoryItemIdentifier::Index(0)),
+            ItemLocation::Inventory(InventoryItemIdentifier::Id {
+                id: "item.dagger".into(),
+                filter: ItemIdFilter::First,
+            }),
             "kept",
         );
 

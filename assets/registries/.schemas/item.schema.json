@@ -19,6 +19,12 @@
         },
         {
             "$ref": "#/definitions/ConsumableItem"
+        },
+        {
+            "$ref": "#/definitions/ToolItem"
+        },
+        {
+            "$ref": "#/definitions/PackItem"
         }
     ],
     "definitions": {
@@ -392,7 +398,7 @@
                     ]
                 },
                 "weight": {
-                    "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `kg`/`kilogram(s)`, `lb`/`pound(s)`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                    "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `kg`/`kilogram(s)`, `lb`/`pound(s)`, `oz`/`ounce(s)`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                     "type": "string"
                 }
             },
@@ -442,6 +448,39 @@
                         "unconscious"
                     ]
                 }
+            ]
+        },
+        "PackItem": {
+            "description": "An equipment pack (SRD 5.2.1, Equipment, Adventuring Gear), e.g. an\nExplorer's Pack: bought or granted as one thing, carried as what it holds.\nAdding a pack to an inventory adds its contents instead, so a pack is never\nin an inventory or on the ground.",
+            "type": "object",
+            "properties": {
+                "contents": {
+                    "description": "What the pack holds: how many of each item",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": [
+                            {
+                                "type": "integer",
+                                "format": "uint8",
+                                "maximum": 255,
+                                "minimum": 0
+                            },
+                            {
+                                "$ref": "#/definitions/ItemId"
+                            }
+                        ],
+                        "maxItems": 2,
+                        "minItems": 2
+                    }
+                },
+                "item": {
+                    "$ref": "#/definitions/ItemDefinition"
+                }
+            },
+            "required": [
+                "item",
+                "contents"
             ]
         },
         "RiderDamage": {
@@ -496,6 +535,75 @@
             "required": [
                 "item",
                 "armor_class_bonus"
+            ]
+        },
+        "ToolGroup": {
+            "type": "string",
+            "enum": [
+                "artisans_tools",
+                "gaming_set",
+                "musical_instrument"
+            ]
+        },
+        "ToolItem": {
+            "description": "A tool (SRD 5.2.1, Equipment, Tools): a set of instruments for making some\nability checks. Each variant of a tool with variants (a Gaming Set, a\nMusical Instrument) is a tool of its own and needs its own proficiency.",
+            "type": "object",
+            "properties": {
+                "ability": {
+                    "description": "The ability an ability check made with the tool uses",
+                    "type": "string",
+                    "examples": [
+                        "strength",
+                        "dexterity",
+                        "constitution",
+                        "intelligence",
+                        "wisdom",
+                        "charisma"
+                    ]
+                },
+                "group": {
+                    "description": "The category the tool belongs to, for a feature that grants \"one kind of\"\nit; none for a tool of its own (Thieves' Tools, a Disguise Kit)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ToolGroup"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "item": {
+                    "$ref": "#/definitions/ItemDefinition"
+                },
+                "utilize": {
+                    "description": "What the Utilize action can do with the tool, each with its DC",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ToolUse"
+                    }
+                }
+            },
+            "required": [
+                "item",
+                "ability"
+            ]
+        },
+        "ToolUse": {
+            "description": "One thing the Utilize action can do with a tool, e.g. \"Pick a lock\" at DC 15",
+            "type": "object",
+            "properties": {
+                "dc": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "description": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "description",
+                "dc"
             ]
         },
         "WeaponCategory": {
@@ -590,7 +698,7 @@
                 "properties": {
                     "type": "array",
                     "items": {
-                        "description": "A weapon property: `finesse`, `heavy`, `light`, `reach`, `two-handed`, `enchantment +<N>`, `versatile (<dice>)`, `range (<normal>/<max> m)` or `thrown (<normal>/<max> m)`.",
+                        "description": "A weapon property: `ammunition`, `finesse`, `heavy`, `light`, `loading`, `reach`, `two-handed`, `enchantment +<N>`, `versatile (<dice>)`, `range (<normal>/<max> m)` or `thrown (<normal>/<max> m)`.",
                         "type": "string",
                         "examples": [
                             "finesse",

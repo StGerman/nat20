@@ -1,0 +1,22 @@
+{
+    "item": {
+        "id": "nat20_core::item.bagpipes",
+        "name": "Bagpipes",
+        "description": "A bagpipes, a musical instrument. Utilize: Play a known tune (DC 10); improvise a song (DC 15).",
+        "weight": "6 lb",
+        "value": "30 GP",
+        "rarity": "common"
+    },
+    "ability": "charisma",
+    "group": "musical_instrument",
+    "utilize": [
+        {
+            "description": "Play a known tune",
+            "dc": 10
+        },
+        {
+            "description": "improvise a song",
+            "dc": 15
+        }
+    ]
+}

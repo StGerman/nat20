@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.arcane_focus_rod",
+    "name": "Rod (Arcane Focus)",
+    "description": "A short rod, bejewelled to channel arcane magic. A Sorcerer, Warlock or Wizard can use it as a Spellcasting Focus.",
+    "weight": "2 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

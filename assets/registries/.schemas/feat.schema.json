@@ -277,6 +277,19 @@
                     "required": [
                         "equipment"
                     ]
+                },
+                {
+                    "description": "Proficiency with a tool, by the tool's item id (a Soldier's \"one kind of\nGaming Set\")",
+                    "type": "object",
+                    "properties": {
+                        "tool_proficiency": {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "tool_proficiency"
+                    ]
                 }
             ]
         },

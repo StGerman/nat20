@@ -251,8 +251,7 @@ fn the_bugbear_stalker_makes_two_javelin_or_morningstar_attacks() {
         .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Failure)
         .act("action.melee_attack")
         .context_filter(|context, _| {
-            context.equipped_slot().copied()
-                == Some(EquipmentSlot::MeleeOffHand)
+            context.equipped_slot().copied() == Some(EquipmentSlot::MeleeOffHand)
         })
         .target_entity("fighter")
         .perform();

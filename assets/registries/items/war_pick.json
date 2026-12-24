@@ -1,0 +1,23 @@
+{
+    "item": {
+        "id": "nat20_core::item.war_pick",
+        "name": "War Pick",
+        "description": "A heavy pick made for piercing armour.",
+        "weight": "2 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

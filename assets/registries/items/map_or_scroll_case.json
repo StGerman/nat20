@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.map_or_scroll_case",
+    "name": "Map or Scroll Case",
+    "description": "A leather tube that holds up to ten sheets of Paper or five sheets of Parchment.",
+    "weight": "1 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.arcane_focus_crystal",
+    "name": "Crystal (Arcane Focus)",
+    "description": "A cut crystal, bejewelled to channel arcane magic. A Sorcerer, Warlock or Wizard can use it as a Spellcasting Focus.",
+    "weight": "1 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

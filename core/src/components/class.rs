@@ -10,7 +10,7 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreDistribution},
         dice::DieSize,
-        id::{ActionId, ClassId, EffectId, IdProvider, ResourceId, SpellId, SubclassId},
+        id::{ActionId, ClassId, EffectId, IdProvider, ItemId, ResourceId, SpellId, SubclassId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         modifier::ModifierSource,
@@ -35,6 +35,11 @@ pub struct ClassBase {
     pub armor_proficiencies: HashSet<ArmorType>,
     #[serde(default)]
     pub weapon_proficiencies: HashSet<WeaponCategory>,
+    /// Tools the (sub)class makes the character proficient with, by item id, e.g.
+    /// the Rogue's Thieves' Tools. A choice of tools is a `tool_proficiency`
+    /// choice in `prompts_by_level`
+    #[serde(default)]
+    pub tool_proficiencies: HashSet<ItemId>,
 
     /// Spellcasting progression, defining how many spells slots are available per level, if any.
     /// This is usually defined by the class, but certain subclasses might want to override it.
@@ -207,8 +212,15 @@ impl Class {
                 prompts_by_level,
                 actions_by_level,
                 spells_by_level: HashMap::new(),
+                tool_proficiencies: HashSet::new(),
             },
         }
+    }
+
+    /// Sets the tools the class makes the character proficient with
+    pub fn with_tool_proficiencies(mut self, tools: HashSet<ItemId>) -> Self {
+        self.base.tool_proficiencies = tools;
+        self
     }
 
     /// Sets the spells the class always has prepared, e.g. the Paladin's Divine Smite.

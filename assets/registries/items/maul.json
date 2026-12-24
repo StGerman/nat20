@@ -1,0 +1,24 @@
+{
+    "item": {
+        "id": "nat20_core::item.maul",
+        "name": "Maul",
+        "description": "A great two-handed hammer.",
+        "weight": "10 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Heavy",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

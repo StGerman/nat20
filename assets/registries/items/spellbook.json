@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.spellbook",
+    "name": "Spellbook",
+    "description": "A Wizard's own book of spells: 100 pages that only its owner, or someone casting Identify, can read. A Tiny object.",
+    "weight": "3 lb",
+    "value": "0 GP",
+    "rarity": "common"
+}

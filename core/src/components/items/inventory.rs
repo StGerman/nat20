@@ -16,6 +16,8 @@ use crate::{
             },
             item::Item,
             money::{MonetaryValue, MonetaryValueError},
+            pack::PackItem,
+            tool::ToolItem,
         },
     },
     registry::registry::ItemsRegistry,
@@ -31,6 +33,8 @@ pub enum ItemInstance {
     Weapon(Weapon),
     Equipment(EquipmentItem),
     Consumable(ConsumableItem),
+    Tool(ToolItem),
+    Pack(PackItem),
 }
 
 impl ItemInstance {
@@ -88,6 +92,8 @@ impl IdProvider for ItemInstance {
             ItemInstance::Weapon(weapon) => &weapon.item().id,
             ItemInstance::Equipment(equipment) => &equipment.item.id,
             ItemInstance::Consumable(consumable) => &consumable.item.id,
+            ItemInstance::Tool(tool) => &tool.item.id,
+            ItemInstance::Pack(pack) => &pack.item.id,
         }
     }
 }
@@ -105,6 +111,8 @@ impl ItemContainer for ItemInstance {
             ItemInstance::Weapon(weapon) => weapon.item(),
             ItemInstance::Equipment(equipment) => &equipment.item,
             ItemInstance::Consumable(consumable) => &consumable.item,
+            ItemInstance::Tool(tool) => &tool.item,
+            ItemInstance::Pack(pack) => &pack.item,
         }
     }
 }
@@ -128,6 +136,8 @@ impl_into_item_instance! {
     Weapon => Weapon,
     EquipmentItem => Equipment,
     ConsumableItem => Consumable,
+    ToolItem => Tool,
+    PackItem => Pack,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,0 +1,18 @@
+{
+    "item": {
+        "id": "nat20_core::item.carpenters_tools",
+        "name": "Carpenter's Tools",
+        "description": "A saw, a hammer, nails, a square and a plane. Utilize: Seal or pry open a door or container (DC 20).",
+        "weight": "6 lb",
+        "value": "8 GP",
+        "rarity": "common"
+    },
+    "ability": "strength",
+    "group": "artisans_tools",
+    "utilize": [
+        {
+            "description": "Seal or pry open a door or container",
+            "dc": 20
+        }
+    ]
+}

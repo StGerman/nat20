@@ -24,7 +24,10 @@ const WISDOM_MODIFIER: u32 = 3;
 /// A level 2 Cleric with a Fighter ally and a Goblin Warrior next to her.
 fn chapel() -> Scenario {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("cleric", "hero.cleric").level(2).spawn();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(2)
+        .spawn();
     scenario
         .spawn_hero("fighter", "hero.fighter")
         .level(2)
@@ -71,7 +74,10 @@ fn a_level_2_cleric_has_the_srd_numbers() {
 #[test]
 fn a_level_1_cleric_has_no_channel_divinity_yet() {
     let mut scenario = Scenario::new();
-    scenario.spawn_hero("cleric", "hero.cleric").level(1).spawn();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(1)
+        .spawn();
     scenario
         .probe("cleric")
         .assert_no_resource(CHANNEL_DIVINITY)

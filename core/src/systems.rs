@@ -1,9 +1,9 @@
 pub mod actions;
 pub mod ai;
 pub mod backgrounds;
+pub mod charmed;
 pub mod class;
 pub mod combat;
-pub mod charmed;
 pub mod control;
 pub mod d20;
 pub mod damage;
@@ -29,4 +29,5 @@ pub mod species;
 pub mod spells;
 pub mod swarm;
 pub mod time;
+pub mod tools;
 pub mod vision;

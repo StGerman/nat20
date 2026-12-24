@@ -1,0 +1,26 @@
+{
+    "item": {
+        "id": "nat20_core::item.hand_crossbow",
+        "name": "Hand Crossbow",
+        "description": "A crossbow small enough for one hand. It fires Bolts.",
+        "weight": "3 lb",
+        "value": "75 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (9.144 / 36.576 m)",
+        "Light",
+        "Loading"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

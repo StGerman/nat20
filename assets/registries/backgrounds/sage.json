@@ -10,6 +10,9 @@
         "arcana",
         "history"
     ],
+    "tool_proficiencies": [
+        "nat20_core::item.calligraphers_supplies"
+    ],
     "equipment": {
         "id": "choice.starting_equipment.sage",
         "label": "Sage Starting Equipment",
@@ -20,6 +23,18 @@
                         [
                             1,
                             "nat20_core::item.quarterstaff"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.calligraphers_supplies"
+                        ],
+                        [
+                            1,
+                            "nat20_core::item.book"
+                        ],
+                        [
+                            8,
+                            "nat20_core::item.parchment"
                         ],
                         [
                             1,

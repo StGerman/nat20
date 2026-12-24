@@ -48,12 +48,16 @@ pub enum WeaponKind {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub enum WeaponProperties {
-    // TODO: Ammunition,
+    /// Fires ammunition of the kind its description names. Read, not counted:
+    /// no attack spends a piece of ammunition or needs one carried
+    Ammunition,
     Finesse,
     // TODO: Actually implement Heavy and Light
     Heavy,
     Light,
-    // TODO: Loading,
+    /// One piece of ammunition per action, Bonus Action or Reaction. Read, no
+    /// rule yet: no feature at levels 1 to 4 gives more than one attack with it
+    Loading,
     Range(TargetingRange),
     Reach,
     Thrown(TargetingRange),
@@ -84,9 +88,11 @@ impl FromStr for WeaponProperties {
         let parts = s.split_whitespace().collect::<Vec<&str>>();
         if parts.len() == 1 {
             match s.to_lowercase().as_str() {
+                "ammunition" => Ok(WeaponProperties::Ammunition),
                 "finesse" => Ok(WeaponProperties::Finesse),
                 "heavy" => Ok(WeaponProperties::Heavy),
                 "light" => Ok(WeaponProperties::Light),
+                "loading" => Ok(WeaponProperties::Loading),
                 "reach" => Ok(WeaponProperties::Reach),
                 "twohanded" | "two-handed" => Ok(WeaponProperties::TwoHanded),
                 _ => Err(format!("Invalid weapon property: {}", s)),
@@ -156,7 +162,8 @@ impl From<WeaponProperties> for String {
 impl_string_schema!(
     WeaponProperties,
     "WeaponProperties",
-    "description": "A weapon property: `finesse`, `heavy`, `light`, `reach`, `two-handed`, \
+    "description": "A weapon property: `ammunition`, `finesse`, `heavy`, `light`, `loading`, \
+         `reach`, `two-handed`, \
          `enchantment +<N>`, `versatile (<dice>)`, `range (<normal>/<max> m)` or \
          `thrown (<normal>/<max> m)`.",
     "examples": ["finesse", "versatile (1d10)", "range (10/40 m)", "enchantment +1"]

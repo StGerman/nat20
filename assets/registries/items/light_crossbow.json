@@ -1,0 +1,26 @@
+{
+    "item": {
+        "id": "nat20_core::item.light_crossbow",
+        "name": "Light Crossbow",
+        "description": "A light crossbow, loaded and cranked by hand. It fires Bolts.",
+        "weight": "5 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (24.384 / 97.536 m)",
+        "Loading",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

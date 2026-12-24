@@ -355,6 +355,14 @@ fn resolve_level_up_prompt(
                     ChoiceItem::Subspecies(subspecies_id) => {
                         systems::species::set_subspecies(engine_state, entity, subspecies_id);
                     }
+                    ChoiceItem::ToolProficiency(tool) => {
+                        systems::tools::set_proficient(
+                            &mut engine_state.world,
+                            entity,
+                            tool.clone(),
+                            ModifierSource::Custom(spec.id.clone()),
+                        );
+                    }
                     ChoiceItem::Equipment { items, money } => {
                         for (count, item_id) in items {
                             // TODO: Not the most elegant solution
