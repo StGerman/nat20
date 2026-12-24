@@ -8,21 +8,28 @@
 //! that order, the melee-only count first; nobody is asked. A monster does only what its stat
 //! block says and never uses a mastery property.
 //!
-//! Sap, Slow, Topple, Vex and Graze follow an attack's result here; Cleave, Nick and Push have
-//! actions of their own.
+//! Graze, Push, Sap, Slow, Topple and Vex follow an attack's result here. A hit with Cleave
+//! leaves a charge for `action.cleave`, once a turn, against a second creature within 5 feet
+//! of the first. Nick takes the Bonus Action off the Light property's extra attack; that attack
+//! is once a turn already.
 
 use hecs::{Entity, World};
+use uom::si::{f32::Length, length::foot};
 
 use crate::{
     components::{
         ability::AbilityScoreMap,
-        actions::action::{ActionConditionResolution, ActionResult, ActionResultComponent},
+        actions::action::{
+            ActionConditionResolution, ActionContext, ActionResult, ActionResultComponent,
+        },
+        activity::ActivityState,
         d20::D20CheckDC,
         damage::DamageRoll,
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
-        id::{EffectId, ItemId, ResourceId},
+        id::{ActionId, EffectId, ItemId, ResourceId},
         items::{
             equipment::{
+                loadout::Loadout,
                 slots::EquipmentSlot,
                 weapon::{Weapon, WeaponKind, WeaponMastery},
             },
@@ -30,13 +37,21 @@ use crate::{
         },
         level::{CharacterLevels, Level},
         modifier::{ModifierKind, ModifierMap, ModifierSource},
-        resource::{ResourceBudgetKind, ResourceMap},
+        resource::{
+            ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
+            ResourceMergePolicy,
+        },
         saving_throw::SavingThrowKind,
+        scratchpad::Scratchpad,
+        species::CreatureSize,
         time::{TimeDuration, TurnBoundary},
     },
     engine::{action_prompt::ActionData, engine_state::EngineState},
     registry::registry::ItemsRegistry,
-    systems,
+    systems::{
+        self,
+        geometry::{Displacement, DisplacementTemplate},
+    },
 };
 
 /// How many kinds of weapon a hero masters, of any kind
@@ -48,6 +63,23 @@ pub fn any_kind() -> ResourceId {
 pub fn melee_kind() -> ResourceId {
     ResourceId::new("nat20_core", "resource.weapon_mastery.melee")
 }
+
+/// The Cleave mastery property's attack
+pub fn cleave() -> ActionId {
+    ActionId::new("nat20_core", "action.cleave")
+}
+
+/// The charge a hit with Cleave leaves for its attack, once a turn
+pub fn cleave_charge() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.weapon_mastery.cleave")
+}
+
+pub fn bonus_action() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.bonus_action")
+}
+
+/// The scratchpad key of the creature the Cleave hit
+const CLEAVE_FIRST: &str = "mastery.cleave.first";
 
 fn effect(property: &str) -> EffectId {
     EffectId::new("nat20_core", format!("effect.mastery.{property}"))
@@ -130,6 +162,134 @@ pub fn property(world: &World, entity: Entity, action: &ActionData) -> Option<We
         mastery
     } else {
         None
+    }
+}
+
+/// Whether the creature uses `property` with the weapon in `slot`
+fn uses_in(
+    world: &World,
+    entity: Entity,
+    loadout: &Loadout,
+    slot: &EquipmentSlot,
+    property: WeaponMastery,
+) -> bool {
+    let Some(id) = loadout.item_in_slot(slot) else {
+        return false;
+    };
+    base_weapon(id).and_then(|weapon| weapon.mastery()) == Some(property)
+        && mastered(world, entity).contains(id)
+}
+
+/// Nick: the Light property's extra attack from `context` costs no Bonus Action when either
+/// hand's Light weapon is one whose Nick the creature uses
+pub fn nick(world: &World, entity: Entity, loadout: &Loadout, context: &ActionContext) -> bool {
+    let Some(slot) = context.equipped_slot() else {
+        return false;
+    };
+    uses_in(world, entity, loadout, slot, WeaponMastery::Nick)
+        || slot
+            .other_hand()
+            .is_some_and(|other| uses_in(world, entity, loadout, &other, WeaponMastery::Nick))
+}
+
+/// Whether `action.cleave` is offered in `context`: a melee attack with a weapon whose Cleave
+/// the creature uses
+pub fn cleaves(world: &World, entity: Entity, loadout: &Loadout, context: &ActionContext) -> bool {
+    if !context.is_weapon_attack() || !context.is_melee_attack() {
+        return false;
+    }
+    context
+        .equipped_slot()
+        .is_some_and(|slot| uses_in(world, entity, loadout, slot, WeaponMastery::Cleave))
+}
+
+/// Why `target` can't take the Cleave attack: it is the creature the Cleave hit, or more than 5
+/// feet from it. None for any other action.
+pub fn refused_cleave_target(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    target: Entity,
+) -> Option<String> {
+    if *action_id != cleave() {
+        return None;
+    }
+    let world = &engine_state.world;
+    let first = systems::helpers::get_component::<Scratchpad>(world, actor)
+        .get::<String>(CLEAVE_FIRST)
+        .and_then(|bits| bits.parse::<u64>().ok())
+        .and_then(Entity::from_bits);
+    let Some(first) = first else {
+        return Some("Cleave follows a hit with the weapon".to_string());
+    };
+    if first == target {
+        return Some("Cleave strikes a second creature, not the one it hit".to_string());
+    }
+    let near = systems::geometry::distance_between_entities(world, first, target)
+        .is_some_and(|distance| distance <= Length::new::<foot>(5.0 + 0.1));
+    if !near {
+        return Some("Cleave strikes a creature within 5 feet of the one it hit".to_string());
+    }
+    None
+}
+
+/// The Cleave attack's damage: the weapon's, without a positive ability modifier
+pub fn cleave_damage_roll(world: &World, entity: Entity, context: &ActionContext) -> DamageRoll {
+    let mut roll = systems::loadout::attack_damage_roll(world, entity, context);
+    systems::light::drop_positive_ability_modifier(&mut roll);
+    roll
+}
+
+/// The Cleave charge lapses at the start of the creature's turn
+pub fn on_turn_start(world: &mut World, entity: Entity) {
+    systems::helpers::get_component_mut::<ResourceMap>(world, entity).remove(&cleave_charge());
+    if let Ok(mut scratchpad) = world.get::<&mut Scratchpad>(entity) {
+        scratchpad.remove(CLEAVE_FIRST);
+    }
+}
+
+/// "If you hit a creature with a melee attack roll using this weapon, you can make a melee
+/// attack roll with the weapon against a second creature ... You can make this extra attack
+/// only once per turn."
+fn cleave_after_hit(engine_state: &mut EngineState, actor: Entity, target: Entity) {
+    let resources =
+        systems::helpers::get_component_mut::<ResourceMap>(&mut engine_state.world, actor);
+    if resources.get(&cleave_charge()).is_some() {
+        return;
+    }
+    let source = ModifierSource::Action(cleave());
+    resources
+        .add(
+            cleave_charge(),
+            ResourceBudgetKind::Flat(ResourceBudget::with_max_uses(1, source).unwrap()),
+            &ResourceMergePolicy {
+                current_uses: ResourceMergeOperation::Add,
+                max_uses: ResourceMergeOperation::Add,
+            },
+        )
+        .expect("the Cleave charge is a flat resource");
+    systems::helpers::get_component_mut::<Scratchpad>(&mut engine_state.world, actor)
+        .insert(CLEAVE_FIRST.to_string(), target.to_bits().get().to_string());
+}
+
+/// "you can push the creature up to 10 feet straight away from yourself if it is Large or
+/// smaller": the full 10 feet
+fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData) {
+    let too_big = engine_state
+        .world
+        .get::<&CreatureSize>(target)
+        .is_ok_and(|size| *size > CreatureSize::Large);
+    if too_big {
+        return;
+    }
+    let template = DisplacementTemplate::Push {
+        distance: Length::new::<foot>(10.0),
+    };
+    if let Some(Displacement::Push { trajectory }) =
+        template.instantiate(engine_state, action, target)
+    {
+        systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)
+            .set_displaced(trajectory);
     }
 }
 
@@ -245,6 +405,12 @@ pub fn on_action_result(
             action,
         ),
         WeaponMastery::Topple => topple(engine_state, actor, target, action),
+        WeaponMastery::Push => push(engine_state, target, action),
+        WeaponMastery::Cleave
+            if action.context.is_melee_attack() && action.action_id != cleave() =>
+        {
+            cleave_after_hit(engine_state, actor, target)
+        }
         _ => {}
     }
 }

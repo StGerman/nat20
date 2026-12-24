@@ -173,6 +173,7 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     systems::resources::recharge(&mut engine_state.world, entity, &RechargeRule::Turn);
     systems::movement::recharge_movement(&mut engine_state.world, entity);
     systems::light::on_turn_start(&mut engine_state.world, entity);
+    systems::mastery::on_turn_start(&mut engine_state.world, entity);
 
     let hooks = systems::effects::effects(&engine_state.world, entity)
         .collect_hooks(|effect| effect.on_turn_start.as_ref());

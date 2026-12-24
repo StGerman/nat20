@@ -7,7 +7,7 @@ use nat20_core::{
         ability::{Ability, AbilityScore, AbilityScoreMap},
         d20::{AdvantageAware, D20CheckKind, D20CheckOutcome, RollMode},
         damage::AttackSource,
-        id::ItemId,
+        id::{ActionId, ItemId, ResourceId},
         items::{
             equipment::{
                 slots::EquipmentSlot,
@@ -15,6 +15,7 @@ use nat20_core::{
             },
             inventory::{Inventory, ItemInstance},
         },
+        resource::ResourceAmountMap,
         saving_throw::SavingThrowKind,
         time::TimeMode,
     },
@@ -22,7 +23,10 @@ use nat20_core::{
     systems,
     test_utils::scenario::Scenario,
 };
-use uom::si::length::foot;
+use uom::si::{
+    f32::Length,
+    length::{foot, meter},
+};
 
 const MAIN: EquipmentSlot = EquipmentSlot::MeleeMainHand;
 const OFF: EquipmentSlot = EquipmentSlot::MeleeOffHand;
@@ -267,4 +271,132 @@ fn a_weapon_beyond_the_hero_s_kinds_has_no_property() {
     scenario.probe("hero").equip("item.mace");
     // Equipped first: the Mace, then the Longsword
     assert_eq!(mastered(&scenario, "hero"), ["item.mace", "item.longsword"]);
+}
+
+#[test]
+fn push_drives_a_large_target_10_feet_away() {
+    let mut scenario = hero_with("hero.fighter", 1, "item.warhammer");
+    let start = scenario.probe("ogre").position();
+    hit(&mut scenario, D20CheckOutcome::Success);
+    let end = start + parry3d::na::Vector3::x() * Length::new::<foot>(10.0).get::<meter>();
+    scenario
+        .probe("ogre")
+        .assert_position(end, Length::new::<foot>(0.1));
+}
+
+/// The cost of each offered `action`, by hand
+fn costs(scenario: &Scenario, action: &str) -> Vec<(EquipmentSlot, ResourceAmountMap)> {
+    systems::actions::available_actions(&scenario.engine_state, scenario.entity("hero"))
+        .get(&ActionId::new("nat20_core", action))
+        .map(|uses| {
+            uses.iter()
+                .filter(|(context, _)| context.is_melee_attack())
+                .filter_map(|(context, cost)| {
+                    context.equipped_slot().map(|slot| (*slot, cost.clone()))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn bonus_action() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.bonus_action")
+}
+
+#[test]
+fn nick_makes_the_light_extra_attack_without_the_bonus_action() {
+    let mut scenario = hero_with("hero.fighter", 1, "item.shortsword");
+    scenario.probe("hero").equip("item.dagger");
+    hit(&mut scenario, D20CheckOutcome::Failure);
+    let offered = costs(&scenario, "action.light_extra_attack");
+    assert!(!offered.is_empty());
+    for (slot, cost) in &offered {
+        assert!(!cost.contains_key(&bonus_action()), "{slot:?}: {cost:?}");
+    }
+
+    // Two Light weapons with no Nick: the Bonus Action
+    let mut scenario = hero_with("hero.fighter", 1, "item.shortsword");
+    scenario.probe("hero").equip("item.handaxe");
+    hit(&mut scenario, D20CheckOutcome::Failure);
+    let offered = costs(&scenario, "action.light_extra_attack");
+    assert!(!offered.is_empty());
+    for (slot, cost) in offered {
+        assert!(cost.contains_key(&bonus_action()), "{slot:?}: {cost:?}");
+    }
+}
+
+/// A Fighter with a Greataxe and three Goblin Warriors: `a` and `b` beside each other, `far`
+/// within the Fighter's reach but more than 5 feet from `a`
+fn cleaving() -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("hero", "hero.fighter")
+        .level(1)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    for (name, at) in [
+        ("a", [1.6, 0.0, 0.0]),
+        ("b", [1.6, 0.0, 1.6]),
+        ("far", [-1.6, 0.0, 0.0]),
+    ] {
+        scenario
+            .spawn_monster(name, "monster.goblin_warrior")
+            .position(at, false)
+            .spawn();
+    }
+    scenario
+        .probe("hero")
+        .unequip(&MAIN)
+        .unequip(&OFF)
+        .equip("item.greataxe");
+    scenario
+        .encounter()
+        .initiative_order(vec!["hero", "a", "b", "far"])
+        .build();
+    let world = &scenario.engine_state.world;
+    let apart = |x: &str, y: &str| {
+        systems::geometry::distance_between_entities(world, scenario.entity(x), scenario.entity(y))
+            .unwrap()
+            .get::<foot>()
+    };
+    assert!(apart("a", "b") <= 5.0 && apart("a", "far") > 5.0);
+    assert!(apart("hero", "far") <= 5.0);
+    scenario
+}
+
+fn strike<'s>(
+    scenario: &'s mut Scenario,
+    action: &str,
+    target: &str,
+) -> nat20_core::test_utils::scenario::ScenarioActionBuilder<'s> {
+    scenario
+        .probe("hero")
+        .d20_force_outcome(MELEE_ATTACK, D20CheckOutcome::Success);
+    scenario
+        .act("hero", action)
+        .context_filter(|context, _| context.is_melee_attack())
+        .target_entity(target)
+}
+
+#[test]
+fn cleave_strikes_a_second_creature_beside_the_first_without_the_ability_modifier() {
+    let mut scenario = cleaving();
+    // Before a hit, nothing to cleave
+    strike(&mut scenario, "action.cleave", "b").assert_perform_fails();
+    strike(&mut scenario, "action.melee_attack", "a").perform();
+
+    // Not the creature it hit, nor one more than 5 feet from it
+    strike(&mut scenario, "action.cleave", "a").assert_perform_fails();
+    strike(&mut scenario, "action.cleave", "far").assert_perform_fails();
+    let before = scenario.probe("b").hp();
+    strike(&mut scenario, "action.cleave", "b").perform();
+    let dealt = before - scenario.probe("b").hp();
+    // A Greataxe's 1d12, with no Strength modifier
+    assert!(
+        (1..=12).contains(&dealt) || scenario.probe("b").hp() == 0,
+        "{dealt}"
+    );
+
+    // Once a turn
+    strike(&mut scenario, "action.cleave", "b").assert_perform_fails();
 }

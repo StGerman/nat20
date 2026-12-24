@@ -13,6 +13,7 @@
     "loadout_attack_actions": [
         "nat20_core::action.attack_web",
         "nat20_core::action.light_extra_attack",
+        "nat20_core::action.cleave",
         "nat20_core::action.melee_attack",
         "nat20_core::action.ranged_attack",
         "nat20_core::action.thrown_attack",

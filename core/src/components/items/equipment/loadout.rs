@@ -589,6 +589,27 @@ impl ActionProvider for Loadout {
                     {
                         let mut cost = action.resource_cost.clone();
                         cost.insert(charge, ResourceAmount::Flat(1));
+                        // Nick: "as part of the Attack action instead of as a Bonus Action"
+                        if systems::mastery::nick(world, entity, self, context) {
+                            cost.remove(&systems::mastery::bonus_action());
+                        }
+                        systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &cost,
+                        );
+                    }
+                    continue;
+                }
+                // The Cleave mastery's attack: only with a weapon whose Cleave the creature
+                // uses, paid with the charge its hit left
+                if *action_id == systems::mastery::cleave() {
+                    if self.is_valid_context(context)
+                        && systems::mastery::cleaves(world, entity, self, context)
+                    {
+                        let mut cost = action.resource_cost.clone();
+                        cost.insert(systems::mastery::cleave_charge(), ResourceAmount::Flat(1));
                         systems::actions::add_action_to_map(
                             &mut action_map,
                             action_id,
@@ -892,11 +913,14 @@ mod tests {
             println!("{:?}", action);
         }
 
-        assert_eq!(
-            actions.len(),
-            registry::rules().loadout_attack_actions.len()
-        );
-        for action_id in registry::rules().loadout_attack_actions.iter() {
+        // Every attack but Cleave's, which needs a creature that masters a Cleave weapon
+        let expected: Vec<&ActionId> = registry::rules()
+            .loadout_attack_actions
+            .iter()
+            .filter(|id| **id != systems::mastery::cleave())
+            .collect();
+        assert_eq!(actions.len(), expected.len());
+        for action_id in expected {
             assert!(actions.contains_key(action_id));
             assert!(!actions[action_id].is_empty());
             for (context, _) in &actions[action_id] {

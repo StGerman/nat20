@@ -481,6 +481,12 @@ pub fn action_usable_on_targets(
         {
             return Err(ActionUsabilityError::UsabilityFunctionError(reason));
         }
+        // The Cleave mastery's attack is made against a second creature near the first
+        if let Some(reason) =
+            systems::mastery::refused_cleave_target(engine_state, actor, action_id, entity)
+        {
+            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+        }
         // A rider's follow-up attack is made only against the creature it hit
         if let Some(reason) = crate::components::effects::attack_rider::refused_follow_up_target(
             engine_state,

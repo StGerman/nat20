@@ -104,7 +104,7 @@
                     "type": "object",
                     "properties": {
                         "damage": {
-                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack; `cleave_context`: the same, for the Cleave mastery's attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "8d6;fire",
@@ -127,7 +127,7 @@
                     "type": "object",
                     "properties": {
                         "damage": {
-                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack; `cleave_context`: the same, for the Cleave mastery's attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "8d6;fire",
@@ -154,7 +154,7 @@
                     "type": "object",
                     "properties": {
                         "damage": {
-                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack; `cleave_context`: the same, for the Cleave mastery's attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "8d6;fire",
@@ -539,7 +539,7 @@
                     "type": "object",
                     "properties": {
                         "custom": {
-                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
+                            "description": "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) or `attack_context` to derive the damage roll from the used attack context (`light_attack_context`: the same without a positive ability modifier, for the Light property's extra attack; `cleave_context`: the same, for the Cleave mastery's attack). Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                             "type": "string",
                             "examples": [
                                 "8d6;fire",
