@@ -1,0 +1,10 @@
+{
+    "source": "Stone of Good Luck (Luckstone)",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.stone_of_good_luck: kind `carried`, rarity and `attunement: any`",
+        "While this polished agate is on your person, you gain a +1 bonus to ability checks and saving throws": "nat20_core::effect.item.stone_of_good_luck, on every skill (Initiative included) and every save, while carried by a creature attuned to it (tests/attunement.rs)"
+    },
+    "dropped": {
+        "ability checks that are not skill checks": "core rolls an ability check only as a skill or Initiative"
+    }
+}

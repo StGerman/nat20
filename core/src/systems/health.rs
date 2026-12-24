@@ -341,6 +341,8 @@ pub(crate) fn finalize_death(
     }
 
     let temporary_effects = systems::effects::remove_temporary_effects(engine_state, target);
+    // A creature that dies is attuned to nothing (SRD 5.2.1, Magic Items)
+    systems::attunement::on_death(engine_state, target);
 
     let appliers: Vec<_> = temporary_effects
         .iter()

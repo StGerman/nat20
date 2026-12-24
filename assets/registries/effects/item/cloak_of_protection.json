@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.item.cloak_of_protection",
+    "kind": "buff",
+    "description": "Cloak of Protection: +1 to Armor Class and to saving throws.",
+    "on_armor_class": [
+        {
+            "modifier": "+1"
+        }
+    ],
+    "modifiers": [
+        {
+            "saving_throw": "all +1"
+        }
+    ]
+}

@@ -20,6 +20,9 @@ pub enum EquipmentKind {
     Boots,
     Amulet,
     Ring,
+    /// A magic item with no slot of its own (a Stone of Good Luck): it works
+    /// while carried (nat20-table's Things design, rule W1)
+    Carried,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -38,6 +41,7 @@ impl SlotProvider for EquipmentItem {
             EquipmentKind::Boots => &[EquipmentSlot::Boots],
             EquipmentKind::Amulet => &[EquipmentSlot::Amulet],
             EquipmentKind::Ring => &[EquipmentSlot::Ring1, EquipmentSlot::Ring2],
+            EquipmentKind::Carried => &[],
         }
     }
 }

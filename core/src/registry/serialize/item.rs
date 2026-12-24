@@ -9,6 +9,7 @@ use crate::{
         dice::DamageAmount,
         id::{ActionId, EffectId, ItemId},
         items::{
+            attunement::AttunementRequirement,
             equipment::{
                 armor::{Armor, ArmorDexterityBonus, ArmorType, Shield},
                 weapon::{
@@ -37,6 +38,11 @@ pub struct ItemDefinition {
     /// at play.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<ItemId>,
+    /// "Requires Attunement": who can attune to it (`any`, `spellcaster`, or
+    /// `{"classes": [...]}`). Its effects then work only for a creature attuned
+    /// to it; what its base gives (a shield's +2) needs none
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attunement: Option<AttunementRequirement>,
 }
 
 impl From<ItemDefinition> for Item {
@@ -51,6 +57,7 @@ impl From<ItemDefinition> for Item {
                 .expect("Failed to evaluate weight expression"),
             value: def.value,
             rarity: def.rarity,
+            attunement: def.attunement,
         }
     }
 }

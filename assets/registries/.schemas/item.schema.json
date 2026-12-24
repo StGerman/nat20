@@ -115,6 +115,42 @@
                 "hostile"
             ]
         },
+        "AttunementRequirement": {
+            "description": "Who can attune to an item: \"Requires Attunement\", \"by a Spellcaster\", \"by a\nBard, Cleric, or Druid\"",
+            "oneOf": [
+                {
+                    "description": "Any creature",
+                    "type": "string",
+                    "const": "any"
+                },
+                {
+                    "description": "A creature with the Spellcasting or Pact Magic feature (SRD 5.2.1, Rules\nGlossary, Spellcaster)",
+                    "type": "string",
+                    "const": "spellcaster"
+                },
+                {
+                    "description": "A creature with a level in one of these classes",
+                    "type": "object",
+                    "properties": {
+                        "classes": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ClassId"
+                            }
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "classes"
+                    ]
+                }
+            ]
+        },
+        "ClassId": {
+            "description": "Registry id `[namespace::]class.<name>`, e.g. `nat20_core::class.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?class[A-Za-z0-9_.]*$"
+        },
         "ConsumableItem": {
             "description": "An item used up when its action is performed, e.g. a Potion of Healing.\nCarrying one grants its action, with the item in the action's context.",
             "type": "object",
@@ -364,19 +400,39 @@
             ]
         },
         "EquipmentKind": {
-            "type": "string",
-            "enum": [
-                "headwear",
-                "cloak",
-                "gloves",
-                "boots",
-                "amulet",
-                "ring"
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "headwear",
+                        "cloak",
+                        "gloves",
+                        "boots",
+                        "amulet",
+                        "ring"
+                    ]
+                },
+                {
+                    "description": "A magic item with no slot of its own (a Stone of Good Luck): it works\nwhile carried (nat20-table's Things design, rule W1)",
+                    "type": "string",
+                    "const": "carried"
+                }
             ]
         },
         "ItemDefinition": {
             "type": "object",
             "properties": {
+                "attunement": {
+                    "description": "\"Requires Attunement\": who can attune to it (`any`, `spellcaster`, or\n`{\"classes\": [...]}`). Its effects then work only for a creature attuned\nto it; what its base gives (a shield's +2) needs none",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/AttunementRequirement"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "base": {
                     "description": "The item a magic weapon, armour, shield or ammunition is made from\n(`nat20_core::item.longsword` for a +1 Longsword). The file states the\nbase's damage, properties, weight and mastery as they are, and what the\nmagic changes; the magic-item seed test checks the two agree. Not read\nat play.",
                     "anyOf": [

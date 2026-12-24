@@ -70,13 +70,16 @@ fn update_equipment_effects(
     }
 
     if let Some(equipped_item) = ItemsRegistry::get(&equipped_item_id) {
-        systems::effects::add_permanent_effects(
-            engine_state,
-            entity,
-            equipped_item.effects(),
-            &ModifierSource::Item(equipped_item_id.clone()),
-            None,
-        );
+        // An item that requires attunement works only for a creature attuned to it
+        if systems::attunement::works_for(&engine_state.world, entity, equipped_item_id) {
+            systems::effects::add_permanent_effects(
+                engine_state,
+                entity,
+                equipped_item.effects(),
+                &ModifierSource::Item(equipped_item_id.clone()),
+                None,
+            );
+        }
         equipment_changed_event(engine_state, entity, equipped_item_id.clone(), true);
     }
 

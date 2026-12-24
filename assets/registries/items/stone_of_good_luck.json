@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Stone of Good Luck (Luckstone). Wondrous Item, Uncommon, Requires Attunement. Core has no slot for it, so it works while carried (`carried`) by a creature attuned to it (systems::attunement). Ability checks in core are skill checks, Initiative included, so the bonus goes on every skill. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 1 oz is ours.",
+    "item": {
+        "id": "nat20_core::item.stone_of_good_luck",
+        "name": "Stone of Good Luck",
+        "description": "A polished agate that keeps luck close: while it is on your person and you are attuned to it, you have a +1 bonus to ability checks and saving throws.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.stone_of_good_luck"
+    ]
+}

@@ -614,6 +614,7 @@ mod tests {
             weight: Mass::new::<pound>(5.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item.clone(),
@@ -649,6 +650,7 @@ mod tests {
             weight: Mass::new::<pound>(0.0),
             value: MonetaryValue::from_str("0 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         Weapon::new(
             item,
@@ -752,6 +754,7 @@ mod tests {
             weight: Mass::new::<pound>(2.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         Weapon::new(
             item,
@@ -773,6 +776,7 @@ mod tests {
             weight: Mass::new::<pound>(1.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -797,6 +801,7 @@ mod tests {
             weight: Mass::new::<pound>(3.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Uncommon,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -819,6 +824,7 @@ mod tests {
             weight: Mass::new::<pound>(2.5),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -850,6 +856,7 @@ mod tests {
             weight: Mass::new::<pound>(8.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Rare,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -873,6 +880,7 @@ mod tests {
             weight: Mass::new::<pound>(2.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -897,6 +905,7 @@ mod tests {
             weight: Mass::new::<pound>(2.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -919,6 +928,7 @@ mod tests {
             weight: Mass::new::<pound>(3.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Uncommon,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -941,6 +951,7 @@ mod tests {
             weight: Mass::new::<pound>(2.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Rare,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -968,6 +979,7 @@ mod tests {
             weight: Mass::new::<pound>(2.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Common,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,
@@ -992,6 +1004,7 @@ mod tests {
             weight: Mass::new::<pound>(3.0),
             value: MonetaryValue::from_str("1 GP").unwrap(),
             rarity: ItemRarity::Uncommon,
+            attunement: None,
         };
         let weapon = Weapon::new(
             item,

@@ -58,6 +58,7 @@ pub fn take(
 ) -> Result<Vec<ItemId>, TakeItemError> {
     let items = take_items(engine_state, entity, location)?;
     put_out_lights(engine_state, entity, &items);
+    systems::attunement::sync_carried(engine_state, entity);
     Ok(items)
 }
 
@@ -148,6 +149,7 @@ pub fn pick_up(
         .despawn(world_item)
         .expect("World item was just looked up");
     add_item(&mut engine_state.world, entity, item.clone());
+    systems::attunement::sync_carried(engine_state, entity);
 
     engine_state.process_event(Event::new(EventKind::ItemPickedUp {
         entity: EntityIdentifier::from_world(&engine_state.world, entity),

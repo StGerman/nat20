@@ -36,8 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Cloak of Protection", "ENG-89"),
-    ("Stone of Good Luck (Luckstone)", "ENG-89"),
     ("Pipes of Haunting", "ENG-90"),
     ("Circlet of Blasting", "ENG-91"),
     ("Wand of Magic Missiles", "ENG-91"),
@@ -214,6 +212,16 @@ fn body(data: &Value) -> Value {
     data
 }
 
+/// A seed row's attunement as core writes it: none, `any`, `spellcaster`
+fn attunement(seed: &Value) -> Value {
+    match seed {
+        Value::Bool(true) => Value::from("any"),
+        Value::String(by) if by == "by a Spellcaster" => Value::from("spellcaster"),
+        Value::String(by) => panic!("attunement {by}: no form in core yet"),
+        _ => Value::Null,
+    }
+}
+
 fn accounts() -> BTreeMap<String, Value> {
     let mut accounts = BTreeMap::new();
     for entry in fs::read_dir(root().join("tests/data/items")).unwrap() {
@@ -279,6 +287,15 @@ fn magic_items_match_the_srd() {
             None => errors.push(format!(
                 "{name}: no account tests/data/items/{account}.test.json"
             )),
+        }
+        if let Some(file) = file
+            && attunement(&row["attunement"]) != block(file)["attunement"]
+        {
+            errors.push(format!(
+                "{name}: attunement {} in core, {} in the SRD",
+                block(file)["attunement"],
+                row["attunement"]
+            ));
         }
         if let Some(file) = file
             && block(file)["rarity"] != row["rarity"]
