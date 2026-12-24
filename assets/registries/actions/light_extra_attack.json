@@ -1,7 +1,7 @@
 {
-    "id": "nat20_core::action.light_ranged_attack",
-    "description": "After taking the Attack action with a Light weapon, make one extra ranged attack as a Bonus Action with a different Light weapon you are wielding. You do not add your ability modifier to its damage unless the modifier is negative.",
-    "summary": "Shoot with your other Light weapon. A hit deals its damage without your ability modifier.",
+    "id": "nat20_core::action.light_extra_attack",
+    "description": "When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn. That extra attack must be made with a different Light weapon, and you don't add your ability modifier to the extra attack's damage unless that modifier is negative.",
+    "summary": "Attack once with the Light weapon in your other hand. Its damage takes no positive ability modifier.",
     "kind": {
         "standard": {
             "phases": [
@@ -15,12 +15,7 @@
                                 "damage": "light_attack_context"
                             }
                         ],
-                        "delivery": {
-                            "projectile": {
-                                "trajectory": "parabola",
-                                "velocity": "60 m/s"
-                            }
-                        }
+                        "delivery": "immediate"
                     }
                 }
             ]
@@ -28,8 +23,12 @@
     },
     "targeting": "attack_context",
     "contexts": [
+        "melee_main_hand",
+        "melee_off_hand",
         "ranged_main_hand",
-        "ranged_off_hand"
+        "ranged_off_hand",
+        "thrown_main_hand",
+        "thrown_off_hand"
     ],
     "resource_cost": {
         "nat20_core::resource.bonus_action": 1

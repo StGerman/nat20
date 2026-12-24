@@ -55,8 +55,7 @@ pub enum WeaponProperties {
     /// Disadvantage on attack rolls with it for a creature whose Strength (a Melee
     /// weapon) or Dexterity (a Ranged weapon) score is under 13
     Heavy,
-    /// After the Attack action with it, one extra attack with a different Light
-    /// weapon as a Bonus Action, without a positive ability modifier to its damage
+    /// The extra attack after the Attack action (`systems::light`)
     Light,
     /// One piece of ammunition per action, Bonus Action or Reaction. Read, no
     /// rule yet: no feature at levels 1 to 4 gives more than one attack with it

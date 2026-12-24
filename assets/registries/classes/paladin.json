@@ -303,6 +303,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.fighting_style.great_weapon_fighting"
+                        },
+                        {
+                            "feat": "nat20_core::feat.fighting_style.two_weapon_fighting"
                         }
                     ],
                     "picks": 1,

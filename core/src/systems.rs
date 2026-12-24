@@ -20,6 +20,7 @@ pub mod health;
 pub mod helpers;
 pub mod inventory;
 pub mod level_up;
+pub mod light;
 pub mod loadout;
 pub mod monsters;
 pub mod movement;

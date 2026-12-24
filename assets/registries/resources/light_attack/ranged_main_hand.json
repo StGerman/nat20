@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.light_attack.ranged_main_hand",
+    "kind": "flat",
+    "recharge": "never"
+}

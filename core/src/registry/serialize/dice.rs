@@ -50,14 +50,10 @@ static DAMAGE_DEFAULTS: LazyLock<HashMap<String, Arc<DamageFunction>>> = LazyLoc
                 },
             ) as Arc<DamageFunction>,
         ),
+        // The Light property's extra attack: no positive ability modifier
         (
-            // The Light property's extra attack (SRD 5.2.1, Weapons, Light)
             "light_attack_context".to_string(),
-            Arc::new(
-                |world: &World, entity: Entity, action_context: &ActionContext| {
-                    systems::loadout::light_attack_damage_roll(world, entity, action_context)
-                },
-            ) as Arc<DamageFunction>,
+            Arc::new(systems::light::damage_roll) as Arc<DamageFunction>,
         ),
     ])
 });
