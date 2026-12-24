@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.lock",
+    "name": "Lock",
+    "description": "A lock with its key. Without the key, picking it takes Thieves' Tools and a DC 15 Dexterity (Sleight of Hand) check.",
+    "weight": "1 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

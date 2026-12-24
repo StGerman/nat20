@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.barrel",
+    "name": "Barrel",
+    "description": "A wooden barrel. It holds up to 40 gallons of liquid or 4 cubic feet of dry goods.",
+    "weight": "70 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.climbers_kit",
+    "name": "Climber's Kit",
+    "description": "Boot tips, gloves, pitons and a harness. Anchoring yourself with it is a Utilize action: you then can't fall more than 25 feet from the anchor, nor move more than 25 feet from it until you undo the anchor as a Bonus Action.",
+    "weight": "12 lb",
+    "value": "25 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.basket",
+    "name": "Basket",
+    "description": "A woven basket. It holds up to 40 pounds in 2 cubic feet.",
+    "weight": "2 lb",
+    "value": "4 SP",
+    "rarity": "common"
+}

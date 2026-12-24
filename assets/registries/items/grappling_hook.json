@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::item.grappling_hook",
+    "name": "Grappling Hook",
+    "description": "An iron hook. Throwing it at a railing, ledge or other catch within 50 feet is a Utilize action, and it catches on a DC 13 Dexterity (Acrobatics) check. With a rope tied to it, you can then climb.",
+    "weight": "4 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}
