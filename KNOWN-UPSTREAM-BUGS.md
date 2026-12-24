@@ -4,7 +4,7 @@ Bugs in upstream's own code that `master` still carries, or fixed here first. We
 code as it is unless the table needs the fix, so that syncs stay cheap; nothing here is reported
 upstream (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
-Checked against upstream `main` at `cb9473d` (2026-12-18).
+Checked against upstream `main` at `0bc042a` (2026-12-24).
 **Seen**: a test showed it. **Read**: the code shows it; not run. **Claimed**: a reviewer's
 report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lua`.
 
@@ -35,6 +35,14 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | A level 1 character's Hit Points leave out its Constitution modifier: the level sets them before the ability scores are chosen, and nothing sets them again until level 2 | `systems/level_up.rs`, the `AbilityScores` decision | Seen (`class_paladin::a_level_1_paladin_has_the_srd_numbers`) | Fixed in the Paladin's levels 1 and 2 pull request |
 | Multiclass caster levels round down: a level 1 Paladin or Ranger counts as no caster and gets no spell slot; SRD 5.2.1 rounds half casters up | `systems/spells.rs`, `spellcaster_levels` | Seen (`class_paladin::a_level_1_paladin_has_the_srd_numbers`) | Fixed in the Paladin's levels 1 and 2 pull request |
 | A background whose feat the character already has panics (a Human who takes Savage Attacker with Versatile, then Soldier) | `systems/backgrounds.rs`, `set_background` | Read, then Seen as a refusal (`origin_feats::a_background_whose_feat_is_already_taken_is_refused`) | Fixed in the Magic Initiate slots pull request: the level-up refuses the choice |
+
+| The content hash doesn't follow a linked folder, which the registry loader does, so a symlink under the registry root fails every registry load; it also left our overlay folders out | `registry/content_hash.rs`, `collect_files`; `registry/registry.rs`, `load_from_root_directories` | Read (review of the 0bc042a sync) | Fixed in the 0bc042a sync pull request |
+| The fix for "an AI-controlled player gets no XP" moved the bug rather than ending it: a creature is left to the AI only when it has no owner, and a creature without an owner is not in the party, so an AI-run party member still gets no XP. A character spawns with no owner, so core's AI acts for it | `systems/control.rs`, `controller`; `systems/experience.rs`, `party`; `entities/creature.rs`, `Character::new` | Read (review of the 0bc042a sync) | Open; the table gives every creature it spawns an owner |
+| An unconscious creature's skipped turn throws away `end_turn`'s error: if its death save opens a reaction prompt, the turn never passes and the fight stalls (upstream's own TODO there) | `systems/combat.rs`, `start_turn` | Read (review of the 0bc042a sync) | Open |
+| The host's Rest debug command unwraps `start_rest`, so resting a creature in a fight panics | `engine/command.rs`, `DebugCommand::Rest` | Read (review of the 0bc042a sync) | Open; the table doesn't use the command layer |
+| Dropping an item missing from the registry despawns its world items through the world, not `EngineState::despawn`, so no departure is recorded and the log can't name them | `persistence/registry.rs`, the `Item` policy | Read (review of the 0bc042a sync) | Open; the table loads no saves |
+| A replica doesn't get the event log's reactors or action events, so it never knows a creature already reacted; the replication test helper sorts every array, so order differences pass | `replication.rs`, `Changes`; `test_utils/replication.rs` | Claimed (review of the 0bc042a sync) | Open; the table doesn't replicate |
+| net: a newcomer never times out, accepts are unbounded, each connection's two threads are never joined, a frame header alone can allocate 64 MiB, and a whole world over 64 MiB (a long event log) silently drops the joiner | `net/src/server.rs`, `net/src/connection.rs` | Claimed (review of the 0bc042a sync) | Open; the table doesn't use net |
 
 ## Keeping it current
 

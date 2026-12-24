@@ -35,7 +35,7 @@ use crate::{
         spells::spell::Spell,
     },
     registry::{
-        content_hash::hash_directory,
+        content_hash::hash_directories,
         registry_reference::{self, ReferenceLabel, ReferenceMap, RegistryReference},
         rules::Rules,
         serialize::{
@@ -515,7 +515,7 @@ impl RegistrySet {
         });
 
         // Hashed while loading, so it can't describe files that were edited later
-        let content_hash = hash_directory(root_directory)
+        let content_hash = hash_directories(&roots)
             .map_err(|error| {
                 errors.push(RegistryError::ReadDirectory {
                     directory: root_directory.to_path_buf(),

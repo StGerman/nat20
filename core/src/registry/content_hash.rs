@@ -22,6 +22,19 @@ pub fn hash_directory(root: &Path) -> io::Result<u64> {
     Ok(hash.0)
 }
 
+/// [`hash_directory`] of a root and the overlays loaded over it. A root alone hashes
+/// as itself, so a registry without overlays has the same hash as upstream's
+pub fn hash_directories(roots: &[&Path]) -> io::Result<u64> {
+    if let [root] = roots {
+        return hash_directory(root);
+    }
+    let mut hash = Fnv1a::new();
+    for root in roots {
+        hash.write(&hash_directory(root)?.to_le_bytes());
+    }
+    Ok(hash.0)
+}
+
 /// Paths are relative to the root and always use `/`, so they're the same on every OS
 fn collect_files(directory: &Path, prefix: &str, files: &mut Vec<String>) -> io::Result<()> {
     for entry in fs::read_dir(directory)? {
@@ -32,7 +45,8 @@ fn collect_files(directory: &Path, prefix: &str, files: &mut Vec<String>) -> io:
             continue;
         }
         let path = format!("{prefix}{name}");
-        if entry.file_type()?.is_dir() {
+        // Follows links, as the registry loader does
+        if entry.path().is_dir() {
             collect_files(&entry.path(), &format!("{path}/"), files)?;
         } else {
             files.push(path);
@@ -87,6 +101,29 @@ mod tests {
 
     fn hash(files: &[(&str, &str)]) -> u64 {
         hash_directory(&TempDirectory::new(files).0).unwrap()
+    }
+
+    /// The loader reads a linked folder, so the hash has to read it too rather than
+    /// fail on it
+    #[cfg(unix)]
+    #[test]
+    fn content_hash_follows_linked_folders() {
+        let target = TempDirectory::new(&[("a.json", "{}\n")]);
+        let root = TempDirectory::new(&[("other.json", "{}\n")]);
+        std::os::unix::fs::symlink(&target.0, root.0.join("spells")).unwrap();
+        assert_eq!(
+            hash_directory(&root.0).unwrap(),
+            hash(&[("other.json", "{}\n"), ("spells/a.json", "{}\n")])
+        );
+    }
+
+    #[test]
+    fn overlays_change_the_hash_and_a_lone_root_keeps_its_own() {
+        let root = TempDirectory::new(&[("spells/a.json", "{}\n")]);
+        let overlay = TempDirectory::new(&[("spells/b.json", "{}\n")]);
+        let alone = hash_directory(&root.0).unwrap();
+        assert_eq!(hash_directories(&[&root.0]).unwrap(), alone);
+        assert_ne!(hash_directories(&[&root.0, &overlay.0]).unwrap(), alone);
     }
 
     #[test]
