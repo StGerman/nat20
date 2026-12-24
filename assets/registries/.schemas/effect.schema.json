@@ -865,7 +865,7 @@
                     "type": "object",
                     "properties": {
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -943,7 +943,7 @@
                             "default": null
                         },
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -1451,7 +1451,7 @@
                     "type": "object",
                     "properties": {
                         "attack_roll_modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -2165,7 +2165,7 @@
                             ]
                         },
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`) or proficiency in the check (`proficiency`, `expertise`, `half_proficiency`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
                             "type": "string",
                             "examples": [
                                 "advantage",

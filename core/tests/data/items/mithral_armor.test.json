@@ -1,0 +1,10 @@
+{
+    "source": "Mithral Armor",
+    "carried": {
+        "Armor (Any Medium or Heavy, Except Hide Armor)": "one member per SRD suit in items/magic/, each naming its base",
+        "If the armor normally imposes Disadvantage on Dexterity (Stealth) checks [...], the mithral version of the armor doesn't": "the suit's effects without nat20_core::effect.item.armor_stealth_disadvantage"
+    },
+    "dropped": {
+        "or has a Strength requirement": "nothing to drop: core has no Strength requirement for armour"
+    }
+}

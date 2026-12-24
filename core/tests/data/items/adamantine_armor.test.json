@@ -1,0 +1,8 @@
+{
+    "source": "Adamantine Armor",
+    "carried": {
+        "Armor (Any Medium or Heavy, Except Hide Armor)": "one member per SRD suit in items/magic/, each naming its base",
+        "any Critical Hit against you becomes a normal hit": "nat20_core::effect.item.adamantine_armor (on_attacked no_critical)"
+    },
+    "dropped": {}
+}

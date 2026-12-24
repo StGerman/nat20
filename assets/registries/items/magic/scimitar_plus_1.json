@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Scimitar. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.scimitar_plus_1",
+        "name": "+1 Scimitar",
+        "description": "A magic scimitar: +1 to attack rolls and damage rolls made with it.",
+        "weight": "3 lb",
+        "value": "425 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.scimitar"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Finesse",
+        "Light"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "slashing"
+        ]
+    ],
+    "mastery": "nick",
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -36,3 +36,11 @@ focuses and its 25 tools (ability, the short phrase and DC of each Utilize use, 
 the SRD 5.2.1's Equipment chapter, under the same licence and attribution as above, by
 `gen_equipment_seed.py` from the same community Markdown conversion. Changes made: weights are in
 ounces and costs in copper pieces, in a JSON layout of our own; no other rules text is included.
+
+`srd-5.2.1-magic-items.json` holds names and numbers from the 90 Common and Uncommon magic items of
+the SRD 5.2.1: type, rarity, whether an item needs attunement and by whom, its charges, what it
+regains at dawn and the d20 roll on its last charge. It is made by `gen_magic_item_seed.py` from the
+same wiki export, under the same licence and attribution as above. No rules text is included.
+`items/<id>.test.json` are our own accounts of which of core's registry entries carries each
+clause of a magic item, and which are left out and why; each names its clause by a short quotation
+of the SRD 5.2.1 under the same licence and attribution.

@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Maul. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.maul_plus_1",
+        "name": "+1 Maul",
+        "description": "A magic maul: +1 to attack rolls and damage rolls made with it.",
+        "weight": "10 lb",
+        "value": "410 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.maul"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Heavy",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": []
+}

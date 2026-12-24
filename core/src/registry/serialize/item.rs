@@ -30,6 +30,13 @@ pub struct ItemDefinition {
     pub weight: MassExpressionDefinition,
     pub value: MonetaryValue,
     pub rarity: ItemRarity,
+    /// The item a magic weapon, armour, shield or ammunition is made from
+    /// (`nat20_core::item.longsword` for a +1 Longsword). The file states the
+    /// base's damage, properties, weight and mastery as they are, and what the
+    /// magic changes; the magic-item seed test checks the two agree. Not read
+    /// at play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<ItemId>,
 }
 
 impl From<ItemDefinition> for Item {

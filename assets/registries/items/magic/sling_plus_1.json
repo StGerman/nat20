@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Sling. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.sling_plus_1",
+        "name": "+1 Sling",
+        "description": "A magic sling: +1 to attack rolls and damage rolls made with it.",
+        "weight": "0 lb",
+        "value": "400 GP, 1 SP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.sling"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Enchantment +1",
+        "Range (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

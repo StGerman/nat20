@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Half Plate Armor. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.adamantine_half_plate_armor",
+        "name": "Adamantine Half Plate",
+        "description": "Half Plate Armor reinforced with adamantine: any Critical Hit against the wearer becomes a normal hit.",
+        "weight": "40 lb",
+        "value": "1150 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.half_plate_armor"
+    },
+    "armor_type": "medium",
+    "armor_class": 15,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage",
+        "nat20_core::effect.item.adamantine_armor"
+    ]
+}

@@ -1,0 +1,26 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Handaxe. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.handaxe_plus_1",
+        "name": "+1 Handaxe",
+        "description": "A magic handaxe: +1 to attack rolls and damage rolls made with it.",
+        "weight": "2 lb",
+        "value": "405 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.handaxe"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Light",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "mastery": "vex",
+    "damage": [
+        [
+            "1d6",
+            "slashing"
+        ]
+    ]
+}

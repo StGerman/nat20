@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Quarterstaff. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.quarterstaff_plus_1",
+        "name": "+1 Quarterstaff",
+        "description": "A magic quarterstaff: +1 to attack rolls and damage rolls made with it.",
+        "weight": "4 lb",
+        "value": "400 GP, 2 SP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.quarterstaff"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "ability": "Strength",
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": []
+}

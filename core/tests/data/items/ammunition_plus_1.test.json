@@ -1,0 +1,12 @@
+{
+    "source": "Ammunition, +1, +2, or +3",
+    "carried": {
+        "Weapon (Any Ammunition)": "one piece per SRD ammunition in items/magic/, its weight and cost the bundle's divided by its count",
+        "Uncommon (+1)": "rarity uncommon, value 400 GP plus the piece's cost"
+    },
+    "dropped": {
+        "a bonus to attack rolls and damage rolls made with this piece of magic ammunition": "counted ammunition: a shot spends none (Stas, 2026-12-24, arrows are not counted)",
+        "Once it hits a target, the ammunition is no longer magical": "counted ammunition",
+        "Rare (+2), or Very Rare (+3)": "rarer than levels 1 to 4 (Things scope)"
+    }
+}

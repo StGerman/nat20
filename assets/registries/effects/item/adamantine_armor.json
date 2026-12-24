@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.adamantine_armor",
+    "kind": "buff",
+    "description": "Adamantine Armor: while you wear it, any Critical Hit against you becomes a normal hit.",
+    "on_attacked": [
+        {
+            "modifier": "no_critical"
+        }
+    ]
+}

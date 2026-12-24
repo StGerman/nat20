@@ -1,0 +1,18 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Half Plate Armor. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.mithral_half_plate_armor",
+        "name": "Mithral Half Plate",
+        "description": "Half Plate Armor of mithral, light and flexible: it imposes no Disadvantage on Stealth.",
+        "weight": "40 lb",
+        "value": "1150 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.half_plate_armor"
+    },
+    "armor_type": "medium",
+    "armor_class": 15,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": []
+}

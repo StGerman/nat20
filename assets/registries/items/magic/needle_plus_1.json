@@ -1,0 +1,10 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Needles. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "id": "nat20_core::item.needle_plus_1",
+    "name": "+1 Needle",
+    "description": "A magic needle: +1 to the attack roll and damage roll of the shot made with it.",
+    "weight": "1 oz",
+    "value": "400 GP, 2 CP",
+    "rarity": "uncommon",
+    "base": "nat20_core::item.needles"
+}

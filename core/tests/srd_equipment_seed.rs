@@ -402,6 +402,11 @@ fn every_equipment_item_has_a_seed_row() {
     let mut strays = Vec::new();
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
+        // `items/magic/` holds the magic-item families, which
+        // `srd_magic_item_seed.rs` checks
+        if path.is_dir() {
+            continue;
+        }
         let id = path.file_stem().unwrap().to_str().unwrap().to_string();
         let data: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         let block = item_block(&data);

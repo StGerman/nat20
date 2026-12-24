@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Spear. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.spear_plus_1",
+        "name": "+1 Spear",
+        "description": "A magic spear: +1 to attack rolls and damage rolls made with it.",
+        "weight": "3 lb",
+        "value": "401 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.spear"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Thrown (6.096 / 18.288 m)",
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "sap",
+    "extra_weapon_actions": [],
+    "effects": []
+}

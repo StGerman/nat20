@@ -1,0 +1,27 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Rapier. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.rapier_plus_1",
+        "name": "+1 Rapier",
+        "description": "A magic rapier: +1 to attack rolls and damage rolls made with it.",
+        "weight": "2 lb",
+        "value": "425 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.rapier"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}
