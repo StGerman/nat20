@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.light_candle",
+    "description": "You light a Candle. For 1 hour it sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.",
+    "summary": "Light it: Bright Light 5 feet, Dim Light 5 feet more, for 1 hour.",
+    "_comment": "SRD 5.2.1, Adventuring Gear. Lighting it with a Tinderbox takes a Bonus Action; the Tinderbox itself is not tracked. The light goes with its carrier and walls don't block it. Lighting another of the same kind replaces the one burning; a Candle and a Torch can burn at once.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.light.candle",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.candle"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

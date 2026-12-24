@@ -1,8 +1,11 @@
 {
-    "id": "nat20_core::item.oil",
-    "name": "Oil",
-    "description": "A flask of oil. Lighting a Lamp or Lantern burns one flask, which keeps it lit for 6 hours.",
-    "weight": "1 lb",
-    "value": "1 SP",
-    "rarity": "common"
+    "item": {
+        "id": "nat20_core::item.oil",
+        "name": "Oil",
+        "description": "A flask of oil. Lighting a Lamp or Lantern burns one flask, which keeps it lit for 6 hours. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet: unless it succeeds on a Dexterity saving throw (DC 8 + Dexterity modifier + Proficiency Bonus), it is covered in oil, and the next Fire damage it takes within 1 minute is 5 more.",
+        "weight": "1 lb",
+        "value": "1 SP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_oil"
 }

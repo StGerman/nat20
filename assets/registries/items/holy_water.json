@@ -1,8 +1,11 @@
 {
-    "id": "nat20_core::item.holy_water",
-    "name": "Holy Water",
-    "description": "A flask of blessed water. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet; a Fiend or an Undead must succeed on a Dexterity saving throw (DC 8 + Dexterity modifier + Proficiency Bonus) or take 2d8 Radiant damage.",
-    "weight": "1 lb",
-    "value": "25 GP",
-    "rarity": "common"
+    "item": {
+        "id": "nat20_core::item.holy_water",
+        "name": "Holy Water",
+        "description": "A flask of blessed water. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet; a Fiend or an Undead must succeed on a Dexterity saving throw (DC 8 + Dexterity modifier + Proficiency Bonus) or take 2d8 Radiant damage.",
+        "weight": "1 lb",
+        "value": "25 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_holy_water"
 }

@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.light.candle",
+    "kind": "buff",
+    "stacking_policy": "replace",
+    "description": "A lit Candle: Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 5,
+                "dim_feet": 5
+            }
+        }
+    ]
+}

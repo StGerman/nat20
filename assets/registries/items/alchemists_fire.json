@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.alchemists_fire",
+        "name": "Alchemist's Fire",
+        "description": "A flask of sticky fire. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet: unless it succeeds on a Dexterity saving throw (DC 8 + Dexterity modifier + Proficiency Bonus), it takes 1d4 Fire damage and starts burning.",
+        "weight": "1 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_alchemists_fire"
+}
