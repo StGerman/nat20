@@ -794,8 +794,14 @@ fn repeat_apply_condition_callback() -> EventCallback {
                     ModifierSource::Action(action) => Some(action.clone()),
                     _ => None,
                 };
-                let event =
-                    systems::d20::check_with_action(engine_state, entity, dc, action.as_ref());
+                // ...and it guards against the effect it would end
+                let event = systems::d20::check_guarding(
+                    engine_state,
+                    entity,
+                    dc,
+                    action.as_ref(),
+                    std::slice::from_ref(&instance.effect_id),
+                );
                 let second_failure = instance.effect().second_failure.clone();
                 engine_state.process_event_with_response_callback(
                     event,

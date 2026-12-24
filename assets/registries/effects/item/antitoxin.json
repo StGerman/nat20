@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.item.antitoxin",
+    "kind": "buff",
+    "description": "Antitoxin: Advantage on saving throws to avoid or end the Poisoned condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Antitoxin. A save guards against the Poisoned condition when its failure lays it, or it would end it, itself or inside another effect (SaveAgainst::Poisoned).",
+    "stacking_policy": "replace",
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "poisoned"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.antitoxin",
+        "name": "Antitoxin",
+        "description": "A vial of antitoxin. Drunk as a Bonus Action, it gives Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.",
+        "weight": "0 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.drink_antitoxin"
+}

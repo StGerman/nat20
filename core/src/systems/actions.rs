@@ -576,6 +576,33 @@ pub fn available_actions(engine_state: &EngineState, entity: Entity) -> ActionMa
     actions
 }
 
+/// The effects an action lays as a payload, in any of its phases (its variants'
+/// too), for a saving throw against it to know what it guards against
+pub fn effects_laid_by(action_id: &ActionId) -> Vec<crate::components::id::EffectId> {
+    let Some(action) = get_action(action_id) else {
+        return Vec::new();
+    };
+    let mut phases = action.kind.phases(None);
+    let shared = phases.len();
+    if let ActionKind::Variant { variants, .. } = &action.kind {
+        for variant in variants {
+            phases.extend(action.kind.phases(Some(variant)).into_iter().skip(shared));
+        }
+    }
+    let mut effects = Vec::new();
+    for phase in phases {
+        for component in phase.payload.components() {
+            if let crate::components::actions::action::ActionPayloadComponent::Effect(template) =
+                component
+                && !effects.contains(&template.effect_id)
+            {
+                effects.push(template.effect_id.clone());
+            }
+        }
+    }
+    effects
+}
+
 pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) {
     // TODO: Handle missing action
     let action = get_action(&action_data.action_id)

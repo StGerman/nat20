@@ -730,11 +730,18 @@ impl AttackRiderDefinition {
             saving_throw,
             dc: dc.evaluate(),
         };
-        systems::d20::check_then(
+        // The save guards against what the rider lays
+        let guards: Vec<EffectId> = self
+            .effect_and_lifetime()
+            .map(|(effect, _)| effect.clone())
+            .into_iter()
+            .collect();
+        systems::d20::check_guarding_then(
             engine_state,
             target,
             &dc,
             None,
+            &guards,
             move |engine_state, save, dc| {
                 if !save.is_success(dc) {
                     then(
