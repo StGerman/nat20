@@ -16,8 +16,18 @@ names, the names of traits, actions, bonus actions and reactions, attack bonuses
 types, and save, escape and check DCs), in a JSON layout of our own, by `gen_seed.py` from a
 community Markdown conversion of the official SRD 5.2.1 PDF. No rules text is included.
 
-`monsters/<id>.test.json` are our own: each says which of core's registry entries carries each
-entry of a stat block, and which entries are left out and why.
+`srd-5.2.1-classes.json` holds numbers and names from the twelve classes of the SRD 5.2.1 and their
+subclasses, levels 1 to 4: hit die, saving throws, armor and weapon training, the skills a class
+offers and how many, the columns of each class table, and the names of the features of those levels.
+`srd-5.2.1-spells.json` holds numbers and names from the 141 spells of levels 0 to 2: level, school,
+classes, casting time, range, duration, Concentration, Ritual, the abilities of the saves and the
+dice of the base level. Both are made by `gen_trade_seed.py` from the same wiki export, under the
+same licence and attribution as above. No rules text is included.
+
+`monsters/<id>.test.json`, `classes/<id>.test.json` and `spells.test.json` are our own: each says
+which of core's registry entries carries each entry of a stat block or each feature and table
+column of a class, and which are left out and why; the spells' file says which box brings each
+spell core lacks.
 
 `srd-5.2.1-equipment.json` holds the names, costs, weights and numbers of the SRD 5.2.1's
 equipment: its 38 weapons (damage, properties, mastery), 13 armours (Armor Class, Dexterity cap,

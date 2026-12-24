@@ -1,0 +1,20 @@
+{
+    "source": "warlock",
+    "columns": {
+        "Eldritch Invocations": {
+            "dropped": "new-trades"
+        }
+    },
+    "entries": {
+        "Pact Magic": "spellcasting",
+        "Warlock Subclass": "nat20_core::subclass.warlock.fiend_patron",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement"
+    },
+    "told": {},
+    "dropped": {
+        "Eldritch Invocations": "new-trades",
+        "Magical Cunning": "new-trades",
+        "Dark One's Blessing": "new-trades",
+        "Fiend Spells": "new-trades"
+    }
+}

@@ -102,6 +102,7 @@
             "nat20_core::spell.bless",
             "nat20_core::spell.command",
             "nat20_core::spell.cure_wounds",
+            "nat20_core::spell.detect_magic",
             "nat20_core::spell.guidance",
             "nat20_core::spell.guiding_bolt",
             "nat20_core::spell.healing_word",

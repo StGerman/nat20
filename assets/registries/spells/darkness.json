@@ -6,7 +6,8 @@
     "base_level": 2,
     "school": "evocation",
     "flags": [
-        "verbal"
+        "verbal",
+        "concentration"
     ],
     "kind": {
         "standard": {

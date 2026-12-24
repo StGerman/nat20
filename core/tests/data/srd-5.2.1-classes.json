@@ -1,0 +1,1158 @@
+{
+    "_comment": "Numbers and names only, from the SRD 5.2.1 class pages (CC-BY-4.0, see ATTRIBUTION.md) via the project wiki's SRD export, written by gen_trade_seed.py. Levels 1 to 4, and the subclass's features of those levels. No rules text.",
+    "source": "srd-5.2.1",
+    "classes": [
+        {
+            "id": "barbarian",
+            "name": "Barbarian",
+            "hit_die": 12,
+            "saving_throws": [
+                "strength",
+                "constitution"
+            ],
+            "armor_training": [
+                "light",
+                "medium",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple",
+                    "martial"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "animal_handling",
+                    "athletics",
+                    "intimidation",
+                    "nature",
+                    "perception",
+                    "survival"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Rages": "2",
+                        "Rage Damage": "+2",
+                        "Weapon Mastery": "2"
+                    },
+                    "features": [
+                        "Rage",
+                        "Unarmored Defense",
+                        "Weapon Mastery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Rages": "2",
+                        "Rage Damage": "+2",
+                        "Weapon Mastery": "2"
+                    },
+                    "features": [
+                        "Danger Sense",
+                        "Reckless Attack"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Rages": "3",
+                        "Rage Damage": "+2",
+                        "Weapon Mastery": "2"
+                    },
+                    "features": [
+                        "Barbarian Subclass",
+                        "Primal Knowledge"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Rages": "3",
+                        "Rage Damage": "+2",
+                        "Weapon Mastery": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "path_of_the_berserker",
+                "name": "Path of the Berserker",
+                "features": {
+                    "3": [
+                        "Frenzy"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "bard",
+            "name": "Bard",
+            "hit_die": 8,
+            "saving_throws": [
+                "dexterity",
+                "charisma"
+            ],
+            "armor_training": [
+                "light"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 3,
+                "from": "any"
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Bardic Die": "D6",
+                        "Cantrips": "2",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Bardic Inspiration",
+                        "Spellcasting"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Bardic Die": "D6",
+                        "Cantrips": "2",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Expertise",
+                        "Jack of All Trades"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Bardic Die": "D6",
+                        "Cantrips": "2",
+                        "Prepared Spells": "6",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "2"
+                    },
+                    "features": [
+                        "Bard Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Bardic Die": "D6",
+                        "Cantrips": "3",
+                        "Prepared Spells": "7",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "college_of_lore",
+                "name": "College of Lore",
+                "features": {
+                    "3": [
+                        "Bonus Proficiencies",
+                        "Cutting Words"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "cleric",
+            "name": "Cleric",
+            "hit_die": 8,
+            "saving_throws": [
+                "wisdom",
+                "charisma"
+            ],
+            "armor_training": [
+                "light",
+                "medium",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "history",
+                    "insight",
+                    "medicine",
+                    "persuasion",
+                    "religion"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "—",
+                        "Cantrips": "3",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Spellcasting",
+                        "Divine Order"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "2",
+                        "Cantrips": "3",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Channel Divinity"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "2",
+                        "Cantrips": "3",
+                        "Prepared Spells": "6",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "2"
+                    },
+                    "features": [
+                        "Cleric Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "2",
+                        "Cantrips": "4",
+                        "Prepared Spells": "7",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "life_domain",
+                "name": "Life Domain",
+                "features": {
+                    "3": [
+                        "Disciple of Life",
+                        "Life Domain Spells",
+                        "Preserve Life"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "druid",
+            "name": "Druid",
+            "hit_die": 8,
+            "saving_throws": [
+                "intelligence",
+                "wisdom"
+            ],
+            "armor_training": [
+                "light",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "animal_handling",
+                    "arcana",
+                    "insight",
+                    "medicine",
+                    "nature",
+                    "perception",
+                    "religion",
+                    "survival"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Wild Shape": "—",
+                        "Cantrips": "2",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Spellcasting",
+                        "Druidic",
+                        "Primal Order"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Wild Shape": "2",
+                        "Cantrips": "2",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Wild Shape",
+                        "Wild Companion"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Wild Shape": "2",
+                        "Cantrips": "2",
+                        "Prepared Spells": "6",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "2"
+                    },
+                    "features": [
+                        "Druid Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Wild Shape": "2",
+                        "Cantrips": "3",
+                        "Prepared Spells": "7",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "circle_of_the_land",
+                "name": "Circle of the Land",
+                "features": {
+                    "3": [
+                        "Circle of the Land Spells",
+                        "Land's Aid"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "fighter",
+            "name": "Fighter",
+            "hit_die": 10,
+            "saving_throws": [
+                "strength",
+                "constitution"
+            ],
+            "armor_training": [
+                "light",
+                "medium",
+                "heavy",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple",
+                    "martial"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "acrobatics",
+                    "animal_handling",
+                    "athletics",
+                    "history",
+                    "insight",
+                    "intimidation",
+                    "persuasion",
+                    "perception",
+                    "survival"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Second Wind": "2",
+                        "Weapon Mastery": "3"
+                    },
+                    "features": [
+                        "Fighting Style",
+                        "Second Wind",
+                        "Weapon Mastery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Second Wind": "2",
+                        "Weapon Mastery": "3"
+                    },
+                    "features": [
+                        "Action Surge",
+                        "Tactical Mind"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Second Wind": "2",
+                        "Weapon Mastery": "3"
+                    },
+                    "features": [
+                        "Fighter Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Second Wind": "3",
+                        "Weapon Mastery": "4"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "champion",
+                "name": "Champion",
+                "features": {
+                    "3": [
+                        "Improved Critical",
+                        "Remarkable Athlete"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "monk",
+            "name": "Monk",
+            "hit_die": 8,
+            "saving_throws": [
+                "strength",
+                "dexterity"
+            ],
+            "armor_training": [],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ],
+                "martial_with_property": [
+                    "light"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "acrobatics",
+                    "athletics",
+                    "history",
+                    "insight",
+                    "religion",
+                    "stealth"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Martial Arts": "1d6",
+                        "Focus Points": "—",
+                        "Unarmored Movement": "—"
+                    },
+                    "features": [
+                        "Martial Arts",
+                        "Unarmored Defense"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Martial Arts": "1d6",
+                        "Focus Points": "2",
+                        "Unarmored Movement": "+10 ft."
+                    },
+                    "features": [
+                        "Monk's Focus",
+                        "Unarmored Movement",
+                        "Uncanny Metabolism"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Martial Arts": "1d6",
+                        "Focus Points": "3",
+                        "Unarmored Movement": "+10 ft."
+                    },
+                    "features": [
+                        "Deflect Attacks",
+                        "Monk Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Martial Arts": "1d6",
+                        "Focus Points": "4",
+                        "Unarmored Movement": "+10 ft."
+                    },
+                    "features": [
+                        "Ability Score Improvement",
+                        "Slow Fall"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "warrior_of_the_open_hand",
+                "name": "Warrior of the Open Hand",
+                "features": {
+                    "3": [
+                        "Open Hand Technique"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "paladin",
+            "name": "Paladin",
+            "hit_die": 10,
+            "saving_throws": [
+                "wisdom",
+                "charisma"
+            ],
+            "armor_training": [
+                "light",
+                "medium",
+                "heavy",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple",
+                    "martial"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "athletics",
+                    "insight",
+                    "intimidation",
+                    "medicine",
+                    "persuasion",
+                    "religion"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "—",
+                        "Prepared Spells": "2",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Lay On Hands",
+                        "Spellcasting",
+                        "Weapon Mastery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "—",
+                        "Prepared Spells": "3",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Fighting Style",
+                        "Paladin's Smite"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "2",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Channel Divinity",
+                        "Paladin Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Channel Divinity": "2",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "oath_of_devotion",
+                "name": "Oath of Devotion",
+                "features": {
+                    "3": [
+                        "Oath of Devotion Spells",
+                        "Sacred Weapon"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "ranger",
+            "name": "Ranger",
+            "hit_die": 10,
+            "saving_throws": [
+                "strength",
+                "dexterity"
+            ],
+            "armor_training": [
+                "light",
+                "medium",
+                "shield"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple",
+                    "martial"
+                ]
+            },
+            "skills": {
+                "choose": 3,
+                "from": [
+                    "animal_handling",
+                    "athletics",
+                    "insight",
+                    "investigation",
+                    "nature",
+                    "perception",
+                    "stealth",
+                    "survival"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Favored Enemy": "2",
+                        "Prepared Spells": "2",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Spellcasting",
+                        "Favored Enemy",
+                        "Weapon Mastery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Favored Enemy": "2",
+                        "Prepared Spells": "3",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Deft Explorer",
+                        "Fighting Style"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Favored Enemy": "2",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Ranger Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Favored Enemy": "2",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "hunter",
+                "name": "Hunter",
+                "features": {
+                    "3": [
+                        "Hunter's Lore",
+                        "Hunter's Prey"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "rogue",
+            "name": "Rogue",
+            "hit_die": 8,
+            "saving_throws": [
+                "dexterity",
+                "intelligence"
+            ],
+            "armor_training": [
+                "light"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ],
+                "martial_with_property": [
+                    "finesse",
+                    "light"
+                ]
+            },
+            "skills": {
+                "choose": 4,
+                "from": [
+                    "acrobatics",
+                    "athletics",
+                    "deception",
+                    "insight",
+                    "intimidation",
+                    "investigation",
+                    "perception",
+                    "persuasion",
+                    "sleight_of_hand",
+                    "stealth"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sneak Attack": "1d6"
+                    },
+                    "features": [
+                        "Expertise",
+                        "Sneak Attack",
+                        "Thieves' Cant",
+                        "Weapon Mastery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sneak Attack": "1d6"
+                    },
+                    "features": [
+                        "Cunning Action"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sneak Attack": "2d6"
+                    },
+                    "features": [
+                        "Rogue Subclass",
+                        "Steady Aim"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sneak Attack": "2d6"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "thief",
+                "name": "Thief",
+                "features": {
+                    "3": [
+                        "Fast Hands",
+                        "Second-Story Work"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "sorcerer",
+            "name": "Sorcerer",
+            "hit_die": 6,
+            "saving_throws": [
+                "constitution",
+                "charisma"
+            ],
+            "armor_training": [],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "arcana",
+                    "deception",
+                    "insight",
+                    "intimidation",
+                    "persuasion",
+                    "religion"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sorcery Points": "—",
+                        "Cantrips": "4",
+                        "Prepared Spells": "2",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Spellcasting",
+                        "Innate Sorcery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sorcery Points": "2",
+                        "Cantrips": "4",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Font of Magic",
+                        "Metamagic"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sorcery Points": "3",
+                        "Cantrips": "4",
+                        "Prepared Spells": "6",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "2"
+                    },
+                    "features": [
+                        "Sorcerer Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Sorcery Points": "4",
+                        "Cantrips": "5",
+                        "Prepared Spells": "7",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "draconic_sorcery",
+                "name": "Draconic Sorcery",
+                "features": {
+                    "3": [
+                        "Draconic Resilience",
+                        "Draconic Spells"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "warlock",
+            "name": "Warlock",
+            "hit_die": 8,
+            "saving_throws": [
+                "wisdom",
+                "charisma"
+            ],
+            "armor_training": [
+                "light"
+            ],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "arcana",
+                    "deception",
+                    "history",
+                    "intimidation",
+                    "investigation",
+                    "nature",
+                    "religion"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Eldritch Invocations": "1",
+                        "Cantrips": "2",
+                        "Prepared Spells": "2",
+                        "Spell Slots": "1",
+                        "Slot Level": "1"
+                    },
+                    "features": [
+                        "Eldritch Invocations",
+                        "Pact Magic"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Eldritch Invocations": "3",
+                        "Cantrips": "2",
+                        "Prepared Spells": "3",
+                        "Spell Slots": "2",
+                        "Slot Level": "1"
+                    },
+                    "features": [
+                        "Magical Cunning"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Eldritch Invocations": "3",
+                        "Cantrips": "2",
+                        "Prepared Spells": "4",
+                        "Spell Slots": "2",
+                        "Slot Level": "2"
+                    },
+                    "features": [
+                        "Warlock Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Eldritch Invocations": "3",
+                        "Cantrips": "3",
+                        "Prepared Spells": "5",
+                        "Spell Slots": "2",
+                        "Slot Level": "2"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "fiend_patron",
+                "name": "Fiend Patron",
+                "features": {
+                    "3": [
+                        "Dark One's Blessing",
+                        "Fiend Spells"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "wizard",
+            "name": "Wizard",
+            "hit_die": 6,
+            "saving_throws": [
+                "intelligence",
+                "wisdom"
+            ],
+            "armor_training": [],
+            "weapon_proficiencies": {
+                "categories": [
+                    "simple"
+                ]
+            },
+            "skills": {
+                "choose": 2,
+                "from": [
+                    "arcana",
+                    "history",
+                    "insight",
+                    "investigation",
+                    "medicine",
+                    "nature",
+                    "religion"
+                ]
+            },
+            "levels": [
+                {
+                    "level": 1,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Cantrips": "3",
+                        "Prepared Spells": "4",
+                        "Spell Slots 1": "2",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Spellcasting",
+                        "Ritual Adept",
+                        "Arcane Recovery"
+                    ]
+                },
+                {
+                    "level": 2,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Cantrips": "3",
+                        "Prepared Spells": "5",
+                        "Spell Slots 1": "3",
+                        "Spell Slots 2": "—"
+                    },
+                    "features": [
+                        "Scholar"
+                    ]
+                },
+                {
+                    "level": 3,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Cantrips": "3",
+                        "Prepared Spells": "6",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "2"
+                    },
+                    "features": [
+                        "Wizard Subclass"
+                    ]
+                },
+                {
+                    "level": 4,
+                    "proficiency_bonus": 2,
+                    "columns": {
+                        "Cantrips": "4",
+                        "Prepared Spells": "7",
+                        "Spell Slots 1": "4",
+                        "Spell Slots 2": "3"
+                    },
+                    "features": [
+                        "Ability Score Improvement"
+                    ]
+                }
+            ],
+            "subclass": {
+                "id": "evoker",
+                "name": "Evoker",
+                "features": {
+                    "3": [
+                        "Evocation Savant",
+                        "Potent Cantrip"
+                    ]
+                }
+            }
+        }
+    ]
+}
