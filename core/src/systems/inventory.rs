@@ -287,6 +287,11 @@ pub fn item_count(world: &World, entity: Entity, item: &ItemId) -> usize {
 
 /// The item an action in `item`'s context uses up: the item itself, or what it burns
 /// (a Lamp's Oil)
+/// Whether the item is used up by its action (a potion), not kept (a wand)
+pub fn is_consumable(item: &ItemId) -> bool {
+    matches!(ItemsRegistry::get(item), Some(ItemInstance::Consumable(_)))
+}
+
 pub fn spent_item(item: &ItemId) -> ItemId {
     match ItemsRegistry::get(item) {
         Some(ItemInstance::Consumable(consumable)) => consumable.spent_item().clone(),

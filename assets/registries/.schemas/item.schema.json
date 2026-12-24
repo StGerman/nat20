@@ -146,6 +146,42 @@
                 }
             ]
         },
+        "ChargesDefinition": {
+            "description": "The charges an item holds: \"has 3 charges and regains 1d3 expended charges\ndaily at dawn\"",
+            "type": "object",
+            "properties": {
+                "last_charge_destroyed_on": {
+                    "description": "\"If you expend the item's last charge, roll 1d20. On a 1, the item is\ndestroyed\": the highest d20 roll that destroys it",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "max": {
+                    "description": "How many it holds when none is spent",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "regain_at_dawn": {
+                    "description": "What comes back at dawn, if anything does",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "examples": [
+                        "all",
+                        "1d3",
+                        "1d6 + 1"
+                    ]
+                }
+            },
+            "required": [
+                "max"
+            ]
+        },
         "ClassId": {
             "description": "Registry id `[namespace::]class.<name>`, e.g. `nat20_core::class.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
@@ -380,6 +416,13 @@
         "EquipmentItem": {
             "type": "object",
             "properties": {
+                "actions": {
+                    "description": "The actions it gives: while worn, or while carried for a `carried` item,\nand only to a creature attuned to it if it requires attunement",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ActionId"
+                    }
+                },
                 "effects": {
                     "type": "array",
                     "items": {
@@ -438,6 +481,17 @@
                     "anyOf": [
                         {
                             "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "charges": {
+                    "description": "The charges it holds: `max`, what it regains at dawn, the d20 roll that\ndestroys it when its last charge is spent",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ChargesDefinition"
                         },
                         {
                             "type": "null"

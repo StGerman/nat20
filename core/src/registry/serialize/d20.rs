@@ -40,12 +40,14 @@ impl_string_schema!(
          `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that \
          class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that \
          ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), \
+         or a number for a DC the source states (an item's \"DC 15\"), \
          e.g. `spell_save_dc;dexterity`.",
     "examples": [
         "spell_save_dc;dexterity",
         "weapon_save_dc;constitution",
         "spell_save_dc(nat20_core::class.cleric);constitution",
-        "ability_save_dc(constitution);dexterity"
+        "ability_save_dc(constitution);dexterity",
+        "15;wisdom"
     ]
 );
 
@@ -160,6 +162,18 @@ impl FromStr for SavingThrowDefinition {
                     )
                 }
             }) as Arc<SavingThrowFunction>,
+            // A DC the source states: "a DC 15 Wisdom saving throw" (an item's)
+            provider if provider.parse::<i32>().is_ok() => {
+                let dc: i32 = provider.parse().unwrap();
+                Arc::new({
+                    move |_world: &World, _entity: Entity, _action_context: &ActionContext| {
+                        D20CheckDC::SavingThrow {
+                            saving_throw: kind,
+                            dc: ModifierMap::from(ModifierSource::Base, dc).evaluate(),
+                        }
+                    }
+                }) as Arc<SavingThrowFunction>
+            }
             provider if provider.starts_with("ability_save_dc(") => {
                 let ability: Ability = provider
                     .strip_prefix("ability_save_dc(")

@@ -17,6 +17,9 @@ use crate::{
 )]
 #[serde(rename_all = "snake_case")]
 pub enum DieSize {
+    /// "1d3" (the Pipes of Haunting's charges): a d6 halved, rounded up, which has
+    /// the odds of a three-sided die
+    D3 = 3,
     D4 = 4,
     D6 = 6,
     D8 = 8,
@@ -88,6 +91,7 @@ impl FromStr for DiceSet {
         }
         let num_dice = parts[0].parse::<u32>().unwrap_or(1);
         let die_size = match parts[1] {
+            "3" => DieSize::D3,
             "4" => DieSize::D4,
             "6" => DieSize::D6,
             "8" => DieSize::D8,

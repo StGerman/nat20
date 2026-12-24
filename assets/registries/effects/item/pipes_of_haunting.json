@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.item.pipes_of_haunting",
+    "kind": "buff",
+    "description": "Pipes of Haunting: a creature that succeeds on its save against their tune is immune to it for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of Haunting. The carried pipes give their piper this effect; its action rider lays effect.item.pipes_of_haunting_immunity on a creature that succeeds on the save, for 24 hours on its clock.",
+    "action_rider": {
+        "action": "nat20_core::action.item.play_pipes_of_haunting",
+        "on_success": {
+            "effect": "nat20_core::effect.item.pipes_of_haunting_immunity",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "24 hours"
+                    }
+                }
+            }
+        }
+    }
+}

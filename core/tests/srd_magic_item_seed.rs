@@ -36,7 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Pipes of Haunting", "ENG-90"),
     ("Circlet of Blasting", "ENG-91"),
     ("Wand of Magic Missiles", "ENG-91"),
     ("Spell Scroll (Cantrip)", "ENG-91"),
@@ -287,6 +286,21 @@ fn magic_items_match_the_srd() {
             None => errors.push(format!(
                 "{name}: no account tests/data/items/{account}.test.json"
             )),
+        }
+        if let Some(file) = file {
+            let charges = &block(file)["charges"];
+            for (seed_field, field) in [
+                ("charges", "max"),
+                ("regains_at_dawn", "regain_at_dawn"),
+                ("last_charge_destroyed_on", "last_charge_destroyed_on"),
+            ] {
+                if row[seed_field] != charges[field] {
+                    errors.push(format!(
+                        "{name}: {field} {} in core, {seed_field} {} in the SRD",
+                        charges[field], row[seed_field]
+                    ));
+                }
+            }
         }
         if let Some(file) = file
             && attunement(&row["attunement"]) != block(file)["attunement"]

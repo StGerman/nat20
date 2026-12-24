@@ -1,0 +1,86 @@
+{
+    "id": "nat20_core::action.item.play_pipes_of_haunting",
+    "description": "You take a Magic action to play the Pipes of Haunting and expend 1 charge to create an eerie, spellbinding tune. Each creature of your choice within 30 feet of you must succeed on a DC 15 Wisdom saving throw or have the Frightened condition for 1 minute. A creature that fails the save repeats it at the end of each of its turns, ending the effect on itself on a success. A creature that succeeds on its save is immune to the effect of these pipes for 24 hours.",
+    "summary": "Spend a charge to play an eerie tune: each creature you choose within 30 feet makes a Wisdom saving throw or is frightened of you for up to a minute.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of Haunting. The Magic action is the Action. The creatures of your choice are up to 20 targets within 30 feet; one immune to these pipes from this piper is not offered. The piper is the Frightened condition's applier, so its source of fear. The repeat save at the end of each of the target's turns is the end condition the Quasit's Scare uses; after 1 minute the effect ends. A success lays the immunity (the rider on effect.item.pipes_of_haunting).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "15;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.frightened",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    },
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.pipes_of_haunting"
+        }
+    ],
+    "item_charges": 1,
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "20",
+                "allow_duplicates": false
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "condition": "nat20_core::effect.item.pipes_of_haunting_immunity",
+                "by_actor": true,
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

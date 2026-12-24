@@ -13,6 +13,7 @@ use crate::{
         effects::effect_manager::EffectManager,
         health::life_state::LifeState,
         id::{EntityIdentifier, Name},
+        items::charges::ItemCharges,
         scratchpad::Scratchpad,
         spells::spellbook::Spellbook,
         vision::LightLevel,
@@ -48,6 +49,8 @@ pub struct EngineState {
     /// The light where the creatures are, before any light they carry (SRD 5.2.1,
     /// "Vision and Light"); Bright unless the place says otherwise
     pub ambient_light: LightLevel,
+    /// The charges spent of each item, for the whole game (`systems::charges`)
+    pub item_charges: ItemCharges,
 
     pub session: Session,
 }
@@ -63,6 +66,7 @@ impl EngineState {
             event_dispatcher: EventDispatcher::new(),
             entity_census: EntityCensus::default(),
             ambient_light: LightLevel::default(),
+            item_charges: ItemCharges::default(),
             session: Session::default(),
         }
     }

@@ -4,7 +4,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::components::{
-    id::EffectId,
+    id::{ActionId, EffectId},
     items::{
         equipment::slots::{EquipmentSlot, SlotProvider},
         item::Item,
@@ -30,6 +30,10 @@ pub struct EquipmentItem {
     pub item: Item,
     pub kind: EquipmentKind,
     pub effects: Vec<EffectId>,
+    /// The actions it gives: while worn, or while carried for a `carried` item,
+    /// and only to a creature attuned to it if it requires attunement
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<ActionId>,
 }
 
 impl SlotProvider for EquipmentItem {
@@ -58,6 +62,7 @@ mod tests {
             item: Item::default(),
             kind: EquipmentKind::Headwear,
             effects: vec![],
+            actions: vec![],
         };
         assert_eq!(helmet.valid_slots(), &[EquipmentSlot::Headwear]);
 
@@ -65,6 +70,7 @@ mod tests {
             item: Item::default(),
             kind: EquipmentKind::Ring,
             effects: vec![],
+            actions: vec![],
         };
         assert_eq!(
             ring.valid_slots(),
@@ -78,6 +84,7 @@ mod tests {
             item: Item::default(),
             kind: EquipmentKind::Boots,
             effects: vec![],
+            actions: vec![],
         };
         assert_ne!(boots.valid_slots(), &[EquipmentSlot::Headwear]);
     }

@@ -88,6 +88,7 @@ impl Spell {
                 usability,
                 target_usability,
                 charge: None,
+                item_charges: None,
             },
         }
     }

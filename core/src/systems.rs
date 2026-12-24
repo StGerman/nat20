@@ -2,6 +2,7 @@ pub mod actions;
 pub mod ai;
 pub mod attunement;
 pub mod backgrounds;
+pub mod charges;
 pub mod charmed;
 pub mod class;
 pub mod combat;

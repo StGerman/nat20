@@ -9,7 +9,9 @@ use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    components::{effects::effect_manager::EffectManager, vision::LightLevel},
+    components::{
+        effects::effect_manager::EffectManager, items::charges::ItemCharges, vision::LightLevel,
+    },
     engine::{
         encounter::{Encounter, EncounterId},
         engine_state::EngineState,
@@ -118,6 +120,7 @@ fn build_engine_state(save_file: SaveFile) -> Result<EngineState, EngineLoadBloc
         event_dispatcher: EventDispatcher::default(),
         entity_census: save_file.entity_directory,
         ambient_light: save_file.ambient_light,
+        item_charges: save_file.item_charges,
         session: Session::default(),
     })
 }
@@ -148,6 +151,7 @@ struct SaveFileRef<'engine> {
     entity_directory: &'engine EntityCensus,
     geometry: String,
     ambient_light: LightLevel,
+    item_charges: &'engine ItemCharges,
 }
 
 impl<'engine> From<&'engine EngineState> for SaveFileRef<'engine> {
@@ -160,6 +164,7 @@ impl<'engine> From<&'engine EngineState> for SaveFileRef<'engine> {
             prompts: &engine_state.prompts,
             geometry: engine_state.geometry.identifier.clone(),
             ambient_light: engine_state.ambient_light,
+            item_charges: &engine_state.item_charges,
         }
     }
 }
@@ -222,6 +227,9 @@ pub struct SaveFile {
     /// Older saves have none: Bright
     #[serde(default)]
     pub ambient_light: LightLevel,
+    /// Older saves have none: no charge spent
+    #[serde(default)]
+    pub item_charges: ItemCharges,
 
     #[serde(skip)]
     pub path: PathBuf,

@@ -65,6 +65,9 @@ pub fn event_log_level(event: &Event) -> LogLevel {
         EventKind::EquipmentChanged { .. } => LogLevel::Debug,
         EventKind::ItemPickedUp { .. } => LogLevel::Info,
         EventKind::AttunementChanged { .. } => LogLevel::Info,
+        EventKind::ChargesSpent { .. } => LogLevel::Info,
+        EventKind::ChargesRegained { .. } => LogLevel::Info,
+        EventKind::LastChargeRolled { .. } => LogLevel::Info,
     }
 }
 
@@ -308,6 +311,49 @@ impl ImguiRenderableWithContext<&(&EngineState, &LogLevel)> for Event {
                             "attuned to".to_string()
                         } else {
                             "is no longer attuned to".to_string()
+                        },
+                        TextKind::Normal,
+                    ),
+                    (item.to_string(), TextKind::Details),
+                ])
+                .render(ui);
+            }
+            EventKind::ChargesSpent {
+                entity, item, left, ..
+            } => {
+                TextSegments::new(vec![
+                    (
+                        engine_state.entity_name(&entity).to_string(),
+                        TextKind::Actor,
+                    ),
+                    ("spent a charge of".to_string(), TextKind::Normal),
+                    (format!("{item} ({left} left)"), TextKind::Details),
+                ])
+                .render(ui);
+            }
+            EventKind::ChargesRegained { item, left, .. } => {
+                TextSegments::new(vec![
+                    (item.to_string(), TextKind::Details),
+                    (format!("regained charges ({left} left)"), TextKind::Normal),
+                ])
+                .render(ui);
+            }
+            EventKind::LastChargeRolled {
+                entity,
+                item,
+                destroyed,
+                ..
+            } => {
+                TextSegments::new(vec![
+                    (
+                        engine_state.entity_name(&entity).to_string(),
+                        TextKind::Actor,
+                    ),
+                    (
+                        if *destroyed {
+                            "lost to its last charge".to_string()
+                        } else {
+                            "kept after its last charge".to_string()
                         },
                         TextKind::Normal,
                     ),
