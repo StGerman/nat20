@@ -596,6 +596,9 @@ fn update_acting(engine_state: &mut EngineState, delta_time: f32, entity: Entity
     systems::helpers::get_component_mut::<Option<ActionExecution>>(&mut engine_state.world, entity)
         .take();
 
+    // The Cleave mastery's attack, readied by a hit of the action just over
+    systems::mastery::after_action(engine_state, entity);
+
     let scope = engine_state.scope_id_for_entity(entity);
     engine_state.resume_pending_events_if_ready(scope);
 }

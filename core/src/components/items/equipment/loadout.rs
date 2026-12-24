@@ -602,19 +602,17 @@ impl ActionProvider for Loadout {
                     }
                     continue;
                 }
-                // The Cleave mastery's attack: only with a weapon whose Cleave the creature
-                // uses, paid with the charge its hit left
-                if *action_id == systems::mastery::cleave() {
+                // The Push mastery's attack: a second form of the weapon's attack, only with a
+                // weapon whose Push the creature uses
+                if systems::mastery::is_push_attack(action_id) {
                     if self.is_valid_context(context)
-                        && systems::mastery::cleaves(world, entity, self, context)
+                        && systems::mastery::pushes(world, entity, self, context)
                     {
-                        let mut cost = action.resource_cost.clone();
-                        cost.insert(systems::mastery::cleave_charge(), ResourceAmount::Flat(1));
                         systems::actions::add_action_to_map(
                             &mut action_map,
                             action_id,
                             context,
-                            &cost,
+                            &action.resource_cost,
                         );
                     }
                     continue;
@@ -913,11 +911,11 @@ mod tests {
             println!("{:?}", action);
         }
 
-        // Every attack but Cleave's, which needs a creature that masters a Cleave weapon
+        // Every attack but Push's, which needs a creature that masters a Push weapon
         let expected: Vec<&ActionId> = registry::rules()
             .loadout_attack_actions
             .iter()
-            .filter(|id| **id != systems::mastery::cleave())
+            .filter(|id| !systems::mastery::is_push_attack(id))
             .collect();
         assert_eq!(actions.len(), expected.len());
         for action_id in expected {

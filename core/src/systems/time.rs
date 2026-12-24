@@ -173,7 +173,6 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     systems::resources::recharge(&mut engine_state.world, entity, &RechargeRule::Turn);
     systems::movement::recharge_movement(&mut engine_state.world, entity);
     systems::light::on_turn_start(&mut engine_state.world, entity);
-    systems::mastery::on_turn_start(&mut engine_state.world, entity);
 
     let hooks = systems::effects::effects(&engine_state.world, entity)
         .collect_hooks(|effect| effect.on_turn_start.as_ref());
@@ -352,6 +351,8 @@ pub fn on_rest_end(
 
             RestKind::Long => {
                 systems::resources::recharge(world, entity, &RechargeRule::Rest(RestKind::Long));
+                // The kinds of weapon a hero masters are fixed anew
+                systems::mastery::on_long_rest(world, entity);
                 // "If your Hit Point maximum was reduced, it returns to normal"
                 // (SRD 5.2.1), before the rest heals up to it
                 // unless an effect holds it there (the Mummy's curse)

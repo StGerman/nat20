@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::action.ranged_push_attack",
+    "description": "Make a ranged weapon attack with a weapon you are wielding. Push (Weapon Mastery): if you hit a creature with this weapon, you can push the creature up to 10 feet straight away from yourself if it is Large or smaller.",
+    "summary": "Shoot at a creature in the weapon's range. Past its normal range, or with a foe within 5 feet of you, the roll has Disadvantage, and pushes a Large or smaller creature 10 feet straight away.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": {
+                            "projectile": {
+                                "trajectory": "parabola",
+                                "velocity": "60 m/s"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        "ranged_main_hand",
+        "ranged_off_hand"
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
