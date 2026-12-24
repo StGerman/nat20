@@ -12,6 +12,7 @@ use crate::{
     components::{
         ability::Ability,
         class::{ClassAndSubclass, SpellAccessModel},
+        feat::FeatCategory,
         id::{
             ActionId, BackgroundId, ClassId, EffectId, FeatId, ItemId, SpeciesId, SpellId,
             SubclassId, SubspeciesId,
@@ -217,20 +218,34 @@ impl LevelUpPrompt {
         ))
     }
 
+    /// The Feat choice a class level gives (Ability Score Improvement's levels): every General
+    /// and Origin feat the creature may take, and every Fighting Style it lacks when it has the
+    /// Fighting Style feature, i.e. holds a style already. Never a class's option written as a
+    /// feat, such as Divine Order's Protector. Ability Score Improvement comes first.
     pub fn feats(world: &World, entity: Entity) -> Self {
-        // Feats need special handling since they can have prerequisites and
-        // can (or can't) be repeatable.
+        let has_fighting_style = systems::feats::feats(world, entity).iter().any(|id| {
+            FeatsRegistry::get(id).and_then(|feat| feat.category())
+                == Some(FeatCategory::FightingStyle)
+        });
+        let mut feats: Vec<(FeatCategory, FeatId)> = FeatsRegistry::keys()
+            .filter_map(|feat_id| {
+                let category = FeatsRegistry::get(feat_id)?.category()?;
+                if category == FeatCategory::FightingStyle && !has_fighting_style {
+                    return None;
+                }
+                systems::feats::can_acquire_feat(world, entity, feat_id).ok()?;
+                Some((category, feat_id.clone()))
+            })
+            .collect();
+        feats.sort_by(|a, b| {
+            let first = |id: &FeatId| id.id() != "feat.ability_score_improvement";
+            (first(&a.1), a.0, a.1.id()).cmp(&(first(&b.1), b.0, b.1.id()))
+        });
         LevelUpPrompt::Choice(ChoiceSpec::single(
             "Feat",
-            FeatsRegistry::keys()
-                .filter_map(|feat_id| {
-                    systems::feats::can_acquire_feat(world, entity, feat_id).ok()?;
-                    // TODO: Bit of a dirty hack to remove fighting styles from the list of feats.
-                    if feat_id.id().starts_with("feat.fighting_style.") {
-                        return None;
-                    }
-                    Some(ChoiceItem::Feat(feat_id.clone()))
-                })
+            feats
+                .into_iter()
+                .map(|(_, feat_id)| ChoiceItem::Feat(feat_id))
                 .collect(),
         ))
     }

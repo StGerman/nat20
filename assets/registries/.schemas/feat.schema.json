@@ -11,6 +11,17 @@
             },
             "uniqueItems": true
         },
+        "category": {
+            "description": "The SRD's kind of feat: `general`, `origin` or `fighting_style`. A level's Feat choice\noffers only feats with a kind; leave it out for a class's option written as a feat",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/FeatCategory"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "description": {
             "type": "string"
         },
@@ -343,6 +354,26 @@
             "description": "Registry id `[namespace::]effect.<name>`, e.g. `nat20_core::effect.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?effect[A-Za-z0-9_.]*$"
+        },
+        "FeatCategory": {
+            "description": "The SRD's kinds of feat. A feat without one is a class's option written as a feat (Divine\nOrder's Protector), which only its class's own choice offers.",
+            "oneOf": [
+                {
+                    "description": "Ability Score Improvement and the feats like it, from level 4",
+                    "type": "string",
+                    "const": "general"
+                },
+                {
+                    "description": "Taken at level 1 from a background or a species; also open at level 4",
+                    "type": "string",
+                    "const": "origin"
+                },
+                {
+                    "description": "Open at level 4 only to a creature with the Fighting Style feature",
+                    "type": "string",
+                    "const": "fighting_style"
+                }
+            ]
         },
         "FeatId": {
             "description": "Registry id `[namespace::]feat.<name>`, e.g. `nat20_core::feat.example`. The namespace defaults to `nat20_core`.",

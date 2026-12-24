@@ -1,0 +1,289 @@
+//! Level 4 (New trades rules Lv1 and Lv2): the Feat choice a class level gives, and every class
+//! in core reaching level 4 by Ability Score Improvement.
+
+use std::collections::{HashMap, HashSet};
+
+use hecs::Entity;
+
+use nat20_core::{
+    components::{
+        ability::{Ability, AbilityScoreMap},
+        feat::FeatCategory,
+        id::{FeatId, SpellId},
+        level::CharacterLevels,
+        level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
+        modifier::FlatModifiable,
+    },
+    engine::engine_state::EngineState,
+    entities::common::EntityTemplate,
+    registry::registry::FeatsRegistry,
+    systems::{
+        self,
+        level_up::{LevelUpDecision, LevelUpSession},
+    },
+    test_utils::{fixtures, scenario::Scenario},
+};
+
+/// The fixtures that stand at level 3 today, with their class. The Paladin has no subclass in
+/// core yet, so it waits for level 3 (ENG-76).
+const HEROES: [(&str, &str); 5] = [
+    ("hero.barbarian", "class.barbarian"),
+    ("hero.cleric", "class.cleric"),
+    ("hero.fighter", "class.fighter"),
+    ("hero.wizard", "class.wizard"),
+    ("hero.warlock", "class.warlock"),
+];
+
+const ASI: &str = "feat.ability_score_improvement";
+
+fn level_three(template: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario.spawn_hero("hero", template).level(3).spawn();
+    scenario
+}
+
+fn class_choice(spec: &ChoiceSpec, class: &str) -> LevelUpDecision {
+    let class = spec
+        .options
+        .iter()
+        .find(|o| matches!(o, ChoiceItem::Class(id) if id.id() == class))
+        .unwrap_or_else(|| panic!("{class} is not offered: {spec:?}"))
+        .clone();
+    LevelUpDecision::from_choice(spec.id.clone(), vec![class])
+}
+
+fn feat_ids(spec: &ChoiceSpec) -> Vec<String> {
+    spec.options
+        .iter()
+        .map(|o| match o {
+            ChoiceItem::Feat(id) => id.id().to_string(),
+            other => panic!("not a feat: {other:?}"),
+        })
+        .collect()
+}
+
+/// Levels `hero` once: the class, then each prompt in turn, Ability Score Improvement where a
+/// feat is asked, `improve` for it, and otherwise the first options. Returns the Feat choice.
+fn level_up(
+    engine_state: &mut EngineState,
+    hero: Entity,
+    class: &str,
+    improve: &HashMap<Ability, u8>,
+) -> Option<ChoiceSpec> {
+    let mut session = LevelUpSession::new(&engine_state.world, hero);
+    let mut feat_choice = None;
+    for _ in 0..30 {
+        let Some(prompt) = session.pending_prompts().first().cloned() else {
+            break;
+        };
+        let decision = match &prompt {
+            LevelUpPrompt::Choice(spec) if spec.label == "Class" => class_choice(spec, class),
+            LevelUpPrompt::Choice(spec) if spec.label == "Feat" => {
+                feat_choice = Some(spec.clone());
+                LevelUpDecision::from_choice(
+                    spec.id.clone(),
+                    vec![ChoiceItem::Feat(FeatId::new("nat20_core", ASI))],
+                )
+            }
+            LevelUpPrompt::Choice(spec) => LevelUpDecision::from_choice(
+                spec.id.clone(),
+                spec.options
+                    .iter()
+                    .take(spec.picks as usize)
+                    .cloned()
+                    .collect(),
+            ),
+            LevelUpPrompt::AbilityScoreImprovement { .. } => {
+                LevelUpDecision::AbilityScoreImprovement(improve.clone())
+            }
+            LevelUpPrompt::SkillProficiency {
+                skills, choices, ..
+            } => LevelUpDecision::SkillProficiency(
+                skills.iter().take(*choices as usize).cloned().collect(),
+            ),
+            LevelUpPrompt::ReplaceSpells { .. } => {
+                LevelUpDecision::ReplaceSpells { spells: vec![] }
+            }
+            LevelUpPrompt::AbilityScores(..) => panic!("{class}: ability scores asked at level 4"),
+        };
+        session
+            .advance(engine_state, &decision)
+            .unwrap_or_else(|e| panic!("{class}: {prompt:?} refused {decision:?}: {e:?}"));
+    }
+    assert!(
+        session.is_complete(),
+        "{class}: still asks {:?}",
+        session.pending_prompts()
+    );
+    feat_choice
+}
+
+fn level(engine_state: &EngineState, hero: Entity) -> u8 {
+    systems::helpers::get_component::<CharacterLevels>(&engine_state.world, hero).total_level()
+}
+
+/// Levels the scenario's `hero` once; see [`level_up`].
+fn level_hero(
+    scenario: &mut Scenario,
+    class: &str,
+    improve: &HashMap<Ability, u8>,
+) -> Option<ChoiceSpec> {
+    let hero = scenario.entity("hero");
+    level_up(&mut scenario.engine_state, hero, class, improve)
+}
+
+fn score(scenario: &Scenario, ability: Ability) -> i32 {
+    systems::helpers::get_component::<AbilityScoreMap>(
+        &scenario.engine_state.world,
+        scenario.entity("hero"),
+    )
+    .get(&ability)
+    .total()
+}
+
+#[test]
+fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
+    for (template, class) in HEROES {
+        let mut scenario = level_three(template);
+        let before = score(&scenario, Ability::Constitution);
+        level_hero(
+            &mut scenario,
+            class,
+            &HashMap::from([(Ability::Constitution, 2)]),
+        )
+        .unwrap_or_else(|| panic!("{class}: no Feat choice at level 4"));
+        assert_eq!(
+            level(&scenario.engine_state, scenario.entity("hero")),
+            4,
+            "{class}"
+        );
+        assert_eq!(
+            score(&scenario, Ability::Constitution),
+            before + 2,
+            "{class}: Constitution"
+        );
+    }
+}
+
+#[test]
+fn the_level_4_feat_choice_puts_the_improvement_first_and_offers_no_divine_order() {
+    for (template, class) in HEROES {
+        let mut scenario = level_three(template);
+        let spec = level_hero(
+            &mut scenario,
+            class,
+            &HashMap::from([(Ability::Constitution, 1), (Ability::Wisdom, 1)]),
+        )
+        .unwrap();
+        let offered = feat_ids(&spec);
+        assert_eq!(offered[0], ASI, "{class}: {offered:?}");
+        assert!(
+            !offered
+                .iter()
+                .any(|id| id.starts_with("feat.divine_order.")),
+            "{class}: {offered:?}"
+        );
+        let held = systems::feats::feats(&scenario.engine_state.world, scenario.entity("hero"));
+        for id in &offered {
+            let feat = FeatsRegistry::get(&FeatId::new("nat20_core", id)).unwrap();
+            assert!(feat.category().is_some(), "{class}: {id} has no kind");
+            if !feat.is_repeatable() {
+                // `held` is after the level-up, so the improvement just taken is in it
+                assert!(
+                    !held.contains(feat.id()) || id == ASI,
+                    "{class}: {id} offered though held"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn every_origin_feat_the_hero_lacks_is_offered_at_level_4() {
+    for (template, class) in HEROES {
+        let mut scenario = level_three(template);
+        let held: HashSet<FeatId> =
+            systems::feats::feats(&scenario.engine_state.world, scenario.entity("hero"))
+                .iter()
+                .cloned()
+                .collect();
+        let offered = feat_ids(
+            &level_hero(
+                &mut scenario,
+                class,
+                &HashMap::from([(Ability::Constitution, 2)]),
+            )
+            .unwrap(),
+        );
+        for id in FeatsRegistry::keys() {
+            let feat = FeatsRegistry::get(id).unwrap();
+            if feat.category() != Some(FeatCategory::Origin) {
+                continue;
+            }
+            let expected = feat.is_repeatable() || !held.contains(id);
+            assert_eq!(
+                offered.contains(&id.id().to_string()),
+                expected,
+                "{class}: {id} (held {})",
+                held.contains(id)
+            );
+        }
+    }
+}
+
+#[test]
+fn only_a_class_with_the_fighting_style_feature_is_offered_the_styles_it_lacks() {
+    let styles: Vec<(FeatId, String)> = FeatsRegistry::keys()
+        .filter(|id| {
+            FeatsRegistry::get(id).unwrap().category() == Some(FeatCategory::FightingStyle)
+        })
+        .map(|id| (id.clone(), id.id().to_string()))
+        .collect();
+    assert!(styles.len() >= 3);
+    for (template, class) in HEROES {
+        let mut scenario = level_three(template);
+        let held: HashSet<FeatId> =
+            systems::feats::feats(&scenario.engine_state.world, scenario.entity("hero"))
+                .iter()
+                .cloned()
+                .collect();
+        let offered = feat_ids(
+            &level_hero(
+                &mut scenario,
+                class,
+                &HashMap::from([(Ability::Constitution, 2)]),
+            )
+            .unwrap(),
+        );
+        for (id, name) in &styles {
+            let expected = class == "class.fighter" && !held.contains(id);
+            assert_eq!(offered.contains(name), expected, "{class}: {name}");
+        }
+    }
+}
+
+/// ENG-51: a Cleric who prepared Aid at level 3, the level the Life Domain grants it, still
+/// levels to 4.
+#[test]
+fn a_cleric_who_prepared_a_domain_spell_at_level_3_reaches_level_4() {
+    let mut template = fixtures::creatures::heroes::cleric(3);
+    let last = template.level_up_decisions.len() - 1;
+    let cleric = nat20_core::components::id::ClassId::new("nat20_core", "class.cleric");
+    template.level_up_decisions[last] = LevelUpDecision::spells(
+        "choice.spells",
+        &cleric,
+        &None,
+        vec![SpellId::new("nat20_core", "spell.aid")],
+    );
+    let mut engine_state = fixtures::engine::engine_state();
+    let hero = template
+        .spawn(&mut engine_state, None)
+        .unwrap_or_else(|e| panic!("level 3 with Aid: {e:?}"));
+    level_up(
+        &mut engine_state,
+        hero,
+        "class.cleric",
+        &HashMap::from([(Ability::Wisdom, 2)]),
+    );
+    assert_eq!(level(&engine_state, hero), 4);
+}
