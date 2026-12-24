@@ -48,6 +48,10 @@ pub enum TryEquipError {
     NoSlotAvailable,
 }
 
+/// The score a creature needs in a Heavy weapon's ability to attack with it
+/// without Disadvantage (SRD 5.2.1, Weapons, Heavy)
+pub const HEAVY_WEAPON_MINIMUM_SCORE: i32 = 13;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Loadout {
     equipment: HashMap<EquipmentSlot, ItemId>,
@@ -457,6 +461,24 @@ impl AttackRollProvider for Loadout {
                         attack_roll.advantage_tracker_mut().add(
                             AdvantageType::Disadvantage,
                             ModifierSource::Custom("Target is outside normal range".to_string()),
+                        );
+                    }
+                }
+
+                // Heavy: a stat block's own attack bonus already says all there is
+                if weapon.has_property(&WeaponProperties::Heavy) && weapon.attack_bonus().is_none()
+                {
+                    let ability = match weapon.kind() {
+                        WeaponKind::Ranged => Ability::Dexterity,
+                        _ => Ability::Strength,
+                    };
+                    let score = systems::helpers::get_component::<AbilityScoreMap>(world, actor)
+                        .get(&ability)
+                        .total();
+                    if score < HEAVY_WEAPON_MINIMUM_SCORE {
+                        attack_roll.advantage_tracker_mut().add(
+                            AdvantageType::Disadvantage,
+                            ModifierSource::Custom(format!("Heavy weapon, {ability:?} under 13")),
                         );
                     }
                 }
