@@ -1,0 +1,845 @@
+{
+  "source": "System Reference Document 5.2.1, Magic Items (CC-BY-4.0); see ATTRIBUTION.md",
+  "rarities": [
+    "common",
+    "uncommon"
+  ],
+  "items": [
+    {
+      "name": "Adamantine Armor",
+      "type": "Armor",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Ammunition, +1, +2, or +3",
+      "type": "Weapon",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Amulet of Proof against Detection and Location",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Bag of Holding",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Bag of Tricks",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Summons"
+    },
+    {
+      "name": "Bead of Nourishment",
+      "type": "Wondrous Item",
+      "rarity": "common",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Boots of Elvenkind",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Boots of Striding and Springing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "jump and climb"
+    },
+    {
+      "name": "Boots of the Winterlands",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Bracers of Archery",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Brooch of Shielding",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Broom of Flying",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Wings (flight)"
+    },
+    {
+      "name": "Circlet of Blasting",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Cloak of Elvenkind",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Cloak of Protection",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Cloak of the Manta Ray",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Decanter of Endless Water",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Deck of Illusions",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "illusion"
+    },
+    {
+      "name": "Dust of Disappearance",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Invisible"
+    },
+    {
+      "name": "Dust of Dryness",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Dust of Sneezing and Choking",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Efficient Quiver",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Elemental Gem",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Summons"
+    },
+    {
+      "name": "Eversmoking Bottle",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Wings (zones)"
+    },
+    {
+      "name": "Eyes of Charming",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": 3,
+      "regains_at_dawn": "all",
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Eyes of Minute Seeing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Feather Token (Anchor)",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Feather Token (Fan)",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Feather Token (Tree)",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Figurine of Wondrous Power (Silver Raven)",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Summons"
+    },
+    {
+      "name": "Gauntlets of Ogre Power",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Gem of Brightness",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": 50,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Gloves of Missile Snaring",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Gloves of Swimming and Climbing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "jump and climb"
+    },
+    {
+      "name": "Gloves of Thievery",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Goggles of Night",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Hat of Disguise",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Headband of Intellect",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Helm of Comprehending Languages",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Helm of Telepathy",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "the Godmother (forced action)"
+    },
+    {
+      "name": "Immovable Rod",
+      "type": "Rod",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Javelin of Lightning",
+      "type": "Weapon",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Lantern of Revealing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Medallion of Thoughts",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": 5,
+      "regains_at_dawn": "1d4",
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Mithral Armor",
+      "type": "Armor",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Necklace of Adaptation",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Oil of Slipperiness",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Pearl of Power",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": "by a Spellcaster",
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Periapt of Health",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Periapt of Wound Closure",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Philter of Love",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Pipes of Haunting",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": 3,
+      "regains_at_dawn": "1d3",
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Pipes of the Sewers",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": 3,
+      "regains_at_dawn": "1d3",
+      "last_charge_destroyed_on": null,
+      "held": "Summons"
+    },
+    {
+      "name": "Potion of Animal Friendship",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Climbing",
+      "type": "Potion",
+      "rarity": "common",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "jump and climb"
+    },
+    {
+      "name": "Potion of Giant Strength (hill)",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Growth",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "size change"
+    },
+    {
+      "name": "Potion of Healing",
+      "type": "Potion",
+      "rarity": "common",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Healing (greater)",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Poison",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Resistance",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Potion of Water Breathing",
+      "type": "Potion",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Ring of Jumping",
+      "type": "Ring",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "jump and climb"
+    },
+    {
+      "name": "Ring of Mind Shielding",
+      "type": "Ring",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Ring of Swimming",
+      "type": "Ring",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Ring of Warmth",
+      "type": "Ring",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Ring of Water Walking",
+      "type": "Ring",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Robe of Useful Items",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "create item"
+    },
+    {
+      "name": "Rope of Climbing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Sending Stones",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Sentinel Shield",
+      "type": "Armor",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Shield, +1, +2, or +3",
+      "type": "Armor",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Slippers of Spider Climbing",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "jump and climb"
+    },
+    {
+      "name": "Spell Scroll (Cantrip)",
+      "type": "Scroll",
+      "rarity": "common",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Spell Scroll (Level 1)",
+      "type": "Scroll",
+      "rarity": "common",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Spell Scroll (Level 2)",
+      "type": "Scroll",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Spell Scroll (Level 3)",
+      "type": "Scroll",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Staff of the Python",
+      "type": "Staff",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Summons"
+    },
+    {
+      "name": "Stone of Good Luck (Luckstone)",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Trident of Fish Command",
+      "type": "Weapon",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": 3,
+      "regains_at_dawn": "1d3",
+      "last_charge_destroyed_on": null,
+      "held": "Water"
+    },
+    {
+      "name": "Wand of Magic Detection",
+      "type": "Wand",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": 3,
+      "regains_at_dawn": "1d3",
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Wand of Magic Missiles",
+      "type": "Wand",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": 7,
+      "regains_at_dawn": "1d6 + 1",
+      "last_charge_destroyed_on": 1
+    },
+    {
+      "name": "Wand of Secrets",
+      "type": "Wand",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": 3,
+      "regains_at_dawn": "1d3",
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Wand of Web",
+      "type": "Wand",
+      "rarity": "uncommon",
+      "attunement": "by a Spellcaster",
+      "charges": 7,
+      "regains_at_dawn": "1d6 + 1",
+      "last_charge_destroyed_on": 1,
+      "held": "Wings (zones)"
+    },
+    {
+      "name": "Wand of the War Mage, +1, +2, or +3",
+      "type": "Wand",
+      "rarity": "uncommon",
+      "attunement": "by a Spellcaster",
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Weapon of Warning",
+      "type": "Weapon",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Weapon, +1, +2, or +3",
+      "type": "Weapon",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null
+    },
+    {
+      "name": "Wind Fan",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": false,
+      "charges": null,
+      "regains_at_dawn": null,
+      "last_charge_destroyed_on": null,
+      "held": "Wings (zones)"
+    },
+    {
+      "name": "Winged Boots",
+      "type": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "charges": 4,
+      "regains_at_dawn": "1d4",
+      "last_charge_destroyed_on": null,
+      "held": "Wings (flight)"
+    }
+  ]
+}

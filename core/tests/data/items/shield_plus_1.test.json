@@ -1,0 +1,10 @@
+{
+    "source": "Shield, +1, +2, or +3",
+    "carried": {
+        "a bonus to Armor Class determined by the Shield's rarity, in addition to the Shield's normal bonus to AC": "armor_class_bonus one above the Shield's (rule M2)",
+        "Uncommon (+1)": "rarity uncommon, value 400 GP plus the Shield's cost"
+    },
+    "dropped": {
+        "Rare (+2), or Very Rare (+3)": "rarer than levels 1 to 4 (Things scope)"
+    }
+}

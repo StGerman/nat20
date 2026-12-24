@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Ring Mail. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.adamantine_ring_mail",
+        "name": "Adamantine Ring Mail",
+        "description": "Ring Mail reinforced with adamantine: any Critical Hit against the wearer becomes a normal hit.",
+        "weight": "40 lb",
+        "value": "430 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.ring_mail"
+    },
+    "armor_type": "heavy",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage",
+        "nat20_core::effect.item.adamantine_armor"
+    ]
+}

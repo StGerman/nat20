@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Lance. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.lance_plus_1",
+        "name": "+1 Lance",
+        "description": "A magic lance: +1 to attack rolls and damage rolls made with it.",
+        "weight": "6 lb",
+        "value": "410 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.lance"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Heavy",
+        "Reach",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d10",
+            "piercing"
+        ]
+    ],
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": []
+}

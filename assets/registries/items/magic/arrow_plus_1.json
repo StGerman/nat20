@@ -1,0 +1,10 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Arrows. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "id": "nat20_core::item.arrow_plus_1",
+    "name": "+1 Arrow",
+    "description": "A magic arrow: +1 to the attack roll and damage roll of the shot made with it.",
+    "weight": "1 oz",
+    "value": "400 GP, 5 CP",
+    "rarity": "uncommon",
+    "base": "nat20_core::item.arrows"
+}

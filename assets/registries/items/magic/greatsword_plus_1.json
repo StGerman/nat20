@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Greatsword. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.greatsword_plus_1",
+        "name": "+1 Greatsword",
+        "description": "A magic greatsword: +1 to attack rolls and damage rolls made with it.",
+        "weight": "6 lb",
+        "value": "450 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.greatsword"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Heavy",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "slashing"
+        ]
+    ],
+    "mastery": "graze",
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Chain Shirt. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.mithral_chain_shirt",
+        "name": "Mithral Chain Shirt",
+        "description": "Chain Shirt of mithral, light and flexible: it imposes no Disadvantage on Stealth.",
+        "weight": "20 lb",
+        "value": "450 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.chain_shirt"
+    },
+    "armor_type": "medium",
+    "armor_class": 13,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "stealth_disadvantage": false,
+    "effects": []
+}

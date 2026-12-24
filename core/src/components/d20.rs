@@ -184,6 +184,10 @@ pub struct D20Check {
     /// Poisoned condition")
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     guards: Vec<EffectId>,
+    /// What makes a Critical Hit on this check a normal hit (Adamantine Armor):
+    /// a natural 20 or a forced Critical Hit then hits with no extra dice
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    no_critical: Vec<ModifierSource>,
 }
 
 impl D20Check {
@@ -200,6 +204,7 @@ impl D20Check {
             crit_threshold_reduction: FlatModifierMap::default(),
             target: None,
             guards: Vec::new(),
+            no_critical: Vec::new(),
         }
     }
 
@@ -291,6 +296,21 @@ impl D20Check {
         self.forced_outcome = None;
     }
 
+    /// A Critical Hit on this check becomes a normal hit while `source` holds
+    pub fn add_no_critical(&mut self, source: ModifierSource) {
+        if !self.no_critical.contains(&source) {
+            self.no_critical.push(source);
+        }
+    }
+
+    pub fn remove_no_critical(&mut self, source: &ModifierSource) {
+        self.no_critical.retain(|held| held != source);
+    }
+
+    pub fn no_critical(&self) -> &[ModifierSource] {
+        &self.no_critical
+    }
+
     pub fn forced_outcome(&self) -> Option<&(ModifierSource, D20CheckOutcome)> {
         self.forced_outcome.as_ref()
     }
@@ -364,6 +384,19 @@ impl D20Check {
     }
 
     fn determine_outcome(&self, selected_roll: u8, crit_threshold: u8) -> Option<D20CheckOutcome> {
+        let outcome = self.determine_raw_outcome(selected_roll, crit_threshold);
+        if outcome == Some(D20CheckOutcome::CriticalSuccess) && !self.no_critical.is_empty() {
+            Some(D20CheckOutcome::Success)
+        } else {
+            outcome
+        }
+    }
+
+    fn determine_raw_outcome(
+        &self,
+        selected_roll: u8,
+        crit_threshold: u8,
+    ) -> Option<D20CheckOutcome> {
         if let Some((_, forced_outcome)) = &self.forced_outcome {
             Some(*forced_outcome)
         } else if !self.natural_roll_decides() {
@@ -476,6 +509,10 @@ impl D20Check {
 
         for proficiency in &other.granted_proficiencies {
             self.add_granted_proficiency(proficiency.clone());
+        }
+
+        for source in &other.no_critical {
+            self.add_no_critical(source.clone());
         }
     }
 

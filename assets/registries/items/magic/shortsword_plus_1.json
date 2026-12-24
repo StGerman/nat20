@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Shortsword. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.shortsword_plus_1",
+        "name": "+1 Shortsword",
+        "description": "A magic shortsword: +1 to attack rolls and damage rolls made with it.",
+        "weight": "2 lb",
+        "value": "410 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.shortsword"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Enchantment +1",
+        "Finesse",
+        "Light"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

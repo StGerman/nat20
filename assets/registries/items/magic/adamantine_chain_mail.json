@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Chain Mail. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.adamantine_chain_mail",
+        "name": "Adamantine Chain Mail",
+        "description": "Chain Mail reinforced with adamantine: any Critical Hit against the wearer becomes a normal hit.",
+        "weight": "55 lb",
+        "value": "475 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.chain_mail"
+    },
+    "armor_type": "heavy",
+    "armor_class": 16,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage",
+        "nat20_core::effect.item.adamantine_armor"
+    ]
+}

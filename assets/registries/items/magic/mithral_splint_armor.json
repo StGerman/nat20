@@ -1,0 +1,18 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Splint Armor. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.mithral_splint_armor",
+        "name": "Mithral Splint",
+        "description": "Splint Armor of mithral, light and flexible: it imposes no Disadvantage on Stealth.",
+        "weight": "60 lb",
+        "value": "600 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.splint_armor"
+    },
+    "armor_type": "heavy",
+    "armor_class": 17,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": []
+}

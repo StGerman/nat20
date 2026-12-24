@@ -1,0 +1,18 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Breastplate. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.mithral_breastplate",
+        "name": "Mithral Breastplate",
+        "description": "Breastplate of mithral, light and flexible: it imposes no Disadvantage on Stealth.",
+        "weight": "20 lb",
+        "value": "800 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.breastplate"
+    },
+    "armor_type": "medium",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": []
+}

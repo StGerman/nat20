@@ -1,0 +1,10 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Bullets, Sling. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "id": "nat20_core::item.sling_bullet_plus_1",
+    "name": "+1 Sling Bullet",
+    "description": "A magic sling bullet: +1 to the attack roll and damage roll of the shot made with it.",
+    "weight": "2 oz",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "base": "nat20_core::item.sling_bullets"
+}

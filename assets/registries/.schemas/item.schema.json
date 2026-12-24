@@ -377,6 +377,17 @@
         "ItemDefinition": {
             "type": "object",
             "properties": {
+                "base": {
+                    "description": "The item a magic weapon, armour, shield or ammunition is made from\n(`nat20_core::item.longsword` for a +1 Longsword). The file states the\nbase's damage, properties, weight and mastery as they are, and what the\nmagic changes; the magic-item seed test checks the two agree. Not read\nat play.",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "description": {
                     "type": "string"
                 },

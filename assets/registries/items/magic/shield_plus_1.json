@@ -1,0 +1,14 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Shield. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.shield_plus_1",
+        "name": "+1 Shield",
+        "description": "A magic shield: +1 to Armor Class on top of the shield's own bonus.",
+        "weight": "6 lb",
+        "value": "410 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.shield"
+    },
+    "armor_class_bonus": 3,
+    "effects": []
+}

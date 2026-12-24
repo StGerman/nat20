@@ -1,0 +1,8 @@
+{
+    "source": "Potion of Healing",
+    "carried": {
+        "You regain Hit Points when you drink this potion": "nat20_core::item.potion_of_healing, its drink action",
+        "Potion of Healing: 2d4 + 2, Common": "the potion's healing dice and rarity"
+    },
+    "dropped": {}
+}

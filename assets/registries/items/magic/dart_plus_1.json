@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Dart. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.dart_plus_1",
+        "name": "+1 Dart",
+        "description": "A magic dart: +1 to attack rolls and damage rolls made with it.",
+        "weight": "4 oz",
+        "value": "400 GP, 5 CP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.dart"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Enchantment +1",
+        "Finesse",
+        "Range (6.096 / 18.288 m)",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

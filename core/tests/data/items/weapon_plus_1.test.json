@@ -1,0 +1,11 @@
+{
+    "source": "Weapon, +1, +2, or +3",
+    "carried": {
+        "Weapon (Any Simple or Martial)": "one member per SRD weapon in items/magic/, each naming its base (gen_magic_families.py)",
+        "a bonus to attack rolls and damage rolls made with this magic weapon": "the Enchantment +1 property (rule M2)",
+        "Uncommon (+1)": "rarity uncommon, value 400 GP plus the base's cost"
+    },
+    "dropped": {
+        "Rare (+2), or Very Rare (+3)": "rarer than levels 1 to 4 (Things scope)"
+    }
+}
