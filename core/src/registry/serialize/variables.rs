@@ -21,6 +21,26 @@ pub type VariableFunction = dyn Fn(&World, Entity, &ActionContext) -> i32 + Send
 
 pub type VariableMap = HashMap<String, Arc<VariableFunction>>;
 
+/// The modifier of the casting class's spellcasting ability; 0 outside a spell,
+/// and for a spell cast from an item by a creature with no casting class
+fn spellcasting_modifier(world: &World, entity: Entity, context: &ActionContext) -> i32 {
+    context
+        .spell
+        .as_ref()
+        .and_then(|spell| {
+            systems::helpers::get_component::<Spellbook>(world, entity).casting_ability(
+                world,
+                entity,
+                &spell.source,
+            )
+        })
+        .map_or(0, |ability| {
+            systems::helpers::get_component::<AbilityScoreMap>(world, entity)
+                .ability_modifier(&ability)
+                .total()
+        })
+}
+
 pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
     let mut map = HashMap::from([
         (
@@ -38,14 +58,7 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
         (
             "spellcasting_modifier".to_string(),
             Arc::new(|world: &World, entity: Entity, context: &ActionContext| {
-                // The modifier of the casting class's spellcasting ability; 0 outside a spell
-                context.spell.as_ref().map_or(0, |spell| {
-                    let ability = systems::helpers::get_component::<Spellbook>(world, entity)
-                        .spellcasting_ability(world, entity, &spell.source);
-                    systems::helpers::get_component::<AbilityScoreMap>(world, entity)
-                        .ability_modifier(&ability)
-                        .total()
-                })
+                spellcasting_modifier(world, entity, context)
             }) as Arc<VariableFunction>,
         ),
         (

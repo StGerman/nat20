@@ -315,6 +315,9 @@ impl ActionProvider for Inventory {
             }
         }
 
+        // The spells of the things carried (a wand, a scroll)
+        systems::item_spells::add_carried_casts(world, entity, &self.items, &mut action_map);
+
         action_map
     }
 }

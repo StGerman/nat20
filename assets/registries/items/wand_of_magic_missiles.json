@@ -1,0 +1,31 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Wand of Magic Missiles. Wand, Uncommon. A wand works while held: core has no hand for it, so it works carried (systems::item_spells). Its 7 charges are one count for the item id across the game (systems::charges, nat20-table decision 0154 C). Each level of Magic Missile is its own way of casting, for 1, 2 or 3 charges: 'no more than 3 charges'. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 1 lb is ours.",
+    "id": "nat20_core::item.wand_of_magic_missiles",
+    "name": "Wand of Magic Missiles",
+    "description": "A slender wand that holds seven charges and regains 1d6 + 1 of them each dawn. One charge casts Magic Missile; each further charge, up to three in all, casts it one level higher. Spend its last charge and it may crumble to ash.",
+    "weight": "1 lb",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "charges": {
+        "max": 7,
+        "regain_at_dawn": "1d6 + 1",
+        "last_charge_destroyed_on": 1
+    },
+    "spells": [
+        {
+            "spell": "nat20_core::spell.magic_missile",
+            "level": 1,
+            "charges": 1
+        },
+        {
+            "spell": "nat20_core::spell.magic_missile",
+            "level": 2,
+            "charges": 2
+        },
+        {
+            "spell": "nat20_core::spell.magic_missile",
+            "level": 3,
+            "charges": 3
+        }
+    ]
+}

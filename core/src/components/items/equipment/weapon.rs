@@ -616,6 +616,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item.clone(),
@@ -653,6 +654,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         Weapon::new(
             item,
@@ -758,6 +760,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         Weapon::new(
             item,
@@ -781,6 +784,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -807,6 +811,7 @@ mod tests {
             rarity: ItemRarity::Uncommon,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -831,6 +836,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -864,6 +870,7 @@ mod tests {
             rarity: ItemRarity::Rare,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -889,6 +896,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -915,6 +923,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -939,6 +948,7 @@ mod tests {
             rarity: ItemRarity::Uncommon,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -963,6 +973,7 @@ mod tests {
             rarity: ItemRarity::Rare,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -992,6 +1003,7 @@ mod tests {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,
@@ -1018,6 +1030,7 @@ mod tests {
             rarity: ItemRarity::Uncommon,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         };
         let weapon = Weapon::new(
             item,

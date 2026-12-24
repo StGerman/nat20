@@ -1,0 +1,207 @@
+//! Casting a spell from an item (SRD 5.2.1, Magic Items, Spells and Spell Scroll;
+//! nat20-table's Things design, rules Cs1 and Sc1).
+//!
+//! - An item's spell is an action of the creature that carries the item, or
+//!   wears it when the item has a slot (a circlet), for a creature attuned to it
+//!   if it needs that. It is the spell's own action, in a context whose spell
+//!   source is the item ([`GrantedSpellSource::Item`]) and whose item is the
+//!   carried or worn item.
+//! - The spell is cast at the level the item states, spends no spell slot and
+//!   needs no components, and spends the item's charges the item states (Cs1).
+//! - Its save DC and attack bonus are the item's when the item states them, else
+//!   the user's: the spellcasting ability modifier of the user's best casting
+//!   class, or +0 without one, plus the Proficiency Bonus (Cs1).
+//! - A Spell Scroll's spell is offered only to a creature with the spell on a
+//!   class's spell list, and the scroll is gone once the spell is cast (Sc1).
+
+use hecs::{Entity, World};
+use strum::IntoEnumIterator;
+
+use crate::{
+    components::{
+        ability::{Ability, AbilityScoreMap},
+        actions::action::{ActionContext, ActionItemContext, ActionMap},
+        id::{ItemId, SpellId},
+        items::{
+            equipment::{equipment::EquipmentKind, slots::EquipmentSlot},
+            inventory::{ItemContainer as _, ItemInstance},
+            item_spell::ItemSpell,
+        },
+        level::CharacterLevels,
+        spells::spellbook::{GrantedSpellSource, SpellSource},
+    },
+    registry::registry::{ClassesRegistry, ItemsRegistry, SpellsRegistry},
+    systems,
+};
+
+/// The spells the item casts
+pub fn spells(item: &ItemId) -> Vec<ItemSpell> {
+    ItemsRegistry::get(item)
+        .map(|instance| instance.item().spells.clone())
+        .unwrap_or_default()
+}
+
+/// The item a spell is cast from, if it is cast from one
+pub fn item_of(source: &SpellSource) -> Option<&ItemId> {
+    match source {
+        SpellSource::Granted {
+            source: GrantedSpellSource::Item(item),
+            ..
+        } => Some(item),
+        _ => None,
+    }
+}
+
+/// The item and the item's way of casting a spell an action context casts from
+/// an item
+pub fn cast_of(context: &ActionContext) -> Option<(ItemId, ItemSpell)> {
+    let spell = context.spell.as_ref()?;
+    let item = item_of(&spell.source)?;
+    spells(item)
+        .into_iter()
+        .find(|entry| entry.spell == spell.id && entry.level == spell.level)
+        .map(|entry| (item.clone(), entry))
+}
+
+/// The item an action spends charges from, and how many: an item's spell's, or
+/// the action's own of its carried item (`Action::item_charges`)
+pub fn charges_spent(
+    context: &ActionContext,
+    action_charges: Option<u32>,
+) -> Option<(ItemId, u32)> {
+    match cast_of(context) {
+        Some((item, entry)) => (entry.charges > 0).then_some((item, entry.charges)),
+        None => action_charges
+            .and_then(|charges| context.carried_item().map(|item| (item.clone(), charges))),
+    }
+}
+
+/// The item an action's cast uses up (a Spell Scroll)
+pub fn used_up(context: &ActionContext) -> Option<ItemId> {
+    cast_of(context)
+        .filter(|(_, entry)| entry.used_up)
+        .map(|(item, _)| item)
+}
+
+/// Whether the spell is on the spell list of one of the creature's classes
+pub fn on_spell_list(world: &World, entity: Entity, spell: &SpellId) -> bool {
+    world.get::<&CharacterLevels>(entity).is_ok_and(|levels| {
+        levels.all_classes().iter().any(|(class_id, progression)| {
+            ClassesRegistry::get(class_id).is_some_and(|class| {
+                class
+                    .spellcasting_rules(&progression.subclass().cloned())
+                    .is_some_and(|rules| rules.spell_list.contains(spell))
+            })
+        })
+    })
+}
+
+/// The spellcasting ability of the creature's casting class with the best
+/// modifier; none for a creature without a casting class
+pub fn casting_ability(world: &World, entity: Entity) -> Option<Ability> {
+    let levels = world.get::<&CharacterLevels>(entity).ok()?;
+    let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
+    levels
+        .all_classes()
+        .iter()
+        .filter_map(|(class_id, progression)| {
+            ClassesRegistry::get(class_id)?
+                .spellcasting_rules(&progression.subclass().cloned())
+                .map(|rules| rules.spellcasting_ability)
+        })
+        .max_by_key(|ability| scores.ability_modifier(ability).total())
+}
+
+/// Whether the creature may cast this way of the item's
+pub fn can_cast(world: &World, entity: Entity, entry: &ItemSpell) -> bool {
+    SpellsRegistry::get(&entry.spell).is_some()
+        && (!entry.spell_list_only || on_spell_list(world, entity, &entry.spell))
+}
+
+/// Whether an item works from the pack: anything but a thing that is worn, which
+/// works only in its slot
+fn works_carried(item: &ItemId) -> bool {
+    !matches!(
+        ItemsRegistry::get(item),
+        Some(ItemInstance::Armor(_) | ItemInstance::Shield(_))
+    ) && !matches!(
+        ItemsRegistry::get(item),
+        Some(ItemInstance::Equipment(equipment)) if equipment.kind != EquipmentKind::Carried
+    )
+}
+
+/// Adds the casts of `item`'s spells, from where the creature has it, to
+/// `actions`
+fn add_casts(
+    world: &World,
+    entity: Entity,
+    item: &ItemId,
+    where_it_is: ActionItemContext,
+    actions: &mut ActionMap,
+) {
+    if !systems::attunement::works_for(world, entity, item) {
+        return;
+    }
+    for entry in spells(item) {
+        if !can_cast(world, entity, &entry) {
+            continue;
+        }
+        let spell = SpellsRegistry::get(&entry.spell).expect("checked by can_cast");
+        let mut context = ActionContext::spell(
+            entry.spell.clone(),
+            SpellSource::Granted {
+                source: GrantedSpellSource::Item(item.clone()),
+                level: entry.level,
+            },
+            entry.level,
+        );
+        context.item = Some(where_it_is.clone());
+        systems::actions::add_action_to_map(
+            actions,
+            spell.action().id(),
+            &context,
+            spell.action().resource_cost(),
+        );
+    }
+}
+
+/// The casts of the spells of the items the creature carries, once per distinct
+/// item
+pub fn add_carried_casts(world: &World, entity: Entity, items: &[ItemId], actions: &mut ActionMap) {
+    for (index, item) in items.iter().enumerate() {
+        if items[..index].contains(item) || !works_carried(item) {
+            continue;
+        }
+        add_casts(
+            world,
+            entity,
+            item,
+            ActionItemContext::Carried(item.clone()),
+            actions,
+        );
+    }
+}
+
+/// The casts of the spells of the items the creature wears or wields
+pub fn add_worn_casts(
+    world: &World,
+    entity: Entity,
+    item_in: impl Fn(&EquipmentSlot) -> Option<ItemId>,
+    actions: &mut ActionMap,
+) {
+    let mut seen: Vec<ItemId> = Vec::new();
+    for slot in EquipmentSlot::iter() {
+        // A thing in two slots (a weapon in both hands) casts from the first
+        let Some(item) = item_in(&slot).filter(|item| !seen.contains(item)) else {
+            continue;
+        };
+        seen.push(item.clone());
+        add_casts(
+            world,
+            entity,
+            &item,
+            ActionItemContext::Equipped(slot),
+            actions,
+        );
+    }
+}

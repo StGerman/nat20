@@ -1,0 +1,14 @@
+{
+    "source": "Wand of Magic Missiles",
+    "carried": {
+        "Wand, Uncommon": "nat20_core::item.wand_of_magic_missiles: a plain item, carried, rarity uncommon",
+        "This wand has 7 charges": "the item's `charges` max 7 (systems::charges)",
+        "While holding it, you can expend no more than 3 charges to cast Magic Missile from it": "three `spells` entries, Magic Missile at levels 1, 2 and 3 (systems::item_spells)",
+        "For 1 charge, you cast the level 1 version of the spell. You can increase the spell's level by 1 for each additional charge you expend": "each entry's `charges` equals its level; the spell's darts follow the level (`3 + spell_level - 1`)",
+        "The wand regains 1d6 + 1 expended charges daily at dawn": "`regain_at_dawn` 1d6 + 1 (systems::charges::regain_at_dawn)",
+        "If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed": "`last_charge_destroyed_on` 1 (the LastChargeRolled event)"
+    },
+    "dropped": {
+        "While holding it": "core has no hands for a wand: it works while carried"
+    }
+}

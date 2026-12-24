@@ -9,7 +9,8 @@ use crate::{
     components::{
         id::ItemId,
         items::{
-            attunement::AttunementRequirement, charges::ChargesDefinition, money::MonetaryValue,
+            attunement::AttunementRequirement, charges::ChargesDefinition, item_spell::ItemSpell,
+            money::MonetaryValue,
         },
     },
     registry::serialize::{item::ItemDefinition, schema::impl_schema_via},
@@ -43,6 +44,8 @@ pub struct Item {
     /// The charges it holds, for an item whose actions spend them
     /// (`systems::charges`)
     pub charges: Option<ChargesDefinition>,
+    /// The spells it casts (`systems::item_spells`)
+    pub spells: Vec<ItemSpell>,
 }
 
 impl Default for Item {
@@ -56,6 +59,7 @@ impl Default for Item {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spells: Vec::new(),
         }
     }
 }
