@@ -560,6 +560,9 @@ fn resolve_level_up_prompt(
                     *bonus as i32,
                 );
             }
+
+            // A higher Constitution raises the Hit Points of every level gained
+            systems::health::update_hit_points(&mut engine_state.world, entity);
         }
 
         (

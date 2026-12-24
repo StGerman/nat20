@@ -9,6 +9,7 @@ use nat20_core::{
     components::{
         ability::{Ability, AbilityScoreMap},
         feat::FeatCategory,
+        health::hit_points::HitPoints,
         id::{FeatId, SpellId},
         level::CharacterLevels,
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
@@ -141,6 +142,14 @@ fn score(scenario: &Scenario, ability: Ability) -> i32 {
     .total()
 }
 
+fn max_hit_points(scenario: &Scenario) -> u32 {
+    systems::helpers::get_component::<HitPoints>(
+        &scenario.engine_state.world,
+        scenario.entity("hero"),
+    )
+    .max()
+}
+
 #[test]
 fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
     for (template, class) in HEROES {
@@ -161,6 +170,32 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
             score(&scenario, Ability::Constitution),
             before + 2,
             "{class}: Constitution"
+        );
+
+        // SRD 5.2.1: a Constitution modifier that rises raises the Hit Points of every level
+        let mut other = level_three(template);
+        level_hero(&mut other, class, &HashMap::from([(Ability::Charisma, 2)]))
+            .unwrap_or_else(|| panic!("{class}: no Feat choice at level 4"));
+        assert_eq!(
+            max_hit_points(&scenario),
+            max_hit_points(&other) + 4,
+            "{class}: Hit Points after Constitution +2 at level 4"
+        );
+    }
+}
+
+#[test]
+fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
+    // A feat without a kind is offered only by its own class's choice; a new one (an upstream
+    // sync's, say) would otherwise drop silently out of the level 4 choice
+    const CLASS_OPTIONS: [&str; 1] = ["nat20_core::feat.divine_order.protector"];
+    for id in FeatsRegistry::keys() {
+        let feat = FeatsRegistry::get(id).unwrap();
+        assert_eq!(
+            feat.category().is_none(),
+            CLASS_OPTIONS.contains(&id.to_string().as_str()),
+            "{id}: kind {:?}",
+            feat.category()
         );
     }
 }

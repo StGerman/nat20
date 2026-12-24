@@ -19,7 +19,8 @@ use crate::{
 
 pub type FeatPrerequisite = dyn Fn(&World, Entity) -> bool + Send + Sync;
 
-/// The SRD's kinds of feat. A feat without one is a class's option written as a feat (Divine
+/// The kinds of feat of the SRD 5.2.1 a hero can take by level 4 (Epic Boon, from level 19, is not
+/// here). A feat without one is a class's option written as a feat (Divine
 /// Order's Protector), which only its class's own choice offers.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,

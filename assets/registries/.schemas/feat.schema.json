@@ -356,7 +356,7 @@
             "pattern": "^([A-Za-z0-9_]+::)?effect[A-Za-z0-9_.]*$"
         },
         "FeatCategory": {
-            "description": "The SRD's kinds of feat. A feat without one is a class's option written as a feat (Divine\nOrder's Protector), which only its class's own choice offers.",
+            "description": "The kinds of feat of the SRD 5.2.1 a hero can take by level 4 (Epic Boon, from level 19, is not\nhere). A feat without one is a class's option written as a feat (Divine\nOrder's Protector), which only its class's own choice offers.",
             "oneOf": [
                 {
                     "description": "Ability Score Improvement and the feats like it, from level 4",
