@@ -591,6 +591,15 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
         );
     }
 
+    // The Attack action with a Light weapon offers its extra attack
+    systems::loadout::on_action_performed(
+        &mut engine_state.world,
+        action_data.actor.id(),
+        &action_data.action_id,
+        action,
+        &action_data.context,
+    );
+
     // A consumable is used up as its action starts
     if let Some(item) = action_data.context.carried_item() {
         let spent = systems::inventory::spent_item(item);

@@ -172,6 +172,7 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     systems::actions::roll_recharges(engine_state, entity);
     systems::resources::recharge(&mut engine_state.world, entity, &RechargeRule::Turn);
     systems::movement::recharge_movement(&mut engine_state.world, entity);
+    systems::loadout::end_light_weapon_attack(&mut engine_state.world, entity);
 
     let hooks = systems::effects::effects(&engine_state.world, entity)
         .collect_hooks(|effect| effect.on_turn_start.as_ref());
@@ -184,6 +185,7 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
 
 pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     debug!("Ending turn for entity {:?}", entity);
+    systems::loadout::end_light_weapon_attack(&mut engine_state.world, entity);
     // A swallower's turn end hurts what it has swallowed
     crate::components::effects::swallow::on_turn_end(engine_state, entity);
 }

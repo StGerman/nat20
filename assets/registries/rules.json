@@ -16,7 +16,10 @@
         "nat20_core::action.ranged_attack",
         "nat20_core::action.thrown_attack",
         "nat20_core::action.unarmed_attack",
-        "nat20_core::action.opportunity_attack"
+        "nat20_core::action.opportunity_attack",
+        "nat20_core::action.light_melee_attack",
+        "nat20_core::action.light_ranged_attack",
+        "nat20_core::action.light_thrown_attack"
     ],
     "default_character_faction": "nat20_core::faction.players",
     "default_resources": {

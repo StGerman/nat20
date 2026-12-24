@@ -3,18 +3,18 @@ use hecs::{Entity, Ref, World};
 use crate::{
     components::{
         actions::{
-            action::{ActionAttackKind, ActionContext},
+            action::{Action, ActionAttackKind, ActionContext},
             targeting::TargetingRange,
         },
         damage::DamageRoll,
-        id::{EntityIdentifier, ItemId},
+        id::{ActionId, EntityIdentifier, ItemId, ResourceId},
         items::equipment::{
             armor::ArmorClass,
             loadout::{Loadout, TryEquipError},
             slots::EquipmentSlot,
-            weapon::MELEE_RANGE_DEFAULT,
+            weapon::{MELEE_RANGE_DEFAULT, WeaponProperties},
         },
-        modifier::ModifierSource,
+        modifier::{Modifiable, ModifierKind, ModifierSource},
     },
     engine::{
         engine_state::EngineState,
@@ -152,4 +152,74 @@ pub fn attack_targeting_range(
         }
         ActionAttackKind::Unarmed => MELEE_RANGE_DEFAULT.clone(),
     }
+}
+
+/// After an action starts: the Attack action with a Light weapon lets the
+/// creature make one extra attack with a different Light weapon as a Bonus Action
+/// later this turn, and that extra attack spends it (SRD 5.2.1, Weapons, Light).
+/// The Attack action is a weapon attack whose cost is the Action (Extra Attack
+/// pays with its own resource in its place)
+pub fn on_action_performed(
+    world: &mut World,
+    entity: Entity,
+    action_id: &ActionId,
+    action: &Action,
+    context: &ActionContext,
+) {
+    use crate::components::items::equipment::loadout::{
+        LIGHT_WEAPON_ATTACK_ACTIONS, LightWeaponAttack,
+    };
+
+    if LIGHT_WEAPON_ATTACK_ACTIONS.contains(&action_id.to_string().as_str()) {
+        let _ = world.remove_one::<LightWeaponAttack>(entity);
+        return;
+    }
+    let attack_action = context.is_weapon_attack()
+        && action
+            .resource_cost
+            .get(&ResourceId::new("nat20_core", "resource.action"))
+            .is_some();
+    if !attack_action {
+        return;
+    }
+    let Some(slot) = context.equipped_slot().copied() else {
+        return;
+    };
+    let light = loadout(world, entity)
+        .weapon_in_hand(&slot)
+        .is_some_and(|weapon| weapon.has_property(&WeaponProperties::Light));
+    if light {
+        let _ = world.insert_one(entity, LightWeaponAttack { slot });
+    }
+}
+
+/// The Light property's extra attack lasts only for the turn of its Attack action
+pub fn end_light_weapon_attack(world: &mut World, entity: Entity) {
+    let _ =
+        world.remove_one::<crate::components::items::equipment::loadout::LightWeaponAttack>(entity);
+}
+
+/// The damage of the Light property's extra attack: the weapon's, without the
+/// ability modifier unless it is negative (SRD 5.2.1, Weapons, Light)
+pub fn light_attack_damage_roll(
+    world: &World,
+    entity: Entity,
+    context: &ActionContext,
+) -> DamageRoll {
+    let mut damage_roll = attack_damage_roll(world, entity, context);
+    for component in &mut damage_roll.components {
+        let abilities: Vec<ModifierSource> = component
+            .modifiers_mut()
+            .iter_mut()
+            .filter(|(source, kind)| {
+                matches!(source, ModifierSource::Ability(_))
+                    && matches!(kind, ModifierKind::Flat(value) if *value > 0)
+            })
+            .map(|(source, _)| source.clone())
+            .collect();
+        for source in abilities {
+            component.modifiers_mut().remove_modifier(&source);
+        }
+    }
+    damage_roll
 }

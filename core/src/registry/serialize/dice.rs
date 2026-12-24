@@ -27,7 +27,9 @@ impl_string_schema!(
     "DamageEquation",
     "description": format!(
         "Damage roll: `<dice expression>;<damage type>` (e.g. `8d6;fire`, `(1 + spell_level)d6;cold`) \
-         or `attack_context` to derive the damage roll from the used attack context. {}", EXPRESSION_VARIABLES_DOC),
+         or `attack_context` to derive the damage roll from the used attack context \
+         (`light_attack_context`: the same without a positive ability modifier, for the Light \
+         property's extra attack). {}", EXPRESSION_VARIABLES_DOC),
     "examples": ["8d6;fire", "(1 + spell_level)d4;force", "melee_weapon_damage_roll"]
 );
 
@@ -39,14 +41,25 @@ impl_string_schema!(
 );
 
 static DAMAGE_DEFAULTS: LazyLock<HashMap<String, Arc<DamageFunction>>> = LazyLock::new(|| {
-    HashMap::from([(
-        "attack_context".to_string(),
-        Arc::new(
-            |world: &World, entity: Entity, action_context: &ActionContext| {
-                systems::loadout::attack_damage_roll(world, entity, action_context)
-            },
-        ) as Arc<DamageFunction>,
-    )])
+    HashMap::from([
+        (
+            "attack_context".to_string(),
+            Arc::new(
+                |world: &World, entity: Entity, action_context: &ActionContext| {
+                    systems::loadout::attack_damage_roll(world, entity, action_context)
+                },
+            ) as Arc<DamageFunction>,
+        ),
+        (
+            // The Light property's extra attack (SRD 5.2.1, Weapons, Light)
+            "light_attack_context".to_string(),
+            Arc::new(
+                |world: &World, entity: Entity, action_context: &ActionContext| {
+                    systems::loadout::light_attack_damage_roll(world, entity, action_context)
+                },
+            ) as Arc<DamageFunction>,
+        ),
+    ])
 });
 
 #[derive(Clone, Serialize, Deserialize)]

@@ -47,6 +47,27 @@ pub enum TryEquipError {
     NoSlotAvailable,
 }
 
+/// The score a creature needs in a Heavy weapon's ability to attack with it
+/// without Disadvantage (SRD 5.2.1, Weapons, Heavy)
+pub const HEAVY_WEAPON_MINIMUM_SCORE: i32 = 13;
+
+/// The attack actions that make the Light property's extra attack (SRD 5.2.1,
+/// Weapons, Light), by the delivery of the attack they copy
+pub const LIGHT_WEAPON_ATTACK_ACTIONS: [&str; 3] = [
+    "nat20_core::action.light_melee_attack",
+    "nat20_core::action.light_ranged_attack",
+    "nat20_core::action.light_thrown_attack",
+];
+
+/// A creature that took the Attack action with a Light weapon this turn, and
+/// the slot of that weapon: it may make one extra attack with a Light weapon in
+/// another slot as a Bonus Action (SRD 5.2.1, Weapons, Light). It lasts until the
+/// extra attack is made or the turn ends
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LightWeaponAttack {
+    pub slot: EquipmentSlot,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Loadout {
     equipment: HashMap<EquipmentSlot, ItemId>,
@@ -460,6 +481,24 @@ impl AttackRollProvider for Loadout {
                     }
                 }
 
+                // Heavy: a stat block's own attack bonus already says all there is
+                if weapon.has_property(&WeaponProperties::Heavy) && weapon.attack_bonus().is_none()
+                {
+                    let ability = match weapon.kind() {
+                        WeaponKind::Ranged => Ability::Dexterity,
+                        _ => Ability::Strength,
+                    };
+                    let score = systems::helpers::get_component::<AbilityScoreMap>(world, actor)
+                        .get(&ability)
+                        .total();
+                    if score < HEAVY_WEAPON_MINIMUM_SCORE {
+                        attack_roll.advantage_tracker_mut().add(
+                            AdvantageType::Disadvantage,
+                            ModifierSource::Custom(format!("Heavy weapon, {ability:?} under 13")),
+                        );
+                    }
+                }
+
                 // "With Advantage if the target is Grappled by the bugbear"
                 for clause in weapon.against() {
                     if clause.advantage && clause.target.matches(world, target, Some(actor)) {
@@ -552,12 +591,34 @@ impl ActionProvider for Loadout {
     fn actions(&self, world: &World, entity: Entity) -> ActionMap {
         let mut action_map = ActionMap::new();
 
+        let light_attack = world
+            .get::<&LightWeaponAttack>(entity)
+            .ok()
+            .map(|light| light.slot);
+
         for action_id in &registry::rules().loadout_attack_actions {
             let Some(action) = systems::actions::get_action(action_id) else {
                 continue;
             };
+            let light_action =
+                LIGHT_WEAPON_ATTACK_ACTIONS.contains(&action_id.to_string().as_str());
+            if light_action && light_attack.is_none() {
+                continue;
+            }
 
             for context in &action.contexts {
+                // The Light extra attack is made with a Light weapon in another
+                // slot than the Attack action's
+                if light_action
+                    && !context.equipped_slot().is_some_and(|slot| {
+                        Some(*slot) != light_attack
+                            && self
+                                .weapon_in_hand(slot)
+                                .is_some_and(|weapon| weapon.has_property(&WeaponProperties::Light))
+                    })
+                {
+                    continue;
+                }
                 if self.is_valid_context(context) {
                     // A weapon with its own attack action (a Recharge attack) is
                     // attacked with only through it, in the same context: not
@@ -852,11 +913,14 @@ mod tests {
             println!("{:?}", action);
         }
 
-        assert_eq!(
-            actions.len(),
-            registry::rules().loadout_attack_actions.len()
-        );
-        for action_id in registry::rules().loadout_attack_actions.iter() {
+        // The Light extra attacks come only after the Attack action
+        let offered: Vec<_> = registry::rules()
+            .loadout_attack_actions
+            .iter()
+            .filter(|id| !LIGHT_WEAPON_ATTACK_ACTIONS.contains(&id.to_string().as_str()))
+            .collect();
+        assert_eq!(actions.len(), offered.len());
+        for action_id in offered {
             assert!(actions.contains_key(action_id));
             assert!(!actions[action_id].is_empty());
             for (context, _) in &actions[action_id] {
