@@ -2,6 +2,8 @@
 name = "nat20_net"
 version = "0.1.0"
 edition = "2024"
+# Never published (path dependency on core), so cargo deny allows its path dependency
+publish = false
 
 [dependencies]
 hecs = "0.11.2"
