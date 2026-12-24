@@ -1,0 +1,10 @@
+{
+    "source": "Circlet of Blasting",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.circlet_of_blasting: kind `headwear`, rarity uncommon",
+        "While wearing this circlet, you can cast Scorching Ray with it": "its `spells` entry, offered only while it is worn (systems::item_spells)",
+        "(+5 to hit)": "the entry's `attack_bonus` 5, in place of the wearer's (rule Cs1)",
+        "The circlet can't cast this spell again until the next dawn": "one charge that comes back at dawn, `regain_at_dawn` all (ONCE_A_DAY)"
+    },
+    "dropped": {}
+}

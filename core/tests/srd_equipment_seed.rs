@@ -19,8 +19,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Spell Scroll (Cantrip)", "ENG-91"),
-    ("Spell Scroll (Level 1)", "ENG-91"),
     ("Barrel", "ITM-10"),
     ("Basket", "ITM-10"),
     ("Block and Tackle", "ITM-10"),
@@ -52,6 +50,26 @@ const NOT_YET: &[(&str, &str)] = &[
 /// Gear rows that name a family, whose members are the rows of their own table
 /// (ammunition, focuses).
 const FAMILIES: &[&str] = &["Ammunition", "Arcane Focus", "Druidic Focus", "Holy Symbol"];
+
+/// Gear rows that name the Spell Scroll family: one scroll per spell of the
+/// level, in `items/scrolls/` (`gen_spell_scrolls.py`; `srd_magic_item_seed.rs`
+/// checks there is one for every spell)
+const SCROLLS: &[(&str, u64)] = &[("Spell Scroll (Cantrip)", 0), ("Spell Scroll (Level 1)", 1)];
+
+/// The scrolls of spells of `level`, by id
+fn scrolls(level: u64) -> Vec<(String, Value)> {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../assets/registries/items/scrolls");
+    let mut scrolls = Vec::new();
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let data: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        if data["spells"][0]["level"].as_u64() == Some(level) {
+            let id = path.file_stem().unwrap().to_str().unwrap().to_string();
+            scrolls.push((id, data));
+        }
+    }
+    scrolls
+}
 
 /// Items of core's that are no SRD equipment row, and why.
 const NOT_IN_SEED: &[(&str, &str)] = &[
@@ -234,6 +252,17 @@ fn equipment_matches_the_srd() {
 
     for (name, id, row, kind) in rows(&seed) {
         if FAMILIES.contains(&name.as_str()) {
+            continue;
+        }
+        if let Some((_, level)) = SCROLLS.iter().find(|(row, _)| *row == name) {
+            let members = scrolls(*level);
+            if members.is_empty() {
+                errors.push(format!("{name}: no scroll in `items/scrolls/`"));
+            }
+            for (id, data) in &members {
+                check_cost_and_weight(&mut errors, &row, id, data);
+            }
+            landed += 1;
             continue;
         }
         // The SRD's Light Crossbow sits beside upstream's `crossbow`

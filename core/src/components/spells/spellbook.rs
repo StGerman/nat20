@@ -838,12 +838,38 @@ impl Spellbook {
                     );
                 }
             }
-            SpellSource::Granted { .. } => {
-                // Use the highest spellcasting ability
+            SpellSource::Granted { .. } => self
+                .casting_ability(world, entity, source)
+                .unwrap_or_else(|| {
+                    // Use the highest spellcasting ability
+                    systems::helpers::get_component::<AbilityScoreMap>(world, entity)
+                        .get_max_score(SPELL_CASTING_ABILITIES)
+                        .0
+                }),
+        }
+    }
+
+    /// The ability a spell from `source` is cast with, if any: a class's own; for
+    /// a spell cast from an item, the user's best casting class's, and none
+    /// without one (+0, rule Cs1 of `systems::item_spells`); for another granted
+    /// spell, the highest spellcasting ability
+    pub fn casting_ability(
+        &self,
+        world: &World,
+        entity: Entity,
+        source: &SpellSource,
+    ) -> Option<Ability> {
+        match source {
+            SpellSource::Granted {
+                source: GrantedSpellSource::Item(_),
+                ..
+            } => systems::item_spells::casting_ability(world, entity),
+            SpellSource::Granted { .. } => Some(
                 systems::helpers::get_component::<AbilityScoreMap>(world, entity)
                     .get_max_score(SPELL_CASTING_ABILITIES)
-                    .0
-            }
+                    .0,
+            ),
+            SpellSource::Class(_) => Some(self.spellcasting_ability(world, entity, source)),
         }
     }
 
@@ -873,17 +899,30 @@ impl AttackRollProvider for Spellbook {
             .as_ref()
             .expect("Action context must contain spell metadata");
 
-        let ability_scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
-        let spellcasting_ability = self.spellcasting_ability(world, entity, &spell_context.source);
-
         let mut attack_roll = self.attack_roll.clone();
-        let spellcasting_modifier = ability_scores
-            .ability_modifier(&spellcasting_ability)
-            .total();
-        attack_roll.add_modifier(
-            ModifierSource::Ability(spellcasting_ability),
-            spellcasting_modifier,
-        );
+
+        // An item that states its attack bonus ("+5 to hit") gives it in place of
+        // the caster's ability and proficiency
+        if let Some((item, entry)) = systems::item_spells::cast_of(context)
+            && let Some(bonus) = entry.attack_bonus
+        {
+            attack_roll.clear_proficiency_from(&ModifierSource::Base);
+            attack_roll.add_modifier(ModifierSource::Item(item), bonus);
+            return (AttackSource::Spell, attack_roll);
+        }
+
+        if let Some(spellcasting_ability) =
+            self.casting_ability(world, entity, &spell_context.source)
+        {
+            let spellcasting_modifier =
+                systems::helpers::get_component::<AbilityScoreMap>(world, entity)
+                    .ability_modifier(&spellcasting_ability)
+                    .total();
+            attack_roll.add_modifier(
+                ModifierSource::Ability(spellcasting_ability),
+                spellcasting_modifier,
+            );
+        }
         (AttackSource::Spell, attack_roll)
     }
 }
@@ -896,6 +935,15 @@ impl SavingThrowProvider for Spellbook {
         context: &ActionContext,
         kind: SavingThrowKind,
     ) -> D20CheckDC {
+        // An item that states its save DC ("save DC 13") gives it as it is
+        if let Some((item, entry)) = systems::item_spells::cast_of(context)
+            && let Some(dc) = entry.save_dc
+        {
+            return D20CheckDC::SavingThrow {
+                saving_throw: kind,
+                dc: ModifierMap::from(ModifierSource::Item(item), dc).evaluate(),
+            };
+        }
         let source = &context
             .spell
             .as_ref()
@@ -929,20 +977,21 @@ impl Spellbook {
         source: &SpellSource,
         kind: SavingThrowKind,
     ) -> D20CheckDC {
-        let ability_scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
-        let spellcasting_ability = self.spellcasting_ability(world, entity, source);
         let proficiency_bonus = systems::helpers::level(world, entity)
             .unwrap()
             .proficiency_bonus();
 
         let mut spell_save_dc = self.saving_throw.clone();
-        let spellcasting_modifier = ability_scores
-            .ability_modifier(&spellcasting_ability)
-            .total();
-        spell_save_dc.add_modifier(
-            ModifierSource::Ability(spellcasting_ability),
-            spellcasting_modifier,
-        );
+        if let Some(spellcasting_ability) = self.casting_ability(world, entity, source) {
+            let spellcasting_modifier =
+                systems::helpers::get_component::<AbilityScoreMap>(world, entity)
+                    .ability_modifier(&spellcasting_ability)
+                    .total();
+            spell_save_dc.add_modifier(
+                ModifierSource::Ability(spellcasting_ability),
+                spellcasting_modifier,
+            );
+        }
         // TODO: Not sure if Proficiency is the correct modifier source here, since I don't think
         // you can have e.g. Expertise in spell save DCs.
         spell_save_dc.add_modifier(

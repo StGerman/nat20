@@ -18,6 +18,7 @@ use crate::{
                 },
             },
             item::{Item, ItemRarity},
+            item_spell::ItemSpell,
             money::MonetaryValue,
         },
     },
@@ -48,6 +49,10 @@ pub struct ItemDefinition {
     /// destroys it when its last charge is spent
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub charges: Option<ChargesDefinition>,
+    /// The spells it casts: each at its level, for its charges, with the save DC
+    /// and attack bonus it states
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<ItemSpell>,
 }
 
 impl From<ItemDefinition> for Item {
@@ -64,6 +69,7 @@ impl From<ItemDefinition> for Item {
             rarity: def.rarity,
             attunement: def.attunement,
             charges: def.charges,
+            spells: def.spells,
         }
     }
 }

@@ -1,0 +1,13 @@
+{
+    "source": "Spell Scroll (Cantrip)",
+    "carried": {
+        "Scroll, Common": "one plain item per cantrip in items/scrolls/ (gen_spell_scrolls.py), rarity common, 30 GP and no weight (Adventuring Gear)",
+        "If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible": "the entry's `spell_list_only`: offered only to a creature with the spell on a class's list (rule Sc1); a cast from an item needs no components",
+        "Casting the spell by reading the scroll requires the spell's normal casting time": "the cast is the spell's own action and cost",
+        "Once the spell is cast, the scroll crumbles to dust": "the entry's `used_up`: the scroll leaves the pack as the cast starts",
+        "Save DC 13, Attack Bonus +5": "the entry's `save_dc` 13 and `attack_bonus` 5"
+    },
+    "dropped": {
+        "If the casting is interrupted, the scroll isn't lost": "core uses the scroll up as the cast starts and has no interrupted cast"
+    }
+}

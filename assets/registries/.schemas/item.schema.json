@@ -510,6 +510,13 @@
                 "rarity": {
                     "$ref": "#/definitions/ItemRarity"
                 },
+                "spells": {
+                    "description": "The spells it casts: each at its level, for its charges, with the save DC\nand attack bonus it states",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ItemSpell"
+                    }
+                },
                 "value": {
                     "description": "A monetary value: comma-separated `<amount> <currency>` parts, where the currency is `CP`, `SP`, `EP`, `GP` or `PP`.",
                     "type": "string",
@@ -545,6 +552,61 @@
                 "rare",
                 "very_rare",
                 "legendary"
+            ]
+        },
+        "ItemSpell": {
+            "description": "One way an item casts a spell: \"for 1 charge, you cast the level 1 version of\nthe spell\". An item that casts one spell at several levels (the Wand of Magic\nMissiles) lists it once for each level",
+            "type": "object",
+            "properties": {
+                "attack_bonus": {
+                    "description": "The spell attack bonus the item states (\"+5 to hit\"), else the user's",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "int32"
+                },
+                "charges": {
+                    "description": "The item's charges a cast spends (`systems::charges`)",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "level": {
+                    "description": "The level the spell is cast at; 0 for a cantrip",
+                    "type": "integer",
+                    "format": "uint8",
+                    "default": 0,
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "save_dc": {
+                    "description": "The spell save DC the item states (\"save DC 13\"), else the user's",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "int32"
+                },
+                "spell": {
+                    "description": "The registry spell it casts",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/SpellId"
+                        }
+                    ]
+                },
+                "spell_list_only": {
+                    "description": "Only a creature that has the spell on a class's spell list can cast it\n(a Spell Scroll: \"if the spell is on your spell list, you can read the\nscroll\")",
+                    "type": "boolean"
+                },
+                "used_up": {
+                    "description": "The item is gone once the spell is cast (\"the scroll crumbles to dust\")",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "spell"
             ]
         },
         "LifeState": {
@@ -657,6 +719,11 @@
                 "item",
                 "armor_class_bonus"
             ]
+        },
+        "SpellId": {
+            "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
         },
         "ToolGroup": {
             "type": "string",

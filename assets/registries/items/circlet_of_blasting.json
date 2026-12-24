@@ -1,0 +1,25 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Circlet of Blasting. Wondrous Item, Uncommon. Worn on the head (`headwear`), it casts Scorching Ray at the spell's own level with its stated +5 to hit (systems::item_spells). 'Can't cast this spell again until the next dawn' is one charge that comes back at dawn, which the SRD does not call a charge (srd_magic_item_seed.rs ONCE_A_DAY). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.circlet_of_blasting",
+        "name": "Circlet of Blasting",
+        "description": "A thin band of metal worn on the brow. Once each day, until the next dawn, its wearer can cast Scorching Ray from it, with its own aim of +5 to hit.",
+        "weight": "4 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.scorching_ray",
+                "level": 2,
+                "charges": 1,
+                "attack_bonus": 5
+            }
+        ]
+    },
+    "kind": "headwear",
+    "effects": []
+}

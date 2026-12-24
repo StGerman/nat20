@@ -654,6 +654,14 @@ impl ActionProvider for Loadout {
             }
         }
 
+        // The spells of the things worn or wielded (a circlet)
+        systems::item_spells::add_worn_casts(
+            world,
+            entity,
+            |slot| self.item_in_slot(slot).cloned(),
+            &mut action_map,
+        );
+
         action_map
     }
 }

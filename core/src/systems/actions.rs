@@ -295,13 +295,13 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if let Some(cost) = action.item_charges
-        && let Some(item) = action_context.carried_item()
-        && !systems::charges::can_spend(engine_state, item, cost)
+    if let Some((item, cost)) =
+        systems::item_spells::charges_spent(action_context, action.item_charges)
+        && !systems::charges::can_spend(engine_state, &item, cost)
     {
         return Err(ActionUsabilityError::NotEnoughCharges {
-            item: item.clone(),
-            left: systems::charges::left(engine_state, item).unwrap_or(0),
+            left: systems::charges::left(engine_state, &item).unwrap_or(0),
+            item,
         });
     }
 
@@ -635,19 +635,21 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
     }
 
     // A consumable is used up as its action starts; an item with charges spends
-    // them, and may be destroyed by its last
-    if let Some(item) = action_data.context.carried_item() {
-        if systems::inventory::is_consumable(item) {
-            let spent = systems::inventory::spent_item(item);
-            systems::inventory::use_up_item(
-                &mut engine_state.world,
-                action_data.actor.id(),
-                &spent,
-            );
-        }
-        if let Some(cost) = action.item_charges {
-            systems::charges::spend(engine_state, action_data.actor.id(), item, cost);
-        }
+    // them, and may be destroyed by its last; a scroll is gone with its cast
+    if let Some(item) = action_data.context.carried_item()
+        && systems::inventory::is_consumable(item)
+    {
+        let spent = systems::inventory::spent_item(item);
+        systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &spent);
+    }
+    if let Some((item, cost)) =
+        systems::item_spells::charges_spent(&action_data.context, action.item_charges)
+    {
+        systems::charges::spend(engine_state, action_data.actor.id(), &item, cost);
+    }
+    // A spell cast from a thing that is gone once it is cast (a Spell Scroll)
+    if let Some(item) = systems::item_spells::used_up(&action_data.context) {
+        systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &item);
     }
 
     // The walk before this action is what a charge rider on it reads; a later

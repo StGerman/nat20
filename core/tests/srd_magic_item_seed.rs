@@ -36,10 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Circlet of Blasting", "ENG-91"),
-    ("Wand of Magic Missiles", "ENG-91"),
-    ("Spell Scroll (Cantrip)", "ENG-91"),
-    ("Spell Scroll (Level 1)", "ENG-91"),
     ("Spell Scroll (Level 2)", "ENG-91"),
     ("Spell Scroll (Level 3)", "ENG-91"),
     ("Boots of Elvenkind", "ITM-11"),
@@ -114,7 +110,13 @@ const FAMILIES: &[(&str, &str)] = &[
     ("Ammunition, +1, +2, or +3", "ammunition_plus_1"),
     ("Adamantine Armor", "adamantine_armor"),
     ("Mithral Armor", "mithral_armor"),
+    ("Spell Scroll (Cantrip)", "spell_scroll_cantrip"),
+    ("Spell Scroll (Level 1)", "spell_scroll_level_1"),
 ];
+
+/// Seed rows that cast once and wait for the next dawn, which core keeps as one
+/// charge that comes back at dawn: the SRD gives them no charges
+const ONCE_A_DAY: &[&str] = &["Circlet of Blasting"];
 
 const UNCOMMON_CP: u64 = 400 * 100;
 const STEALTH: &str = "nat20_core::effect.item.armor_stealth_disadvantage";
@@ -287,7 +289,19 @@ fn magic_items_match_the_srd() {
                 "{name}: no account tests/data/items/{account}.test.json"
             )),
         }
-        if let Some(file) = file {
+        if let Some(file) = file
+            && ONCE_A_DAY.contains(&name)
+        {
+            let charges = &block(file)["charges"];
+            if row["charges"] != Value::Null
+                || charges["max"] != 1
+                || charges["regain_at_dawn"] != "all"
+            {
+                errors.push(format!(
+                    "{name}: once a day is one charge back at dawn, and no SRD charges"
+                ));
+            }
+        } else if let Some(file) = file {
             let charges = &block(file)["charges"];
             for (seed_field, field) in [
                 ("charges", "max"),
@@ -612,4 +626,68 @@ fn adamantine_armor_turns_a_critical_hit_into_a_normal_hit() {
         forced_critical_on_fighter("item.adamantine_chain_mail"),
         Some(D20CheckOutcome::Success)
     );
+}
+
+/// Spell files that are a step of another spell, with no scroll of their own
+/// (`NOT_A_SPELL` in `gen_spell_scrolls.py`)
+const NOT_A_SPELL: &[&str] = &["hex_reapply"];
+
+/// The Spell Scroll family: one scroll for each cantrip and level 1 spell in the
+/// registry, casting it at its level with save DC 13 and +5 to hit, for a
+/// creature with the spell on its list, used up by the cast (rules I4, Sc1)
+#[test]
+fn every_cantrip_and_level_1_spell_has_its_scroll() {
+    let mut spells = BTreeMap::new();
+    for entry in fs::read_dir(root().join("../assets/registries/spells")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "json") {
+            continue;
+        }
+        let spell = read(&path);
+        let key = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let level = spell["base_level"].as_u64().unwrap();
+        if level <= 1 && !NOT_A_SPELL.contains(&key.as_str()) {
+            spells.insert(key, level);
+        }
+    }
+    let mut scrolls = BTreeMap::new();
+    for entry in fs::read_dir(root().join("../assets/registries/items/scrolls")).unwrap() {
+        let path = entry.unwrap().path();
+        let id = path.file_stem().unwrap().to_str().unwrap().to_string();
+        scrolls.insert(id, read(&path));
+    }
+    let mut errors = Vec::new();
+    for (key, level) in &spells {
+        let id = format!("spell_scroll_{key}");
+        let Some(scroll) = scrolls.remove(&id) else {
+            errors.push(format!("{key}: no scroll (run gen_spell_scrolls.py)"));
+            continue;
+        };
+        let entries = scroll["spells"].as_array().unwrap();
+        let entry = &entries[0];
+        let agrees = entries.len() == 1
+            && scroll["id"] == format!("nat20_core::item.{id}")
+            && scroll["rarity"] == "common"
+            && entry["spell"] == format!("nat20_core::spell.{key}")
+            && entry["level"] == *level
+            && entry["save_dc"] == 13
+            && entry["attack_bonus"] == 5
+            && entry["spell_list_only"] == true
+            && entry["used_up"] == true;
+        if !agrees {
+            errors.push(format!(
+                "{id}: differs from the family (run gen_spell_scrolls.py)"
+            ));
+        }
+    }
+    for stray in scrolls.keys() {
+        errors.push(format!("{stray}: in items/scrolls/ and no spell's scroll"));
+    }
+    assert!(
+        errors.is_empty(),
+        "{} scroll errors:\n{}",
+        errors.len(),
+        errors.join("\n")
+    );
+    assert!(spells.len() >= 30, "only {} spells", spells.len());
 }
