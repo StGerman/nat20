@@ -910,6 +910,8 @@ pub mod creatures {
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.archery")),
                     ),
+                    // Deft Explorer's Expertise
+                    LevelUpDecision::SkillProficiency(HashSet::from([Skill::Survival])),
                     spells(&["spell.detect_magic"]),
                     // Level 3
                     LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),

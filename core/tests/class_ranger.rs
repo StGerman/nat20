@@ -14,7 +14,9 @@ use nat20_core::{
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         level_up::{ChoiceItem, LevelUpPrompt},
         modifier::{KeyedFlatModifiable, ModifierKindResult, ModifierMap, ModifierSource},
+        proficiency::ProficiencyLevel,
         resource::ResourceAmountMap,
+        skill::{Skill, SkillSet},
         spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     engine::event::EventKind,
@@ -258,6 +260,89 @@ fn a_level_2_ranger_has_deft_explorer_and_a_fighting_style() {
         .assert_effect("effect.fighting_style.archery")
         .assert_resource_tiered(SLOT, 1, Operator::Equal(2))
         .assert_action_available("action.detect_magic");
+}
+
+fn skill_level(scenario: &Scenario, skill: Skill) -> Option<ProficiencyLevel> {
+    let ranger = scenario.entity("ranger");
+    let skills = systems::helpers::get_component::<SkillSet>(&scenario.engine_state.world, ranger);
+    skills.get(&skill).proficiency().map(|p| *p.level())
+}
+
+#[test]
+fn deft_explorer_gives_expertise_in_one_skill() {
+    let scenario = hunt(2);
+    assert_eq!(
+        skill_level(&scenario, Skill::Survival),
+        Some(ProficiencyLevel::Expertise)
+    );
+    assert_eq!(
+        skill_level(&scenario, Skill::Perception),
+        Some(ProficiencyLevel::Proficient)
+    );
+}
+
+#[test]
+fn the_expertise_prompt_offers_only_the_rangers_skills() {
+    let mut scenario = hunt(1);
+    let ranger = scenario.entity("ranger");
+    let mut session = LevelUpSession::new(&scenario.engine_state.world, ranger);
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::from("class.ranger"))),
+        )
+        .unwrap();
+    let offered = session
+        .pending_prompts()
+        .iter()
+        .find_map(|prompt| match prompt {
+            LevelUpPrompt::SkillProficiency {
+                skills,
+                expertise: true,
+                ..
+            } => Some(skills.clone()),
+            _ => None,
+        })
+        .expect("an Expertise prompt at level 2");
+    // The Ranger's three and the Soldier's two
+    assert_eq!(
+        offered,
+        [
+            Skill::Athletics,
+            Skill::Intimidation,
+            Skill::Perception,
+            Skill::Stealth,
+            Skill::Survival
+        ]
+        .into()
+    );
+
+    // A skill she is not proficient in is refused
+    let fighting_style = LevelUpDecision::single_choice_with_id(
+        "choice.fighting_style",
+        ChoiceItem::Feat("feat.fighting_style.archery".into()),
+    );
+    session
+        .advance(&mut scenario.engine_state, &fighting_style)
+        .unwrap();
+    assert!(
+        session
+            .advance(
+                &mut scenario.engine_state,
+                &LevelUpDecision::SkillProficiency([Skill::Arcana].into()),
+            )
+            .is_err()
+    );
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &LevelUpDecision::SkillProficiency([Skill::Stealth].into()),
+        )
+        .unwrap();
+    assert_eq!(
+        skill_level(&scenario, Skill::Stealth),
+        Some(ProficiencyLevel::Expertise)
+    );
 }
 
 #[test]

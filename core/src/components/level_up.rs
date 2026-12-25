@@ -181,6 +181,12 @@ pub enum LevelUpPrompt {
         skills: HashSet<Skill>,
         choices: u8,
         source: ModifierSource,
+        /// Expertise in the picks instead of proficiency (Deft Explorer, the Rogue's
+        /// and the Bard's Expertise): only skills the creature is proficient in and
+        /// has no Expertise in. A level-up session fills `skills` with them each time
+        /// the prompt is asked, so the registry leaves it empty
+        #[serde(default)]
+        expertise: bool,
     },
     ReplaceSpells {
         spells: Vec<SpellId>,
@@ -194,7 +200,14 @@ impl LevelUpPrompt {
         match self {
             LevelUpPrompt::Choice(spec) => spec.priority(),
             LevelUpPrompt::AbilityScores(_, _) => 4,
-            LevelUpPrompt::SkillProficiency { .. } => 5,
+            // Expertise after the skill proficiencies of the same level
+            LevelUpPrompt::SkillProficiency { expertise, .. } => {
+                if *expertise {
+                    6
+                } else {
+                    5
+                }
+            }
             LevelUpPrompt::ReplaceSpells { .. } => 7,
             LevelUpPrompt::AbilityScoreImprovement { .. } => 8,
         }
@@ -373,8 +386,12 @@ impl Display for LevelUpPrompt {
             LevelUpPrompt::AbilityScoreImprovement { .. } => {
                 write!(f, "Ability Score Improvement")
             }
-            LevelUpPrompt::SkillProficiency { .. } => {
-                write!(f, "Skill Proficiency")
+            LevelUpPrompt::SkillProficiency { expertise, .. } => {
+                if *expertise {
+                    write!(f, "Expertise")
+                } else {
+                    write!(f, "Skill Proficiency")
+                }
             }
             LevelUpPrompt::ReplaceSpells { .. } => {
                 write!(f, "Replace Spells")
