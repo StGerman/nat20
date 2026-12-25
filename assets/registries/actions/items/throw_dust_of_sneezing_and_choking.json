@@ -1,0 +1,91 @@
+{
+    "id": "nat20_core::action.item.throw_dust_of_sneezing_and_choking",
+    "description": "As a Utilize action, you throw the dust into the air, forcing yourself and every creature in a 30-foot Emanation originating from you to make a DC 15 Constitution saving throw. Constructs, Elementals, Oozes, Plants, and Undead succeed on the save automatically. On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition. It repeats the save at the end of each of its turns, ending the effect on itself on a success.",
+    "summary": "Throw it into the air: you and every creature within 30 feet make a Constitution saving throw or sneeze helplessly until a later save succeeds.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Sneezing and Choking. The Utilize action is the Action. The thrower is in its own Emanation (no not_self). The five creature types that succeed automatically are not targets. The Incapacitated condition is repeated at the end of each of the creature's turns, as the Pipes of Haunting's fear is; with no end in the SRD, the effect lasts at most 1 hour.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "15;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.incapacitated",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    },
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.dust_of_sneezing_and_choking"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "30 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "creature_types": [
+                    "construct",
+                    "elemental",
+                    "ooze",
+                    "plant",
+                    "undead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

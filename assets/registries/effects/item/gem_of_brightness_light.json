@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.item.gem_of_brightness_light",
+    "kind": "buff",
+    "stacking_policy": "replace",
+    "description": "A shining Gem of Brightness: Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gem of Brightness, first command word.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 30,
+                "dim_feet": 30
+            }
+        }
+    ]
+}

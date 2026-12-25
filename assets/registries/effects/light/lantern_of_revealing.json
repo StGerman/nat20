@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.light.lantern_of_revealing",
+    "kind": "buff",
+    "stacking_policy": "replace",
+    "description": "A lit Lantern of Revealing: Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Lantern of Revealing.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 30,
+                "dim_feet": 30
+            }
+        }
+    ]
+}

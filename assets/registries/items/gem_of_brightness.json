@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gem of Brightness, Wondrous Item, Uncommon. Core has no slot for holding it, so it works while carried (`carried`). Its 50 charges never come back; they are one count for the item id across the game (systems::charges, nat20-table decision 0154 C). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.gem_of_brightness",
+        "name": "Gem of Brightness",
+        "description": "A prism that answers three command words: one makes it shine like a lantern, one fires a beam that can blind a creature, and one makes it flare and blind everyone in front of you. It holds 50 charges and gains none back.",
+        "weight": "0 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 50
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.gem_of_brightness_light",
+        "nat20_core::action.item.gem_of_brightness_beam",
+        "nat20_core::action.item.gem_of_brightness_flare"
+    ]
+}

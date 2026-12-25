@@ -1,0 +1,11 @@
+{
+    "source": "Lantern of Revealing",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.lantern_of_revealing: rarity",
+        "While lit, this hooded lantern burns for 6 hours on 1 pint of oil, shedding Bright Light in a 30-foot radius and Dim Light for an additional 30 feet": "nat20_core::action.item.light_lantern_of_revealing: uses up a flask of Oil, nat20_core::effect.light.lantern_of_revealing for 6 hours"
+    },
+    "dropped": {
+        "Invisible creatures and objects are visible as long as they are in the lantern's Bright Light": "core has no Invisible condition yet: what the light shows is the Narrator's",
+        "You can take a Utilize action to lower the hood, reducing the lantern's light to Dim Light in a 5-foot radius": "no hood: core's Hooded Lantern has none either"
+    }
+}
