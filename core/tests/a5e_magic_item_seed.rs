@@ -46,9 +46,9 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("ivory_knights", "ITM-17: New trades' Message cantrip"),
-    ("perfume_vile", "ITM-17: Wings' zones"),
-    ("skeleton_key", "ITM-17: New trades' Knock spell"),
+    ("ivory_knights", "ITM-19: the Message cantrip"),
+    ("perfume_vile", "ITM-15: Wings' zones"),
+    ("skeleton_key", "ITM-19: the Knock spell"),
 ];
 
 /// A row whose items are a family: the prefix its members' ids share
