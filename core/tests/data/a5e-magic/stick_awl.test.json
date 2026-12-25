@@ -1,0 +1,10 @@
+{
+    "source": "Stick Awl",
+    "carried": {
+        "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.stick_awl: rarity and value",
+        "When used as a weapon, this awl is treated as a magical dagger that deals 1 piercing damage": "a weapon made from the Dagger (`base`) that deals a flat 1 Piercing with no modifier (`damage_bonus` 0)"
+    },
+    "dropped": {
+        "When you hit an object with a melee attack using the awl, you can speak the awl's command word to puncture the object": "the Narrator's, and the awl is gone: core attacks no objects"
+    }
+}

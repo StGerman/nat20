@@ -1,0 +1,13 @@
+{
+    "source": "Jarred Brain",
+    "carried": {
+        "Wondrous item, common (cost 75 gp)": "nat20_core::item.jarred_brain: kind `carried`, rarity and value",
+        "You can use an action to gain a flash of insight by shocking your own mind with the jar's electrodes, taking 1d6 lightning damage": "nat20_core::action.item.shock_with_jarred_brain: the Action, 1d6 Lightning to the user",
+        "You gain 5 expertise dice to use on Intelligence checks made in the next minute": "nat20_core::effect.item.jarred_brain for 1 minute: Advantage on every Intelligence skill, so on a plain Intelligence check too (nat20-table DAT-12)",
+        "it cannot be used in this way again for the next 24 hours": "one charge regained in full at dawn"
+    },
+    "dropped": {
+        "either individually or up to as many as 3 at a time": "Advantage for the minute takes the place of the five dice",
+        "the brain can be wired up directly to the mind of another creature": "core has no Augury spell"
+    }
+}

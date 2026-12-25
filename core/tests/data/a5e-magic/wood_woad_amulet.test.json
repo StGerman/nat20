@@ -1,0 +1,13 @@
+{
+    "source": "Wood Woad Amulet",
+    "carried": {
+        "Wondrous item, common (requires attunement, cost 90 gp)": "nat20_core::item.wood_woad_amulet: kind `amulet`, rarity, attunement and value",
+        "As an action, you can hold the amulet to your ear and let its whispers guide you": "nat20_core::action.item.listen_to_wood_woad_amulet: the Action, 1 charge",
+        "You gain an expertise die to one ability check you make in the next minute": "nat20_core::effect.item.wood_woad_whispers for 1 minute: +1d4 on the next ability check, which ends it",
+        "Once you use this property, it can't be used again until the next dusk": "one charge regained in full at dawn, not dusk (nat20-table DAT-12)"
+    },
+    "dropped": {
+        "You can roll the expertise die before or after making the ability check": "the die is added to the check",
+        "when you make an attack roll, ability check, or saving throw, you can use a reaction to crush the amulet to gain the woad's blessing": "not in core yet: ITM-17's second part"
+    }
+}

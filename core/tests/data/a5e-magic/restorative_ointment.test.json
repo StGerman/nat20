@@ -1,0 +1,13 @@
+{
+    "source": "Restorative Ointment",
+    "carried": {
+        "Wondrous item, uncommon (cost 250 gp)": "nat20_core::item.restorative_ointment: rarity; one dose is one item, 70 GP (the jar's 250 GP over its doses)",
+        "This glass jar holds 1d4 + 1 doses": "rolled when the jar is found: that many items (nat20-table DAT-12)",
+        "You can use an action to swallow or apply one dose of the ointment": "nat20_core::action.item.apply_restorative_ointment: the Bonus Action a 2024 potion takes, on the user or a creature within 5 feet",
+        "The creature that receives the ointment regains 2d8 + 2 hit points": "the action's healing 2d8 + 2",
+        "The ointment also removes any poisons": "the action ends the Poisoned condition"
+    },
+    "dropped": {
+        "or diseases currently affecting the creature": "core has no diseases"
+    }
+}

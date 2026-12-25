@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::action.item.shock_with_jarred_brain",
+    "description": "You shock your own mind with the Jarred Brain's electrodes, taking 1d6 Lightning damage. For the next minute you have Advantage on Intelligence checks. You can't do so again until the next dawn.",
+    "summary": "Shock yourself with its electrodes: 1d6 Lightning damage to you, then Advantage on Intelligence checks for a minute. Once a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Jarred Brain. The action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d6;lightning"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.jarred_brain",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.jarred_brain"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

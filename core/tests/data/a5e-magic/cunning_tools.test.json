@@ -1,0 +1,11 @@
+{
+    "source": "Cunning Tools",
+    "carried": {
+        "Wondrous item, uncommon (cost 250 gp)": "nat20_core::item.cunning_tools: rarity and value",
+        "While using these thieves' tools you are proficient with them": "the tool's `base` Thieves' Tools (a proficiency with them counts) and `proficient` (systems::tools::tool_proficiency)",
+        "you gain an expertise die on checks made to pick locks or disable devices such as traps": "`check_bonus` 1d4 on every check made with them (an expertise die is a 1d4, nat20-table DAT-12)"
+    },
+    "dropped": {
+        "these thieves' tools fold down into a single smooth rosewood handle that appears to be a finely polished piece of wood, and you gain an expertise die on checks made to conceal them": "the Narrator's: core has no check to hide an item"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tailored Suit of Armor. Armor (padded leather), common (requires attunement). The A5ESRD's padded leather is SRD 5.2.1's Padded Armor here (`base`), with its AC and Disadvantage on Stealth. The illusion of a fine suit or dress, and the DC 10 Investigation to see through it by touch, are the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.tailored_suit_of_armor",
+        "name": "Tailored Suit of Armor",
+        "description": "Padded armor glamoured to look like a finely tailored suit or dress, as long as no one handles it.",
+        "weight": "8 lb",
+        "value": "80 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "base": "nat20_core::item.padded_armor"
+    },
+    "armor_type": "light",
+    "armor_class": 11,
+    "dexterity_bonus": "unlimited",
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

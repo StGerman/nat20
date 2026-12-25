@@ -1,0 +1,52 @@
+{
+    "id": "nat20_core::action.item.apply_restorative_ointment",
+    "description": "As a Bonus Action, you swallow a dose of Restorative Ointment or apply it to a creature within 5 feet of yourself. The creature regains 2d8 + 2 Hit Points, and its Poisoned condition ends.",
+    "summary": "Swallow it, or rub it into a creature within 5 feet: it regains 2d8 + 2 Hit Points and is no longer Poisoned.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Restorative Ointment. The A5E action is the 2024 potion's Bonus Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "2d8 + 2"
+                            },
+                            {
+                                "end_condition": "nat20_core::effect.condition.poisoned"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.restorative_ointment"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

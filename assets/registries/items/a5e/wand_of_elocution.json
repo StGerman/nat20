@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Elocution. Wand, uncommon. A wand works while held: core has no hand for it, so it works carried. Its 5 charges are one count for the item id (nat20-table decision 0154 C). The expertise die is a 1d4 (DAT-12), on all Performance, not only Performance to speak before a crowd. A beast given speech is not offered: core has no language for it to speak.",
+    "item": {
+        "id": "nat20_core::item.wand_of_elocution",
+        "name": "Wand of Elocution",
+        "description": "A wand that lends a silver tongue. It holds five charges and regains 1d4 + 1 of them each dawn; one charge, touched to a willing person, gives them 1d4 on Deception, Intimidation, Performance and Persuasion checks for an hour. Spend its last charge and it may burst into a din of voices and go quiet for good.",
+        "weight": "1 lb",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 5,
+            "regain_at_dawn": "1d4 + 1",
+            "last_charge_destroyed_on": 1
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.touch_with_wand_of_elocution"
+    ]
+}

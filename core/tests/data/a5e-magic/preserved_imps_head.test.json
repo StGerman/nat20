@@ -1,0 +1,11 @@
+{
+    "source": "Preserved Imp's Head",
+    "carried": {
+        "Wondrous item, common (cost 35 gp)": "nat20_core::item.preserved_imps_head: kind `carried`, rarity and value",
+        "As an action, you can direct the head at a creature you can see within 60 feet": "nat20_core::action.item.point_preserved_imps_head: the Action, one seen creature within 60 feet",
+        "The target makes a DC 13 Dexterity saving throw, taking 2d10 fire damage on a failure or half damage on a success": "the action's `13;dexterity` save and 2d10 Fire, half on a success"
+    },
+    "dropped": {
+        "This Tiny fiend's head mumbles and shakes whenever it is within 60 feet of an active magical portal": "the Narrator's"
+    }
+}

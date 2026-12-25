@@ -2,7 +2,8 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::components::{
-    ability::Ability, id::ItemId, items::item::Item, proficiency::BinaryProficiencyMap,
+    ability::Ability, dice::DiceSet, id::ItemId, items::item::Item,
+    proficiency::BinaryProficiencyMap,
 };
 
 /// A tool (SRD 5.2.1, Equipment, Tools): a set of instruments for making some
@@ -20,6 +21,14 @@ pub struct ToolItem {
     /// What the Utilize action can do with the tool, each with its DC
     #[serde(default)]
     pub utilize: Vec<ToolUse>,
+    /// Whoever uses the tool is proficient with it (the A5E Cunning Tools: "While
+    /// using these thieves' tools you are proficient with them")
+    #[serde(default)]
+    pub proficient: bool,
+    /// Dice added to every ability check made with the tool (the Cunning Tools'
+    /// expertise die, a 1d4 here)
+    #[serde(default)]
+    pub check_bonus: Option<DiceSet>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, JsonSchema)]

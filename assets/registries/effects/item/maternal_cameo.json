@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.maternal_cameo",
+    "kind": "buff",
+    "description": "Maternal Cameo: add 1d4 to saving throws to avoid or end the Frightened condition.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Maternal Cameo.",
+    "on_saving_throw": [
+        {
+            "modifier": "+1d4",
+            "against": "frightened"
+        }
+    ]
+}

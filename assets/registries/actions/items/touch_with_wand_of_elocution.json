@@ -1,0 +1,66 @@
+{
+    "id": "nat20_core::action.item.touch_with_wand_of_elocution",
+    "description": "You expend 1 charge of the Wand of Elocution and touch it to one willing Humanoid. For the next hour it adds 1d4 to Charisma (Deception), Charisma (Intimidation), Charisma (Performance) and Charisma (Persuasion) checks.",
+    "summary": "Spend a charge and touch a willing person: for an hour they add 1d4 to Deception, Intimidation, Performance and Persuasion checks.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Elocution. The action is the Action. Willing is the Narrator's to tell.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.wand_of_elocution",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.wand_of_elocution"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "creature_types": [
+                    "humanoid"
+                ]
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

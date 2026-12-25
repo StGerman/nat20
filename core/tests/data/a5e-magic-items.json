@@ -1,0 +1,182 @@
+{
+    "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Enchanted Items chapter (a5e_srd_18_enchanted_items.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
+    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
+    "items": [
+        {
+            "name": "Box of Bees",
+            "id": "box_of_bees",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "110 GP"
+        },
+        {
+            "name": "Bubble Wand",
+            "id": "bubble_wand",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "120 GP"
+        },
+        {
+            "name": "Cantrip Wand",
+            "id": "cantrip_wand",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP"
+        },
+        {
+            "name": "Cunning Tools",
+            "id": "cunning_tools",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "250 GP"
+        },
+        {
+            "name": "Draconic Diorama",
+            "id": "draconic_diorama",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "45 GP"
+        },
+        {
+            "name": "Enchanted Music Sheet",
+            "id": "enchanted_music_sheet",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "55 GP"
+        },
+        {
+            "name": "Figurine of Shared Affliction",
+            "id": "figurine_of_shared_affliction",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "500 GP"
+        },
+        {
+            "name": "Flask of Inebriation",
+            "id": "flask_of_inebriation",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "90 GP"
+        },
+        {
+            "name": "Inspiring Pahu",
+            "id": "inspiring_pahu",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "140 GP"
+        },
+        {
+            "name": "Ivory Knights",
+            "id": "ivory_knights",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP"
+        },
+        {
+            "name": "Jarred Brain",
+            "id": "jarred_brain",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "75 GP"
+        },
+        {
+            "name": "Lucky Halfling Foot",
+            "id": "lucky_halfling_foot",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "115 GP"
+        },
+        {
+            "name": "Luminescent Gum",
+            "id": "luminescent_gum",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "200 GP"
+        },
+        {
+            "name": "Maternal Cameo",
+            "id": "maternal_cameo",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "90 GP"
+        },
+        {
+            "name": "Perfume Vile",
+            "id": "perfume_vile",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "120 GP"
+        },
+        {
+            "name": "Preserved Imp's Head",
+            "id": "preserved_imps_head",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "35 GP"
+        },
+        {
+            "name": "Restorative Ointment",
+            "id": "restorative_ointment",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "250 GP",
+            "item_value": "70 GP"
+        },
+        {
+            "name": "Satyr Boots",
+            "id": "satyr_boots",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "110 GP"
+        },
+        {
+            "name": "Skeleton Key",
+            "id": "skeleton_key",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "145 GP"
+        },
+        {
+            "name": "Spindle of Spinning",
+            "id": "spindle_of_spinning",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "300 GP"
+        },
+        {
+            "name": "Stick Awl",
+            "id": "stick_awl",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP"
+        },
+        {
+            "name": "Tailored Suit of Armor",
+            "id": "tailored_suit_of_armor",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "80 GP"
+        },
+        {
+            "name": "Unliving Rune",
+            "id": "unliving_rune",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "75 GP"
+        },
+        {
+            "name": "Wand of Elocution",
+            "id": "wand_of_elocution",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP"
+        },
+        {
+            "name": "Wood Woad Amulet",
+            "id": "wood_woad_amulet",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "90 GP"
+        }
+    ]
+}

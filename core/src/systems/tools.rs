@@ -11,8 +11,8 @@ use crate::{
             inventory::ItemInstance,
             tool::{ToolItem, ToolProficiencyMap},
         },
-        modifier::ModifierSource,
-        proficiency::Proficiency,
+        modifier::{Modifiable as _, ModifierSource},
+        proficiency::{Proficiency, ProficiencyLevel},
     },
     engine::{
         engine_state::EngineState,
@@ -33,12 +33,33 @@ pub enum ToolCheckError {
     NotAnAbilityCheck,
 }
 
-/// The creature's proficiency with the tool, if it has one
+/// The creature's proficiency with the tool, if it has one. A tool made from
+/// another (`item.base`: the A5E Cunning Tools are Thieves' Tools) takes the
+/// proficiency the creature has with that one, and a tool that makes its user
+/// proficient (`proficient`) gives at least that
 pub fn tool_proficiency(world: &World, entity: Entity, tool: &ItemId) -> Option<Proficiency> {
-    world
-        .get::<&ToolProficiencyMap>(entity)
-        .ok()
-        .and_then(|map| map.proficiency(tool))
+    let own = |id: &ItemId| {
+        world
+            .get::<&ToolProficiencyMap>(entity)
+            .ok()
+            .and_then(|map| map.proficiency(id))
+    };
+    if let Some(proficiency) = own(tool) {
+        return Some(proficiency);
+    }
+    let made_from = self::tool(tool);
+    made_from
+        .as_ref()
+        .and_then(|made_from| made_from.item.base.as_ref())
+        .and_then(own)
+        .or_else(|| {
+            made_from.filter(|tool| tool.proficient).map(|_| {
+                Proficiency::new(
+                    ProficiencyLevel::Proficient,
+                    ModifierSource::Item(tool.clone()),
+                )
+            })
+        })
 }
 
 /// Whether the creature is proficient with the tool
@@ -109,6 +130,9 @@ pub fn check_no_event(
             *proficiency.level(),
             ModifierSource::Item(tool_id.clone()),
         ));
+    }
+    if let Some(bonus) = tool.check_bonus {
+        check.add_modifier(ModifierSource::Item(tool_id.clone()), bonus);
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);

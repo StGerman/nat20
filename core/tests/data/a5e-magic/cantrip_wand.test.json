@@ -1,0 +1,12 @@
+{
+    "source": "Cantrip Wand",
+    "carried": {
+        "Wand, uncommon (cost 500 gp)": "the family nat20_core::item.cantrip_wand_<cantrip>, rarity and value, written by gen_cantrip_wands.py",
+        "allows you to cast one additional cantrip as if you knew it, as long as it is on your spell list": "the wand's one `spells` entry at level 0, no charges, `spell_list_only` (systems::item_spells)",
+        "Each cantrip wand has a cantrip imbued within it upon creation, and will be known by its name (such as a fire bolt wand or light wand)": "one wand per cantrip in the spell registry, named Cantrip Wand (<cantrip>)"
+    },
+    "dropped": {
+        "This wand can be used as a spellcasting focus": "core's foci are their own items; the wand is not one of them",
+        "Other implements exist for the storing of cantrips from other classes (like cantrip holy symbols or cantrip instruments)": "the wand alone; the others are the Narrator's"
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::effect.item.jarred_brain",
+    "kind": "buff",
+    "description": "Jarred Brain: Advantage on Intelligence checks.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Jarred Brain. Every Intelligence skill, so a plain Intelligence check too.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "arcana advantage"
+        },
+        {
+            "skill": "history advantage"
+        },
+        {
+            "skill": "investigation advantage"
+        },
+        {
+            "skill": "nature advantage"
+        },
+        {
+            "skill": "religion advantage"
+        }
+    ]
+}

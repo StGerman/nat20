@@ -1,0 +1,14 @@
+{
+    "source": "Wand of Elocution",
+    "carried": {
+        "Wand, uncommon (cost 500 gp)": "nat20_core::item.wand_of_elocution: kind `carried`, rarity and value",
+        "This wand has 5 charges and regains 1d4 + 1 expended charges at dawn": "the item's `charges`",
+        "you can use an action to expend 1 charge and touch it to one willing beast or humanoid": "nat20_core::action.item.touch_with_wand_of_elocution: the Action, 1 charge, a Humanoid within 5 feet",
+        "for the next hour it gains an expertise die on Deception, Intimidation, and Persuasion checks, as well as on Performance checks made to act, orate, or otherwise speak in front of a crowd": "nat20_core::effect.item.wand_of_elocution for 1 hour: +1d4 on Deception, Intimidation, Performance and Persuasion",
+        "When the last charge is expended, roll a d20. On a 1": "`last_charge_destroyed_on` 1"
+    },
+    "dropped": {
+        "If the target is a beast, it gains the ability to speak one language you know for the next hour": "core has no language for a beast to speak: a beast is not offered",
+        "the wand emits a cacophony of voices and animal noises audible within 100 feet for 1 minute": "the Narrator's, as the wand is lost"
+    }
+}

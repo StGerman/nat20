@@ -749,6 +749,18 @@
                         "charisma"
                     ]
                 },
+                "check_bonus": {
+                    "description": "Dice added to every ability check made with the tool (the Cunning Tools'\nexpertise die, a 1d4 here)",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "default": null,
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
                 "group": {
                     "description": "The category the tool belongs to, for a feature that grants \"one kind of\"\nit; none for a tool of its own (Thieves' Tools, a Disguise Kit)",
                     "anyOf": [
@@ -762,6 +774,11 @@
                 },
                 "item": {
                     "$ref": "#/definitions/ItemDefinition"
+                },
+                "proficient": {
+                    "description": "Whoever uses the tool is proficient with it (the A5E Cunning Tools: \"While\nusing these thieves' tools you are proficient with them\")",
+                    "type": "boolean",
+                    "default": false
                 },
                 "utilize": {
                     "description": "What the Utilize action can do with the tool, each with its DC",
