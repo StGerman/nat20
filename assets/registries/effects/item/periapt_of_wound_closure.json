@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.item.periapt_of_wound_closure",
+    "kind": "buff",
+    "description": "Periapt of Wound Closure: a Death Saving Throw of 9 or lower counts as a 10, and a spent Hit Point Die restores twice the Hit Points.",
+    "modifiers": [
+        {
+            "double_hit_point_dice_healing": true
+        }
+    ],
+    "on_saving_throw": [
+        {
+            "kind": "death",
+            "minimum_roll": 10
+        }
+    ]
+}

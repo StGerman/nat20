@@ -1,0 +1,9 @@
+{
+    "source": "Periapt of Wound Closure",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.periapt_of_wound_closure: amulet slot, rarity and `attunement: any`",
+        "Life Preservation. Whenever you make a Death Saving Throw, you can change a roll of 9 or lower to a 10, turning a failed save into a successful one": "nat20_core::effect.item.periapt_of_wound_closure `on_saving_throw` `minimum_roll: 10` for `death` (D20CheckResult::raise_roll_to, the face rolled kept in `raised_from`); always taken, since it only helps",
+        "Natural Healing Boost. Whenever you roll a Hit Point Die to regain Hit Points, double the number of Hit Points it restores": "its `double_hit_point_dice_healing` (HitPointDice doubling), read by systems::health::spend_hit_point_die"
+    },
+    "dropped": {}
+}

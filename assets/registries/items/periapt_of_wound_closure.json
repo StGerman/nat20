@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Periapt of Wound Closure. Wondrous Item, Uncommon (Requires Attunement). Worn in the amulet slot by a creature attuned to it. \"You can change a roll of 9 or lower to a 10\" is always taken, since it only helps. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.periapt_of_wound_closure",
+        "name": "Periapt of Wound Closure",
+        "description": "A pendant of red stone bound in silver: while you wear it and are attuned to it, you hold on when you are dying, and your wounds close twice as fast when you rest.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "amulet",
+    "effects": [
+        "nat20_core::effect.item.periapt_of_wound_closure"
+    ]
+}
