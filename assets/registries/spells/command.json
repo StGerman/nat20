@@ -19,6 +19,29 @@
                         "narrated": true,
                         "delivery": "immediate"
                     }
+                },
+                {
+                    "requires": "success",
+                    "targets": "inherited",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.command",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
                 }
             ],
             "variants": [

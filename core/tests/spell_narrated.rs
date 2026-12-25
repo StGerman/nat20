@@ -1,5 +1,7 @@
 //! A narrated spell: the engine records the cast and resolves any condition, but
 //! the effect is told, not modelled (Prestidigitation's sparks, a warmed cup).
+//! One that lasts leaves an effect named for the spell while it lasts, with no
+//! rule, so whoever tells the story finds it on the record (N1, N2).
 
 use nat20_core::{
     components::{
@@ -9,7 +11,7 @@ use nat20_core::{
             ActionResult, ActionResultComponent, NarratedResult, PayloadDelivery,
         },
         d20::{D20CheckKind, D20CheckOutcome},
-        health::life_state::LifeStateChange,
+        health::{hit_points::HitPoints, life_state::LifeStateChange},
         id::{ResourceId, SpeciesId, SpellId},
         saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
@@ -24,6 +26,7 @@ use rstest::rstest;
 const PRESTIDIGITATION: &str = "nat20_core::spell.prestidigitation";
 const COMMAND: &str = "nat20_core::spell.command";
 const PRONE: &str = "nat20_core::effect.condition.prone";
+const COMMANDED: &str = "nat20_core::effect.spell.command";
 
 fn id<T: std::str::FromStr>(id: &str) -> T
 where
@@ -168,16 +171,31 @@ fn a_narrated_phase_records_its_saving_throw(#[case] save: D20CheckOutcome, #[ca
         .perform();
 
     let results = narrated_results(&scenario, "caster", "action.command");
-    assert_eq!(results.len(), 1);
-    let [ActionResultComponent::Narrated(narrated)] = results[0].components.as_slice() else {
-        panic!("Expected one narrated result: {:?}", results[0].components);
+    let narrated: Vec<_> = results
+        .iter()
+        .filter(|result| {
+            matches!(
+                result.components.as_slice(),
+                [ActionResultComponent::Narrated(_)]
+            )
+        })
+        .collect();
+    assert_eq!(narrated.len(), 1, "{results:#?}");
+    let [ActionResultComponent::Narrated(told)] = narrated[0].components.as_slice() else {
+        unreachable!()
     };
     assert!(matches!(
-        narrated.resolution,
+        told.resolution,
         ActionConditionResolution::Conditional { .. }
     ));
-    assert_eq!(results[0].resolution().is_success(), obeys);
+    assert_eq!(narrated[0].resolution().is_success(), obeys);
     scenario.probe("goblin").assert_no_effect(PRONE);
+    // The command it obeys is on its record until the end of its next turn
+    assert_eq!(scenario.probe("goblin").has_effect(COMMANDED), obeys);
+    if obeys {
+        scenario.probe("goblin").end_turn();
+        scenario.probe("goblin").assert_no_effect(COMMANDED);
+    }
 }
 
 #[rstest]
@@ -284,4 +302,155 @@ fn mending_touches_a_creature_within_5_feet() {
         results[0].components.as_slice(),
         [ActionResultComponent::Narrated(_)]
     ));
+}
+
+fn caster() -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("caster", "hero.fighter")
+        .level(1)
+        .spawn();
+    scenario
+}
+
+fn hit_points(scenario: &Scenario) -> u32 {
+    systems::helpers::get_component::<HitPoints>(
+        &scenario.engine_state.world,
+        scenario.entity("caster"),
+    )
+    .current()
+}
+
+fn effect_count(scenario: &Scenario, handle: &str) -> usize {
+    systems::effects::effects(&scenario.engine_state.world, scenario.entity(handle))
+        .effects
+        .len()
+}
+
+/// Casts `spell` (with `variant`, if any) on the caster herself
+fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) {
+    grant(
+        scenario,
+        "caster",
+        &format!("nat20_core::spell.{spell}"),
+        level,
+    );
+    let action = format!("action.{spell}");
+    let mut probe = scenario.probe("caster");
+    let mut act = probe.act(action.as_str());
+    if let Some(variant) = variant {
+        act = act.variant(variant);
+    }
+    act.perform();
+}
+
+/// N1 and N2: a narrated spell that lasts leaves one effect named for it on its
+/// caster and changes nothing else of hers
+#[rstest]
+#[case("dancing_lights", 0, None, "effect.spell.dancing_lights")]
+#[case("darkness", 2, None, "effect.spell.darkness")]
+#[case("detect_magic", 1, None, "effect.spell.detect_magic")]
+#[case("minor_illusion", 0, None, "effect.spell.minor_illusion")]
+#[case("pass_without_trace", 2, None, "effect.spell.pass_without_trace")]
+#[case("speak_with_animals", 1, None, "effect.spell.speak_with_animals")]
+#[case("unseen_servant", 1, None, "effect.spell.unseen_servant")]
+#[case(
+    "thaumaturgy",
+    0,
+    Some("variant.thaumaturgy.altered_eyes"),
+    "effect.spell.thaumaturgy.altered_eyes"
+)]
+#[case(
+    "thaumaturgy",
+    0,
+    Some("variant.thaumaturgy.fire_play"),
+    "effect.spell.thaumaturgy.fire_play"
+)]
+#[case(
+    "thaumaturgy",
+    0,
+    Some("variant.thaumaturgy.tremors"),
+    "effect.spell.thaumaturgy.tremors"
+)]
+fn a_narrated_spell_that_lasts_leaves_its_named_effect(
+    #[case] spell: &str,
+    #[case] level: u8,
+    #[case] variant: Option<&str>,
+    #[case] effect: &str,
+) {
+    let mut scenario = caster();
+    let before = hit_points(&scenario);
+    let effects = effect_count(&scenario, "caster");
+    cast(&mut scenario, spell, level, variant);
+
+    scenario.probe("caster").assert_effect(effect);
+    assert_eq!(effect_count(&scenario, "caster"), effects + 1);
+    assert_eq!(hit_points(&scenario), before);
+    // Still a told spell: its narrated result is on the record
+    let results = narrated_results(&scenario, "caster", &format!("action.{spell}"));
+    assert!(
+        results.iter().any(|result| matches!(
+            result.components.as_slice(),
+            [ActionResultComponent::Narrated(_)]
+        )),
+        "{results:#?}"
+    );
+}
+
+/// A narrated spell over in its casting leaves nothing on the record
+#[rstest]
+#[case("druidcraft", None)]
+#[case("mending", None)]
+#[case("prestidigitation", None)]
+#[case("thaumaturgy", Some("variant.thaumaturgy.invisible_hand"))]
+#[case("thaumaturgy", Some("variant.thaumaturgy.phantom_sound"))]
+fn a_narrated_spell_over_at_once_leaves_no_effect(
+    #[case] spell: &str,
+    #[case] variant: Option<&str>,
+) {
+    let mut scenario = caster();
+    let effects = effect_count(&scenario, "caster");
+    grant(
+        &mut scenario,
+        "caster",
+        &format!("nat20_core::spell.{spell}"),
+        0,
+    );
+    let action = format!("action.{spell}");
+    let mut probe = scenario.probe("caster");
+    let mut act = probe.act(action.as_str());
+    if let Some(variant) = variant {
+        act = act.variant(variant);
+    }
+    // Mending and Prestidigitation touch a creature or an object; the others
+    // are cast on the caster
+    if matches!(spell, "mending" | "prestidigitation") {
+        act = act.target_entity("caster");
+    }
+    act.perform();
+    assert_eq!(effect_count(&scenario, "caster"), effects);
+}
+
+/// The effect ends with the spell's duration
+#[test]
+fn speak_with_animals_ends_after_10_minutes() {
+    let mut scenario = caster();
+    cast(&mut scenario, "speak_with_animals", 1, None);
+    const SPEAKING: &str = "effect.spell.speak_with_animals";
+    scenario.engine_state.update(9.0 * 60.0);
+    scenario.probe("caster").assert_effect(SPEAKING);
+    scenario.engine_state.update(2.0 * 60.0);
+    scenario.probe("caster").assert_no_effect(SPEAKING);
+}
+
+/// And with the caster's Concentration
+#[test]
+fn detect_magic_ends_with_concentration() {
+    let mut scenario = caster();
+    cast(&mut scenario, "detect_magic", 1, None);
+    const SENSING: &str = "effect.spell.detect_magic";
+    scenario.probe("caster").assert_effect(SENSING);
+    let entity = scenario.entity("caster");
+    systems::spells::break_concentration(&mut scenario.engine_state, entity);
+    scenario.probe("caster").assert_no_effect(SENSING);
 }
