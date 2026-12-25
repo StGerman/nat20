@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::subclass.ranger.hunter",
+    "_comment": "SRD 5.2.1 Hunter, level 3. Horde Breaker, the other Hunter's Prey option, and changing the option at a Short or Long Rest are not built yet.",
+    "base": {
+        "effects_by_level": {
+            "3": [
+                "nat20_core::effect.ranger.hunter.hunters_lore"
+            ]
+        },
+        "prompts_by_level": {
+            "3": [
+                {
+                    "choice": {
+                        "id": "choice.hunters_prey",
+                        "label": "Hunter's Prey",
+                        "options": [
+                            {
+                                "effect": "nat20_core::effect.ranger.hunter.colossus_slayer"
+                            }
+                        ],
+                        "picks": 1,
+                        "allow_duplicates": false
+                    }
+                }
+            ]
+        }
+    }
+}

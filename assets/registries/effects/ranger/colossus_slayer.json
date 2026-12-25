@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.ranger.hunter.colossus_slayer",
+    "kind": "buff",
+    "description": "Your tenacity can wear down even the most resilient foes. When you hit a creature with a weapon, the weapon deals an extra 1d8 damage to the target if it's missing any of its Hit Points. You can deal this extra damage only once per turn.",
+    "pre_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.ranger.colossus_slayer"
+        }
+    ]
+}

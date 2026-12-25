@@ -29,14 +29,6 @@ enum ClassIdentifier {
 }
 
 impl ClassIdentifier {
-    /// The class itself, or the class a subclass belongs to
-    fn class_id(&self) -> ClassId {
-        match self {
-            ClassIdentifier::Class(class_id) => class_id.clone(),
-            ClassIdentifier::Subclass(subclass_id) => subclass_class_id(subclass_id),
-        }
-    }
-
     pub fn modifier_source(&self) -> ModifierSource {
         match self {
             ClassIdentifier::Class(class_id) => ModifierSource::Class(class_id.clone()),
@@ -122,6 +114,12 @@ pub fn increment_class_level(
         },
         new_level,
     ));
+    // After the spellbook, which holds the class's spellcasting from its first
+    // level on (Favored Enemy's Hunter's Mark at level 1)
+    prepare_always(engine_state, entity, &class.base, class_id, new_level);
+    if let Some(subclass) = subclass {
+        prepare_always(engine_state, entity, subclass.base(), class_id, new_level);
+    }
 
     // Feats need special handling since they can have prerequisites and
     // can (or can't) be repeatable.
@@ -161,13 +159,45 @@ pub fn set_subclass(
     };
     let level = character_levels.class_level(class_id).unwrap().level();
 
-    Ok(apply_class_base(
+    let prompts = apply_class_base(
         engine_state,
         entity,
         subclass.base(),
         ClassIdentifier::Subclass(subclass_id.clone()),
         level,
-    ))
+    );
+    prepare_always(engine_state, entity, subclass.base(), class_id, level);
+    Ok(prompts)
+}
+
+/// The spells `class_base` always has prepared from `level`, in the class's own
+/// spellcasting
+fn prepare_always(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    class_base: &ClassBase,
+    class_id: &ClassId,
+    level: u8,
+) {
+    let Some(spells_for_level) = class_base.spells_by_level.get(&level) else {
+        return;
+    };
+    let class_and_subclass = ClassAndSubclass {
+        class: class_id.clone(),
+        subclass: None,
+    };
+    let spellbook =
+        systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity);
+    match spellbook.class_state_mut(&class_and_subclass) {
+        Some(state) => state
+            .selections
+            .always_prepared
+            .extend(spells_for_level.iter().cloned()),
+        None => warn!(
+            "{:?} has no {} spellcasting to prepare {:?} in",
+            entity, class_and_subclass.class, spells_for_level
+        ),
+    }
 }
 
 /// The class a subclass belongs to: `subclass.<class>.<name>` is a subclass of `class.<class>`
@@ -212,26 +242,6 @@ fn apply_class_base(
             for action in actions_for_level {
                 systems::actions::add_action(&mut engine_state.world, entity, action);
             }
-        }
-    }
-
-    // Spells that are always prepared
-    if let Some(spells_for_level) = class_base.spells_by_level.get(&level) {
-        let class_and_subclass = ClassAndSubclass {
-            class: id.class_id(),
-            subclass: None,
-        };
-        let spellbook =
-            systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity);
-        match spellbook.class_state_mut(&class_and_subclass) {
-            Some(state) => state
-                .selections
-                .always_prepared
-                .extend(spells_for_level.iter().cloned()),
-            None => warn!(
-                "{:?} has no {} spellcasting to prepare {:?} in",
-                entity, class_and_subclass.class, spells_for_level
-            ),
         }
     }
 

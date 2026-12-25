@@ -1,0 +1,64 @@
+{
+    "id": "nat20_core::spell.hunters_mark_move",
+    "description": "Your quarry has dropped to 0 Hit Points while your Hunter's Mark lasts. You take a Bonus Action to move the mark to a new creature you can see within range, without expending a spell slot.",
+    "summary": "Move your Hunter's Mark to a new creature you can see within 90 feet. It costs no spell slot.",
+    "_comment": "Not the SRD's own spell: the second part of Hunter's Mark, offered by effect.spell.hunters_mark_move once the quarry drops, as Hex's move is (spell.hex_reapply). It starts its Concentration anew, up to 1 hour.",
+    "base_level": 1,
+    "school": "divination",
+    "flags": [
+        "verbal",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.hunters_mark",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "90 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

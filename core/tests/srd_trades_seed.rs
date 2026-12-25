@@ -48,7 +48,7 @@ const BOXES: &[&str] = &[
 
 /// The SRD classes core has no file for yet, each landed by its own New trades
 /// pull request.
-const AWAITED: &[&str] = &["bard", "druid", "monk", "ranger", "rogue", "sorcerer"];
+const AWAITED: &[&str] = &["bard", "druid", "monk", "rogue", "sorcerer"];
 
 /// The highest level each class's test fixture is built for.
 const FIXTURE_LEVELS: &[(&str, u8)] = &[
@@ -56,6 +56,7 @@ const FIXTURE_LEVELS: &[(&str, u8)] = &[
     ("cleric", 4),
     ("fighter", 4),
     ("paladin", 2),
+    ("ranger", 4),
     ("warlock", 4),
     ("wizard", 4),
 ];
