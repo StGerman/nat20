@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::action.item.drink_philter_of_love",
+    "description": "As a Bonus Action, you drink a Philter of Love. The next time you see a creature within 10 minutes after drinking it, you are charmed by that creature and have the Charmed condition for 1 hour.",
+    "summary": "Drink it: you are charmed for an hour by the creature you see next.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Philter of Love. Drinking a potion is a Bonus Action. The creature seen next is the action's target, one creature the drinker can see; the script lays the Charmed condition on the drinker with that creature as its source, for 1 hour (600 rounds).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.item.drink_philter_of_love"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.philter_of_love"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "120 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -40,7 +40,6 @@ const NOT_YET: &[(&str, &str)] = &[
     ("Gem of Brightness", "ITM-12"),
     ("Javelin of Lightning", "ITM-12"),
     ("Lantern of Revealing", "ITM-12"),
-    ("Philter of Love", "ITM-12"),
     ("Amulet of Proof against Detection and Location", "ITM-13"),
     ("Bag of Holding", "ITM-13"),
     ("Decanter of Endless Water", "ITM-13"),
