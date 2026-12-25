@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.ranger.favored_enemy",
+    "kind": "buff",
+    "description": "You always have the Hunter's Mark spell prepared. You can cast it a number of times without expending a spell slot, as shown in the Favored Enemy column of the Ranger Features table, and you regain all expended uses of this ability when you finish a Long Rest.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.hunters_mark",
+            "level": 1,
+            "uses": "nat20_core::resource.ranger.favored_enemy"
+        }
+    ]
+}

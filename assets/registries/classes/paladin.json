@@ -104,6 +104,7 @@
             "nat20_core::spell.command",
             "nat20_core::spell.cure_wounds",
             "nat20_core::spell.detect_magic",
+            "nat20_core::spell.detect_poison_and_disease",
             "nat20_core::spell.divine_smite",
             "nat20_core::spell.lesser_restoration",
             "nat20_core::spell.shield_of_faith"

@@ -349,9 +349,16 @@ fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) 
 /// N1 and N2: a narrated spell that lasts leaves one effect named for it on its
 /// caster and changes nothing else of hers
 #[rstest]
+#[case("alarm", 1, None, "effect.spell.alarm")]
 #[case("dancing_lights", 0, None, "effect.spell.dancing_lights")]
 #[case("darkness", 2, None, "effect.spell.darkness")]
 #[case("detect_magic", 1, None, "effect.spell.detect_magic")]
+#[case(
+    "detect_poison_and_disease",
+    1,
+    None,
+    "effect.spell.detect_poison_and_disease"
+)]
 #[case("minor_illusion", 0, None, "effect.spell.minor_illusion")]
 #[case("pass_without_trace", 2, None, "effect.spell.pass_without_trace")]
 #[case("speak_with_animals", 1, None, "effect.spell.speak_with_animals")]

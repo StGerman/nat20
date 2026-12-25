@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.ranger.hunter.hunters_lore",
+    "kind": "buff",
+    "description": "You can call on the forces of nature to reveal certain strengths and weaknesses of your prey. While a creature is marked by your Hunter's Mark, you know whether that creature has any Immunities, Resistances, or Vulnerabilities, and if the creature has any, you know what they are.",
+    "_comment": "No rule here: what the hunter knows is read from this effect and a Hunter's Mark she applied, on the creature it marks."
+}

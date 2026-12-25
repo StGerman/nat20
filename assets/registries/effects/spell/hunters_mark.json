@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.spell.hunters_mark",
+    "kind": "debuff",
+    "description": "Marked as a quarry: the one who marked it deals an extra 1d6 Force damage when they hit it with an attack roll.",
+    "pre_damage_mitigation": [
+        {
+            "script": "nat20_core::script.effect.spell.hunters_mark"
+        }
+    ],
+    "on_death": [
+        {
+            "script": "nat20_core::script.effect.spell.hunters_mark"
+        }
+    ]
+}

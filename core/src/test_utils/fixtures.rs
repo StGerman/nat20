@@ -13,8 +13,8 @@ pub mod creatures {
         use crate::{
             components::{
                 id::{
-                    BackgroundId, ClassId, FeatId, ItemId, Name, SpeciesId, SpellId, SubclassId,
-                    SubspeciesId,
+                    BackgroundId, ClassId, EffectId, FeatId, ItemId, Name, SpeciesId, SpellId,
+                    SubclassId, SubspeciesId,
                 },
                 level_up::ChoiceItem,
                 modifier::KeyedModifiable,
@@ -819,6 +819,123 @@ pub mod creatures {
                         &None,
                         vec![spell("spell.cure_wounds")],
                     ),
+                ],
+            }
+        }
+
+        /// A Hunter Ranger with the Archery style and Colossus Slayer, who prepares
+        /// Cure Wounds and Longstrider, then Detect Magic, Alarm and Speak with
+        /// Animals, and raises Dexterity at level 4. Built for levels 1 to 4.
+        pub fn ranger(levels: u8) -> CharacterTemplate {
+            let ranger = ClassId::new("nat20_core", "class.ranger");
+            let spells = |ids: &[&str]| {
+                LevelUpDecision::spells(
+                    "choice.spells",
+                    &ranger,
+                    &None,
+                    ids.iter()
+                        .map(|id| SpellId::new("nat20_core", *id))
+                        .collect(),
+                )
+            };
+            CharacterTemplate {
+                name: Name::new("Robin Ranger"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.white",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&ranger)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Perception,
+                        Skill::Stealth,
+                        Skill::Survival,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.ranger",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.studded_leather_armor")),
+                                (1, ItemId::new("nat20_core", "item.scimitar")),
+                                (1, ItemId::new("nat20_core", "item.shortsword")),
+                                (1, ItemId::new("nat20_core", "item.longbow")),
+                                (1, ItemId::new("nat20_core", "item.arrows")),
+                                (1, ItemId::new("nat20_core", "item.quiver")),
+                                (
+                                    1,
+                                    ItemId::new(
+                                        "nat20_core",
+                                        "item.druidic_focus_sprig_of_mistletoe",
+                                    ),
+                                ),
+                                (1, ItemId::new("nat20_core", "item.explorers_pack")),
+                            ],
+                            money: "7 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    spells(&["spell.cure_wounds", "spell.longstrider"]),
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.fighting_style",
+                        ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.archery")),
+                    ),
+                    spells(&["spell.detect_magic"]),
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.ranger.hunter",
+                    ))),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.hunters_prey",
+                        ChoiceItem::Effect(EffectId::new(
+                            "nat20_core",
+                            "effect.ranger.hunter.colossus_slayer",
+                        )),
+                    ),
+                    spells(&["spell.alarm"]),
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
+                        Ability::Dexterity,
+                        2,
+                    )])),
+                    spells(&["spell.speak_with_animals"]),
                 ],
             }
         }
