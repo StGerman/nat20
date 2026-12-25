@@ -1,0 +1,9 @@
+{
+    "source": "Brooch of Shielding",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.brooch_of_shielding: `carried` (core has no slot for a brooch, Things design W1), rarity and `attunement: any`",
+        "While wearing this brooch, you have Resistance to Force damage": "nat20_core::effect.item.brooch_of_shielding (`force resistance`), while carried by a creature attuned to it",
+        "and you have Immunity to damage from the Magic Missile spell": "its `post_damage_mitigation` `immune_to_spell` Magic Missile: every component of a Magic Missile cast's damage comes to 0, with the brooch's Immunity named on it"
+    },
+    "dropped": {}
+}

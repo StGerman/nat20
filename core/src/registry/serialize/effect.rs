@@ -12,7 +12,7 @@ use crate::{
         d20::{D20Check, D20CheckKey, D20CheckMap},
         damage::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
-            DamageRoll, DamageRollResult, DamageType,
+            DamageRoll, DamageRollResult, DamageType, MitigationOperation,
         },
         dice::DiceSet,
         effects::{
@@ -37,7 +37,7 @@ use crate::{
             hit_points::{HitPoints, TemporaryHitPoints},
             undead_fortitude::UndeadFortitudeDefinition,
         },
-        id::{ActionId, EffectId, ResourceId, ScriptId},
+        id::{ActionId, EffectId, ResourceId, ScriptId, SpellId},
         items::equipment::{armor::ArmorClass, loadout::Loadout},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierMap, ModifierSource},
         resource::{
@@ -1952,11 +1952,42 @@ pub enum PostDamageMitigationHookDefinition {
         #[serde(deserialize_with = "script::post_damage_mitigation_hook")]
         script: ScriptId,
     },
+    /// Immunity to the damage of one spell: "you have Immunity to damage from the
+    /// Magic Missile spell" (Brooch of Shielding). Every component of damage
+    /// dealt by a cast of the spell comes to 0, with the effect's Immunity
+    /// named on it
+    ImmuneToSpell { immune_to_spell: SpellId },
 }
 
 impl HookEffect<PostDamageMitigationHook> for PostDamageMitigationHookDefinition {
-    fn build_hook(&self, _effect: &EffectId) -> PostDamageMitigationHook {
+    fn build_hook(&self, effect: &EffectId) -> PostDamageMitigationHook {
         match self {
+            PostDamageMitigationHookDefinition::ImmuneToSpell { immune_to_spell } => {
+                let spell = immune_to_spell.clone();
+                let immunity = DamageMitigationEffect {
+                    source: ModifierSource::Effect(effect.clone()),
+                    operation: MitigationOperation::Immunity,
+                };
+                Arc::new(
+                    move |_engine_state: &EngineState,
+                          _entity: Entity,
+                          result: &mut DamageMitigationResult,
+                          action: Option<&ActionData>,
+                          _resolution: Option<&ActionConditionResolution>| {
+                        let cast = action
+                            .and_then(|action| action.context.spell.as_ref())
+                            .is_some_and(|cast| cast.id == spell);
+                        if !cast {
+                            return;
+                        }
+                        for component in &mut result.components {
+                            component.after_mods = 0;
+                            component.modifiers.push(immunity.clone());
+                        }
+                        result.total = 0;
+                    },
+                )
+            }
             PostDamageMitigationHookDefinition::Script { script } => {
                 let script_id = script.clone();
                 Arc::new(
