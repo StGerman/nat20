@@ -36,6 +36,7 @@ use crate::{
         },
         health::{
             bloodied::CreatureState,
+            hit_point_dice::HitPointDice,
             hit_points::{HitPoints, TemporaryHitPoints},
             undead_fortitude::UndeadFortitudeDefinition,
         },
@@ -480,6 +481,19 @@ impl From<EffectDefinition> for Effect {
                         kind,
                         build_d20_modifier_hooks(modifier, *while_state, *against, &effect_id),
                     ),
+                    SavingThrowHookDefinition::MinimumRoll { minimum_roll, kind } => {
+                        let face = *minimum_roll;
+                        (
+                            kind,
+                            D20CheckHooks {
+                                ability_hook: Arc::new(|_, _, _| None),
+                                check_hook: Arc::new(|_, _, _| {}),
+                                result_hook: Arc::new(move |_, _, result| {
+                                    result.raise_roll_to(face);
+                                }),
+                            },
+                        )
+                    }
                 };
                 let kinds = match kind {
                     Some(kind) => vec![*kind],
@@ -804,6 +818,13 @@ pub enum EffectModifier {
     Darkvision {
         darkvision_feet: u32,
     },
+    /// A spent Hit Point Die restores twice the Hit Points while the effect lasts
+    /// (the Periapt of Wound Closure: "Whenever you roll a Hit Point Die to regain
+    /// Hit Points, double the number of Hit Points it restores"). Only a creature
+    /// with Hit Point Dice: a monster has none
+    DoubleHitPointDiceHealing {
+        double_hit_point_dice_healing: bool,
+    },
     /// Proficiency with these weapons while the effect lasts, a magic weapon made
     /// from one included (Bracers of Archery: "proficiency with the Longbow and
     /// Shortbow")
@@ -1111,6 +1132,19 @@ impl EffectModifier {
                 }
             }
 
+            EffectModifier::DoubleHitPointDiceHealing {
+                double_hit_point_dice_healing,
+            } => {
+                if *double_hit_point_dice_healing
+                    && let Ok(mut dice) = engine_state.world.get::<&mut HitPointDice>(entity)
+                {
+                    match phase {
+                        EffectPhase::Apply => dice.add_doubling(source.clone()),
+                        EffectPhase::Unapply => dice.remove_doubling(&source),
+                    }
+                }
+            }
+
             EffectModifier::WeaponProficiency { weapon_proficiency } => {
                 if engine_state
                     .world
@@ -1299,6 +1333,16 @@ pub enum SavingThrowHookDefinition {
         /// other magical effects"); every save when omitted
         #[serde(default, skip_serializing_if = "Option::is_none")]
         against: Option<SaveAgainst>,
+    },
+    /// The kept die of the creature's own saving throw counts as at least this
+    /// face (the Periapt of Wound Closure: "Whenever you make a Death Saving
+    /// Throw, you can change a roll of 9 or lower to a 10"), the outcome decided
+    /// from it. A face that helps is always taken
+    MinimumRoll {
+        minimum_roll: u8,
+        /// Restrict to one saving throw kind; all of them when omitted
+        #[serde(default)]
+        kind: Option<SavingThrowKind>,
     },
 }
 

@@ -1678,6 +1678,18 @@
                     ]
                 },
                 {
+                    "description": "A spent Hit Point Die restores twice the Hit Points while the effect lasts\n(the Periapt of Wound Closure: \"Whenever you roll a Hit Point Die to regain\nHit Points, double the number of Hit Points it restores\"). Only a creature\nwith Hit Point Dice: a monster has none",
+                    "type": "object",
+                    "properties": {
+                        "double_hit_point_dice_healing": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "double_hit_point_dice_healing"
+                    ]
+                },
+                {
                     "description": "Proficiency with these weapons while the effect lasts, a magic weapon made\nfrom one included (Bracers of Archery: \"proficiency with the Longbow and\nShortbow\")",
                     "type": "object",
                     "properties": {
@@ -2265,6 +2277,35 @@
                     },
                     "required": [
                         "modifier"
+                    ]
+                },
+                {
+                    "description": "The kept die of the creature's own saving throw counts as at least this\nface (the Periapt of Wound Closure: \"Whenever you make a Death Saving\nThrow, you can change a roll of 9 or lower to a 10\"), the outcome decided\nfrom it. A face that helps is always taken",
+                    "type": "object",
+                    "properties": {
+                        "kind": {
+                            "description": "Restrict to one saving throw kind; all of them when omitted",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null,
+                            "examples": [
+                                "dexterity",
+                                "constitution",
+                                "death",
+                                "concentration"
+                            ]
+                        },
+                        "minimum_roll": {
+                            "type": "integer",
+                            "format": "uint8",
+                            "maximum": 255,
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "minimum_roll"
                     ]
                 }
             ]
