@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::spell.armor_of_shadows",
+    "description": "Mage Armor, cast on yourself with Armor of Shadows without a spell slot: until the spell ends, your base AC becomes 13 plus your Dexterity modifier. The spell ends early if you don armor.",
+    "summary": "Mage Armor on yourself without a spell slot: for 8 hours, while you wear no armor, your base AC is 13 plus your Dexterity modifier.",
+    "_comment": "The Warlock's Armor of Shadows (SRD 5.2.1): Mage Armor on yourself without expending a spell slot.",
+    "base_level": 1,
+    "school": "abjuration",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.mage_armor",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "8 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "usability": {
+        "script": "nat20_core::script.spell.armor_of_shadows"
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

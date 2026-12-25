@@ -1,5 +1,6 @@
 {
     "default_actions": [
+        "nat20_core::action.break_ensnaring_vines",
         "nat20_core::action.dash",
         "nat20_core::action.disengage",
         "nat20_core::action.dodge",

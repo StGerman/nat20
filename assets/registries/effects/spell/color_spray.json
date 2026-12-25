@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.color_spray",
+    "kind": "debuff",
+    "description": "Blinded by Color Spray until the end of its caster's next turn.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.blinded"
+    ],
+    "requires_children": true
+}

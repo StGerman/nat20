@@ -1539,6 +1539,22 @@ fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
 
 /// Damage, healing and saving throws
 fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    // What a smite spell's reaction leaves on the creature the caster has hit
+    methods.add_method_mut(
+        "searing_smite",
+        |_, this, (reaction, target): (ActionData, ScriptEntity)| {
+            systems::smites::searing_smite(this, &reaction, target.into());
+            Ok(())
+        },
+    );
+    methods.add_method_mut(
+        "ensnaring_strike",
+        |_, this, (reaction, target): (ActionData, ScriptEntity)| {
+            systems::smites::ensnaring_strike(this, &reaction, target.into());
+            Ok(())
+        },
+    );
+
     // Damage no attack or saving throw brings, rolled by the engine: "1",
     // "1d6" or "1d4 + 1" of a damage type (the A5E Box of Bees' sting)
     methods.add_method_mut(

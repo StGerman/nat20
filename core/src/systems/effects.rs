@@ -7,6 +7,7 @@ use crate::{
             ActionConditionResolution, ActionContext, ActionResultComponent, EffectResult,
             EffectResultKind,
         },
+        d20::D20CheckDC,
         effects::{
             condition_immunity::{ConditionImmunities, condition_word},
             effect::{
@@ -70,7 +71,9 @@ pub fn add_effect_template(
 ) -> EffectApplicationResult {
     // Every effect reaches a creature through here (attacks, spells, scripts,
     // permanent effects), so a condition immunity holds against every source
-    if is_immune(&engine_state.world, target, &template.effect_id) {
+    if is_immune(&engine_state.world, target, &template.effect_id)
+        || systems::protection::bars(&engine_state.world, target, applier, &template.effect_id)
+    {
         debug!(
             "Entity {:?} is immune to {:?}; not adding it",
             target, template.effect_id
@@ -102,6 +105,7 @@ pub fn add_effect_template(
     {
         let applier_effects = effects(&engine_state.world, applier);
         for instance in effect_instances.values_mut() {
+            instance.spell = context.and_then(|context| context.spell.clone());
             applier_effects.effect_lifetime(
                 engine_state,
                 applier,
@@ -305,6 +309,91 @@ pub fn replace_with_second_failure(
     replace_with_second_failure_lasting(engine_state, entity, id, second_failure, lifetime)
 }
 
+/// Makes again the saving throw the effect instance `id` was laid with, as Hold Person's
+/// target does at the end of each of its turns: a success ends the effect, and a failure
+/// turns it into its second failure, if it has one, for `lifetime_after`. `advantage` is
+/// what gives this one save Advantage (Hideous Laughter's, "triggered by damage").
+pub fn repeat_save(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    id: &EffectInstanceId,
+    lifetime_after: EffectLifetime,
+    advantage: Option<ModifierSource>,
+) {
+    let resolution = effects(&engine_state.world, entity)
+        .get(id)
+        .map(|instance| instance.action_resolution.clone());
+    let Some(resolution) = resolution else {
+        return;
+    };
+    let dc = match resolution {
+        // No check to repeat
+        ActionConditionResolution::Unconditional => return,
+        ActionConditionResolution::Conditional {
+            dc: dc @ D20CheckDC::SavingThrow { .. },
+            ..
+        } => dc,
+        // TODO: Is this used anywhere?
+        ActionConditionResolution::Conditional { .. } => todo!(
+            "Repeat apply condition for attack roll or skill check DCs is not yet implemented"
+        ),
+    };
+    save_to_end(engine_state, entity, id, &dc, lifetime_after, advantage);
+}
+
+/// [`repeat_save`] against `dc`, for an effect no save was made against as it was laid
+/// (Searing Smite's fire)
+pub fn save_to_end(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    id: &EffectInstanceId,
+    dc: &D20CheckDC,
+    lifetime_after: EffectLifetime,
+    advantage: Option<ModifierSource>,
+) {
+    let Some(instance) = effects(&engine_state.world, entity).get(id).cloned() else {
+        return;
+    };
+    let second_failure = instance.effect().second_failure.clone();
+    // The repeat is a save against what laid the effect, as the first was: Magic
+    // Resistance and the DC's source read the action
+    let action = match &instance.source {
+        ModifierSource::Action(action) => Some(action.clone()),
+        _ => None,
+    };
+    // Protected from the creature that laid it, the target has Advantage
+    let advantage =
+        advantage.or_else(|| systems::protection::steadies(&engine_state.world, entity, &instance));
+    let id = *id;
+    // ...and it guards against the effect it would end
+    let event = systems::d20::check_on(
+        engine_state,
+        entity,
+        dc,
+        action.as_ref(),
+        systems::d20::CheckTerms {
+            guards: std::slice::from_ref(&instance.effect_id),
+            advantage,
+            ..Default::default()
+        },
+    );
+    systems::d20::settle(engine_state, event, move |engine_state, result, dc| {
+        if result.is_success(dc) {
+            remove_effect(engine_state, entity, &id);
+        } else if let Some(second_failure) = &second_failure {
+            // A failed repeat save is the second failure: the effect gives way to the
+            // one it turns into
+            replace_with_second_failure_lasting(
+                engine_state,
+                entity,
+                &id,
+                second_failure,
+                lifetime_after.clone(),
+            );
+        }
+    });
+}
+
 /// [`replace_with_second_failure`], with the new effect lasting `lifetime`: what
 /// is left of the old one after the turn boundary at which its repeated save
 /// failed, as the old one would have counted it down there.
@@ -373,7 +462,15 @@ fn add_effect_instance(
     if let Some(instance) = effect_instances.shift_remove(&instance_id) {
         // A child condition the creature is immune to (e.g. Paralyzed's
         // Incapacitated) is left out, while the rest of the effect still applies
-        if is_immune(&engine_state.world, entity, &instance.effect_id) {
+        let world = &engine_state.world;
+        let applier = instance.applier(world);
+        let immune = |effect: &EffectId| {
+            is_immune(world, entity, effect)
+                || applier.is_some_and(|applier| {
+                    systems::protection::bars(world, entity, applier, effect)
+                })
+        };
+        if immune(&instance.effect_id) {
             debug!(
                 "Entity {:?} is immune to {:?}; leaving it out",
                 entity, instance.effect_id
@@ -386,9 +483,11 @@ fn add_effect_instance(
         // An effect that holds only with its children is not laid at all on a
         // creature immune to one of them (no poison, no hold on healing; no
         // poison, no paralysis)
-        if effect.children.iter().any(|child| {
-            effect.requires_child(child) && is_immune(&engine_state.world, entity, child)
-        }) {
+        if effect
+            .children
+            .iter()
+            .any(|child| effect.requires_child(child) && immune(child))
+        {
             debug!(
                 "Entity {:?} is immune to a child of {:?}; leaving it out",
                 entity, instance.effect_id

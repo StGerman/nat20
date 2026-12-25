@@ -103,7 +103,7 @@ pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
             ))],
         );
         // Out of the weapon's range, or a creature it can't attack: the next nearest
-        if engine_state.validate_cleave(&attack).is_err() {
+        if engine_state.validate_follow_up(&attack).is_err() {
             continue;
         }
         if !engine_state.use_once_per_turn(actor, "ranger.horde_breaker") {
@@ -123,7 +123,7 @@ pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
     else {
         return;
     };
-    if engine_state.validate_cleave(&attack).is_err() {
+    if engine_state.validate_follow_up(&attack).is_err() {
         return;
     }
     let scope = engine_state.scope_id_for_entity(entity);

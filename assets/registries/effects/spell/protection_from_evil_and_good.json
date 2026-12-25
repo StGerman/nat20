@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.protection_from_evil_and_good",
+    "kind": "buff",
+    "description": "Aberrations, Celestials, Elementals, Fey, Fiends and Undead have Disadvantage on attack rolls against you, and you can't gain the Charmed or Frightened conditions from them.",
+    "stacking_policy": "replace",
+    "on_attacked": [
+        {
+            "script": "nat20_core::script.effect.spell.protection_from_evil_and_good"
+        }
+    ]
+}

@@ -11,7 +11,10 @@
 //! damage. A spell that helps its target (Cure Wounds, Bless) is not refused,
 //! as the clause is "Can't Harm the Charmer". Not modelled: an area that takes
 //! the charmer in without targeting it, and the charmer's Advantage on social
-//! checks, which waits for Charm Person.
+//! checks, which are not told apart from other checks.
+//!
+//! Charm Person and Animal Friendship lay it too, and end when the caster's side
+//! damages the creature ([`on_damage`]).
 
 use hecs::{Entity, World};
 
@@ -21,7 +24,10 @@ use crate::{
             action::{Action, ActionCondition, ActionContext, ActionPayloadComponent},
             targeting::{EntityFilter, TargetInstance, TargetingError},
         },
-        id::{ActionVariantId, EffectId},
+        effects::effect::EffectInstanceId,
+        faction::Attitude,
+        id::{ActionId, ActionVariantId, EffectId},
+        modifier::ModifierSource,
     },
     engine::engine_state::EngineState,
     registry::registry::SpellsRegistry,
@@ -91,4 +97,65 @@ pub fn refused_target(
 /// the condition's end waits for, never comes.
 pub fn end_orphaned(engine_state: &mut EngineState) {
     systems::effects::end_orphaned(engine_state, &charmed());
+}
+
+/// The effects of Charm Person and Animal Friendship, each Charmed underneath
+const FRIENDSHIPS: [&str; 2] = [
+    "effect.spell.charm_person",
+    "effect.spell.animal_friendship",
+];
+
+fn is_friendship(effect: &EffectId) -> bool {
+    FRIENDSHIPS
+        .iter()
+        .any(|name| *effect == EffectId::new("nat20_core", *name))
+}
+
+/// Charm Person and Animal Friendship end when "you or your allies damage it": the damage
+/// `attacker` has just dealt `entity`
+pub fn on_damage(engine_state: &mut EngineState, entity: Entity, attacker: Option<Entity>) {
+    let Some(attacker) = attacker else {
+        return;
+    };
+    let world = &engine_state.world;
+    let ended: Vec<EffectInstanceId> = systems::effects::effects(world, entity)
+        .iter()
+        .filter(|(_, instance)| is_friendship(&instance.effect_id))
+        .filter(|(_, instance)| {
+            instance
+                .applier(world)
+                .is_some_and(|charmer| on_the_side_of(world, attacker, charmer))
+        })
+        .map(|(id, _)| *id)
+        .collect();
+    systems::effects::remove_effects(engine_state, entity, &ended);
+}
+
+fn on_the_side_of(world: &World, other: Entity, creature: Entity) -> bool {
+    other == creature
+        || systems::factions::mutual_attitude(world, other, creature) == Attitude::Friendly
+}
+
+/// Charm Person: the target makes its save "with Advantage if you or your allies are fighting
+/// it", which is a fight they are both in, on different sides. What gives it the Advantage
+pub fn fought_by(
+    engine_state: &EngineState,
+    caster: Entity,
+    target: Entity,
+    action: &ActionId,
+) -> Option<ModifierSource> {
+    let charm_person = ActionId::new("nat20_core", "action.charm_person");
+    if *action != charm_person {
+        return None;
+    }
+    let world = &engine_state.world;
+    engine_state
+        .encounter_for_entity(target)?
+        .participants(world, &[])
+        .iter()
+        .any(|other| {
+            on_the_side_of(world, *other, caster)
+                && systems::factions::mutual_attitude(world, *other, target) == Attitude::Hostile
+        })
+        .then_some(ModifierSource::Action(charm_person))
 }

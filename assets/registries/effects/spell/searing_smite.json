@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.searing_smite",
+    "kind": "debuff",
+    "description": "On fire: at the start of each of your turns you take Fire damage, and then make a Constitution saving throw, which ends it on a success.",
+    "stacking_policy": "replace",
+    "_comment": "SRD 5.2.1, Searing Smite: 1d6 for each level of the slot. The damage and the save are core's systems/smites.rs."
+}

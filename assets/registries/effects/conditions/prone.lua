@@ -2,6 +2,9 @@ local PRONE = "nat20_core::effect.condition.prone"
 -- Kept apart from PRONE so a Prone attacker's own Disadvantage isn't overwritten
 local PRONE_TARGET = "nat20_core::effect.condition.prone.target"
 
+-- "it can't end the Prone condition on itself" (Hideous Laughter)
+local LAUGHTER = "nat20_core::effect.spell.hideous_laughter"
+
 --- Advantage for an attacker within 5 feet, Disadvantage for one farther away
 ---@type AttackedHookFn
 local function attacked_hook(engine_state, effect, victim, attacker, check)
@@ -22,10 +25,10 @@ local function attacked_hook(engine_state, effect, victim, attacker, check)
 end
 
 --- Stand up at the start of the turn, spending half the Speed (rounded down)
---- of movement; a creature at 0 Hit Points or with a Speed of 0 stays down
+--- of movement; a creature at 0 Hit Points, with a Speed of 0 or laughing stays down
 ---@type TurnStartHookFn
 local function turn_start_hook(engine_state, entity)
-    if engine_state:hp_current(entity) <= 0 then
+    if engine_state:hp_current(entity) <= 0 or engine_state:has_effect(entity, LAUGHTER) then
         return
     end
 

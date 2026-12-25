@@ -626,6 +626,10 @@ pub fn damage(
         systems::sleep::wake(engine_state, target);
         // and a Cleric's Turn Undead
         systems::turn_undead::on_damage(engine_state, target);
+        // The charmer's side has hurt the one it charmed
+        systems::charmed::on_damage(engine_state, target, killer);
+        // Hideous Laughter: a save with Advantage
+        systems::enchantments::on_damage(engine_state, target);
     }
     systems::unconscious::sync_one(engine_state, target);
 

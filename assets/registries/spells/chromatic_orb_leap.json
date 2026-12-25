@@ -1,0 +1,43 @@
+{
+    "id": "nat20_core::spell.chromatic_orb_leap",
+    "description": "The Chromatic Orb leaps to a different target within 30 feet of the last one. Make an attack roll against the new target, and make a new damage roll.",
+    "summary": "The orb leaps to another enemy within 30 feet of the one it hit: a new attack roll and a new damage roll.",
+    "_comment": "Not the SRD's own spell: a leap of Chromatic Orb, cast by the engine alone (core's systems/chromatic_orb.rs), which picks the target within 30 feet of the last one. The range is the caster's 90 feet and nine leaps.",
+    "base_level": 1,
+    "school": "evocation",
+    "flags": [],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.chromatic_orb.acid",
+                "nat20_core::variant.chromatic_orb.cold",
+                "nat20_core::variant.chromatic_orb.fire",
+                "nat20_core::variant.chromatic_orb.lightning",
+                "nat20_core::variant.chromatic_orb.poison",
+                "nat20_core::variant.chromatic_orb.thunder"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "360 feet",
+        "line_of_sight": {
+            "trajectory": "ignore"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

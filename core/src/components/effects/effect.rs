@@ -13,7 +13,7 @@ use uuid::Uuid;
 
 use crate::{
     components::{
-        actions::action::ActionConditionResolution,
+        actions::action::{ActionConditionResolution, ActionSpellContext},
         d20::{D20CheckDC, D20CheckKind, D20CheckKindTag},
         damage::AttackSource,
         dice::DiceSet,
@@ -324,6 +324,11 @@ pub struct EffectInstance {
     /// ([`crate::components::effects::swallow`])
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub swallower_turn_ends: u32,
+    /// The spell that laid this instance, with the level it was cast at and how its
+    /// applier knows it: what its later rolls scale with (Searing Smite's burning,
+    /// Heroism's Temporary Hit Points)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spell: Option<ActionSpellContext>,
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -352,6 +357,7 @@ impl EffectInstance {
             grapple: None,
             web_damage: 0,
             swallower_turn_ends: 0,
+            spell: None,
         }
     }
 
@@ -803,76 +809,17 @@ fn repeat_apply_condition_callback() -> EventCallback {
             .get(&id)
             .unwrap()
             .clone();
-        let instance_id = id;
 
-        match &instance.action_resolution {
-            ActionConditionResolution::Unconditional => { /* No check to repeat */ }
-
-            ActionConditionResolution::Conditional {
-                dc:
-                    _dc @ (D20CheckDC::AttackRoll { .. }
-                    | D20CheckDC::Skill { .. }
-                    | D20CheckDC::Ability { .. }),
-                ..
-            } => {
-                // TODO: Is this used anywhere?
-                todo!(
-                    "Repeat apply condition for attack roll or skill check DCs is not yet implemented"
-                );
-            }
-
-            ActionConditionResolution::Conditional {
-                dc: dc @ D20CheckDC::SavingThrow { .. },
-                ..
-            } => {
-                let second_failure = instance.effect().second_failure.clone();
-                // What would be left of the effect after this boundary: what the
-                // effect a second failure lays lasts, whenever the save settles
-                let mut after = instance.clone();
-                if let EventKind::TurnBoundary { entity, boundary } = &event.kind {
-                    after.advance_time(TimeStep::TurnBoundary {
-                        entity: entity.id(),
-                        boundary: *boundary,
-                    });
-                }
-                let lifetime_after = after.lifetime;
-                // The repeat is a save against what laid the effect, as the first
-                // was: Magic Resistance and the DC's source read the action
-                let action = match &instance.source {
-                    ModifierSource::Action(action) => Some(action.clone()),
-                    _ => None,
-                };
-                // ...and it guards against the effect it would end
-                let event = systems::d20::check_guarding(
-                    engine_state,
-                    entity,
-                    dc,
-                    action.as_ref(),
-                    std::slice::from_ref(&instance.effect_id),
-                );
-                engine_state.process_event_with_response_callback(
-                    event,
-                    EventCallback::new(move |engine_state, event, _| {
-                        if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind {
-                            if result.is_success(dc) {
-                                systems::effects::remove_effect(engine_state, entity, &instance_id);
-                            } else if let Some(second_failure) = &second_failure {
-                                // A failed repeat save is the second failure: the
-                                // effect gives way to the one it turns into
-                                systems::effects::replace_with_second_failure_lasting(
-                                    engine_state,
-                                    entity,
-                                    &instance_id,
-                                    second_failure,
-                                    lifetime_after.clone(),
-                                );
-                            }
-                        }
-                        CallbackResult::None
-                    }),
-                );
-            }
+        // What would be left of the effect after this boundary: what the effect a second
+        // failure lays lasts, whenever the save settles
+        let mut after = instance;
+        if let EventKind::TurnBoundary { entity, boundary } = &event.kind {
+            after.advance_time(TimeStep::TurnBoundary {
+                entity: entity.id(),
+                boundary: *boundary,
+            });
         }
+        systems::effects::repeat_save(engine_state, entity, &id, after.lifetime, None);
 
         CallbackResult::None
     })

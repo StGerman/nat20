@@ -30,6 +30,8 @@ OUT = ROOT / "assets/registries/items/scrolls"
 
 # Spell files that are a step of another spell, not a spell a scroll can bear
 NOT_A_SPELL = {
+    "nat20_core::spell.armor_of_shadows",
+    "nat20_core::spell.chromatic_orb_leap",
     "nat20_core::spell.fiendish_vigor",
     "nat20_core::spell.hex_reapply",
     "nat20_core::spell.hunters_mark_move",

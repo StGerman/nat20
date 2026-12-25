@@ -95,6 +95,18 @@
                     "required": [
                         "escape_check"
                     ]
+                },
+                {
+                    "description": "The actor's check with this skill to break the vines of Ensnaring Strike that hold\nthe target, against the spell save DC they were laid with",
+                    "type": "object",
+                    "properties": {
+                        "break_vines": {
+                            "$ref": "#/definitions/Skill"
+                        }
+                    },
+                    "required": [
+                        "break_vines"
+                    ]
                 }
             ]
         },

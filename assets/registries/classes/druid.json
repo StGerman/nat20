@@ -104,6 +104,8 @@
         "spell_replacement_model": "long_rest",
         "spell_list": [
             "nat20_core::spell.aid",
+            "nat20_core::spell.animal_friendship",
+            "nat20_core::spell.charm_person",
             "nat20_core::spell.cure_wounds",
             "nat20_core::spell.detect_magic",
             "nat20_core::spell.detect_poison_and_disease",
@@ -121,6 +123,7 @@
             "nat20_core::spell.pass_without_trace",
             "nat20_core::spell.poison_spray",
             "nat20_core::spell.produce_flame",
+            "nat20_core::spell.protection_from_evil_and_good",
             "nat20_core::spell.resistance",
             "nat20_core::spell.shillelagh",
             "nat20_core::spell.spare_the_dying",

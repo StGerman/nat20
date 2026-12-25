@@ -866,6 +866,8 @@ fn pact_of_the_tome_offers_every_cantrip_and_level_1_ritual() {
             .collect()
     };
     let not_spells = [
+        "nat20_core::spell.armor_of_shadows",
+        "nat20_core::spell.chromatic_orb_leap",
         "nat20_core::spell.fiendish_vigor",
         "nat20_core::spell.hex_reapply",
         "nat20_core::spell.hunters_mark_move",

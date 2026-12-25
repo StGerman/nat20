@@ -115,6 +115,19 @@
                 "options": [
                     {
                         "spell": [
+                            "nat20_core::spell.bane",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.bless",
                             {
                                 "Granted": {
@@ -194,6 +207,32 @@
                     {
                         "spell": [
                             "nat20_core::spell.healing_word",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.inflict_wounds",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.protection_from_evil_and_good",
                             {
                                 "Granted": {
                                     "source": {

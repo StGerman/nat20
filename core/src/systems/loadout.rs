@@ -10,7 +10,7 @@ use crate::{
         damage::DamageRoll,
         id::{EntityIdentifier, ItemId},
         items::equipment::{
-            armor::ArmorClass,
+            armor::{ArmorClass, ArmorType},
             loadout::{Loadout, TryEquipError},
             slots::EquipmentSlot,
             weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponProficiencyMap},
@@ -116,6 +116,15 @@ fn equipment_changed_event(
         item,
         equipped,
     }));
+}
+
+/// Whether the creature wears no armor; clothes are none
+pub fn is_unarmored(world: &World, entity: Entity) -> bool {
+    world.get::<&Loadout>(entity).is_ok_and(|loadout| {
+        loadout
+            .armor()
+            .is_none_or(|armor| armor.armor_type == ArmorType::Clothing)
+    })
 }
 
 pub fn armor_class(engine_state: &EngineState, entity: Entity) -> ArmorClass {

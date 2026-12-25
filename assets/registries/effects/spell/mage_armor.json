@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::effect.spell.mage_armor",
+    "kind": "buff",
+    "description": "Your base AC is 13 plus your Dexterity modifier. It ends if you don armor.",
+    "stacking_policy": "replace",
+    "_comment": "A creature with another way to work out its base AC (Unarmored Defense, Draconic Resilience) uses the better of the two: the script adds only what the other lacks.",
+    "on_armor_class": [
+        {
+            "script": "nat20_core::script.effect.spell.mage_armor"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "script": {
+                    "events": [
+                        "equipment_changed"
+                    ],
+                    "script": "nat20_core::script.effect.spell.mage_armor"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

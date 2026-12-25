@@ -2,11 +2,11 @@ use hecs::{Entity, Ref, World};
 
 use crate::{
     components::{
-        d20::{D20Check, D20CheckDC, D20CheckKind, D20CheckResult, RollMode},
+        d20::{AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckResult, RollMode},
         damage::AttackSource,
         id::{ActionId, EffectId, EntityIdentifier},
         items::equipment::loadout::Loadout,
-        modifier::{Modifiable, ModifierKind},
+        modifier::{Modifiable, ModifierKind, ModifierSource},
         saving_throw::SavingThrowSet,
         skill::{Skill, SkillSet},
         spells::spellbook::Spellbook,
@@ -144,7 +144,7 @@ pub fn check_no_event(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> D20CheckResult {
-    check_no_event_escaping(engine_state, entity, dc, action, None, &[])
+    check_no_event_on(engine_state, entity, dc, action, CheckTerms::default())
 }
 
 /// The Escape action's check against `grappler`'s grapple's escape DC: like
@@ -160,18 +160,38 @@ pub fn check_escape(
 ) -> Event {
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event_escaping(engine_state, entity, dc, action, Some(grappler), &[]),
+        result: check_no_event_on(
+            engine_state,
+            entity,
+            dc,
+            action,
+            CheckTerms {
+                escaping: Some(grappler),
+                ..CheckTerms::default()
+            },
+        ),
         dc: dc.clone(),
     })
 }
 
-fn check_no_event_escaping(
+/// What a check is made on besides its DC and its action
+#[derive(Debug, Clone, Default)]
+pub struct CheckTerms<'a> {
+    /// The grappler whose hold the Escape action's check would break
+    pub escaping: Option<Entity>,
+    /// The effects a saving throw guards against besides those its action lays
+    pub guards: &'a [EffectId],
+    /// What gives the check Advantage this once (Charm Person: "It does so with
+    /// Advantage if you or your allies are fighting it")
+    pub advantage: Option<ModifierSource>,
+}
+
+fn check_no_event_on(
     engine_state: &EngineState,
     entity: Entity,
     dc: &D20CheckDC,
     action: Option<&ActionId>,
-    escaping: Option<Entity>,
-    guards: &[EffectId],
+    terms: CheckTerms,
 ) -> D20CheckResult {
     // TODO: Figure out a way around this
     if let D20CheckDC::AttackRoll { .. } = dc {
@@ -187,14 +207,19 @@ fn check_no_event_escaping(
         if let Some(action) = action {
             check.add_guards(systems::actions::effects_laid_by(action));
         }
-        check.add_guards(guards.iter().cloned());
+        check.add_guards(terms.guards.iter().cloned());
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
     systems::sleep::apply_to_check(engine_state, entity, &mut check);
     systems::metamagic::apply_to_save(engine_state, entity, &mut check);
-    if let Some(grappler) = escaping {
+    if let Some(grappler) = terms.escaping {
         systems::grapple::apply_to_escape_check(engine_state, entity, grappler, &mut check);
+    }
+    if let Some(source) = terms.advantage {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Advantage, source);
     }
 
     check.roll_dc(engine_state, entity, dc).unwrap()
@@ -231,6 +256,15 @@ pub fn check_guarding_then(
     then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
 ) {
     let event = check_guarding(engine_state, entity, dc, action, guards);
+    settle(engine_state, event, then);
+}
+
+/// Logs the check `event` and calls `then` with its result and DC once it is settled
+pub fn settle(
+    engine_state: &mut EngineState,
+    event: Event,
+    then: impl Fn(&mut EngineState, &D20CheckResult, &D20CheckDC) + Send + Sync + 'static,
+) {
     engine_state.process_event_with_response_callback(
         event,
         EventCallback::new(move |engine_state, event, _| {
@@ -262,9 +296,25 @@ pub fn check_guarding(
     action: Option<&ActionId>,
     guards: &[EffectId],
 ) -> Event {
+    let terms = CheckTerms {
+        guards,
+        ..CheckTerms::default()
+    };
+    check_on(engine_state, entity, dc, action, terms)
+}
+
+/// [`check_with_action`] on `terms`
+#[must_use]
+pub fn check_on(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    terms: CheckTerms,
+) -> Event {
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event_escaping(engine_state, entity, dc, action, None, guards),
+        result: check_no_event_on(engine_state, entity, dc, action, terms),
         dc: dc.clone(),
     })
 }

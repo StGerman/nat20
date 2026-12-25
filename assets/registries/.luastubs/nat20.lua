@@ -667,6 +667,17 @@ function EngineState:heal(target, amount) end
 ---@param source string
 function EngineState:take_damage(target, amount, damage_type, source) end
 
+--- Searing Smite's fire on a creature the reaction's caster has just hit
+---@param reaction ActionData
+---@param target ScriptEntity
+function EngineState:searing_smite(reaction, target) end
+
+--- Ensnaring Strike: the save of a creature the reaction's caster has just hit, and
+--- the vines on a failure
+---@param reaction ActionData
+---@param target ScriptEntity
+function EngineState:ensnaring_strike(reaction, target) end
+
 ------------------------------------------------------------
 -- Misc
 ------------------------------------------------------------

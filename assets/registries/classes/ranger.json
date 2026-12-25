@@ -104,9 +104,11 @@
         "spell_list": [
             "nat20_core::spell.aid",
             "nat20_core::spell.alarm",
+            "nat20_core::spell.animal_friendship",
             "nat20_core::spell.cure_wounds",
             "nat20_core::spell.detect_magic",
             "nat20_core::spell.detect_poison_and_disease",
+            "nat20_core::spell.ensnaring_strike",
             "nat20_core::spell.hunters_mark",
             "nat20_core::spell.lesser_restoration",
             "nat20_core::spell.longstrider",

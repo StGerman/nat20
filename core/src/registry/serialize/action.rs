@@ -303,6 +303,11 @@ pub enum ActionConditionDefinition {
     EscapeCheck {
         escape_check: Skill,
     },
+    /// The actor's check with this skill to break the vines of Ensnaring Strike that hold
+    /// the target, against the spell save DC they were laid with
+    BreakVines {
+        break_vines: Skill,
+    },
 }
 
 impl From<ActionConditionDefinition> for ActionCondition {
@@ -319,6 +324,9 @@ impl From<ActionConditionDefinition> for ActionCondition {
             }
             ActionConditionDefinition::EscapeCheck { escape_check } => {
                 ActionCondition::EscapeCheck(escape_check)
+            }
+            ActionConditionDefinition::BreakVines { break_vines } => {
+                ActionCondition::BreakVines(break_vines)
             }
         }
     }

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.ensnaring_strike",
+    "kind": "debuff",
+    "description": "Restrained by grasping vines, which deal you Piercing damage at the start of each of your turns. You or a creature within 5 feet of you can take an action to break them with a Strength (Athletics) check.",
+    "stacking_policy": "replace",
+    "_comment": "SRD 5.2.1, Ensnaring Strike: 1d6 for each level of the slot. The damage is core's systems/smites.rs.",
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "requires_children": true
+}
