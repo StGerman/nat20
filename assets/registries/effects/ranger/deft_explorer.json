@@ -2,5 +2,5 @@
     "id": "nat20_core::effect.ranger.deft_explorer",
     "kind": "buff",
     "description": "Thanks to your travels, you gain the following benefits. Expertise: choose one of your skill proficiencies with which you lack Expertise. You gain Expertise in that skill. Languages: you know two languages of your choice from the language tables.",
-    "_comment": "No rule here. The two languages are told: core has no languages, so they are written on the sheet and said in the telling. The Expertise is not built yet."
+    "_comment": "The Expertise is the class's level 2 Expertise prompt (`prompts_by_level`). The two languages are told: core has no languages, so they are written on the sheet and said in the telling."
 }

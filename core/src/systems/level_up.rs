@@ -196,6 +196,20 @@ impl LevelUpSession {
 
         self.pending_prompts.sort_by_key(|p| p.priority());
 
+        // An Expertise prompt offers the skills the creature is proficient in now,
+        // which the decisions before it may have changed
+        let current = expertise_skills(&engine_state.world, self.character);
+        for prompt in self.pending_prompts.iter_mut() {
+            if let LevelUpPrompt::SkillProficiency {
+                skills,
+                expertise: true,
+                ..
+            } = prompt
+            {
+                *skills = current.clone();
+            }
+        }
+
         Ok(())
     }
 
@@ -439,9 +453,18 @@ fn resolve_level_up_prompt(
                 skills,
                 choices,
                 source,
+                expertise,
             },
             LevelUpDecision::SkillProficiency(selected_skills),
         ) => {
+            let (skills, level) = if *expertise {
+                (
+                    expertise_skills(&engine_state.world, entity),
+                    ProficiencyLevel::Expertise,
+                )
+            } else {
+                (skills.clone(), ProficiencyLevel::Proficient)
+            };
             if selected_skills.len() != *choices as usize {
                 return Err(LevelUpPromptError::InvalidDecision {
                     prompt,
@@ -458,12 +481,8 @@ fn resolve_level_up_prompt(
                         message: None,
                     });
                 }
-                // TODO: Expertise handling
                 systems::helpers::get_component_mut::<SkillSet>(&mut engine_state.world, entity)
-                    .set_proficiency(
-                        skill,
-                        Proficiency::new(ProficiencyLevel::Proficient, source.clone()),
-                    );
+                    .set_proficiency(skill, Proficiency::new(level, source.clone()));
             }
         }
 
@@ -692,6 +711,20 @@ pub enum ApplyLevelUpError {
 
 /// Replays `decisions` level by level. On an error the character is left with
 /// whatever levels were applied before it.
+/// The skills `entity` is proficient in and has no Expertise in: what an Expertise
+/// prompt offers
+pub fn expertise_skills(world: &World, entity: Entity) -> HashSet<Skill> {
+    let skills = systems::helpers::get_component::<SkillSet>(world, entity);
+    Skill::iter()
+        .filter(|skill| {
+            skills
+                .get(skill)
+                .proficiency()
+                .is_some_and(|proficiency| *proficiency.level() == ProficiencyLevel::Proficient)
+        })
+        .collect()
+}
+
 pub fn apply_level_up_decision(
     engine_state: &mut EngineState,
     entity: Entity,
