@@ -58,6 +58,10 @@
                 }
             }
         },
+        "granted_spells_only_with_slots": {
+            "description": "Whether a levelled spell this feat grants is cast only with the creature's spell\nslots, or as a Ritual, and never without a slot, e.g. the level 1 Rituals of the\nWarlock's Book of Shadows (Pact of the Tome). Implies `granted_spells_use_slots`",
+            "type": "boolean"
+        },
         "granted_spells_use_slots": {
             "description": "Whether a levelled spell this feat grants can also be cast with any spell\nslots the creature has, e.g. Magic Initiate's level 1 spell",
             "type": "boolean"

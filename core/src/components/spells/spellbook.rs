@@ -1134,13 +1134,24 @@ impl ActionProvider for Spellbook {
                         add_granted_spell_cost(&mut resource_cost, &cost);
                     }
 
+                    // A levelled spell some feats grant has no cast without a slot (the
+                    // Book of Shadows' Rituals)
+                    let only_with_slots = *level > 0
+                        && matches!(
+                            granted_source,
+                            GrantedSpellSource::Feat(feat_id) if FeatsRegistry::get(feat_id)
+                                .is_some_and(|feat| feat.granted_spells_only_with_slots())
+                        );
+
                     // Added beside, not over, the class's contexts for the same spell
-                    systems::actions::add_action_to_map(
-                        &mut actions,
-                        spell.action().id(),
-                        &context,
-                        &resource_cost,
-                    );
+                    if !only_with_slots {
+                        systems::actions::add_action_to_map(
+                            &mut actions,
+                            spell.action().id(),
+                            &context,
+                            &resource_cost,
+                        );
+                    }
 
                     // "You can also cast the spell using any spell slots you have":
                     // a class that readies the same spell already offers those casts

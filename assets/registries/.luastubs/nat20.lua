@@ -593,6 +593,18 @@ function EngineState:swap_positions(a, b) end
 ---@return string? item_id nil if `world_item` isn't (or is no longer) an item in the world
 function EngineState:pick_up(entity, world_item) end
 
+--- Pact of the Blade: ends the entity's bond, then bonds a weapon conjured into its main hand
+--- (what it held there goes to its pack), or, with no item, the magic weapon it holds there.
+---@param entity ScriptEntity
+---@param item_id string?
+function EngineState:bond_pact_weapon(entity, item_id) end
+
+--- Whether the entity holds a magic Simple or Martial melee weapon in its main hand, one
+--- Pact of the Blade can bond.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:pact_weapon_bondable(entity) end
+
 ---@param entity ScriptEntity
 ---@param effect_id string
 ---@return TimeDuration?

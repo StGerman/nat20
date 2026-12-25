@@ -121,6 +121,11 @@ pub struct FeatDefinition {
     /// slots the creature has, e.g. Magic Initiate's level 1 spell
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub granted_spells_use_slots: bool,
+    /// Whether a levelled spell this feat grants is cast only with the creature's spell
+    /// slots, or as a Ritual, and never without a slot, e.g. the level 1 Rituals of the
+    /// Warlock's Book of Shadows (Pact of the Tome). Implies `granted_spells_use_slots`
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub granted_spells_only_with_slots: bool,
     /// The ability the spells this feat grants are cast with, e.g. Wisdom for the
     /// Ranger's Druidic Warrior. Leave it out for the highest of Intelligence, Wisdom
     /// and Charisma
@@ -155,6 +160,7 @@ impl TryFrom<FeatDefinition> for Feat {
         .with_category(value.category)
         .with_granted_spell_costs(value.granted_spell_costs)
         .with_granted_spells_use_slots(value.granted_spells_use_slots)
+        .with_granted_spells_only_with_slots(value.granted_spells_only_with_slots)
         .with_spellcasting_ability(value.spellcasting_ability))
     }
 }

@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::variant.pact_of_the_blade.javelin",
+    "description": "A javelin appears in your hand, bonded to you; what you held there goes to your pack.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.warlock.pact_of_the_blade"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

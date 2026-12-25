@@ -61,6 +61,7 @@ pub struct Feat {
     granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
     /// Whether a levelled spell this feat grants can also be cast with spell slots
     granted_spells_use_slots: bool,
+    granted_spells_only_with_slots: bool,
     /// The ability the spells this feat grants are cast with; without one they use the
     /// highest of Intelligence, Wisdom and Charisma
     spellcasting_ability: Option<Ability>,
@@ -87,6 +88,7 @@ impl Feat {
             category: None,
             granted_spell_costs: BTreeMap::new(),
             granted_spells_use_slots: false,
+            granted_spells_only_with_slots: false,
             spellcasting_ability: None,
         }
     }
@@ -128,7 +130,18 @@ impl Feat {
     }
 
     pub fn granted_spells_use_slots(&self) -> bool {
-        self.granted_spells_use_slots
+        self.granted_spells_use_slots || self.granted_spells_only_with_slots
+    }
+
+    /// Makes the levelled spells the feat grants castable only with spell slots (or as a
+    /// Ritual), never without one.
+    pub fn with_granted_spells_only_with_slots(mut self, only: bool) -> Self {
+        self.granted_spells_only_with_slots = only;
+        self
+    }
+
+    pub fn granted_spells_only_with_slots(&self) -> bool {
+        self.granted_spells_only_with_slots
     }
 
     /// Sets the ability the spells the feat grants are cast with.

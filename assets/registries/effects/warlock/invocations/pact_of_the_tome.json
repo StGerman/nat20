@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.pact_of_the_tome",
+    "kind": "buff",
+    "description": "You carry your Book of Shadows: its three cantrips and two Rituals are prepared and function as Warlock spells for you, and you can use the book as a Spellcasting Focus."
+}
