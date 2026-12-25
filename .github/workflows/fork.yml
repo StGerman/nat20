@@ -2,6 +2,7 @@
 # is left as he wrote it; it runs only on `main`, a branch this fork no longer has: his code is mirrored on `upstream`.
 #
 #   test ─┬─ ci-ok   (the one check to require on `master`)
+#   lint ─┤
 #   deny ─┘
 #   advisories       (not gating, as in nat20-table's decision 0022; also daily)
 #
@@ -53,6 +54,26 @@ jobs:
       - name: Core tests, including the registry schema freshness test
         run: cargo test --locked -p nat20_core
 
+  # Only the size and complexity of functions (limits in clippy.toml): clippy's other lints stay
+  # off, since most of what they flag is upstream's code.
+  lint:
+    name: lint
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Rust release pinned in rust-toolchain.toml, with clippy
+        run: rustup toolchain install && rustup component add clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: core-lint
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: No function over the limits
+        run: >-
+          cargo clippy --locked -p nat20_core --all-targets --
+          -A warnings -A clippy::all -D clippy::too_many_lines -D clippy::cognitive_complexity
+
   deny:
     name: deny
     if: github.event_name != 'schedule'
@@ -83,7 +104,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always() && github.event_name != 'schedule'
-    needs: [test, deny]
+    needs: [test, lint, deny]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -19,7 +19,8 @@ instead. Please don't report this fork's behaviour upstream.
    pull request.
 2. Follow upstream's patterns: registry JSON over code, Lua only where a rule needs logic, a test
    in `core/tests/`, and regenerated schemas in `assets/registries/.schemas`.
-3. Run `cargo test --locked -p nat20_core` and `cargo deny check` before you push. `ci-ok` must be
+3. Run `cargo test --locked -p nat20_core` and `cargo deny check` before you push. A function over the
+   limits in `clippy.toml` fails the `lint` job: split it, never mark or allow it. `ci-ok` must be
    green.
 4. Describe the change as **Before / After / How**, and say which parts an AI tool wrote.
 5. Pull requests merge with a merge commit. Never rebase or force-push `master`.
