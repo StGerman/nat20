@@ -567,6 +567,11 @@ function EngineState:apply_effect_for_turns(
 )
 end
 
+--- Whether the creature is a combatant of an encounter
+--- @param entity ScriptEntity
+--- @return boolean
+function EngineState:in_combat(entity) end
+
 --- @param target ScriptEntity
 --- @param effect_id string
 --- @return boolean
