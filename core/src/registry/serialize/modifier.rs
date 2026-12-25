@@ -363,11 +363,17 @@ impl FromStr for DamageResistanceProvider {
             if let Ok(operation) = serde_plain::from_str(parts[1].trim()) {
                 operation
             } else if parts[1].trim().starts_with('-') {
-                let amount_str = parts[1].trim().trim_start_matches('-');
-                let amount: i32 = amount_str
-                    .parse()
-                    .map_err(|_| format!("Invalid flat reduction amount in '{}'", input))?;
-                MitigationOperation::FlatReduction(amount)
+                let amount_str = parts[1].trim().trim_start_matches('-').trim();
+                if let Ok(amount) = amount_str.parse::<i32>() {
+                    MitigationOperation::FlatReduction(amount)
+                } else {
+                    // "cold -2d8": a reduction by dice, rolled for each damage
+                    MitigationOperation::DiceReduction(
+                        amount_str
+                            .parse()
+                            .map_err(|_| format!("Invalid flat reduction amount in '{}'", input))?,
+                    )
+                }
             } else {
                 return Err(format!("Unknown mitigation operation in '{}'", input));
             };
@@ -729,6 +735,16 @@ mod tests {
         let spec: DamageResistanceProvider = "force -2".parse().unwrap();
         assert_eq!(spec.damage_type, DamageType::Force);
         assert_eq!(spec.operation, MitigationOperation::FlatReduction(2));
+
+        // A reduction by dice (the Ring of Warmth), kept as dice and written back
+        // the same way
+        let spec: DamageResistanceProvider = "cold -2d8".parse().unwrap();
+        let dice = MitigationOperation::DiceReduction("2d8".parse().unwrap());
+        assert_eq!(spec.operation, dice);
+        assert_eq!(
+            MitigationOperation::try_from(String::from(dice.clone())),
+            Ok(dice)
+        );
     }
 
     #[test]

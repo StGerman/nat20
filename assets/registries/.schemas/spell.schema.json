@@ -221,6 +221,19 @@
                     "required": [
                         "item"
                     ]
+                },
+                {
+                    "description": "A worn item's own action, offered while it is in one of the creature's\nslots (the Periapt of Health)",
+                    "type": "object",
+                    "properties": {
+                        "worn": {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "worn"
+                    ]
                 }
             ]
         },
