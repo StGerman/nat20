@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.seeking_spell",
+    "description": "If you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll the d20, and you must use the new roll. You can use Seeking Spell even if you've already used a different Metamagic option during the casting of the spell.",
+    "summary": "If your next spell this turn misses with its attack roll, the d20 is rolled again for 1 Sorcery Point and the new roll stands. It goes with another option.",
+    "_comment": "Chosen before the cast, paid at the miss: the action costs nothing and lays its option on the Sorcerer until the end of the turn; the next spell that makes an attack roll takes it, and if the attack misses, 1 Sorcery Point is spent and the d20 rolled again, once in the casting (systems/metamagic.rs).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.seeking_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

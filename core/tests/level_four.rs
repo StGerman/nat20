@@ -188,15 +188,20 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
 fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
     // A feat without a kind is offered only by its own class's choice; a new one (an upstream
     // sync's, say) would otherwise drop silently out of the level 4 choice
-    const CLASS_OPTIONS: [&str; 8] = [
+    const CLASS_OPTIONS: [&str; 13] = [
         "nat20_core::feat.divine_order.protector",
         "nat20_core::feat.fighting_style.blessed_warrior",
         "nat20_core::feat.fighting_style.druidic_warrior",
+        "nat20_core::feat.metamagic.careful_spell",
+        "nat20_core::feat.metamagic.distant_spell",
         "nat20_core::feat.metamagic.empowered_spell",
         "nat20_core::feat.metamagic.extended_spell",
+        "nat20_core::feat.metamagic.heightened_spell",
         "nat20_core::feat.metamagic.quickened_spell",
+        "nat20_core::feat.metamagic.seeking_spell",
         "nat20_core::feat.metamagic.subtle_spell",
         "nat20_core::feat.metamagic.transmuted_spell",
+        "nat20_core::feat.metamagic.twinned_spell",
     ];
     for id in FeatsRegistry::keys() {
         let feat = FeatsRegistry::get(id).unwrap();

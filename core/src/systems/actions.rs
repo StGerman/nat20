@@ -1028,7 +1028,10 @@ pub fn targeting_context(
     context: &ActionContext,
 ) -> TargetingContext {
     // TODO: Handle missing action
-    get_action(action_id).unwrap().targeting()(world, entity, context)
+    let action = get_action(action_id).unwrap();
+    let mut targeting = action.targeting()(world, entity, context);
+    systems::metamagic::targeting(world, entity, action, context, &mut targeting);
+    targeting
 }
 
 pub fn targeting_context_data(world: &World, action_data: &ActionData) -> TargetingContext {

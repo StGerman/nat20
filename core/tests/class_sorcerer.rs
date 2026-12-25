@@ -459,3 +459,256 @@ fn subtle_spell_spends_its_point() {
         .assert_resource(POINTS, Operator::Equal(1))
         .assert_no_effect("effect.sorcerer.metamagic.subtle_spell.next_spell");
 }
+
+const CAREFUL: &str = "action.sorcerer.metamagic.careful_spell";
+const DISTANT: &str = "action.sorcerer.metamagic.distant_spell";
+const HEIGHTENED: &str = "action.sorcerer.metamagic.heightened_spell";
+const SEEKING: &str = "action.sorcerer.metamagic.seeking_spell";
+const TWINNED: &str = "action.sorcerer.metamagic.twinned_spell";
+
+/// A Fighter of the Sorcerer's party, or a stranger she may target (a Humanoid, as the goblin
+/// is not), at `position`
+fn spawn_fighter(scenario: &mut Scenario, handle: &str, position: [f32; 3], friend: bool) {
+    let builder = scenario.spawn_hero(handle, "hero.fighter");
+    let builder = builder.position(position, false);
+    if friend {
+        builder.faction("faction.players").spawn();
+    } else {
+        builder.spawn();
+    }
+}
+
+#[test]
+fn careful_spell_spares_the_creatures_named_from_its_save_and_half_damage() {
+    let mut scenario = duel(3);
+    scenario
+        .probe("goblin")
+        .teleport([3.0, 0.0, 0.0])
+        .d20_force_outcome(
+            D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution)),
+            D20CheckOutcome::Failure,
+        );
+    spawn_fighter(&mut scenario, "fighter", [3.0, 1.0, 0.0], true);
+    scenario.probe("fighter").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution)),
+        D20CheckOutcome::Failure,
+    );
+    know(&mut scenario, "careful_spell");
+    grant(&mut scenario, "spell.thunderwave", 1);
+    scenario
+        .probe("sorcerer")
+        .act(CAREFUL)
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.sorcerer.metamagic.careful_spell.protected");
+    let fighter_hp = scenario.probe("fighter").hp();
+    let goblin_hp = scenario.probe("goblin").hp();
+    scenario
+        .probe("sorcerer")
+        .act("action.thunderwave")
+        .context_spell_level(1)
+        .target_point([4.0, 0.0, 0.0])
+        .perform();
+    scenario.update(5.0);
+
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2));
+    // Her save is a success, not the failure it was rigged to be, and a success halves: so none
+    assert_eq!(scenario.probe("fighter").hp(), fighter_hp);
+    assert!(scenario.probe("goblin").hp() < goblin_hp);
+    scenario
+        .probe("fighter")
+        .assert_no_effect("effect.sorcerer.metamagic.careful_spell.protected");
+}
+
+#[test]
+fn heightened_spell_gives_disadvantage_on_the_save_and_its_repeats() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("sorcerer", "hero.sorcerer")
+        .level(3)
+        .faction("faction.players")
+        .spawn();
+    spawn_fighter(&mut scenario, "stranger", [9.0, 0.0, 0.0], false);
+    scenario
+        .encounter()
+        .initiative_order(vec!["sorcerer", "stranger"])
+        .build();
+    know(&mut scenario, "heightened_spell");
+    grant(&mut scenario, "spell.hold_person", 2);
+    let wisdom = D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom));
+    scenario
+        .probe("stranger")
+        .d20_force_outcome(wisdom.clone(), D20CheckOutcome::Failure);
+    scenario
+        .probe("sorcerer")
+        .act(HEIGHTENED)
+        .target_entity("stranger")
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .act("action.hold_person")
+        .context_spell_level(2)
+        .target_entity("stranger")
+        .perform();
+    scenario.update(5.0);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1));
+    scenario
+        .probe("stranger")
+        .assert_effect("effect.spell.hold_person")
+        .assert_no_effect("effect.sorcerer.metamagic.heightened_spell.target");
+
+    let heightened = ModifierSource::Effect("effect.sorcerer.metamagic.heightened_spell".into());
+    scenario
+        .event_filter()
+        .actor("stranger")
+        .d20_advantage(
+            wisdom.clone(),
+            heightened.clone(),
+            AdvantageType::Disadvantage,
+        )
+        .assert_event_count(1);
+    // The repeat at the end of its turn is a save against the spell too: Paralyzed, its turn
+    // ends as it begins
+    scenario.probe("sorcerer").end_turn();
+    scenario
+        .event_filter()
+        .actor("stranger")
+        .d20_advantage(wisdom, heightened, AdvantageType::Disadvantage)
+        .assert_event_count(2);
+}
+
+#[test]
+fn seeking_spell_rolls_a_missed_spell_attack_again_for_its_point() {
+    let mut scenario = duel(2);
+    know(&mut scenario, "seeking_spell");
+    // A hit: nothing to seek, nothing paid
+    scenario.probe("sorcerer").act(SEEKING).perform();
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2));
+
+    // A miss
+    let mut scenario = duel(2);
+    know(&mut scenario, "seeking_spell");
+    scenario.probe("sorcerer").act(SEEKING).perform();
+    scenario
+        .probe("sorcerer")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Spell),
+            D20CheckOutcome::Failure,
+        )
+        .act("action.fire_bolt")
+        .target_entity("goblin")
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1));
+    let rerolled = scenario
+        .event_filter()
+        .actor("sorcerer")
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::D20CheckPerformed { result, .. } => Some(result.rerolled.len()),
+            _ => None,
+        })
+        .max();
+    assert!(rerolled.is_some_and(|dice| dice >= 1), "{rerolled:?}");
+}
+
+#[test]
+fn distant_spell_doubles_a_range_and_makes_touch_30_feet() {
+    let mut scenario = duel(3);
+    // 50 m is about 164 feet: past Fire Bolt's 120, within its doubled 240
+    scenario.probe("goblin").teleport([50.0, 0.0, 0.0]);
+    let goblin = scenario.target("goblin");
+    assert!(
+        scenario
+            .probe("sorcerer")
+            .usable_on("action.fire_bolt", goblin.clone())
+            .is_err()
+    );
+    know(&mut scenario, "distant_spell");
+    scenario.probe("sorcerer").act(DISTANT).perform();
+    assert!(
+        scenario
+            .probe("sorcerer")
+            .usable_on("action.fire_bolt", goblin)
+            .is_ok()
+    );
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2))
+        .assert_resource("resource.action", Operator::Equal(0));
+
+    // Touch reaches 30 feet: a friend 6 m (about 20 feet) off
+    let mut scenario = duel(3);
+    know(&mut scenario, "distant_spell");
+    spawn_fighter(&mut scenario, "fighter", [-6.0, 0.0, 0.0], true);
+    grant(&mut scenario, "spell.cure_wounds", 1);
+    let fighter = scenario.target("fighter");
+    assert!(
+        scenario
+            .probe("sorcerer")
+            .usable_on("action.cure_wounds", fighter.clone())
+            .is_err()
+    );
+    scenario.probe("sorcerer").act(DISTANT).perform();
+    assert!(
+        scenario
+            .probe("sorcerer")
+            .usable_on("action.cure_wounds", fighter)
+            .is_ok()
+    );
+    scenario
+        .probe("sorcerer")
+        .act("action.cure_wounds")
+        .context_spell_level(1)
+        .target_entity("fighter")
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2));
+}
+
+#[test]
+fn twinned_spell_gives_a_spell_one_more_creature() {
+    // Fire Bolt takes no more creatures at a higher level: Twinned Spell can't change it
+    let mut scenario = duel(3);
+    know(&mut scenario, "twinned_spell");
+    scenario.probe("sorcerer").act(TWINNED).perform();
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(3));
+
+    let mut scenario = duel(3);
+    spawn_fighter(&mut scenario, "first", [6.0, 0.0, 0.0], false);
+    spawn_fighter(&mut scenario, "second", [6.0, 2.0, 0.0], false);
+    know(&mut scenario, "twinned_spell");
+    grant(&mut scenario, "spell.hold_person", 2);
+    scenario
+        .probe("sorcerer")
+        .act("action.hold_person")
+        .context_spell_level(2)
+        .target_entities(vec!["first", "second"])
+        .assert_perform_fails();
+    scenario.probe("sorcerer").act(TWINNED).perform();
+    scenario
+        .probe("sorcerer")
+        .act("action.hold_person")
+        .context_spell_level(2)
+        .target_entities(vec!["first", "second"])
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2));
+}

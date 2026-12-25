@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::class.sorcerer",
-    "_comment": "SRD 5.2.1 Sorcerer, levels 1 to 4, with Draconic Sorcery (Spellcasting, Innate Sorcery, Font of Magic, Metamagic, Ability Score Improvement). Metamagic offers the five options core builds (systems/metamagic.rs); Careful, Distant, Heightened, Seeking and Twinned Spell wait for ENG-85's second part. Not built yet: every feature from level 5, and the two more options at levels 10 and 17. The spell list holds only the Sorcerer spells core has.",
+    "_comment": "SRD 5.2.1 Sorcerer, levels 1 to 4, with Draconic Sorcery (Spellcasting, Innate Sorcery, Font of Magic, Metamagic, Ability Score Improvement). Metamagic offers all ten options (systems/metamagic.rs). Not built yet: every feature from level 5, and the two more options at levels 10 and 17. The spell list holds only the Sorcerer spells core has.",
     "hit_die": "d6",
     "hp_per_level": 4,
     "default_abilities": {
@@ -295,19 +295,34 @@
                     "label": "Metamagic",
                     "options": [
                         {
+                            "feat": "nat20_core::feat.metamagic.careful_spell"
+                        },
+                        {
+                            "feat": "nat20_core::feat.metamagic.distant_spell"
+                        },
+                        {
                             "feat": "nat20_core::feat.metamagic.empowered_spell"
                         },
                         {
                             "feat": "nat20_core::feat.metamagic.extended_spell"
                         },
                         {
+                            "feat": "nat20_core::feat.metamagic.heightened_spell"
+                        },
+                        {
                             "feat": "nat20_core::feat.metamagic.quickened_spell"
+                        },
+                        {
+                            "feat": "nat20_core::feat.metamagic.seeking_spell"
                         },
                         {
                             "feat": "nat20_core::feat.metamagic.subtle_spell"
                         },
                         {
                             "feat": "nat20_core::feat.metamagic.transmuted_spell"
+                        },
+                        {
+                            "feat": "nat20_core::feat.metamagic.twinned_spell"
                         }
                     ],
                     "picks": 2,

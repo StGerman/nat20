@@ -1,0 +1,83 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.careful_spell",
+    "description": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, spend 1 Sorcery Point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell, and it takes no damage if it would normally take half damage on a successful save.",
+    "summary": "Name creatures, as many as your Charisma modifier. Your next spell this turn that calls for a saving throw costs 1 more Sorcery Point, and they succeed on it and take no damage a success would halve.",
+    "_comment": "Chosen before the cast, with the creatures it protects: the action costs nothing, lays its option on the Sorcerer and a mark on each creature named until the end of the turn, and the next spell it can change costs 1 Sorcery Point more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.careful_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.careful_spell.protected",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "charisma.modifier_min_1",
+                "allow_duplicates": false
+            }
+        },
+        "range": "1000 feet",
+        "line_of_sight": {
+            "trajectory": "ignore"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

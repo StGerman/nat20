@@ -730,6 +730,15 @@ impl StepComponent {
                     .then_some(DamageOnFailure::Half)
                 });
                 let damage_on_failure = damage_on_failure.as_ref();
+                // Careful Spell: no damage where the save it made would halve it
+                if !resolution.is_success()
+                    && matches!(damage_on_failure, Some(DamageOnFailure::Half))
+                    && !resolution.is_attack_roll()
+                    && systems::metamagic::careful_spares(engine_state, action, target)
+                {
+                    self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
+                    return true;
+                }
                 let damage_fn = if resolution.is_success() {
                     debug!("Condition resolved successfully, using standard damage function");
                     Some(damage.clone())

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.seeking_spell.next_spell",
+    "kind": "buff",
+    "description": "If your next spell this turn misses with its attack roll, you spend 1 Sorcery Point and roll the d20 again.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds its points to the spell it can change and changes that cast."
+}

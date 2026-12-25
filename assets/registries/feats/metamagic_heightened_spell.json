@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.metamagic.heightened_spell",
+    "description": "When you cast a spell that forces a creature to make a saving throw, you can spend 2 Sorcery Points to give one target of the spell Disadvantage on saves against the spell.",
+    "_comment": "A Metamagic option (SRD 5.2.1, Sorcerer level 2), written as a feat with no kind so that only the Sorcerer's Metamagic choice offers it. It gives the action that chooses Heightened Spell for the next spell; core's systems/metamagic.rs makes the rule.",
+    "effects": [
+        "nat20_core::effect.sorcerer.metamagic.heightened_spell"
+    ]
+}
