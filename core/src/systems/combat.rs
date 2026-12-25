@@ -179,7 +179,9 @@ pub fn join_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId
 
 pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId) {
     if let Some(encounter) = engine_state.encounters.remove(encounter_id) {
-        for entity in encounter.participants(&engine_state.world, &[EntityFilter::All]) {
+        let participants = encounter.participants(&engine_state.world, &[EntityFilter::All]);
+        for entity in participants {
+            systems::compelled::on_combat_end(engine_state, entity);
             systems::helpers::get_component_mut::<CombatState>(&mut engine_state.world, entity)
                 .leave_combat();
             systems::time::set_time_mode(&mut engine_state.world, entity, TimeMode::RealTime);
@@ -435,7 +437,9 @@ fn should_skip_turn(engine_state: &mut EngineState, current_entity: Entity) -> b
         *systems::helpers::get_component::<LifeState>(&engine_state.world, current_entity),
         LifeState::Normal
     ) {
-        return systems::resources::can_act(&engine_state.world, current_entity).is_err();
+        // What compels it is resisted all the same: the save is no action
+        return systems::resources::can_act(&engine_state.world, current_entity).is_err()
+            && systems::compelled::owes_resist(engine_state, current_entity).is_none();
     }
 
     // Normal / other states => decide if they can act
@@ -479,6 +483,12 @@ pub fn remove_participant(
         .encounter_mut(&encounter_id)
         .expect("Inconsistent state: encounter not found");
     encounter.remove_participant(entity);
+    // The fight is over for the one that leaves it
+    systems::compelled::on_combat_end(engine_state, entity);
+
+    let encounter = engine_state
+        .encounter(&encounter_id)
+        .expect("Inconsistent state: encounter not found");
 
     if encounter.is_empty() {
         end_encounter(engine_state, &encounter_id);

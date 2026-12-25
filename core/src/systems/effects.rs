@@ -9,6 +9,7 @@ use crate::{
         },
         d20::D20CheckDC,
         effects::{
+            compelled::CompulsionEnd,
             condition_immunity::{ConditionImmunities, condition_word},
             effect::{
                 EffectGrantedAction, EffectInstance, EffectInstanceId, EffectInstanceTemplate,
@@ -332,25 +333,26 @@ pub fn repeat_save(
     lifetime_after: EffectLifetime,
     advantage: Option<ModifierSource>,
 ) {
-    let resolution = effects(&engine_state.world, entity)
-        .get(id)
-        .map(|instance| instance.action_resolution.clone());
-    let Some(resolution) = resolution else {
-        return;
-    };
-    let dc = match resolution {
+    if let Some(dc) = save_laid_with(&engine_state.world, entity, id) {
+        save_to_end(engine_state, entity, id, &dc, lifetime_after, advantage);
+    }
+}
+
+/// The saving throw the effect instance `id` was laid with, if it was laid with one
+pub fn save_laid_with(world: &World, entity: Entity, id: &EffectInstanceId) -> Option<D20CheckDC> {
+    let resolution = effects(world, entity).get(id)?.action_resolution.clone();
+    match resolution {
         // No check to repeat
-        ActionConditionResolution::Unconditional => return,
+        ActionConditionResolution::Unconditional => None,
         ActionConditionResolution::Conditional {
             dc: dc @ D20CheckDC::SavingThrow { .. },
             ..
-        } => dc,
+        } => Some(dc),
         // TODO: Is this used anywhere?
         ActionConditionResolution::Conditional { .. } => todo!(
             "Repeat apply condition for attack roll or skill check DCs is not yet implemented"
         ),
-    };
-    save_to_end(engine_state, entity, id, &dc, lifetime_after, advantage);
+    }
 }
 
 /// [`repeat_save`] against `dc`, for an effect no save was made against as it was laid
@@ -362,6 +364,27 @@ pub fn save_to_end(
     dc: &D20CheckDC,
     lifetime_after: EffectLifetime,
     advantage: Option<ModifierSource>,
+) {
+    save_to_end_then(
+        engine_state,
+        entity,
+        id,
+        dc,
+        lifetime_after,
+        advantage,
+        |_| {},
+    );
+}
+
+/// [`save_to_end`], with `then` run once the save is settled and what it brings is done
+pub fn save_to_end_then(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    id: &EffectInstanceId,
+    dc: &D20CheckDC,
+    lifetime_after: EffectLifetime,
+    advantage: Option<ModifierSource>,
+    then: impl Fn(&mut EngineState) + Send + Sync + 'static,
 ) {
     let Some(instance) = effects(&engine_state.world, entity).get(id).cloned() else {
         return;
@@ -391,7 +414,7 @@ pub fn save_to_end(
     );
     systems::d20::settle(engine_state, event, move |engine_state, result, dc| {
         if result.is_success(dc) {
-            remove_effect(engine_state, entity, &id);
+            systems::compelled::end(engine_state, entity, &[id], CompulsionEnd::Resisted);
         } else if let Some(second_failure) = &second_failure {
             // A failed repeat save is the second failure: the effect gives way to the
             // one it turns into
@@ -403,6 +426,7 @@ pub fn save_to_end(
                 lifetime_after.clone(),
             );
         }
+        then(engine_state);
     });
 }
 
@@ -792,6 +816,8 @@ pub fn remove_effect(
                 id: *instance_id,
                 entity,
             });
+
+        systems::compelled::log_end(engine_state, entity, &effect_instance);
 
         // A grapple has no duration but its end is news, as is what was tied to it
         // and so is a web's (destroyed), and that of an effect that ended with its

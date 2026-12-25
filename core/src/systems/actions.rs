@@ -363,7 +363,13 @@ fn refused_by_a_rule(
 ) -> Option<String> {
     crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
         .or_else(|| {
-            systems::compelled::refuses_action(engine_state, actor, action_id, resource_cost)
+            systems::compelled::refuses_action(
+                engine_state,
+                actor,
+                action_id,
+                action_context,
+                resource_cost,
+            )
         })
         .or_else(|| systems::metamagic::usability(engine_state, actor, action_id, action_context))
         .or_else(|| {

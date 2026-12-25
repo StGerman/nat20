@@ -24,7 +24,7 @@ use crate::{
             action::{Action, ActionCondition, ActionContext, ActionPayloadComponent},
             targeting::{EntityFilter, TargetInstance, TargetingError},
         },
-        effects::effect::EffectInstanceId,
+        effects::{compelled::CompulsionEnd, effect::EffectInstanceId},
         faction::Attitude,
         id::{ActionId, ActionVariantId, EffectId},
         modifier::ModifierSource,
@@ -99,10 +99,11 @@ pub fn end_orphaned(engine_state: &mut EngineState) {
     systems::effects::end_orphaned(engine_state, &charmed());
 }
 
-/// The effects of Charm Person and Animal Friendship, each Charmed underneath
-const FRIENDSHIPS: [&str; 2] = [
+/// The effects of Charm Person, Animal Friendship and Suggestion, each Charmed underneath
+const FRIENDSHIPS: [&str; 3] = [
     "effect.spell.charm_person",
     "effect.spell.animal_friendship",
+    "effect.spell.suggestion",
 ];
 
 fn is_friendship(effect: &EffectId) -> bool {
@@ -111,8 +112,8 @@ fn is_friendship(effect: &EffectId) -> bool {
         .any(|name| *effect == EffectId::new("nat20_core", *name))
 }
 
-/// Charm Person and Animal Friendship end when "you or your allies damage it": the damage
-/// `attacker` has just dealt `entity`
+/// Charm Person, Animal Friendship and Suggestion end when "you or your allies damage it": the
+/// damage `attacker` has just dealt `entity`
 pub fn on_damage(engine_state: &mut EngineState, entity: Entity, attacker: Option<Entity>) {
     let Some(attacker) = attacker else {
         return;
@@ -128,7 +129,7 @@ pub fn on_damage(engine_state: &mut EngineState, entity: Entity, attacker: Optio
         })
         .map(|(id, _)| *id)
         .collect();
-    systems::effects::remove_effects(engine_state, entity, &ended);
+    systems::compelled::end(engine_state, entity, &ended, CompulsionEnd::HurtBySource);
 }
 
 fn on_the_side_of(world: &World, other: Entity, creature: Entity) -> bool {
@@ -136,15 +137,17 @@ fn on_the_side_of(world: &World, other: Entity, creature: Entity) -> bool {
         || systems::factions::mutual_attitude(world, other, creature) == Attitude::Friendly
 }
 
-/// Charm Person: the target makes its save "with Advantage if you or your allies are fighting
-/// it". What gives it the Advantage
+/// Charm Person and Dominate Person: the target makes its save "with Advantage if you or your
+/// allies are fighting it". What gives it the Advantage
 pub fn wary_of(
     engine_state: &EngineState,
     caster: Entity,
     target: Entity,
     action: &ActionId,
 ) -> Option<ModifierSource> {
-    fought_by(engine_state, caster, target, action, "action.charm_person")
+    ["action.charm_person", "action.dominate_person"]
+        .into_iter()
+        .find_map(|spell| fought_by(engine_state, caster, target, action, spell))
 }
 
 /// Enthrall: "Any creature you or your companions are fighting automatically succeeds on this

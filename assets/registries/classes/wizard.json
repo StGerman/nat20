@@ -164,6 +164,7 @@
             "nat20_core::spell.shocking_grasp",
             "nat20_core::spell.silent_image",
             "nat20_core::spell.sleep",
+            "nat20_core::spell.suggestion",
             "nat20_core::spell.thunderwave",
             "nat20_core::spell.true_strike",
             "nat20_core::spell.unseen_servant"

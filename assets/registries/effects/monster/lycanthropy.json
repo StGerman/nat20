@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.lycanthropy",
+    "kind": "debuff",
+    "description": "Cursed by a lycanthrope's bite. If you would fall in this fight, you stand up instead, and the curse moves your body.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Werewolf, Bite: \"If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the GM's control and has 10 Hit Points.\" Ours (systems::compelled::rise): it keeps its own sheet, once a fight, and the curse ends with the fight. The bite must lay this with its Constitution save, which is the one repeated.",
+    "stacking_policy": "replace",
+    "curse": {
+        "rises_under": "nat20_core::effect.monster.lycanthropy.risen",
+        "hit_points": 10
+    }
+}

@@ -300,6 +300,10 @@ pub struct EffectDefinition {
     /// [`crate::systems::compelled`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
+    /// When the creature drops to 0 Hit Points in a fight it stands up compelled instead, once
+    /// a fight (the lycanthropes' curse); see [`crate::systems::compelled::rise`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curse: Option<crate::components::effects::compelled::CurseDefinition>,
     /// The creature's Armor Class is at least this (Barkskin: "the target has an Armor
     /// Class of 17 if its AC is lower than that")
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -460,6 +464,7 @@ impl From<EffectDefinition> for Effect {
         effect.bars_invisible_benefit = definition.bars_invisible_benefit;
         effect.known_to_applier = definition.known_to_applier;
         effect.compelled = definition.compelled;
+        effect.curse = definition.curse;
         effect.armor_class_at_least = definition.armor_class_at_least;
         effect.ends_when_cast_again = definition.ends_when_cast_again;
         effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;

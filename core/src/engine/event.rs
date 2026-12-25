@@ -19,9 +19,9 @@ use crate::{
         d20::{D20CheckDC, D20CheckResult},
         damage::DamageRollResult,
         dice::DiceSetResult,
-        effects::effect::EffectInstanceId,
+        effects::{compelled::CompulsionEnd, effect::EffectInstanceId},
         health::life_state::LifeState,
-        id::{ActionId, EntityIdentifier, ItemId},
+        id::{ActionId, EffectId, EntityIdentifier, ItemId},
         items::attunement::AttunementEnd,
         spells::concentration::ConcentrationInstance,
         time::TurnBoundary,
@@ -110,6 +110,7 @@ impl Event {
             EventKind::ExperienceGained { entity, .. } => Some(entity.id()),
             EventKind::RechargeRolled { entity, .. } => Some(entity.id()),
             EventKind::HitPointsLost { entity, .. } => Some(entity.id()),
+            EventKind::CompulsionEnded { entity, .. } => Some(entity.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
             EventKind::DamageRollPerformed { actor, .. } => Some(actor.id()),
@@ -212,6 +213,15 @@ pub enum EventKind {
         /// `None` for a loss no die set (the Sea Hag's Death Glare drops a creature
         /// to 0)
         roll: Option<DiceSetResult>,
+    },
+    /// An effect that compelled the creature is over
+    /// ([`crate::systems::compelled`]).
+    CompulsionEnded {
+        entity: EntityIdentifier,
+        effect: EffectId,
+        /// Who laid it, if they are still in the world
+        by: Option<EntityIdentifier>,
+        reason: CompulsionEnd,
     },
     /// The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it
     /// is spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the

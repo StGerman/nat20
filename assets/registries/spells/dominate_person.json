@@ -1,0 +1,73 @@
+{
+    "id": "nat20_core::spell.dominate_person",
+    "description": "One Humanoid you can see within range must succeed on a Wisdom saving throw or have the Charmed condition for the duration. The target has Advantage on the save if you or your allies are fighting it. Whenever the target takes damage, it repeats the save, ending the spell on itself on a success. You can issue commands to the target, and it does its best to obey on its turn.",
+    "summary": "A Humanoid within 60 feet makes a Wisdom save, with Advantage if you are fighting it, or is Charmed and at your command. Each blow it takes lets it save again. Concentration, up to 1 minute.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). In a fight the target is compelled (systems::compelled): the caster's side makes its decisions on its turns, after its save. The Advantage is systems/charmed.rs. Left out: the telepathic link's distance, the Reaction commanded with the caster's own, and the longer Concentration of a higher slot, since the hold ends with the fight. On no class list: core has no spells of that level to choose from.",
+    "base_level": 5,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.dominate_person",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "creature_types": [
+                    "humanoid"
+                ]
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

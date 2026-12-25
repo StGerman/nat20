@@ -1,0 +1,67 @@
+{
+    "id": "nat20_core::spell.suggestion",
+    "description": "You suggest a course of activity, described in no more than 25 words, to one creature you can see within range that can hear and understand you. The suggestion must sound achievable and not involve anything that would obviously deal damage to the target or its allies. The target must succeed on a Wisdom saving throw or have the Charmed condition for the duration or until you or your allies deal damage to the target. The Charmed target pursues the suggestion to the best of its ability. If the suggested activity can be completed in a shorter time, the spell ends for the target upon completing it.",
+    "summary": "A creature you can see within 30 feet makes a Wisdom save or is Charmed and follows the course you suggest, one that harms neither it nor its allies, until your side hurts it. Concentration, up to 8 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). In a fight the target is compelled (systems::compelled): the caster's side makes its decisions on its turns, attacks and harm aside, after its save. The course itself, whether it is heard and when it is completed (compelled::set_words, compelled::release) are told.",
+    "base_level": 2,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.suggestion",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "8 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

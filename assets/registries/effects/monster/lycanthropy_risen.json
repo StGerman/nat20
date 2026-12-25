@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.monster.lycanthropy.risen",
+    "kind": "debuff",
+    "description": "The bite's curse has you on your feet and moves your body on your turns in a fight. Each of those turns opens with a save to shake it off, and so does each blow you take.",
+    "_comment": "What effect.monster.lycanthropy stands its creature up under, with the bite's own save. Ours (systems::compelled): the SRD puts the lycanthrope's stat block in its place.",
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.resist"
+        }
+    ],
+    "compelled": {
+        "kind": "curse",
+        "movement": "free",
+        "own_sheet": "all",
+        "resisted": true
+    }
+}

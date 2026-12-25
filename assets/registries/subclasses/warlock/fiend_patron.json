@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::subclass.warlock.fiend_patron",
-    "_comment": "SRD 5.2.1 Fiend Patron, level 3. Of the Fiend Spells, Burning Hands, Command and Scorching Ray are in core; Suggestion comes with its spell batch.",
+    "_comment": "SRD 5.2.1 Fiend Patron, level 3.",
     "base": {
         "effects_by_level": {
             "3": [
@@ -11,7 +11,8 @@
             "3": [
                 "nat20_core::spell.burning_hands",
                 "nat20_core::spell.command",
-                "nat20_core::spell.scorching_ray"
+                "nat20_core::spell.scorching_ray",
+                "nat20_core::spell.suggestion"
             ]
         }
     }

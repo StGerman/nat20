@@ -166,6 +166,7 @@
             "nat20_core::spell.protection_from_evil_and_good",
             "nat20_core::spell.ray_of_enfeeblement",
             "nat20_core::spell.speak_with_animals",
+            "nat20_core::spell.suggestion",
             "nat20_core::spell.true_strike",
             "nat20_core::spell.unseen_servant"
         ]

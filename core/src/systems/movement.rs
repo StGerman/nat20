@@ -141,7 +141,7 @@ pub fn walk(
     // A Frightened creature can't willingly move closer to the source of
     // fear (SRD 5.2.1, Conditions > Frightened); forced movement never
     // comes through here, and a walk the creature is compelled to isn't willing
-    let refused = if systems::compelled::driven(engine_state, entity).is_some() {
+    let refused = if systems::compelled::holds(engine_state, entity) {
         systems::compelled::refuses_path(engine_state, entity, &path.taken_path)
     } else {
         systems::frightened::refuses_path(engine_state, entity, &path.taken_path)

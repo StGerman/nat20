@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.spell.suggestion",
+    "kind": "debuff",
+    "description": "Charmed by the one who cast Suggestion, and set on the course they suggested. Each of your turns in a fight opens with a save to break free, and so does each blow you take. It ends if they or an ally of theirs damages you.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). Ours (systems::compelled): the save at each turn's start and on damage, and the end with the fight. The course is kept on the effect (compelled::set_words); it leaves the driver no attack, as it may not \"involve anything that would obviously deal damage to the target or its allies\".",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed"
+    ],
+    "requires_children": true,
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.resist"
+        }
+    ],
+    "compelled": {
+        "kind": "word",
+        "movement": "free",
+        "own_sheet": "no_attacks",
+        "resisted": true
+    }
+}

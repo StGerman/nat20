@@ -12,7 +12,7 @@ use crate::{
             DamageMitigationResult, DamageResistances, DamageRoll, DamageRollResult, DamageType,
         },
         dice::{DiceSet, DiceSetResult, DieSize},
-        effects::effect_manager::EffectManager,
+        effects::{compelled::CompulsionEnd, effect_manager::EffectManager},
         health::{
             hit_point_dice::{HitPointDice, HitPointDiceError},
             hit_points::HitPoints,
@@ -231,6 +231,10 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
         roll,
     }));
     if before > 0 && current == 0 {
+        if systems::compelled::rise(engine_state, target) {
+            return;
+        }
+        systems::compelled::release(engine_state, target, CompulsionEnd::ZeroHitPoints);
         let new_state = engine_state
             .world
             .get::<&DeathPolicy>(target)
@@ -362,6 +366,8 @@ pub(crate) fn finalize_death(
     systems::invocations::end_bond(engine_state, target);
     // and a Cleric's Turn Undead on every creature she turned
     systems::turn_undead::on_death(engine_state, target);
+    // Nothing compels a dead creature
+    systems::compelled::release(engine_state, target, CompulsionEnd::ZeroHitPoints);
 
     let temporary_effects = systems::effects::remove_temporary_effects(engine_state, target);
     // A creature that dies is attuned to nothing (SRD 5.2.1, Magic Items)
@@ -381,6 +387,28 @@ pub(crate) fn finalize_death(
         .pending_events_mut()
     {
         pending_event.blocked_by.remove(&target);
+    }
+}
+
+/// The effects that the damage `attacker` has just dealt the creature ends or gives another
+/// save against. `rose` if that damage has just stood it up compelled
+fn end_what_damage_ends(
+    engine_state: &mut EngineState,
+    target: Entity,
+    attacker: Option<Entity>,
+    rose: bool,
+) {
+    // A magical sleep (Sleep)
+    systems::sleep::wake(engine_state, target);
+    // and a Cleric's Turn Undead
+    systems::turn_undead::on_damage(engine_state, target);
+    // The charmer's side has hurt the one it charmed
+    systems::charmed::on_damage(engine_state, target, attacker);
+    // Hideous Laughter: a save with Advantage
+    systems::enchantments::on_damage(engine_state, target);
+    // A blow shakes what compels it, unless it is the one that raised it so
+    if !rose {
+        systems::compelled::on_damage(engine_state, target);
     }
 }
 
@@ -602,6 +630,9 @@ pub fn damage(
         run_pre_death_hooks(engine_state, target, killer);
     }
 
+    // The lycanthropes' curse stands up what is still at 0 Hit Points after that
+    let rose = killed_by_damage && systems::compelled::rise(engine_state, target);
+
     // Dark One's Blessing: a creature that stays at 0 Hit Points blesses the Fiend's Warlocks
     if killed_by_damage
         && systems::helpers::get_component::<HitPoints>(&engine_state.world, target).current() == 0
@@ -626,16 +657,9 @@ pub fn damage(
         *life_state = new_life_state;
     }
 
-    // Damage ends a magical sleep (Sleep), and a creature dropped to 0 Hit
-    // Points has the Unconscious condition before anything else reads it
+    // Before anything else reads the Unconscious condition a creature at 0 Hit Points has
     if damage_taken > 0 {
-        systems::sleep::wake(engine_state, target);
-        // and a Cleric's Turn Undead
-        systems::turn_undead::on_damage(engine_state, target);
-        // The charmer's side has hurt the one it charmed
-        systems::charmed::on_damage(engine_state, target, killer);
-        // Hideous Laughter: a save with Advantage
-        systems::enchantments::on_damage(engine_state, target);
+        end_what_damage_ends(engine_state, target, killer, rose);
     }
     systems::unconscious::sync_one(engine_state, target);
 
@@ -661,6 +685,8 @@ pub fn damage(
     systems::frightened::end_orphaned(engine_state);
     // Nor does a dead charmer charm
     systems::charmed::end_orphaned(engine_state);
+    // Nor does the dead possess
+    systems::compelled::end_orphaned(engine_state);
     // A dead swallower holds no one
     crate::components::effects::swallow::settle(engine_state);
     crate::components::effects::swallow::deal_shared_damage(engine_state, shared);

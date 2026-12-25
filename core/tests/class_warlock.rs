@@ -390,7 +390,8 @@ fn a_level_3_fiend_warlock_has_the_blessing_and_her_patrons_spells() {
         // Always prepared, though not on the Warlock list
         .assert_action_available("action.burning_hands")
         .assert_action_available("action.command")
-        .assert_action_available("action.scorching_ray");
+        .assert_action_available("action.scorching_ray")
+        .assert_action_available("action.suggestion");
 
     let mut scenario = warlock_and_goblin(2, 9.0);
     scenario.probe("warlock").assert_no_effect(BLESSING);
