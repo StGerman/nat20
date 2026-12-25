@@ -65,7 +65,7 @@ fn is_attack_of_the_attack_action(context: &ActionContext, cost: &ResourceAmount
 pub fn available(world: &World, entity: Entity) -> bool {
     is_hero(world, entity)
         && (has(world, entity, &earned())
-            || !has(world, entity, &owed())
+            || !is_owed(world, entity)
                 && (has(world, entity, &action_resource())
                     || has(world, entity, &extra_attack_resource())))
 }
@@ -73,6 +73,12 @@ pub fn available(world: &World, entity: Entity) -> bool {
 /// Whether an attack already made has left a change, so that making one owes nothing
 pub fn is_earned(world: &World, entity: Entity) -> bool {
     is_hero(world, entity) && has(world, entity, &earned())
+}
+
+/// Whether a change made before an attack still waits for it, so that the Action is not free for
+/// anything else
+pub fn is_owed(world: &World, entity: Entity) -> bool {
+    has(world, entity, &owed())
 }
 
 /// Takes the change: the one an attack has left, else one owed to the attack to come. Returns
@@ -99,7 +105,7 @@ pub fn action_is_owed(
 ) -> bool {
     cost.contains_key(&action_resource())
         && !is_attack_of_the_attack_action(context, cost)
-        && has(world, entity, &owed())
+        && is_owed(world, entity)
 }
 
 /// After a hero's attack of the Attack action: the change owed to it is paid, or it leaves one
@@ -111,7 +117,7 @@ pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
     {
         return;
     }
-    if has(world, actor, &owed()) {
+    if is_owed(world, actor) {
         systems::helpers::get_component_mut::<ResourceMap>(world, actor).remove(&owed());
     } else {
         add(world, actor, earned());

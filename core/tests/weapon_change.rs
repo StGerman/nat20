@@ -75,6 +75,8 @@ fn a_change_before_the_attack_gives_that_attack_the_action() {
         "the Action is the attack's"
     );
     assert!(offered(&scenario, "action.melee_attack"));
+    let hero = scenario.entity("hero");
+    assert!(weapon_change::is_owed(&scenario.engine_state.world, hero));
 
     attack(&mut scenario);
     scenario
