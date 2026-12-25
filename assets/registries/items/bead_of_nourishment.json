@@ -1,0 +1,9 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Bead of Nourishment. Wondrous Item, Common. Core keeps no hunger, so the bead is a thing to carry, give and eat in the telling, as Rations are. The SRD gives no price or weight: 50 GP, a Potion of Healing's price, and the weight are ours.",
+    "id": "nat20_core::item.bead_of_nourishment",
+    "name": "Bead of Nourishment",
+    "description": "A flavorless, gelatinous bead that dissolves on the tongue and feeds you as well as a day of Rations.",
+    "weight": "0 lb",
+    "value": "50 GP",
+    "rarity": "common"
+}

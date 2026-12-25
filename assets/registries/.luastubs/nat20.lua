@@ -408,6 +408,20 @@ function EngineState:add_resource(entity, resource_id, amount, source) end
 ---@return boolean
 function EngineState:spend_resource(entity, resource_id, amount) end
 
+--- How many uses of the resource are spent: of one tier (a spell slot level) when `tier` is given, else of the whole; 0 when the entity has none.
+---@param entity ScriptEntity
+---@param resource_id string
+---@param tier integer?
+---@return integer
+function EngineState:expended_resource(entity, resource_id, tier) end
+
+--- Gives back `amount` of the resource (`"3:1"` is one 3rd-level slot), never above its maximum; false when the entity has no such resource or tier.
+---@param entity ScriptEntity
+---@param resource_id string
+---@param amount string|integer
+---@return boolean
+function EngineState:restore_resource(entity, resource_id, amount) end
+
 --- Removes the resource and every use of it the entity has left.
 ---@param entity ScriptEntity
 ---@param resource_id string

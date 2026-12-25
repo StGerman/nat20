@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::action.item.pearl_of_power",
+    "description": "While this pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. Once you use the pearl, it can't be used again until the next dawn.",
+    "summary": "Once a day, regain one spent spell slot of level 3 or lower.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pearl of Power. The Magic action is the Action. The highest expended slot of level 3 or lower comes back (the script); offered only while one is expended. Once a day is the pearl's one charge, back at dawn.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.item.pearl_of_power"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.pearl_of_power"
+        }
+    ],
+    "item_charges": 1,
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "usability": {
+        "script": "nat20_core::script.action.item.pearl_of_power"
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
