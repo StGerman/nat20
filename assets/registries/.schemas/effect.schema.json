@@ -1084,6 +1084,26 @@
                     "required": [
                         "script"
                     ]
+                },
+                {
+                    "description": "A bonus to the damage of attacks made with these weapons, a magic weapon\nmade from one included (Bracers of Archery: \"a +2 bonus to damage rolls\nmade with such weapons\"). It goes on the weapon's own damage",
+                    "type": "object",
+                    "properties": {
+                        "damage_bonus": {
+                            "type": "integer",
+                            "format": "int32"
+                        },
+                        "weapons": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ItemId"
+                            }
+                        }
+                    },
+                    "required": [
+                        "weapons",
+                        "damage_bonus"
+                    ]
                 }
             ]
         },
@@ -1670,6 +1690,21 @@
                     ]
                 },
                 {
+                    "description": "Proficiency with these weapons while the effect lasts, a magic weapon made\nfrom one included (Bracers of Archery: \"proficiency with the Longbow and\nShortbow\")",
+                    "type": "object",
+                    "properties": {
+                        "weapon_proficiency": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ItemId"
+                            }
+                        }
+                    },
+                    "required": [
+                        "weapon_proficiency"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "block_concentration": {
@@ -1962,6 +1997,18 @@
                     },
                     "required": [
                         "script"
+                    ]
+                },
+                {
+                    "description": "Immunity to the damage of one spell: \"you have Immunity to damage from the\nMagic Missile spell\" (Brooch of Shielding). Every component of damage\ndealt by a cast of the spell comes to 0, with the effect's Immunity\nnamed on it",
+                    "type": "object",
+                    "properties": {
+                        "immune_to_spell": {
+                            "$ref": "#/definitions/SpellId"
+                        }
+                    },
+                    "required": [
+                        "immune_to_spell"
                     ]
                 }
             ]

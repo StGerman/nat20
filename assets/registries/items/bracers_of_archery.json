@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Bracers of Archery. Wondrous Item, Uncommon (Requires Attunement). Core has no slot for bracers (gloves are their own slot, and a creature may wear both), so they work while carried (`carried`, Things design W1) by a creature attuned to them. A magic Longbow or Shortbow counts as one (`item.base`). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 1 lb is ours.",
+    "item": {
+        "id": "nat20_core::item.bracers_of_archery",
+        "name": "Bracers of Archery",
+        "description": "Leather bracers stitched with a fletcher's marks: while you wear them and are attuned to them, you can use a longbow or a shortbow as if you had trained with it, and its arrows strike 2 harder.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.bracers_of_archery"
+    ]
+}

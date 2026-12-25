@@ -12,7 +12,7 @@ use crate::{
         d20::{D20Check, D20CheckKind},
         damage::{AttackSource, DamageComponent, DamageRoll, DamageType},
         dice::{DamageAmount, DiceSet},
-        id::{ActionId, EffectId},
+        id::{ActionId, EffectId, ItemId},
         items::{
             equipment::slots::{EquipmentSlot, SlotProvider},
             item::Item,
@@ -211,6 +211,12 @@ impl_string_schema!(
 
 pub type WeaponProficiencyMap = BinaryProficiencyMap<WeaponCategory>;
 
+/// Proficiency with named weapons rather than a whole category (Bracers of
+/// Archery: "proficiency with the Longbow and Shortbow"). A magic weapon counts
+/// as its base (`Weapon::is_a`). Inserted on a creature the first time
+/// something grants one
+pub type WeaponItemProficiencyMap = BinaryProficiencyMap<ItemId>;
+
 pub static MELEE_RANGE_DEFAULT: LazyLock<TargetingRange> =
     LazyLock::new(|| TargetingRange::new::<foot>(5.0));
 pub static MELEE_RANGE_REACH: LazyLock<TargetingRange> =
@@ -380,6 +386,11 @@ impl Weapon {
 
     pub fn attack_bonus(&self) -> Option<i32> {
         self.attack_bonus
+    }
+
+    /// Whether this weapon is the named one, or a magic weapon made from it
+    pub fn is_a(&self, weapon: &ItemId) -> bool {
+        self.item.id == *weapon || self.item.base.as_ref() == Some(weapon)
     }
 
     pub fn item(&self) -> &Item {
@@ -617,6 +628,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item.clone(),
@@ -655,6 +667,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         Weapon::new(
             item,
@@ -761,6 +774,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         Weapon::new(
             item,
@@ -785,6 +799,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -812,6 +827,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -837,6 +853,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -871,6 +888,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -897,6 +915,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -924,6 +943,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -949,6 +969,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -974,6 +995,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1004,6 +1026,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1031,6 +1054,7 @@ mod tests {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         };
         let weapon = Weapon::new(
             item,

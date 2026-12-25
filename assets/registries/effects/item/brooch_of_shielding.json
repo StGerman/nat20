@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.item.brooch_of_shielding",
+    "kind": "buff",
+    "description": "Brooch of Shielding: Resistance to Force damage, and Immunity to damage from the Magic Missile spell.",
+    "modifiers": [
+        {
+            "resistance": "force resistance"
+        }
+    ],
+    "post_damage_mitigation": [
+        {
+            "immune_to_spell": "nat20_core::spell.magic_missile"
+        }
+    ]
+}
