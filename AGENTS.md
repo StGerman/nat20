@@ -4,7 +4,7 @@ Codex reads this file when it reviews a PR here. This is StGerman's permanent fo
 
 ## Code Review Rules
 
-Report a finding only when the engine would give a wrong result, break the table's pinned adapter, or break a rule below, and name the input or path that triggers it. Each rule below is P1. Never flag style, naming or a PR's size; a gap that the account file drops or holds with its box is not a finding.
+Do a full engineering review first: correctness, concurrency, error handling, resource leaks, security. The rules below add what this repo needs; they never narrow that review. Name the input or path that triggers a finding. Breaking a rule below is P1, except under Keep it simple, which is P2. Do not flag style, naming or a PR's size; a gap that the account file drops or holds with its box is not a finding.
 
 ### SRD 5.2.1 as written
 
@@ -16,6 +16,10 @@ Report a finding only when the engine would give a wrong result, break the table
 
 - Only the engine rolls, from its seeded dice; a session replays from its seed. Flag an unseeded random source, a roll a caller can set, and an outcome that differs between two runs on one seed.
 - Flag state changed before validation (a cost spent on an action that is then refused), an effect applied twice or never expired, an event or reaction missed on a path other than the happy one, and an event sequence that no longer matches what happened.
+
+### Keep it simple
+
+- Flag, with the shorter version named: an abstraction with one user (a trait with one implementation, a generic with one type, Lua where registry JSON is enough), an option or parameter nobody sets, code for a case that cannot happen, a compatibility path nothing reads, and dead code the PR leaves behind. Judge what the PR adds, not what was there, and do not ask for a new abstraction to remove a small repetition.
 
 ### What the table depends on
 
