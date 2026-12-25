@@ -1,0 +1,15 @@
+{
+    "source": "Gem of Brightness",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.gem_of_brightness: rarity",
+        "This prism has 50 charges": "`charges.max: 50`, never regained",
+        "While you are holding it, you can take a Magic action and use one of three command words": "`kind: carried`, three Actions",
+        "The gem sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. This effect doesn't expend a charge": "nat20_core::action.item.gem_of_brightness_light: nat20_core::effect.item.gem_of_brightness_light, no charge",
+        "You expend 1 charge and cause the gem to fire a brilliant beam of light at one creature you can see within 60 feet of yourself. The creature must succeed on a DC 15 Constitution saving throw or have the Blinded condition for 1 minute. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success": "nat20_core::action.item.gem_of_brightness_beam: `item_charges: 1`, one seen creature within 60 feet, `saving_throw: 15;constitution`, Blinded for 1 minute repeated at the end of its turns",
+        "You expend 5 charges and cause the gem to flare with intense light in a 30-foot Cone. Each creature in the Cone makes a saving throw as if struck by the beam": "nat20_core::action.item.gem_of_brightness_flare: `item_charges: 5`, a 30-foot Cone, the beam's save and condition"
+    },
+    "dropped": {
+        "It lasts until you take a Bonus Action to repeat the command word or until you use another function of the gem": "the light stays until the telling puts it out; the beam and the flare leave it on",
+        "When all of the gem's charges are expended, the gem becomes a nonmagical jewel worth 50 GP": "with no charges left its beam and flare are not offered; the jewel is the Narrator's"
+    }
+}

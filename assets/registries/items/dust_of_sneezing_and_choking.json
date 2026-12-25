@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Sneezing and Choking, Wondrous Item, Uncommon. One use: the item is used up. It passes for Dust of Disappearance, which is the stand-in item a pack lays (nat20-table decision 0154). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.dust_of_sneezing_and_choking",
+        "name": "Dust of Sneezing and Choking",
+        "description": "A small container of fine powder. Thrown into the air, it sets everyone near you, you too, sneezing and choking helplessly.",
+        "weight": "0 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.throw_dust_of_sneezing_and_choking"
+}
