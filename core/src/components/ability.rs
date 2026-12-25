@@ -98,6 +98,12 @@ pub struct AbilityScore {
     pub ability: Ability,
     pub base: i32,
     modifiers: FlatModifierMap,
+    /// Scores the score is at least, by source: "Your Strength is 19 while you
+    /// wear these gauntlets. They have no effect on you if your Strength is 19 or
+    /// higher without them" (Gauntlets of Ogre Power). The highest counts, and
+    /// only when it is above the base plus the modifiers
+    #[serde(default, skip_serializing_if = "FlatModifierMap::is_empty")]
+    floors: FlatModifierMap,
 }
 
 impl AbilityScore {
@@ -106,6 +112,7 @@ impl AbilityScore {
             ability,
             base: 10,
             modifiers: FlatModifierMap::default(),
+            floors: FlatModifierMap::default(),
         }
     }
 
@@ -114,7 +121,29 @@ impl AbilityScore {
             ability,
             base,
             modifiers: FlatModifierMap::default(),
+            floors: FlatModifierMap::default(),
         }
+    }
+
+    /// Makes the score at least `score` while `source` lasts
+    pub fn add_floor(&mut self, source: ModifierSource, score: i32) {
+        self.floors.replace_modifier(source, score);
+    }
+
+    pub fn remove_floor(&mut self, source: &ModifierSource) {
+        self.floors.remove_modifier(source);
+    }
+
+    /// The floor that sets the score, if one is above the base plus the
+    /// modifiers: its source and score
+    fn floor(&self) -> Option<(&ModifierSource, i32)> {
+        let raised = self.base + self.modifiers.total();
+        self.floors
+            .iter()
+            .rev()
+            .max_by_key(|(_, score)| **score)
+            .map(|(source, score)| (source, *score))
+            .filter(|(_, score)| *score > raised)
     }
 
     /// The ability modifier, as a map whose total is the SRD's modifier for this
@@ -134,13 +163,19 @@ impl AbilityScore {
         ability_modifiers.add_modifier(ModifierSource::Ability(self.ability), base_modifier);
         let from_score_modifiers = total_modifier - base_modifier;
         if from_score_modifiers != 0 {
-            // `max_by_key` keeps the last maximum, so reverse to keep the first.
+            // A floor that sets the score is what moved it; else the largest
+            // score modifier. `max_by_key` keeps the last maximum, so reverse to
+            // keep the first.
             let source = self
-                .modifiers
-                .iter()
-                .rev()
-                .max_by_key(|(_, value)| **value)
+                .floor()
                 .map(|(source, _)| source.clone())
+                .or_else(|| {
+                    self.modifiers
+                        .iter()
+                        .rev()
+                        .max_by_key(|(_, value)| **value)
+                        .map(|(source, _)| source.clone())
+                })
                 .unwrap_or(ModifierSource::Ability(self.ability));
             ability_modifiers.add_modifier(source, from_score_modifiers);
         }
@@ -158,7 +193,8 @@ impl FlatModifiable for AbilityScore {
     }
 
     fn total(&self) -> i32 {
-        self.base + self.modifiers.total()
+        self.floor()
+            .map_or(self.base + self.modifiers.total(), |(_, score)| score)
     }
 }
 
@@ -199,6 +235,14 @@ impl AbilityScoreMap {
 
     pub fn set(&mut self, ability: Ability, score: AbilityScore) {
         self.scores.insert(ability, score);
+    }
+
+    pub fn add_floor(&mut self, ability: &Ability, source: ModifierSource, score: i32) {
+        self.get_mut(ability).add_floor(source, score);
+    }
+
+    pub fn remove_floor(&mut self, ability: &Ability, source: &ModifierSource) {
+        self.get_mut(ability).remove_floor(source);
     }
 
     pub fn ability_modifier(&self, ability: &Ability) -> FlatModifierMap {

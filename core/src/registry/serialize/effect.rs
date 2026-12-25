@@ -832,11 +832,17 @@ impl EffectModifier {
                     &mut engine_state.world,
                     entity,
                 );
-                match phase {
-                    EffectPhase::Apply => {
+                match (phase, modifier.floor) {
+                    (EffectPhase::Apply, Some(score)) => {
+                        abilities.add_floor(&modifier.ability, source, score);
+                    }
+                    (EffectPhase::Apply, None) => {
                         abilities.add_modifier(&modifier.ability, source, modifier.delta);
                     }
-                    EffectPhase::Unapply => {
+                    (EffectPhase::Unapply, Some(_)) => {
+                        abilities.remove_floor(&modifier.ability, &source);
+                    }
+                    (EffectPhase::Unapply, None) => {
                         abilities.remove_modifier(&modifier.ability, &source);
                     }
                 }

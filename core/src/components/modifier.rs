@@ -137,6 +137,10 @@ pub struct FlatModifierMap {
 }
 
 impl FlatModifierMap {
+    pub fn is_empty(&self) -> bool {
+        self.modifiers.is_empty()
+    }
+
     pub fn add_modifier<T>(&mut self, source: ModifierSource, value: T)
     where
         T: Into<i32>,

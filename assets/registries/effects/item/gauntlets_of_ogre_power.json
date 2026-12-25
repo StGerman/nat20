@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.gauntlets_of_ogre_power",
+    "kind": "buff",
+    "description": "Gauntlets of Ogre Power: your Strength is 19, unless it is higher.",
+    "modifiers": [
+        {
+            "ability": "strength=19"
+        }
+    ]
+}
