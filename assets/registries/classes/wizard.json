@@ -96,6 +96,7 @@
         "spell_replacement_model": "long_rest",
         "spell_list": [
             "nat20_core::spell.acid_splash",
+            "nat20_core::spell.alarm",
             "nat20_core::spell.blindness_deafness",
             "nat20_core::spell.burning_hands",
             "nat20_core::spell.chill_touch",

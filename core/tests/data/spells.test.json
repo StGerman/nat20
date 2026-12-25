@@ -1,11 +1,11 @@
 {
     "_comment": "Every SRD spell of levels 0 to 2 that core has no file for, with the box that will bring it (rule S3). `new-trades` rows land in this box's spell batches; a row leaves this map in the pull request that lands its spell, and a row moves to another box only in a pull request of its own. `not_srd` lists core's spells of levels 0 to 2 that are not the SRD's.",
     "not_srd": [
-        "hex_reapply"
+        "hex_reapply",
+        "hunters_mark_move"
     ],
     "held": {
         "Acid Arrow": "new-trades",
-        "Alarm": "new-trades",
         "Alter Self": "new-trades",
         "Animal Friendship": "new-trades",
         "Animal Messenger": "new-trades",
@@ -24,7 +24,6 @@
         "Create or Destroy Water": "new-trades",
         "Darkvision": "new-trades",
         "Detect Evil and Good": "new-trades",
-        "Detect Poison and Disease": "new-trades",
         "Detect Thoughts": "new-trades",
         "Disguise Self": "new-trades",
         "Dissonant Whispers": "godmother",
@@ -51,7 +50,6 @@
         "Heat Metal": "new-trades",
         "Heroism": "new-trades",
         "Hideous Laughter": "new-trades",
-        "Hunter's Mark": "new-trades",
         "Identify": "new-trades",
         "Illusory Script": "new-trades",
         "Inflict Wounds": "new-trades",

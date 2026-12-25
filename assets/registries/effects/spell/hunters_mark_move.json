@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.spell.hunters_mark_move",
+    "kind": "buff",
+    "description": "Your quarry has dropped. You can take a Bonus Action to move your Hunter's Mark to a new creature without expending a spell slot.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.hunters_mark_move",
+            "level": 1
+        }
+    ],
+    "on_action": [
+        {
+            "script": "nat20_core::script.effect.spell.hunters_mark_move"
+        }
+    ]
+}
