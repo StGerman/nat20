@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.bard.cutting_words",
+    "description": "You learn to use your wit to supernaturally distract, confuse, and otherwise sap the confidence and competence of others. When a creature that you can see within 60 feet of yourself makes a damage roll or succeeds on an ability check or attack roll, you can take a Reaction to expend one use of your Bardic Inspiration; roll your Bardic Inspiration die, and subtract the number rolled from the creature's roll, reducing the damage or potentially turning the success into a failure.",
+    "summary": "A creature you can see, not a friend, within 60 feet hits, succeeds on a check or rolls damage: spend a Bardic Inspiration and your Reaction to take a d6 off its roll.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.bard.cutting_words"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bard.bardic_inspiration": 1,
+        "nat20_core::resource.reaction": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.bard.cutting_words",
+        "events": [
+            "d20_check_performed",
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.2
+    }
+}

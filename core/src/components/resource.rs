@@ -13,6 +13,7 @@ use strum::EnumDiscriminants;
 
 use crate::{
     components::{
+        ability::Ability,
         id::{IdProvider, ResourceId},
         modifier::ModifierSource,
     },
@@ -162,6 +163,19 @@ impl ResourceBudget {
 
     pub fn max_uses(&self) -> &BTreeMap<ModifierSource, u8> {
         &self.max_uses
+    }
+
+    /// Sets the maximum to `max_uses`, under the first source that grants any;
+    /// current uses above it come down to it
+    pub fn set_max_uses_total(&mut self, max_uses: u8) {
+        let source = self
+            .max_uses
+            .keys()
+            .next()
+            .cloned()
+            .unwrap_or(ModifierSource::Base);
+        self.max_uses = BTreeMap::from_iter([(source, max_uses)]);
+        self.current_uses = self.current_uses.min(max_uses);
     }
 
     pub fn spend(&mut self, amount: u8) -> Result<(), ResourceBudgetError> {
@@ -480,6 +494,12 @@ pub struct Resource {
     /// use on a Short Rest and all of them on a Long Rest. Flat resources only.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub partial_recharge: Vec<PartialRecharge>,
+    /// The uses are this ability's modifier, at least one, whatever budget grants
+    /// the resource (Bardic Inspiration: "a number of times equal to your Charisma
+    /// modifier (minimum of once)"). Counted again when a class level grants it
+    /// and on each rest that recharges it. Flat resources only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uses_by_ability: Option<Ability>,
 }
 
 /// Some expended uses of a resource that come back on a rest.

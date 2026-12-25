@@ -114,6 +114,17 @@
             "description": "A spell that restores Hit Points to the creature ends the effect (the\nBearded Devil's infernal wound: \"The wound closes [...] after a spell\nrestores Hit Points to the target\")",
             "type": "boolean"
         },
+        "held_die": {
+            "description": "A die the creature holds, given by another, to add to one failed D20 Test of\nits own (Bardic Inspiration: \"Once within the next hour when the creature\nfails a D20 Test, the creature can roll the Bardic Inspiration die and add\nthe number rolled\"); the effect ends when the die is rolled. See\n[`crate::systems::held_die`]",
+            "type": [
+                "string",
+                "null"
+            ],
+            "examples": [
+                "1d8",
+                "2d6"
+            ]
+        },
         "hit_point_loss_at_turn_start": {
             "description": "The creature loses this many Hit Points at the start of each of its turns\nwhile the effect lasts (the infernal wound: \"the target loses 5 (1d10) Hit\nPoints at the start of each of its turns\"). Hit Point loss, not damage:\nno resistance, Temporary Hit Points or concentration save meets it",
             "type": [

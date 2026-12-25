@@ -109,7 +109,8 @@ fn fighter_tactical_mind() {
     scenario
         .probe("fighter")
         .assert_resource("resource.fighter.second_wind", Operator::Equal(1))
-        .assert_resource("resource.reaction", Operator::Equal(0));
+        // The SRD names no Reaction for it
+        .assert_resource("resource.reaction", Operator::Equal(1));
     scenario
         .event_filter()
         .actor("fighter")

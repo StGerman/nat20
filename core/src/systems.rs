@@ -19,6 +19,7 @@ pub mod frightened;
 pub mod geometry;
 pub mod grapple;
 pub mod health;
+pub mod held_die;
 pub mod helpers;
 pub mod inventory;
 pub mod invisible;

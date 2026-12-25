@@ -35,57 +35,73 @@ use crate::{
 impl_string_schema!(
     ReactionTriggerScript,
     "ReactionTriggerScript",
-    "description": "Script id of a Lua reaction trigger, e.g. `nat20_core::script.shield`.",
-    "examples": ["nat20_core::script.shield"]
+    "description": "Script id of a Lua reaction trigger, e.g. `nat20_core::script.shield`, \
+         or the built-in `held_die`.",
+    "examples": ["nat20_core::script.shield", "held_die"]
 );
 
 impl_string_schema!(
     ReactionBodyDefinition,
     "ReactionBody",
     "description": "Script id of a Lua reaction body, e.g. `nat20_core::script.shield`, \
-         or the built-in `cancel_event`.",
-    "examples": ["nat20_core::script.shield", "cancel_event"]
+         or a built-in: `cancel_event`, `held_die`.",
+    "examples": ["nat20_core::script.shield", "cancel_event", "held_die"]
 );
 
 static REACTION_TRIGGER_DEFAULTS: LazyLock<HashMap<String, Arc<ReactionTriggerFunction>>> =
-    LazyLock::new(HashMap::new);
+    LazyLock::new(|| {
+        HashMap::from([(
+            // A held die's holder failed a D20 Test of its own in a fight
+            "held_die".to_string(),
+            Arc::new(systems::held_die::reaction_trigger) as Arc<ReactionTriggerFunction>,
+        )])
+    });
 
 static REACTION_BODY_DEFAULTS: LazyLock<HashMap<String, Arc<ReactionBodyFunction>>> =
     LazyLock::new(|| {
-        HashMap::from([(
-            "cancel_event".to_string(),
-            Arc::new(
-                |engine_state: &mut EngineState, reaction_data: &ActionData, event: &mut Event| {
-                    debug!("Cancelling event with ID {} due to reaction", event.id);
+        HashMap::from([
+            (
+                "cancel_event".to_string(),
+                Arc::new(
+                    |engine_state: &mut EngineState,
+                     reaction_data: &ActionData,
+                     event: &mut Event| {
+                        debug!("Cancelling event with ID {} due to reaction", event.id);
 
-                    // TODO: Bit of a hack to comply with Counterspell
-                    let resources_refunded =
-                        if let EventKind::ActionRequested { action } = &event.kind {
-                            debug!(
-                                "Refunding non-standard resources for cancelled action: {:?}",
-                                action
-                            );
-                            let mut resources_to_refund = action.resource_cost.clone();
-                            for resource in rules().default_resources.keys() {
-                                resources_to_refund.remove(&resource);
-                            }
-                            let _ = systems::resources::restore(
-                                &mut engine_state.world,
-                                action.actor.id(),
-                                &resources_to_refund,
-                            );
-                            resources_to_refund
-                        } else {
-                            ResourceAmountMap::new()
-                        };
+                        // TODO: Bit of a hack to comply with Counterspell
+                        let resources_refunded =
+                            if let EventKind::ActionRequested { action } = &event.kind {
+                                debug!(
+                                    "Refunding non-standard resources for cancelled action: {:?}",
+                                    action
+                                );
+                                let mut resources_to_refund = action.resource_cost.clone();
+                                for resource in rules().default_resources.keys() {
+                                    resources_to_refund.remove(&resource);
+                                }
+                                let _ = systems::resources::restore(
+                                    &mut engine_state.world,
+                                    action.actor.id(),
+                                    &resources_to_refund,
+                                );
+                                resources_to_refund
+                            } else {
+                                ResourceAmountMap::new()
+                            };
 
-                    Some(ReactionResult::CancelEvent {
-                        event: event.clone(),
-                        resources_refunded,
-                    })
-                },
-            ) as Arc<ReactionBodyFunction>,
-        )])
+                        Some(ReactionResult::CancelEvent {
+                            event: event.clone(),
+                            resources_refunded,
+                        })
+                    },
+                ) as Arc<ReactionBodyFunction>,
+            ),
+            (
+                // The held die is rolled into the failed test and the effect that held it ends
+                "held_die".to_string(),
+                Arc::new(systems::held_die::reaction_body) as Arc<ReactionBodyFunction>,
+            ),
+        ])
     });
 
 #[derive(Clone, Serialize, Deserialize)]

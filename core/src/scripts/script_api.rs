@@ -468,6 +468,18 @@ impl UserData for D20CheckResult {
             Ok(this.reroll_die_showing(face))
         });
 
+        // A die rolled and taken off the total, as its own entry (Cutting Words)
+        methods.add_method_mut(
+            "subtract_dice",
+            |_, this, (dice, source): (String, String)| {
+                let dice: DiceSet = dice
+                    .parse()
+                    .map_err(|e| LuaError::RuntimeError(format!("Failed to parse dice: {e}")))?;
+                this.subtract_roll(parse_source(&source)?, &dice);
+                Ok(())
+            },
+        );
+
         methods.add_method_mut(
             "reroll_bonus",
             |_, this, (modifier, source, force_use_new): (String, String, bool)| {

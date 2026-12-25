@@ -16,6 +16,7 @@ use crate::{
         actions::action::ActionConditionResolution,
         d20::{D20CheckDC, D20CheckKind, D20CheckKindTag},
         damage::AttackSource,
+        dice::DiceSet,
         effects::attack_rider::AttackRiderDefinition,
         effects::grapple::GrappleTemplate,
         effects::hooks::{
@@ -144,6 +145,10 @@ pub struct Effect {
     /// ([`crate::systems::vision::can_see`])
     pub sees_invisible: bool,
 
+    /// A die the creature holds, given by another, to add to one failed D20 Test of
+    /// its own; the effect ends when it is rolled ([`crate::systems::held_die`])
+    pub held_die: Option<DiceSet>,
+
     /// The creature is swallowed by the effect's applier
     /// ([`crate::components::effects::swallow`])
     pub swallow: Option<crate::components::effects::swallow::SwallowDefinition>,
@@ -236,6 +241,7 @@ impl Effect {
             lasts_until_ended: false,
             ends_on_attack_damage_or_spell: false,
             sees_invisible: false,
+            held_die: None,
             swallow: None,
             bars_applier: None,
             shares_applier_damage: false,

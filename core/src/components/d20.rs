@@ -11,6 +11,7 @@ use crate::{
     components::{
         ability::Ability,
         damage::AttackSource,
+        dice::DiceSet,
         id::{ActionId, EffectId, EntityIdentifier},
         items::equipment::armor::ArmorClass,
         modifier::{
@@ -723,6 +724,15 @@ impl D20CheckResult {
         self.outcome = self
             .check
             .determine_outcome(self.selected_roll, self.crit_threshold);
+    }
+
+    /// Rolls `dice` and takes the number rolled off the total, as its own entry
+    /// under `source` (Cutting Words: "subtract the number rolled from the
+    /// creature's roll"). The number taken
+    pub fn subtract_roll(&mut self, source: ModifierSource, dice: &DiceSet) -> i32 {
+        let rolled = dice.roll().total() as i32;
+        self.add_modifier(source, ModifierKind::Flat(-rolled));
+        rolled
     }
 
     pub fn reroll(&self) -> D20CheckResult {

@@ -20,6 +20,21 @@
             "description": "When every expended use comes back.",
             "type": "string",
             "pattern": "^(turn|short_rest|long_rest|daily|never|recharge_[2-6])$"
+        },
+        "uses_by_ability": {
+            "description": "The uses are this ability's modifier, at least one, whatever budget grants\nthe resource (Bardic Inspiration: \"a number of times equal to your Charisma\nmodifier (minimum of once)\"). Counted again when a class level grants it\nand on each rest that recharges it. Flat resources only.",
+            "type": [
+                "string",
+                "null"
+            ],
+            "examples": [
+                "strength",
+                "dexterity",
+                "constitution",
+                "intelligence",
+                "wisdom",
+                "charisma"
+            ]
         }
     },
     "required": [

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::resource.bard.bardic_inspiration",
+    "kind": "flat",
+    "recharge": "long_rest",
+    "uses_by_ability": "charisma"
+}

@@ -285,6 +285,13 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::can_see`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sees_invisible: bool,
+    /// A die the creature holds, given by another, to add to one failed D20 Test of
+    /// its own (Bardic Inspiration: "Once within the next hour when the creature
+    /// fails a D20 Test, the creature can roll the Bardic Inspiration die and add
+    /// the number rolled"); the effect ends when the die is rolled. See
+    /// [`crate::systems::held_die`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held_die: Option<DiceSet>,
     /// The creature is swallowed by the effect's applier (the Giant Toad's
     /// Swallow): Total Cover from everything outside it, damage at the end of
     /// each of the swallower's turns, and how it leaves a dead swallower; see
@@ -703,6 +710,7 @@ impl From<EffectDefinition> for Effect {
             effect.lasts_until_ended = definition.lasts_until_ended;
             effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
             effect.sees_invisible = definition.sees_invisible;
+            effect.held_die = definition.held_die;
             effect.swallow = definition.swallow.clone();
             effect.bars_applier = definition.bars_applier.clone();
             effect.shares_applier_damage = definition.shares_applier_damage;
