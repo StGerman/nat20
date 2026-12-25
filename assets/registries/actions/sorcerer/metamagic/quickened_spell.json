@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.quickened_spell",
+    "description": "When you cast a spell that has a casting time of an action, you can spend 2 Sorcery Points to change the casting time to a Bonus Action for this casting. You can't modify a spell this way if you've already cast a level 1+ spell on the current turn, nor can you cast a level 1+ spell on this turn after modifying a spell this way.",
+    "summary": "Your next spell this turn that takes an action costs 2 more Sorcery Points and takes a Bonus Action instead. After it, no other spell of level 1 or higher this turn.",
+    "_comment": "Chosen before the cast and paid at it: the action costs nothing and lays its option on the Sorcerer until the end of the turn, and the next spell it can change costs its Sorcery Points more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.quickened_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

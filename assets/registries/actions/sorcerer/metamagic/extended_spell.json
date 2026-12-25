@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.extended_spell",
+    "description": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 Sorcery Point to double its duration to a maximum duration of 24 hours. If the affected spell requires Concentration, you have Advantage on any saving throw you make to maintain that Concentration.",
+    "summary": "Your next spell this turn that lasts 1 minute or longer costs 1 more Sorcery Point and lasts twice as long, up to 24 hours; holding it in mind comes easier.",
+    "_comment": "Chosen before the cast and paid at it: the action costs nothing and lays its option on the Sorcerer until the end of the turn, and the next spell it can change costs its Sorcery Points more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.extended_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

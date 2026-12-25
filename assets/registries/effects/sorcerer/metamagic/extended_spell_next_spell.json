@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.extended_spell.next_spell",
+    "kind": "buff",
+    "description": "Your next spell this turn that lasts 1 minute or longer costs 1 Sorcery Point more and lasts twice as long.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds its points to the spell it can change and changes that cast."
+}

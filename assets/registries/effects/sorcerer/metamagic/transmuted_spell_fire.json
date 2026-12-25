@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.transmuted_spell.fire",
+    "kind": "buff",
+    "description": "Your next spell this turn that deals acid, cold, fire, lightning, poison or thunder damage costs 1 Sorcery Point more and deals Fire damage instead.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds the point to the spell it can change and changes its damage type."
+}

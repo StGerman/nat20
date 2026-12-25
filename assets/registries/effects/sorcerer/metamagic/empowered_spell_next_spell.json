@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.empowered_spell.next_spell",
+    "kind": "buff",
+    "description": "Your next spell this turn that deals damage costs 1 Sorcery Point more, and its lowest damage dice are rolled again.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds its points to the spell it can change and changes that cast."
+}

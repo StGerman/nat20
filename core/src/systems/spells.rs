@@ -321,6 +321,9 @@ pub fn break_concentration(engine_state: &mut EngineState, target: Entity) {
 
     debug!("Breaking concentration for entity {:?}", target);
 
+    // Extended Spell's Advantage keeps only the Concentration that ends here
+    systems::metamagic::concentration_ended(engine_state, target);
+
     engine_state.process_event(Event::new(EventKind::LostConcentration {
         entity: EntityIdentifier::from_world(&engine_state.world, target),
         instances: instances_to_break.clone(),

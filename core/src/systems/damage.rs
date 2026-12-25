@@ -29,6 +29,7 @@ pub fn damage_roll(
         action,
         resolution,
     );
+    systems::metamagic::pre_damage_roll(engine_state, &mut damage_roll, action);
 
     let mut result = damage_roll.roll(resolution.is_crit());
 
@@ -39,6 +40,7 @@ pub fn damage_roll(
         action,
         resolution,
     );
+    systems::metamagic::post_damage_roll(engine_state, &mut result, action);
 
     result
 }

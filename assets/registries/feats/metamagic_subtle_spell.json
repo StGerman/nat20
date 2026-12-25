@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.metamagic.subtle_spell",
+    "description": "When you cast a spell, you can spend 1 Sorcery Point to cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell.",
+    "_comment": "A Metamagic option (SRD 5.2.1, Sorcerer level 2), written as a feat with no kind so that only the Sorcerer's Metamagic choice offers it. It gives the action that chooses Subtle Spell for the next spell; core's systems/metamagic.rs makes the rule.",
+    "effects": [
+        "nat20_core::effect.sorcerer.metamagic.subtle_spell"
+    ]
+}

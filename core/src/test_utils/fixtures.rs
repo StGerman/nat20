@@ -1025,6 +1025,19 @@ pub mod creatures {
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 2
                     LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    LevelUpDecision::from_choice(
+                        "choice.sorcerer.metamagic",
+                        vec![
+                            ChoiceItem::Feat(FeatId::new(
+                                "nat20_core",
+                                "feat.metamagic.quickened_spell",
+                            )),
+                            ChoiceItem::Feat(FeatId::new(
+                                "nat20_core",
+                                "feat.metamagic.empowered_spell",
+                            )),
+                        ],
+                    ),
                     pick("choice.spells", &["spell.sleep", "spell.burning_hands"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3

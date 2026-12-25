@@ -127,6 +127,25 @@ impl EngineState {
         true
     }
 
+    /// Whether [`Self::use_once_per_turn`] was called with `key` in the current turn, without
+    /// using it; always `false` out of a fight
+    pub fn used_this_turn(&self, entity: Entity, key: &str) -> bool {
+        let Some(encounter) = self.encounter_for_entity(entity) else {
+            return false;
+        };
+        let turn = format!(
+            "{}:{}:{}",
+            encounter.id(),
+            encounter.round(),
+            encounter.current_entity().to_bits()
+        );
+        self.world
+            .get::<&Scratchpad>(entity)
+            .is_ok_and(|scratchpad| {
+                scratchpad.get::<String>(&format!("once_per_turn.{key}")) == Some(&turn)
+            })
+    }
+
     pub fn submit_activity(&mut self, activity: Activity) -> Result<(), ActivityError> {
         match activity {
             Activity::Move { entity, goal } => {
