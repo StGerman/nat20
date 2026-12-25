@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Quarterstaff. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.quarterstaff_of_warning",
+        "name": "Quarterstaff of Warning",
+        "description": "A quarterstaff that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "4 lb",
+        "value": "400 GP, 2 SP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.quarterstaff",
+        "attunement": "any"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "ability": "Strength",
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}

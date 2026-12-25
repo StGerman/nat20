@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::effect.item.weapon_of_warning",
+    "kind": "buff",
+    "description": "Weapon of Warning: the wielder and allies within 30 feet have Advantage on Initiative rolls.",
+    "initiative_aura": {
+        "range_feet": 30,
+        "modifier": "advantage"
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Light Hammer. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.light_hammer_of_warning",
+        "name": "Light Hammer of Warning",
+        "description": "A light hammer that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "2 lb",
+        "value": "402 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.light_hammer",
+        "attunement": "any"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Light",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "nick",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}

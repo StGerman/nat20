@@ -1,0 +1,12 @@
+{
+    "source": "Weapon of Warning",
+    "carried": {
+        "Weapon (Any Simple or Martial), Uncommon (Requires Attunement)": "items/magic/<weapon>_of_warning.json, one per SRD weapon (gen_magic_families.py), each naming its base, Uncommon, `attunement: any`",
+        "As long as this weapon is within your reach and you are attuned to it, you and allies within 30 feet of you gain the following benefits": "nat20_core::effect.item.weapon_of_warning, laid while the weapon is wielded by a creature attuned to it: its `initiative_aura` reaches the wielder and creatures Friendly to it within 30 feet (aura::initiative_check), while the wielder is awake",
+        "Supernatural Readiness. Each subject has Advantage on its Initiative rolls": "the aura's `modifier: advantage`, with the effect as its source"
+    },
+    "dropped": {
+        "Alarm. The weapon magically awakens each subject who is sleeping naturally when combat begins. This benefit doesn't wake a subject from magically induced sleep": "the Narrator's: core has no natural sleep",
+        "within your reach": "a weapon in the pack, not in hand, gives nothing: core lays a weapon's effects only while it is wielded"
+    }
+}

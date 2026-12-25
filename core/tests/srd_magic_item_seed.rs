@@ -39,7 +39,6 @@ const NOT_YET: &[(&str, &str)] = &[
     ("Gloves of Missile Snaring", "ITM-11"),
     ("Periapt of Health", "ITM-11"),
     ("Ring of Warmth", "ITM-11"),
-    ("Weapon of Warning", "ITM-11"),
     ("Bead of Nourishment", "ITM-12"),
     ("Dust of Sneezing and Choking", "ITM-12"),
     ("Gem of Brightness", "ITM-12"),
@@ -94,6 +93,7 @@ const FAMILIES: &[(&str, &str)] = &[
     ("Ammunition, +1, +2, or +3", "ammunition_plus_1"),
     ("Adamantine Armor", "adamantine_armor"),
     ("Mithral Armor", "mithral_armor"),
+    ("Weapon of Warning", "weapon_of_warning"),
     ("Spell Scroll (Cantrip)", "spell_scroll_cantrip"),
     ("Spell Scroll (Level 1)", "spell_scroll_level_1"),
     ("Spell Scroll (Level 2)", "spell_scroll_level_2"),
@@ -107,6 +107,7 @@ const ONCE_A_DAY: &[&str] = &["Circlet of Blasting"];
 const UNCOMMON_CP: u64 = 400 * 100;
 const STEALTH: &str = "nat20_core::effect.item.armor_stealth_disadvantage";
 const ADAMANTINE: &str = "nat20_core::effect.item.adamantine_armor";
+const WARNING: &str = "nat20_core::effect.item.weapon_of_warning";
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -371,7 +372,8 @@ fn expected_members() -> BTreeMap<String, (String, &'static str)> {
     let mut members = BTreeMap::new();
     for row in seed["weapons"].as_array().unwrap() {
         let base = item_id(row["name"].as_str().unwrap());
-        members.insert(format!("{base}_plus_1"), (base, "weapon"));
+        members.insert(format!("{base}_plus_1"), (base.clone(), "weapon"));
+        members.insert(format!("{base}_of_warning"), (base, "warning"));
     }
     for row in seed["armor"].as_array().unwrap() {
         let name = row["name"].as_str().unwrap();
@@ -456,6 +458,17 @@ fn each_family_has_one_member_per_base_that_agrees_with_it() {
                 .as_array_mut()
                 .unwrap()
                 .push(ADAMANTINE.into()),
+            "warning" => {
+                let effects = expected_body
+                    .as_object_mut()
+                    .unwrap()
+                    .entry("effects")
+                    .or_insert_with(|| Value::Array(Vec::new()));
+                effects.as_array_mut().unwrap().push(WARNING.into());
+                if own["attunement"] != "any" {
+                    differ("attunement");
+                }
+            }
             "mithral" => expected_body["effects"]
                 .as_array_mut()
                 .unwrap()

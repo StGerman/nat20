@@ -8,7 +8,8 @@ A family is one magic item made from any of several base items (SRD 5.2.1,
 Magic Items): "Weapon, +1, +2, or +3" is made from any Simple or Martial weapon,
 "Armor (Any Medium or Heavy, Except Hide Armor)" from those suits. Its members
 here are the Uncommon ones a hero of levels 1 to 4 meets: the +1 weapon, the +1
-shield, a piece of +1 ammunition, and Adamantine and Mithral Armor.
+shield, a piece of +1 ammunition, Adamantine and Mithral Armor, and the Weapon of
+Warning.
 
 The bases come from core's equipment seed (`srd-5.2.1-equipment.json`) and
 their own registry files. A member restates its base's numbers as they are and
@@ -24,7 +25,9 @@ names it under `item.base`; it changes only what the magic changes:
 - Adamantine Armor: the effect that makes a Critical Hit against the wearer a
   normal hit;
 - Mithral Armor: no Disadvantage on Stealth (core has no Strength requirement
-  to drop).
+  to drop);
+- Weapon of Warning: attunement by anyone, and the effect that gives its
+  wielder and allies within 30 feet Advantage on Initiative.
 
 Every member is Uncommon and its value is an Uncommon item's, 400 GP, plus its
 base's cost (SRD 5.2.1, Magic Item Rarity). `srd_magic_item_seed.rs` fails when
@@ -46,6 +49,7 @@ SEED = ROOT / "core/tests/data/srd-5.2.1-equipment.json"
 UNCOMMON_CP = 400 * 100
 STEALTH = "nat20_core::effect.item.armor_stealth_disadvantage"
 ADAMANTINE = "nat20_core::effect.item.adamantine_armor"
+WARNING = "nat20_core::effect.item.weapon_of_warning"
 
 # One piece of a bundle, by its seed name
 PIECES = {
@@ -115,6 +119,17 @@ def families():
         )
         data["properties"] = sorted(set(data["properties"]) | {"Enchantment +1"})
         out[f"{stem}_plus_1"] = data
+        data = member(
+            row["name"],
+            base,
+            f"{stem}_of_warning",
+            f"{row['name']} of Warning",
+            f"A {row['name'].lower()} that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+            row["cost_cp"],
+        )
+        block(data)["attunement"] = "any"
+        data["effects"] = data.get("effects", []) + [WARNING]
+        out[f"{stem}_of_warning"] = data
     for row in seed["armor"]:
         stem = item_id(row["name"])
         if row["category"] == "shield":

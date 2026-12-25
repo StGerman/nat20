@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Trident. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.trident_of_warning",
+        "name": "Trident of Warning",
+        "description": "A trident that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "4 lb",
+        "value": "405 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.trident",
+        "attunement": "any"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Thrown (6.096 / 18.288 m)",
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}
