@@ -1,5 +1,5 @@
 # The longest and the most complex function core may have: CI's `lint` job fails above either.
-# Both start at the largest function of the day they were set (2026-12-25) and only go down: a PR
-# that splits the largest one lowers the number here, until they are nat20-table's 100 and 25.
-too-many-lines-threshold = 504
-cognitive-complexity-threshold = 36
+# They are nat20-table's two limits (its decision 0160), and there are no exceptions: a function
+# that outgrows one is split, never marked or allowed.
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25
