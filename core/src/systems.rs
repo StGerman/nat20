@@ -21,6 +21,7 @@ pub mod grapple;
 pub mod health;
 pub mod held_die;
 pub mod helpers;
+pub mod horde_breaker;
 pub mod inventory;
 pub mod invisible;
 pub mod item_spells;

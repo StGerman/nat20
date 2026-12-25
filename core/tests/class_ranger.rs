@@ -390,3 +390,75 @@ fn colossus_slayer_adds_1d8_to_a_hit_on_a_hurt_creature() {
         .collect::<Vec<_>>();
     assert_eq!(slayer, vec![DiceSet::new(1, DieSize::D8)]);
 }
+
+const HORDE_BREAKER: &str = "action.ranger.hunter.horde_breaker";
+
+/// A level 3 Hunter with Horde Breaker, a goblin in reach, a second beside it and a third far off
+fn horde(outcome: D20CheckOutcome) -> Scenario {
+    let mut scenario = hunt(3);
+    scenario
+        .probe("ranger")
+        .apply_effect("effect.ranger.hunter.horde_breaker");
+    scenario
+        .spawn_monster("beside", "monster.goblin_warrior")
+        .position([1.0, 0.0, 1.0], false)
+        .spawn();
+    scenario
+        .spawn_monster("far", "monster.goblin_warrior")
+        .position([12.0, 0.0, 0.0], false)
+        .spawn();
+    scenario
+        .probe("ranger")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+            outcome,
+        )
+        .act("action.melee_attack")
+        .context_filter(|context, _| context.equipped_slot() == Some(&EquipmentSlot::MeleeMainHand))
+        .target_entity("goblin")
+        .perform();
+    scenario
+}
+
+fn horde_breaker_attacks_on(scenario: &Scenario, target: &str) -> usize {
+    let target = scenario.target(target);
+    scenario
+        .event_filter()
+        .actor("ranger")
+        .action_requested(HORDE_BREAKER)
+        .filter()
+        .into_iter()
+        .filter(|event| match &event.kind {
+            EventKind::ActionRequested { action } => action.targets == vec![target.clone()],
+            _ => false,
+        })
+        .count()
+}
+
+#[test]
+fn horde_breaker_attacks_the_creature_beside_the_first_once_a_turn() {
+    let mut scenario = horde(D20CheckOutcome::Success);
+    assert_eq!(horde_breaker_attacks_on(&scenario, "beside"), 1);
+    assert_eq!(horde_breaker_attacks_on(&scenario, "far"), 0);
+    assert_eq!(horde_breaker_attacks_on(&scenario, "goblin"), 0);
+
+    // A second attack this turn breaks no horde
+    let ranger = scenario.entity("ranger");
+    if let Some(budget) = systems::helpers::get_component_mut::<
+        nat20_core::components::resource::ResourceMap,
+    >(&mut scenario.engine_state.world, ranger)
+    .get_mut(&nat20_core::components::id::ResourceId::new(
+        "nat20_core",
+        "resource.action",
+    )) {
+        budget.recharge_full();
+    }
+    strike(&mut scenario, "goblin");
+    assert_eq!(horde_breaker_attacks_on(&scenario, "beside"), 1);
+}
+
+#[test]
+fn horde_breaker_follows_a_miss_too() {
+    let scenario = horde(D20CheckOutcome::Failure);
+    assert_eq!(horde_breaker_attacks_on(&scenario, "beside"), 1);
+}

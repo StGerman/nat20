@@ -709,6 +709,8 @@ fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &A
 
     // An attack of the Attack action with a Light weapon leaves the other hand its extra attack
     systems::light::after_attack(engine_state, action_data);
+    // An attack with a weapon readies Horde Breaker's second attack
+    systems::horde_breaker::after_attack(engine_state, action_data);
 
     let phases = action.perform(engine_state, action_data);
 
