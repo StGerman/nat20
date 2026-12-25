@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Prismatic Gown. Wondrous item, common (requires attunement). It works while carried: core has no slot for clothes. A5E's prismatic school has no 2024 form (nat20-table DAT-12), so its Advantage is left out.",
+    "item": {
+        "id": "nat20_core::item.prismatic_gown",
+        "name": "Prismatic Gown",
+        "description": "A ballroom gown that always fits, its colour, cut and pattern ever changing.",
+        "weight": "3 lb",
+        "value": "90 GP",
+        "rarity": "common",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": []
+}

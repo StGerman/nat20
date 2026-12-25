@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.read_anthology_of_enhanced_radiance",
+    "description": "You spend 1 hour reading and memorizing the book's lessons. After your next Long Rest, for the following 24 hours you look as if you had slept and eaten well for months.",
+    "summary": "Spend an hour on its lessons: after your next Long Rest, for a day you look well rested and well fed.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Anthology of Enhanced Radiance. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.anthology_of_enhanced_radiance"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

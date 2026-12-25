@@ -1,0 +1,10 @@
+{
+    "source": "Vial of Beauty",
+    "carried": {
+        "Potion, common (cost 60 gp)": "nat20_core::item.vial_of_beauty: rarity and value",
+        "By spending 1 minute applying this lotion to your skin, you can change one small detail about your appearance": "nat20_core::action.item.apply_vial_of_beauty: narrated, the Action stands for the minute, the vial used up"
+    },
+    "dropped": {
+        "The transformation lasts 24 hours": "narrated: the Narrator tells it"
+    }
+}

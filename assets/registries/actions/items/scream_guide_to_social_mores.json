@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.scream_guide_to_social_mores",
+    "description": "The book screams loudly to make a distraction, getting you out of an unwanted conversation.",
+    "summary": "Let the book scream: a loud distraction to get you out of a conversation.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Guide to Respecting Social Mores. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.guide_to_respecting_social_mores"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

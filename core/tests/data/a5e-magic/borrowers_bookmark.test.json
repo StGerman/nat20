@@ -1,0 +1,12 @@
+{
+    "source": "Borrower's Bookmark",
+    "carried": {
+        "Wondrous item, common (requires attunement; cost 40 gp)": "nat20_core::item.borrowers_bookmark: kind `carried`, attunement, rarity and value",
+        "As an action you can send the book into a pocket dimension": "nat20_core::action.item.send_borrowers_bookmark: narrated, the Action",
+        "you can use an action to summon it to your hand or an unoccupied space within 5 feet of you": "nat20_core::action.item.summon_borrowers_bookmark: narrated, the Action"
+    },
+    "dropped": {
+        "If you unattune from the bookmark while its book is within the pocket dimension, the bookmark reappears on your person, but the book is lost": "narrated: the Narrator tells it",
+        "Books dismissed to the pocket dimension are sent to a powerful entity's lair": "the curse is the Narrator's"
+    }
+}

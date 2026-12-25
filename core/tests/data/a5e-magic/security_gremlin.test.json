@@ -1,0 +1,10 @@
+{
+    "source": "Security Gremlin",
+    "carried": {
+        "Wondrous item (gear gremlin), common (cost 100 gp)": "nat20_core::item.security_gremlin: kind `carried`, rarity and value",
+        "While the tin is open, you can instruct the gremlin to patrol an area": "nat20_core::action.item.post_security_gremlin: narrated, the Action"
+    },
+    "dropped": {
+        "If it spots a creature of the chosen type, it immediately begins shouting loud enough to be heard by all creatures within 30 feet, then returns to the tin": "narrated: the Narrator tells it"
+    }
+}

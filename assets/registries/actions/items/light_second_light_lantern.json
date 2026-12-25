@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.light_second_light_lantern",
+    "description": "When you light the lantern, you expend 1 charge to shed second-light, visible only to creatures with Darkvision, who see full colour in it.",
+    "summary": "Spend a charge as you light it: second-light, seen only with Darkvision, in full colour.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Second-Light Lantern. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.second_light_lantern"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

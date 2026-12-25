@@ -1,0 +1,13 @@
+{
+    "source": "Tome of the Endless Tale",
+    "carried": {
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.tome_of_the_endless_tale: kind `carried`, rarity and value",
+        "Each tome has 3 charges and regains 1d3 charges at dawn": "charges: max 3, 1d3 regained at dawn",
+        "When you use an action to speak the tome's command word and expend 1 charge, the tome's pages fill with a serial story tailored to the next creature that touches the tome": "nat20_core::action.item.write_endless_tale: narrated, the Action and 1 charge",
+        "you can use an action to speak another command word and expend 3 charges": "nat20_core::action.item.write_engrossing_tale: narrated, the Action and 3 charges",
+        "If you expend the tome's last charge, roll a d20. On a 5 or less, the tome loses its magic and becomes a mundane object": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "The next creature to open the tome must make a DC 10 Wisdom saving throw": "the Narrator's to call: it comes when someone opens the book"
+    }
+}

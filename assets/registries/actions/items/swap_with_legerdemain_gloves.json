@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.swap_with_legerdemain_gloves",
+    "description": "Once a minute you teleport an item no bigger than a dagger from one gloved hand to the other.",
+    "summary": "Flick a thing no bigger than a dagger from one gloved hand to the other.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Legerdemain Gloves. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.legerdemain_gloves"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

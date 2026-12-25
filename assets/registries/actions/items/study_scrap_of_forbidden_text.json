@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.study_scrap_of_forbidden_text",
+    "description": "You study the scrap of forbidden text. On the next Arcana or History check you make within the next minute, you add 1d4. You can't do so again until the next dawn.",
+    "summary": "Study the scrap: add 1d4 to your next Arcana or History check within a minute. Once a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Scrap of Forbidden Text. The action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.forbidden_text",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.scrap_of_forbidden_text"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

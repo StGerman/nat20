@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Hat of Grand Entrances. Wondrous item, common (requires attunement). Worn (`headwear`). Its 10 minutes between entrances are the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.hat_of_grand_entrances",
+        "name": "Hat of Grand Entrances",
+        "description": "A top hat embroidered with trumpeters in full dress. Speak its word and they herald your arrival with a fanfare and a speech of your name, titles and deeds, as you have coached them.",
+        "weight": "1 lb",
+        "value": "35 GP",
+        "rarity": "common",
+        "attunement": "any"
+    },
+    "kind": "headwear",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.herald_hat_of_grand_entrances"
+    ]
+}

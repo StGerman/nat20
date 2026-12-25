@@ -1,0 +1,10 @@
+{
+    "source": "Sack of Sacks",
+    "carried": {
+        "Wondrous item, common (cost 55 gp)": "nat20_core::item.sack_of_sacks: kind `carried`, rarity and value",
+        "Inside this hand-sized sack is a Medium sack": "nat20_core::action.item.pull_from_sack_of_sacks: narrated, the Action"
+    },
+    "dropped": {
+        "When you pull out a sack, roll a d20 and add 1 for each sack pulled out in the last 24 hours. On a 20 or higher, the hand-sized sack is empty and becomes a mundane object": "the Narrator's: core gives no sack from a narrated action, so it keeps no count of them"
+    }
+}

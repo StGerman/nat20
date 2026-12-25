@@ -1,0 +1,9 @@
+{
+    "source": "Gossip Earring",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 105 gp)": "nat20_core::item.gossip_earring: kind `carried`, attunement, rarity and value"
+    },
+    "dropped": {
+        "Whenever a creature says your name while within 100 feet the earring activates, transmitting the creature's words as a hushed whisper into your ears": "narrated: the Narrator tells it"
+    }
+}

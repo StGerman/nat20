@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tools of the Hidden Hand. Wondrous item, common. It works while carried. Becoming the artisan's tools is narrated and uses the item up: core does not turn one item into another, and the proficiency on the first check is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.tools_of_the_hidden_hand",
+        "name": "Tools of the Hidden Hand",
+        "description": "Thieves' Tools that can take the look of any set of Artisan's Tools. Command them while the look holds and they become those tools for good, sharp for their first job.",
+        "weight": "1 lb",
+        "value": "30 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.disguise_tools_of_the_hidden_hand",
+        "nat20_core::action.item.turn_tools_of_the_hidden_hand"
+    ]
+}

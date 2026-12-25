@@ -1,0 +1,11 @@
+{
+    "source": "Fathomer's Ring",
+    "carried": {
+        "Ring (patron token), common (cost 85 gp)": "nat20_core::item.fathomers_ring: kind `ring`, rarity and value",
+        "As an action, you can cause one submerged, unattended object up to Huge size to rise to the surface of the water at a rate of 500 feet per round": "nat20_core::action.item.raise_with_fathomers_ring: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "While you wear it, you automatically know the depth of any body of water you can see": "narrated: the Narrator tells it",
+        "it floats there for 1 hour or until you use another action to return it to its resting place": "narrated: the Narrator tells it"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "source": "Listening Quills",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.listening_quills: kind `carried`, attunement, rarity and value",
+        "When you spend a bonus action to speak the command word and expend 1 charge, this quill leaps to life and copies everything said by a target that you can hear within 60 feet": "nat20_core::action.item.set_listening_quill: narrated, a Bonus Action and 1 charge",
+        "When you speak another command word and expend all 3 charges, as an action you hurl it at a target you can see within 10 feet": "nat20_core::action.item.hurl_listening_quill: narrated, the Action and 3 charges",
+        "The quill has 3 charges and regains 1d3 charges each dawn": "charges: max 3, 1d3 regained at dawn"
+    },
+    "dropped": {
+        "For 1 minute, the quill attacks once per round at the end of your turn. It has a +2 bonus to attack and deals 1d4 piercing damage on a successful hit": "waits on Summons",
+        "When you roll a natural 1 to attack with the quill, it loses its magic and becomes a mundane item": "waits on Summons"
+    }
+}

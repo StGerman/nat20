@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Finder Gremlin. Wondrous item (gear gremlin), common. It works while carried. A5E's d10 for a wrong answer is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.finder_gremlin",
+        "name": "Finder Gremlin",
+        "description": "A tiny silver gremlin in a clamshell with a cup of water and a needle. Prompt it and it finds north, though now and then it points the other way.",
+        "weight": "1 oz",
+        "value": "20 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.prompt_finder_gremlin"
+    ]
+}

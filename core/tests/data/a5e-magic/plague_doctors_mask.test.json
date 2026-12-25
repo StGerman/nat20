@@ -1,0 +1,11 @@
+{
+    "source": "Plague Doctor's Mask",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.plague_doctors_mask: kind `headwear`, attunement, rarity and value",
+        "As an action, you can inhale the fragrance inside the mask, accessing the memories of the doctor who created the mask": "nat20_core::action.item.inhale_plague_doctors_mask: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "While wearing this mask, you gain an expertise die on Constitution saving throws against disease": "not in core: disease",
+        "Until you finish a long rest, you have advantage on Medicine checks made to treat one nonmagical disease of your choice": "not in core: disease"
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Candle of the Surreptitious Scholar. Wondrous item, uncommon (requires attunement). It works while carried. Its light is seen only by its holder: core's light is seen by everyone, so it is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.candle_of_the_surreptitious_scholar",
+        "name": "Candle of the Surreptitious Scholar",
+        "description": "A lavender-scented candle with a bluish flame that only you can see by: an hour of private light for each charge.",
+        "weight": "1 lb",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1d3",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.light_scholars_candle",
+        "nat20_core::action.item.blaze_scholars_candle"
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.read_tome_of_tavern_keeping",
+    "description": "You spend 12 hours reading the book's tales. From then on, in any pub, inn or tavern, you have Advantage on Wisdom and Charisma checks to influence the workers. The tome becomes mundane for 28 days.",
+    "summary": "Spend twelve hours on the tome: tavern staff take to you from then on.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tome of Triumphant Tavern Keeping. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.tome_of_triumphant_tavern_keeping"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

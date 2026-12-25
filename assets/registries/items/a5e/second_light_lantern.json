@@ -1,0 +1,22 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Second-Light Lantern. Wondrous item, uncommon. It works while carried. Dusk is dawn (nat20-table DAT-12). Its lights are seen only by some, which core's light is not, so they are the Narrator's. A5E's 1d4 charges for the handle's light are one here.",
+    "item": {
+        "id": "nat20_core::item.second_light_lantern",
+        "name": "Second-Light Lantern",
+        "description": "A lantern that, lit with a charge, sheds second-light: seen only by those with Darkvision, and in full colour. Spend more and it sheds a light seen only by whoever holds its handle.",
+        "weight": "2 lb",
+        "value": "125 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 4,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.light_second_light_lantern",
+        "nat20_core::action.item.light_lantern_for_its_holder"
+    ]
+}

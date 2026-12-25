@@ -1,0 +1,10 @@
+{
+    "source": "Barrow Bread",
+    "carried": {
+        "Wondrous item, common (cost 2 gp)": "nat20_core::item.barrow_bread: rarity and value",
+        "Once unwrapped, the barrow bread itself can be consumed (as 1 Supply) within 15 minutes before the outside elements spoil it": "nat20_core::action.item.eat_barrow_bread: narrated, the Action, the item used up"
+    },
+    "dropped": {
+        "it perfectly preserves and maintains the temperature of any food tucked inside it for up to a week, protecting and preserving 1 Supply": "the Narrator's: core's food does not spoil"
+    }
+}

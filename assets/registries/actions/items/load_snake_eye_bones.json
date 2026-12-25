@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.load_snake_eye_bones",
+    "description": "As the dice are rolled you speak the command word as a Bonus Action and expend 1 charge: they come up double ones.",
+    "summary": "Spend a charge as the dice roll: they come up double ones.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Snake-Eye Bones. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.snake_eye_bones"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

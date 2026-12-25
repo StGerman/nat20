@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Zlick's Message Cushion. Wondrous item, common. It works while carried. Casting a laughter, mockery or whisper spell into it waits on those spells (New trades).",
+    "item": {
+        "id": "nat20_core::item.zlicks_message_cushion",
+        "name": "Zlick's Message Cushion",
+        "description": "A small pink air bladder. Whisper up to ten words into it and it inflates; whoever sits on it, or squeezes it, gets your message back at full volume with a rude noise, heard 50 feet away.",
+        "weight": "1 oz",
+        "value": "45 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.whisper_into_message_cushion"
+    ]
+}

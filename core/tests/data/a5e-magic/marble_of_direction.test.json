@@ -1,0 +1,10 @@
+{
+    "source": "Marble of Direction",
+    "carried": {
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.marble_of_direction: kind `carried`, rarity and value",
+        "you can speak the marble's command word while placing the marble on a flat, horizontal surface": "nat20_core::action.item.roll_marble_of_direction: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "the marble rolls in the direction of the air currents around it": "narrated: the Narrator tells it"
+    }
+}

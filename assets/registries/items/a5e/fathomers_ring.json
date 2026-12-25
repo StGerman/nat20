@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Fathomer's Ring. Ring (patron token), common. Worn (`ring`). A patron token is A5E's and is not kept.",
+    "item": {
+        "id": "nat20_core::item.fathomers_ring",
+        "name": "Fathomer's Ring",
+        "description": "A ring that reeks of dredged sea muck. You know the depth of any water you can see. Once, it raises a sunken thing you know of, up to Huge, to the surface for an hour; then it is a plain ring.",
+        "weight": "1 oz",
+        "value": "85 GP",
+        "rarity": "common"
+    },
+    "kind": "ring",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.raise_with_fathomers_ring"
+    ]
+}

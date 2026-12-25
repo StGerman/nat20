@@ -1,0 +1,12 @@
+{
+    "source": "Quick Canoe Paddle",
+    "carried": {
+        "Wondrous item, common (cost 75 gp)": "nat20_core::item.quick_canoe_paddle: kind `carried`, rarity and value",
+        "This paddle has 2 charges and regains 1 expended charge at dawn": "charges: max 2, 1 regained at dawn",
+        "As an action while using a water vehicle, you can speak the paddle's command word": "nat20_core::action.item.speak_quick_canoe_paddle: narrated, the Action and 1 charge",
+        "If you expend the paddle's last charge, roll a d20. On a 5 or less, the paddle loses its magical properties and becomes a mundane object": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "doubling the vehicle's speed until the start of your next turn": "narrated: core has no vehicles"
+    }
+}

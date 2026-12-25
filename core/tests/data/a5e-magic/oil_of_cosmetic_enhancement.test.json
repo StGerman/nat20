@@ -1,0 +1,8 @@
+{
+    "source": "Oil of Cosmetic Enhancement",
+    "carried": {
+        "Potion, common (cost 50 gp)": "nat20_core::item.oil_of_cosmetic_enhancement: rarity and value",
+        "By spending 10 minutes massaging this oil into an object smaller than a 5-foot cube, you can permanently change the object's cosmetic appearance": "nat20_core::action.item.apply_oil_of_cosmetic_enhancement: narrated, the Action stands for the ten minutes, the oil used up"
+    },
+    "dropped": {}
+}

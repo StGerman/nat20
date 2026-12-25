@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Birdsong Whistle. Wondrous item, common. It works while carried.",
+    "item": {
+        "id": "nat20_core::item.birdsong_whistle",
+        "name": "Birdsong Whistle",
+        "description": "A small soapstone cardinal. Blow through it and everyone within 100 feet hears songbirds, true to life. Break it and a great flock comes to surround you for a minute.",
+        "weight": "1 oz",
+        "value": "85 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.blow_birdsong_whistle",
+        "nat20_core::action.item.break_birdsong_whistle"
+    ]
+}

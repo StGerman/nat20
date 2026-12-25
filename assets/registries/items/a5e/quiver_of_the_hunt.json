@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Quiver of the Hunt. Wondrous item, uncommon (requires attunement). It works while carried. Only the Uncommon version is taken; the Rare one, with its quarry, is out of this box's rarities. Arrows are not counted at the table (Stas, 2026-12-24), so the endless supply changes nothing core holds.",
+    "item": {
+        "id": "nat20_core::item.quiver_of_the_hunt",
+        "name": "Quiver of the Hunt",
+        "description": "A quiver of a hunting beast's pelt that never runs out: arrows, bolts or sling stones come to hand as you shoot, and vanish when they land.",
+        "weight": "1 lb",
+        "value": "300 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": []
+}

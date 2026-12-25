@@ -1,0 +1,9 @@
+{
+    "source": "Compendium of Many Colors",
+    "carried": {
+        "Wondrous item, common (cost 60 gp)": "nat20_core::item.compendium_of_many_colors: a plain item, rarity and value"
+    },
+    "dropped": {
+        "When one of these small inscriptions is pressed the parchment changes color": "narrated: the Narrator tells it"
+    }
+}

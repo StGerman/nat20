@@ -1,0 +1,11 @@
+{
+    "source": "Humour Realignment Transfiguration",
+    "carried": {
+        "Varies, common (cost 30 gp)": "nat20_core::item.humour_realignment_transfiguration: kind `carried`, rarity and value",
+        "Using the magic requires a 5 minute ritual at the end of each long rest": "nat20_core::action.item.perform_humour_realignment: narrated, the Action stands for the ritual"
+    },
+    "dropped": {
+        "By the end of six months of use, your body fully shifts to your desired comfortable form": "narrated: the Narrator tells it",
+        "Any new form must be of the same heritage as your previous form": "narrated: the Narrator tells it"
+    }
+}

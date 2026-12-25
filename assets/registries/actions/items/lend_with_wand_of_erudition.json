@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.lend_with_wand_of_erudition",
+    "description": "While holding the wand, you take an action and expend 1 charge, targeting one willing humanoid you can see within 30 feet. For the next hour it gains one of: a language you know; proficiency with one of your skills or tools; or a piece of information you could tell in under a minute. When the hour ends it forgets.",
+    "summary": "Spend a charge: for an hour a willing humanoid within 30 feet shares one of your languages, skills or memories.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Erudition. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.wand_of_erudition"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

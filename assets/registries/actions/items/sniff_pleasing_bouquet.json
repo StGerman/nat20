@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.sniff_pleasing_bouquet",
+    "description": "While wearing the amulet, you take an action and expend 1 charge to fill your nostrils with its pleasant scent for 1 hour.",
+    "summary": "Spend a charge: for an hour you smell only the amulet's pleasant scent.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Amulet of the Pleasing Bouquet. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.amulet_of_the_pleasing_bouquet"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

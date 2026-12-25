@@ -1,0 +1,10 @@
+{
+    "source": "Organizer Gremlin",
+    "carried": {
+        "Wondrous item (gear gremlin), common (requires attunement; cost 90 gp)": "nat20_core::item.organizer_gremlin: kind `carried`, attunement, rarity and value"
+    },
+    "dropped": {
+        "The gremlin writes down anything you ask it to and even takes down dictation if requested": "narrated: the Narrator tells it",
+        "Accurately understanding anything the gremlin writes requires a successful DC 10 Intelligence check": "the Narrator asks for the check"
+    }
+}

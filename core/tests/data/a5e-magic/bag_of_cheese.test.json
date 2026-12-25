@@ -1,0 +1,11 @@
+{
+    "source": "Bag of Cheese",
+    "carried": {
+        "Wondrous item, common (cost 5 gp)": "nat20_core::item.bag_of_cheese: rarity and value",
+        "Alternatively, you can turn the bag inside out, transforming it into 1 Supply worth of any type of mundane cheese": "nat20_core::action.item.turn_bag_of_cheese: narrated, the Action, the item used up"
+    },
+    "dropped": {
+        "Any food you put in this bag becomes cheese, but retains its original taste and condition": "the Narrator's: core's inventory has no containers",
+        "Any non-food items develop a distinctly cheesy aroma": "narrated: the Narrator tells it"
+    }
+}

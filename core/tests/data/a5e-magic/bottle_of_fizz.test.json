@@ -1,0 +1,11 @@
+{
+    "source": "Bottle of Fizz",
+    "carried": {
+        "Wondrous item, uncommon (cost 350 gp)": "nat20_core::item.bottle_of_fizz: kind `carried`, rarity and value",
+        "When found this thick glass bottle has 25 (5d10) small red rocks inside": "charges: max 25, none regained; the last spends the bottle",
+        "You can use an action to throw a red rock to the ground to create a spectacular fireworks show that lasts for 1 round": "nat20_core::action.item.throw_bottle_of_fizz_rock: narrated, the Action and 1 charge"
+    },
+    "dropped": {
+        "The fireworks cast bright light for 50 feet and dim light for a further 30 feet, and they can be heard up to 200 feet away": "narrated: a light for one round"
+    }
+}

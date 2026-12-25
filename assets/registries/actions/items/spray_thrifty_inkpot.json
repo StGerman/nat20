@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.spray_thrifty_inkpot",
+    "description": "You speak another command word and expend all 3 charges as an action. A 15-foot cone of ink erupts from the pot. Creatures in it make a DC 10 Dexterity saving throw or are Blinded until they spend an action wiping their eyes.",
+    "summary": "Spend all three charges: a 15-foot cone of ink erupts from the pot, coating all it hits.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inkpot of the Thrifty Apprentice. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. The cone and its save are the Narrator's.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.inkpot_of_the_thrifty_apprentice"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 3,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

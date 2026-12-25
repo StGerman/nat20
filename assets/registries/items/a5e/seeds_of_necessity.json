@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. Wondrous item, uncommon. It works while carried. Its 1d10 seeds are 5 charges here, the die's middle: a roll when found would need item instances (v2, decision 0154). The pouch is spent with the last seed. A5E's d100 for an awakened shrub or tree waits on Summons and is the Narrator's until then.",
+    "item": {
+        "id": "nat20_core::item.seeds_of_necessity",
+        "name": "Seeds of Necessity",
+        "description": "A pouch of coin-sized seeds. Plant one, water it and picture a simple wooden thing no bigger than a ten-foot cube: in a minute it grows into it, a ladder, a table, a barrel, a rowboat. Now and then a seed is bad.",
+        "weight": "1 oz",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 5,
+            "last_charge_destroyed_on": 20
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.plant_seed_of_necessity"
+    ]
+}

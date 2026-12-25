@@ -1,8 +1,8 @@
 //! The A5E magic-item seed (`tests/data/a5e-magic-items.json`) against the
 //! registry: each Common and Uncommon magic item core takes from the A5E System
 //! Reference Document (CC-BY-4.0, see the fork's `NOTICE.md`; nat20-table
-//! decision 0152) on rules core already has (nat20-table DAT-12's batch B,
-//! ITM-17) has its file in `items/a5e/`, with the A5ESRD's rarity, attunement and
+//! decision 0152), on rules core already has (nat20-table DAT-12's batch B,
+//! ITM-17) or narrated (batch C, ITM-18; `a5e_narrated_magic_items.rs`), has its file in `items/a5e/`, with the A5ESRD's rarity, attunement and
 //! cost and the A5E notice in its `_comment`, and an account
 //! (`tests/data/a5e-magic/<id>.test.json`) of what core carries and leaves out.
 //! A seed row core does not hold yet names the row that brings it, so the list
@@ -1066,7 +1066,12 @@ fn the_box_of_bees_spends_all_three_charges_on_a_swarm_that_stings_for_1() {
         .act("fighter", "action.item.loose_the_bees")
         .target_entity("goblin")
         .perform();
-    assert_eq!(charges_left(&scenario, BOX), 0);
+    // The last charge rolls a d20: on 5 or less the box is gone, and its
+    // count starts afresh
+    let fighter = scenario.entity("fighter");
+    let gone =
+        !systems::attunement::has_item(&scenario.engine_state.world, fighter, &ItemId::from(BOX));
+    assert!(gone || charges_left(&scenario, BOX) == 0);
     scenario
         .probe("goblin")
         .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);

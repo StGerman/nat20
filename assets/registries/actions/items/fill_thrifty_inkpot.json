@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.fill_thrifty_inkpot",
+    "description": "You speak the command word and take a Bonus Action to expend 1 charge. The pot fills with ink of the colour you choose, enough for 50 pages, which can't be used to write spells.",
+    "summary": "Spend a charge: the pot fills with ink of your colour, enough for 50 pages.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inkpot of the Thrifty Apprentice. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.inkpot_of_the_thrifty_apprentice"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Opera-Goer's Guise. Wondrous item, common (requires attunement). Worn (`headwear`).",
+    "item": {
+        "id": "nat20_core::item.opera_goers_guise",
+        "name": "Opera-Goer's Guise",
+        "description": "An opera mask. While you wear it you understand any language, so long as it is sung.",
+        "weight": "1 oz",
+        "value": "95 GP",
+        "rarity": "common",
+        "attunement": "any"
+    },
+    "kind": "headwear",
+    "effects": []
+}

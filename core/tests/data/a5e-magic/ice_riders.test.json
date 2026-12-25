@@ -1,0 +1,10 @@
+{
+    "source": "Ice Riders",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 260 gp)": "nat20_core::item.ice_riders: kind `boots`, attunement, rarity and value"
+    },
+    "dropped": {
+        "You ignore difficult terrain created by cold conditions": "narrated: core has no difficult terrain yet",
+        "you can step onto a floating chunk of ice without fear of tipping it over": "narrated: the Narrator tells it"
+    }
+}

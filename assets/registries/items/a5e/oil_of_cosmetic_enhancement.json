@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Oil of Cosmetic Enhancement. Potion, common. Used up when applied.",
+    "item": {
+        "id": "nat20_core::item.oil_of_cosmetic_enhancement",
+        "name": "Oil of Cosmetic Enhancement",
+        "description": "An oil that, massaged into a plain object of natural stuff smaller than a five-foot cube for ten minutes, changes its look for good: its colours, a pattern, or a match for its surroundings.",
+        "weight": "1 oz",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.apply_oil_of_cosmetic_enhancement"
+}

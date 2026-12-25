@@ -1,0 +1,11 @@
+{
+    "source": "Legerdemain Gloves",
+    "carried": {
+        "Wondrous item, common (cost 95 gp)": "nat20_core::item.legerdemain_gloves: kind `gloves`, rarity and value",
+        "While wearing both of these gloves, once per minute you can teleport an item, up to the size of a dagger, from one hand to the other": "nat20_core::action.item.swap_with_legerdemain_gloves: narrated, a Bonus Action",
+        "When you wear one glove and another creature within 120 feet wears the other, you can teleport an item up to the size of a dagger into the hand of the creature wearing the other glove": "nat20_core::action.item.send_with_legerdemain_gloves: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "once per minute": "the Narrator's"
+    }
+}

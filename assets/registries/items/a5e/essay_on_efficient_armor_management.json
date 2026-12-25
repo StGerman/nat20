@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Essay on Efficient Armor Management. Wondrous item, common. A plain item. Armour comes on and off only out of a fight in core (nat20-table decision 0154), so doffing as an action has nothing to quicken.",
+    "id": "nat20_core::item.essay_on_efficient_armor_management",
+    "name": "Essay on Efficient Armor Management",
+    "description": "A treatise on handling armour quickly. Learn it over three days and you can shed Light or Medium Armor in moments; then the parchment rests a year and a day before it teaches again.",
+    "weight": "1 lb",
+    "value": "80 GP",
+    "rarity": "common"
+}

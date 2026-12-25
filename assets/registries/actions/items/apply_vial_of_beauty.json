@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.apply_vial_of_beauty",
+    "description": "You spend 1 minute applying the lotion and change one small detail of your appearance, such as the colour of your eyes or skin, your hair, or pointed ears or small horns, for 24 hours.",
+    "summary": "Spread on the lotion: one small detail of your looks changes for a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Vial of Beauty. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.vial_of_beauty"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

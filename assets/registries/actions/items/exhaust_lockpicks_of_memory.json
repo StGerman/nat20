@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.exhaust_lockpicks_of_memory",
+    "description": "You exhaust the lockpicks' magic to watch 10 minutes of a previous owner's memory, or to gain one of their skill, tool or language proficiencies for 10 minutes. Then the lockpicks rust away.",
+    "summary": "Exhaust the picks: borrow a past owner's memory or skill for ten minutes. Then they rust away.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Lockpicks of Memory. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.lockpicks_of_memory"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "destroys_item": true,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

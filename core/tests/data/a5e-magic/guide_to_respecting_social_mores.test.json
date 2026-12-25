@@ -1,0 +1,8 @@
+{
+    "source": "Guide to Respecting Social Mores",
+    "carried": {
+        "Wondrous item, uncommon (cost 450 gp)": "nat20_core::item.guide_to_respecting_social_mores: kind `carried`, rarity and value",
+        "Its hidden and most useful purpose is to scream loudly to create a distraction whenever its carrier is subjected to unwanted social interactions": "nat20_core::action.item.scream_guide_to_social_mores: narrated, a Bonus Action"
+    },
+    "dropped": {}
+}

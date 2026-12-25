@@ -1,0 +1,13 @@
+{
+    "source": "Explorer's Chalk",
+    "carried": {
+        "Wondrous item, common (cost 95 gp)": "nat20_core::item.explorers_chalk: kind `carried`, rarity and value",
+        "The explorer's chalk has 6 charges and regains 1d6 expended charges each dawn": "charges: max 6, 1d6 regained at dawn",
+        "you can expend 1 of its charges to create a mark that cannot be wiped away or obscured for 24 hours": "nat20_core::action.item.mark_with_explorers_chalk: narrated, the Action and 1 charge",
+        "While holding the chalk, you can use an action to become aware of the direction of the closest mark made with it": "nat20_core::action.item.sense_explorers_chalk: narrated, the Action",
+        "If you expend the explorer's chalk's last charge, roll a d20. On a result of 5 or less, the chalk crumbles to dust": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "On a 20, the chalk regains its expended charges and its number of charges increases by 1": "not in core: a charge count is the item id's, its maximum fixed"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Book of Storing. Wondrous item, uncommon (requires attunement). It works while carried. Core's inventory has no containers, so what is stored in it is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.book_of_storing",
+        "name": "Book of Storing",
+        "description": "A foot-square book six inches thick. To anyone but you it is a dull diary; opened by you, it is a hidden compartment the size of the book.",
+        "weight": "3 lb",
+        "value": "350 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": []
+}

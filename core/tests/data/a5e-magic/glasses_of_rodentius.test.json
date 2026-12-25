@@ -1,0 +1,12 @@
+{
+    "source": "Glasses of Rodentius",
+    "carried": {
+        "Wondrous item, uncommon (cost 130 gp)": "nat20_core::item.glasses_of_rodentius: kind `headwear`, rarity and value",
+        "you can use an action to snap the glasses in half and cast charm monster (save DC 13) on up to 10 rats you can see within range": "nat20_core::action.item.snap_glasses_of_rodentius: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "While you are wearing the glasses, you can see the paths that rodents have traveled in the last two days": "narrated: the Narrator tells it",
+        "When observed under the effects of detect magic, a small spectral rat crawls off of the glasses and squeaks": "narrated: the Narrator tells it",
+        "Unlike normal, the duration of the spell is reduced to 1 minute": "waits on the Charm Monster spell (New trades)"
+    }
+}

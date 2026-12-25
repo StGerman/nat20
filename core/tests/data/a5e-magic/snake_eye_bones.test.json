@@ -1,0 +1,10 @@
+{
+    "source": "Snake-Eye Bones",
+    "carried": {
+        "Wondrous item, common (cost 55 gp)": "nat20_core::item.snake_eye_bones: kind `carried`, rarity and value",
+        "The dice have 2 charges and regain 1 charge each dawn": "charges: max 2, 1 regained at dawn",
+        "When you speak the command word as a bonus action as the dice are rolled, their results come up as double ones": "nat20_core::action.item.load_snake_eye_bones: narrated, a Bonus Action and 1 charge",
+        "If you expend the last charge, roll a d20. On a 5 or less, the dice roll double ones but both dice then crack in half, rendering both dice useless": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {}
+}

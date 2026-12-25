@@ -1,0 +1,10 @@
+{
+    "source": "Book of Storing",
+    "carried": {
+        "Wondrous item, uncommon (cost 350 gp; requires attunement)": "nat20_core::item.book_of_storing: kind `carried`, attunement, rarity and value"
+    },
+    "dropped": {
+        "After you attune to this 1-foot square 6-inch thick book it hides its true nature to anybody else, appearing to be a mundane diary": "narrated: the Narrator tells it",
+        "When you open it, however, the book reveals a Tiny storage compartment": "the Narrator's: core's inventory has no containers"
+    }
+}

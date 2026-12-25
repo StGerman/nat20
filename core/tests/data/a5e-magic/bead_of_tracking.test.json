@@ -1,0 +1,11 @@
+{
+    "source": "Bead of Tracking",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 200 gp)": "nat20_core::item.bead_of_tracking: kind `carried`, attunement, rarity and value",
+        "When you use an action to place it on a creature's clothing or hide": "nat20_core::action.item.place_bead_of_tracking: narrated, the Action, a creature within 5 feet"
+    },
+    "dropped": {
+        "You gain an expertise die on checks made to track the creature while the bead remains on it": "the Narrator's: core's checks don't know which creature is tracked",
+        "To place the bead during combat without being noticed, you must succeed on a Dexterity (Sleight of Hand) check against the creature's maneuver DC (or when outside of combat, the creature's passive Perception)": "the Narrator asks for the check; A5E's maneuver DC is not in 2024 rules"
+    }
+}

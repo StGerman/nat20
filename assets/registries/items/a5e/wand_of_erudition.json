@@ -1,0 +1,22 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Erudition. Wand, uncommon (requires attunement). It works while carried. What it lends is narrated: core grants no proficiency for a time from an item.",
+    "item": {
+        "id": "nat20_core::item.wand_of_erudition",
+        "name": "Wand of Erudition",
+        "description": "A wand holding a hair from a century-old scholar. Spend a charge and, for an hour, a willing humanoid you can see within 30 feet shares one of your languages, one of your skills or tools, or one thing you know.",
+        "weight": "1 lb",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 5,
+            "regain_at_dawn": "1d4 + 1",
+            "last_charge_destroyed_on": 1
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.lend_with_wand_of_erudition"
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "source": "Candle of the Surreptitious Scholar",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.candle_of_the_surreptitious_scholar: kind `carried`, attunement, rarity and value",
+        "The candle has 3 charges and regains 1d3 charges each dawn": "charges: max 3, 1d3 regained at dawn",
+        "When you speak the command word and use an action to expend 1 charge, the candle's flame springs to life": "nat20_core::action.item.light_scholars_candle: narrated, the Action and 1 charge",
+        "By expending all 3 charges at once, you can create an effect identical to light except that only you are able to see the light it sheds": "nat20_core::action.item.blaze_scholars_candle: narrated, the Action and 3 charges",
+        "If you expend the last charge, roll a d20. On a result of 5 or less, the candle loses its magic and becomes a mundane item": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "The enchantment of the candle is such that the light that it sheds is visible only to you": "narrated: core's light is seen by everyone"
+    }
+}

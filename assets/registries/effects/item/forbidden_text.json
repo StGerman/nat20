@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::effect.item.forbidden_text",
+    "kind": "buff",
+    "description": "Scrap of Forbidden Text: add 1d4 to your next Arcana or History check.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Scrap of Forbidden Text. Any skill check ends it: an end condition can't name the skill.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "arcana +1d4"
+        },
+        {
+            "skill": "history +1d4"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "skill",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

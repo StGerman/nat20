@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Organizer Gremlin. Wondrous item (gear gremlin), common (requires attunement). It works while carried. Reading its notes is the Narrator's check to ask for.",
+    "item": {
+        "id": "nat20_core::item.organizer_gremlin",
+        "name": "Organizer Gremlin",
+        "description": "A pocketbook, half scratch paper and half this year's calendar, with a tiny gremlin and a cheap pen. It writes down whatever you ask and marks your dates, in dreadful handwriting and worse spelling.",
+        "weight": "1 lb",
+        "value": "90 GP",
+        "rarity": "common",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": []
+}

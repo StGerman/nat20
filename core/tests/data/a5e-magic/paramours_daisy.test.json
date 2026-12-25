@@ -1,0 +1,12 @@
+{
+    "source": "Paramour's Daisy",
+    "carried": {
+        "Wondrous item (patron token), uncommon (requires attunement; cost 130 gp)": "nat20_core::item.paramours_daisy: kind `carried`, attunement, rarity and value",
+        "The daisy has exactly 20 petals when you first receive it": "charges: max 20, none regained",
+        "You can use an action to pluck one petal from the daisy. The daisy loses its magic once you remove its final petal": "nat20_core::action.item.pluck_paramours_daisy: narrated, the Action and 1 charge; `last_charge_destroyed_on` 20"
+    },
+    "dropped": {
+        "While the daisy has an even number of petals, you gain an expertise die on Persuasion checks, but you have disadvantage on Stealth checks": "the Narrator's: the count flips with each petal, which core can't hold for an item id",
+        "While the daisy has an odd number of petals, you gain an expertise die on Stealth checks, but you have disadvantage on Persuasion checks": "the Narrator's, as above"
+    }
+}

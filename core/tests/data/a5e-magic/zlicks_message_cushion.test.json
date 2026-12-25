@@ -1,0 +1,11 @@
+{
+    "source": "Zlick's Message Cushion",
+    "carried": {
+        "Wondrous item, common (cost 45 gp)": "nat20_core::item.zlicks_message_cushion: kind `carried`, rarity and value",
+        "While holding this small pink air bladder, you can use a bonus action to whisper a phrase up to 10 words long into the cushion, which will inflate it": "nat20_core::action.item.whisper_into_message_cushion: narrated, a Bonus Action"
+    },
+    "dropped": {
+        "When the cushion deflates, it loudly repeats the phrase spoken into it along with somewhat humorous flatulence noise": "narrated: the Narrator tells it",
+        "you can cast a cantrip or 1st-level spell into the Zlick's message cushion, provided the word \"laughter,\" \"mockery,\" or \"whisper\" is in the spell's name": "waits on those spells (New trades)"
+    }
+}

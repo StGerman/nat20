@@ -1,0 +1,11 @@
+{
+    "source": "Portraiture Gremlin",
+    "carried": {
+        "Wondrous item (gear gremlin), uncommon (cost 200 gp)": "nat20_core::item.portraiture_gremlin: kind `carried`, rarity and value",
+        "The box has a switch that when pressed strikes the gremlin on the head with a tiny hammer": "nat20_core::action.item.press_portraiture_gremlin: narrated, the Action and 1 charge",
+        "The gremlin comes with enough pigments for 5 paintings": "charges: max 5, none regained"
+    },
+    "dropped": {
+        "it can be resupplied with paints worth at least 12 gp per subsequent painting": "the Narrator's"
+    }
+}

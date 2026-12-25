@@ -1,0 +1,12 @@
+{
+    "source": "Scrap of Forbidden Text",
+    "carried": {
+        "Wondrous item, common (cost 20 gp)": "nat20_core::item.scrap_of_forbidden_text: kind `carried`, rarity and value",
+        "You can use an action to study this scrap of text to gain an expertise die on an Arcana or History check on the next Arcana or History check you make in the next minute": "nat20_core::action.item.study_scrap_of_forbidden_text: the Action; nat20_core::effect.item.forbidden_text, +1d4 on Arcana and History for a minute, ended by the next skill check",
+        "You can't do so again until you finish a long rest": "charges: max 1, regained at dawn"
+    },
+    "dropped": {
+        "When you make an Arcana or History check, you can use an action to eat the scrap of text. If you do, you automatically succeed on the check": "not in core: a check's outcome is the engine's (Rule 4)",
+        "Curse. Eating the scrap of forbidden text draws the attention of an aberrant creature": "the Narrator's"
+    }
+}

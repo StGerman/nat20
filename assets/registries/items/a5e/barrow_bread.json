@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Barrow Bread. Wondrous item, common. Its Supply is a Ration (nat20-table DAT-12). Eating it uses it up.",
+    "item": {
+        "id": "nat20_core::item.barrow_bread",
+        "name": "Barrow Bread",
+        "description": "A starchy paste of mashed plantains wrapped in leaves. Food tucked inside it stays fresh and at its warmth for a week. Unwrapped, it can be eaten as a day's ration within 15 minutes before it spoils.",
+        "weight": "1 lb",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_barrow_bread"
+}

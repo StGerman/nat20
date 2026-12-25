@@ -1,0 +1,14 @@
+{
+    "source": "Second-Light Lantern",
+    "carried": {
+        "Wondrous item, uncommon (cost 125 gp)": "nat20_core::item.second_light_lantern: kind `carried`, rarity and value",
+        "This lantern (which can be a hooded lantern or a bullseye lantern) has 4 charges and regains 1 expended charge at dusk": "charges: max 4, 1 regained at dawn",
+        "When you light the lantern, you can expend 1 charge to shed second-light": "nat20_core::action.item.light_second_light_lantern: narrated, the Action and 1 charge",
+        "you can expend 1d4 charges to shed a still more specialized light, visible only to those who are touching the lantern's handle": "nat20_core::action.item.light_lantern_for_its_holder: narrated, the Action and 1 charge",
+        "If you expend the lantern's last charge, roll a d20. On a result of 5 or less, the lantern loses its magic and becomes a mundane object": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "Second-light is visible only to creatures with darkvision": "narrated: core's light is seen by everyone",
+        "This light lasts for a number of minutes equal to the charges expended": "one charge here: the 1d4 is the Narrator's"
+    }
+}

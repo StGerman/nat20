@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glove of Swift Return. Wondrous item, uncommon (requires attunement). Worn (`gloves`). Core already keeps a thrown weapon in hand (nat20-table DAT-12), so the return has nothing to add.",
+    "item": {
+        "id": "nat20_core::item.glove_of_swift_return",
+        "name": "Glove of Swift Return",
+        "description": "A crimson glove. Any weapon you throw while wearing it flies back to your gloved hand, hit or miss.",
+        "weight": "1 oz",
+        "value": "200 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "gloves",
+    "effects": []
+}

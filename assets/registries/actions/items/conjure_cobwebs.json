@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.conjure_cobwebs",
+    "description": "While holding the wand, you take an action to expend 1 charge and conjure wispy cobwebs in a 1-foot cube you can see within 30 feet, anchored to two surfaces or across a floor, wall or ceiling, with a layer of dust beneath that suggests a year of disuse. They last until cleared away.",
+    "summary": "Spend a charge: cobwebs and dust in a foot-wide space within 30 feet, as if a year unused.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Cobwebs. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.wand_of_cobwebs"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

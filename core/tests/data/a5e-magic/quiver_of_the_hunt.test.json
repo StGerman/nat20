@@ -1,0 +1,10 @@
+{
+    "source": "Quiver of the Hunt",
+    "carried": {
+        "Wondrous item, uncommon or rare (requires attunement; cost 300 gp or 2,000 gp)": "nat20_core::item.quiver_of_the_hunt: kind `carried`, attunement, the Uncommon rarity and its value",
+        "you can draw arrows, bolts, or sling stones as part of taking the Attack action with a bow, crossbow, or sling, producing an endless supply of missiles": "arrows are not counted, so the supply is already endless"
+    },
+    "dropped": {
+        "While carrying the rare version of the quiver of the hunt, you can also use a bonus action to declare a creature as your quarry": "the Rare version is not taken"
+    }
+}

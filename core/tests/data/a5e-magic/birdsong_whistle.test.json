@@ -1,0 +1,11 @@
+{
+    "source": "Birdsong Whistle",
+    "carried": {
+        "Wondrous item, common (cost 85 gp)": "nat20_core::item.birdsong_whistle: kind `carried`, rarity and value",
+        "When the whistle is blown the sounds of songbirds are heard by all creatures in a 100-foot radius": "nat20_core::action.item.blow_birdsong_whistle: narrated, the Action",
+        "you can use an action to break the whistle to summon a large flock of birds": "nat20_core::action.item.break_birdsong_whistle: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "The flock moves with you and makes you heavily obscured from creatures more than 10 feet away for 1 minute, or until the flock takes 10 or more damage from area effects": "not in core: no obscured areas yet"
+    }
+}

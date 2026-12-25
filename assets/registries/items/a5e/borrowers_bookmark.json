@@ -1,0 +1,18 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Borrower's Bookmark. Wondrous item, common (requires attunement). It works while carried. Which book is away is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.borrowers_bookmark",
+        "name": "Borrower's Bookmark",
+        "description": "A strap of embossed leather. Placed in a book, it can send the book away into a pocket of space and call it back to your hand. It is cursed: what it sends goes to a powerful being's lair, which learns all the book holds, and who you are.",
+        "weight": "1 oz",
+        "value": "40 GP",
+        "rarity": "common",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.send_borrowers_bookmark",
+        "nat20_core::action.item.summon_borrowers_bookmark"
+    ]
+}

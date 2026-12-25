@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Legerdemain Gloves. Wondrous item, common. Worn (`gloves`). Once a minute is the Narrator's. Core does not move a carried thing between hands, so the swap is narrated; the long send uses the gloves up.",
+    "item": {
+        "id": "nat20_core::item.legerdemain_gloves",
+        "name": "Legerdemain Gloves",
+        "description": "A stage magician's pair of gloves. Wearing both, you can flick something no bigger than a dagger from one hand to the other. Give one glove to a friend within 120 feet and you can send such a thing into their hand, once, and the gloves crack and are plain after.",
+        "weight": "1 oz",
+        "value": "95 GP",
+        "rarity": "common"
+    },
+    "kind": "gloves",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.swap_with_legerdemain_gloves",
+        "nat20_core::action.item.send_with_legerdemain_gloves"
+    ]
+}

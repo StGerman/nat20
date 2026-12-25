@@ -1,0 +1,60 @@
+{
+    "id": "nat20_core::action.item.shoulder_dragon_cold",
+    "description": "As a Bonus Action you command the shoulder dragon to attack a creature within 5 feet of you. It makes a DC 12 Dexterity saving throw, taking 1d4 Cold damage on a failure or half as much on a success. You can't do so again until the next dawn.",
+    "summary": "Set the shoulder dragon on a creature beside you: 1d4 Cold damage, half if it dodges. Once a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. A Bonus Action; one action for each damage type the brooch offers.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "12;dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d4;cold",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.shoulder_dragon_brooch"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

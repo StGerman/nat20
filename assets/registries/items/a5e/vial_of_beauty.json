@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Vial of Beauty. Potion, common. Used up when applied.",
+    "item": {
+        "id": "nat20_core::item.vial_of_beauty",
+        "name": "Vial of Beauty",
+        "description": "A lotion made with a bard's gift and a songbird's heart. Spread it on for a minute and change one small thing about your looks for a day: your eyes, your hair, pointed ears, small horns.",
+        "weight": "1 oz",
+        "value": "60 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.apply_vial_of_beauty"
+}

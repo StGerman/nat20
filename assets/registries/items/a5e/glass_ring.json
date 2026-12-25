@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glass Ring. Ring, uncommon. Worn (`ring`). Its 2d4 + 2 rounds are the Narrator's, and so the 1d10 Slashing when the glass breaks. Shattering it on a glass creature is left out: core's creatures have no material.",
+    "item": {
+        "id": "nat20_core::item.glass_ring",
+        "name": "Glass Ring",
+        "description": "A burglar's ring: spend a charge and your hand and arm pass through a pane of glass for a little while, and what you hold goes with them. Linger too long and the glass breaks on you.",
+        "weight": "1 oz",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "ring",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.pass_glass_ring"
+    ]
+}

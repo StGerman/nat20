@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wig of Styling. Wondrous item, common. Worn (`headwear`).",
+    "item": {
+        "id": "nat20_core::item.wig_of_styling",
+        "name": "Wig of Styling",
+        "description": "A wig of elven hair. Spend a charge and its length, style and colour change as you like.",
+        "weight": "1 oz",
+        "value": "15 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 1
+        }
+    },
+    "kind": "headwear",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.restyle_wig_of_styling"
+    ]
+}

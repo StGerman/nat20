@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Guide to Respecting Social Mores. Wondrous item, uncommon. It works while carried.",
+    "item": {
+        "id": "nat20_core::item.guide_to_respecting_social_mores",
+        "name": "Guide to Respecting Social Mores",
+        "description": "A book of etiquette with a secret use: it screams loudly to make a distraction whenever whoever carries it is caught in a conversation they want out of.",
+        "weight": "2 lb",
+        "value": "450 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.scream_guide_to_social_mores"
+    ]
+}

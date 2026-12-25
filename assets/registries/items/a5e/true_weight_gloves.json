@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: True-Weight Gloves. Wondrous item, common. Worn (`gloves`).",
+    "item": {
+        "id": "nat20_core::item.true_weight_gloves",
+        "name": "True-Weight Gloves",
+        "description": "A merchant's gloves. Hold two things at arm's length, one in each palm, and you know exactly what each weighs. Speak the word while weighing, and a counterfeit vanishes in a puff of green smoke.",
+        "weight": "1 oz",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "kind": "gloves",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.weigh_with_true_weight_gloves"
+    ]
+}
