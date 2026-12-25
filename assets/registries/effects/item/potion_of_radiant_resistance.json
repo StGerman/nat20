@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.potion_of_radiant_resistance",
+    "kind": "buff",
+    "description": "Potion of Radiant Resistance: Resistance to Radiant damage for 1 hour.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Resistance.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "resistance": "radiant resistance"
+        }
+    ]
+}

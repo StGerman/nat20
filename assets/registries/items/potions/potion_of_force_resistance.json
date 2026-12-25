@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Resistance, Uncommon, the Force kind. The SRD lets the GM choose the type or roll it on a d10: core keeps one potion per type, so whoever lays it chooses. The SRD gives no price: 400 GP is the value core gives an Uncommon item; a potion weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.potion_of_force_resistance",
+        "name": "Potion of Force Resistance",
+        "description": "A potion of resistance: whoever drinks it has Resistance to Force damage for an hour.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.drink_potion_of_force_resistance"
+}
