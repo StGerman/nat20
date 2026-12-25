@@ -6,16 +6,23 @@ extern crate nat20_core;
 
 use nat20_core::{
     components::{
+        ability::{Ability, AbilityScoreMap},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponent, DamageRollResult, DamageType},
         dice::{DiceSet, DieSize},
-        id::EffectId,
+        id::{ClassId, EffectId, FeatId, SpellId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
-        modifier::{ModifierKindResult, ModifierMap, ModifierSource},
+        level_up::{ChoiceItem, LevelUpPrompt},
+        modifier::{KeyedFlatModifiable, ModifierKindResult, ModifierMap, ModifierSource},
         resource::ResourceAmountMap,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     engine::event::EventKind,
-    systems::{self, time::RestKind},
+    systems::{
+        self,
+        level_up::{LevelUpDecision, LevelUpSession},
+        time::RestKind,
+    },
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -251,6 +258,76 @@ fn a_level_2_ranger_has_deft_explorer_and_a_fighting_style() {
         .assert_effect("effect.fighting_style.archery")
         .assert_resource_tiered(SLOT, 1, Operator::Equal(2))
         .assert_action_available("action.detect_magic");
+}
+
+#[test]
+fn druidic_warrior_teaches_two_druid_cantrips_cast_with_wisdom() {
+    let mut scenario = hunt(1);
+    let ranger = scenario.entity("ranger");
+    let mut session = LevelUpSession::new(&scenario.engine_state.world, ranger);
+    let druidic_warrior = FeatId::from("feat.fighting_style.druidic_warrior");
+    for decision in [
+        LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::from("class.ranger"))),
+        LevelUpDecision::single_choice_with_id(
+            "choice.fighting_style",
+            ChoiceItem::Feat(druidic_warrior.clone()),
+        ),
+    ] {
+        session
+            .advance(&mut scenario.engine_state, &decision)
+            .unwrap();
+    }
+    let cantrips = session
+        .pending_prompts()
+        .iter()
+        .find_map(|prompt| match prompt {
+            LevelUpPrompt::Choice(spec) if spec.id == "choice.druidic_warrior.cantrips" => {
+                Some(spec.options.clone())
+            }
+            _ => None,
+        })
+        .expect("the cantrip choice");
+    let pick = |spell: &str| {
+        cantrips
+            .iter()
+            .find(|item| matches!(item, ChoiceItem::Spell(id, _) if id == &SpellId::from(spell)))
+            .expect(spell)
+            .clone()
+    };
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &LevelUpDecision::from_choice(
+                "choice.druidic_warrior.cantrips",
+                vec![pick("spell.guidance"), pick("spell.poison_spray")],
+            ),
+        )
+        .unwrap();
+    scenario
+        .probe("ranger")
+        .assert_action_available("action.guidance")
+        .assert_action_available("action.poison_spray");
+
+    // Wisdom, even when Charisma is her highest of the three
+    systems::helpers::get_component_mut::<AbilityScoreMap>(
+        &mut scenario.engine_state.world,
+        ranger,
+    )
+    .add_modifier(
+        &Ability::Charisma,
+        ModifierSource::Custom("test".to_string()),
+        10,
+    );
+    let source = SpellSource::Granted {
+        source: GrantedSpellSource::Feat(druidic_warrior),
+        level: 0,
+    };
+    let world = &scenario.engine_state.world;
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, ranger);
+    assert_eq!(
+        spellbook.casting_ability(world, ranger, &source),
+        Some(Ability::Wisdom)
+    );
 }
 
 #[test]

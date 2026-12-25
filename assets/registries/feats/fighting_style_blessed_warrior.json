@@ -1,0 +1,83 @@
+{
+    "id": "nat20_core::feat.fighting_style.blessed_warrior",
+    "description": "You learn two Cleric cantrips of your choice. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
+    "_comment": "The Paladin's option instead of a Fighting Style feat (SRD 5.2.1), written as a feat with no kind so that only the Paladin's Fighting Style choice offers it. The list holds the Cleric cantrips core has. Not modelled: replacing a cantrip at a Paladin level.",
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.blessed_warrior.cantrips",
+                "label": "Blessed Warrior: two Cleric cantrips",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.guidance",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.sacred_flame",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.spare_the_dying",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.thaumaturgy",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 2,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "spellcasting_ability": "charisma"
+}

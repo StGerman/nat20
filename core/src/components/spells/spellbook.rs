@@ -874,6 +874,14 @@ impl Spellbook {
                 source: GrantedSpellSource::Item(_),
                 ..
             } => systems::item_spells::casting_ability(world, entity),
+            SpellSource::Granted {
+                source: GrantedSpellSource::Feat(feat),
+                ..
+            } if let Some(ability) =
+                FeatsRegistry::get(feat).and_then(|feat| feat.spellcasting_ability()) =>
+            {
+                Some(ability)
+            }
             SpellSource::Granted { .. } => Some(
                 systems::helpers::get_component::<AbilityScoreMap>(world, entity)
                     .get_max_score(SPELL_CASTING_ABILITIES)

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
+        ability::Ability,
         id::{EffectId, FeatId, IdProvider},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::LevelUpPrompt,
@@ -60,6 +61,9 @@ pub struct Feat {
     granted_spell_costs: BTreeMap<u8, ResourceAmountMap>,
     /// Whether a levelled spell this feat grants can also be cast with spell slots
     granted_spells_use_slots: bool,
+    /// The ability the spells this feat grants are cast with; without one they use the
+    /// highest of Intelligence, Wisdom and Charisma
+    spellcasting_ability: Option<Ability>,
 }
 
 impl Feat {
@@ -83,6 +87,7 @@ impl Feat {
             category: None,
             granted_spell_costs: BTreeMap::new(),
             granted_spells_use_slots: false,
+            spellcasting_ability: None,
         }
     }
 
@@ -124,6 +129,17 @@ impl Feat {
 
     pub fn granted_spells_use_slots(&self) -> bool {
         self.granted_spells_use_slots
+    }
+
+    /// Sets the ability the spells the feat grants are cast with.
+    pub fn with_spellcasting_ability(mut self, spellcasting_ability: Option<Ability>) -> Self {
+        self.spellcasting_ability = spellcasting_ability;
+        self
+    }
+
+    /// The ability the spells the feat grants are cast with, if the feat names one
+    pub fn spellcasting_ability(&self) -> Option<Ability> {
+        self.spellcasting_ability
     }
 
     /// The extra cost of casting a spell of `level` that this feat grants
