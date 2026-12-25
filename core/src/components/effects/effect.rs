@@ -796,6 +796,17 @@ fn repeat_apply_condition_callback() -> EventCallback {
                 dc: dc @ D20CheckDC::SavingThrow { .. },
                 ..
             } => {
+                let second_failure = instance.effect().second_failure.clone();
+                // What would be left of the effect after this boundary: what the
+                // effect a second failure lays lasts, whenever the save settles
+                let mut after = instance.clone();
+                if let EventKind::TurnBoundary { entity, boundary } = &event.kind {
+                    after.advance_time(TimeStep::TurnBoundary {
+                        entity: entity.id(),
+                        boundary: *boundary,
+                    });
+                }
+                let lifetime_after = after.lifetime;
                 // The repeat is a save against what laid the effect, as the first
                 // was: Magic Resistance and the DC's source read the action
                 let action = match &instance.source {
@@ -810,7 +821,6 @@ fn repeat_apply_condition_callback() -> EventCallback {
                     action.as_ref(),
                     std::slice::from_ref(&instance.effect_id),
                 );
-                let second_failure = instance.effect().second_failure.clone();
                 engine_state.process_event_with_response_callback(
                     event,
                     EventCallback::new(move |engine_state, event, _| {
@@ -820,11 +830,12 @@ fn repeat_apply_condition_callback() -> EventCallback {
                             } else if let Some(second_failure) = &second_failure {
                                 // A failed repeat save is the second failure: the
                                 // effect gives way to the one it turns into
-                                systems::effects::replace_with_second_failure(
+                                systems::effects::replace_with_second_failure_lasting(
                                     engine_state,
                                     entity,
                                     &instance_id,
                                     second_failure,
+                                    lifetime_after.clone(),
                                 );
                             }
                         }

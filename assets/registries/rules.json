@@ -9,6 +9,7 @@
         "nat20_core::action.help.stabilize",
         "nat20_core::action.item.free_from_net",
         "nat20_core::action.pick_up",
+        "nat20_core::action.shake_awake",
         "nat20_core::action.stanch_infernal_wound"
     ],
     "loadout_attack_actions": [

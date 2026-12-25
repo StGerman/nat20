@@ -84,6 +84,36 @@ impl ConcentrationTracker {
         }
     }
 
+    /// Moves the concentration on one effect instance to the instance that took
+    /// its place (a second failed save's effect, as Sleep's Unconscious takes the
+    /// place of its Incapacitated). Whether there was one to move.
+    pub fn replace_effect_instance(
+        &mut self,
+        entity: Entity,
+        old: &EffectInstanceId,
+        effect: EffectId,
+        new: EffectInstanceId,
+    ) -> bool {
+        for instance in &mut self.instances {
+            match instance {
+                ConcentrationInstance::Effect {
+                    entity: e,
+                    instance: id,
+                    ..
+                } if *e == entity && id == old => {
+                    *instance = ConcentrationInstance::Effect {
+                        entity,
+                        effect,
+                        instance: new,
+                    };
+                    return true;
+                }
+                _ => {}
+            }
+        }
+        false
+    }
+
     pub fn is_concentrating(&self) -> bool {
         !self.instances.is_empty()
     }

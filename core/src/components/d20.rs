@@ -192,6 +192,11 @@ pub struct D20Check {
     /// a natural 20 or a forced Critical Hit then hits with no extra dice
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     no_critical: Vec<ModifierSource>,
+    /// What makes an attack roll that hits a Critical Hit, without making it hit
+    /// (Unconscious: "Any attack roll that hits you is a Critical Hit if the
+    /// attacker is within 5 feet of you")
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    critical_on_hit: Vec<ModifierSource>,
 }
 
 impl D20Check {
@@ -209,6 +214,7 @@ impl D20Check {
             target: None,
             guards: Vec::new(),
             no_critical: Vec::new(),
+            critical_on_hit: Vec::new(),
         }
     }
 
@@ -313,6 +319,21 @@ impl D20Check {
 
     pub fn no_critical(&self) -> &[ModifierSource] {
         &self.no_critical
+    }
+
+    pub fn add_critical_on_hit(&mut self, source: ModifierSource) {
+        if !self.critical_on_hit.contains(&source) {
+            self.critical_on_hit.push(source);
+        }
+    }
+
+    pub fn remove_critical_on_hit(&mut self, source: &ModifierSource) {
+        self.critical_on_hit.retain(|held| held != source);
+    }
+
+    /// What makes a hit with this attack roll a Critical Hit, if anything does
+    pub fn critical_on_hit(&self) -> &[ModifierSource] {
+        &self.critical_on_hit
     }
 
     pub fn forced_outcome(&self) -> Option<&(ModifierSource, D20CheckOutcome)> {
@@ -558,6 +579,10 @@ impl D20Check {
 
         for source in &other.no_critical {
             self.add_no_critical(source.clone());
+        }
+
+        for source in &other.critical_on_hit {
+            self.add_critical_on_hit(source.clone());
         }
     }
 

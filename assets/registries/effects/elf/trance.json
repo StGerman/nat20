@@ -2,5 +2,11 @@
     "id": "nat20_core::effect.elf.trance",
     "kind": "buff",
     "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness.",
-    "_comment": "Words only: the engine has no sleep, and a Long Rest takes no time it counts."
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Elf, Trance. Magic can't put the elf to sleep: it succeeds on every save against a magical sleep (Sleep: \"Creatures that don't sleep, such as elves ... automatically succeed\"). The 4-hour Long Rest is words only: a Long Rest takes no time the engine counts.",
+    "on_saving_throw": [
+        {
+            "modifier": "success",
+            "against": "sleep"
+        }
+    ]
 }

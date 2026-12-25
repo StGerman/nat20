@@ -779,13 +779,21 @@ impl ActionConditionResolution {
         )
     }
 
-    /// Only attack rolls can crit for damage purposes
+    /// Only attack rolls can crit for damage purposes. A hit is a Critical Hit
+    /// on a natural 20 (or a forced one), and also when something makes every
+    /// hit one (Unconscious within 5 feet), unless something makes Critical Hits
+    /// normal hits (Adamantine Armor)
     pub fn is_crit(&self) -> bool {
         match self {
             ActionConditionResolution::Conditional {
-                dc: D20CheckDC::AttackRoll { .. },
+                dc: dc @ D20CheckDC::AttackRoll { .. },
                 result,
-            } => matches!(result.outcome, Some(D20CheckOutcome::CriticalSuccess)),
+            } => {
+                matches!(result.outcome, Some(D20CheckOutcome::CriticalSuccess))
+                    || (!result.check.critical_on_hit().is_empty()
+                        && result.check.no_critical().is_empty()
+                        && result.is_success(dc))
+            }
             _ => false,
         }
     }

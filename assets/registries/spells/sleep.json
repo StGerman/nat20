@@ -1,0 +1,89 @@
+{
+    "id": "nat20_core::spell.sleep",
+    "description": "Each creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell's effect. Creatures that don't sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell.",
+    "summary": "Creatures you choose in a 5-foot sphere within 60 feet are Incapacitated unless they make a Wisdom save, then Unconscious if they fail again. Damage or a shake wakes them. Concentration, up to 1 minute.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sleep. \"Of your choice\" is every creature in the sphere that is not friendly to the caster. The automatic success of an Elf (Trance) and of a creature immune to Exhaustion is SaveAgainst::Sleep.",
+    "base_level": 1,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.sleep",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    },
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "sphere": {
+                        "radius": "5 feet"
+                    }
+                },
+                "fixed_on_actor": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "attitudes": [
+                    "friendly"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

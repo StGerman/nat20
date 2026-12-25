@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::spell.blindness_deafness",
+    "description": "One creature that you can see within range must succeed on a Constitution saving throw, or it has the Blinded or Deafened condition (your choice) for the duration. At the end of each of its turns, the target repeats the save, ending the spell on itself on a success. Using a Higher-Level Spell Slot: You can target one additional creature for each spell slot level above 2.",
+    "summary": "A creature you can see within 120 feet is Blinded or Deafened, your choice, unless it makes a Constitution save; it tries again at the end of each of its turns. 1 minute.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.blindness_deafness.blinded",
+                "nat20_core::variant.blindness_deafness.deafened"
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "1 + spell_level - 2",
+                "allow_duplicates": false
+            }
+        },
+        "range": "120 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.asleep",
+    "kind": "debuff",
+    "description": "Magical sleep: it ends if the creature takes damage, or if someone within 5 feet of it takes an action to shake it awake.",
+    "_comment": "The mark of a magical sleep (Sleep), a child of each of its effects. Damage ends the effect that laid it (systems::sleep::wake), and so does action.shake_awake. A save against an effect that holds it is a save against sleep (SaveAgainst::Sleep): an Elf's Trance and a creature immune to Exhaustion succeed on it."
+}

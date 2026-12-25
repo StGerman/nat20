@@ -136,6 +136,8 @@ pub fn add_effect_template(
         systems::grapple::end_broken_grapples(engine_state);
         // A swallowed creature isn't Grappled by its swallower
         crate::components::effects::swallow::settle(engine_state);
+        // Unconscious lays Prone, which stays when it ends
+        systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
     }
 
     result
@@ -276,15 +278,37 @@ pub fn is_immune(world: &World, entity: Entity, effect_id: &EffectId) -> bool {
     })
 }
 
-/// Ends the effect instance `id` on `entity` and lays, permanent and from the
-/// same applier and source, the effect a second failed save against it turns it
-/// into (the Basilisk's Petrifying Gaze: "Second Failure: The target has the
-/// Petrified condition instead of the Restrained condition").
+/// Ends the effect instance `id` on `entity` and lays, from the same applier and
+/// source, the effect a second failed save against it turns it into (the
+/// Basilisk's Petrifying Gaze: "Second Failure: The target has the Petrified
+/// condition instead of the Restrained condition"). The new effect is permanent
+/// when the old one was, and otherwise lasts what was left of the old one, under
+/// the same concentration (Sleep: "the target has the Unconscious condition for
+/// the duration").
 pub fn replace_with_second_failure(
     engine_state: &mut EngineState,
     entity: Entity,
     id: &EffectInstanceId,
     second_failure: &EffectId,
+) -> EffectApplicationResult {
+    let Some(lifetime) = effects(&engine_state.world, entity)
+        .get(id)
+        .map(|instance| instance.lifetime.clone())
+    else {
+        return EffectApplicationResult::Immune;
+    };
+    replace_with_second_failure_lasting(engine_state, entity, id, second_failure, lifetime)
+}
+
+/// [`replace_with_second_failure`], with the new effect lasting `lifetime`: what
+/// is left of the old one after the turn boundary at which its repeated save
+/// failed, as the old one would have counted it down there.
+pub fn replace_with_second_failure_lasting(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    id: &EffectInstanceId,
+    second_failure: &EffectId,
+    lifetime: EffectLifetime,
 ) -> EffectApplicationResult {
     let Some((applier, source)) = effects(&engine_state.world, entity)
         .get(id)
@@ -297,8 +321,9 @@ pub fn replace_with_second_failure(
     else {
         return EffectApplicationResult::Immune;
     };
-    remove_effect(engine_state, entity, id);
-    add_effect_template(
+    // Laid before the old one ends, so that the concentration on it moves over
+    // rather than ending with nothing held
+    let result = add_effect_template(
         engine_state,
         applier,
         entity,
@@ -311,7 +336,26 @@ pub fn replace_with_second_failure(
         },
         None,
         ActionConditionResolution::Unconditional,
-    )
+    );
+    if let EffectApplicationResult::Added(new_id) = result {
+        if !matches!(lifetime, EffectLifetime::Permanent) {
+            let manager = effects_mut(&mut engine_state.world, entity);
+            let mut pending = vec![new_id];
+            while let Some(instance_id) = pending.pop() {
+                if let Some(instance) = manager.get_mut(&instance_id) {
+                    instance.lifetime = lifetime.clone();
+                    pending.extend(instance.children.iter().copied());
+                }
+            }
+        }
+        if let Ok(spellbook) = engine_state.world.query_one_mut::<&mut Spellbook>(applier) {
+            spellbook
+                .concentration_tracker_mut()
+                .replace_effect_instance(entity, id, second_failure.clone(), new_id);
+        }
+    }
+    remove_effect(engine_state, entity, id);
+    result
 }
 
 fn add_effect_instance(

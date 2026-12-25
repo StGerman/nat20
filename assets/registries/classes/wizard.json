@@ -96,6 +96,7 @@
         "spell_replacement_model": "long_rest",
         "spell_list": [
             "nat20_core::spell.acid_splash",
+            "nat20_core::spell.blindness_deafness",
             "nat20_core::spell.burning_hands",
             "nat20_core::spell.chill_touch",
             "nat20_core::spell.counterspell",
@@ -121,6 +122,7 @@
             "nat20_core::spell.ray_of_sickness",
             "nat20_core::spell.scorching_ray",
             "nat20_core::spell.shield",
+            "nat20_core::spell.sleep",
             "nat20_core::spell.thunderwave",
             "nat20_core::spell.unseen_servant"
         ]

@@ -505,6 +505,13 @@ pub fn damage(
         *life_state = new_life_state;
     }
 
+    // Damage ends a magical sleep (Sleep), and a creature dropped to 0 Hit
+    // Points has the Unconscious condition before anything else reads it
+    if damage_taken > 0 {
+        systems::sleep::wake(engine_state, target);
+    }
+    systems::unconscious::sync_one(engine_state, target);
+
     if let Some(source) = &removed_temp_hp_source {
         debug!(
             "Entity {:?} lost temporary hit points from source {:?}",

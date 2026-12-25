@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.spell.blindness",
+    "kind": "debuff",
+    "description": "Blinded by Blindness/Deafness for the duration. At the end of each of its turns, the target repeats the save, ending the spell on itself on a success.",
+    "children": [
+        "nat20_core::effect.condition.blinded"
+    ]
+}
