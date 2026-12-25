@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.quickened_spell",
+    "kind": "buff",
+    "description": "When you cast a spell that has a casting time of an action, you can spend 2 Sorcery Points to change the casting time to a Bonus Action for this casting. You can't modify a spell this way if you've already cast a level 1+ spell on the current turn, nor can you cast a level 1+ spell on this turn after modifying a spell this way.",
+    "actions": [
+        {
+            "id": "nat20_core::action.sorcerer.metamagic.quickened_spell"
+        }
+    ]
+}

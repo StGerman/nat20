@@ -6,13 +6,14 @@ extern crate nat20_core;
 use nat20_core::{
     components::{
         ability::Ability,
-        d20::{AdvantageType, D20CheckDC, D20CheckKind},
-        damage::AttackSource,
-        id::ClassId,
+        d20::{AdvantageType, D20CheckDC, D20CheckKind, D20CheckOutcome},
+        damage::{AttackSource, DamageRollResult, DamageType},
+        id::{ClassId, SpeciesId},
         modifier::ModifierSource,
         saving_throw::SavingThrowKind,
-        spells::spellbook::Spellbook,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
+    engine::event::EventKind,
     systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
@@ -190,4 +191,271 @@ fn a_level_4_sorcerer_raises_charisma() {
         .assert_resource_tiered(SLOT, 2, Operator::Equal(3))
         .assert_action_available("action.ray_of_frost")
         .assert_action_available("action.invisibility");
+}
+
+// -- Metamagic --
+
+const QUICKENED: &str = "action.sorcerer.metamagic.quickened_spell";
+const EMPOWERED: &str = "action.sorcerer.metamagic.empowered_spell";
+const EXTENDED: &str = "action.sorcerer.metamagic.extended_spell";
+const SUBTLE: &str = "action.sorcerer.metamagic.subtle_spell";
+const TRANSMUTED: &str = "action.sorcerer.metamagic.transmuted_spell";
+
+/// A Sorcerer of `level` on her turn, a goblin 30 feet off
+fn duel(level: u8) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("sorcerer", "hero.sorcerer")
+        .level(level)
+        .faction("faction.players")
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([9.0, 0.0, 0.0], false)
+        .spawn();
+    scenario
+        .encounter()
+        .initiative_order(vec!["sorcerer", "goblin"])
+        .build();
+    scenario
+}
+
+/// Gives the Sorcerer a Metamagic option she didn't choose (the fixture takes Quickened and
+/// Empowered Spell)
+fn know(scenario: &mut Scenario, option: &str) {
+    scenario
+        .probe("sorcerer")
+        .apply_effect(format!("effect.sorcerer.metamagic.{option}").as_str());
+}
+
+fn grant(scenario: &mut Scenario, spell: &str, level: u8) {
+    let entity = scenario.entity("sorcerer");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        entity,
+        &spell.parse().unwrap(),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Species(
+                "nat20_core::species.human".parse::<SpeciesId>().unwrap(),
+            ),
+            level,
+        },
+    )
+    .unwrap();
+}
+
+fn fire_bolt(scenario: &mut Scenario) {
+    scenario
+        .probe("sorcerer")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Spell),
+            D20CheckOutcome::Success,
+        )
+        .act("action.fire_bolt")
+        .target_entity("goblin")
+        .perform();
+}
+
+/// The Sorcerer's damage rolls
+fn damage_rolls(scenario: &Scenario) -> Vec<DamageRollResult> {
+    scenario
+        .event_filter()
+        .actor("sorcerer")
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::DamageRollResolved { result, .. } => Some(result.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn metamagic_gives_the_two_options_chosen_at_level_2() {
+    let mut scenario = sorcerer(1);
+    scenario.probe("sorcerer").assert_no_action(QUICKENED);
+
+    let mut scenario = sorcerer(2);
+    scenario
+        .probe("sorcerer")
+        .assert_has_action(QUICKENED)
+        .assert_has_action(EMPOWERED)
+        .assert_no_action(EXTENDED)
+        .assert_no_action(SUBTLE)
+        .assert_no_action(TRANSMUTED);
+}
+
+#[test]
+fn quickened_spell_casts_an_action_spell_as_a_bonus_action() {
+    let mut scenario = duel(2);
+    scenario.probe("sorcerer").act(QUICKENED).perform();
+    // Chosen, not yet paid
+    scenario
+        .probe("sorcerer")
+        .assert_effect("effect.sorcerer.metamagic.quickened_spell.next_spell")
+        .assert_resource(POINTS, Operator::Equal(2))
+        .assert_action_unavailable(QUICKENED);
+
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_no_effect("effect.sorcerer.metamagic.quickened_spell.next_spell")
+        .assert_resource(POINTS, Operator::Equal(0))
+        .assert_resource("resource.bonus_action", Operator::Equal(0))
+        .assert_resource("resource.action", Operator::Equal(1))
+        // Another cantrip with the Action, but no level 1+ spell after a Quickened one
+        .assert_action_available("action.fire_bolt")
+        .assert_action_unavailable("action.magic_missile");
+}
+
+#[test]
+fn quickened_spell_is_refused_after_a_level_1_spell_this_turn() {
+    let mut scenario = duel(3);
+    scenario
+        .probe("sorcerer")
+        .act("action.magic_missile")
+        .context_spell_level(1)
+        .target_entity("goblin")
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .assert_action_unavailable(QUICKENED)
+        .end_turn();
+    scenario.probe("goblin").end_turn();
+    scenario
+        .probe("sorcerer")
+        .assert_action_available(QUICKENED);
+}
+
+#[test]
+fn a_chosen_option_costs_nothing_until_a_spell_takes_it() {
+    let mut scenario = duel(2);
+    know(&mut scenario, "extended_spell");
+    scenario.probe("sorcerer").act(EXTENDED).perform();
+    // Fire Bolt lasts no minute: Extended Spell can't change it, nor charge for it
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(2))
+        .assert_effect("effect.sorcerer.metamagic.extended_spell.next_spell")
+        .end_turn();
+    // Unused, it lapses at the end of the turn, and nothing was paid
+    scenario
+        .probe("sorcerer")
+        .assert_no_effect("effect.sorcerer.metamagic.extended_spell.next_spell")
+        .assert_resource(POINTS, Operator::Equal(2));
+}
+
+#[test]
+fn one_option_on_a_spell_but_empowered_spell_goes_with_another() {
+    let mut scenario = duel(3);
+    know(&mut scenario, "subtle_spell");
+    scenario.probe("sorcerer").act(QUICKENED).perform();
+    scenario
+        .probe("sorcerer")
+        .assert_action_unavailable(SUBTLE)
+        .assert_action_available(EMPOWERED);
+    scenario.probe("sorcerer").act(EMPOWERED).perform();
+    // 2 and 1 of her 3 points
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(0))
+        .assert_resource("resource.action", Operator::Equal(1));
+}
+
+#[test]
+fn the_points_for_every_chosen_option_must_be_there() {
+    let mut scenario = duel(2);
+    scenario.probe("sorcerer").act(QUICKENED).perform();
+    // Quickened's 2 are all of a level 2 Sorcerer's points
+    scenario
+        .probe("sorcerer")
+        .assert_action_unavailable(EMPOWERED);
+}
+
+#[test]
+fn empowered_spell_spends_a_point_on_a_damaging_spell() {
+    let mut scenario = duel(2);
+    scenario.probe("sorcerer").act(EMPOWERED).perform();
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1))
+        .assert_no_effect("effect.sorcerer.metamagic.empowered_spell.next_spell");
+    let rolls = damage_rolls(&scenario);
+    assert_eq!(rolls.len(), 1);
+}
+
+#[test]
+fn transmuted_spell_changes_fire_to_the_type_chosen() {
+    let mut scenario = duel(2);
+    know(&mut scenario, "transmuted_spell");
+    scenario
+        .probe("sorcerer")
+        .act(TRANSMUTED)
+        .variant("variant.transmuted_spell.cold")
+        .perform();
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1));
+    let rolls = damage_rolls(&scenario);
+    assert_eq!(rolls.len(), 1);
+    assert!(
+        rolls[0]
+            .components
+            .iter()
+            .all(|component| component.damage_type == DamageType::Cold),
+        "{:?}",
+        rolls[0]
+    );
+}
+
+#[test]
+fn extended_spell_doubles_a_lasting_spell_and_steadies_its_concentration() {
+    let mut scenario = duel(2);
+    know(&mut scenario, "extended_spell");
+    grant(&mut scenario, "spell.expeditious_retreat", 1);
+    scenario.probe("sorcerer").act(EXTENDED).perform();
+    scenario
+        .probe("sorcerer")
+        .act("action.expeditious_retreat")
+        .perform();
+    let extended =
+        ModifierSource::Effect("effect.sorcerer.metamagic.extended_spell.concentration".into());
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1))
+        .assert_effect("effect.sorcerer.metamagic.extended_spell.concentration")
+        .assert_d20_advantage(
+            &D20CheckKind::SavingThrow(SavingThrowKind::Concentration),
+            &extended,
+            AdvantageType::Advantage,
+        );
+    // 20 minutes, not 10: 200 turns of 6 seconds
+    assert_eq!(
+        scenario
+            .probe("sorcerer")
+            .effect_remaining_turns("effect.spell.expeditious_retreat"),
+        Some(200)
+    );
+
+    let sorcerer = scenario.entity("sorcerer");
+    systems::spells::break_concentration(&mut scenario.engine_state, sorcerer);
+    scenario
+        .probe("sorcerer")
+        .assert_no_effect("effect.sorcerer.metamagic.extended_spell.concentration");
+}
+
+#[test]
+fn subtle_spell_spends_its_point() {
+    let mut scenario = duel(2);
+    know(&mut scenario, "subtle_spell");
+    scenario.probe("sorcerer").act(SUBTLE).perform();
+    fire_bolt(&mut scenario);
+    scenario
+        .probe("sorcerer")
+        .assert_resource(POINTS, Operator::Equal(1))
+        .assert_no_effect("effect.sorcerer.metamagic.subtle_spell.next_spell");
 }

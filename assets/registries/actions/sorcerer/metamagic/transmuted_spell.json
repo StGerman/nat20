@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.transmuted_spell",
+    "description": "When you cast a spell that deals a type of damage from the following list, you can spend 1 Sorcery Point to change that damage type to one of the other listed types: Acid, Cold, Fire, Lightning, Poison, Thunder.",
+    "summary": "Your next spell this turn that deals acid, cold, fire, lightning, poison or thunder damage costs 1 more Sorcery Point and deals the kind you choose instead.",
+    "_comment": "Chosen before the cast and paid at it: the action costs nothing and lays its option on the Sorcerer until the end of the turn, and the next spell it can change costs its Sorcery Points more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.transmuted_spell.acid",
+                "nat20_core::variant.transmuted_spell.cold",
+                "nat20_core::variant.transmuted_spell.fire",
+                "nat20_core::variant.transmuted_spell.lightning",
+                "nat20_core::variant.transmuted_spell.poison",
+                "nat20_core::variant.transmuted_spell.thunder"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

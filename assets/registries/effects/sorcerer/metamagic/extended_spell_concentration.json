@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.extended_spell.concentration",
+    "kind": "buff",
+    "description": "You have Advantage on saving throws to keep your Concentration on a spell you extended with Extended Spell.",
+    "_comment": "Laid by core's systems/metamagic.rs once an extended Concentration spell is cast, and ended with that Concentration.",
+    "on_saving_throw": [
+        {
+            "kind": "concentration",
+            "modifier": "advantage"
+        }
+    ]
+}

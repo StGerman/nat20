@@ -174,6 +174,13 @@ pub fn all_actions(engine_state: &EngineState, entity: Entity) -> ActionMap {
                         action_context,
                         resource_cost,
                     );
+                    // A Metamagic option chosen for the next spell adds its Sorcery Points
+                    systems::metamagic::resource_cost(
+                        engine_state,
+                        entity,
+                        action_context,
+                        resource_cost,
+                    );
                 })
         });
 
@@ -352,6 +359,12 @@ pub fn action_usable(
 
     if let Some(reason) =
         crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+    }
+
+    if let Some(reason) =
+        systems::metamagic::usability(engine_state, actor, action_id, action_context)
     {
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
@@ -711,6 +724,8 @@ fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &A
     systems::light::after_attack(engine_state, action_data);
     // An attack with a weapon readies Horde Breaker's second attack
     systems::horde_breaker::after_attack(engine_state, action_data);
+    // A spell takes the Metamagic options chosen for it
+    systems::metamagic::begin_cast(engine_state, action_data);
 
     let phases = action.perform(engine_state, action_data);
 

@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.empowered_spell",
+    "description": "When you roll damage for a spell, you can spend 1 Sorcery Point to reroll a number of the damage dice up to your Charisma modifier (minimum of one), and you must use the new rolls. You can use Empowered Spell even if you've already used a different Metamagic option during the casting of the spell.",
+    "summary": "Your next spell this turn that deals damage costs 1 more Sorcery Point, and its lowest damage dice are rolled again, as many as your Charisma modifier. It goes with another option.",
+    "_comment": "Chosen before the cast and paid at it: the action costs nothing and lays its option on the Sorcerer until the end of the turn, and the next spell it can change costs its Sorcery Points more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.empowered_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -9,6 +9,7 @@
         "Spellcasting": "spellcasting",
         "Innate Sorcery": "nat20_core::action.sorcerer.innate_sorcery",
         "Font of Magic": "nat20_core::resource.sorcerer.sorcery_points",
+        "Metamagic": "choice.sorcerer.metamagic",
         "Sorcerer Subclass": "nat20_core::subclass.sorcerer.draconic_sorcery",
         "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
         "Draconic Resilience": "nat20_core::effect.sorcerer.draconic.draconic_resilience",
@@ -16,7 +17,7 @@
     },
     "told": {},
     "dropped": {
-        "Metamagic": "new-trades",
+        "Metamagic / Careful, Distant, Heightened, Seeking and Twinned Spell": "new-trades",
         "Draconic Spells / Alter Self, Chromatic Orb and Dragon's Breath": "new-trades"
     }
 }

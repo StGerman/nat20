@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::variant.transmuted_spell.cold",
+    "description": "The spell deals Cold damage in place of the listed types.",
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.sorcerer.metamagic.transmuted_spell.cold",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

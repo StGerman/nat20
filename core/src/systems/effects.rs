@@ -109,6 +109,8 @@ pub fn add_effect_template(
                 &instance.effect_id,
                 &mut instance.lifetime,
             );
+            // Extended Spell doubles a lasting effect of the spell it changes
+            systems::metamagic::effect_lifetime(engine_state, applier, &mut instance.lifetime);
         }
     }
 
