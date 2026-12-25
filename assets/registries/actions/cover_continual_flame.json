@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::action.cover_continual_flame",
+    "description": "You cover the flame of Continual Flame, which gives no light until you uncover it.",
+    "summary": "Cover the cold flame you carry: it gives no light until you uncover it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Continual Flame: \"The flame can be covered or hidden but not smothered or quenched.\" It takes a Bonus Action, as lighting a Torch does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.continual_flame"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.continual_flame.covered",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

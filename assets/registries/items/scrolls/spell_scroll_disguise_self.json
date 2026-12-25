@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Spell Scroll; Equipment, Adventuring Gear and Scribing Spell Scrolls (cost, weight). Written by core/tests/data/gen_spell_scrolls.py from the spell registry: run it again after a spell is added.",
+    "id": "nat20_core::item.spell_scroll_disguise_self",
+    "name": "Spell Scroll (Disguise Self)",
+    "description": "A sheet of fine paper bearing the words of Disguise Self, a level 1 spell, in a mystical cipher. A creature that has the spell on its spell list can read it to cast the spell, and the scroll crumbles to dust; to anyone else it is unintelligible.",
+    "weight": "0 oz",
+    "value": "50 GP",
+    "rarity": "common",
+    "spells": [
+        {
+            "spell": "nat20_core::spell.disguise_self",
+            "level": 1,
+            "save_dc": 13,
+            "attack_bonus": 5,
+            "spell_list_only": true,
+            "used_up": true
+        }
+    ]
+}

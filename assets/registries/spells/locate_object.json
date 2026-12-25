@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::spell.locate_object",
+    "description": "Describe or name an object that is familiar to you. You sense the direction to the object's location if that object is within 1,000 feet of you. If the object is in motion, you know the direction of its movement. The spell can locate a specific object known to you if you have seen it up close (within 30 feet) at least once. Alternatively, the spell can locate the nearest object of a particular kind, such as a certain kind of apparel, jewelry, furniture, tool, or weapon. This spell can't locate an object if any thickness of lead blocks a direct path between you and the object.",
+    "summary": "Name an object you have seen up close, or a kind of object: you sense which way it is, if it is within 1,000 feet. Concentration, up to 10 minutes.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says which way it is.",
+    "base_level": 2,
+    "school": "divination",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.locate_object",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "10 minutes"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

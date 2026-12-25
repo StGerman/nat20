@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::spell.animal_messenger",
+    "description": "A Tiny Beast of your choice that you can see within range must succeed on a Charisma saving throw, or it attempts to deliver a message for you (if the target's Challenge Rating isn't 0, it automatically succeeds). You specify a location you have visited and a recipient who matches a general description. You also communicate a message of up to twenty-five words. The Beast travels for the duration toward the specified location, covering about 25 miles per 24 hours or 50 miles if the Beast can fly. When the Beast arrives, it delivers your message to the creature that you described, mimicking your communication. If the Beast doesn't reach its destination before the spell ends, the message is lost, and the Beast returns to where you cast the spell. Using a Higher-Level Spell Slot: the spell's duration increases by 48 hours for each spell slot level above 2.",
+    "summary": "A tiny animal nearby carries your message of up to 25 words to a place you know: 25 miles a day, or 50 on the wing. It gives up after 24 hours.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says which animal went and whether it arrived. The Beast is the story's, not a creature on the map, so the engine rolls no save for it; a higher slot's longer time is told.",
+    "base_level": 2,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "somatic",
+        "ritual"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.animal_messenger",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "24 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

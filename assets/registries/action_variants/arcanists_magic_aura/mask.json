@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::variant.arcanists_magic_aura.mask",
+    "description": "To spells and other magic, the creature you touch is of a type you choose.",
+    "phases": [
+        {
+            "payload": {
+                "narrated": true,
+                "delivery": "immediate"
+            }
+        },
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.arcanists_magic_aura.mask",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "24 hours"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

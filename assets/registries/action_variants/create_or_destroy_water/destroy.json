@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::variant.create_or_destroy_water.destroy",
+    "description": "Up to 10 gallons of water in an open container are gone, or the fog in a 30-foot Cube.",
+    "phases": [
+        {
+            "payload": {
+                "narrated": true,
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

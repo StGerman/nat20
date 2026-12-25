@@ -39,6 +39,8 @@ NOT_A_SPELL = {
     "nat20_core::spell.dragons_breath_poison",
     "nat20_core::spell.flame_blade_strike",
     "nat20_core::spell.heat_metal_again",
+    "nat20_core::spell.alter_self_change",
+    "nat20_core::spell.detect_thoughts_probe",
     "nat20_core::spell.fiendish_vigor",
     "nat20_core::spell.hex_reapply",
     "nat20_core::spell.hunters_mark_move",

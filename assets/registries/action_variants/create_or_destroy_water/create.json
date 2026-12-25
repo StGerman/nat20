@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::variant.create_or_destroy_water.create",
+    "description": "Up to 10 gallons of clean water fill an open container, or rain falls in a 30-foot Cube and puts out open flames.",
+    "phases": [
+        {
+            "payload": {
+                "narrated": true,
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

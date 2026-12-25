@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.spell.alter_self.claws",
+    "kind": "buff",
+    "description": "You grow claws: your Unarmed Strikes deal 1d6 Slashing damage and use your spellcasting ability.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.alter_self_change",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ]
+}

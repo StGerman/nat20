@@ -137,15 +137,37 @@ fn on_the_side_of(world: &World, other: Entity, creature: Entity) -> bool {
 }
 
 /// Charm Person: the target makes its save "with Advantage if you or your allies are fighting
-/// it", which is a fight they are both in, on different sides. What gives it the Advantage
-pub fn fought_by(
+/// it". What gives it the Advantage
+pub fn wary_of(
     engine_state: &EngineState,
     caster: Entity,
     target: Entity,
     action: &ActionId,
 ) -> Option<ModifierSource> {
-    let charm_person = ActionId::new("nat20_core", "action.charm_person");
-    if *action != charm_person {
+    fought_by(engine_state, caster, target, action, "action.charm_person")
+}
+
+/// Enthrall: "Any creature you or your companions are fighting automatically succeeds on this
+/// save." What makes the target succeed
+pub fn deaf_to(
+    engine_state: &EngineState,
+    caster: Entity,
+    target: Entity,
+    action: &ActionId,
+) -> Option<ModifierSource> {
+    fought_by(engine_state, caster, target, action, "action.enthrall")
+}
+
+/// Whether the caster of `spell` and their allies are fighting its target: a fight they are both
+/// in, on different sides
+fn fought_by(
+    engine_state: &EngineState,
+    caster: Entity,
+    target: Entity,
+    action: &ActionId,
+    spell: &str,
+) -> Option<ModifierSource> {
+    if *action != ActionId::new("nat20_core", spell) {
         return None;
     }
     let world = &engine_state.world;
@@ -157,5 +179,5 @@ pub fn fought_by(
             on_the_side_of(world, *other, caster)
                 && systems::factions::mutual_attitude(world, *other, target) == Attitude::Hostile
         })
-        .then_some(ModifierSource::Action(charm_person))
+        .then(|| ModifierSource::Action(action.clone()))
 }

@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.continual_flame",
+    "kind": "buff",
+    "description": "Something you carry burns with a cold flame: Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. You can cover it.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 20,
+                "dim_feet": 20
+            }
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.cover_continual_flame"
+        }
+    ],
+    "stacking_policy": "replace",
+    "lasts_until_ended": true
+}

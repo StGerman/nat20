@@ -383,6 +383,8 @@ impl Loadout {
             }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
         };
+        // Alter Self's claws, fangs, hooves or horns
+        systems::alter_self::damage_roll(world, entity, context, &mut roll);
         // A Monk's Martial Arts: the die, and Dexterity
         systems::martial_arts::damage_roll(world, entity, context, &mut roll);
         roll
@@ -536,6 +538,7 @@ impl AttackRollProvider for Loadout {
                     strength_modifier,
                 );
                 attack_roll.merge_from(self.attack_rolls.get(&WeaponKind::Unarmed));
+                systems::alter_self::attack_roll(world, actor, context, &mut attack_roll);
                 systems::martial_arts::attack_roll(world, actor, context, &mut attack_roll);
 
                 (AttackSource::Weapon(WeaponKind::Unarmed), attack_roll)

@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::variant.alter_self.aquatic_adaptation",
+    "description": "You grow gills and webbed fingers: you can breathe underwater and swim as fast as you walk.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.alter_self.aquatic_adaptation",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

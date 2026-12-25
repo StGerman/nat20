@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::variant.alter_self.change_appearance",
+    "description": "You look like someone else, of your own size and shape, another species included. Your voice changes too.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.alter_self.change_appearance",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

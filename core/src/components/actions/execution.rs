@@ -495,12 +495,14 @@ impl StepState {
         dc: &D20CheckDC,
     ) -> Event {
         let (caster, action) = (action.actor.id(), &action.action_id);
-        let advantage = systems::charmed::fought_by(engine_state, caster, self.target, action);
+        let advantage = systems::charmed::wary_of(engine_state, caster, self.target, action);
+        let succeeds = systems::charmed::deaf_to(engine_state, caster, self.target, action);
         let disadvantage =
             systems::enchantments::hinders_save(&engine_state.world, self.target, action);
         let terms = systems::d20::CheckTerms {
             advantage,
             disadvantage,
+            succeeds,
             ..Default::default()
         };
         systems::d20::check_on(engine_state, self.target, dc, Some(action), terms)

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.enthrall",
+    "kind": "debuff",
+    "description": "You hang on someone's words: you have -10 to Wisdom (Perception) checks and Passive Perception.",
+    "modifiers": [
+        {
+            "skill": "perception -10"
+        }
+    ],
+    "stacking_policy": "replace"
+}

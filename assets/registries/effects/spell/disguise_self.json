@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.disguise_self",
+    "kind": "buff",
+    "description": "You and all you wear and carry look different. The disguise doesn't stand up to touch, and a close look may see through it.",
+    "_comment": "Narrated: the engine records the cast and leaves this effect while the spell lasts; it has no rule, whoever tells the story says what it does.",
+    "stacking_policy": "replace"
+}

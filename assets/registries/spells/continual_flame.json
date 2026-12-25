@@ -1,0 +1,56 @@
+{
+    "id": "nat20_core::spell.continual_flame",
+    "description": "A flame springs from an object that you touch. The effect casts Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. It looks like a regular flame, but it creates no heat and consumes no fuel. The flame can be covered or hidden but not smothered or quenched.",
+    "summary": "Something a creature you touch carries burns with a cold flame until dispelled: Bright Light for 20 feet and Dim Light for 20 more. It can be covered.",
+    "_comment": "The engine's light is carried by creatures, so the object is one a creature carries. A flame left in a place is told. The ruby dust worth 50+ GP is not asked for.",
+    "base_level": 2,
+    "school": "evocation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.continual_flame.covered"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.continual_flame",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::variant.arcanists_magic_aura.false_aura",
+    "description": "An object shows an aura of magic it hasn't, another school's, or none.",
+    "phases": [
+        {
+            "payload": {
+                "narrated": true,
+                "delivery": "immediate"
+            }
+        },
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.arcanists_magic_aura.false_aura",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "24 hours"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

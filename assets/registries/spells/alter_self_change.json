@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::spell.alter_self_change",
+    "description": "While Alter Self lasts, you can take a Magic action to replace the option you chose with a different one, or to change your appearance again.",
+    "summary": "Change your body again while Alter Self lasts: another form, or another look.",
+    "_comment": "Not the SRD's own spell: the Magic action of Alter Self, offered by its effects while it lasts. The new form takes the old one's place, its time left and the caster's Concentration (core's systems/alter_self.rs).",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.alter_self.aquatic_adaptation",
+                "nat20_core::variant.alter_self.change_appearance",
+                "nat20_core::variant.alter_self.claws",
+                "nat20_core::variant.alter_self.fangs",
+                "nat20_core::variant.alter_self.hooves",
+                "nat20_core::variant.alter_self.horns"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
