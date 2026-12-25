@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Lavender paste (5 uses).",
+    "id": "nat20_core::item.lavender_paste",
+    "name": "Lavender Paste",
+    "description": "Lavender petals and herbs worked into a paste that keeps biting insects off for a day; enough for five applications.",
+    "weight": "8 oz",
+    "value": "10 GP",
+    "rarity": "common"
+}

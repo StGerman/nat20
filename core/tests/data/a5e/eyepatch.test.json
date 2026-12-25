@@ -1,0 +1,9 @@
+{
+    "source": "Eyepatch",
+    "carried": {
+        "Eyepatch": "item.eyepatch, 2 SP, 0 lb"
+    },
+    "dropped": {
+        "to gain an expertise die on Perception checks for the next 10 minutes": "the Narrator tells it: 2024 has no expertise dice"
+    }
+}

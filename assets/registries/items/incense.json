@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Incense (block).",
+    "id": "nat20_core::item.incense",
+    "name": "Incense",
+    "description": "A block of incense, burned for rites or for the smell.",
+    "weight": "8 oz",
+    "value": "5 GP",
+    "rarity": "common"
+}

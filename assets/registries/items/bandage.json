@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Bandage.",
+    "id": "nat20_core::item.bandage",
+    "name": "Bandage",
+    "description": "Strips of clean cloth to bind a wound and stop its bleeding. What it mends is the Narrator's to tell.",
+    "weight": "0 lb",
+    "value": "1 SP",
+    "rarity": "common"
+}

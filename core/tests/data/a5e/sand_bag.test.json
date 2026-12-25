@@ -1,0 +1,7 @@
+{
+    "source": "Sand bag",
+    "carried": {
+        "Sand bag": "item.sand_bag, 2 CP, 1 lb"
+    },
+    "dropped": {}
+}

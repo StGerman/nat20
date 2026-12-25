@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Cage (Medium).",
+    "id": "nat20_core::item.cage_medium",
+    "name": "Cage (Medium)",
+    "description": "A cage of iron bars, large enough for a Medium creature.",
+    "weight": "25 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

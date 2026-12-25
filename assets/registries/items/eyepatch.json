@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Eyepatch.",
+    "id": "nat20_core::item.eyepatch",
+    "name": "Eyepatch",
+    "description": "A patch over one eye. Swapped to the other eye on stepping into the dark, it leaves an eye ready for the gloom.",
+    "weight": "0 lb",
+    "value": "2 SP",
+    "rarity": "common"
+}

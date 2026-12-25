@@ -1,0 +1,9 @@
+{
+    "source": "Hunting snare",
+    "carried": {
+        "Hunting snare": "item.hunting_snare, 5 GP, 5 lb"
+    },
+    "dropped": {
+        "roll a d20 and add a bonus equal to the number of hours the snare has been set. On a 21 or higher, the snare has captured and killed a Tiny game animal totaling 1d4 Supply": "as the Fishing Trap"
+    }
+}

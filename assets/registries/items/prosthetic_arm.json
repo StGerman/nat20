@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Prosthetic (arm/hand).",
+    "id": "nat20_core::item.prosthetic_arm",
+    "name": "Prosthetic Arm",
+    "description": "A made arm or hand, usually of metal, fitted to the one who lost theirs.",
+    "weight": "4 lb",
+    "value": "125 GP",
+    "rarity": "common"
+}

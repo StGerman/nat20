@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Mess tin.",
+    "id": "nat20_core::item.mess_tin",
+    "name": "Mess Tin",
+    "description": "A tin box that holds a cup and cutlery; one half is a pan, the other a plate.",
+    "weight": "1 lb",
+    "value": "2 SP",
+    "rarity": "common"
+}

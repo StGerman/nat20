@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Hammer.",
+    "id": "nat20_core::item.hammer",
+    "name": "Hammer",
+    "description": "A plain hammer, for nails and pitons.",
+    "weight": "3 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

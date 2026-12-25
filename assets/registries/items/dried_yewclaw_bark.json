@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Dried Yewclaw Bark. The expertise die is 1d4 (nat20-table DAT-12).",
+    "item": {
+        "id": "nat20_core::item.dried_yewclaw_bark",
+        "name": "Dried Yewclaw Bark",
+        "description": "Strips of dried yellow bark that calm and clear the mind. Eaten as a Bonus Action, it adds 1d4 to your Intelligence saving throws for 1 hour.",
+        "weight": "0 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_dried_yewclaw_bark"
+}

@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.eat_adderwort_roots",
+    "description": "As a Bonus Action, you eat Adderwort Roots: for 1 hour you add 1d4 to your Constitution saving throws.",
+    "summary": "Eat it: +1d4 on Constitution saving throws for 1 hour.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Adderwort Roots. Eating it is a Bonus Action, as the 2024 Antitoxin's drink.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.adderwort_roots",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.adderwort_roots"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

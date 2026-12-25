@@ -1,0 +1,10 @@
+{
+    "source": "Prosthetic (leg/foot)",
+    "carried": {
+        "Prosthetic (leg/foot)": "item.prosthetic_leg, 75 GP, 8 lb"
+    },
+    "dropped": {
+        "you cannot gain advantage or expertise dice on saving throws made to resist being knocked prone, but you take half damage from caltrops, spikes, and difficult terrain that deals damage": "the Narrator tells it",
+        "store up to one concealed Tiny item (DC 15 Investigation or Perception check to notice)": "a hidden thing is the Narrator's"
+    }
+}

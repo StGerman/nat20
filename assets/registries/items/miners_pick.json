@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Pick, miner's.",
+    "id": "nat20_core::item.miners_pick",
+    "name": "Miner's Pick",
+    "description": "A miner's pick, for rock and hard earth.",
+    "weight": "10 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

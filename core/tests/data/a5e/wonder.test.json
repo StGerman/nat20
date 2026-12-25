@@ -1,0 +1,10 @@
+{
+    "source": "Wonder",
+    "carried": {
+        "Wonder": "item.wonder, 30 GP, 0 lb",
+        "A wonder is an unusual spellcasting focus": "a focus for any spellcaster, said in the description"
+    },
+    "dropped": {
+        "If you lose a wonder, you can replace it as a ritual that takes 10 minutes and requires 5 gp worth of rare materials": "the Narrator tells it: core has no ritual that makes an item"
+    }
+}

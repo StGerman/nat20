@@ -1,0 +1,10 @@
+{
+    "source": "Focus Tattoo",
+    "carried": {
+        "Focus Tattoo": "item.focus_tattoo, 75 GP, 0 lb",
+        "must be attuned like a magic item in order to function. Focus tattoos require an attunement slot": "`attunement: spellcaster`, one of the three attunements"
+    },
+    "dropped": {
+        "You can apply a focus tattoo over the course of a long rest": "the Narrator tells the inking; the tattoo is an item core gives"
+    }
+}

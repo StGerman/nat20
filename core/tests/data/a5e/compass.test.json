@@ -1,0 +1,9 @@
+{
+    "source": "Compass",
+    "carried": {
+        "Compass": "item.compass, 60 GP, 8 oz"
+    },
+    "dropped": {
+        "If you use a compass in conjunction with a map, you gain an expertise die on checks made to avoid becoming lost": "the Narrator tells it: core has no travel checks"
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "source": "Adderwort roots",
+    "carried": {
+        "Adderwort roots": "item.adderwort_roots, 10 GP, 0 lb",
+        "after you eat it you gain an expertise die on Constitution saving throws for 1 hour": "action.item.eat_adderwort_roots (Bonus Action, used up) lays effect.item.adderwort_roots: `constitution +1d4` on saves for 1 hour"
+    },
+    "dropped": {
+        "Expertise dice granted by the use of a medicinal can be gained from that type of medicinal only once between long rests": "2024 has no expertise dice and core keeps no once-per-Long-Rest count for an item; a second one eaten restarts the hour and does not stack"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Flash bomb. The improvised attack roll is a saving throw alone, as the 2024 flasks are.",
+    "item": {
+        "id": "nat20_core::item.flash_bomb",
+        "name": "Flash Bomb",
+        "description": "A glass bauble that bursts in a blinding flash. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet: unless it succeeds on a DC 14 Constitution saving throw, it has the Blinded condition until the end of your next turn.",
+        "weight": "3 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_flash_bomb"
+}

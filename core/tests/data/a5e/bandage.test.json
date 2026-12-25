@@ -1,0 +1,10 @@
+{
+    "source": "Bandage",
+    "carried": {
+        "Bandage": "item.bandage, 1 SP, 0 lb"
+    },
+    "dropped": {
+        "You can use an action to apply a bandage to yourself or another creature to end ongoing piercing or slashing damage": "2024 has no ongoing damage from a cut, so the Narrator tells what a bandage does",
+        "When using improvised bandages, there is a 50 percent chance of exposure to a disease": "core has no diseases"
+    }
+}

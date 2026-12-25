@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Travel Enclosure (Tiny).",
+    "id": "nat20_core::item.travel_enclosure_tiny",
+    "name": "Travel Enclosure (Tiny)",
+    "description": "A bag of fine wire mesh on a metal frame, for carrying one Tiny creature in comfort.",
+    "weight": "2 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

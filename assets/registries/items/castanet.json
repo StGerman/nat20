@@ -1,0 +1,23 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Musical Instruments: Castanet. Played as every SRD 5.2.1 instrument is.",
+    "item": {
+        "id": "nat20_core::item.castanet",
+        "name": "Castanet",
+        "description": "A castanet, a musical instrument. Utilize: Play a known tune (DC 10); improvise a song (DC 15).",
+        "weight": "8 oz",
+        "value": "2 GP",
+        "rarity": "common"
+    },
+    "ability": "charisma",
+    "group": "musical_instrument",
+    "utilize": [
+        {
+            "description": "Play a known tune",
+            "dc": 10
+        },
+        {
+            "description": "improvise a song",
+            "dc": 15
+        }
+    ]
+}

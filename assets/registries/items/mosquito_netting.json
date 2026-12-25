@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Survival Gear: Mosquito netting.",
+    "id": "nat20_core::item.mosquito_netting",
+    "name": "Mosquito Netting",
+    "description": "A thin mesh cloth that keeps insects off a sleeper in jungle or swamp.",
+    "weight": "8 oz",
+    "value": "2 GP",
+    "rarity": "common"
+}

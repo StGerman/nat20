@@ -1,0 +1,13 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Lantern (standard).",
+    "item": {
+        "id": "nat20_core::item.lantern",
+        "name": "Lantern",
+        "description": "A plain lantern. It burns Oil as fuel, casting Bright Light in a 15-foot radius and Dim Light for an additional 30 feet. Lighting it burns one flask of Oil, for 6 hours.",
+        "weight": "1 lb",
+        "value": "5 SP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.light_lantern",
+    "uses_up": "nat20_core::item.oil"
+}

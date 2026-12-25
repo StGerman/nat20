@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Abacus.",
+    "id": "nat20_core::item.abacus",
+    "name": "Abacus",
+    "description": "A frame of beads on wires, for reckoning sums.",
+    "weight": "2 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Chalk (1 piece).",
+    "id": "nat20_core::item.chalk",
+    "name": "Chalk",
+    "description": "A piece of chalk, for marks on stone and wood.",
+    "weight": "0 lb",
+    "value": "1 CP",
+    "rarity": "common"
+}

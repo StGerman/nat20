@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Survival Gear: Compass.",
+    "id": "nat20_core::item.compass",
+    "name": "Compass",
+    "description": "A free-turning needle that always points north.",
+    "weight": "8 oz",
+    "value": "60 GP",
+    "rarity": "common"
+}
