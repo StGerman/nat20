@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.thaumaturgy.fire_play",
+    "kind": "buff",
+    "description": "Flames near you flicker, brighten, dim or change color at your will.",
+    "_comment": "Narrated: the engine records the cast and leaves this effect while the spell lasts; it has no rule, whoever tells the story says what it does."
+}

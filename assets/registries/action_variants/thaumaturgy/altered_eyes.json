@@ -1,5 +1,28 @@
 {
     "id": "nat20_core::variant.thaumaturgy.altered_eyes",
     "description": "You alter the appearance of your eyes for 1 minute.",
-    "phases": []
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.thaumaturgy.altered_eyes",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
 }
