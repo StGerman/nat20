@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::effect.spell.heroism",
+    "kind": "buff",
+    "description": "You are immune to the Frightened condition, and you gain Temporary Hit Points at the start of each of your turns.",
+    "stacking_policy": "replace",
+    "condition_immunities": [
+        "frightened"
+    ]
+}

@@ -595,6 +595,10 @@ pub enum ActionCondition {
     /// The Escape action's check: made by the actor with this skill against the
     /// escape DC of the grapple that holds it (SRD 5.2.1, Grappling)
     EscapeCheck(Skill),
+    /// A check with this skill, made by the actor, to break the vines that hold the
+    /// target, against the spell save DC they were laid with (Ensnaring Strike;
+    /// [`systems::smites::vines_dc`])
+    BreakVines(Skill),
 }
 
 impl Debug for ActionCondition {
@@ -605,6 +609,7 @@ impl Debug for ActionCondition {
             ActionCondition::SavingThrow(_) => write!(f, "SavingThrow"),
             ActionCondition::SkillCheck(dc) => write!(f, "SkillCheck({:?})", dc),
             ActionCondition::EscapeCheck(skill) => write!(f, "EscapeCheck({:?})", skill),
+            ActionCondition::BreakVines(skill) => write!(f, "BreakVines({:?})", skill),
         }
     }
 }

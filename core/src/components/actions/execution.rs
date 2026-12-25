@@ -252,7 +252,8 @@ impl PhaseState {
                     ActionConditionKind::None
                     | ActionConditionKind::AttackRoll
                     | ActionConditionKind::SkillCheck
-                    | ActionConditionKind::EscapeCheck => {
+                    | ActionConditionKind::EscapeCheck
+                    | ActionConditionKind::BreakVines => {
                         if !self.resolve_condition(engine_state) {
                             return PhasePerformResult::AwaitingEvent;
                         }
@@ -486,6 +487,22 @@ impl StepState {
         }
     }
 
+    /// The target's save against the action, with what the caster gives it
+    fn request_save(
+        &self,
+        engine_state: &mut EngineState,
+        action: &ActionData,
+        dc: &D20CheckDC,
+    ) -> Event {
+        let (caster, action) = (action.actor.id(), &action.action_id);
+        let advantage = systems::charmed::fought_by(engine_state, caster, self.target, action);
+        let terms = systems::d20::CheckTerms {
+            advantage,
+            ..Default::default()
+        };
+        systems::d20::check_on(engine_state, self.target, dc, Some(action), terms)
+    }
+
     /// Emits the d20 event for this step's condition; the response callback
     /// delivers the resolution into the actor's execution mailbox
     fn request_condition_resolution(&self, engine_state: &mut EngineState, action: &ActionData) {
@@ -529,17 +546,17 @@ impl StepState {
                     action.instance_id, saving_throw_dc
                 );
 
-                systems::d20::check_with_action(
-                    engine_state,
-                    self.target,
-                    &saving_throw_dc,
-                    Some(&action.action_id),
-                )
+                self.request_save(engine_state, action, &saving_throw_dc)
             }
 
             // Unlike a saving throw, the actor makes the check
             ActionCondition::SkillCheck(dc) => {
                 systems::d20::check_with_action(engine_state, actor, dc, Some(&action.action_id))
+            }
+
+            ActionCondition::BreakVines(skill) => {
+                let dc = systems::smites::vines_dc(engine_state, self.target, *skill);
+                systems::d20::check_with_action(engine_state, actor, &dc, Some(&action.action_id))
             }
 
             ActionCondition::EscapeCheck(skill) => {

@@ -286,7 +286,7 @@ fn cleave_after_hit(
             ))],
         );
         // Out of reach, or a creature it can't attack: the next nearest
-        if engine_state.validate_cleave(&cleave).is_err() {
+        if engine_state.validate_follow_up(&cleave).is_err() {
             continue;
         }
         if !engine_state.use_once_per_turn(actor, "mastery.cleave") {
@@ -310,7 +310,7 @@ pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
     else {
         return;
     };
-    if engine_state.validate_cleave(&cleave).is_err() {
+    if engine_state.validate_follow_up(&cleave).is_err() {
         return;
     }
     let scope = engine_state.scope_id_for_entity(entity);

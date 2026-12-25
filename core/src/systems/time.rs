@@ -180,6 +180,9 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     for hook in hooks {
         hook(engine_state, entity);
     }
+    // Heroism's Temporary Hit Points, then what Searing Smite and Ensnaring Strike do
+    systems::enchantments::on_turn_start(engine_state, entity);
+    systems::smites::on_turn_start(engine_state, entity);
     // Auras of other creatures near it (the Sea Hag's Vile Appearance)
     crate::components::effects::aura::on_turn_start(engine_state, entity);
 }

@@ -245,6 +245,45 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.charm_person",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.chromatic_orb",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.color_spray",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.detect_magic",
                             {
                                 "Granted": {
@@ -284,6 +323,32 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.feather_fall",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.hideous_laughter",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.ice_knife",
                             {
                                 "Granted": {
@@ -310,7 +375,33 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.mage_armor",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.magic_missile",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.wizard"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.protection_from_evil_and_good",
                             {
                                 "Granted": {
                                     "source": {

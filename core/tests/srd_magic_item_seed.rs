@@ -615,6 +615,8 @@ fn adamantine_armor_turns_a_critical_hit_into_a_normal_hit() {
 /// Spell files that are a step of another spell, with no scroll of their own
 /// (`NOT_A_SPELL` in `gen_spell_scrolls.py`)
 const NOT_A_SPELL: &[&str] = &[
+    "armor_of_shadows",
+    "chromatic_orb_leap",
     "fiendish_vigor",
     "hex_reapply",
     "hunters_mark_move",

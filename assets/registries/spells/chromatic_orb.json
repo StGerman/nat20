@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::spell.chromatic_orb",
+    "description": "You hurl an orb of energy at a target within range. Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged spell attack against the target. On a hit, the target takes 3d8 damage of the chosen type. If you roll the same number on two or more of the d8s, the orb leaps to a different target of your choice within 30 feet of the target. Make an attack roll against the new target, and make a new damage roll. The orb can't leap again unless you cast the spell with a level 2+ spell slot. Using a Higher-Level Spell Slot: the damage increases by 1d8 for each spell slot level above 1. The orb can leap a maximum number of times equal to the level of the slot expended, and a creature can be targeted only once by each casting of this spell.",
+    "summary": "A ranged spell attack with an orb of the energy you choose. If two of its damage dice match, the orb leaps to another enemy within 30 feet. A higher slot adds a die and a leap.",
+    "_comment": "The leap is core's systems/chromatic_orb.rs, which casts spell.chromatic_orb_leap at the enemy nearest the last target. The diamond worth 50+ GP is not asked for.",
+    "base_level": 1,
+    "school": "evocation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.chromatic_orb.acid",
+                "nat20_core::variant.chromatic_orb.cold",
+                "nat20_core::variant.chromatic_orb.fire",
+                "nat20_core::variant.chromatic_orb.lightning",
+                "nat20_core::variant.chromatic_orb.poison",
+                "nat20_core::variant.chromatic_orb.thunder"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "90 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

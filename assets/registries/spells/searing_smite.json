@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::spell.searing_smite",
+    "description": "As you hit the target, it takes an extra 1d6 Fire damage from the attack. At the start of each of its turns until the spell ends, the target takes 1d6 Fire damage and then makes a Constitution saving throw. On a failed save, the spell continues. On a successful save, the spell ends. Using a Higher-Level Spell Slot: all the damage increases by 1d6 for each spell slot level above 1.",
+    "summary": "You hit with a Melee weapon or an Unarmed Strike on your turn: spend a Bonus Action to deal 1d6 more fire damage and set the target alight. It burns each turn until it makes a Constitution save. More for a higher slot.",
+    "_comment": "Offered once the hit's damage is rolled, so its dice join that roll and double on a Critical Hit. What burns on is core's systems/smites.rs.",
+    "base_level": 1,
+    "school": "evocation",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.spell.searing_smite"
+        }
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.spell.searing_smite",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

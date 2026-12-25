@@ -32,7 +32,10 @@ use nat20_core::{
         skill::Skill,
         spells::spellbook::Spellbook,
     },
-    registry::registry::{ClassesRegistry, FeatsRegistry},
+    registry::{
+        registry::{ClassesRegistry, FeatsRegistry},
+        serialize::parser::{EvaluableWithoutVariables, Parser},
+    },
     systems,
     test_utils::scenario::Scenario,
 };
@@ -478,6 +481,38 @@ fn feet(range: &str) -> Option<u64> {
     digits.parse().ok()
 }
 
+/// The dice a spell's file rolls as damage or healing, cast at the spell's own level by a
+/// character of level 1.
+fn base_dice(id: &str, spell: &Value) -> BTreeSet<String> {
+    let text = spell.to_string();
+    ["\"damage\":\"", "\"healing\":\""]
+        .iter()
+        .flat_map(|key| text.match_indices(key))
+        .filter_map(|(at, key)| {
+            let rest = &text[at + key.len()..];
+            let roll = rest[..rest.find('"')?].split(';').next()?;
+            // The dice alone, without the modifier added to them; a weapon's own damage
+            // (True Strike) has none
+            let die = roll.find("d")?;
+            let size = roll[die + 1..].split(' ').next()?;
+            let level = spell["base_level"].as_u64().unwrap().to_string();
+            size.parse::<u32>().is_ok().then(|| {
+                roll[..die + 1 + size.len()]
+                    .replace("spell_level", &level)
+                    .replace("character_level", "1")
+            })
+        })
+        .map(|roll| {
+            Parser::new(&roll)
+                .parse_dice_expression()
+                .ok()
+                .and_then(|dice| dice.evaluate_without_variables().ok())
+                .unwrap_or_else(|| panic!("{id}: what does {roll} roll?"))
+                .to_string()
+        })
+        .collect()
+}
+
 /// S1: every spell core has of levels 0 to 2 has its seed row's numbers.
 #[test]
 fn core_spells_match_the_spell_seed() {
@@ -526,6 +561,13 @@ fn core_spells_match_the_spell_seed() {
             feet(row["range"].as_str().unwrap()),
         ) {
             assert_eq!(core, srd, "{id}: range");
+        }
+        for dice in base_dice(&id, &spell) {
+            assert!(
+                strings(&row["dice"]).contains(&dice),
+                "{id}: rolls {dice}, the SRD's dice are {}",
+                row["dice"]
+            );
         }
         let text = spell.to_string();
         let saves: BTreeSet<String> = text

@@ -1,0 +1,77 @@
+{
+    "id": "nat20_core::spell.charm_person",
+    "description": "One Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you. Using a Higher-Level Spell Slot: you can target one additional creature for each spell slot level above 1.",
+    "summary": "A Humanoid you can see within 30 feet makes a Wisdom saving throw or is Charmed by you for 1 hour, until you or an ally hurts it. If you are fighting it, it saves with Advantage.",
+    "_comment": "The Advantage in a fight and the end by the caster's side's damage are core's systems/charmed.rs. That the creature is Friendly, and that it knows afterwards, is told.",
+    "base_level": 1,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.charm_person",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "spell_level",
+                "allow_duplicates": false
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "creature_types": [
+                    "humanoid"
+                ]
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

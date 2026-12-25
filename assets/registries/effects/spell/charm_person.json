@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.charm_person",
+    "kind": "debuff",
+    "description": "Charmed by the one who cast Charm Person, and Friendly to them, until they or an ally of theirs damages you.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed"
+    ],
+    "requires_children": true
+}

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.animal_friendship",
+    "kind": "debuff",
+    "description": "Charmed by the one who cast Animal Friendship, until that one or an ally of theirs deals damage to you.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed"
+    ],
+    "requires_children": true
+}

@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.chromatic_orb.thunder",
+    "description": "The target takes Thunder damage.",
+    "phases": [
+        {
+            "condition": {
+                "attack_roll": "spell_attack_roll"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "damage": "(2 + spell_level)d8;thunder"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

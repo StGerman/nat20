@@ -600,6 +600,8 @@ fn update_acting(engine_state: &mut EngineState, delta_time: f32, entity: Entity
     systems::mastery::after_action(engine_state, entity);
     // Horde Breaker's second attack, readied by an attack of the action just over
     systems::horde_breaker::after_action(engine_state, entity);
+    // Chromatic Orb's leap, readied by a hit of the action just over
+    systems::chromatic_orb::after_action(engine_state, entity);
     // The Metamagic options of the spell just cast are spent
     systems::metamagic::after_action(engine_state, entity);
 

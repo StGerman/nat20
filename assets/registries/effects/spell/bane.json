@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.spell.bane",
+    "kind": "debuff",
+    "description": "You subtract 1d4 from your attack rolls and saving throws.",
+    "stacking_policy": "replace",
+    "on_attack_roll": [
+        {
+            "script": "nat20_core::script.effect.spell.bane"
+        }
+    ],
+    "on_saving_throw": [
+        {
+            "script": "nat20_core::script.effect.spell.bane"
+        }
+    ]
+}

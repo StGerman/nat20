@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.hideous_laughter",
+    "kind": "debuff",
+    "description": "Laughing uncontrollably: you have the Prone and Incapacitated conditions, and you can't stand up. You make another Wisdom saving throw at the end of each of your turns, and with Advantage each time you take damage; a success ends it.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.prone",
+        "nat20_core::effect.condition.incapacitated"
+    ]
+}

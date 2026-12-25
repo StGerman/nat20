@@ -630,14 +630,15 @@ impl EngineState {
         Ok(())
     }
 
-    /// Whether the Cleave mastery's attack can be made as it stands: it is the engine's, not one
-    /// of the creature's known actions, and costs nothing
-    pub(crate) fn validate_cleave(&self, action: &ActionData) -> Result<(), ActionError> {
+    /// Whether an attack that follows another (the Cleave mastery's, Chromatic Orb's leap) can be
+    /// made as it stands: it is the engine's, not one of the creature's known actions, and costs
+    /// nothing
+    pub(crate) fn validate_follow_up(&self, action: &ActionData) -> Result<(), ActionError> {
         systems::actions::action_usable_on_targets(
             self,
             action.actor.id(),
             &action.action_id,
-            None,
+            action.variant.as_ref(),
             &action.context,
             &action.resource_cost,
             &action.targets,
@@ -685,6 +686,8 @@ impl EngineState {
                     systems::mastery::on_action_result(self, &action, result, &event.id);
                     // A Warlock's Repelling Blast
                     systems::invocations::on_action_result(self, &action, result);
+                    // Chromatic Orb's leap
+                    systems::chromatic_orb::on_action_result(self, &action, result, &event.id);
                 }
 
                 for new_state in result.new_life_states() {

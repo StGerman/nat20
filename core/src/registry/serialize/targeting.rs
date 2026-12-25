@@ -436,6 +436,8 @@ pub enum EntityFilterTag {
     WorldItems,
     // A creature the actor can see (`EntityFilter::SeenByActor`)
     SeenByActor,
+    // A creature that wears no armor (`EntityFilter::Unarmored`)
+    Unarmored,
 }
 
 impl EntityFilterDefinition {
@@ -450,6 +452,7 @@ impl EntityFilterDefinition {
                 EntityFilterTag::SeesActor => EntityFilter::SeesActor,
                 EntityFilterTag::WorldItems => EntityFilter::WorldItems,
                 EntityFilterTag::SeenByActor => EntityFilter::SeenByActor,
+                EntityFilterTag::Unarmored => EntityFilter::Unarmored,
             },
 
             EntityFilterDefinition::LifeState {

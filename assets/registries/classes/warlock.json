@@ -141,6 +141,8 @@
         },
         "spell_replacement_model": "level_up",
         "spell_list": [
+            "nat20_core::spell.bane",
+            "nat20_core::spell.charm_person",
             "nat20_core::spell.chill_touch",
             "nat20_core::spell.darkness",
             "nat20_core::spell.detect_magic",
@@ -148,6 +150,7 @@
             "nat20_core::spell.expeditious_retreat",
             "nat20_core::spell.hellish_rebuke",
             "nat20_core::spell.hex",
+            "nat20_core::spell.hideous_laughter",
             "nat20_core::spell.hold_person",
             "nat20_core::spell.invisibility",
             "nat20_core::spell.mage_hand",
@@ -155,6 +158,7 @@
             "nat20_core::spell.misty_step",
             "nat20_core::spell.poison_spray",
             "nat20_core::spell.prestidigitation",
+            "nat20_core::spell.protection_from_evil_and_good",
             "nat20_core::spell.ray_of_enfeeblement",
             "nat20_core::spell.speak_with_animals",
             "nat20_core::spell.true_strike",
@@ -244,6 +248,9 @@
                     "label": "Eldritch Invocations",
                     "options": [
                         {
+                            "feat": "nat20_core::feat.warlock.invocation.armor_of_shadows"
+                        },
+                        {
                             "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch"
                         },
                         {
@@ -303,6 +310,9 @@
                     "id": "choice.warlock.eldritch_invocations",
                     "label": "Eldritch Invocations",
                     "options": [
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.armor_of_shadows"
+                        },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch"
                         },

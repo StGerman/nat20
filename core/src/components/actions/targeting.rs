@@ -594,6 +594,9 @@ pub enum EntityFilter {
     /// from [`EntityFilter::SeesActor`]; only [`EntityFilter::matches_in`]
     /// decides it.
     SeenByActor,
+    /// A creature that wears no armor (Mage Armor: "a willing creature who isn't wearing
+    /// armor"); clothes are none
+    Unarmored,
 }
 
 impl EntityFilter {
@@ -666,6 +669,8 @@ impl EntityFilter {
                     })
                 })
             }
+
+            EntityFilter::Unarmored => systems::loadout::is_unarmored(world, entity),
 
             EntityFilter::HeldByWeb => crate::components::effects::web::holds(world, entity),
 

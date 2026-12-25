@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::subclass.sorcerer.draconic_sorcery",
-    "_comment": "SRD 5.2.1 Draconic Sorcery, level 3. Of the Draconic Spells only Command is in core; Alter Self, Chromatic Orb and Dragon's Breath come with their spell batches.",
+    "_comment": "SRD 5.2.1 Draconic Sorcery, level 3. Of the Draconic Spells Chromatic Orb and Command are in core; Alter Self and Dragon's Breath come with their spell batches.",
     "base": {
         "effects_by_level": {
             "3": [
@@ -9,6 +9,7 @@
         },
         "spells_by_level": {
             "3": [
+                "nat20_core::spell.chromatic_orb",
                 "nat20_core::spell.command"
             ]
         }
