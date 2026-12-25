@@ -8,14 +8,14 @@ use crate::{
         ability::{Ability, AbilityScoreMap},
         actions::{
             action::{
-                ActionAttackKind, ActionContext, ActionMap, ActionProvider, AttackRollProvider,
-                SavingThrowProvider,
+                Action, ActionAttackKind, ActionContext, ActionMap, ActionProvider,
+                AttackRollProvider, SavingThrowProvider,
             },
             targeting::TargetingRange,
         },
         d20::{AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckMap},
         damage::{AttackSource, DamageRoll, DamageType},
-        id::ItemId,
+        id::{ActionId, ItemId},
         items::{
             equipment::{
                 armor::{
@@ -589,100 +589,72 @@ impl SavingThrowProvider for Loadout {
     }
 }
 
-impl ActionProvider for Loadout {
-    fn actions(&self, world: &World, entity: Entity) -> ActionMap {
-        let mut action_map = ActionMap::new();
+impl Loadout {
+    /// The Light property's extra attack: only from the hand an attack of the Attack
+    /// action left its charge to, with a Light weapon
+    fn add_light_extra_attack(
+        &self,
+        world: &World,
+        entity: Entity,
+        action: &Action,
+        action_id: &ActionId,
+        context: &ActionContext,
+        action_map: &mut ActionMap,
+    ) {
+        if self.is_valid_context(context)
+            && let Some(charge) = systems::light::offered_charge(self, context)
+        {
+            let mut cost = action.resource_cost.clone();
+            cost.insert(charge, ResourceAmount::Flat(1));
+            // Nick: "as part of the Attack action instead of as a Bonus Action"
+            if systems::mastery::nick(world, entity, self, context) {
+                cost.remove(&systems::mastery::bonus_action());
+            }
+            systems::actions::add_action_to_map(action_map, action_id, context, &cost);
+        }
+    }
 
-        for action_id in &registry::rules().loadout_attack_actions {
-            let Some(action) = systems::actions::get_action(action_id) else {
-                continue;
-            };
-
-            for context in &action.contexts {
-                // The Light property's extra attack: only from the hand an attack of the
-                // Attack action left its charge to, with a Light weapon
-                if *action_id == systems::light::light_extra_attack() {
-                    if self.is_valid_context(context)
-                        && let Some(charge) = systems::light::offered_charge(self, context)
-                    {
-                        let mut cost = action.resource_cost.clone();
-                        cost.insert(charge, ResourceAmount::Flat(1));
-                        // Nick: "as part of the Attack action instead of as a Bonus Action"
-                        if systems::mastery::nick(world, entity, self, context) {
-                            cost.remove(&systems::mastery::bonus_action());
-                        }
-                        systems::actions::add_action_to_map(
-                            &mut action_map,
-                            action_id,
-                            context,
-                            &cost,
-                        );
-                    }
-                    continue;
-                }
-                // The Push mastery's attack: a second form of the weapon's attack, only with a
-                // weapon whose Push the creature uses
-                if systems::mastery::is_push_attack(action_id) {
-                    if self.is_valid_context(context)
-                        && systems::mastery::pushes(world, entity, self, context)
-                    {
-                        systems::actions::add_action_to_map(
-                            &mut action_map,
-                            action_id,
-                            context,
-                            &action.resource_cost,
-                        );
-                    }
-                    continue;
-                }
-                if self.is_valid_context(context) {
-                    // A weapon with its own attack action (a Recharge attack) is
-                    // attacked with only through it, in the same context: not
-                    // with the loadout's attack actions, nor as an Opportunity
-                    // Attack
-                    let own = context
-                        .equipped_slot()
-                        .and_then(|slot| self.weapon_in_hand(slot))
-                        .and_then(|weapon| weapon.attack_action())
-                        .and_then(|own_id| {
-                            systems::actions::get_action(own_id).map(|own| (own_id, own))
-                        });
-                    match own {
-                        Some((own_id, own)) => {
-                            let offered = action_map
-                                .get(own_id)
-                                .is_some_and(|uses| uses.iter().any(|(c, _)| c == context));
-                            if !offered {
-                                systems::actions::add_action_to_map(
-                                    &mut action_map,
-                                    own_id,
-                                    context,
-                                    &own.resource_cost,
-                                );
-                            }
-                        }
-                        None => systems::actions::add_action_to_map(
-                            &mut action_map,
-                            action_id,
-                            context,
-                            &action.resource_cost,
-                        ),
-                    }
+    /// The attack with the weapon in the hand `context` names. A weapon with its own
+    /// attack action (a Recharge attack) is attacked with only through it, in the same
+    /// context: not with the loadout's attack actions, nor as an Opportunity Attack
+    fn add_attack(
+        &self,
+        action: &Action,
+        action_id: &ActionId,
+        context: &ActionContext,
+        action_map: &mut ActionMap,
+    ) {
+        let own = context
+            .equipped_slot()
+            .and_then(|slot| self.weapon_in_hand(slot))
+            .and_then(|weapon| weapon.attack_action())
+            .and_then(|own_id| systems::actions::get_action(own_id).map(|own| (own_id, own)));
+        match own {
+            Some((own_id, own)) => {
+                let offered = action_map
+                    .get(own_id)
+                    .is_some_and(|uses| uses.iter().any(|(c, _)| c == context));
+                if !offered {
+                    systems::actions::add_action_to_map(
+                        action_map,
+                        own_id,
+                        context,
+                        &own.resource_cost,
+                    );
                 }
             }
+            None => systems::actions::add_action_to_map(
+                action_map,
+                action_id,
+                context,
+                &action.resource_cost,
+            ),
         }
+    }
 
-        // The spells of the things worn or wielded (a circlet)
-        systems::item_spells::add_worn_casts(
-            world,
-            entity,
-            |slot| self.item_in_slot(slot).cloned(),
-            &mut action_map,
-        );
-
-        // The actions of the magic items worn (a Periapt of Health) or wielded
-        // (a Javelin of Lightning's bolt), for a creature attuned to them if they
-        // need it
+    /// The actions of the magic items worn (a Periapt of Health) or wielded (a Javelin
+    /// of Lightning's bolt), for a creature attuned to them if they need it
+    fn add_item_actions(&self, world: &World, entity: Entity, action_map: &mut ActionMap) {
         let mut seen: Vec<&ItemId> = Vec::new();
         for slot in <EquipmentSlot as strum::IntoEnumIterator>::iter() {
             let Some(item_id) = self.item_in_slot(&slot).filter(|item| !seen.contains(item)) else {
@@ -704,7 +676,7 @@ impl ActionProvider for Loadout {
                 for context in &action.contexts {
                     if context.worn_item() == Some(item_id) {
                         systems::actions::add_action_to_map(
-                            &mut action_map,
+                            action_map,
                             action_id,
                             context,
                             &action.resource_cost,
@@ -713,6 +685,56 @@ impl ActionProvider for Loadout {
                 }
             }
         }
+    }
+}
+
+impl ActionProvider for Loadout {
+    fn actions(&self, world: &World, entity: Entity) -> ActionMap {
+        let mut action_map = ActionMap::new();
+
+        for action_id in &registry::rules().loadout_attack_actions {
+            let Some(action) = systems::actions::get_action(action_id) else {
+                continue;
+            };
+
+            for context in &action.contexts {
+                if *action_id == systems::light::light_extra_attack() {
+                    self.add_light_extra_attack(
+                        world,
+                        entity,
+                        action,
+                        action_id,
+                        context,
+                        &mut action_map,
+                    );
+                } else if systems::mastery::is_push_attack(action_id) {
+                    // The Push mastery's attack: a second form of the weapon's attack, only
+                    // with a weapon whose Push the creature uses
+                    if self.is_valid_context(context)
+                        && systems::mastery::pushes(world, entity, self, context)
+                    {
+                        systems::actions::add_action_to_map(
+                            &mut action_map,
+                            action_id,
+                            context,
+                            &action.resource_cost,
+                        );
+                    }
+                } else if self.is_valid_context(context) {
+                    self.add_attack(action, action_id, context, &mut action_map);
+                }
+            }
+        }
+
+        // The spells of the things worn or wielded (a circlet)
+        systems::item_spells::add_worn_casts(
+            world,
+            entity,
+            |slot| self.item_in_slot(slot).cloned(),
+            &mut action_map,
+        );
+
+        self.add_item_actions(world, entity, &mut action_map);
 
         action_map
     }
@@ -720,8 +742,6 @@ impl ActionProvider for Loadout {
 
 #[cfg(test)]
 mod tests {
-    use crate::components::id::ActionId;
-
     use super::*;
 
     #[test]
