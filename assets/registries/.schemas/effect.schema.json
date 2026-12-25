@@ -106,6 +106,10 @@
                 "$ref": "#/definitions/EffectEndCondition"
             }
         },
+        "ends_on_attack_damage_or_spell": {
+            "description": "The effect ends on its creature immediately after it makes an attack\nroll, deals damage or casts a spell (Invisibility); see\n[`crate::systems::invisible`]",
+            "type": "boolean"
+        },
         "ends_on_spell_healing": {
             "description": "A spell that restores Hit Points to the creature ends the effect (the\nBearded Devil's infernal wound: \"The wound closes [...] after a spell\nrestores Hit Points to the target\")",
             "type": "boolean"
@@ -360,6 +364,10 @@
                     "type": "null"
                 }
             ]
+        },
+        "sees_invisible": {
+            "description": "The creature sees creatures and objects that have the Invisible condition\nas if they were visible (See Invisibility); see\n[`crate::systems::vision::can_see`]",
+            "type": "boolean"
         },
         "shares_applier_damage": {
             "description": "While the effect lasts its applier takes half the damage dealt to it\n(round down) and this creature takes the same amount (the Animated Rug of\nSmothering: \"the rug halves the damage it takes (round down), and the\ntarget takes the same amount of damage\")",

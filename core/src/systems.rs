@@ -21,6 +21,7 @@ pub mod grapple;
 pub mod health;
 pub mod helpers;
 pub mod inventory;
+pub mod invisible;
 pub mod item_spells;
 pub mod level_up;
 pub mod light;
