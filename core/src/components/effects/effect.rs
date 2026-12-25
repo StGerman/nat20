@@ -27,7 +27,9 @@ use crate::{
             TurnStartHook, UnapplyEffectHook,
         },
         health::undead_fortitude::UndeadFortitudeDefinition,
-        id::{ActionId, EffectId, EntityIdentifier, IdProvider, ResourceId, ScriptId, SpellId},
+        id::{
+            ActionId, EffectId, EntityIdentifier, IdProvider, ItemId, ResourceId, ScriptId, SpellId,
+        },
         modifier::ModifierSource,
         saving_throw::SavingThrowKind,
         skill::Skill,
@@ -147,6 +149,15 @@ pub struct Effect {
     /// The creature can't benefit from the Invisible condition
     /// ([`crate::systems::vision::invisible_to`])
     pub bars_invisible_benefit: bool,
+    /// The effect's applier always knows where the creature is, and the creature can't
+    /// benefit from the Invisible condition against it (Mind Spike;
+    /// [`crate::systems::vision::invisible_to`])
+    pub known_to_applier: bool,
+    /// The creature's Armor Class is at least this (Barkskin)
+    pub armor_class_at_least: Option<i32>,
+    /// The spell that lays the effect "ends early if you cast it again": an earlier cast's,
+    /// by the same caster, ends on whatever creature it is (Magic Weapon)
+    pub ends_when_cast_again: bool,
     /// The creature sees normally in Dim Light and Darkness within this many feet of
     /// itself, 0 for no such sight (Devil's Sight; [`crate::systems::vision::light_seen`])
     pub sees_in_darkness_feet: u32,
@@ -252,6 +263,9 @@ impl Effect {
             ends_on_attack_damage_or_spell: false,
             sees_invisible: false,
             bars_invisible_benefit: false,
+            known_to_applier: false,
+            armor_class_at_least: None,
+            ends_when_cast_again: false,
             sees_in_darkness_feet: 0,
             held_die: None,
             swallow: None,
@@ -329,6 +343,10 @@ pub struct EffectInstance {
     /// Heroism's Temporary Hit Points)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell: Option<ActionSpellContext>,
+    /// The item of the creature's that the spell was laid on (Magic Weapon's weapon, the
+    /// metal of Heat Metal); see [`crate::systems::enchanted_items`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item: Option<ItemId>,
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -358,6 +376,7 @@ impl EffectInstance {
             web_damage: 0,
             swallower_turn_ends: 0,
             spell: None,
+            item: None,
         }
     }
 
@@ -837,6 +856,11 @@ pub enum EffectGrantedAction {
         /// "once without a spell slot, regained on a Long Rest"
         #[serde(default, skip_serializing_if = "Option::is_none")]
         uses: Option<ResourceId>,
+        /// Whether the spell is cast at the level of the one that laid the effect, when
+        /// that is higher than `level` (Flame Blade: "The damage increases by 1d6 for each
+        /// spell slot level above 2")
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        at_cast_level: bool,
     },
     Action {
         id: ActionId,

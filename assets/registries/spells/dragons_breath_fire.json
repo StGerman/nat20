@@ -1,0 +1,64 @@
+{
+    "id": "nat20_core::spell.dragons_breath_fire",
+    "description": "Until Dragon's Breath ends, you can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one.",
+    "summary": "Exhale a 15-foot cone of fire damage: each creature in it makes a Dexterity save, for half on a success.",
+    "_comment": "Not the SRD's own spell: the breath Dragon's Breath gives a creature, offered by the spell's effect while it lasts, at the level the spell was cast.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + spell_level)d6;fire",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "cone": {
+                        "angle": "60 degrees",
+                        "length": "15 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "15 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

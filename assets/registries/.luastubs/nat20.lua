@@ -678,6 +678,21 @@ function EngineState:searing_smite(reaction, target) end
 ---@param target ScriptEntity
 function EngineState:ensnaring_strike(reaction, target) end
 
+--- Shining Smite's light on a creature the reaction's caster has just hit
+---@param reaction ActionData
+---@param target ScriptEntity
+function EngineState:shining_smite(reaction, target) end
+
+--- What Heat Metal does to a creature its heat has just burned: the save, and a weapon
+--- dropped or Disadvantage
+---@param cast ActionData
+---@param target ScriptEntity
+function EngineState:heat_metal(cast, target) end
+
+--- What finishing a Short Rest gives back, without the rest (Prayer of Healing)
+---@param entity ScriptEntity
+function EngineState:short_rest_benefits(entity) end
+
 ------------------------------------------------------------
 -- Misc
 ------------------------------------------------------------

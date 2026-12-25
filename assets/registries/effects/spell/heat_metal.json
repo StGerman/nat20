@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.heat_metal",
+    "kind": "debuff",
+    "description": "Metal on you glows red-hot.",
+    "stacking_policy": "replace"
+}

@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.magic_weapon.ranged",
+    "kind": "buff",
+    "description": "A weapon in your hand is magical: it has a bonus to attack rolls and damage rolls. This ends if you let go of it.",
+    "ends_when_cast_again": true,
+    "stacking_policy": "replace"
+}

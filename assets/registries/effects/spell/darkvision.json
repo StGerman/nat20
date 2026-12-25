@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.darkvision",
+    "kind": "buff",
+    "description": "You have Darkvision with a range of 150 feet.",
+    "modifiers": [
+        {
+            "darkvision_feet": 150
+        }
+    ],
+    "stacking_policy": "replace"
+}

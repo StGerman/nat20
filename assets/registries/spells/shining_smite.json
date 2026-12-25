@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.shining_smite",
+    "description": "The target hit by the strike takes an extra 2d6 Radiant damage from the attack. Until the spell ends, the target sheds Bright Light in a 5-foot radius, attack rolls against it have Advantage, and it can't benefit from the Invisible condition. Using a Higher-Level Spell Slot: the damage increases by 1d6 for each spell slot level above 2.",
+    "summary": "You hit with a Melee weapon or an Unarmed Strike on your turn: spend a Bonus Action to deal 2d6 more radiant damage and make the target shine, so that attacks against it have Advantage. Concentration, up to 1 minute.",
+    "_comment": "Offered once the hit's damage is rolled, so its dice join that roll and double on a Critical Hit. The effect is laid by core's systems/smites.rs.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "concentration"
+    ],
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.spell.shining_smite"
+        }
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.spell.shining_smite",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

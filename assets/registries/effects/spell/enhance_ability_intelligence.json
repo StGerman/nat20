@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.spell.enhance_ability.intelligence",
+    "kind": "buff",
+    "description": "You have Advantage on Intelligence checks.",
+    "modifiers": [
+        {
+            "skill": "arcana advantage"
+        },
+        {
+            "skill": "history advantage"
+        },
+        {
+            "skill": "investigation advantage"
+        },
+        {
+            "skill": "nature advantage"
+        },
+        {
+            "skill": "religion advantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

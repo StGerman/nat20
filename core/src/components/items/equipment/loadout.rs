@@ -278,6 +278,7 @@ impl Loadout {
             entity,
             &mut armor_class,
         );
+        systems::effects::raise_armor_class(&engine_state.world, entity, &mut armor_class);
 
         armor_class
     }
@@ -376,6 +377,8 @@ impl Loadout {
                 systems::invocations::pact_weapon_damage_roll(world, entity, context, &mut roll);
                 // Shillelagh's die and ability, True Strike's ability
                 systems::cantrips::weapon_damage_roll(world, entity, context, &mut roll);
+                // Magic Weapon's bonus
+                systems::enchanted_items::damage_roll(world, entity, context, &mut roll);
                 roll
             }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
@@ -462,6 +465,7 @@ impl AttackRollProvider for Loadout {
                     &mut attack_roll,
                 );
                 systems::cantrips::attack_roll(world, actor, context, &mut attack_roll);
+                systems::enchanted_items::attack_roll(world, actor, context, &mut attack_roll);
 
                 let range = match attack_context.kind {
                     ActionAttackKind::ThrownWeapon => weapon

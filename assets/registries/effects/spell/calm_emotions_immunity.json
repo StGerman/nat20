@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.calm_emotions.immunity",
+    "kind": "buff",
+    "description": "Your emotions are calm: you can't be Charmed or Frightened.",
+    "condition_immunities": [
+        "charmed",
+        "frightened"
+    ],
+    "stacking_policy": "replace"
+}

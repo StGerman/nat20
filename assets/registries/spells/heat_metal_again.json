@@ -1,0 +1,57 @@
+{
+    "id": "nat20_core::spell.heat_metal_again",
+    "description": "Until Heat Metal ends, you can take a Bonus Action on each of your later turns to deal its damage again if the object is within range.",
+    "summary": "The metal you heated burns its bearer again: fire damage, and a Constitution save or it drops the weapon.",
+    "_comment": "Not the SRD's own spell: the Bonus Action of Heat Metal, offered by effect.spell.heat_metal.control while the spell lasts, at the level the spell was cast.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(spell_level)d8;fire"
+                            },
+                            {
+                                "script": "nat20_core::script.spell.heat_metal"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.spell.heat_metal",
+                "by_actor": true
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "usability": {
+        "script": "nat20_core::script.spell.heat_metal"
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

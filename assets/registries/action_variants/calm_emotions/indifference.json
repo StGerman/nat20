@@ -1,0 +1,30 @@
+{
+    "id": "nat20_core::variant.calm_emotions.indifference",
+    "description": "Each that fails becomes Indifferent about those it is hostile toward, until it or an ally it sees is hurt.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;charisma"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.calm_emotions.indifferent",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

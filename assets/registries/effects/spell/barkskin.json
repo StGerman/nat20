@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.barkskin",
+    "kind": "buff",
+    "description": "Your skin is like bark: your Armor Class is 17 if it would be lower.",
+    "armor_class_at_least": 17,
+    "stacking_policy": "replace"
+}

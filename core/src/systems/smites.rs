@@ -1,6 +1,6 @@
-//! The spells of level 1 cast "immediately after hitting" that leave something on the target
+//! The spells of levels 1 and 2 cast "immediately after hitting" that leave something on the target
 //! (SRD 5.2.1). Each is a reaction to the hit's damage roll, as Divine Smite is, whose script
-//! calls [`searing_smite`] or [`ensnaring_strike`] here.
+//! calls [`searing_smite`], [`ensnaring_strike`] or [`shining_smite`] here.
 //!
 //! - Searing Smite: "At the start of each of its turns until the spell ends, the target takes
 //!   1d6 Fire damage and then makes a Constitution saving throw. On a failed save, the spell
@@ -12,6 +12,10 @@
 //!   vines were laid with ([`vines_dc`]).
 //!
 //! Both deal 1d6 more for each slot level above 1.
+//!
+//! - Shining Smite: "Until the spell ends, the target sheds Bright Light in a 5-foot radius,
+//!   attack rolls against it have Advantage, and it can't benefit from the Invisible condition":
+//!   all of it the effect's own, laid here under the caster's concentration.
 
 use hecs::Entity;
 
@@ -46,7 +50,7 @@ pub fn vines() -> EffectId {
     EffectId::new("nat20_core", "effect.spell.ensnaring_strike")
 }
 
-fn spell_save_dc(
+pub fn spell_save_dc(
     engine_state: &EngineState,
     caster: Entity,
     context: &ActionContext,
@@ -89,6 +93,29 @@ fn lay(
     )
 }
 
+/// [`lay`], under the caster's concentration
+fn lay_concentrating(
+    engine_state: &mut EngineState,
+    cast: &ActionData,
+    target: Entity,
+    effect: EffectId,
+    resolution: ActionConditionResolution,
+) {
+    let laid = lay(engine_state, cast, target, effect.clone(), resolution);
+    if let EffectApplicationResult::Added(instance) = laid {
+        systems::spells::add_concentration_instance(
+            engine_state,
+            cast.actor.id(),
+            ConcentrationInstance::Effect {
+                entity: target,
+                effect,
+                instance,
+            },
+            &cast.instance_id,
+        );
+    }
+}
+
 /// Searing Smite's fire on a creature the caster has hit; its script adds the hit's own dice
 pub fn searing_smite(engine_state: &mut EngineState, cast: &ActionData, target: Entity) {
     let unconditional = ActionConditionResolution::Unconditional;
@@ -128,20 +155,15 @@ pub fn ensnaring_strike(engine_state: &mut EngineState, cast: &ActionData, targe
             result: result.clone(),
             dc: dc.clone(),
         };
-        let laid = lay(engine_state, &cast, target, vines.clone(), resolution);
-        if let EffectApplicationResult::Added(instance) = laid {
-            systems::spells::add_concentration_instance(
-                engine_state,
-                cast.actor.id(),
-                ConcentrationInstance::Effect {
-                    entity: target,
-                    effect: vines.clone(),
-                    instance,
-                },
-                &cast.instance_id,
-            );
-        }
+        lay_concentrating(engine_state, &cast, target, vines.clone(), resolution);
     });
+}
+
+/// Shining Smite's light on a creature the caster has hit; its script adds the hit's own dice
+pub fn shining_smite(engine_state: &mut EngineState, cast: &ActionData, target: Entity) {
+    let light = EffectId::new("nat20_core", "effect.spell.shining_smite");
+    let unconditional = ActionConditionResolution::Unconditional;
+    lay_concentrating(engine_state, cast, target, light, unconditional);
 }
 
 /// The save that ends the fire, "Constitution", against its caster's spell save DC

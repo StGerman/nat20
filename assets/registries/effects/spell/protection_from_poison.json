@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.spell.protection_from_poison",
+    "kind": "buff",
+    "description": "You have Resistance to Poison damage, and Advantage on saving throws to avoid or end the Poisoned condition.",
+    "modifiers": [
+        {
+            "resistance": "poison resistance"
+        }
+    ],
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "poisoned"
+        }
+    ],
+    "stacking_policy": "replace"
+}

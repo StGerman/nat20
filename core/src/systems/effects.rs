@@ -18,7 +18,8 @@ use crate::{
         },
         health::life_state::LifeState,
         id::{EffectId, EntityIdentifier},
-        modifier::ModifierSource,
+        items::equipment::armor::ArmorClass,
+        modifier::{FlatModifiable, ModifierSource},
         spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
         time::TimeDuration,
     },
@@ -98,7 +99,7 @@ pub fn add_effect_template(
     let (parent_id, mut effect_instances) = template.instantiate(
         EntityIdentifier::from_world(&engine_state.world, applier),
         target,
-        source,
+        source.clone(),
         action_resolution,
     );
 
@@ -106,6 +107,8 @@ pub fn add_effect_template(
         let applier_effects = effects(&engine_state.world, applier);
         for instance in effect_instances.values_mut() {
             instance.spell = context.and_then(|context| context.spell.clone());
+            instance.item =
+                systems::enchanted_items::object(&engine_state.world, target, &instance.effect_id);
             applier_effects.effect_lifetime(
                 engine_state,
                 applier,
@@ -145,6 +148,13 @@ pub fn add_effect_template(
         // An Incapacitated creature leaves its Beast's form, and a form taken
         // over another ends the earlier one
         crate::components::effects::form::settle(engine_state);
+        // A spell that ends when it is cast again
+        if EffectsRegistry::get(&template.effect_id)
+            .is_some_and(|effect| effect.ends_when_cast_again)
+        {
+            end_earlier_casts(engine_state, applier, &source, &parent_id);
+        }
+        systems::warding_bond::on_added(engine_state, target, &template.effect_id);
         // Unconscious lays Prone, which stays when it ends
         systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
     }
@@ -572,14 +582,15 @@ fn apply_and_replace(
                 // TODO: Might need some work under the hood
                 systems::actions::add_action(&mut engine_state.world, entity, id);
             }
-            EffectGrantedAction::Spell { id, level, .. } => {
+            EffectGrantedAction::Spell { id, .. } => {
+                let level = granted_level(action, effect_instance);
                 let _ = systems::spells::add_spell(
                     engine_state,
                     entity,
                     id,
                     &SpellSource::Granted {
                         source: GrantedSpellSource::Effect(effect.id.clone()),
-                        level: *level,
+                        level,
                     },
                 );
             }
@@ -587,6 +598,63 @@ fn apply_and_replace(
     }
 
     replaced
+}
+
+/// The level a spell an effect grants is cast at
+fn granted_level(action: &EffectGrantedAction, instance: &EffectInstance) -> u8 {
+    match action {
+        EffectGrantedAction::Spell {
+            level,
+            at_cast_level: true,
+            ..
+        } => instance
+            .spell
+            .as_ref()
+            .map_or(*level, |spell| spell.level.max(*level)),
+        EffectGrantedAction::Spell { level, .. } => *level,
+        EffectGrantedAction::Action { .. } => 0,
+    }
+}
+
+/// An Armor Class an effect holds no lower than a number (Barkskin's 17), after everything
+/// else that changes it
+pub fn raise_armor_class(world: &World, entity: Entity, armor_class: &mut ArmorClass) {
+    let effects = effects(world, entity);
+    let highest = effects
+        .values()
+        .filter_map(|instance| Some((instance.effect().armor_class_at_least?, instance)))
+        .max_by_key(|(at_least, _)| *at_least);
+    if let Some((at_least, instance)) = highest {
+        let lacks = at_least - armor_class.total();
+        if lacks > 0 {
+            armor_class.add_modifier(ModifierSource::Effect(instance.effect_id.clone()), lacks);
+        }
+    }
+}
+
+/// "The spell ends early if you cast it again": what `applier` laid earlier with `source`
+fn end_earlier_casts(
+    engine_state: &mut EngineState,
+    applier: Entity,
+    source: &ModifierSource,
+    latest: &EffectInstanceId,
+) {
+    let world = &engine_state.world;
+    let mut earlier = Vec::new();
+    for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
+        for (id, instance) in manager.iter() {
+            if id != latest
+                && instance.source == *source
+                && instance.effect().ends_when_cast_again
+                && instance.applier(world) == Some(applier)
+            {
+                earlier.push((entity, *id));
+            }
+        }
+    }
+    for (entity, id) in earlier {
+        remove_effect(engine_state, entity, &id);
+    }
 }
 
 /// Ends every instance of `effect_id` that waits for a turn of the creature that
@@ -691,14 +759,15 @@ pub fn remove_effect(
                         systems::actions::remove_action(&mut engine_state.world, entity, id);
                     }
                 }
-                EffectGrantedAction::Spell { id, level, .. } => {
+                EffectGrantedAction::Spell { id, .. } => {
+                    let level = granted_level(action, &effect_instance);
                     let _ = systems::spells::remove_spell(
                         engine_state,
                         entity,
                         id,
                         &SpellSource::Granted {
                             source: GrantedSpellSource::Effect(effect.id.clone()),
-                            level: *level,
+                            level,
                         },
                     );
                 }

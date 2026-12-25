@@ -496,8 +496,11 @@ impl StepState {
     ) -> Event {
         let (caster, action) = (action.actor.id(), &action.action_id);
         let advantage = systems::charmed::fought_by(engine_state, caster, self.target, action);
+        let disadvantage =
+            systems::enchantments::hinders_save(&engine_state.world, self.target, action);
         let terms = systems::d20::CheckTerms {
             advantage,
+            disadvantage,
             ..Default::default()
         };
         systems::d20::check_on(engine_state, self.target, dc, Some(action), terms)
@@ -812,6 +815,11 @@ impl StepComponent {
         damage: Arc<DamageFunction>,
         damage_on_failure: Option<DamageOnFailure>,
     ) -> bool {
+        // A duplicate was hit instead: not even a miss's damage reaches the target
+        if resolution.is_diverted() {
+            self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
+            return true;
+        }
         // An effect can give an action without damage on failure half damage
         // instead (e.g. Potent Cantrip)
         let damage_on_failure = damage_on_failure.or_else(|| {

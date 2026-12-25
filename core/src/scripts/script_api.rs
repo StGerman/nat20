@@ -68,7 +68,7 @@ use crate::{
             variables::{PARSER_VARIABLES, VariableMap},
         },
     },
-    systems::{self, effects::EffectApplicationResult},
+    systems::{self, effects::EffectApplicationResult, time::RestKind},
 };
 
 /// `Entity` is owned by hecs, so to implement `UserData` for it we need to wrap
@@ -1554,6 +1554,25 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             Ok(())
         },
     );
+
+    methods.add_method_mut(
+        "shining_smite",
+        |_, this, (reaction, target): (ActionData, ScriptEntity)| {
+            systems::smites::shining_smite(this, &reaction, target.into());
+            Ok(())
+        },
+    );
+    methods.add_method_mut(
+        "heat_metal",
+        |_, this, (cast, target): (ActionData, ScriptEntity)| {
+            systems::enchanted_items::heat_metal(this, &cast, target.into());
+            Ok(())
+        },
+    );
+    methods.add_method_mut("short_rest_benefits", |_, this, entity: ScriptEntity| {
+        systems::time::on_rest_end(this, &[entity.into()], &RestKind::Short, None);
+        Ok(())
+    });
 
     // Damage no attack or saving throw brings, rolled by the engine: "1",
     // "1d6" or "1d4 + 1" of a damage type (the A5E Box of Bees' sting)

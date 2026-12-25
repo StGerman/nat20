@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.shining_smite",
+    "kind": "debuff",
+    "description": "You shine: Bright Light in a 5-foot radius, attack rolls against you have Advantage, and you can't benefit from the Invisible condition.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 5,
+                "dim_feet": 0
+            }
+        }
+    ],
+    "on_attacked": [
+        {
+            "script": "nat20_core::script.effect.spell.shining_smite"
+        }
+    ],
+    "bars_invisible_benefit": true,
+    "stacking_policy": "replace"
+}

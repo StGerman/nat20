@@ -438,6 +438,11 @@ pub enum EntityFilterTag {
     SeenByActor,
     // A creature that wears no armor (`EntityFilter::Unarmored`)
     Unarmored,
+    // A creature that holds or wears metal (`EntityFilter::BearsMetal`)
+    BearsMetal,
+    // A creature with a weapon in hand that isn't magical
+    // (`EntityFilter::HoldsNonmagicalWeapon`)
+    HoldsNonmagicalWeapon,
 }
 
 impl EntityFilterDefinition {
@@ -453,6 +458,8 @@ impl EntityFilterDefinition {
                 EntityFilterTag::WorldItems => EntityFilter::WorldItems,
                 EntityFilterTag::SeenByActor => EntityFilter::SeenByActor,
                 EntityFilterTag::Unarmored => EntityFilter::Unarmored,
+                EntityFilterTag::BearsMetal => EntityFilter::BearsMetal,
+                EntityFilterTag::HoldsNonmagicalWeapon => EntityFilter::HoldsNonmagicalWeapon,
             },
 
             EntityFilterDefinition::LifeState {

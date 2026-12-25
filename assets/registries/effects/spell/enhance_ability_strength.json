@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.enhance_ability.strength",
+    "kind": "buff",
+    "description": "You have Advantage on Strength checks.",
+    "modifiers": [
+        {
+            "skill": "athletics advantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

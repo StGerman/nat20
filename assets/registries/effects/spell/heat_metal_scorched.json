@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.spell.heat_metal.scorched",
+    "kind": "debuff",
+    "description": "Burned by red-hot metal: you have Disadvantage on attack rolls and ability checks.",
+    "modifiers": [
+        {
+            "skill": "all disadvantage"
+        },
+        {
+            "attack_roll_modifier": "disadvantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

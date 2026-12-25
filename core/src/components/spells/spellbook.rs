@@ -1047,6 +1047,16 @@ impl SavingThrowProvider for Spellbook {
             .as_ref()
             .expect("Action context must contain spell metadata")
             .source;
+        // A step of a spell another creature cast on this one (the breath of Dragon's
+        // Breath) is saved against with the caster's own DC
+        if let Some((caster, spell)) = systems::spells::cast_behind(world, entity, source) {
+            let cast = ActionContext {
+                spell: Some(spell),
+                ..ActionContext::empty()
+            };
+            return systems::helpers::get_component::<Spellbook>(world, caster)
+                .saving_throw(world, caster, &cast, kind);
+        }
         self.saving_throw_for_source(world, entity, source, kind)
     }
 }

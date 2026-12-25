@@ -32,6 +32,13 @@ OUT = ROOT / "assets/registries/items/scrolls"
 NOT_A_SPELL = {
     "nat20_core::spell.armor_of_shadows",
     "nat20_core::spell.chromatic_orb_leap",
+    "nat20_core::spell.dragons_breath_acid",
+    "nat20_core::spell.dragons_breath_cold",
+    "nat20_core::spell.dragons_breath_fire",
+    "nat20_core::spell.dragons_breath_lightning",
+    "nat20_core::spell.dragons_breath_poison",
+    "nat20_core::spell.flame_blade_strike",
+    "nat20_core::spell.heat_metal_again",
     "nat20_core::spell.fiendish_vigor",
     "nat20_core::spell.hex_reapply",
     "nat20_core::spell.hunters_mark_move",

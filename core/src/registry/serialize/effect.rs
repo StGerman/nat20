@@ -290,6 +290,19 @@ pub struct EffectDefinition {
     /// Fire); see [`crate::systems::vision::invisible_to`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bars_invisible_benefit: bool,
+    /// The effect's applier always knows where the creature is, and the creature can't
+    /// benefit from the Invisible condition against it (Mind Spike); see
+    /// [`crate::systems::vision::invisible_to`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub known_to_applier: bool,
+    /// The creature's Armor Class is at least this (Barkskin: "the target has an Armor
+    /// Class of 17 if its AC is lower than that")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub armor_class_at_least: Option<i32>,
+    /// The spell that lays the effect "ends early if you cast it again": an earlier
+    /// cast's, by the same caster, ends on whatever creature it is (Magic Weapon)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_when_cast_again: bool,
     /// Within this many feet of itself the creature sees normally in Dim Light and
     /// Darkness, magical or not (the Warlock's Devil's Sight); see
     /// [`crate::systems::vision::light_seen`]
@@ -440,6 +453,9 @@ impl From<EffectDefinition> for Effect {
         effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
         effect.sees_invisible = definition.sees_invisible;
         effect.bars_invisible_benefit = definition.bars_invisible_benefit;
+        effect.known_to_applier = definition.known_to_applier;
+        effect.armor_class_at_least = definition.armor_class_at_least;
+        effect.ends_when_cast_again = definition.ends_when_cast_again;
         effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
         effect.held_die = definition.held_die;
         effect.swallow = definition.swallow;

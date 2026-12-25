@@ -409,7 +409,8 @@ pub fn on_action_result(
     }
     let target = result.target.id();
     if !resolution.is_success() {
-        if mastery == WeaponMastery::Graze {
+        // A hit on one of Mirror Image's duplicates is no miss of the target
+        if mastery == WeaponMastery::Graze && !resolution.is_diverted() {
             graze(engine_state, actor, target, action);
         }
         return;

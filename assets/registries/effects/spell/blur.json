@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.blur",
+    "kind": "buff",
+    "description": "Your body is blurred: attack rolls against you have Disadvantage.",
+    "on_attacked": [
+        {
+            "script": "nat20_core::script.effect.spell.blur"
+        }
+    ],
+    "stacking_policy": "replace"
+}

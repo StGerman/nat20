@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::effect.spell.mirror_image",
+    "kind": "buff",
+    "description": "An illusory double moves as you do. An attack that hits you may strike it instead, and then it vanishes."
+}
