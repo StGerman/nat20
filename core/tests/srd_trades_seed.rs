@@ -449,6 +449,11 @@ fn core_spells_match_the_spell_seed() {
             row["concentration"].as_bool().unwrap(),
             "{id}: Concentration"
         );
+        assert_eq!(
+            flags.contains("ritual"),
+            row["ritual"].as_bool().unwrap(),
+            "{id}: Ritual"
+        );
         let cost: Vec<&String> = spell["resource_cost"].as_object().unwrap().keys().collect();
         let casting = row["casting_time"].as_str().unwrap();
         let expected = match casting {

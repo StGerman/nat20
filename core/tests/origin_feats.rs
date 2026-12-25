@@ -489,10 +489,11 @@ fn magic_initiate_casts_its_level_1_spell_with_higher_slots() {
     let actions = systems::actions::all_actions(&scenario.engine_state, cleric);
     let mut levels: Vec<u8> = actions[&id("nat20_core::action.unseen_servant")]
         .iter()
+        .filter(|(context, _)| !context.spell.as_ref().unwrap().ritual)
         .map(|(context, _)| context.spell.as_ref().unwrap().level)
         .collect();
     levels.sort();
-    // The free cast, then a slot of each level
+    // The free cast, then a slot of each level, beside the Ritual
     assert_eq!(levels, [1, 1, 2]);
 }
 

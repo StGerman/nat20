@@ -2,12 +2,13 @@
     "id": "nat20_core::spell.unseen_servant",
     "description": "You create an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant appears in an unoccupied space on the ground within 60 feet. It has AC 10, 1 Hit Point and a Strength of 2, and it can't attack. If it drops to 0 Hit Points, the spell ends. Once on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. It can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food and pouring drinks. It performs the task until it is done, then waits for your next command. If a task would move it more than 60 feet away from you, the spell ends. Duration 1 hour.",
     "summary": "An invisible servant within 60 feet fetches, carries, cleans and does other simple chores for 1 hour. It can't fight.",
-    "_comment": "Narrated: the engine records the cast, whoever tells the story says what the servant does. The servant is not a creature on the map, its commands cost no Bonus Action, and casting it as a Ritual is not offered.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what the servant does. The servant is not a creature on the map and its commands cost no Bonus Action.",
     "base_level": 1,
     "school": "conjuration",
     "flags": [
         "verbal",
-        "somatic"
+        "somatic",
+        "ritual"
     ],
     "kind": {
         "standard": {

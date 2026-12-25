@@ -338,6 +338,10 @@ pub struct ActionSpellContext {
     pub id: SpellId,
     pub source: SpellSource,
     pub level: u8,
+    /// Cast as a Ritual: at the spell's own level, out of a fight, spending no
+    /// spell slot or use
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ritual: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -409,7 +413,25 @@ impl ActionContext {
 
     pub fn spell(id: SpellId, source: SpellSource, level: u8) -> Self {
         Self {
-            spell: Some(ActionSpellContext { id, source, level }),
+            spell: Some(ActionSpellContext {
+                id,
+                source,
+                level,
+                ritual: false,
+            }),
+            ..Self::default()
+        }
+    }
+
+    /// A spell with the Ritual tag cast as a Ritual, at its own level
+    pub fn ritual(id: SpellId, source: SpellSource, level: u8) -> Self {
+        Self {
+            spell: Some(ActionSpellContext {
+                id,
+                source,
+                level,
+                ritual: true,
+            }),
             ..Self::default()
         }
     }

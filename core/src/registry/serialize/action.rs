@@ -210,8 +210,17 @@ impl From<ActionContextDefinition> for ActionContext {
             ActionContextDefinition::Unarmed => ActionContext::unarmed_attack(),
             ActionContextDefinition::Item(id) => ActionContext::item(id),
             ActionContextDefinition::Worn(id) => ActionContext::worn(id),
-            ActionContextDefinition::Spell(ActionSpellContext { id, source, level }) => {
-                ActionContext::spell(id, source, level)
+            ActionContextDefinition::Spell(ActionSpellContext {
+                id,
+                source,
+                level,
+                ritual,
+            }) => {
+                if ritual {
+                    ActionContext::ritual(id, source, level)
+                } else {
+                    ActionContext::spell(id, source, level)
+                }
             }
         }
     }

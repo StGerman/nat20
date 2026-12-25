@@ -1017,6 +1017,14 @@ impl Spellbook {
 }
 
 /// Adds a cast of `spell` for each slot level of `spellcasting_resource` that can hold it
+/// A Ritual takes ten minutes more than its casting time, which a fight has no
+/// room for
+fn in_a_fight(world: &World, entity: Entity) -> bool {
+    world
+        .get::<&crate::systems::combat::CombatState>(entity)
+        .is_ok_and(|state| state.is_in_combat())
+}
+
 fn add_slot_casts(
     actions: &mut ActionMap,
     spell: &Spell,
@@ -1083,6 +1091,17 @@ impl ActionProvider for Spellbook {
                     spell.action().resource_cost(),
                 );
                 continue;
+            }
+
+            // "If a spell has the Ritual tag, you can cast it as a Ritual" when it
+            // is ready: out of a fight, at its own level, with no slot or use
+            if spell.is_ritual() && !in_a_fight(world, entity) {
+                systems::actions::add_action_to_map(
+                    &mut actions,
+                    spell.action().id(),
+                    &ActionContext::ritual(spell_id.clone(), source.clone(), spell.base_level()),
+                    spell.action().resource_cost(),
+                );
             }
 
             match source {

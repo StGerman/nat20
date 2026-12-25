@@ -587,6 +587,10 @@
                     "maximum": 255,
                     "minimum": 0
                 },
+                "ritual": {
+                    "description": "Cast as a Ritual: at the spell's own level, out of a fight, spending no\nspell slot or use",
+                    "type": "boolean"
+                },
                 "source": {
                     "$ref": "#/definitions/SpellSource"
                 }

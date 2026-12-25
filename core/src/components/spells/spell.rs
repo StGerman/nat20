@@ -38,6 +38,9 @@ pub enum SpellFlag {
     Concentration,
     Verbal,
     Somatic,
+    /// The Ritual tag: a caster who has the spell ready can also cast it as a
+    /// Ritual out of a fight, spending no spell slot
+    Ritual,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,6 +106,11 @@ impl Spell {
 
     pub fn is_cantrip(&self) -> bool {
         self.base_level() == 0
+    }
+
+    /// Has the Ritual tag
+    pub fn is_ritual(&self) -> bool {
+        self.flags.contains(&SpellFlag::Ritual)
     }
 
     pub fn school(&self) -> MagicSchool {
