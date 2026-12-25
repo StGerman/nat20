@@ -4,10 +4,13 @@
         "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.charcoal_stick_of_aversion: kind `carried`, rarity and value",
         "As an action, you can expend 1 charge from this charcoal stick to draw an X on one object up to the size of a normal door": "nat20_core::action.item.mark_with_charcoal_of_aversion: narrated, the Action and 1 charge",
         "you can expend 2 charges to increase the DC to notice the object to 15": "nat20_core::action.item.mark_deeply_with_charcoal_of_aversion: narrated, the Action and 2 charges",
-        "The charcoal has 2 charges and regains 1 charge each dusk. If you expend the last charge, the charcoal is consumed": "charges: max 2, 1 regained at dawn, `last_charge_destroyed_on` 20 (always)"
+        "The charcoal has 2 charges and regains 1 charge each dusk. If you expend the last charge, the charcoal is consumed": "charges: max 2, 1 regained at dawn, `destroyed_with_last_charge`"
     },
     "dropped": {
         "Creatures other than you that see the marked object roll a DC 10 Intelligence saving throw": "the Narrator's to call: the mark is on an object, not a creature in the fight",
-        "A charcoal mark lasts for 24 hours or until it is wiped away as an action": "narrated: the Narrator tells it"
+        "A charcoal mark lasts for 24 hours or until it is wiped away as an action": "narrated: the Narrator tells it",
+        "This has no effect on creatures, or objects worn by creatures": "stated in the action's description",
+        "A creature that remains in the area and is consciously searching for the kind of object that you have marked receives a new saving throw at the end of each minute": "the Narrator's to call, as above",
+        "A creature interacting with a marked object automatically reveals it to all creatures who observe the interaction": "narrated: the Narrator tells it"
     }
 }

@@ -1,5 +1,8 @@
 {
     "source": "Lockpicks of Memory",
+    "at_will": [
+        "nat20_core::action.item.reopen_with_lockpicks_of_memory"
+    ],
     "carried": {
         "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.lockpicks_of_memory: kind `carried`, rarity and value",
         "You can use these lockpicks and an action to unlock any lock that the lockpicks have previously opened": "nat20_core::action.item.reopen_with_lockpicks_of_memory: narrated, the Action",
@@ -7,6 +10,7 @@
     },
     "dropped": {
         "These lockpicks twitch in your hands when they come within 5 feet of a lock they have been used to open within the last year": "narrated: the Narrator tells it",
-        "for 10 minutes you can gain one skill, tool, or language proficiency of the previous user": "narrated: core grants no proficiency for a time from an item"
+        "for 10 minutes you can gain one skill, tool, or language proficiency of the previous user": "not in core: it grants no proficiency for a time from an item",
+        "At the end of the duration, the lockpicks rust away to nothing": "`destroys_item`: at once, not after the ten minutes"
     }
 }

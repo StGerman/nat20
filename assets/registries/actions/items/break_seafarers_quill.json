@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::action.item.break_seafarers_quill",
-    "description": "You take a Bonus Action to break the quill. Everything it wrote in the last minute changes to match the last handwriting you copied almost perfectly, and creatures have Disadvantage on checks to see it is a forgery.",
+    "description": "You take a Bonus Action to break the quill. Everything it wrote in the last minute changes to match, almost perfectly, the last handwriting you copied.",
     "summary": "Break the quill: what it wrote in the last minute matches the copied hand almost perfectly.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seafarer's Quill. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {

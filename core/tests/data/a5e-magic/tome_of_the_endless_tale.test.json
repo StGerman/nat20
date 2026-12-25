@@ -8,6 +8,8 @@
         "If you expend the tome's last charge, roll a d20. On a 5 or less, the tome loses its magic and becomes a mundane object": "`last_charge_destroyed_on` 5"
     },
     "dropped": {
-        "The next creature to open the tome must make a DC 10 Wisdom saving throw": "the Narrator's to call: it comes when someone opens the book"
+        "The next creature to open the tome must make a DC 10 Wisdom saving throw": "the Narrator's to call: it comes when someone opens the book",
+        "Creatures that can't read automatically succeed on the save": "as above",
+        "While enthralled, the creature fails to notice anything that isn't directly harmful to it": "narrated: the Narrator tells it"
     }
 }

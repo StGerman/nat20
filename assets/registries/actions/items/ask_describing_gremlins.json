@@ -2,7 +2,7 @@
     "id": "nat20_core::action.item.ask_describing_gremlins",
     "description": "You place a single drop of a substance before the gremlins. After a minute the largest tells you what the smallest saw in it: never useful science, but always the same words for the same substance.",
     "summary": "Set a drop before the gremlins: in a minute they describe what it is made of, always the same way.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Describing Gremlins. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Describing Gremlins. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [

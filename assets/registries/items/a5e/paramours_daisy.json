@@ -1,16 +1,16 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Paramour's Daisy. Wondrous item (patron token), uncommon (requires attunement). It works while carried. Its 20 petals are 20 charges that never come back. Which way the petals lean flips with each one plucked, which core can't hold for an item id, so the 1d4 and the Disadvantage are the Narrator's. A patron token is A5E's and is not kept.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Paramour's Daisy. Wondrous item (patron token), uncommon (requires attunement). It works while carried. Its 20 petals are 20 charges that never come back. Which way the petals lean flips with each one plucked, which core can't hold for an item id, so the 1d4 and the Disadvantage are not in core and the daisy is only told. A patron token is A5E's and is not kept.",
     "item": {
         "id": "nat20_core::item.paramours_daisy",
         "name": "Paramour's Daisy",
-        "description": "A yellow daisy of twenty petals that never wilts. Pluck one petal at a time: with an even count it helps you charm and gives you away, with an odd count it helps you slip by and makes you awkward. With the last petal gone, it is only a stalk.",
+        "description": "A yellow daisy of twenty petals that never wilts. Pluck its petals one at a time and the mood about you turns with each: now you draw every eye, now you pass unremarked. With the last petal gone, so is the daisy.",
         "weight": "1 oz",
         "value": "130 GP",
         "rarity": "uncommon",
         "attunement": "any",
         "charges": {
             "max": 20,
-            "last_charge_destroyed_on": 20
+            "destroyed_with_last_charge": true
         }
     },
     "kind": "carried",

@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.raise_with_fathomers_ring",
     "description": "You take an action to make one submerged, unattended object up to Huge size that you know of rise to the surface at 500 feet a round. It floats there for 1 hour, or until you return it with another action. The ring loses its magic.",
-    "summary": "Raise one sunken thing you know of, up to Huge, to the surface for an hour. The ring is plain after.",
+    "summary": "Raise one sunken thing you know of, up to Huge, to the surface for an hour. The ring is spent after.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Fathomer's Ring. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {
         "standard": {

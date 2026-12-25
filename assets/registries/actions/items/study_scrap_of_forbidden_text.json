@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.study_scrap_of_forbidden_text",
-    "description": "You study the scrap of forbidden text. On the next Arcana or History check you make within the next minute, you add 1d4. You can't do so again until the next dawn.",
-    "summary": "Study the scrap: add 1d4 to your next Arcana or History check within a minute. Once a day.",
+    "description": "You study the scrap of forbidden text. If the next skill check you make within the next minute is an Arcana or History check, you add 1d4 to it; any other skill check first ends the benefit. You can't do so again until the next dawn.",
+    "summary": "Study the scrap: if your next skill check within a minute is Arcana or History, add 1d4 to it. Once a day.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Scrap of Forbidden Text. The action is the Action.",
     "kind": {
         "standard": {

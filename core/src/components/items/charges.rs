@@ -33,6 +33,10 @@ pub struct ChargesDefinition {
     /// destroyed": the highest d20 roll that destroys it
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_charge_destroyed_on: Option<u32>,
+    /// The item is gone with its last charge, with no roll (the A5E Fizzy Rocks:
+    /// a packet of a dozen, eaten)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub destroyed_with_last_charge: bool,
 }
 
 /// What an item regains at dawn

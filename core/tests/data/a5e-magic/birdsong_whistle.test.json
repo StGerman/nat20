@@ -1,5 +1,8 @@
 {
     "source": "Birdsong Whistle",
+    "at_will": [
+        "nat20_core::action.item.blow_birdsong_whistle"
+    ],
     "carried": {
         "Wondrous item, common (cost 85 gp)": "nat20_core::item.birdsong_whistle: kind `carried`, rarity and value",
         "When the whistle is blown the sounds of songbirds are heard by all creatures in a 100-foot radius": "nat20_core::action.item.blow_birdsong_whistle: narrated, the Action",

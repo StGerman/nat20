@@ -1,7 +1,10 @@
 {
     "source": "Shoulder Dragon Brooch",
+    "at_will": [
+        "nat20_core::action.item.conjure_shoulder_dragon"
+    ],
     "carried": {
-        "Wondrous item, common (requires attunement; cost 90 gp)": "nat20_core::item.shoulder_dragon_brooch: kind `amulet`, attunement, rarity and value",
+        "Wondrous item, common (requires attunement; cost 90 gp)": "nat20_core::item.shoulder_dragon_brooch: kind `carried`, attunement, rarity and value",
         "While you wear this brooch, you can imagine one dragon of your choice, and a Tiny illusion of it appears on your shoulder": "nat20_core::action.item.conjure_shoulder_dragon: narrated, the Action",
         "As a bonus action, you can command the dragon to attack a creature within 5 feet of you. That creature makes a DC 12 Dexterity saving throw, taking 1d4 acid, cold, fire, or lightning damage (your choice) on a failure or half damage on a success": "nat20_core::action.item.shoulder_dragon_acid, _cold, _fire and _lightning: a Bonus Action, a creature within 5 feet, the save and the damage",
         "Once you've used this property, it can't be used again for 24 hours": "charges: max 1, regained at dawn"

@@ -150,6 +150,10 @@
             "description": "The charges an item holds: \"has 3 charges and regains 1d3 expended charges\ndaily at dawn\"",
             "type": "object",
             "properties": {
+                "destroyed_with_last_charge": {
+                    "description": "The item is gone with its last charge, with no roll (the A5E Fizzy Rocks:\na packet of a dozen, eaten)",
+                    "type": "boolean"
+                },
                 "last_charge_destroyed_on": {
                     "description": "\"If you expend the item's last charge, roll 1d20. On a 1, the item is\ndestroyed\": the highest d20 roll that destroys it",
                     "type": [

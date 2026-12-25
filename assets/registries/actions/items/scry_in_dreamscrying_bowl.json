@@ -2,7 +2,7 @@
     "id": "nat20_core::action.item.scry_in_dreamscrying_bowl",
     "description": "You fill the bowl with holy water and its surface shows your most recent dream, or the dream of a sleeping creature within your reach, until the water is disturbed.",
     "summary": "Fill the bowl with holy water: it shows your last dream, or a sleeper's within reach.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Dreamscrying Bowl. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Dreamscrying Bowl. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [

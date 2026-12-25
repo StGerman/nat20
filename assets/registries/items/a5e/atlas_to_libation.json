@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.atlas_to_libation",
         "name": "Atlas to Libation",
-        "description": "A golden-brown map with a wooden handle and a seal stamped with a tankard. Break the seal and it shows the land for a mile around, with a dotted line to the nearest drink. Roll it into a cylinder instead and it becomes a tankard of good ale, and is only a tankard from then on.",
+        "description": "A golden-brown map with a wooden handle and a seal stamped with a tankard. Break the seal and it shows the land for a mile around, with a dotted line to the nearest drink. Roll it into a cylinder instead and it becomes a tankard of good ale, and is a map no more.",
         "weight": "1 lb",
         "value": "35 GP",
         "rarity": "common",

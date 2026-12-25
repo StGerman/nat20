@@ -1,5 +1,8 @@
 {
     "source": "Zlick's Message Cushion",
+    "at_will": [
+        "nat20_core::action.item.whisper_into_message_cushion"
+    ],
     "carried": {
         "Wondrous item, common (cost 45 gp)": "nat20_core::item.zlicks_message_cushion: kind `carried`, rarity and value",
         "While holding this small pink air bladder, you can use a bonus action to whisper a phrase up to 10 words long into the cushion, which will inflate it": "nat20_core::action.item.whisper_into_message_cushion: narrated, a Bonus Action"

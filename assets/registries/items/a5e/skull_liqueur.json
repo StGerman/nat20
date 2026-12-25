@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Skull Liqueur. Potion, uncommon. Used up when poured. Speak with Dead waits on the spell (New trades): narrated until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Skull Liqueur. Potion, uncommon. Used up when poured. The dead's answers are told, as Speak with Dead's would be: the spell itself comes with New trades.",
     "item": {
         "id": "nat20_core::item.skull_liqueur",
         "name": "Skull Liqueur",
-        "description": "A phial of broth from zombie bones. Poured into a corpse's mouth, it lets the dead answer questions, as Speak with Dead.",
+        "description": "A phial of broth from zombie bones. Poured into a corpse's mouth, it lets the dead answer a few questions.",
         "weight": "1 oz",
         "value": "370 GP",
         "rarity": "uncommon"

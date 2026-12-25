@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::action.item.pass_glass_ring",
-    "description": "You take a Bonus Action and expend 1 charge. For 2d4 + 2 rounds, the hand and arm wearing the ring, and what they hold, pass through a single pane of glass.",
+    "description": "You take a Bonus Action and expend 1 charge. For a few rounds, the hand and arm wearing the ring, and what they hold, pass through a single pane of glass.",
     "summary": "Spend a charge: your ringed hand and arm pass through a pane of glass for a few rounds.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glass Ring. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {

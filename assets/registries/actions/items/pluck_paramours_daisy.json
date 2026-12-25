@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.pluck_paramours_daisy",
-    "description": "You take an action to pluck one petal. While the count is even you add 1d4 to Persuasion checks and have Disadvantage on Stealth checks; while it is odd, the other way about. With its last petal gone, the daisy loses its magic.",
-    "summary": "Pluck a petal from the daisy.",
+    "description": "You take an action to pluck one petal, and the mood about you turns: with an even count left you are winning and easily noticed, with an odd count you are awkward and easily missed. The daisy is gone with its last petal.",
+    "summary": "Pluck a petal: the mood about you turns, from charming and noticed to awkward and overlooked, or back.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Paramour's Daisy. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {
         "standard": {

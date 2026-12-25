@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. Wondrous item, uncommon. It works while carried. Once until a Long Rest is one charge regained at dawn. A5E's d10 is the Narrator's to ask for: a check if they like (nat20-table DAT-12). The torn page's spell, any 1st-level spell of any class list, waits on New trades' spells and is narrated until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. Wondrous item, uncommon. It works while carried. Once until a Long Rest is one charge regained at dawn. A5E's d10 is the Narrator's to ask for: a check if they like (nat20-table DAT-12). The torn page's spell, any 1st-level spell of any class list, waits on New trades' spells and is not offered until then.",
     "item": {
         "id": "nat20_core::item.family_scrapbook",
         "name": "Family Scrapbook",
-        "description": "A leather scrapbook of old adventurers' campaigns. Leaf through it for a minute and you may find something that fits your situation, or only a useless fact. Rip out a tale and you can cast a 1st-level spell with it, and the book is plain from then on.",
+        "description": "A leather scrapbook of old adventurers' campaigns. Leaf through it for a minute and you may find something that fits your situation, or only a useless fact.",
         "weight": "3 lb",
         "value": "150 GP",
         "rarity": "uncommon",
@@ -15,7 +15,6 @@
     "kind": "carried",
     "effects": [],
     "actions": [
-        "nat20_core::action.item.consult_family_scrapbook",
-        "nat20_core::action.item.rip_family_scrapbook"
+        "nat20_core::action.item.consult_family_scrapbook"
     ]
 }

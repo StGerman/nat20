@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.inhale_plague_doctors_mask",
-    "description": "You take an action to breathe in the mask's fragrance. Until you finish a Long Rest you have Advantage on Medicine checks to treat one nonmagical disease of your choice. The mask becomes a mundane object.",
-    "summary": "Breathe in the mask's scent and recall its maker's lessons on one disease. The mask is plain after.",
+    "description": "You take an action to breathe in the mask's fragrance. The memories of the doctor who made it come to you: how they knew and treated one nonmagical disease of your choice, clear in your mind until you finish a Long Rest. The mask is used up.",
+    "summary": "Breathe in the mask's scent and recall its maker's lessons on one disease. The mask is used up.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Plague Doctor's Mask. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {
         "standard": {

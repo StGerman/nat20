@@ -1,5 +1,8 @@
 {
     "source": "Humour Realignment Transfiguration",
+    "at_will": [
+        "nat20_core::action.item.perform_humour_realignment"
+    ],
     "carried": {
         "Varies, common (cost 30 gp)": "nat20_core::item.humour_realignment_transfiguration: kind `carried`, rarity and value",
         "Using the magic requires a 5 minute ritual at the end of each long rest": "nat20_core::action.item.perform_humour_realignment: narrated, the Action stands for the ritual"

@@ -1,11 +1,14 @@
 {
     "source": "Tome of Triumphant Tavern Keeping",
+    "at_will": [
+        "nat20_core::action.item.read_tome_of_tavern_keeping"
+    ],
     "carried": {
         "Wondrous item, uncommon (cost 135 gp)": "nat20_core::item.tome_of_triumphant_tavern_keeping: kind `carried`, rarity and value",
         "After you spend 12 hours reading through the book's tales": "nat20_core::action.item.read_tome_of_tavern_keeping: narrated, the Action stands for the twelve hours"
     },
     "dropped": {
-        "whenever you are in a pub, inn, or tavern you gain advantage on Wisdom and Charisma checks made to influence the workers there": "the Narrator's: core's checks don't know who is a tavern worker",
-        "The tome then becomes a mundane object for 28 days before it regains its magic": "the Narrator's"
+        "whenever you are in a pub, inn, or tavern you gain advantage on Wisdom and Charisma checks made to influence the workers there": "not in core: its checks don't know who is a tavern worker",
+        "The tome then becomes a mundane object for 28 days before it regains its magic": "not in core: it counts no 28 days, so the book can be read again"
     }
 }

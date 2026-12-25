@@ -2,8 +2,9 @@
 //! registry: each Common and Uncommon magic item core takes from the A5E System
 //! Reference Document (CC-BY-4.0, see the fork's `NOTICE.md`; nat20-table
 //! decision 0152), on rules core already has (nat20-table DAT-12's batch B,
-//! ITM-17) or narrated (batch C, ITM-18; `a5e_narrated_magic_items.rs`), has its file in `items/a5e/`, with the A5ESRD's rarity, attunement and
-//! cost and the A5E notice in its `_comment`, and an account
+//! ITM-17) or narrated (batch C, ITM-18; `a5e_narrated_magic_items.rs`), has its
+//! file in `items/a5e/`, with the A5ESRD's rarity, attunement and cost and the
+//! A5E notice in its `_comment`, and an account
 //! (`tests/data/a5e-magic/<id>.test.json`) of what core carries and leaves out.
 //! A seed row core does not hold yet names the row that brings it, so the list
 //! only shrinks; a file in `items/a5e/` with no seed row fails too.
@@ -33,7 +34,7 @@ use nat20_core::{
         skill::Skill,
         time::TimeMode,
     },
-    engine::engine_state::EngineState,
+    engine::{engine_state::EngineState, event::EventKind},
     registry::registry::SpellsRegistry,
     systems,
     test_utils::{
@@ -1071,7 +1072,23 @@ fn the_box_of_bees_spends_all_three_charges_on_a_swarm_that_stings_for_1() {
     let fighter = scenario.entity("fighter");
     let gone =
         !systems::attunement::has_item(&scenario.engine_state.world, fighter, &ItemId::from(BOX));
-    assert!(gone || charges_left(&scenario, BOX) == 0);
+    let destroyed = scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .find_map(|event| match &event.kind {
+            EventKind::LastChargeRolled {
+                roll, destroyed, ..
+            } => {
+                assert_eq!(*destroyed, roll.total() <= 5);
+                Some(*destroyed)
+            }
+            _ => None,
+        })
+        .expect("the last charge rolls");
+    assert_eq!(gone, destroyed);
+    assert_eq!(charges_left(&scenario, BOX), if destroyed { 3 } else { 0 });
     scenario
         .probe("goblin")
         .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);

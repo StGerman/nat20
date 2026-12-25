@@ -7,6 +7,7 @@
     },
     "dropped": {
         "When you make an Arcana or History check, you can use an action to eat the scrap of text. If you do, you automatically succeed on the check": "not in core: a check's outcome is the engine's (Rule 4)",
-        "Curse. Eating the scrap of forbidden text draws the attention of an aberrant creature": "the Narrator's"
+        "Curse. Eating the scrap of forbidden text draws the attention of an aberrant creature": "as above: it is never eaten",
+        "You can wait until after making the check before deciding to eat the scrap of forbidden text, but you must decide before the Narrator says whether the roll succeeds or fails": "as above"
     }
 }

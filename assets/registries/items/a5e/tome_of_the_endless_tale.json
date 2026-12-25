@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.tome_of_the_endless_tale",
         "name": "Tome of the Endless Tale",
-        "description": "A book whose pages fill with a serial story made for whoever next touches it, an hour's gripping read. Spend all its charges and the tale is so absorbing it may hold its reader for an hour, blind to all but harm.",
+        "description": "A book whose pages fill with a serial story made for whoever next touches it, an hour's gripping read. Spend all its charges and the tale is so absorbing that its reader may look up an hour later.",
         "weight": "2 lb",
         "value": "50 GP",
         "rarity": "common",

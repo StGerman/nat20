@@ -1,7 +1,7 @@
 {
     "source": "Library Scarf",
     "carried": {
-        "Wondrous item, common (cost 50 gp)": "nat20_core::item.library_scarf: kind `cloak`, rarity and value",
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.library_scarf: kind `carried`, rarity and value",
         "When you use a bonus action to speak its command word and expend 1 charge, the scarf magically warms you for 2 hours": "nat20_core::action.item.warm_with_library_scarf: narrated, a Bonus Action and 1 charge",
         "The scarf has 3 charges and regains 1d3 charges each dawn. If you expend the last charge, roll a d20. On a result of 5 or less, the scarf loses its magic and becomes a mundane item": "charges: max 3, 1d3 regained at dawn, `last_charge_destroyed_on` 5"
     },

@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.legerdemain_gloves",
         "name": "Legerdemain Gloves",
-        "description": "A stage magician's pair of gloves. Wearing both, you can flick something no bigger than a dagger from one hand to the other. Give one glove to a friend within 120 feet and you can send such a thing into their hand, once, and the gloves crack and are plain after.",
+        "description": "A stage magician's pair of gloves. Wearing both, you can flick something no bigger than a dagger from one hand to the other. Give one glove to a friend within 120 feet and you can send such a thing into their hand, once, and the gloves dry and crack to nothing.",
         "weight": "1 oz",
         "value": "95 GP",
         "rarity": "common"

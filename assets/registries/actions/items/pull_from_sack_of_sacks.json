@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.item.pull_from_sack_of_sacks",
-    "description": "You pull a Medium sack out of the hand-sized one. In time, the little sack is found empty and becomes mundane.",
+    "description": "You pull a Medium sack out of the hand-sized one. One day the little sack will be found empty.",
     "summary": "Pull a full-sized sack out of the little one. One day there is none left.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Sack of Sacks. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Sack of Sacks. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [

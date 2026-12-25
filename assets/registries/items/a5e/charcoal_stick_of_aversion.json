@@ -10,7 +10,7 @@
         "charges": {
             "max": 2,
             "regain_at_dawn": "1",
-            "last_charge_destroyed_on": 20
+            "destroyed_with_last_charge": true
         }
     },
     "kind": "carried",

@@ -1,5 +1,8 @@
 {
     "source": "Legerdemain Gloves",
+    "at_will": [
+        "nat20_core::action.item.swap_with_legerdemain_gloves"
+    ],
     "carried": {
         "Wondrous item, common (cost 95 gp)": "nat20_core::item.legerdemain_gloves: kind `gloves`, rarity and value",
         "While wearing both of these gloves, once per minute you can teleport an item, up to the size of a dagger, from one hand to the other": "nat20_core::action.item.swap_with_legerdemain_gloves: narrated, a Bonus Action",

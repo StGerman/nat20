@@ -1,5 +1,8 @@
 {
     "source": "Sack of Sacks",
+    "at_will": [
+        "nat20_core::action.item.pull_from_sack_of_sacks"
+    ],
     "carried": {
         "Wondrous item, common (cost 55 gp)": "nat20_core::item.sack_of_sacks: kind `carried`, rarity and value",
         "Inside this hand-sized sack is a Medium sack": "nat20_core::action.item.pull_from_sack_of_sacks: narrated, the Action"

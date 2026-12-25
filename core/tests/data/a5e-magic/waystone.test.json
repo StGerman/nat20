@@ -1,11 +1,14 @@
 {
     "source": "Waystone",
+    "at_will": [
+        "nat20_core::action.item.call_waystone"
+    ],
     "carried": {
         "Wondrous item, common (cost 50 gp each)": "nat20_core::item.waystone: kind `carried`, rarity and the value of one stone",
         "While holding a waystone, you can use an action to speak the stone's command word, causing it to be drawn toward the nearest waystone within 5 miles": "nat20_core::action.item.call_waystone: narrated, the Action",
         "A waystone has 3 charges and regains 1 expended charge at dawn": "charges: max 3, 1 regained at dawn",
         "You can expend 1 charge to speak the stone's command word to increase an unlinked waystone's range to 25 miles": "nat20_core::action.item.call_waystone_far: narrated, the Action and 1 charge",
-        "If you expend the last charge, the waystone becomes a mundane object": "`last_charge_destroyed_on` 20 (always)"
+        "If you expend the last charge, the waystone becomes a mundane object": "`destroyed_with_last_charge`"
     },
     "dropped": {
         "When one or more waystones are kept in contact with each other for at least an hour, they become linked and magnetically attracted to each other for 7 days per hour the stones remained in contact": "the Narrator's"

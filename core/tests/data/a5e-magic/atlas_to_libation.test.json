@@ -4,7 +4,7 @@
         "Wondrous item, common (cost 35 gp)": "nat20_core::item.atlas_to_libation: kind `carried`, rarity and value",
         "As a bonus action, you can break the seal and unfurl the map": "nat20_core::action.item.unfurl_atlas_to_libation: narrated, a Bonus Action and the day's charge",
         "Once used in this way, the seal reforms and is usable again after 24 hours": "charges: max 1, regained at dawn",
-        "you can form a cylinder with the map and grasp it by the handle as an action": "nat20_core::action.item.pour_atlas_to_libation: narrated, the Action; `destroys_item`, as core holds a mundane object"
+        "you can form a cylinder with the map and grasp it by the handle as an action": "nat20_core::action.item.pour_atlas_to_libation: narrated, the Action; `destroys_item`: the tankard is not an item in the pack"
     },
     "dropped": {
         "the map fills in with accurate topography in a 1-mile radius around you": "narrated: the Narrator tells it",

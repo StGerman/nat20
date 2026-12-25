@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.marble_of_direction",
         "name": "Marble of Direction",
-        "description": "A child's lost marble. On a level floor it rolls with the air currents. Speak its word as you set it down and it rolls to the nearest way out of the room, and is a plain marble after.",
+        "description": "A child's lost marble. On a level floor it rolls with the air currents. Speak its word as you set it down and it rolls to the nearest way out of the room, and its magic is spent.",
         "weight": "1 oz",
         "value": "50 GP",
         "rarity": "common"

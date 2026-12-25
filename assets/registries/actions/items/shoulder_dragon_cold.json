@@ -25,7 +25,7 @@
     },
     "contexts": [
         {
-            "worn": "nat20_core::item.shoulder_dragon_brooch"
+            "item": "nat20_core::item.shoulder_dragon_brooch"
         }
     ],
     "resource_cost": {

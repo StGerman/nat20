@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Clockwork Calendar. Wondrous item, uncommon. It works while carried. The study check is the Narrator's to call. Smashing it for Haste waits on the Haste spell (New trades): until then it is narrated and the calendar is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Clockwork Calendar. Wondrous item, uncommon. It works while carried. The study check is the Narrator's to call. Smashing it for Haste waits on the Haste spell (New trades) and is not offered until then.",
     "item": {
         "id": "nat20_core::item.clockwork_calendar",
         "name": "Clockwork Calendar",
-        "description": "A foot-wide disk of interlocking gears carved with old Dwarvish runes. Once you work out how it runs, it shows the day of the year where you stand and the stars for any date and hour. Smashed, it gives you a moment of magical speed.",
+        "description": "A foot-wide disk of interlocking gears carved with old Dwarvish runes. Once you work out how it runs, it shows the day of the year where you stand and the stars for any date and hour.",
         "weight": "3 lb",
         "value": "150 GP",
         "rarity": "uncommon"
@@ -11,7 +11,6 @@
     "kind": "carried",
     "effects": [],
     "actions": [
-        "nat20_core::action.item.read_clockwork_calendar",
-        "nat20_core::action.item.smash_clockwork_calendar"
+        "nat20_core::action.item.read_clockwork_calendar"
     ]
 }

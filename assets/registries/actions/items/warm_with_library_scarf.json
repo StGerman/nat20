@@ -18,7 +18,7 @@
     },
     "contexts": [
         {
-            "worn": "nat20_core::item.library_scarf"
+            "item": "nat20_core::item.library_scarf"
         }
     ],
     "resource_cost": {

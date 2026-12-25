@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.fathomers_ring",
         "name": "Fathomer's Ring",
-        "description": "A ring that reeks of dredged sea muck. You know the depth of any water you can see. Once, it raises a sunken thing you know of, up to Huge, to the surface for an hour; then it is a plain ring.",
+        "description": "A ring that reeks of dredged sea muck. You know the depth of any water you can see. Once, it raises a sunken thing you know of, up to Huge, to the surface for an hour; then the ring is spent.",
         "weight": "1 oz",
         "value": "85 GP",
         "rarity": "common"

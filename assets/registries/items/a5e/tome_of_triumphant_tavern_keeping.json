@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tome of Triumphant Tavern Keeping. Wondrous item, uncommon. It works while carried. Core's checks don't know who works at a tavern, and counts no 28 days (nat20-table DAT-12), so the Advantage is the Narrator's.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tome of Triumphant Tavern Keeping. Wondrous item, uncommon. It works while carried. Core's checks don't know who works at a tavern, and counts no 28 days (nat20-table DAT-12), so the Advantage and the wait are left out: what the reader learned is told.",
     "item": {
         "id": "nat20_core::item.tome_of_triumphant_tavern_keeping",
         "name": "Tome of Triumphant Tavern Keeping",
-        "description": "Journals of revelry written by the people who served it. Read them through, twelve hours, and the staff of any pub, inn or tavern take to you; then the book rests 28 days.",
+        "description": "Journals of revelry written by the people who served it. Read them through, twelve hours, and you know how the staff of any pub, inn or tavern think and what they like to hear.",
         "weight": "3 lb",
         "value": "135 GP",
         "rarity": "uncommon"

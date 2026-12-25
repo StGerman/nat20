@@ -1,10 +1,13 @@
 {
     "source": "Hat of Grand Entrances",
+    "at_will": [
+        "nat20_core::action.item.herald_hat_of_grand_entrances"
+    ],
     "carried": {
         "Wondrous item, common (requires attunement; cost 35 gp)": "nat20_core::item.hat_of_grand_entrances: kind `headwear`, attunement, rarity and value",
-        "By speaking a command word, you can cause the figures to magically and loudly herald your arrival by trumpet blasts": "nat20_core::action.item.herald_hat_of_grand_entrances: narrated, a Bonus Action"
+        "By speaking a command word, you can cause the figures to magically and loudly herald your arrival by trumpet blasts": "nat20_core::action.item.herald_hat_of_grand_entrances: narrated, the Action (A5E names none)"
     },
     "dropped": {
-        "Once this hat has heralded an entrance it can't be used again for 10 minutes": "the Narrator's: core counts no 10 minutes"
+        "Once this hat has heralded an entrance it can't be used again for 10 minutes": "not in core: it counts no 10 minutes"
     }
 }
