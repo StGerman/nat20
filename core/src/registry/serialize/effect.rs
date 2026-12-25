@@ -1,5 +1,5 @@
 use crate::components::effects::swallow::{BarsApplierDefinition, SwallowDefinition};
-use hecs::Entity;
+use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{collections::HashMap, hash::Hash, sync::Arc};
@@ -397,63 +397,96 @@ pub struct TurnStartDamage {
 
 impl From<EffectDefinition> for Effect {
     fn from(definition: EffectDefinition) -> Self {
-        let effect_id = definition.id.clone();
+        let mut effect = Effect::new(
+            definition.id.clone(),
+            definition.kind.clone(),
+            definition.description.clone(),
+        );
+        definition.build_modifiers(&mut effect);
+        definition.build_size_and_form(&mut effect);
+        definition.build_attack_roll_hooks(&mut effect);
+        definition.build_saving_throw_hooks(&mut effect);
+        definition.build_skill_check_hooks(&mut effect);
+        definition.build_damage_hooks(&mut effect);
+        definition.build_action_hooks(&mut effect);
+        definition.build_turn_start_hooks(&mut effect);
+        definition.build_death_and_rest_hooks(&mut effect);
+        definition.build_speed_and_lifetime_hooks(&mut effect);
 
-        let mut effect = Effect::new(effect_id.clone(), definition.kind, definition.description);
         effect.replaces = definition.replaces;
         effect.children = definition.children;
         effect.stacking_policy = definition.stacking_policy;
-
         effect.actions = definition.actions;
         effect.end_conditions = definition.end_conditions;
+        effect.size = definition.size;
+        effect.form = definition.form;
+        effect.adhesive = definition.adhesive;
+        effect.turn_start_aura = definition.turn_start_aura;
+        effect.initiative_aura = definition.initiative_aura;
+        effect.attack_rider = definition.attack_rider;
+        effect.undead_fortitude = definition.undead_fortitude;
+        effect.swarm = definition.swarm;
+        effect.cant_regain_hit_points = definition.cant_regain_hit_points;
+        effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
+        effect.ends_on_spell_healing = definition.ends_on_spell_healing;
+        effect.requires_children = definition.requires_children;
+        effect.requires = definition.requires;
+        effect.death_action = definition.death_action;
+        effect.lasts_until_ended = definition.lasts_until_ended;
+        effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
+        effect.sees_invisible = definition.sees_invisible;
+        effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
+        effect.held_die = definition.held_die;
+        effect.swallow = definition.swallow;
+        effect.bars_applier = definition.bars_applier;
+        effect.shares_applier_damage = definition.shares_applier_damage;
+        effect.web = definition.web;
+        effect.condition_immunities = definition.condition_immunities;
+        effect.second_failure = definition.second_failure;
 
-        // 1. Simple persistent modifiers
-        // Build on_apply from all modifiers
-        {
-            let effect_id = effect_id.clone();
-            let modifiers = definition.modifiers.clone();
-            if !modifiers.is_empty() {
-                effect.on_apply = Some(Arc::new(
-                    move |engine_state: &mut EngineState,
-                          entity: Entity,
-                          context: Option<&ActionContext>| {
-                        for modifier in &modifiers {
-                            modifier.evaluate(
-                                engine_state,
-                                entity,
-                                &effect_id,
-                                EffectPhase::Apply,
-                                context,
-                            );
-                        }
-                    },
-                ));
-            }
+        effect
+    }
+}
+
+/// The scripted and built-in hooks of an effect, one kind at a time
+impl EffectDefinition {
+    /// The persistent modifiers, evaluated on apply and taken back on unapply
+    fn build_modifiers(&self, effect: &mut Effect) {
+        if self.modifiers.is_empty() {
+            return;
         }
+        let effect_id = self.id.clone();
+        let modifiers = self.modifiers.clone();
+        effect.on_apply = Some(Arc::new(
+            move |engine_state: &mut EngineState,
+                  entity: Entity,
+                  context: Option<&ActionContext>| {
+                for modifier in &modifiers {
+                    modifier.evaluate(
+                        engine_state,
+                        entity,
+                        &effect_id,
+                        EffectPhase::Apply,
+                        context,
+                    );
+                }
+            },
+        ));
+        let effect_id = self.id.clone();
+        let modifiers = self.modifiers.clone();
+        effect.on_unapply = Some(Arc::new(
+            move |engine_state: &mut EngineState, entity: Entity| {
+                for modifier in &modifiers {
+                    modifier.evaluate(engine_state, entity, &effect_id, EffectPhase::Unapply, None);
+                }
+            },
+        ));
+    }
 
-        // Build on_unapply from the *same* modifiers, but different phase
-        {
-            let effect_id = effect_id.clone();
-            let modifiers_for_unapply = definition.modifiers;
-            if !modifiers_for_unapply.is_empty() {
-                effect.on_unapply = Some(Arc::new(
-                    move |engine_state: &mut EngineState, entity: Entity| {
-                        for modifier in &modifiers_for_unapply {
-                            modifier.evaluate(
-                                engine_state,
-                                entity,
-                                &effect_id,
-                                EffectPhase::Unapply,
-                                None,
-                            );
-                        }
-                    },
-                ));
-            }
-        }
-
+    /// The form's size and the beast's form, both given back on unapply
+    fn build_size_and_form(&self, effect: &mut Effect) {
         // A form's size: set on apply, the true size given back on unapply
-        if let Some(size) = definition.size.clone() {
+        if let Some(size) = self.size.clone() {
             let inner = effect.on_apply.take();
             effect.on_apply = Some(Arc::new(
                 move |engine_state: &mut EngineState,
@@ -475,11 +508,10 @@ impl From<EffectDefinition> for Effect {
                 },
             ));
         }
-        effect.size = definition.size;
 
         // A beast's form: taken on apply, the creature itself again on unapply
-        if let Some(beast) = definition.form.clone() {
-            let form_effect = effect_id.clone();
+        if let Some(beast) = self.form.clone() {
+            let form_effect = self.id.clone();
             let inner = effect.on_apply.take();
             effect.on_apply = Some(Arc::new(
                 move |engine_state: &mut EngineState,
@@ -496,7 +528,7 @@ impl From<EffectDefinition> for Effect {
                     );
                 },
             ));
-            let form_effect = effect_id.clone();
+            let form_effect = self.id.clone();
             let inner = effect.on_unapply.take();
             effect.on_unapply = Some(Arc::new(
                 move |engine_state: &mut EngineState, entity: Entity| {
@@ -511,107 +543,109 @@ impl From<EffectDefinition> for Effect {
                 },
             ));
         }
-        effect.form = definition.form.clone();
-        effect.adhesive = definition.adhesive.clone();
-        effect.turn_start_aura = definition.turn_start_aura.clone();
-        effect.initiative_aura = definition.initiative_aura.clone();
+    }
 
-        // 2. Hook-based modifiers
-        // Build the scripted d20 check hooks, fanning out over all keys when
-        // no filter is given
-        {
-            for def in &definition.on_attack_roll {
-                let (sources, hooks): (Vec<AttackSource>, _) = match def {
-                    AttackRollHookDefinition::Script { script, source } => (
-                        source.iter().map(|source| source.source).collect(),
-                        build_d20_check_hooks(script),
-                    ),
-                    AttackRollHookDefinition::Modifier {
-                        modifier,
-                        sources,
-                        while_state,
-                    } => (
-                        sources.iter().map(|source| source.source).collect(),
-                        build_d20_modifier_hooks(modifier, *while_state, None, &effect_id),
-                    ),
-                };
-                let sources = if sources.is_empty() {
-                    AttackSource::all().to_vec()
-                } else {
-                    sources
-                };
-                for source in sources {
-                    insert_d20_check_hooks(&mut effect.on_attack_roll, source, hooks.clone());
-                }
-            }
-
-            for def in &definition.on_saving_throw {
-                let (kind, hooks) = match def {
-                    SavingThrowHookDefinition::Script { script, kind } => {
-                        (kind, build_d20_check_hooks(script))
-                    }
-                    SavingThrowHookDefinition::Modifier {
-                        modifier,
-                        kind,
-                        while_state,
-                        against,
-                    } => (
-                        kind,
-                        build_d20_modifier_hooks(modifier, *while_state, *against, &effect_id),
-                    ),
-                    SavingThrowHookDefinition::MinimumRoll { minimum_roll, kind } => {
-                        let face = *minimum_roll;
-                        (
-                            kind,
-                            D20CheckHooks {
-                                ability_hook: Arc::new(|_, _, _| None),
-                                check_hook: Arc::new(|_, _, _| {}),
-                                result_hook: Arc::new(move |_, _, result| {
-                                    result.raise_roll_to(face);
-                                }),
-                            },
-                        )
-                    }
-                };
-                let kinds = match kind {
-                    Some(kind) => vec![*kind],
-                    None => SavingThrowKind::iter().collect(),
-                };
-                for kind in kinds {
-                    insert_d20_check_hooks(&mut effect.on_saving_throw, kind, hooks.clone());
-                }
-            }
-
-            for def in &definition.on_skill_check {
-                let skills = match &def.skill {
-                    Some(skill) => vec![*skill],
-                    None => Skill::iter().collect(),
-                };
-                let hooks = build_d20_check_hooks(&def.script);
-                for skill in skills {
-                    insert_d20_check_hooks(&mut effect.on_skill_check, skill, hooks.clone());
-                }
+    /// The attack roll hooks, on every source when none is given
+    fn build_attack_roll_hooks(&self, effect: &mut Effect) {
+        for def in &self.on_attack_roll {
+            let (sources, hooks): (Vec<AttackSource>, _) = match def {
+                AttackRollHookDefinition::Script { script, source } => (
+                    source.iter().map(|source| source.source).collect(),
+                    build_d20_check_hooks(script),
+                ),
+                AttackRollHookDefinition::Modifier {
+                    modifier,
+                    sources,
+                    while_state,
+                } => (
+                    sources.iter().map(|source| source.source).collect(),
+                    build_d20_modifier_hooks(modifier, *while_state, None, &self.id),
+                ),
+            };
+            let sources = if sources.is_empty() {
+                AttackSource::all().to_vec()
+            } else {
+                sources
+            };
+            for source in sources {
+                insert_d20_check_hooks(&mut effect.on_attack_roll, source, hooks.clone());
             }
         }
+    }
 
+    /// The saving throw hooks, on every kind when none is given
+    fn build_saving_throw_hooks(&self, effect: &mut Effect) {
+        for def in &self.on_saving_throw {
+            let (kind, hooks) = match def {
+                SavingThrowHookDefinition::Script { script, kind } => {
+                    (kind, build_d20_check_hooks(script))
+                }
+                SavingThrowHookDefinition::Modifier {
+                    modifier,
+                    kind,
+                    while_state,
+                    against,
+                } => (
+                    kind,
+                    build_d20_modifier_hooks(modifier, *while_state, *against, &self.id),
+                ),
+                SavingThrowHookDefinition::MinimumRoll { minimum_roll, kind } => {
+                    let face = *minimum_roll;
+                    (
+                        kind,
+                        D20CheckHooks {
+                            ability_hook: Arc::new(|_, _, _| None),
+                            check_hook: Arc::new(|_, _, _| {}),
+                            result_hook: Arc::new(move |_, _, result| {
+                                result.raise_roll_to(face);
+                            }),
+                        },
+                    )
+                }
+            };
+            let kinds = match kind {
+                Some(kind) => vec![*kind],
+                None => SavingThrowKind::iter().collect(),
+            };
+            for kind in kinds {
+                insert_d20_check_hooks(&mut effect.on_saving_throw, kind, hooks.clone());
+            }
+        }
+    }
+
+    /// The ability check hooks, on every skill when none is given
+    fn build_skill_check_hooks(&self, effect: &mut Effect) {
+        for def in &self.on_skill_check {
+            let skills = match &def.skill {
+                Some(skill) => vec![*skill],
+                None => Skill::iter().collect(),
+            };
+            let hooks = build_d20_check_hooks(&def.script);
+            for skill in skills {
+                insert_d20_check_hooks(&mut effect.on_skill_check, skill, hooks.clone());
+            }
+        }
+    }
+
+    /// The hooks around a hit: being attacked, damage dealt, healed and taken, Armor Class
+    fn build_damage_hooks(&self, effect: &mut Effect) {
         // Build on_attacked hooks
         {
-            if !definition.on_attacked.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_attacked, &effect_id);
+            if !self.on_attacked.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_attacked, &self.id);
                 effect.on_attacked = Some(AttackedHookDefinition::combine_hooks(hooks));
             }
         }
 
         // Build pre_damage_roll hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.pre_damage_roll, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.pre_damage_roll, &self.id);
             // An attack rider's damage (the Elk's charge: "an extra 3 (1d6)
             // Bludgeoning damage")
             hooks.extend(
-                definition
-                    .attack_rider
+                self.attack_rider
                     .as_ref()
-                    .and_then(|rider| rider.pre_damage_roll(&effect_id)),
+                    .and_then(|rider| rider.pre_damage_roll(&self.id)),
             );
             if !hooks.is_empty() {
                 effect.pre_damage_roll = Some(DamageRollHookDefinition::combine_hooks(hooks));
@@ -620,8 +654,8 @@ impl From<EffectDefinition> for Effect {
 
         // Build post_damage_roll hooks
         {
-            if !definition.post_damage_roll.is_empty() {
-                let hooks = collect_effect_hooks(&definition.post_damage_roll, &effect_id);
+            if !self.post_damage_roll.is_empty() {
+                let hooks = collect_effect_hooks(&self.post_damage_roll, &self.id);
                 effect.post_damage_roll =
                     Some(DamageRollResultHookDefinition::combine_hooks(hooks));
             }
@@ -629,8 +663,8 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_damage_on_failure hooks
         {
-            if !definition.on_damage_on_failure.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_damage_on_failure, &effect_id);
+            if !self.on_damage_on_failure.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_damage_on_failure, &self.id);
                 effect.on_damage_on_failure =
                     Some(DamageOnFailureHookDefinition::combine_hooks(hooks));
             }
@@ -638,24 +672,24 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_healing hooks
         {
-            if !definition.on_healing.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_healing, &effect_id);
+            if !self.on_healing.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_healing, &self.id);
                 effect.on_healing = Some(HealingHookDefinition::combine_hooks(hooks));
             }
         }
 
         // Build pre_damage_taken hooks
         {
-            if !definition.pre_damage_mitigation.is_empty() {
-                let hooks = collect_effect_hooks(&definition.pre_damage_mitigation, &effect_id);
+            if !self.pre_damage_mitigation.is_empty() {
+                let hooks = collect_effect_hooks(&self.pre_damage_mitigation, &self.id);
                 effect.pre_damage_mitigation =
                     Some(PreDamageMitigationHookDefinition::combine_hooks(hooks));
             }
         }
         // Build post_damage_mitigation hooks
         {
-            if !definition.post_damage_mitigation.is_empty() {
-                let hooks = collect_effect_hooks(&definition.post_damage_mitigation, &effect_id);
+            if !self.post_damage_mitigation.is_empty() {
+                let hooks = collect_effect_hooks(&self.post_damage_mitigation, &self.id);
                 effect.post_damage_mitigation =
                     Some(PostDamageMitigationHookDefinition::combine_hooks(hooks));
             }
@@ -663,29 +697,29 @@ impl From<EffectDefinition> for Effect {
 
         // Build armor class hooks
         {
-            if !definition.on_armor_class.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_armor_class, &effect_id);
+            if !self.on_armor_class.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_armor_class, &self.id);
                 effect.on_armor_class = Some(ArmorClassHookDefinition::combine_hooks(hooks));
             }
         }
+    }
 
+    /// The hooks around an action: its cost, whether it can be used, itself and its result
+    fn build_action_hooks(&self, effect: &mut Effect) {
         // A Multiattack over named attacks runs after the scripted hooks of the same kind
-        let multiattack = definition
+        let multiattack = self
             .multiattack
             .as_ref()
-            .map(|multiattack| multiattack.hooks(&effect_id));
-        let rampage = definition
-            .rampage
-            .as_ref()
-            .map(|rampage| rampage.hooks(&effect_id));
-        let follow_up = definition
+            .map(|multiattack| multiattack.hooks(&self.id));
+        let rampage = self.rampage.as_ref().map(|rampage| rampage.hooks(&self.id));
+        let follow_up = self
             .attack_rider
             .as_ref()
-            .and_then(|rider| rider.follow_up_hooks(&effect_id));
+            .and_then(|rider| rider.follow_up_hooks(&self.id));
 
         // Build resource cost hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.on_resource_cost, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.on_resource_cost, &self.id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_resource_cost.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_resource_cost.clone()));
             hooks.extend(follow_up.as_ref().map(|f| f.on_resource_cost.clone()));
@@ -696,7 +730,7 @@ impl From<EffectDefinition> for Effect {
 
         // Build action usability hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.on_action_usability, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.on_action_usability, &self.id);
             hooks.extend(rampage.as_ref().map(|r| r.on_action_usability.clone()));
             if !hooks.is_empty() {
                 effect.on_action_usability =
@@ -706,7 +740,7 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_action hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.on_action, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.on_action, &self.id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_action.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_action.clone()));
             hooks.extend(follow_up.as_ref().map(|f| f.on_action.clone()));
@@ -717,89 +751,50 @@ impl From<EffectDefinition> for Effect {
 
         // Build on_action_result hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.on_action_result, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.on_action_result, &self.id);
             hooks.extend(
-                definition
-                    .attack_rider
+                self.attack_rider
                     .as_ref()
-                    .map(|rider| rider.on_action_result(&effect_id)),
+                    .map(|rider| rider.on_action_result(&self.id)),
             );
             hooks.extend(
-                definition
-                    .action_rider
+                self.action_rider
                     .as_ref()
-                    .map(|rider| rider.on_action_result(&effect_id)),
+                    .map(|rider| rider.on_action_result(&self.id)),
             );
             hooks.extend(rampage.as_ref().map(|r| r.on_action_result.clone()));
-            effect.attack_rider = definition.attack_rider.clone();
-            effect.undead_fortitude = definition.undead_fortitude.clone();
-            effect.swarm = definition.swarm;
-            effect.cant_regain_hit_points = definition.cant_regain_hit_points;
-            effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
-            effect.ends_on_spell_healing = definition.ends_on_spell_healing;
-            effect.requires_children = definition.requires_children;
-            effect.requires = definition.requires.clone();
             if !hooks.is_empty() {
                 effect.on_action_result = Some(ActionResultHookDefinition::combine_hooks(hooks));
             }
         }
+    }
 
-        // Build pre_death hooks
-        {
-            if !definition.pre_death.is_empty() {
-                let hooks = collect_effect_hooks(&definition.pre_death, &effect_id);
-                effect.pre_death = Some(PreDeathHookDefinition::combine_hooks(hooks));
-            }
-        }
-
-        // Build on_death hooks
-        {
-            let mut hooks = collect_effect_hooks(&definition.on_death, &effect_id);
-            hooks.extend(
-                definition
-                    .death_action
-                    .clone()
-                    .map(crate::components::effects::death_action::on_death),
-            );
-            effect.death_action = definition.death_action.clone();
-            effect.lasts_until_ended = definition.lasts_until_ended;
-            effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
-            effect.sees_invisible = definition.sees_invisible;
-            effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
-            effect.held_die = definition.held_die;
-            effect.swallow = definition.swallow.clone();
-            effect.bars_applier = definition.bars_applier.clone();
-            effect.shares_applier_damage = definition.shares_applier_damage;
-            effect.web = definition.web.clone();
-            effect.condition_immunities = definition.condition_immunities.clone();
-            effect.second_failure = definition.second_failure.clone();
-            if !hooks.is_empty() {
-                effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
-            }
-        }
-
-        // Build on_rest hooks
-        {
-            if !definition.on_rest.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_rest, &effect_id);
-                effect.on_rest = Some(RestHookDefinition::combine_hooks(hooks));
-            }
-        }
+    fn build_turn_start_hooks(&self, effect: &mut Effect) {
+        // A Multiattack over named attacks runs after the scripted hooks of the same kind
+        let multiattack = self
+            .multiattack
+            .as_ref()
+            .map(|multiattack| multiattack.hooks(&self.id));
+        let rampage = self.rampage.as_ref().map(|rampage| rampage.hooks(&self.id));
+        let follow_up = self
+            .attack_rider
+            .as_ref()
+            .and_then(|rider| rider.follow_up_hooks(&self.id));
 
         // Build on_turn_start hooks
         {
-            let mut hooks = collect_effect_hooks(&definition.on_turn_start, &effect_id);
+            let mut hooks = collect_effect_hooks(&self.on_turn_start, &self.id);
             hooks.extend(multiattack.as_ref().map(|m| m.on_turn_start.clone()));
             hooks.extend(rampage.as_ref().map(|r| r.on_turn_start.clone()));
             hooks.extend(follow_up.as_ref().map(|f| f.on_turn_start.clone()));
-            if let Some(dice) = definition.hit_point_loss_at_turn_start {
+            if let Some(dice) = self.hit_point_loss_at_turn_start {
                 let hook: TurnStartHook = Arc::new(move |engine_state, entity| {
                     systems::health::lose_rolled_hit_points(engine_state, entity, &dice);
                 });
                 hooks.push(hook);
             }
-            if let Some(damage) = definition.damage_at_turn_start {
-                let source = ModifierSource::Effect(effect_id.clone());
+            if let Some(damage) = self.damage_at_turn_start {
+                let source = ModifierSource::Effect(self.id.clone());
                 let hook: TurnStartHook = Arc::new(move |engine_state, entity| {
                     systems::health::take_rolled_damage(
                         engine_state,
@@ -816,25 +811,56 @@ impl From<EffectDefinition> for Effect {
                 effect.on_turn_start = Some(TurnStartHookDefinition::combine_hooks(hooks));
             }
         }
+    }
 
+    fn build_death_and_rest_hooks(&self, effect: &mut Effect) {
+        // Build pre_death hooks
+        {
+            if !self.pre_death.is_empty() {
+                let hooks = collect_effect_hooks(&self.pre_death, &self.id);
+                effect.pre_death = Some(PreDeathHookDefinition::combine_hooks(hooks));
+            }
+        }
+
+        // Build on_death hooks
+        {
+            let mut hooks = collect_effect_hooks(&self.on_death, &self.id);
+            hooks.extend(
+                self.death_action
+                    .clone()
+                    .map(crate::components::effects::death_action::on_death),
+            );
+            if !hooks.is_empty() {
+                effect.on_death = Some(DeathHookDefinition::combine_hooks(hooks));
+            }
+        }
+
+        // Build on_rest hooks
+        {
+            if !self.on_rest.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_rest, &self.id);
+                effect.on_rest = Some(RestHookDefinition::combine_hooks(hooks));
+            }
+        }
+    }
+
+    fn build_speed_and_lifetime_hooks(&self, effect: &mut Effect) {
         // Build speed hooks
         {
-            if !definition.on_speed.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_speed, &effect_id);
+            if !self.on_speed.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_speed, &self.id);
                 effect.on_speed = Some(SpeedHookDefinition::combine_hooks(hooks));
             }
         }
 
         // Build effect lifetime hooks
         {
-            if !definition.on_effect_lifetime.is_empty() {
-                let hooks = collect_effect_hooks(&definition.on_effect_lifetime, &effect_id);
+            if !self.on_effect_lifetime.is_empty() {
+                let hooks = collect_effect_hooks(&self.on_effect_lifetime, &self.id);
                 effect.on_effect_lifetime =
                     Some(EffectLifetimeHookDefinition::combine_hooks(hooks));
             }
         }
-
-        effect
     }
 }
 
@@ -939,6 +965,14 @@ pub enum EffectPhase {
     Unapply,
 }
 
+/// What an effect modifier is evaluated for: the creature, the effect that brings it, and
+/// whether it is put on or taken off
+struct ModifierChange {
+    entity: Entity,
+    source: ModifierSource,
+    phase: EffectPhase,
+}
+
 impl EffectModifier {
     pub fn evaluate(
         &self,
@@ -948,146 +982,49 @@ impl EffectModifier {
         phase: EffectPhase,
         context: Option<&ActionContext>,
     ) {
-        let source = ModifierSource::Effect(effect_id.clone());
+        let change = ModifierChange {
+            entity,
+            source: ModifierSource::Effect(effect_id.clone()),
+            phase,
+        };
+        let world = &mut engine_state.world;
         match self {
             EffectModifier::Ability { ability: modifier } => {
-                let abilities = systems::helpers::get_component_mut::<AbilityScoreMap>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                match (phase, modifier.floor) {
-                    (EffectPhase::Apply, Some(score)) => {
-                        abilities.add_floor(&modifier.ability, source, score);
-                    }
-                    (EffectPhase::Apply, None) => {
-                        abilities.add_modifier(&modifier.ability, source, modifier.delta);
-                    }
-                    (EffectPhase::Unapply, Some(_)) => {
-                        abilities.remove_floor(&modifier.ability, &source);
-                    }
-                    (EffectPhase::Unapply, None) => {
-                        abilities.remove_modifier(&modifier.ability, &source);
-                    }
-                }
+                Self::evaluate_ability(modifier, world, change);
             }
 
             EffectModifier::Skill { skill: modifier } => {
-                let skills = systems::helpers::get_component_mut::<SkillSet>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                Self::apply_d20_check_modifier(&mut *skills, modifier, source, phase);
+                Self::evaluate_skill(modifier, world, change);
             }
 
             EffectModifier::SavingThrow {
                 saving_throw: modifier,
             } => {
-                let saves = systems::helpers::get_component_mut::<SavingThrowSet>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                Self::apply_d20_check_modifier(&mut *saves, modifier, source, phase);
+                Self::evaluate_saving_throw(modifier, world, change);
             }
 
             EffectModifier::AttackRoll {
                 attack_roll_source: attack_source,
                 attack_roll_modifier: modifier,
             } => {
-                let sources = match attack_source {
-                    // Specific source means only apply to that source's attack rolls
-                    Some(attack_source) => vec![attack_source.source],
-                    // No source means all attack rolls
-                    None => AttackSource::all().to_vec(),
-                };
-
-                for attack_source in sources {
-                    match attack_source {
-                        AttackSource::Weapon(weapon_kind) => {
-                            let loadout = systems::helpers::get_component_mut::<Loadout>(
-                                &mut engine_state.world,
-                                entity,
-                            );
-                            Self::apply_attack_roll_modifier(
-                                loadout.attack_roll_template_mut(&weapon_kind),
-                                modifier,
-                                &source,
-                                phase,
-                            );
-                        }
-
-                        AttackSource::Spell => {
-                            let spellbook = systems::helpers::get_component_mut::<Spellbook>(
-                                &mut engine_state.world,
-                                entity,
-                            );
-                            Self::apply_attack_roll_modifier(
-                                spellbook.attack_roll_template_mut(),
-                                modifier,
-                                &source,
-                                phase,
-                            );
-                        }
-                    }
-                }
+                Self::evaluate_attack_roll(attack_source, modifier, world, change);
             }
 
             EffectModifier::DamageResistance {
                 resistance: modifier,
             } => {
-                let res = systems::helpers::get_component_mut::<DamageResistances>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                let mitigation_effect = DamageMitigationEffect {
-                    source: source.clone(),
-                    operation: modifier.operation.clone(),
-                };
-                match phase {
-                    EffectPhase::Apply => {
-                        res.add_effect(modifier.damage_type, mitigation_effect);
-                    }
-                    EffectPhase::Unapply => {
-                        res.remove_effect(modifier.damage_type, &mitigation_effect);
-                    }
-                }
+                Self::evaluate_damage_resistance(modifier, world, change);
             }
 
             EffectModifier::AlwaysPrepared {
                 always_prepared,
                 always_prepared_for,
             } => {
-                let class = ClassAndSubclass {
-                    class: always_prepared_for.clone(),
-                    subclass: None,
-                };
-                if let Some(state) = systems::helpers::get_component_mut::<Spellbook>(
-                    &mut engine_state.world,
-                    entity,
-                )
-                .class_state_mut(&class)
-                {
-                    let prepared = &mut state.selections.always_prepared;
-                    for spell in always_prepared {
-                        match phase {
-                            EffectPhase::Apply => prepared.insert(spell.clone()),
-                            EffectPhase::Unapply => prepared.remove(spell),
-                        };
-                    }
-                }
+                Self::evaluate_always_prepared(always_prepared, always_prepared_for, world, change);
             }
 
             EffectModifier::SpellSaveDc { spell_save_dc } => {
-                let spellbook = systems::helpers::get_component_mut::<Spellbook>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                let modifiers = spellbook.saving_throw_modifiers_mut();
-                match phase {
-                    EffectPhase::Apply => modifiers.add_modifier(source, *spell_save_dc),
-                    EffectPhase::Unapply => {
-                        modifiers.remove_modifier(&source);
-                    }
-                }
+                Self::evaluate_spell_save_dc(spell_save_dc, world, change);
             }
 
             EffectModifier::Resource {
@@ -1095,262 +1032,523 @@ impl EffectModifier {
                 amount,
                 disable,
             } => {
-                let resources = systems::helpers::get_component_mut::<ResourceMap>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                match phase {
-                    EffectPhase::Apply => {
-                        if let Some(amount) = amount {
-                            resources
-                                .add(
-                                    resource.clone(),
-                                    ResourceBudgetKind::from_amount(amount, source.clone()),
-                                    &ResourceMergePolicy::add_all(),
-                                )
-                                .expect(&format!(
-                                    "Failed to add resource {} to entity {:?} from source {}",
-                                    resource, entity, source
-                                ));
-                        }
-                        if *disable {
-                            resources.disable_resource(resource, source.clone());
-                        }
-                    }
-                    EffectPhase::Unapply => {
-                        resources.remove_uses(resource, &source).expect(&format!(
-                            "Failed to remove uses of resource {} from entity {:?} from source {}",
-                            resource, entity, source
-                        ));
-                        if *disable {
-                            resources.enable_resource(resource, &source);
-                        }
-                    }
-                }
+                Self::evaluate_resource(resource, amount, disable, world, change);
             }
 
             EffectModifier::Speed { speed: modifier } => {
-                let speed =
-                    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity);
-                match phase {
-                    EffectPhase::Apply => match &modifier.modifier {
-                        SpeedModifier::Flat(bonus) => {
-                            speed.add_flat_modifier(
-                                source,
-                                bonus.evaluate_without_variables().unwrap().value,
-                            );
-                        }
-                        SpeedModifier::Multiplier(multiplier) => {
-                            speed.add_multiplier(source, *multiplier);
-                        }
-                    },
-                    EffectPhase::Unapply => match modifier.modifier {
-                        SpeedModifier::Flat(_) => {
-                            speed.remove_flat_modifier(&source);
-                        }
-                        SpeedModifier::Multiplier(_) => {
-                            speed.remove_multiplier(&source);
-                        }
-                    },
-                }
+                Self::evaluate_speed(modifier, world, change);
             }
 
             EffectModifier::FreeMovement { free_movement } => {
-                let speed =
-                    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity);
-                match phase {
-                    EffectPhase::Apply => {
-                        speed.add_free_movement_multiplier(source, *free_movement);
-                    }
-                    EffectPhase::Unapply => {
-                        speed.remove_free_movement_multiplier(&source);
-                    }
-                }
+                Self::evaluate_free_movement(free_movement, world, change);
             }
 
             EffectModifier::ExtraMovement { extra_movement } => {
-                let speed =
-                    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, entity);
-                match phase {
-                    EffectPhase::Apply => speed.add_extra_movement(source, *extra_movement),
-                    EffectPhase::Unapply => speed.remove_extra_movement(&source),
-                }
+                Self::evaluate_extra_movement(extra_movement, world, change);
             }
 
             EffectModifier::TemporaryHitPoints {
                 temporary_hit_points,
             } => {
-                if let Some(context) = context {
-                    let amount =
-                        (temporary_hit_points.function)(&mut engine_state.world, entity, context)
-                            .evaluate()
-                            .total() as u32;
-                    let source = ModifierSource::Effect(effect_id.clone());
-                    match phase {
-                        // A swarm gains no Temporary Hit Points
-                        EffectPhase::Apply
-                            if !systems::swarm::is_swarm(&engine_state.world, entity) =>
-                        {
-                            let hit_points = systems::helpers::get_component_mut::<HitPoints>(
-                                &mut engine_state.world,
-                                entity,
-                            );
-                            hit_points.set_temp(TemporaryHitPoints::new(amount, &source));
-                        }
-                        EffectPhase::Apply => {}
-                        EffectPhase::Unapply => {
-                            let hit_points = systems::helpers::get_component_mut::<HitPoints>(
-                                &mut engine_state.world,
-                                entity,
-                            );
-                            hit_points.clear_temp(&source);
-                        }
-                    }
-                }
+                Self::evaluate_temporary_hit_points(temporary_hit_points, context, world, change);
             }
 
-            EffectModifier::HitPointMaximum { hit_point_maximum } => match phase {
-                EffectPhase::Apply => {
-                    if let Some(context) = context {
-                        let amount =
-                            (hit_point_maximum.function)(&mut engine_state.world, entity, context)
-                                .evaluate()
-                                .total()
-                                .max(0) as u32;
-                        systems::helpers::get_component_mut::<HitPoints>(
-                            &mut engine_state.world,
-                            entity,
-                        )
-                        .add_max_bonus(&source, amount);
-                        systems::health::heal(&mut engine_state.world, entity, amount);
-                    }
-                }
-                EffectPhase::Unapply => {
-                    systems::helpers::get_component_mut::<HitPoints>(
-                        &mut engine_state.world,
-                        entity,
-                    )
-                    .remove_max_bonus(&source);
-                }
-            },
+            EffectModifier::HitPointMaximum { hit_point_maximum } => {
+                Self::evaluate_hit_point_maximum(hit_point_maximum, context, world, change);
+            }
 
             EffectModifier::Light { light } => {
-                if engine_state.world.get::<&LightSources>(entity).is_err() {
-                    let _ = engine_state
-                        .world
-                        .insert_one(entity, LightSources::default());
-                }
-                let sources = systems::helpers::get_component_mut::<LightSources>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                match phase {
-                    EffectPhase::Apply => sources.add(source.clone(), *light),
-                    EffectPhase::Unapply => sources.remove(&source),
-                }
+                Self::evaluate_light(light, world, change);
             }
 
             EffectModifier::Darkvision { darkvision_feet } => {
-                if engine_state.world.get::<&Darkvision>(entity).is_err() {
-                    let _ = engine_state.world.insert_one(entity, Darkvision::default());
-                }
-                let darkvision = systems::helpers::get_component_mut::<Darkvision>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                match phase {
-                    EffectPhase::Apply => darkvision.add(source.clone(), *darkvision_feet),
-                    EffectPhase::Unapply => darkvision.remove(&source),
-                }
+                Self::evaluate_darkvision(darkvision_feet, world, change);
             }
 
             EffectModifier::DoubleHitPointDiceHealing {
                 double_hit_point_dice_healing,
             } => {
-                if *double_hit_point_dice_healing
-                    && let Ok(mut dice) = engine_state.world.get::<&mut HitPointDice>(entity)
-                {
-                    match phase {
-                        EffectPhase::Apply => dice.add_doubling(source.clone()),
-                        EffectPhase::Unapply => dice.remove_doubling(&source),
-                    }
-                }
+                Self::evaluate_double_healing(double_hit_point_dice_healing, world, change);
             }
 
             EffectModifier::WeaponProficiency { weapon_proficiency } => {
-                if engine_state
-                    .world
-                    .get::<&WeaponItemProficiencyMap>(entity)
-                    .is_err()
-                {
-                    let _ = engine_state
-                        .world
-                        .insert_one(entity, WeaponItemProficiencyMap::default());
-                }
-                let proficiencies = systems::helpers::get_component_mut::<WeaponItemProficiencyMap>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                for weapon in weapon_proficiency {
-                    match phase {
-                        EffectPhase::Apply => {
-                            proficiencies.set_proficient(weapon.clone(), source.clone())
-                        }
-                        EffectPhase::Unapply => proficiencies.remove_proficient(weapon, &source),
-                    }
-                }
+                Self::evaluate_weapon_proficiency(weapon_proficiency, world, change);
             }
 
             EffectModifier::HitPointsPerLevel {
                 hit_points_per_level,
             } => {
-                let max_before =
-                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
-                {
-                    let mut hit_points = systems::helpers::get_component_mut::<HitPoints>(
-                        &mut engine_state.world,
-                        entity,
-                    );
-                    match phase {
-                        EffectPhase::Apply => {
-                            hit_points.add_per_level_bonus(&source, *hit_points_per_level)
-                        }
-                        EffectPhase::Unapply => hit_points.remove_per_level_bonus(&source),
-                    }
-                }
-                systems::health::update_hit_points(&mut engine_state.world, entity);
-                let max_after =
-                    systems::helpers::get_component::<HitPoints>(&engine_state.world, entity).max();
-                if max_after > max_before {
-                    systems::health::heal(&mut engine_state.world, entity, max_after - max_before);
-                }
+                Self::evaluate_hit_points_per_level(hit_points_per_level, world, change);
             }
 
             EffectModifier::Concentration {
                 break_concentration,
                 block_concentration,
             } => {
-                if *break_concentration && phase == EffectPhase::Apply {
-                    systems::spells::break_concentration(engine_state, entity);
-                }
-                if *block_concentration {
-                    let spellbook = systems::helpers::get_component_mut::<Spellbook>(
-                        &mut engine_state.world,
-                        entity,
+                Self::evaluate_concentration(
+                    break_concentration,
+                    block_concentration,
+                    engine_state,
+                    change,
+                );
+            }
+        }
+    }
+
+    fn evaluate_damage_resistance(
+        modifier: &DamageResistanceProvider,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let res = systems::helpers::get_component_mut::<DamageResistances>(world, entity);
+        let mitigation_effect = DamageMitigationEffect {
+            source: source.clone(),
+            operation: modifier.operation.clone(),
+        };
+        match phase {
+            EffectPhase::Apply => {
+                res.add_effect(modifier.damage_type, mitigation_effect);
+            }
+            EffectPhase::Unapply => {
+                res.remove_effect(modifier.damage_type, &mitigation_effect);
+            }
+        }
+    }
+
+    fn evaluate_spell_save_dc(spell_save_dc: &i32, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let spellbook = systems::helpers::get_component_mut::<Spellbook>(world, entity);
+        let modifiers = spellbook.saving_throw_modifiers_mut();
+        match phase {
+            EffectPhase::Apply => modifiers.add_modifier(source, *spell_save_dc),
+            EffectPhase::Unapply => {
+                modifiers.remove_modifier(&source);
+            }
+        }
+    }
+
+    fn evaluate_free_movement(free_movement: &f32, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let speed = systems::helpers::get_component_mut::<Speed>(world, entity);
+        match phase {
+            EffectPhase::Apply => {
+                speed.add_free_movement_multiplier(source, *free_movement);
+            }
+            EffectPhase::Unapply => {
+                speed.remove_free_movement_multiplier(&source);
+            }
+        }
+    }
+
+    fn evaluate_extra_movement(extra_movement: &f32, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let speed = systems::helpers::get_component_mut::<Speed>(world, entity);
+        match phase {
+            EffectPhase::Apply => speed.add_extra_movement(source, *extra_movement),
+            EffectPhase::Unapply => speed.remove_extra_movement(&source),
+        }
+    }
+
+    fn evaluate_skill(modifier: &SkillModifierProvider, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let skills = systems::helpers::get_component_mut::<SkillSet>(world, entity);
+        Self::apply_d20_check_modifier(&mut *skills, modifier, source, phase);
+    }
+
+    fn evaluate_saving_throw(
+        modifier: &SavingThrowModifierProvider,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let saves = systems::helpers::get_component_mut::<SavingThrowSet>(world, entity);
+        Self::apply_d20_check_modifier(&mut *saves, modifier, source, phase);
+    }
+
+    fn evaluate_ability(
+        modifier: &AbilityModifierProvider,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let abilities = systems::helpers::get_component_mut::<AbilityScoreMap>(world, entity);
+        match (phase, modifier.floor) {
+            (EffectPhase::Apply, Some(score)) => {
+                abilities.add_floor(&modifier.ability, source, score);
+            }
+            (EffectPhase::Apply, None) => {
+                abilities.add_modifier(&modifier.ability, source, modifier.delta);
+            }
+            (EffectPhase::Unapply, Some(_)) => {
+                abilities.remove_floor(&modifier.ability, &source);
+            }
+            (EffectPhase::Unapply, None) => {
+                abilities.remove_modifier(&modifier.ability, &source);
+            }
+        }
+    }
+
+    fn evaluate_attack_roll(
+        attack_source: &Option<AttackSourceDefinition>,
+        modifier: &D20Modifier,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let sources = match attack_source {
+            // Specific source means only apply to that source's attack rolls
+            Some(attack_source) => vec![attack_source.source],
+            // No source means all attack rolls
+            None => AttackSource::all().to_vec(),
+        };
+
+        for attack_source in sources {
+            match attack_source {
+                AttackSource::Weapon(weapon_kind) => {
+                    let loadout = systems::helpers::get_component_mut::<Loadout>(world, entity);
+                    Self::apply_attack_roll_modifier(
+                        loadout.attack_roll_template_mut(&weapon_kind),
+                        modifier,
+                        &source,
+                        phase,
                     );
-                    match phase {
-                        EffectPhase::Apply => {
-                            spellbook
-                                .concentration_tracker_mut()
-                                .block_concentration(source);
-                        }
-                        EffectPhase::Unapply => {
-                            spellbook
-                                .concentration_tracker_mut()
-                                .unblock_concentration(&source);
-                        }
-                    }
                 }
+
+                AttackSource::Spell => {
+                    let spellbook = systems::helpers::get_component_mut::<Spellbook>(world, entity);
+                    Self::apply_attack_roll_modifier(
+                        spellbook.attack_roll_template_mut(),
+                        modifier,
+                        &source,
+                        phase,
+                    );
+                }
+            }
+        }
+    }
+
+    fn evaluate_always_prepared(
+        always_prepared: &[SpellId],
+        always_prepared_for: &ClassId,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange { entity, phase, .. } = change;
+        let class = ClassAndSubclass {
+            class: always_prepared_for.clone(),
+            subclass: None,
+        };
+        if let Some(state) =
+            systems::helpers::get_component_mut::<Spellbook>(world, entity).class_state_mut(&class)
+        {
+            let prepared = &mut state.selections.always_prepared;
+            for spell in always_prepared {
+                match phase {
+                    EffectPhase::Apply => prepared.insert(spell.clone()),
+                    EffectPhase::Unapply => prepared.remove(spell),
+                };
+            }
+        }
+    }
+
+    fn evaluate_resource(
+        resource: &ResourceId,
+        amount: &Option<ResourceAmount>,
+        disable: &bool,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let resources = systems::helpers::get_component_mut::<ResourceMap>(world, entity);
+        match phase {
+            EffectPhase::Apply => {
+                if let Some(amount) = amount {
+                    resources
+                        .add(
+                            resource.clone(),
+                            ResourceBudgetKind::from_amount(amount, source.clone()),
+                            &ResourceMergePolicy::add_all(),
+                        )
+                        .expect(&format!(
+                            "Failed to add resource {} to entity {:?} from source {}",
+                            resource, entity, source
+                        ));
+                }
+                if *disable {
+                    resources.disable_resource(resource, source.clone());
+                }
+            }
+            EffectPhase::Unapply => {
+                resources.remove_uses(resource, &source).expect(&format!(
+                    "Failed to remove uses of resource {} from entity {:?} from source {}",
+                    resource, entity, source
+                ));
+                if *disable {
+                    resources.enable_resource(resource, &source);
+                }
+            }
+        }
+    }
+
+    fn evaluate_speed(modifier: &SpeedModifierProvider, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let speed = systems::helpers::get_component_mut::<Speed>(world, entity);
+        match phase {
+            EffectPhase::Apply => match &modifier.modifier {
+                SpeedModifier::Flat(bonus) => {
+                    speed.add_flat_modifier(
+                        source,
+                        bonus.evaluate_without_variables().unwrap().value,
+                    );
+                }
+                SpeedModifier::Multiplier(multiplier) => {
+                    speed.add_multiplier(source, *multiplier);
+                }
+            },
+            EffectPhase::Unapply => match modifier.modifier {
+                SpeedModifier::Flat(_) => {
+                    speed.remove_flat_modifier(&source);
+                }
+                SpeedModifier::Multiplier(_) => {
+                    speed.remove_multiplier(&source);
+                }
+            },
+        }
+    }
+
+    fn evaluate_temporary_hit_points(
+        temporary_hit_points: &HealEquation,
+        context: Option<&ActionContext>,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if let Some(context) = context {
+            let amount = (temporary_hit_points.function)(world, entity, context)
+                .evaluate()
+                .total() as u32;
+            match phase {
+                // A swarm gains no Temporary Hit Points
+                EffectPhase::Apply if !systems::swarm::is_swarm(world, entity) => {
+                    let hit_points =
+                        systems::helpers::get_component_mut::<HitPoints>(world, entity);
+                    hit_points.set_temp(TemporaryHitPoints::new(amount, &source));
+                }
+                EffectPhase::Apply => {}
+                EffectPhase::Unapply => {
+                    let hit_points =
+                        systems::helpers::get_component_mut::<HitPoints>(world, entity);
+                    hit_points.clear_temp(&source);
+                }
+            }
+        }
+    }
+
+    fn evaluate_double_healing(
+        double_hit_point_dice_healing: &bool,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if *double_hit_point_dice_healing
+            && let Ok(mut dice) = world.get::<&mut HitPointDice>(entity)
+        {
+            match phase {
+                EffectPhase::Apply => dice.add_doubling(source.clone()),
+                EffectPhase::Unapply => dice.remove_doubling(&source),
+            }
+        }
+    }
+
+    fn evaluate_light(light: &LightRadius, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if world.get::<&LightSources>(entity).is_err() {
+            let _ = world.insert_one(entity, LightSources::default());
+        }
+        let sources = systems::helpers::get_component_mut::<LightSources>(world, entity);
+        match phase {
+            EffectPhase::Apply => sources.add(source.clone(), *light),
+            EffectPhase::Unapply => sources.remove(&source),
+        }
+    }
+
+    fn evaluate_darkvision(darkvision_feet: &u32, world: &mut World, change: ModifierChange) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if world.get::<&Darkvision>(entity).is_err() {
+            let _ = world.insert_one(entity, Darkvision::default());
+        }
+        let darkvision = systems::helpers::get_component_mut::<Darkvision>(world, entity);
+        match phase {
+            EffectPhase::Apply => darkvision.add(source.clone(), *darkvision_feet),
+            EffectPhase::Unapply => darkvision.remove(&source),
+        }
+    }
+
+    fn evaluate_weapon_proficiency(
+        weapon_proficiency: &[ItemId],
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if world.get::<&WeaponItemProficiencyMap>(entity).is_err() {
+            let _ = world.insert_one(entity, WeaponItemProficiencyMap::default());
+        }
+        let proficiencies =
+            systems::helpers::get_component_mut::<WeaponItemProficiencyMap>(world, entity);
+        for weapon in weapon_proficiency {
+            match phase {
+                EffectPhase::Apply => proficiencies.set_proficient(weapon.clone(), source.clone()),
+                EffectPhase::Unapply => proficiencies.remove_proficient(weapon, &source),
+            }
+        }
+    }
+
+    fn evaluate_hit_points_per_level(
+        hit_points_per_level: &u32,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        let max_before = systems::helpers::get_component::<HitPoints>(world, entity).max();
+        {
+            let mut hit_points = systems::helpers::get_component_mut::<HitPoints>(world, entity);
+            match phase {
+                EffectPhase::Apply => {
+                    hit_points.add_per_level_bonus(&source, *hit_points_per_level)
+                }
+                EffectPhase::Unapply => hit_points.remove_per_level_bonus(&source),
+            }
+        }
+        systems::health::update_hit_points(world, entity);
+        let max_after = systems::helpers::get_component::<HitPoints>(world, entity).max();
+        if max_after > max_before {
+            systems::health::heal(world, entity, max_after - max_before);
+        }
+    }
+
+    fn evaluate_concentration(
+        break_concentration: &bool,
+        block_concentration: &bool,
+        engine_state: &mut EngineState,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        if *break_concentration && phase == EffectPhase::Apply {
+            systems::spells::break_concentration(engine_state, entity);
+        }
+        if *block_concentration {
+            let spellbook =
+                systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity);
+            match phase {
+                EffectPhase::Apply => {
+                    spellbook
+                        .concentration_tracker_mut()
+                        .block_concentration(source);
+                }
+                EffectPhase::Unapply => {
+                    spellbook
+                        .concentration_tracker_mut()
+                        .unblock_concentration(&source);
+                }
+            }
+        }
+    }
+
+    fn evaluate_hit_point_maximum(
+        hit_point_maximum: &HealEquation,
+        context: Option<&ActionContext>,
+        world: &mut World,
+        change: ModifierChange,
+    ) {
+        let ModifierChange {
+            entity,
+            source,
+            phase,
+        } = change;
+        match phase {
+            EffectPhase::Apply => {
+                if let Some(context) = context {
+                    let amount = (hit_point_maximum.function)(world, entity, context)
+                        .evaluate()
+                        .total()
+                        .max(0) as u32;
+                    systems::helpers::get_component_mut::<HitPoints>(world, entity)
+                        .add_max_bonus(&source, amount);
+                    systems::health::heal(world, entity, amount);
+                }
+            }
+            EffectPhase::Unapply => {
+                systems::helpers::get_component_mut::<HitPoints>(world, entity)
+                    .remove_max_bonus(&source);
             }
         }
     }
