@@ -1,0 +1,13 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Lantern of Revealing, Wondrous Item, Uncommon. A Hooded Lantern that burns Oil the same way. Core has no Invisible condition yet, so what its light shows is the Narrator's. The SRD gives no price: 400 GP is the value core gives an Uncommon item, the weight is the Hooded Lantern's.",
+    "item": {
+        "id": "nat20_core::item.lantern_of_revealing",
+        "name": "Lantern of Revealing",
+        "description": "A hooded lantern that burns Oil like any other, but in its bright light what is invisible can be seen.",
+        "weight": "2 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.light_lantern_of_revealing",
+    "uses_up": "nat20_core::item.oil"
+}

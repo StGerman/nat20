@@ -1,0 +1,17 @@
+{
+    "source": "Dust of Sneezing and Choking",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.dust_of_sneezing_and_choking: rarity",
+        "There is enough of it for one use": "the item is used up by its action",
+        "As a Utilize action, you can throw the dust into the air, forcing yourself and every creature in a 30-foot Emanation originating from you to make a DC 15 Constitution saving throw": "nat20_core::action.item.throw_dust_of_sneezing_and_choking: the Action, a 30-foot Emanation fixed on the thrower (who is in it), `saving_throw: 15;constitution`",
+        "Constructs, Elementals, Oozes, Plants, and Undead succeed on the save automatically": "those five creature types are not targets (`creature_types` inverted)",
+        "On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition": "the Incapacitated condition on a failure",
+        "The creature repeats the save at the end of each of its turns, ending the effect on itself on a success": "`repeat_apply_condition` at the end of each of its turns"
+    },
+    "dropped": {
+        "Found in a small container, this powder resembles Dust of Disappearance, and Identify reveals it to be such": "the Narrator's: a pack lays it as a stand-in for Dust of Disappearance (nat20-table decision 0154)",
+        "and is suffocating": "core has no suffocation rule; the creature is Incapacitated, and the rest is told",
+        "The effect also ends on any creature targeted by a Lesser Restoration spell": "Lesser Restoration ends a condition it names, and Incapacitated is not among them yet",
+        "The effect has no other end": "it lasts at most 1 hour if no save succeeds"
+    }
+}

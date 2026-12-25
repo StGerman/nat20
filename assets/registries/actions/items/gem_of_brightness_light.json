@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::action.item.gem_of_brightness_light",
+    "description": "You take a Magic action and speak the first command word: the gem sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. This doesn't expend a charge.",
+    "summary": "Speak a word: the gem shines, Bright Light 30 feet and Dim Light 30 feet more.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gem of Brightness, first command word. The Magic action is the Action. The light stays until it is put out in the telling.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.gem_of_brightness_light",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.gem_of_brightness"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

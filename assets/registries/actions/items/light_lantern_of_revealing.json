@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.light_lantern_of_revealing",
+    "description": "You light a Lantern of Revealing. It sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet, and burns a flask of Oil for 6 hours.",
+    "summary": "Light it: Bright Light 30 feet, Dim Light 30 feet more, for 6 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Lantern of Revealing, lit as a Hooded Lantern is.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.light.lantern_of_revealing",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "6 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.lantern_of_revealing"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
