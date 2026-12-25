@@ -957,12 +957,11 @@ fn the_unliving_rune_adds_1d4_necrotic_to_a_melee_hit_and_stops_its_healing_once
     scenario
         .probe("fighter")
         .assert_resource("resource.item.unliving_rune", Operator::Equal(0));
-    let encounter = scenario
+    let encounter = *scenario
         .engine_state
         .encounter_for_entity(fighter)
         .unwrap()
-        .id()
-        .clone();
+        .id();
     systems::combat::end_encounter(&mut scenario.engine_state, &encounter);
     scenario.probe("fighter").rest(RestKind::Short);
     scenario
