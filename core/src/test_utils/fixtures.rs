@@ -940,6 +940,119 @@ pub mod creatures {
             }
         }
 
+        /// A Draconic Sorcerer who knows Fire Bolt, Mending, Minor Illusion and
+        /// Prestidigitation, then Ray of Frost; Magic Missile and Shield, then Sleep and
+        /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises
+        /// Charisma at level 4. Built for levels 1 to 4.
+        pub fn sorcerer(levels: u8) -> CharacterTemplate {
+            let sorcerer = ClassId::new("nat20_core", "class.sorcerer");
+            let pick = |id: &str, ids: &[&str]| {
+                LevelUpDecision::spells(
+                    id,
+                    &sorcerer,
+                    &None,
+                    ids.iter()
+                        .map(|id| SpellId::new("nat20_core", *id))
+                        .collect(),
+                )
+            };
+            CharacterTemplate {
+                name: Name::new("Sunny Sorcerer"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.red",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&sorcerer)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Arcana,
+                        Skill::Persuasion,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.sorcerer",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.spear")),
+                                (2, ItemId::new("nat20_core", "item.dagger")),
+                                (1, ItemId::new("nat20_core", "item.arcane_focus_crystal")),
+                                (1, ItemId::new("nat20_core", "item.dungeoneers_pack")),
+                            ],
+                            money: "28 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    pick(
+                        "choice.cantrips",
+                        &[
+                            "spell.fire_bolt",
+                            "spell.mending",
+                            "spell.minor_illusion",
+                            "spell.prestidigitation",
+                        ],
+                    ),
+                    pick("choice.spells", &["spell.magic_missile", "spell.shield"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    pick("choice.spells", &["spell.sleep", "spell.burning_hands"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.sorcerer.draconic_sorcery",
+                    ))),
+                    pick(
+                        "choice.spells",
+                        &["spell.misty_step", "spell.scorching_ray"],
+                    ),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
+                        Ability::Charisma,
+                        2,
+                    )])),
+                    pick("choice.spells", &["spell.invisibility"]),
+                    pick("choice.cantrips", &["spell.ray_of_frost"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                ],
+            }
+        }
+
         pub fn warlock(levels: u8) -> CharacterTemplate {
             CharacterTemplate {
                 name: Name::new("Bobby Warlock"),

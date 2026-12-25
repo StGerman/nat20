@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::action.sorcerer.create_spell_slot_1",
+    "description": "You can transform unexpended Sorcery Points into one spell slot as a Bonus Action. A level 1 spell slot costs 2 Sorcery Points, and a Sorcerer of level 2 or higher can create it. Any spell slot you create with this feature vanishes when you finish a Long Rest.",
+    "summary": "Spend 2 Sorcery Points to regain a spent level 1 spell slot.",
+    "_comment": "The slot comes back only where one of that level is spent, so a Sorcerer can't hold more slots than her level gives: a slot above the maximum is not built yet. Offered from the Sorcerer level the SRD's Creating Spell Slots table names.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.sorcerer.font_of_magic"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.sorcerer.sorcery_points": 2
+    },
+    "usability": {
+        "script": "nat20_core::script.action.sorcerer.font_of_magic"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
