@@ -298,6 +298,20 @@ pub fn action_usable(
         return Err(ActionUsabilityError::NotEnoughResources(missing_resources));
     }
 
+    // A weapon drawn for an attack to come has given that attack the Action
+    if !skip_checks.contains(&ActionUsabilityCheck::Resources)
+        && systems::weapon_change::action_is_owed(
+            &engine_state.world,
+            actor,
+            action_context,
+            resource_cost,
+        )
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(
+            "the Action is taken by the attack a weapon was drawn or stowed for".to_string(),
+        ));
+    }
+
     if !action.contexts.is_empty() && !action.contexts.contains(action_context) {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
@@ -722,6 +736,8 @@ fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &A
 
     // An attack of the Attack action with a Light weapon leaves the other hand its extra attack
     systems::light::after_attack(engine_state, action_data);
+    // An attack of the Attack action lets its maker draw or stow one weapon
+    systems::weapon_change::after_attack(engine_state, action_data);
     // An attack with a weapon readies Horde Breaker's second attack
     systems::horde_breaker::after_attack(engine_state, action_data);
     // A spell takes the Metamagic options chosen for it

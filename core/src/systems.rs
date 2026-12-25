@@ -44,3 +44,4 @@ pub mod time;
 pub mod tools;
 pub mod unconscious;
 pub mod vision;
+pub mod weapon_change;

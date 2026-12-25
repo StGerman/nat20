@@ -183,6 +183,7 @@ pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId)
             systems::helpers::get_component_mut::<CombatState>(&mut engine_state.world, entity)
                 .leave_combat();
             systems::time::set_time_mode(&mut engine_state.world, entity, TimeMode::RealTime);
+            systems::weapon_change::lapse(&mut engine_state.world, entity);
         }
         engine_state
             .event_log
