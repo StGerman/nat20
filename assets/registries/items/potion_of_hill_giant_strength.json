@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Giant Strength (hill), Uncommon. The other giants' potions are Rare and above. The SRD gives no price: 400 GP is the value core gives an Uncommon item; a potion weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.potion_of_hill_giant_strength",
+        "name": "Potion of Hill Giant Strength",
+        "description": "A transparent liquid with a sliver of light in it, like a giant's fingernail. Whoever drinks it has a hill giant's strength for an hour.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.drink_potion_of_hill_giant_strength"
+}

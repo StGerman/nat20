@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_psychic_resistance",
+    "description": "As a Bonus Action, you drink a Potion of Psychic Resistance. You have Resistance to Psychic damage for 1 hour.",
+    "summary": "Drink it: Resistance to Psychic damage for 1 hour.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Resistance, one potion per damage type.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.potion_of_psychic_resistance",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_psychic_resistance"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

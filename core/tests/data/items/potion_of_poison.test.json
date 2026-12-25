@@ -1,0 +1,12 @@
+{
+    "source": "Potion of Poison",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.potion_of_poison: rarity",
+        "If you drink this potion, you take 4d6 Poison damage": "nat20_core::action.item.drink_potion_of_poison: the first phase, `damage: 4d6;poison`, which always lands",
+        "and must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour": "the second phase: `saving_throw: 13;constitution`, the Poisoned condition for 1 hour on a failure"
+    },
+    "dropped": {
+        "This concoction looks, smells, and tastes like a Potion of Healing or another beneficial potion. However, it is actually poison masked by illusion magic. Identify reveals its true nature": "the Narrator's: a pack lays it as a stand-in for the potion it pretends to be (nat20-table decision 0154)",
+        "Administering the potion to another creature": "drinking only: the action targets the drinker"
+    }
+}
