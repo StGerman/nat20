@@ -6,7 +6,31 @@
 //! ends it. What the effect doesn't allow is refused. Nothing here plays the turn, except that
 //! the AI of a driver with no player ([`decide`]) follows the order as far as it can.
 //!
-//! Command (SRD 5.2.1) is the first case. Its five words are five effects:
+//! # The kinds that last
+//!
+//! A `resisted` effect holds from turn to turn: a possession, the lycanthropes' curse, Suggestion
+//! and Dominate Person. It differs from the SRD in what decision 0157 asks for:
+//!
+//! - Each of the creature's turns opens with a save against it, the one it was laid with
+//!   ([`resist`]). Until it is made the creature can do nothing else, and the decision is its
+//!   own. A success ends the effect and the whole turn is its own; a failure leaves the turn to
+//!   the driver. The SRD gives the ones above no save on a turn.
+//! - Damage calls for the save at once ([`on_damage`]). The SRD gives that to Dominate Person.
+//! - It ends when its creature drops to 0 Hit Points, and when the fight ends
+//!   ([`on_combat_end`]). An ending of its source's own comes besides: a possession's when the
+//!   possessor is dead or gone ([`end_orphaned`]), a spell's with its Concentration, and
+//!   Suggestion's when the caster's side damages the creature ([`systems::charmed::on_damage`])
+//!   or the course is run, for which whoever knows calls [`release`].
+//! - The driver uses the creature's own sheet: it walks, attacks with weapon or fist and does
+//!   what is free to do every turn ([`OwnSheet`]). A Possession's ghost has its own statistics in
+//!   the SRD, and a lycanthrope its stat block.
+//! - The curse keeps the creature its own sheet as it stands it up at 10 Hit Points, once a
+//!   fight ([`rise`]).
+//!
+//! # Command
+//!
+//! Command (SRD 5.2.1) holds for one turn, and the save at the word is the only one. Its five
+//! words are five effects:
 //!
 //! - Approach: "The target moves toward you by the shortest and most direct route, ending its
 //!   turn if it moves within 5 feet of you". A walk that leaves that route is refused, one that
@@ -35,17 +59,33 @@ use uom::si::{
 
 use crate::{
     components::{
-        actions::action_builder::ActionBuilder,
+        actions::{
+            action::{Action, ActionContext, ActionKind},
+            action_builder::ActionBuilder,
+        },
         activity::Activity,
         effects::{
-            compelled::{CompelledDefinition, CompelledMovement},
-            effect::EffectInstance,
+            compelled::{
+                CompelledDefinition, CompelledKind, CompelledMovement, CompulsionEnd, OwnSheet,
+            },
+            effect::{
+                EffectInstance, EffectInstanceId, EffectInstanceTemplate, EffectLifetime,
+                EffectLifetimeTemplate,
+            },
+            effect_manager::EffectManager,
         },
-        id::{ActionId, EffectId, ResourceId},
+        health::{hit_points::HitPoints, life_state::LifeState},
+        id::{ActionId, EffectId, EntityIdentifier, ResourceId},
         items::equipment::{loadout::Loadout, slots::EquipmentSlot},
-        resource::ResourceAmountMap,
+        resource::{RechargeRule, ResourceAmountMap},
+        scratchpad::Scratchpad,
     },
-    engine::{engine_state::EngineState, geometry::WorldPath},
+    engine::{
+        engine_state::EngineState,
+        event::{Event, EventKind},
+        geometry::WorldPath,
+    },
+    registry::registry::ResourcesRegistry,
     systems::{self, frightened, movement::PathResult},
 };
 
@@ -61,22 +101,35 @@ const LEAST_STEP: f32 = 0.1; // [m]
 /// How many directions the AI looks in for the way to flee
 const FLIGHT_DIRECTIONS: usize = 16;
 
+/// A Suggestion is "described in no more than 25 words"
+const MOST_WORDS: usize = 25;
+
 /// The effect that has a hold on a creature, and who laid it
 #[derive(Debug, Clone, PartialEq)]
 pub struct Compelled {
+    pub instance: EffectInstanceId,
     pub effect: EffectId,
     pub definition: CompelledDefinition,
     /// Who laid it, if they are still in the world
     pub by: Option<Entity>,
+    /// The course it was told to follow, if it was told one ([`set_words`])
+    pub words: Option<String>,
 }
 
 impl Compelled {
     fn of(world: &World, instance: &EffectInstance) -> Option<Self> {
         Some(Self {
             definition: instance.effect().compelled.clone()?,
+            instance: instance.instance_id,
             effect: instance.effect_id.clone(),
             by: instance.applier(world),
+            words: instance.words.clone(),
         })
+    }
+
+    /// The mark, in the turn it is made, of the save against this effect
+    fn resist_mark(&self) -> String {
+        format!("compelled.resist.{}", self.instance)
     }
 }
 
@@ -88,12 +141,33 @@ pub fn compelled(world: &World, entity: Entity) -> Option<Compelled> {
         .last()
 }
 
-/// What drives the creature now: it is compelled, and this is its turn
-pub fn driven(engine_state: &EngineState, entity: Entity) -> Option<Compelled> {
+/// What compels the creature, if this is its turn in a fight
+fn on_its_turn(engine_state: &EngineState, entity: Entity) -> Option<Compelled> {
     let encounter = engine_state.encounter_for_entity(entity)?;
     (encounter.current_entity() == entity)
         .then(|| compelled(&engine_state.world, entity))
         .flatten()
+}
+
+/// What the creature has still to resist before anything else on this turn
+pub fn owes_resist(engine_state: &EngineState, entity: Entity) -> Option<Compelled> {
+    on_its_turn(engine_state, entity).filter(|compelled| {
+        compelled.definition.resisted
+            && !engine_state.used_this_turn(entity, &compelled.resist_mark())
+    })
+}
+
+/// What drives the creature now: it is compelled, this is its turn, and it has not resisted
+pub fn driven(engine_state: &EngineState, entity: Entity) -> Option<Compelled> {
+    if owes_resist(engine_state, entity).is_some() {
+        return None;
+    }
+    on_its_turn(engine_state, entity)
+}
+
+/// Whether the turn is not the creature's own, or not yet
+pub fn holds(engine_state: &EngineState, entity: Entity) -> bool {
+    on_its_turn(engine_state, entity).is_some()
 }
 
 /// Whose decisions the creature follows now: whoever compels it on a turn it is driven, itself
@@ -110,7 +184,239 @@ pub fn held_in_place(engine_state: &EngineState, entity: Entity) -> bool {
         .is_some_and(|compelled| compelled.definition.movement == CompelledMovement::None)
 }
 
+// -- Holding on and letting go --
+
+/// The save that opens a compelled creature's turn. With no save to repeat the effect holds
+pub fn resist(engine_state: &mut EngineState, entity: Entity) {
+    let Some(owed) = owes_resist(engine_state, entity) else {
+        return;
+    };
+    let mark = owed.resist_mark();
+    let Some(dc) = systems::effects::save_laid_with(&engine_state.world, entity, &owed.instance)
+    else {
+        engine_state.use_once_per_turn(entity, &mark);
+        return;
+    };
+    systems::effects::save_to_end_then(
+        engine_state,
+        entity,
+        &owed.instance,
+        &dc,
+        EffectLifetime::Permanent,
+        None,
+        // Marked once it is settled: a reaction to the roll is still the creature's own
+        move |engine_state| {
+            engine_state.use_once_per_turn(entity, &mark);
+        },
+    );
+}
+
+/// The effects on the creature `matching`, oldest first
+fn instances(
+    world: &World,
+    entity: Entity,
+    matching: impl Fn(&EffectInstance) -> bool,
+) -> Vec<EffectInstanceId> {
+    systems::effects::effects(world, entity)
+        .iter()
+        .filter(|(_, instance)| matching(instance))
+        .map(|(id, _)| *id)
+        .collect()
+}
+
+fn is_resisted(instance: &EffectInstance) -> bool {
+    let compelled = &instance.effect().compelled;
+    compelled
+        .as_ref()
+        .is_some_and(|compelled| compelled.resisted)
+}
+
+/// Ends the creature's effects `ids` and says why in the log, if they compel it
+pub(crate) fn end(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    ids: &[EffectInstanceId],
+    reason: CompulsionEnd,
+) {
+    if ids.is_empty() {
+        return;
+    }
+    {
+        let effects = systems::effects::effects_mut(&mut engine_state.world, entity);
+        for id in ids {
+            if let Some(instance) = effects.get_mut(id) {
+                instance.compulsion_end = Some(reason);
+            }
+        }
+    }
+    systems::effects::remove_effects(engine_state, entity, ids);
+}
+
+/// Logs the end of an effect just removed from the creature, if it compelled it
+pub(crate) fn log_end(engine_state: &mut EngineState, entity: Entity, ended: &EffectInstance) {
+    if ended.effect().compelled.is_none() {
+        return;
+    }
+    let world = &engine_state.world;
+    let by = ended
+        .applier(world)
+        .map(|by| EntityIdentifier::from_world(world, by));
+    let event = Event::new(EventKind::CompulsionEnded {
+        entity: EntityIdentifier::from_world(world, entity),
+        effect: ended.effect_id.clone(),
+        by,
+        reason: ended.compulsion_end.unwrap_or(CompulsionEnd::RanOut),
+    });
+    engine_state.process_event(event);
+}
+
+/// Lets go of the creature: ends every effect that holds it from turn to turn. For an ending
+/// core doesn't see, such as a suggested course that has been run, too
+pub fn release(engine_state: &mut EngineState, entity: Entity, reason: CompulsionEnd) {
+    let held = instances(&engine_state.world, entity, is_resisted);
+    end(engine_state, entity, &held, reason);
+}
+
+/// Damage the creature has just taken: another save against each effect that holds it, or the
+/// end of them all at 0 Hit Points
+pub fn on_damage(engine_state: &mut EngineState, entity: Entity) {
+    let down = engine_state
+        .world
+        .get::<&HitPoints>(entity)
+        .is_ok_and(|hit_points| hit_points.current() == 0);
+    if down {
+        release(engine_state, entity, CompulsionEnd::ZeroHitPoints);
+        return;
+    }
+    for id in instances(&engine_state.world, entity, is_resisted) {
+        systems::effects::repeat_save(engine_state, entity, &id, EffectLifetime::Permanent, None);
+    }
+}
+
+/// Ends every possession whose possessor is dead or gone: there is nothing left in the body
+pub fn end_orphaned(engine_state: &mut EngineState) {
+    let world = &engine_state.world;
+    let is_gone = |possessor: Option<Entity>| {
+        possessor.is_none_or(|possessor| {
+            world
+                .get::<&LifeState>(possessor)
+                .is_ok_and(|state| *state == LifeState::Dead)
+        })
+    };
+    let orphaned: Vec<(Entity, Vec<EffectInstanceId>)> = world
+        .query::<(Entity, &EffectManager)>()
+        .iter()
+        .map(|(entity, _)| {
+            let orphaned = instances(world, entity, |instance| {
+                let compelled = &instance.effect().compelled;
+                compelled
+                    .as_ref()
+                    .is_some_and(|compelled| compelled.kind == CompelledKind::Possession)
+                    && is_gone(instance.applier(world))
+            });
+            (entity, orphaned)
+        })
+        .collect();
+    for (entity, ids) in orphaned {
+        end(engine_state, entity, &ids, CompulsionEnd::SourceGone);
+    }
+}
+
+/// The fight is over for the creature: nothing that holds it, and no curse, outlasts it
+pub fn on_combat_end(engine_state: &mut EngineState, entity: Entity) {
+    if !engine_state.world.contains(entity) {
+        return;
+    }
+    let ended = instances(&engine_state.world, entity, |instance| {
+        is_resisted(instance) || instance.effect().curse.is_some()
+    });
+    end(engine_state, entity, &ended, CompulsionEnd::FightOver);
+}
+
+/// A cursed creature damage has just left at 0 Hit Points in a fight stands up under its curse's
+/// effect, once a fight. Whether it did
+pub fn rise(engine_state: &mut EngineState, entity: Entity) -> bool {
+    let world = &engine_state.world;
+    let Some(encounter) = engine_state.encounter_for_entity(entity) else {
+        return false;
+    };
+    let fight = encounter.id().to_string();
+    let rose = world
+        .get::<&Scratchpad>(entity)
+        .is_ok_and(|scratchpad| scratchpad.get::<String>(ROSE) == Some(&fight));
+    let down = world
+        .get::<&HitPoints>(entity)
+        .is_ok_and(|hit_points| hit_points.current() == 0);
+    if rose || !down {
+        return false;
+    }
+    let cursed = systems::effects::effects(world, entity)
+        .values()
+        .find_map(|instance| {
+            let curse = instance.effect().curse.clone()?;
+            Some((curse, instance.applier(world)?, instance.clone()))
+        });
+    let Some((curse, by, instance)) = cursed else {
+        return false;
+    };
+
+    if let Ok(mut scratchpad) = engine_state.world.get::<&mut Scratchpad>(entity) {
+        scratchpad.insert(ROSE.to_string(), fight);
+    }
+    if let Ok(mut hit_points) = engine_state.world.get::<&mut HitPoints>(entity) {
+        hit_points.restore(curse.hit_points);
+    }
+    systems::effects::add_effect_template(
+        engine_state,
+        by,
+        entity,
+        instance.source,
+        &EffectInstanceTemplate {
+            effect_id: curse.rises_under,
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        instance.action_resolution,
+    );
+    true
+}
+
+/// The fight the creature's curse last stood it up in
+const ROSE: &str = "compelled.rose";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WordsError {
+    /// Nothing it was told holds the creature from turn to turn
+    NotTold,
+    /// "described in no more than 25 words"
+    TooManyWords(usize),
+}
+
+/// Keeps the course the creature was told to follow on the effect that holds it to it
+pub fn set_words(world: &mut World, entity: Entity, words: &str) -> Result<(), WordsError> {
+    let count = words.split_whitespace().count();
+    if count > MOST_WORDS {
+        return Err(WordsError::TooManyWords(count));
+    }
+    let told = compelled(world, entity)
+        .filter(|compelled| {
+            compelled.definition.kind == CompelledKind::Word && compelled.definition.resisted
+        })
+        .ok_or(WordsError::NotTold)?;
+    if let Some(instance) = systems::effects::effects_mut(world, entity).get_mut(&told.instance) {
+        instance.words = Some(words.to_string());
+    }
+    Ok(())
+}
+
 // -- Actions --
+
+/// The save that opens a turn under an effect that lasts
+pub fn resist_action() -> ActionId {
+    ActionId::new("nat20_core", "action.compelled.resist")
+}
 
 /// Command's Drop
 pub fn drop_action() -> ActionId {
@@ -126,13 +432,22 @@ fn prone() -> EffectId {
     EffectId::new("nat20_core", "effect.condition.prone")
 }
 
-/// Why a driven creature can't take the action, if it can't
+/// Why a compelled creature can't take the action now, if it can't
 pub fn refuses_action(
     engine_state: &EngineState,
     entity: Entity,
     action: &ActionId,
+    context: &ActionContext,
     cost: &ResourceAmountMap,
 ) -> Option<String> {
+    let reaction = cost.contains_key(&resource("reaction"));
+    if owes_resist(engine_state, entity).is_some() {
+        return (*action != resist_action() && !reaction)
+            .then(|| "a compelled creature resists before anything else".to_string());
+    }
+    if *action == resist_action() {
+        return Some("there is nothing to resist now".to_string());
+    }
     if *action == drop_action() && held_weapons(&engine_state.world, entity).is_empty() {
         return Some("there is nothing in its hands".to_string());
     }
@@ -142,12 +457,63 @@ pub fn refuses_action(
     {
         return Some("it is as low as it goes".to_string());
     }
-    if cost.contains_key(&ResourceId::new("nat20_core", "resource.reaction")) {
-        return None;
-    }
-    let compelled = driven(engine_state, entity)?;
-    (!compelled.definition.actions.contains(action))
-        .then(|| "a compelled creature does only what it is compelled to".to_string())
+    let definition = driven(engine_state, entity)?.definition;
+    let allowed = definition.actions.contains(action)
+        || match definition.own_sheet {
+            None => reaction,
+            Some(own) => {
+                is_free_every_turn(action, context, cost) && !is_barred(own, action, context)
+            }
+        };
+    (!allowed).then(|| "a compelled creature does only what it is compelled to".to_string())
+}
+
+fn resource(name: &str) -> ResourceId {
+    ResourceId::new("nat20_core", format!("resource.{name}"))
+}
+
+/// Uses that come and go within a turn, though nothing recharges them
+const OF_THE_TURN: [&str; 3] = [
+    "resource.extra_attack",
+    "resource.light_attack.",
+    "resource.weapon_mastery",
+];
+
+/// Whether the action leaves the creature with all it had before the turn: it spends no spell
+/// slot, limited use, charge or cooldown, and nothing it carries, and takes nothing up
+fn is_free_every_turn(
+    action: &ActionId,
+    context: &ActionContext,
+    cost: &ResourceAmountMap,
+) -> bool {
+    let spends_nothing = systems::actions::get_action(action)
+        .is_some_and(|action| action.cooldown.is_none() && action.item_charges.is_none());
+    spends_nothing
+        && context.carried_item().is_none()
+        && cost.keys().all(|spent| {
+            let of_the_turn = OF_THE_TURN
+                .iter()
+                .any(|prefix| spent.id().starts_with(prefix));
+            of_the_turn
+                || *spent != resource("object_interaction")
+                    && ResourcesRegistry::get(spent)
+                        .is_some_and(|resource| resource.recharge == RechargeRule::Turn)
+        })
+}
+
+/// Whether the action harms, under an effect that leaves the creature none that does
+fn is_barred(own: OwnSheet, action: &ActionId, context: &ActionContext) -> bool {
+    let harms = |action: &Action| {
+        let variants: &[_] = match &action.kind {
+            ActionKind::Variant { variants, .. } => variants,
+            ActionKind::Standard { .. } | ActionKind::Reaction { .. } => &[],
+        };
+        systems::charmed::harms(action, None, context)
+            || variants
+                .iter()
+                .any(|variant| systems::charmed::harms(action, Some(variant), context))
+    };
+    own == OwnSheet::NoAttacks && systems::actions::get_action(action).is_some_and(harms)
 }
 
 /// The weapons in the creature's hands, by the slot each is in
@@ -196,9 +562,15 @@ pub fn cut_path(engine_state: &EngineState, entity: Entity, path: PathResult) ->
 
 /// Whether a walk along `path` is refused to a driven creature
 pub fn refuses_path(engine_state: &EngineState, entity: Entity, path: &WorldPath) -> bool {
+    if owes_resist(engine_state, entity).is_some() {
+        return true;
+    }
     let Some(compelled) = driven(engine_state, entity) else {
         return false;
     };
+    if compelled.definition.movement == CompelledMovement::Free {
+        return false;
+    }
     let world = &engine_state.world;
     let ends = (
         systems::geometry::get_foot_position(world, entity),
@@ -210,6 +582,7 @@ pub fn refuses_path(engine_state: &EngineState, entity: Entity, path: &WorldPath
         return true;
     };
     match compelled.definition.movement {
+        CompelledMovement::Free => false,
         CompelledMovement::None => true,
         CompelledMovement::TowardSource => {
             path.length.get::<meter>() < LEAST_STEP
@@ -313,8 +686,18 @@ fn walk_to(engine_state: &EngineState, entity: Entity, goal: &Point3<f32>) -> Op
 
 // -- The AI's turn --
 
-/// What an AI that drives the creature has it do next to follow its order, `None` to end its turn
+/// Whether an AI has only [`decide`] to go by: the creature has to resist, or follows an order
+pub fn leaves_no_choice(engine_state: &EngineState, entity: Entity) -> bool {
+    owes_resist(engine_state, entity).is_some()
+        || driven(engine_state, entity)
+            .is_some_and(|compelled| compelled.definition.own_sheet.is_none())
+}
+
+/// What an AI has the creature do next to resist, or to follow its order; `None` to end its turn
 pub fn decide(engine_state: &EngineState, entity: Entity) -> Option<Activity> {
+    if owes_resist(engine_state, entity).is_some() {
+        return act(engine_state, entity, &resist_action());
+    }
     let goal = approach_goal(engine_state, entity).or_else(|| flight_goal(engine_state, entity));
     if let Some(goal) = goal {
         return Some(Activity::Move { entity, goal });
@@ -325,8 +708,13 @@ pub fn decide(engine_state: &EngineState, entity: Entity) -> Option<Activity> {
         .actions
         .into_iter()
         .find(|action| open.contains_key(action))?;
+    act(engine_state, entity, &action)
+}
+
+/// The creature's action on itself
+fn act(engine_state: &EngineState, entity: Entity, action: &ActionId) -> Option<Activity> {
     let mut builder = ActionBuilder::available(engine_state, entity);
-    builder.action(engine_state, &action);
+    builder.action(engine_state, action);
     match builder.build(engine_state) {
         Ok(activity) => Some(activity),
         Err(error) => {

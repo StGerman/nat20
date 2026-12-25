@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.monster.possession",
+    "kind": "debuff",
+    "description": "Something else is in your body and moves it on your turns in a fight. Each of those turns opens with a save to drive it out, and so does each blow you take.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ghost, Possession: \"The possession lasts until the body drops to 0 Hit Points\". Ours (systems::compelled): the body acts by its own sheet, the save at each turn's start and on damage, the end with the fight, and with the possessor's death. Not here: that the possessor disappears into the body and can't be targeted, that it leaves as a Bonus Action (compelled::release ends the effect), and the 24 hours' immunity after it.",
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.resist"
+        }
+    ],
+    "compelled": {
+        "kind": "possession",
+        "movement": "free",
+        "own_sheet": "all",
+        "resisted": true
+    }
+}

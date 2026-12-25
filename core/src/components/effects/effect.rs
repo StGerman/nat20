@@ -206,6 +206,9 @@ pub struct Effect {
     /// The effect compels the creature: whoever laid it makes its decisions on its turn
     /// ([`crate::systems::compelled`])
     pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
+    /// The creature stands up compelled when it would fall in a fight
+    /// ([`crate::systems::compelled::rise`])
+    pub curse: Option<crate::components::effects::compelled::CurseDefinition>,
 
     /// Conditions the creature is immune to while the effect lasts, by word
     /// (Petrified: "You have Immunity to the Poisoned condition")
@@ -282,6 +285,7 @@ impl Effect {
             form: None,
             adhesive: None,
             compelled: None,
+            curse: None,
             condition_immunities: Vec::new(),
             second_failure: None,
         }
@@ -352,6 +356,13 @@ pub struct EffectInstance {
     /// metal of Heat Metal); see [`crate::systems::enchanted_items`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<ItemId>,
+    /// The course the creature was told to follow (Suggestion);
+    /// see [`crate::systems::compelled::set_words`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub words: Option<String>,
+    /// Why it is about to end, for an effect that compels
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compulsion_end: Option<crate::components::effects::compelled::CompulsionEnd>,
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -382,6 +393,8 @@ impl EffectInstance {
             swallower_turn_ends: 0,
             spell: None,
             item: None,
+            words: None,
+            compulsion_end: None,
         }
     }
 

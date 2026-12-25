@@ -1391,6 +1391,11 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         Ok(())
     });
 
+    methods.add_method_mut("resist_compulsion", |_, this, entity: ScriptEntity| {
+        systems::compelled::resist(this, entity.into());
+        Ok(())
+    });
+
     methods.add_method("held_in_place", |_, this, entity: ScriptEntity| {
         Ok(systems::compelled::held_in_place(this, entity.into()))
     });

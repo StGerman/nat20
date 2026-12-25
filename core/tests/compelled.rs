@@ -600,12 +600,13 @@ fn a_reaction_stays_the_creatures_own() {
     let reaction = systems::actions::all_actions(&scenario.engine_state, target)
         .remove(&ActionId::from("action.opportunity_attack"))
         .unwrap();
-    let (_, cost) = &reaction[0];
+    let (context, cost) = &reaction[0];
     assert_eq!(
         compelled::refuses_action(
             &scenario.engine_state,
             target,
             &ActionId::from("action.opportunity_attack"),
+            context,
             cost
         ),
         None

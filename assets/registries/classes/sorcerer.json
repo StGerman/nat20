@@ -146,6 +146,7 @@
             "nat20_core::spell.silent_image",
             "nat20_core::spell.sleep",
             "nat20_core::spell.sorcerous_burst",
+            "nat20_core::spell.suggestion",
             "nat20_core::spell.thunderwave",
             "nat20_core::spell.true_strike"
         ]

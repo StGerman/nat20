@@ -607,6 +607,11 @@ function EngineState:pick_up(entity, world_item) end
 ---@param entity ScriptEntity
 function EngineState:drop_held(entity) end
 
+--- The entity makes again the save against what compels it, as its turn opens. A success ends
+--- the effect and the turn is its own; a failure leaves the turn to the side that compels it.
+---@param entity ScriptEntity
+function EngineState:resist_compulsion(entity) end
+
 --- Whether the entity is on a turn it is compelled, by an effect that doesn't let it move.
 ---@param entity ScriptEntity
 ---@return boolean

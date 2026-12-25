@@ -409,6 +409,7 @@ impl EngineState {
         systems::frightened::end_orphaned(self);
         // And a Charmed condition whose charmer is
         systems::charmed::end_orphaned(self);
+        systems::compelled::end_orphaned(self);
         // A Warding Bond ends when its caster is down or the two are too far apart
         systems::warding_bond::settle(self);
         // A creature at 0 Hit Points has the Unconscious condition, and one up
@@ -850,6 +851,7 @@ impl EngineState {
         systems::frightened::end_orphaned(self);
         // And a Charmed condition whose charmer is
         systems::charmed::end_orphaned(self);
+        systems::compelled::end_orphaned(self);
 
         Ok(())
     }

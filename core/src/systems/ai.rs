@@ -24,9 +24,9 @@ pub fn decide_activity(
     prompt: &ActionPrompt,
     actor: Entity,
 ) -> Option<Activity> {
-    // An order leaves the AI little to choose
+    // A Resist or an order leaves the AI little to choose
     if matches!(prompt.kind, ActionPromptKind::Action { .. })
-        && systems::compelled::driven(engine_state, actor).is_some()
+        && systems::compelled::leaves_no_choice(engine_state, actor)
     {
         return systems::compelled::decide(engine_state, actor);
     }
@@ -96,6 +96,8 @@ pub fn possible_targets(engine_state: &EngineState, action_data: &ActionData) ->
         // The filters are checked here rather than by the encounter, which has no actor to
         // check an attitude filter against
         let actor = action_data.actor.id();
+        // Friends and foes are the driver's on a turn the actor is compelled
+        let side = systems::compelled::decided_by(engine_state, actor);
         encounter
             .participants(&engine_state.world, &[EntityFilter::All])
             .into_iter()
@@ -106,18 +108,17 @@ pub fn possible_targets(engine_state: &EngineState, action_data: &ActionData) ->
                     .all(|filter| filter.matches_in(engine_state, *target, Some(actor)))
             })
             .filter(|target| {
-                let target_attitude = systems::factions::mutual_attitude(
-                    &engine_state.world,
-                    action_data.actor.id(),
-                    *target,
-                );
-                target_attitude
-                    == recommeneded_target_attitude(
-                        &engine_state.world,
-                        action_data.actor.id(),
-                        &action.kind,
-                        action_data.variant.as_ref(),
-                    )
+                let target_attitude =
+                    systems::factions::mutual_attitude(&engine_state.world, side, *target);
+                let harms_itself = *target == actor && target_attitude == Attitude::Hostile;
+                !harms_itself
+                    && target_attitude
+                        == recommeneded_target_attitude(
+                            &engine_state.world,
+                            action_data.actor.id(),
+                            &action.kind,
+                            action_data.variant.as_ref(),
+                        )
             })
             .collect::<Vec<Entity>>()
     } else {

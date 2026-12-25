@@ -214,7 +214,7 @@ impl InventoryCommand {
 
     fn apply(self, engine_state: &mut EngineState) -> Result<(), InventoryCommandError> {
         // What it is compelled to do with what it holds is an action
-        if systems::compelled::driven(engine_state, self.entity()).is_some() {
+        if systems::compelled::holds(engine_state, self.entity()) {
             return Err(InventoryCommandError::Compelled);
         }
         match self {

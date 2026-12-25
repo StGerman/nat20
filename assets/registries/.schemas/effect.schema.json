@@ -96,6 +96,17 @@
                 "type": "string"
             }
         },
+        "curse": {
+            "description": "When the creature drops to 0 Hit Points in a fight it stands up compelled instead, once\na fight (the lycanthropes' curse); see [`crate::systems::compelled::rise`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/CurseDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "damage_at_turn_start": {
             "description": "The creature takes this damage at the start of each of its turns while the\neffect lasts (Burning: \"A burning creature or object takes 1d4 Fire damage\nat the start of each of its turns\"). Damage, so resistance and immunity\nmeet it",
             "anyOf": [
@@ -1105,7 +1116,7 @@
             "type": "object",
             "properties": {
                 "actions": {
-                    "description": "The only actions it may take; the ones made for the order are granted by the effect's\n`actions`. Reactions are not of the turn and stay its own.",
+                    "description": "Actions it may take; the ones made for the order are granted by the effect's `actions`.\nWith no `own_sheet` they are the only ones, and Reactions, which are not of the turn,\nstay its own.",
                     "type": "array",
                     "default": [],
                     "items": {
@@ -1117,6 +1128,21 @@
                 },
                 "movement": {
                     "$ref": "#/definitions/CompelledMovement"
+                },
+                "own_sheet": {
+                    "description": "What it may do besides, by its own sheet",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/OwnSheet"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "resisted": {
+                    "description": "The hold lasts from turn to turn and is resisted: each of the creature's turns opens\nwith the save it was laid with, made again, and so does damage it takes. A success ends\nthe effect. It ends at 0 Hit Points and with the fight too. The effect grants\n`action.compelled.resist`.",
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -1128,9 +1154,19 @@
             "description": "What holds the creature",
             "oneOf": [
                 {
-                    "description": "An order spoken to it, which it follows (Command)",
+                    "description": "Something said to it, which it follows (Command, Suggestion, Dominate Person)",
                     "type": "string",
                     "const": "word"
+                },
+                {
+                    "description": "Something in its body (the Ghost's Possession)",
+                    "type": "string",
+                    "const": "possession"
+                },
+                {
+                    "description": "What a bite has made of it (the lycanthropes' curse)",
+                    "type": "string",
+                    "const": "curse"
                 }
             ]
         },
@@ -1151,6 +1187,11 @@
                     "description": "Away from whoever laid the effect",
                     "type": "string",
                     "const": "away_from_source"
+                },
+                {
+                    "description": "Wherever its driver takes it",
+                    "type": "string",
+                    "const": "free"
                 }
             ]
         },
@@ -1197,6 +1238,30 @@
                 "ooze",
                 "plant",
                 "undead"
+            ]
+        },
+        "CurseDefinition": {
+            "description": "A curse that shows when its creature would fall in a fight: \"If the cursed target drops to 0\nHit Points, it instead becomes a Werewolf under the GM's control and has 10 Hit Points\". Here\nit stands up as itself, compelled, once a fight, and the curse ends with the fight.",
+            "type": "object",
+            "properties": {
+                "hit_points": {
+                    "description": "\"has 10 Hit Points\"",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "rises_under": {
+                    "description": "The effect it stands up under, laid by whoever laid the curse, with the curse's save",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "rises_under",
+                "hit_points"
             ]
         },
         "D20CheckKindTag": {
@@ -1969,6 +2034,11 @@
                     "const": "hit_points_lost"
                 },
                 {
+                    "description": "An effect that compelled the creature is over\n([`crate::systems::compelled`]).",
+                    "type": "string",
+                    "const": "compulsion_ended"
+                },
+                {
                     "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
                     "type": "string",
                     "const": "recharge_rolled"
@@ -2217,6 +2287,22 @@
                     "minimum": 0
                 }
             }
+        },
+        "OwnSheet": {
+            "description": "What of its own sheet the creature's driver may use, besides walking: weapon and unarmed\nattacks and whatever else costs nothing it would miss after the turn. Never a spell slot, a\nlimited use, a charge or a thing it carries.",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "all"
+                    ]
+                },
+                {
+                    "description": "None that attacks or harms",
+                    "type": "string",
+                    "const": "no_attacks"
+                }
+            ]
         },
         "PostDamageMitigationHookDefinition": {
             "anyOf": [

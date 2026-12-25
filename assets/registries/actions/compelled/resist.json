@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::action.compelled.resist",
+    "description": "Make again the saving throw against what compels you. On a success it ends and the turn is yours. On a failure your body is moved by whoever compels you until your turn ends.",
+    "summary": "Try to break free: the saving throw against what compels you, made again. On a success it is over and the whole turn is yours.",
+    "_comment": "nat20-table decision 0157, not the SRD's. Granted by every effect whose `compelled` is `resisted`; systems::compelled opens it at the start of the creature's turn, and nothing else before it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.compelled.resist"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

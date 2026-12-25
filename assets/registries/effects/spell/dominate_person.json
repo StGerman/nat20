@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.spell.dominate_person",
+    "kind": "debuff",
+    "description": "Charmed by the one who cast Dominate Person, who commands you on your turns in a fight. Each of those turns opens with a save to break free, and so does each blow you take.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): the save on damage. Ours (systems::compelled): the save at each turn's start as well, and the end with the fight.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed"
+    ],
+    "requires_children": true,
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.resist"
+        }
+    ],
+    "compelled": {
+        "kind": "word",
+        "movement": "free",
+        "own_sheet": "all",
+        "resisted": true
+    }
+}
