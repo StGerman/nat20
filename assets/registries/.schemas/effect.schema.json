@@ -1592,6 +1592,19 @@
                     ]
                 },
                 {
+                    "description": "Raises the creature's spell save DC by the amount while the effect lasts, for\nevery spell it casts (Innate Sorcery: \"the spell save DC of your Sorcerer spells\nincreases by 1\")",
+                    "type": "object",
+                    "properties": {
+                        "spell_save_dc": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    "required": [
+                        "spell_save_dc"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "amount": {

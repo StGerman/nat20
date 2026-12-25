@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.sorcerer.created_spell_slot_4",
+    "kind": "buff",
+    "description": "A level 4 spell slot made from Sorcery Points. It vanishes when you finish a Long Rest.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.spell_slot",
+            "amount": "4:1"
+        }
+    ],
+    "on_rest": [
+        {
+            "script": "nat20_core::script.effect.sorcerer.created_spell_slot"
+        }
+    ]
+}
