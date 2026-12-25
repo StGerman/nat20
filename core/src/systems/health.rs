@@ -507,6 +507,13 @@ pub fn damage(
         }
     }
 
+    // Dark One's Blessing: a creature that stays at 0 Hit Points blesses the Fiend's Warlocks
+    if killed_by_damage
+        && systems::helpers::get_component::<HitPoints>(&engine_state.world, target).current() == 0
+    {
+        systems::fiend::on_reduced_to_zero(engine_state, target, killer);
+    }
+
     // Check if they actually died after applying pre-death hooks
     let died = killed_by_damage && !is_alive(&engine_state.world, target);
 

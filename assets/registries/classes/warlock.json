@@ -174,6 +174,10 @@
         ],
         "2": [
             {
+                "id": "nat20_core::resource.warlock.magical_cunning",
+                "budget": "1"
+            },
+            {
                 "id": "nat20_core::resource.warlock.pact_magic_spell_slot",
                 "budget": {
                     "1": "2"
@@ -231,5 +235,9 @@
         ]
     },
     "prompts_by_level": {},
-    "actions_by_level": {}
+    "actions_by_level": {
+        "2": [
+            "nat20_core::action.warlock.magical_cunning"
+        ]
+    }
 }

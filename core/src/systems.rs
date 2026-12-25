@@ -15,6 +15,7 @@ pub mod exhaustion;
 pub mod experience;
 pub mod factions;
 pub mod feats;
+pub mod fiend;
 pub mod frightened;
 pub mod geometry;
 pub mod grapple;
