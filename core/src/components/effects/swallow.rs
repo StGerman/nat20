@@ -312,6 +312,15 @@ pub fn share_damage(
         kept += 1;
     }
     mitigation.total = half;
+    let by_type = damage_by_type(mitigation);
+    shares
+        .into_iter()
+        .map(|(held, effect_id)| (held, by_type.clone(), effect_id))
+        .collect()
+}
+
+/// The damage taken of each type, those of none left out
+pub fn damage_by_type(mitigation: &DamageMitigationResult) -> Vec<(DamageType, i32)> {
     let mut by_type: Vec<(DamageType, i32)> = Vec::new();
     for component in &mitigation.components {
         if component.after_mods <= 0 {
@@ -325,10 +334,7 @@ pub fn share_damage(
             None => by_type.push((component.damage_type, component.after_mods)),
         }
     }
-    shares
-        .into_iter()
-        .map(|(held, effect_id)| (held, by_type.clone(), effect_id))
-        .collect()
+    by_type
 }
 
 /// Deals each shared share as one damage, of the types it came in, to its held

@@ -22,6 +22,14 @@ pub enum EquipmentSlot {
 }
 
 impl EquipmentSlot {
+    /// Whether the slot holds a weapon wielded in melee
+    pub fn is_melee(&self) -> bool {
+        matches!(
+            self,
+            EquipmentSlot::MeleeMainHand | EquipmentSlot::MeleeOffHand
+        )
+    }
+
     pub fn weapon_slots() -> &'static [EquipmentSlot] {
         &[
             EquipmentSlot::MeleeMainHand,

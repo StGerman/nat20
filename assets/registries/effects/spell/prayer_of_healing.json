@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.prayer_of_healing",
+    "kind": "buff",
+    "description": "A Prayer of Healing has done its work on you: another does nothing until you finish a Long Rest.",
+    "on_rest": [
+        {
+            "script": "nat20_core::script.effect.spell.prayer_of_healing"
+        }
+    ],
+    "stacking_policy": "replace"
+}

@@ -32,6 +32,14 @@
                 }
             ]
         },
+        "armor_class_at_least": {
+            "description": "The creature's Armor Class is at least this (Barkskin: \"the target has an Armor\nClass of 17 if its AC is lower than that\")",
+            "type": [
+                "integer",
+                "null"
+            ],
+            "format": "int32"
+        },
         "attack_rider": {
             "description": "A rider bound to one of the creature's attacks, e.g. the Ghoul's Claw: on a\nhit with the named weapon the target makes a saving throw against the stated\nDC, and on a failure it gets the effect for its lifetime",
             "anyOf": [
@@ -118,6 +126,10 @@
             "description": "A spell that restores Hit Points to the creature ends the effect (the\nBearded Devil's infernal wound: \"The wound closes [...] after a spell\nrestores Hit Points to the target\")",
             "type": "boolean"
         },
+        "ends_when_cast_again": {
+            "description": "The spell that lays the effect \"ends early if you cast it again\": an earlier\ncast's, by the same caster, ends on whatever creature it is (Magic Weapon)",
+            "type": "boolean"
+        },
         "form": {
             "description": "The Beast stat block whose form the creature takes while the effect lasts\n(Wild Shape: \"Your game statistics are replaced by the Beast's stat block,\nbut you retain your creature type; Hit Points; Hit Point Dice;\nIntelligence, Wisdom, and Charisma scores; class features; languages; and\nfeats\"); the creature is itself again when the effect ends, and it ends\nwhen the creature is Incapacitated or dies. See\n[`crate::components::effects::form`]",
             "anyOf": [
@@ -171,6 +183,10 @@
         },
         "kind": {
             "$ref": "#/definitions/EffectKind"
+        },
+        "known_to_applier": {
+            "description": "The effect's applier always knows where the creature is, and the creature can't\nbenefit from the Invisible condition against it (Mind Spike); see\n[`crate::systems::vision::invisible_to`]",
+            "type": "boolean"
         },
         "lasts_until_ended": {
             "description": "The effect has no duration but ends when an action ends it by name, even\nwhen laid permanent (Burning: \"As an action, you can extinguish fire on\nyourself\"); a permanent effect otherwise stays",
@@ -1398,6 +1414,10 @@
                 {
                     "type": "object",
                     "properties": {
+                        "at_cast_level": {
+                            "description": "Whether the spell is cast at the level of the one that laid the effect, when\nthat is higher than `level` (Flame Blade: \"The damage increases by 1d6 for each\nspell slot level above 2\")",
+                            "type": "boolean"
+                        },
                         "id": {
                             "$ref": "#/definitions/SpellId"
                         },

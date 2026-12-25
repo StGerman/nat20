@@ -1,0 +1,57 @@
+{
+    "id": "nat20_core::spell.calm_emotions",
+    "description": "Each Humanoid in a 20-foot-radius Sphere centered on a point you choose within range must succeed on a Charisma saving throw or be affected by one of the following effects (choose for each creature). The creature has Immunity to the Charmed and Frightened conditions until the spell ends; if the creature was already Charmed or Frightened, those conditions are suppressed for the duration. Or the creature becomes Indifferent about creatures of your choice that it's Hostile toward; this indifference ends if the target takes damage or witnesses its allies taking damage, and when the spell ends, the creature's attitude returns to normal.",
+    "summary": "Humanoids in a 20-foot sphere within 60 feet make Charisma saves; those that fail can't be Charmed or Frightened, or lose their hostility, as you choose. Concentration, up to 1 minute.",
+    "_comment": "One choice holds for the whole sphere. A Charmed or Frightened condition it finds ends instead of being suppressed. What an Indifferent creature does is told; core's systems/enchantments.rs ends the indifference.",
+    "base_level": 2,
+    "school": "enchantment",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.calm_emotions.immunity",
+                "nat20_core::variant.calm_emotions.indifference"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "sphere": {
+                        "radius": "20 feet"
+                    }
+                },
+                "fixed_on_actor": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "creature_types": [
+                    "humanoid"
+                ]
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

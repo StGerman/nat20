@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.enhance_ability.dexterity",
+    "kind": "buff",
+    "description": "You have Advantage on Dexterity checks.",
+    "modifiers": [
+        {
+            "skill": "acrobatics advantage"
+        },
+        {
+            "skill": "sleight_of_hand advantage"
+        },
+        {
+            "skill": "stealth advantage"
+        },
+        {
+            "skill": "initiative advantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

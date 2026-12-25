@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::spell.heat_metal",
+    "description": "Choose a manufactured metal object, such as a metal weapon or a suit of Heavy or Medium metal armor, that you can see within range. You cause the object to glow red-hot. Any creature in physical contact with the object takes 2d8 Fire damage when you cast the spell. Until the spell ends, you can take a Bonus Action on each of your later turns to deal this damage again if the object is within range. If a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a Constitution saving throw or drop the object if it can. If it doesn't drop the object, it has Disadvantage on attack rolls and ability checks until the start of your next turn. Using a Higher-Level Spell Slot: the damage increases by 1d8 for each spell slot level above 2.",
+    "summary": "Metal a creature within 60 feet holds or wears glows red-hot: fire damage, and it drops the weapon on a failed Constitution save or fights at a Disadvantage. A Bonus Action burns it again. Concentration, up to 1 minute.",
+    "_comment": "The object is one a creature holds or wears, and the spell lets go of it when the creature does. What is metal, the save, the weapon dropped and the Disadvantage are core's systems/enchanted_items.rs. The Bonus Action is spell.heat_metal_again.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.heat_metal.weapon",
+                "nat20_core::variant.heat_metal.armor"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "bears_metal"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

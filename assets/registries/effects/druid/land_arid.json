@@ -2,10 +2,11 @@
     "id": "nat20_core::effect.druid.circle_of_the_land.arid",
     "kind": "buff",
     "description": "Your land is arid: you have its Circle Spells prepared.",
-    "_comment": "SRD 5.2.1, Circle of the Land Spells, Druid level 3. Core has no Blur yet.",
+    "_comment": "SRD 5.2.1, Circle of the Land Spells, Druid level 3.",
     "modifiers": [
         {
             "always_prepared": [
+                "nat20_core::spell.blur",
                 "nat20_core::spell.burning_hands",
                 "nat20_core::spell.fire_bolt"
             ],

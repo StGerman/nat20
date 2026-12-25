@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.heat_metal.just_cast",
+    "kind": "buff",
+    "description": "You cast Heat Metal this turn: its Bonus Action waits for a later one.",
+    "stacking_policy": "replace"
+}

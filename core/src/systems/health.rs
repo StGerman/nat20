@@ -560,11 +560,17 @@ pub fn damage(
     );
 
     // A holder that shares its damage takes half, the held creature the same
-    let shared = crate::components::effects::swallow::share_damage(
+    let mut shared = crate::components::effects::swallow::share_damage(
         engine_state,
         target,
         &mut mitigation_result,
     );
+    // The caster of a Warding Bond takes the same damage as the creature it wards
+    shared.extend(systems::warding_bond::share_damage(
+        &engine_state.world,
+        target,
+        &mitigation_result,
+    ));
 
     let Some(HitPointLoss {
         damage_taken,

@@ -184,6 +184,9 @@ pub struct CheckTerms<'a> {
     /// What gives the check Advantage this once (Charm Person: "It does so with
     /// Advantage if you or your allies are fighting it")
     pub advantage: Option<ModifierSource>,
+    /// What gives the check Disadvantage this once (Shatter: "A Construct has Disadvantage
+    /// on the save")
+    pub disadvantage: Option<ModifierSource>,
 }
 
 fn check_no_event_on(
@@ -220,6 +223,11 @@ fn check_no_event_on(
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Advantage, source);
+    }
+    if let Some(source) = terms.disadvantage {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Disadvantage, source);
     }
 
     check.roll_dc(engine_state, entity, dc).unwrap()

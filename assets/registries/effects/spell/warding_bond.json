@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::effect.spell.warding_bond",
+    "kind": "buff",
+    "description": "You have +1 to AC and saving throws and Resistance to all damage. The one who cast the bond takes the same damage as you, and it ends if they fall or are more than 60 feet away.",
+    "modifiers": [
+        {
+            "saving_throw": "all +1"
+        },
+        {
+            "resistance": "acid resistance"
+        },
+        {
+            "resistance": "bludgeoning resistance"
+        },
+        {
+            "resistance": "cold resistance"
+        },
+        {
+            "resistance": "fire resistance"
+        },
+        {
+            "resistance": "force resistance"
+        },
+        {
+            "resistance": "lightning resistance"
+        },
+        {
+            "resistance": "necrotic resistance"
+        },
+        {
+            "resistance": "piercing resistance"
+        },
+        {
+            "resistance": "poison resistance"
+        },
+        {
+            "resistance": "psychic resistance"
+        },
+        {
+            "resistance": "radiant resistance"
+        },
+        {
+            "resistance": "slashing resistance"
+        },
+        {
+            "resistance": "thunder resistance"
+        }
+    ],
+    "on_armor_class": [
+        {
+            "modifier": "+1"
+        }
+    ],
+    "stacking_policy": "replace"
+}

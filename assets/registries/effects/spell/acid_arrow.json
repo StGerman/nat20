@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.acid_arrow",
+    "kind": "debuff",
+    "description": "Acid still eats at you: you take Acid damage at the end of your turn.",
+    "_comment": "SRD 5.2.1, Acid Arrow: 1d4 for each level of the slot. The damage is core's systems/enchantments.rs.",
+    "stacking_policy": "replace"
+}

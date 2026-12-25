@@ -143,6 +143,17 @@ pub fn invisible_to(engine_state: &EngineState, viewer: Entity, target: Entity) 
         && systems::effects::has_effect(engine_state, target, &EffectId::from(INVISIBLE))
         && !sees_invisible(engine_state, viewer)
         && !invisible_without_benefit(&engine_state.world, target)
+        && !known_to(&engine_state.world, viewer, target)
+}
+
+/// Whether `viewer` always knows where `entity` is, by an effect it laid (Mind Spike: "if it
+/// has the Invisible condition, it gains no benefit from that condition against you")
+fn known_to(world: &World, viewer: Entity, entity: Entity) -> bool {
+    world.get::<&EffectManager>(entity).is_ok_and(|manager| {
+        manager.values().any(|instance| {
+            instance.effect().known_to_applier && instance.applier(world) == Some(viewer)
+        })
+    })
 }
 
 /// Whether an effect on the creature keeps it from any benefit of the Invisible condition

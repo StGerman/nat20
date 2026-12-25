@@ -1,0 +1,70 @@
+{
+    "id": "nat20_core::spell.prayer_of_healing",
+    "description": "Up to five creatures of your choice who remain within range for the spell's entire casting gain the benefits of a Short Rest and also regain 2d8 Hit Points. A creature can't be affected by this spell again until that creature finishes a Long Rest. Using a Higher-Level Spell Slot: the healing increases by 1d8 for each spell slot level above 2.",
+    "summary": "Ten minutes of prayer, not in a fight: up to five creatures within 30 feet regain Hit Points and gain the benefits of a Short Rest. Once for each creature until its Long Rest.",
+    "_comment": "The ten minutes are why it is refused in a fight; outside one it is cast at once. The Short Rest gives back what one does; no Hit Point Dice are offered with it.",
+    "base_level": 2,
+    "school": "abjuration",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "(spell_level)d8"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.prayer_of_healing",
+                                    "lifetime": "permanent"
+                                }
+                            },
+                            {
+                                "script": "nat20_core::script.spell.prayer_of_healing"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "5",
+                "allow_duplicates": false
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.spell.prayer_of_healing",
+                "invert": true
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "usability": {
+        "script": "nat20_core::script.spell.prayer_of_healing"
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.heat_metal.armor",
+    "kind": "debuff",
+    "description": "The metal you hold or wear glows red-hot, and its caster can burn you with it again.",
+    "children": [
+        "nat20_core::effect.spell.heat_metal"
+    ],
+    "requires_children": true,
+    "stacking_policy": "replace"
+}

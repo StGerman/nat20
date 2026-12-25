@@ -1,0 +1,63 @@
+{
+    "id": "nat20_core::spell.shatter",
+    "description": "A loud noise erupts from a point of your choice within range. Each creature in a 10-foot-radius Sphere centered there makes a Constitution saving throw, taking 3d8 Thunder damage on a failed save or half as much damage on a successful one. A Construct has Disadvantage on the save. A nonmagical object that isn't being worn or carried also takes the damage if it's in the spell's area. Using a Higher-Level Spell Slot: the damage increases by 1d8 for each spell slot level above 2.",
+    "summary": "A burst of noise in a 10-foot sphere within 60 feet: each creature in it makes a Constitution save, full thunder damage on a failure, half on a success.",
+    "_comment": "A Construct's Disadvantage is core's systems/enchantments.rs. The objects it breaks are told.",
+    "base_level": 2,
+    "school": "evocation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + spell_level)d8;thunder",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "sphere": {
+                        "radius": "10 feet"
+                    }
+                },
+                "fixed_on_actor": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

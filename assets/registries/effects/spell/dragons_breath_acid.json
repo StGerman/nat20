@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.spell.dragons_breath.acid",
+    "kind": "buff",
+    "description": "You can take an action to exhale a 15-foot cone of Acid damage.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.dragons_breath_acid",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "stacking_policy": "replace"
+}

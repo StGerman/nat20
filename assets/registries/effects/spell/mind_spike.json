@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.mind_spike",
+    "kind": "debuff",
+    "description": "The one who drove a spike into your mind always knows where you are, and being Invisible is no help against them.",
+    "known_to_applier": true,
+    "stacking_policy": "replace"
+}

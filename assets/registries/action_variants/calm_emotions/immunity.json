@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::variant.calm_emotions.immunity",
+    "description": "Each that fails stops being Charmed or Frightened and is immune to both conditions.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;charisma"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "end_condition": "nat20_core::effect.condition.charmed"
+                    },
+                    {
+                        "end_condition": "nat20_core::effect.condition.frightened"
+                    },
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.calm_emotions.immunity",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
