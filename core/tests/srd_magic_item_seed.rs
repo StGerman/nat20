@@ -36,7 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Javelin of Lightning", "ITM-12"),
     ("Philter of Love", "ITM-12"),
     ("Amulet of Proof against Detection and Location", "ITM-13"),
     ("Bag of Holding", "ITM-13"),
@@ -91,7 +90,12 @@ const FAMILIES: &[(&str, &str)] = &[
 
 /// Seed rows that cast once and wait for the next dawn, which core keeps as one
 /// charge that comes back at dawn: the SRD gives them no charges
-const ONCE_A_DAY: &[&str] = &["Circlet of Blasting", "Pearl of Power", "Periapt of Health"];
+const ONCE_A_DAY: &[&str] = &[
+    "Circlet of Blasting",
+    "Javelin of Lightning",
+    "Pearl of Power",
+    "Periapt of Health",
+];
 
 const UNCOMMON_CP: u64 = 400 * 100;
 const STEALTH: &str = "nat20_core::effect.item.armor_stealth_disadvantage";

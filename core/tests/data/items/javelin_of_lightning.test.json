@@ -1,0 +1,16 @@
+{
+    "source": "Javelin of Lightning",
+    "carried": {
+        "Weapon (Javelin), Uncommon": "nat20_core::item.javelin_of_lightning: rarity, `base: javelin`, the Javelin's damage, properties and mastery",
+        "When you throw this weapon at a target no farther than 120 feet from you, you can forgo making a ranged attack roll and instead turn the weapon into a bolt of lightning": "nat20_core::action.item.javelin_of_lightning_bolt, offered while the javelin is in a hand, costing the Action",
+        "This bolt forms a 5-foot-wide Line between you and the target": "a 120-foot, 5-foot-wide Line from the thrower toward the target",
+        "The target and each other creature in the Line (excluding you) makes a DC 13 Dexterity saving throw, taking 4d6 Lightning damage on a failed save or half as much damage on a successful one": "`saving_throw: 13;dexterity`, `damage: 4d6;lightning`, half on a success; the thrower is not a target",
+        "Immediately after dealing this damage, the weapon reappears in your hand": "the javelin never leaves the hand",
+        "This property can't be used again until the next dawn": "the javelin's one charge (`charges.max: 1`, `regain_at_dawn: all`), spent by the action's `item_charges: 1`"
+    },
+    "dropped": {
+        "Each time you make an attack roll with this magic weapon and hit, you can have it deal Lightning damage instead of Piercing damage": "its hits deal Piercing: choosing the damage type on a hit waits for a rule that lets the wielder pick it",
+        "The Line stops at the target": "the Line runs the full 120 feet, so a creature beyond the target is in it too",
+        "As one attack of the Attack action": "it costs the Action until Extra Attack is modelled with thrown items"
+    }
+}

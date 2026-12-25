@@ -671,21 +671,24 @@ impl ActionProvider for Loadout {
             &mut action_map,
         );
 
-        // The actions of the magic items worn (a Periapt of Health), for a
-        // creature attuned to them if they need it
+        // The actions of the magic items worn (a Periapt of Health) or wielded
+        // (a Javelin of Lightning's bolt), for a creature attuned to them if they
+        // need it
         let mut seen: Vec<&ItemId> = Vec::new();
         for slot in <EquipmentSlot as strum::IntoEnumIterator>::iter() {
             let Some(item_id) = self.item_in_slot(&slot).filter(|item| !seen.contains(item)) else {
                 continue;
             };
             seen.push(item_id);
-            let Some(ItemInstance::Equipment(equipment)) = ItemsRegistry::get(item_id) else {
-                continue;
+            let actions = match ItemsRegistry::get(item_id) {
+                Some(ItemInstance::Equipment(equipment)) => &equipment.actions,
+                Some(ItemInstance::Weapon(weapon)) => weapon.extra_actions(),
+                _ => continue,
             };
             if !systems::attunement::works_for(world, entity, item_id) {
                 continue;
             }
-            for action_id in &equipment.actions {
+            for action_id in actions {
                 let Some(action) = systems::actions::get_action(action_id) else {
                     continue;
                 };

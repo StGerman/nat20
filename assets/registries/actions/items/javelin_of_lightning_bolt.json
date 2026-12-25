@@ -1,0 +1,67 @@
+{
+    "id": "nat20_core::action.item.javelin_of_lightning_bolt",
+    "description": "When you throw the Javelin of Lightning at a target no farther than 120 feet from you, you can forgo making a ranged attack roll and instead turn the weapon into a bolt of lightning. This bolt forms a 5-foot-wide Line between you and the target. The target and each other creature in the Line (excluding you) makes a DC 13 Dexterity saving throw, taking 4d6 Lightning damage on a failed save or half as much damage on a successful one. Immediately after dealing this damage, the weapon reappears in your hand. This property can't be used again until the next dawn.",
+    "summary": "Once a day, throw it as a bolt of lightning: each creature in a line up to 120 feet makes a Dexterity saving throw against 4d6 Lightning damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Javelin of Lightning. Offered while the javelin is in a hand. It replaces the throw, one attack of the Attack action; Extra Attack is not modelled with it, so it costs the Action, as throwing Oil does. The Line runs 120 feet from the thrower, toward the target. Once until dawn is the javelin's one charge.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "13;dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "4d6;lightning",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.javelin_of_lightning"
+        }
+    ],
+    "item_charges": 1,
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "line": {
+                        "length": "120 feet",
+                        "width": "5 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "120 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
