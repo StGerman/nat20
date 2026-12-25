@@ -96,6 +96,25 @@ pub fn take_rolled_damage(
     } else {
         ModifierKind::Composite(vec![ModifierKind::Dice(*dice), ModifierKind::Flat(bonus)])
     };
+    take_damage_of(engine_state, target, kind, damage_type, source);
+}
+
+/// As [`take_rolled_damage`], for any amount: dice, a number or both (the A5E Box
+/// of Bees' "takes 1 point of damage", from a script)
+pub fn take_damage_of(
+    engine_state: &mut EngineState,
+    target: Entity,
+    kind: ModifierKind,
+    damage_type: DamageType,
+    source: &ModifierSource,
+) {
+    if engine_state
+        .world
+        .get::<&LifeState>(target)
+        .is_ok_and(|life_state| *life_state == LifeState::Dead)
+    {
+        return;
+    }
     let mut damage_roll =
         DamageRoll::new(ModifierMap::from(source.clone(), kind), damage_type).roll(false);
     // Logged as an action's damage roll is, before the damage it deals, with the

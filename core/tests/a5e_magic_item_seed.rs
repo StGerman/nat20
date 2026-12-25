@@ -46,14 +46,9 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("box_of_bees", "ITM-17 part 2b"),
-    ("bubble_wand", "ITM-17 part 2b"),
-    ("draconic_diorama", "ITM-17 part 2b"),
-    ("figurine_of_shared_affliction", "ITM-17 part 2b"),
-    ("ivory_knights", "ITM-17 part 2b"),
-    ("luminescent_gum", "ITM-17 part 2b"),
-    ("perfume_vile", "ITM-17 part 2b"),
-    ("skeleton_key", "ITM-17 part 2b"),
+    ("ivory_knights", "ITM-19: the Message cantrip"),
+    ("perfume_vile", "ITM-15: Wings' zones"),
+    ("skeleton_key", "ITM-19: the Knock spell"),
 ];
 
 /// A row whose items are a family: the prefix its members' ids share
@@ -1027,4 +1022,225 @@ fn the_enchanted_music_sheet_gives_its_listeners_2_temporary_hit_points_once_a_r
     scenario.probe("fighter").assert_action_unavailable(PLAY);
     scenario.probe("fighter").rest(RestKind::Short);
     scenario.probe("fighter").assert_action_available(PLAY);
+}
+
+#[test]
+fn the_box_of_bees_sends_a_bee_for_a_minute_of_turn_start_saves() {
+    const BOX: &str = "item.box_of_bees";
+    const BEE: &str = "action.item.loose_a_bee";
+    const STING: &str = "effect.item.bee_sting";
+    let mut scenario = beside_a_goblin(BOX);
+    scenario.probe("fighter").assert_action_unavailable(BEE);
+    attune(&mut scenario, BOX);
+    scenario
+        .act("fighter", BEE)
+        .target_entity("goblin")
+        .perform();
+    scenario.probe("goblin").assert_effect("effect.item.bee");
+    assert_eq!(charges_left(&scenario, BOX), 2);
+    // A failed save at the start of its turn: Disadvantage on its next check
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);
+    scenario.probe("goblin").end_turn();
+    scenario.probe("goblin").assert_effect(STING);
+    scenario.probe("goblin").d20_check(&skill(Skill::Athletics));
+    scenario
+        .event_filter()
+        .actor("goblin")
+        .d20_advantage(
+            D20CheckKind::Skill(Skill::Athletics),
+            ModifierSource::Effect(STING.into()),
+            nat20_core::components::d20::AdvantageType::Disadvantage,
+        )
+        .assert_event_count(1);
+    scenario.probe("goblin").assert_no_effect(STING);
+}
+
+#[test]
+fn the_box_of_bees_spends_all_three_charges_on_a_swarm_that_stings_for_1() {
+    const BOX: &str = "item.box_of_bees";
+    let mut scenario = beside_a_goblin(BOX);
+    attune(&mut scenario, BOX);
+    scenario
+        .act("fighter", "action.item.loose_the_bees")
+        .target_entity("goblin")
+        .perform();
+    assert_eq!(charges_left(&scenario, BOX), 0);
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);
+    let before = scenario.probe("goblin").hp();
+    scenario.probe("goblin").end_turn();
+    assert_eq!(before - scenario.probe("goblin").hp(), 1);
+    scenario
+        .probe("goblin")
+        .assert_effect("effect.item.bee_stings");
+}
+
+#[test]
+fn the_bubble_wand_snaps_for_5_ac_until_an_attack_hits() {
+    const WAND: &str = "item.bubble_wand";
+    const SNAP: &str = "action.item.snap_bubble_wand";
+    const BUBBLE: &str = "effect.item.soap_bubble";
+    let melee = D20CheckKind::AttackRoll(nat20_core::components::damage::AttackSource::Weapon(
+        nat20_core::components::items::equipment::weapon::WeaponKind::Melee,
+    ));
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([1.5, 0.0, 0.0], true)
+        .spawn();
+    scenario.probe("fighter").give_item(WAND);
+    let fighter = scenario.entity("fighter");
+    systems::attunement::sync_carried(&mut scenario.engine_state, fighter);
+    scenario
+        .encounter()
+        .initiative_order(vec!["goblin", "fighter"])
+        .build();
+    let ac = scenario.probe("fighter").armor_class();
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(melee.clone(), D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context.is_melee_attack())
+        .target_entity("fighter")
+        .perform();
+    assert!(offered(&scenario, "fighter", SNAP));
+    scenario
+        .react("fighter")
+        .option_filter(|option| option.action_id == ActionId::from(SNAP))
+        .perform();
+    scenario.update(5.0);
+    assert_eq!(count(&scenario, "fighter", WAND), 0, "the wand is snapped");
+    scenario.probe("fighter").assert_effect(BUBBLE);
+    assert_eq!(scenario.probe("fighter").armor_class(), ac + 5);
+
+    // The next attack that hits bursts it, on the goblin's next turn
+    let goblin = scenario.entity("goblin");
+    let current = |scenario: &Scenario| {
+        scenario
+            .engine_state
+            .encounter_for_entity(goblin)
+            .unwrap()
+            .current_entity()
+    };
+    let mut ended = 0;
+    while ended == 0 || current(&scenario) != goblin {
+        let entity = current(&scenario);
+        assert!(systems::combat::end_turn(&mut scenario.engine_state, entity).is_ok());
+        ended += 1;
+        assert!(ended < 4, "the goblin's turn comes round");
+    }
+    scenario
+        .probe("goblin")
+        .act("action.melee_attack")
+        .context_filter(|context, _| context.is_melee_attack())
+        .target_entity("fighter")
+        .perform();
+    scenario.update(5.0);
+    scenario.probe("fighter").assert_no_effect(BUBBLE);
+    assert_eq!(scenario.probe("fighter").armor_class(), ac);
+}
+
+#[test]
+fn the_bubble_wand_casts_dancing_lights_for_2_charges() {
+    const WAND: &str = "item.bubble_wand";
+    let mut scenario = table();
+    scenario.probe("wizard").give_item(WAND);
+    assert_eq!(
+        casts_from(&scenario, "wizard", "spell.dancing_lights", WAND),
+        1
+    );
+}
+
+#[test]
+fn the_figurine_of_shared_affliction_gives_advantage_on_death_saves_once() {
+    use nat20_core::components::health::life_state::LifeState;
+    const FIGURINE: &str = "item.figurine_of_shared_affliction";
+    const MEMORY: &str = "effect.item.healers_last_memory";
+    const USES: &str = "resource.item.figurine_of_shared_affliction";
+    let mut scenario = hero_with(FIGURINE, false);
+    attune(&mut scenario, FIGURINE);
+    let hp = scenario.probe("fighter").hp();
+    scenario
+        .probe("fighter")
+        .damage(hp, DamageType::Bludgeoning);
+    scenario.probe("fighter").assert_effect(MEMORY);
+    scenario
+        .probe("fighter")
+        .assert_resource(USES, Operator::Equal(0));
+    scenario
+        .probe("fighter")
+        .d20_check(&D20CheckDC::SavingThrow {
+            saving_throw: SavingThrowKind::Death,
+            dc: test_dc().evaluate(),
+        });
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_advantage(
+            D20CheckKind::SavingThrow(SavingThrowKind::Death),
+            ModifierSource::Effect(MEMORY.into()),
+            nat20_core::components::d20::AdvantageType::Advantage,
+        )
+        .assert_event_count(1);
+    // A rest ends the memory, and the figurine's magic is gone for good
+    scenario.probe("fighter").revive();
+    scenario
+        .probe("fighter")
+        .rest(nat20_core::systems::time::RestKind::Long);
+    scenario
+        .probe("fighter")
+        .assert_no_effect(MEMORY)
+        .assert_resource(USES, Operator::Equal(0));
+    let fighter = scenario.entity("fighter");
+    assert_eq!(
+        *systems::helpers::get_component::<LifeState>(&scenario.engine_state.world, fighter),
+        LifeState::Normal
+    );
+}
+
+#[test]
+fn luminescent_gum_lights_120_feet_one_step_brighter_and_may_stun() {
+    use nat20_core::components::vision::LightLevel;
+    const GUM: &str = "item.luminescent_gum";
+    for (outcome, stunned) in [
+        (D20CheckOutcome::Success, false),
+        (D20CheckOutcome::Failure, true),
+    ] {
+        let mut scenario = hero_with(GUM, false);
+        scenario.engine_state.ambient_light = LightLevel::Darkness;
+        for (who, x) in [("near", 30.0), ("far", 40.0)] {
+            scenario
+                .spawn_monster(who, "monster.goblin_warrior")
+                .position([x, 0.0, 0.0], false)
+                .spawn();
+        }
+        scenario
+            .probe("fighter")
+            .d20_force_outcome(save(Ability::Constitution), outcome)
+            .act("action.item.chew_luminescent_gum")
+            .perform();
+        scenario.update(5.0);
+        assert_eq!(count(&scenario, "fighter", GUM), 0, "the gum is chewed");
+        let light =
+            |who: &str| systems::vision::light_on(&scenario.engine_state, scenario.entity(who));
+        // 30 m is about 98 feet, 40 m about 131
+        assert_eq!(light("fighter"), LightLevel::Dim);
+        assert_eq!(light("near"), LightLevel::Dim);
+        assert_eq!(light("far"), LightLevel::Darkness);
+        assert_eq!(
+            scenario
+                .probe("fighter")
+                .has_effect("effect.condition.stunned"),
+            stunned,
+            "{outcome:?}"
+        );
+    }
 }

@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Luminescent Gum. Wondrous item, uncommon. One gum is one item, used up when chewed. A5E's Constitution check to keep it down is a DC 10 Constitution saving throw here: an action's condition rolls saves. Every chew counts as a first. Vomited gum used again for half the time is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.luminescent_gum",
+        "name": "Luminescent Gum",
+        "description": "A salty chewing gum of deep-sea sap, kept in a clamshell. Chew it and a bump on your forehead glows for an hour, brightening everything within 120 feet. It is an acquired taste: the first chew may make you sick.",
+        "weight": "1 oz",
+        "value": "200 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.chew_luminescent_gum"
+}

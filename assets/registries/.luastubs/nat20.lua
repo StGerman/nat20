@@ -602,6 +602,13 @@ function EngineState:extend_effect_duration(entity, effect_id, turns) end
 ---@param amount table
 function EngineState:heal(target, amount) end
 
+--- Damage no attack or saving throw brings, rolled by the engine
+---@param target ScriptEntity
+---@param amount string "1", "1d6" or "1d4 + 1"
+---@param damage_type string
+---@param source string
+function EngineState:take_damage(target, amount, damage_type, source) end
+
 ------------------------------------------------------------
 -- Misc
 ------------------------------------------------------------

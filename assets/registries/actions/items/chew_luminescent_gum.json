@@ -1,0 +1,70 @@
+{
+    "id": "nat20_core::action.item.chew_luminescent_gum",
+    "description": "You chew the Luminescent Gum, and the middle of your forehead glows for 1 hour: within 120 feet of you, Darkness becomes Dim Light and Dim Light becomes Bright Light. Unless you succeed on a DC 10 Constitution saving throw, you have the Stunned condition until the start of your next turn as you vomit.",
+    "summary": "Chew the gum: for an hour your forehead glows and everything within 120 feet is one step brighter. It may make you sick, Stunned until your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Luminescent Gum. The Action. A5E's stun \"for a round\" lasts until the start of the chewer's next turn.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.luminescent_gum",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "condition": {
+                        "saving_throw": "10;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.stunned",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.luminescent_gum"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

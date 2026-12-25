@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.item.figurine_of_shared_affliction",
+    "kind": "flat",
+    "recharge": "never"
+}

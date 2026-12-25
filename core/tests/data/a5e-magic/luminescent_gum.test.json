@@ -1,0 +1,12 @@
+{
+    "source": "Luminescent Gum",
+    "carried": {
+        "Wondrous item, uncommon (cost 200 gp per gum)": "nat20_core::item.luminescent_gum: one gum is one item, rarity and value",
+        "In order to activate it, you must chew the gum as an action": "nat20_core::action.item.chew_luminescent_gum: the Action, the gum used up",
+        "Any darkness within a range of 120 feet becomes dim light, and any dim light within the same range becomes bright light. The effect lasts for 1 hour": "nat20_core::effect.item.luminescent_gum for 1 hour: a light with `raise_feet` 120 (systems::vision::light_on)",
+        "when you chew it for the first time you must make a DC 10 Constitution check or gain the stunned condition for a round as you vomit": "a DC 10 Constitution saving throw, Stunned until the start of the chewer's next turn on a failure"
+    },
+    "dropped": {
+        "Vomited gum can be retrieved and used again, but its remaining duration is halved every time it is reused": "the Narrator's"
+    }
+}

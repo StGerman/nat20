@@ -1,0 +1,54 @@
+{
+    "id": "nat20_core::action.item.snap_bubble_wand",
+    "description": "When a creature targets you with an attack while you are holding the Bubble Wand, you can take a Reaction to snap it, destroying the wand, after the roll but before its outcome. A giant soap bubble closes around you: you have a +5 bonus to AC, against that attack too, for 1 minute or until an attack hits you.",
+    "summary": "An attack would hit you: snap the wand. A giant bubble gives you +5 AC, against that attack too, until an attack hits you or a minute passes. The wand is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bubble Wand. Offered as Shield is, when the attack would hit. The bubble's Fly Speed of 10 feet is not in core yet: flight comes with Wings.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.soap_bubble",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.reaction": 1
+    },
+    "destroys_item": true,
+    "contexts": [
+        {
+            "item": "nat20_core::item.bubble_wand"
+        }
+    ],
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.item.snap_bubble_wand",
+        "events": [
+            "d20_check_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 0.5,
+        "perform_time": 0.0
+    }
+}

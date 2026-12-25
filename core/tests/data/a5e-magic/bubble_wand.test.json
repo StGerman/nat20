@@ -1,0 +1,15 @@
+{
+    "source": "Bubble Wand",
+    "carried": {
+        "Wand, uncommon (cost 120 gp)": "nat20_core::item.bubble_wand: kind `carried`, rarity and value",
+        "The wand has 7 charges and regains 1d6+1 charges each dawn. If you expend the last charge, roll a d20. On a 1, the wand bursts into a spray of colorful bubbles and is lost forever": "charges: max 7, 1d6 + 1 regained at dawn, `last_charge_destroyed_on` 1",
+        "cast the dancing lights cantrip (2 charges)": "the wand's `spells` entry: Dancing Lights for 2 charges",
+        "When a creature targets you with an attack while you are holding the wand, you can use your reaction to snap it (destroying the wand). You can do this after the roll is made, but before the outcome of the attack is determined": "nat20_core::action.item.snap_bubble_wand: a Reaction, offered as Shield is when the attack would hit; `destroys_item`",
+        "You gain a +5 bonus to AC": "nat20_core::effect.item.soap_bubble: +5 AC, against the triggering attack too",
+        "The bubble persists for 1 minute or until you are hit with an attack": "1 minute, or the first attack that hits ends it"
+    },
+    "dropped": {
+        "create a harmless spray of colorful bubbles (1 charge)": "the Narrator's",
+        "and a fly speed of 10 feet as a giant soap bubble coalesces around you": "not in core yet: flight comes with Wings"
+    }
+}

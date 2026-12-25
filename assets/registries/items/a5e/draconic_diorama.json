@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Draconic Diorama. Wondrous item, common. A plain item: its Advantage against Frightful Presence has nothing to meet, as SRD 5.2.1 dragons have no Frightful Presence and core's saving throws don't know which creature forces them. The DC 13 Arcana or Nature check, and the curse's DC 13 Charisma save to part with it, are the Narrator's to call.",
+    "id": "nat20_core::item.draconic_diorama",
+    "name": "Draconic Diorama",
+    "description": "A five-inch crystal box on a lead base holding paper trees, a clay treasure chest and a tiny dragon skeleton, which stands differently each time you look but never moves while watched. A careful look shows the skeleton is real, a dragon shrunk to fit. Some dioramas are cursed: their owner hoards, and can't bear to part with it.",
+    "weight": "2 lb",
+    "value": "45 GP",
+    "rarity": "common"
+}

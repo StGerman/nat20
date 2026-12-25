@@ -50,12 +50,24 @@ impl LightLevel {
 pub struct LightRadius {
     pub bright_feet: u32,
     pub dim_feet: u32,
+    /// Within this many feet the light is one step brighter than it would be
+    /// without this source, Darkness as Dim and Dim as Bright (the A5E
+    /// Luminescent Gum: "Any darkness within a range of 120 feet becomes dim
+    /// light, and any dim light within the same range becomes bright light")
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub raise_feet: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 impl LightRadius {
     /// The light this source casts at `feet` from it, if any
     pub fn light_at(&self, feet: f32) -> Option<LightLevel> {
-        if feet <= self.bright_feet as f32 {
+        if self.bright_feet == 0 && self.dim_feet == 0 {
+            None
+        } else if feet <= self.bright_feet as f32 {
             Some(LightLevel::Bright)
         } else if feet <= (self.bright_feet + self.dim_feet) as f32 {
             Some(LightLevel::Dim)
@@ -89,6 +101,13 @@ impl LightSources {
             .iter()
             .filter_map(|(_, radius)| radius.light_at(feet))
             .max()
+    }
+
+    /// Whether a source raises the light one step at `feet` from the creature
+    pub fn raises_at(&self, feet: f32) -> bool {
+        self.sources
+            .iter()
+            .any(|(_, radius)| feet <= radius.raise_feet as f32)
     }
 
     pub fn is_empty(&self) -> bool {

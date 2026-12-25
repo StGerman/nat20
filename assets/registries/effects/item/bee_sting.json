@@ -1,0 +1,44 @@
+{
+    "id": "nat20_core::effect.item.bee_sting",
+    "kind": "debuff",
+    "description": "Put off by a bee: Disadvantage on the next attack roll or ability check.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Box of Bees. The next attack roll or check ends it.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "all disadvantage"
+        },
+        {
+            "attack_roll_modifier": "disadvantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "attack_roll",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        },
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "skill",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        },
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "ability",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

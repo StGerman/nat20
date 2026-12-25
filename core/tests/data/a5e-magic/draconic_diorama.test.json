@@ -1,0 +1,11 @@
+{
+    "source": "Draconic Diorama",
+    "carried": {
+        "Wondrous item, common (cost 45 gp)": "nat20_core::item.draconic_diorama: a plain item, rarity and value"
+    },
+    "dropped": {
+        "While you carry the diorama, you have advantage on saving throws against Frightful Presence": "SRD 5.2.1 dragons have no Frightful Presence, and core's saves don't know which creature forces them",
+        "A successful DC 13 Arcana or Nature check reveals the skeleton is an actual dragon skeleton": "the Narrator's to call",
+        "Curse. While carrying the cursed diorama you are compelled to amass more wealth. As long as you are compelled, you must succeed on a DC 13 Charisma saving throw to willingly part with the diorama": "the Narrator's to call"
+    }
+}

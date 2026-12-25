@@ -100,7 +100,7 @@ fn spend_from(
 
 /// One copy of the item leaves the creature, from its pack or from where it
 /// wears it, and the item's count starts afresh
-fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
+pub fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
     if systems::inventory::item_count(&engine_state.world, entity, item) > 0 {
         systems::inventory::use_up_item(&mut engine_state.world, entity, item);
         systems::attunement::sync_carried(engine_state, entity);

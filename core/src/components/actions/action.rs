@@ -102,6 +102,10 @@ pub struct Action {
     /// Haunting's one): it is offered only while that many are left
     /// (`systems::charges`)
     pub item_charges: Option<u32>,
+    /// The action destroys the item in its context (the A5E Bubble Wand:
+    /// "you can use your reaction to snap it (destroying the wand)"); see
+    /// `systems::charges::destroy`
+    pub destroys_item: bool,
 }
 
 impl Action {

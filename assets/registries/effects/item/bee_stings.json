@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.item.bee_stings",
+    "kind": "debuff",
+    "description": "Stung by a swarm of bees: Disadvantage on attack rolls and ability checks.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Box of Bees.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "all disadvantage"
+        },
+        {
+            "attack_roll_modifier": "disadvantage"
+        }
+    ]
+}
