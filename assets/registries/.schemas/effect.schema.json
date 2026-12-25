@@ -1410,11 +1410,12 @@
                     "type": "object",
                     "properties": {
                         "ability": {
-                            "description": "`<ability><+/-delta>`, e.g. `strength+2`, `intelligence-1`.",
+                            "description": "`<ability><+/-delta>`, e.g. `strength+2`, `intelligence-1`; or `<ability>=<score>`, the score at least that (`strength=19`).",
                             "type": "string",
                             "examples": [
                                 "strength+2",
-                                "intelligence-1"
+                                "intelligence-1",
+                                "strength=19"
                             ]
                         }
                     },

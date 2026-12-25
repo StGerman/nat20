@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Headband of Intellect. Wondrous Item, Uncommon (Requires Attunement). Worn in the headwear slot by a creature attuned to it. The score is a floor (`intelligence=19`): a higher score stays. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.headband_of_intellect",
+        "name": "Headband of Intellect",
+        "description": "A thin band of silver set with a blue stone: while you wear it and are attuned to it, your Intelligence is 19. It does nothing for you if your Intelligence is already 19 or higher.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "headwear",
+    "effects": [
+        "nat20_core::effect.item.headband_of_intellect"
+    ]
+}

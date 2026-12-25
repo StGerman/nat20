@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.headband_of_intellect",
+    "kind": "buff",
+    "description": "Headband of Intellect: your Intelligence is 19, unless it is higher.",
+    "modifiers": [
+        {
+            "ability": "intelligence=19"
+        }
+    ]
+}

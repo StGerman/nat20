@@ -4,13 +4,13 @@
 
 use nat20_core::{
     components::{
-        ability::Ability,
+        ability::{Ability, AbilityScoreMap},
         actions::action::AttackRollProvider as _,
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
         damage::{DamageResistances, DamageType, MitigationOperation},
         id::{EffectId, ItemId},
         items::inventory::InventoryItemIdentifier,
-        modifier::ModifierSource,
+        modifier::{FlatModifiable as _, KeyedFlatModifiable as _, ModifierSource},
         saving_throw::SavingThrowKind,
         skill::Skill,
         spells::spellbook::Spellbook,
@@ -261,4 +261,55 @@ fn a_fighter_cannot_attune_to_a_wand_of_the_war_mage() {
         )
         .is_err()
     );
+}
+
+fn score(scenario: &Scenario, ability: Ability) -> (i32, i32) {
+    let scores = systems::helpers::get_component::<AbilityScoreMap>(
+        &scenario.engine_state.world,
+        scenario.entity("hero"),
+    );
+    let score = scores.get(&ability);
+    (score.total(), score.ability_modifier().total())
+}
+
+#[test]
+fn gauntlets_of_ogre_power_make_strength_19_once_attuned() {
+    let mut scenario = hero("wizard");
+    let (strength, _) = score(&scenario, Ability::Strength);
+    assert!(strength < 19);
+    wear(&mut scenario, "item.gauntlets_of_ogre_power");
+    assert_eq!(score(&scenario, Ability::Strength).0, strength);
+    attune(&mut scenario, "item.gauntlets_of_ogre_power");
+    assert_eq!(score(&scenario, Ability::Strength), (19, 4));
+    // Taken off, the score is the wearer's own again
+    scenario.probe("hero").unequip_to_inventory(
+        &nat20_core::components::items::equipment::slots::EquipmentSlot::Gloves,
+    );
+    assert_eq!(score(&scenario, Ability::Strength).0, strength);
+}
+
+#[test]
+fn a_headband_of_intellect_does_nothing_for_a_score_already_higher() {
+    let mut scenario = hero("wizard");
+    let hero = scenario.entity("hero");
+    systems::helpers::get_component_mut::<AbilityScoreMap>(&mut scenario.engine_state.world, hero)
+        .add_modifier(
+            &Ability::Intelligence,
+            ModifierSource::Custom("test".into()),
+            20,
+        );
+    let before = score(&scenario, Ability::Intelligence);
+    assert!(before.0 > 19);
+    wear(&mut scenario, "item.headband_of_intellect");
+    attune(&mut scenario, "item.headband_of_intellect");
+    assert_eq!(score(&scenario, Ability::Intelligence), before);
+}
+
+#[test]
+fn a_headband_of_intellect_makes_intelligence_19_once_attuned() {
+    let mut scenario = hero("fighter");
+    assert!(score(&scenario, Ability::Intelligence).0 < 19);
+    wear(&mut scenario, "item.headband_of_intellect");
+    attune(&mut scenario, "item.headband_of_intellect");
+    assert_eq!(score(&scenario, Ability::Intelligence), (19, 4));
 }

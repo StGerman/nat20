@@ -275,6 +275,10 @@ pub struct AbilityModifierProvider {
     pub ability: Ability,
     #[serde(skip)]
     pub delta: i32,
+    /// `strength=19`: the score is at least this while the effect lasts, in
+    /// place of a delta
+    #[serde(skip)]
+    pub floor: Option<i32>,
     pub raw: String,
 }
 
@@ -285,6 +289,21 @@ impl FromStr for AbilityModifierProvider {
         // Examples:
         // "strength+2"
         // "intelligence-1"
+        // "strength=19" (the score is at least 19)
+
+        if let Some((name, score)) = input.split_once('=') {
+            let ability: Ability = parse_plain_enum(name.trim(), "ability", input)?;
+            let score: i32 = score
+                .trim()
+                .parse()
+                .map_err(|_| format!("Invalid score in '{}'", input))?;
+            return Ok(AbilityModifierProvider {
+                raw: input.to_string(),
+                ability,
+                delta: 0,
+                floor: Some(score),
+            });
+        }
 
         let (name, delta_part) =
             split_first_delimiter(input, &['+', '-'], "AbilityModifierProvider")?;
@@ -299,6 +318,7 @@ impl FromStr for AbilityModifierProvider {
             raw: input.to_string(),
             ability,
             delta,
+            floor: None,
         })
     }
 }
@@ -308,8 +328,8 @@ impl_string_backed_spec!(AbilityModifierProvider);
 impl_string_schema!(
     AbilityModifierProvider,
     "AbilityModifierProvider",
-    "description": "`<ability><+/-delta>`, e.g. `strength+2`, `intelligence-1`.",
-    "examples": ["strength+2", "intelligence-1"]
+    "description": "`<ability><+/-delta>`, e.g. `strength+2`, `intelligence-1`; or `<ability>=<score>`, the score at least that (`strength=19`).",
+    "examples": ["strength+2", "intelligence-1", "strength=19"]
 );
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

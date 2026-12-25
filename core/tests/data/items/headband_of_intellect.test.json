@@ -1,0 +1,9 @@
+{
+    "source": "Headband of Intellect",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.headband_of_intellect: its headwear slot, rarity and `attunement: any`",
+        "Your Intelligence is 19 while you wear this headband": "nat20_core::effect.item.headband_of_intellect (`intelligence=19`, a score floor), while worn by a creature attuned to it",
+        "It has no effect on you if your Intelligence is 19 or higher without it": "the floor counts only when it is above the score (AbilityScore::floor)"
+    },
+    "dropped": {}
+}
