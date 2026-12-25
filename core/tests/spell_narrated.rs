@@ -341,7 +341,9 @@ fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) 
     if let Some(variant) = variant {
         act = act.variant(variant);
     }
-    act.perform();
+    // Cast with its slot or use, not as a Ritual
+    act.context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
+        .perform();
 }
 
 /// N1 and N2: a narrated spell that lasts leaves one effect named for it on its
