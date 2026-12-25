@@ -374,6 +374,8 @@ impl Loadout {
                 );
                 // A Warlock's pact weapon: Charisma
                 systems::invocations::pact_weapon_damage_roll(world, entity, context, &mut roll);
+                // Shillelagh's die and ability, True Strike's ability
+                systems::cantrips::weapon_damage_roll(world, entity, context, &mut roll);
                 roll
             }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
@@ -459,6 +461,7 @@ impl AttackRollProvider for Loadout {
                     context,
                     &mut attack_roll,
                 );
+                systems::cantrips::attack_roll(world, actor, context, &mut attack_roll);
 
                 let range = match attack_context.kind {
                     ActionAttackKind::ThrownWeapon => weapon

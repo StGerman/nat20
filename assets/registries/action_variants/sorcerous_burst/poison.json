@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.sorcerous_burst.poison",
+    "description": "The target takes Poison damage.",
+    "phases": [
+        {
+            "condition": {
+                "attack_roll": "spell_attack_roll"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "damage": "(1 + (character_level + 1) / 6)d8;poison"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

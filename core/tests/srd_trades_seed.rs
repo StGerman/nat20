@@ -1,6 +1,7 @@
 //! The class seed and the spell seed (`tests/data/srd-5.2.1-classes.json`,
 //! `tests/data/srd-5.2.1-spells.json`) checked against core (nat20-table's New
-//! trades design, rules K1, K2 and S1 to S3).
+//! trades design, rules K1, K2 and S1 to S3), and the feats' choices of spells with the lists
+//! they choose from (S4).
 //!
 //! A class's account is its own file, `tests/data/classes/<id>.test.json`:
 //! `entries` maps each feature name of its seed row (levels 1 to 4, and its
@@ -26,12 +27,12 @@ use nat20_core::{
     components::{
         class::ClassAndSubclass,
         id::{ClassId, ResourceId},
-        level_up::LevelUpPrompt,
+        level_up::{ChoiceItem, LevelUpPrompt},
         resource::{ResourceAmount, ResourceMap},
         skill::Skill,
         spells::spellbook::Spellbook,
     },
-    registry::registry::ClassesRegistry,
+    registry::registry::{ClassesRegistry, FeatsRegistry},
     systems,
     test_utils::scenario::Scenario,
 };
@@ -582,4 +583,105 @@ fn every_seed_spell_is_landed_or_held() {
             (false, None) => panic!("{name} is neither landed nor held"),
         }
     }
+}
+
+/// The feats' choices from a class's spell list: the choice, the class whose list it offers
+/// (`None` for any class's), the spells' level, and whether only Rituals. The same table as
+/// `CHOICES` in `tests/data/gen_spell_choices.py`, which writes them.
+const SPELL_CHOICES: &[(&str, Option<&str>, u64, bool)] = &[
+    (
+        "choice.divine_order.thaumaturge.cantrip",
+        Some("cleric"),
+        0,
+        false,
+    ),
+    ("choice.blessed_warrior.cantrips", Some("cleric"), 0, false),
+    ("choice.druidic_warrior.cantrips", Some("druid"), 0, false),
+    (
+        "choice.magic_initiate.cleric.cantrips",
+        Some("cleric"),
+        0,
+        false,
+    ),
+    (
+        "choice.magic_initiate.cleric.spell",
+        Some("cleric"),
+        1,
+        false,
+    ),
+    (
+        "choice.magic_initiate.wizard.cantrips",
+        Some("wizard"),
+        0,
+        false,
+    ),
+    (
+        "choice.magic_initiate.wizard.spell",
+        Some("wizard"),
+        1,
+        false,
+    ),
+    (
+        "choice.primal_order.magician.cantrip",
+        Some("druid"),
+        0,
+        false,
+    ),
+    ("choice.warlock.pact_of_the_tome.cantrips", None, 0, false),
+    ("choice.warlock.pact_of_the_tome.rituals", None, 1, true),
+];
+
+/// S4: a feat that lets its holder choose from a class's spell list offers every spell core
+/// has on it.
+#[test]
+fn every_choice_from_a_class_spell_list_offers_the_whole_list() {
+    let files = spell_files();
+    let mut found = BTreeSet::new();
+    for feat in FeatsRegistry::keys() {
+        let feat = FeatsRegistry::get(feat).unwrap();
+        for prompt in feat.prompts() {
+            let LevelUpPrompt::Choice(choice) = prompt else {
+                continue;
+            };
+            let Some((id, of_class, level, ritual)) = SPELL_CHOICES
+                .iter()
+                .find(|(id, ..)| *id == choice.id.as_str())
+            else {
+                assert!(
+                    !choice
+                        .options
+                        .iter()
+                        .any(|item| matches!(item, ChoiceItem::Spell(..))),
+                    "{} offers spells and is not in SPELL_CHOICES",
+                    choice.id
+                );
+                continue;
+            };
+            found.insert(*id);
+            let offered: BTreeSet<String> = choice
+                .options
+                .iter()
+                .filter_map(|item| match item {
+                    ChoiceItem::Spell(spell, _) => Some(spell.id().to_string()),
+                    _ => None,
+                })
+                .collect();
+            let listed: BTreeSet<String> = spell_seed()
+                .iter()
+                .filter(|row| {
+                    row["level"] == *level
+                        && (!ritual || row["ritual"] == true)
+                        && of_class.is_none_or(|class| strings(&row["classes"]).contains(class))
+                        && files.contains_key(row["id"].as_str().unwrap())
+                })
+                .map(|row| format!("spell.{}", row["id"].as_str().unwrap()))
+                .collect();
+            assert_eq!(
+                offered, listed,
+                "{id}: run core/tests/data/gen_spell_choices.py"
+            );
+        }
+    }
+    let known: BTreeSet<&str> = SPELL_CHOICES.iter().map(|(id, ..)| *id).collect();
+    assert_eq!(found, known);
 }

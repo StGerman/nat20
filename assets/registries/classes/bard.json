@@ -120,15 +120,21 @@
             "nat20_core::spell.hold_person",
             "nat20_core::spell.invisibility",
             "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.light",
             "nat20_core::spell.longstrider",
+            "nat20_core::spell.mage_hand",
             "nat20_core::spell.mending",
+            "nat20_core::spell.message",
             "nat20_core::spell.minor_illusion",
             "nat20_core::spell.prestidigitation",
             "nat20_core::spell.see_invisibility",
             "nat20_core::spell.sleep",
             "nat20_core::spell.speak_with_animals",
+            "nat20_core::spell.starry_wisp",
             "nat20_core::spell.thunderwave",
-            "nat20_core::spell.unseen_servant"
+            "nat20_core::spell.true_strike",
+            "nat20_core::spell.unseen_servant",
+            "nat20_core::spell.vicious_mockery"
         ]
     },
     "effects_by_level": {

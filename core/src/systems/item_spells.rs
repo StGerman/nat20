@@ -190,13 +190,21 @@ fn add_casts(
             },
             entry.level,
         );
-        context.item = Some(where_it_is.clone());
-        systems::actions::add_action_to_map(
-            actions,
-            spell.action().id(),
-            &context,
-            spell.action().resource_cost(),
-        );
+        // Cast with a weapon in hand, the context's item is the weapon; the source names this one
+        let contexts = if spell.action().contexts.iter().any(|c| c.is_weapon_attack()) {
+            systems::cantrips::casts_with_weapons(world, entity, spell.action(), &context)
+        } else {
+            context.item = Some(where_it_is.clone());
+            vec![context]
+        };
+        for context in contexts {
+            systems::actions::add_action_to_map(
+                actions,
+                spell.action().id(),
+                &context,
+                spell.action().resource_cost(),
+            );
+        }
     }
 }
 

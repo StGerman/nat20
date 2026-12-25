@@ -9,13 +9,16 @@ M.ACTION_RESOURCE_ID = "nat20_core::resource.action"
 ---@param action ActionData
 ---@return boolean
 local function should_apply(action)
-    -- 1) Only weapon attacks
+    -- 1) Only weapon attacks, and not one a spell makes (True Strike), which is
+    --    the Magic action
     -- 2) Only when the action's cost is still an `action` resource — i.e. not
     --    already substituted to extra-attack by a previous resource_cost_hook.
     --    Without this guard, `action_hook` (which fires AFTER the cost has
     --    been spent in `validate_action`) would re-grant a charge on every
     --    extra attack and the charge stack would never deplete.
-    return action.action_context:is_attack_action() and action:costs_resource(M.ACTION_RESOURCE_ID)
+    return action.action_context:is_attack_action()
+        and not action.action_context:is_spell()
+        and action:costs_resource(M.ACTION_RESOURCE_ID)
 end
 
 ---@param max_extra_attacks string|integer

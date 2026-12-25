@@ -1447,6 +1447,13 @@ impl UserData for EngineState {
             },
         );
 
+        methods.add_method("holds_club_or_staff", |_, this, entity: ScriptEntity| {
+            Ok(systems::cantrips::holds_club_or_staff(
+                &this.world,
+                entity.into(),
+            ))
+        });
+
         methods.add_method("first_turn_of_fight", |_, this, entity: ScriptEntity| {
             let entity = entity.into();
             Ok(this

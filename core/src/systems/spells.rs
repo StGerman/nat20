@@ -5,10 +5,12 @@ use tracing::{debug, error};
 
 use crate::{
     components::{
+        ability::{Ability, AbilityScoreMap},
         class::{
             ClassAndSubclass, SpellAccessModel, SpellReplacementModel, SpellcastingProgression,
         },
-        id::{EntityIdentifier, ResourceId, SpellId},
+        effects::effect_manager::EffectManager,
+        id::{EffectId, EntityIdentifier, ResourceId, SpellId},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -19,7 +21,9 @@ use crate::{
         spells::{
             concentration::{ConcentrationError, ConcentrationInstance},
             spell::SpellFlag,
-            spellbook::{ClassSpellcastingState, SpellSource, Spellbook, SpellbookError},
+            spellbook::{
+                ClassSpellcastingState, GrantedSpellSource, SpellSource, Spellbook, SpellbookError,
+            },
         },
     },
     engine::{
@@ -360,4 +364,42 @@ pub fn break_concentration_if_spell(engine_state: &mut EngineState, action: &Act
     {
         systems::spells::break_concentration(engine_state, action.actor.id());
     }
+}
+
+/// The ability the creature casts a spell it knows with, by the source it knows it from; the one
+/// with the best modifier of several, none for a spell it doesn't know
+pub fn known_spell_ability(world: &World, entity: Entity, spell: &SpellId) -> Option<Ability> {
+    let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
+    let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
+    spellbook
+        .all_castable_spells(&resources)
+        .iter()
+        .filter(|(known, _)| known == spell)
+        // An effect's own grant asks here for its ability
+        .filter(|(_, source)| {
+            !matches!(
+                source,
+                SpellSource::Granted {
+                    source: GrantedSpellSource::Effect(_),
+                    ..
+                }
+            )
+        })
+        .filter_map(|(_, source)| spellbook.casting_ability(world, entity, source))
+        .max_by_key(|ability| (scores.ability_modifier(ability).total(), *ability))
+}
+
+/// The ability of the spell that laid `effect` on the creature, when it knows that spell
+pub fn effect_spell_ability(world: &World, entity: Entity, effect: &EffectId) -> Option<Ability> {
+    let source = world
+        .get::<&EffectManager>(entity)
+        .ok()?
+        .values()
+        .find(|instance| instance.effect_id == *effect)
+        .map(|instance| instance.source.clone())?;
+    let ModifierSource::Action(action) = source else {
+        return None;
+    };
+    known_spell_ability(world, entity, &SpellId::from(&action))
 }

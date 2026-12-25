@@ -22,10 +22,7 @@ use crate::{
             targeting::{TargetInstance, TargetingContext},
         },
         d20::D20Check,
-        damage::{
-            DamageComponent, DamageModifiable, DamageResistances, DamageRoll, DamageType,
-            MitigationOperation,
-        },
+        damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
         id::{ClassId, EffectId, ItemId, SpellId},
         items::{
             equipment::{
@@ -324,23 +321,6 @@ pub fn pact_weapon_damage_roll(
     }
 }
 
-/// How much a creature minds a damage type, lower is worse for it
-fn minded(world: &World, target: Entity, damage_type: DamageType) -> u8 {
-    let Ok(resistances) = world.get::<&DamageResistances>(target) else {
-        return 1;
-    };
-    match resistances
-        .effective_resistance(damage_type)
-        .map(|effect| effect.operation)
-    {
-        Some(MitigationOperation::Vulnerability) => 0,
-        None => 1,
-        Some(MitigationOperation::FlatReduction(_) | MitigationOperation::DiceReduction(_)) => 2,
-        Some(MitigationOperation::Resistance) => 3,
-        Some(MitigationOperation::Immunity) => 4,
-    }
-}
-
 /// The bonded weapon's damage type, the one its target minds most
 fn pact_weapon_damage_type(engine_state: &EngineState, roll: &mut DamageRoll, action: &ActionData) {
     let actor = action.actor.id();
@@ -354,16 +334,14 @@ fn pact_weapon_damage_type(engine_state: &EngineState, roll: &mut DamageRoll, ac
     let Some(component) = roll.components.first_mut() else {
         return;
     };
-    let world = &engine_state.world;
-    let own = component.damage_type;
-    let best = [
-        own,
-        DamageType::Necrotic,
-        DamageType::Psychic,
-        DamageType::Radiant,
-    ]
-    .into_iter()
-    .min_by_key(|damage_type| minded(world, target, *damage_type))
-    .unwrap_or(own);
-    component.damage_type = best;
+    component.damage_type = systems::damage::most_minded(
+        &engine_state.world,
+        target,
+        component.damage_type,
+        &[
+            DamageType::Necrotic,
+            DamageType::Psychic,
+            DamageType::Radiant,
+        ],
+    );
 }

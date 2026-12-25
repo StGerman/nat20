@@ -286,6 +286,10 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::can_see`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sees_invisible: bool,
+    /// The creature can't benefit from the Invisible condition (Starry Wisp, Faerie
+    /// Fire); see [`crate::systems::vision::invisible_to`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bars_invisible_benefit: bool,
     /// Within this many feet of itself the creature sees normally in Dim Light and
     /// Darkness, magical or not (the Warlock's Devil's Sight); see
     /// [`crate::systems::vision::light_seen`]
@@ -765,6 +769,7 @@ impl From<EffectDefinition> for Effect {
             effect.lasts_until_ended = definition.lasts_until_ended;
             effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
             effect.sees_invisible = definition.sees_invisible;
+            effect.bars_invisible_benefit = definition.bars_invisible_benefit;
             effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
             effect.held_die = definition.held_die;
             effect.swallow = definition.swallow.clone();

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.agonizing_blast.true_strike",
+    "kind": "buff",
+    "description": "You can add your Charisma modifier to the damage rolls of True Strike.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}

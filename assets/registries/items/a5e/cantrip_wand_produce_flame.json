@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Cantrip Wand. Written by core/tests/data/gen_cantrip_wands.py from the spell registry: run it again after a cantrip is added.",
+    "id": "nat20_core::item.cantrip_wand_produce_flame",
+    "name": "Cantrip Wand (Produce Flame)",
+    "description": "A wand imbued with the cantrip Produce Flame, and known by its name. A creature that has the cantrip on its spell list can cast it from the wand as if it knew it.",
+    "weight": "1 lb",
+    "value": "500 GP",
+    "rarity": "uncommon",
+    "spells": [
+        {
+            "spell": "nat20_core::spell.produce_flame",
+            "level": 0,
+            "spell_list_only": true
+        }
+    ]
+}

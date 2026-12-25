@@ -89,7 +89,10 @@ pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
     }
     let attack_action = action.resource_cost.contains_key(&action_resource())
         || action.resource_cost.contains_key(&extra_attack_resource());
-    if !attack_action || !action.context.is_weapon_attack() {
+    if !attack_action
+        || !action.context.is_weapon_attack()
+        || systems::cantrips::is_spell_with_weapon(&action.context)
+    {
         return;
     }
     let Some(slot) = action.context.equipped_slot().copied() else {

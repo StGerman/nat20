@@ -8,7 +8,7 @@
 //! Invisibility), and its attacks and those against it count as unseen the same
 //! way, under Invisible's own sources.
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use uom::si::length::foot;
 
 use crate::{
@@ -142,6 +142,17 @@ pub fn invisible_to(engine_state: &EngineState, viewer: Entity, target: Entity) 
     viewer != target
         && systems::effects::has_effect(engine_state, target, &EffectId::from(INVISIBLE))
         && !sees_invisible(engine_state, viewer)
+        && !invisible_without_benefit(&engine_state.world, target)
+}
+
+/// Whether an effect on the creature keeps it from any benefit of the Invisible condition
+/// (Starry Wisp, Faerie Fire)
+pub fn invisible_without_benefit(world: &World, entity: Entity) -> bool {
+    world.get::<&EffectManager>(entity).is_ok_and(|manager| {
+        manager
+            .values()
+            .any(|instance| instance.effect().bars_invisible_benefit)
+    })
 }
 
 /// Whether an effect on the creature lets it see the invisible (See Invisibility)

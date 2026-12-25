@@ -264,6 +264,7 @@ fn the_land_keeps_its_spells_prepared() {
         .probe("druid")
         .assert_action_available("action.misty_step")
         .assert_action_available("action.sleep")
+        .assert_action_available("action.shocking_grasp")
         .assert_no_action("action.fire_bolt");
 }
 

@@ -278,7 +278,7 @@ fn cleave_after_hit(
         let cleave = ActionData::new(
             action.actor.clone(),
             cleave(),
-            action.context.clone(),
+            action.context.without_spell(),
             ResourceAmountMap::new(),
             vec![TargetInstance::entity(EntityIdentifier::from_world(
                 &engine_state.world,

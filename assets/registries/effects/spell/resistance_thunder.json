@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.resistance.thunder",
+    "kind": "buff",
+    "description": "When you take Thunder damage, you reduce the damage taken by 1d4, once per turn.",
+    "pre_damage_mitigation": [
+        {
+            "script": "nat20_core::script.effect.spell.resistance"
+        }
+    ]
+}

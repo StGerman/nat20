@@ -478,6 +478,15 @@ impl ActionContext {
         }
     }
 
+    /// The same weapon attack, made without the spell that carried it (Cleave's second attack
+    /// after True Strike)
+    pub fn without_spell(&self) -> Self {
+        Self {
+            spell: None,
+            ..self.clone()
+        }
+    }
+
     pub fn is_spell(&self) -> bool {
         self.spell.is_some()
     }

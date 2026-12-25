@@ -201,14 +201,15 @@ fn a5e_magic_items_match_their_seed() {
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
 
-/// The cantrips in the spell registry, by id
+/// The cantrips in the spell registry, by id, without the flame Produce Flame lets its
+/// caster hurl, a step of that cantrip (`NOT_A_CANTRIP` in `gen_cantrip_wands.py`)
 fn cantrips() -> BTreeSet<String> {
     let mut cantrips = BTreeSet::new();
     for entry in fs::read_dir(root().join("../assets/registries/spells")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|ext| ext == "json") {
             let spell = read(&path);
-            if spell["base_level"] == 0 {
+            if spell["base_level"] == 0 && spell["id"] != "nat20_core::spell.produce_flame_hurl" {
                 cantrips.insert(spell["id"].as_str().unwrap().to_string());
             }
         }
