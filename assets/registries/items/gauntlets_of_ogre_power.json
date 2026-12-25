@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gauntlets of Ogre Power. Wondrous Item, Uncommon (Requires Attunement). Worn in the gloves slot by a creature attuned to it. The score is a floor (`strength=19`): a higher score stays. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.gauntlets_of_ogre_power",
+        "name": "Gauntlets of Ogre Power",
+        "description": "Heavy iron-backed gauntlets: while you wear them and are attuned to them, your Strength is 19. They do nothing for you if your Strength is already 19 or higher.",
+        "weight": "2 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "gloves",
+    "effects": [
+        "nat20_core::effect.item.gauntlets_of_ogre_power"
+    ]
+}

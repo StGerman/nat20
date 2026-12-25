@@ -38,9 +38,7 @@ use serde_json::Value;
 const NOT_YET: &[(&str, &str)] = &[
     ("Bracers of Archery", "ITM-11"),
     ("Brooch of Shielding", "ITM-11"),
-    ("Gauntlets of Ogre Power", "ITM-11"),
     ("Gloves of Missile Snaring", "ITM-11"),
-    ("Headband of Intellect", "ITM-11"),
     ("Periapt of Health", "ITM-11"),
     ("Periapt of Wound Closure", "ITM-11"),
     ("Ring of Warmth", "ITM-11"),

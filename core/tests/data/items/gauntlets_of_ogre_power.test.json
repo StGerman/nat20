@@ -1,0 +1,9 @@
+{
+    "source": "Gauntlets of Ogre Power",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.gauntlets_of_ogre_power: its gloves slot, rarity and `attunement: any`",
+        "Your Strength is 19 while you wear these gauntlets": "nat20_core::effect.item.gauntlets_of_ogre_power (`strength=19`, a score floor), while worn by a creature attuned to them",
+        "They have no effect on you if your Strength is 19 or higher without them": "the floor counts only when it is above the score (AbilityScore::floor)"
+    },
+    "dropped": {}
+}

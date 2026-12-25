@@ -185,15 +185,24 @@ fn the_wands_last_charge_rolls_to_destroy_it() {
     for level in [3, 3, 1] {
         cast(&mut scenario, "fighter", MAGIC_MISSILE, WAND, level);
     }
-    assert_eq!(left(&scenario, WAND), 0);
-    assert!(
-        scenario
-            .engine_state
-            .event_log
-            .events
-            .iter()
-            .any(|event| matches!(&event.kind, EventKind::LastChargeRolled { .. }))
-    );
+    let destroyed = scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .find_map(|event| match &event.kind {
+            EventKind::LastChargeRolled { destroyed, .. } => Some(*destroyed),
+            _ => None,
+        })
+        .expect("the last charge rolls");
+    // On a 1 the wand is gone (and a wand found later is a full one); else it
+    // stays, empty until dawn
+    if destroyed {
+        assert_eq!(count(&scenario, "fighter", WAND), 0);
+    } else {
+        assert_eq!(count(&scenario, "fighter", WAND), 1);
+        assert_eq!(left(&scenario, WAND), 0);
+    }
 }
 
 #[test]
