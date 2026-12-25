@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.spell.alter_self.aquatic_adaptation",
+    "kind": "buff",
+    "description": "You grow gills and webbed fingers: you can breathe underwater and swim as fast as you walk.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.alter_self_change",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ]
+}

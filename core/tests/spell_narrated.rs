@@ -249,6 +249,10 @@ fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) 
     if let Some(variant) = variant {
         act = act.variant(variant);
     }
+    // An aura is laid on a creature by touch
+    if spell == "arcanists_magic_aura" {
+        act = act.target_entity("caster");
+    }
     // Cast with its slot or use, not as a Ritual
     act.context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
         .perform();
@@ -271,6 +275,24 @@ fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) 
 #[case("pass_without_trace", 2, None, "effect.spell.pass_without_trace")]
 #[case("speak_with_animals", 1, None, "effect.spell.speak_with_animals")]
 #[case("unseen_servant", 1, None, "effect.spell.unseen_servant")]
+#[case("animal_messenger", 2, None, "effect.spell.animal_messenger")]
+#[case("arcane_lock", 2, None, "effect.spell.arcane_lock")]
+#[case("comprehend_languages", 1, None, "effect.spell.comprehend_languages")]
+#[case("detect_evil_and_good", 1, None, "effect.spell.detect_evil_and_good")]
+#[case("detect_thoughts", 2, None, "effect.spell.detect_thoughts")]
+#[case("disguise_self", 1, None, "effect.spell.disguise_self")]
+#[case("gentle_repose", 2, None, "effect.spell.gentle_repose")]
+#[case("illusory_script", 1, None, "effect.spell.illusory_script")]
+#[case("locate_object", 2, None, "effect.spell.locate_object")]
+#[case("magic_mouth", 2, None, "effect.spell.magic_mouth")]
+#[case("rope_trick", 2, None, "effect.spell.rope_trick")]
+#[case("silent_image", 1, None, "effect.spell.silent_image")]
+#[case(
+    "arcanists_magic_aura",
+    2,
+    Some("variant.arcanists_magic_aura.false_aura"),
+    "effect.spell.arcanists_magic_aura.false_aura"
+)]
 #[case(
     "thaumaturgy",
     0,
@@ -321,18 +343,31 @@ fn a_narrated_spell_that_lasts_leaves_its_named_effect(
 #[case("prestidigitation", None)]
 #[case("thaumaturgy", Some("variant.thaumaturgy.invisible_hand"))]
 #[case("thaumaturgy", Some("variant.thaumaturgy.phantom_sound"))]
+#[case(
+    "create_or_destroy_water",
+    Some("variant.create_or_destroy_water.create")
+)]
+#[case(
+    "create_or_destroy_water",
+    Some("variant.create_or_destroy_water.destroy")
+)]
+#[case("augury", None)]
+#[case("find_traps", None)]
+#[case("identify", None)]
+#[case("knock", None)]
+#[case("locate_animals_or_plants", None)]
+#[case("purify_food_and_drink", None)]
 fn a_narrated_spell_over_at_once_leaves_no_effect(
     #[case] spell: &str,
     #[case] variant: Option<&str>,
 ) {
     let mut scenario = caster();
     let effects = effect_count(&scenario, "caster");
-    grant(
-        &mut scenario,
-        "caster",
-        &format!("nat20_core::spell.{spell}"),
-        0,
-    );
+    let spell_id = format!("nat20_core::spell.{spell}");
+    let level = SpellsRegistry::get(&id::<SpellId>(&spell_id))
+        .unwrap()
+        .base_level();
+    grant(&mut scenario, "caster", &spell_id, level);
     let action = format!("action.{spell}");
     let mut probe = scenario.probe("caster");
     let mut act = probe.act(action.as_str());
@@ -344,7 +379,8 @@ fn a_narrated_spell_over_at_once_leaves_no_effect(
     if matches!(spell, "mending" | "prestidigitation") {
         act = act.target_entity("caster");
     }
-    act.perform();
+    act.context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
+        .perform();
     assert_eq!(effect_count(&scenario, "caster"), effects);
 }
 

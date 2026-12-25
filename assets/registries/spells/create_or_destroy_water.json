@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::spell.create_or_destroy_water",
+    "description": "You do one of the following. Create Water: you create up to 10 gallons of clean water within range in an open container. Alternatively, the water falls as rain in a 30-foot Cube within range, extinguishing exposed flames there. Destroy Water: you destroy up to 10 gallons of water in an open container within range. Alternatively, you destroy fog in a 30-foot Cube within range. Using a Higher-Level Spell Slot: you create or destroy 10 additional gallons of water, or the size of the Cube increases by 5 feet, for each spell slot level above 1.",
+    "summary": "Within 30 feet, make 10 gallons of clean water or a short rain that puts out open flames, or destroy as much water or a bank of fog.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says where the water is. A light a creature carries in the engine is not put out by the rain.",
+    "base_level": 1,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.create_or_destroy_water.create",
+                "nat20_core::variant.create_or_destroy_water.destroy"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

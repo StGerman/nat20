@@ -154,7 +154,33 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.create_or_destroy_water",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.cure_wounds",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.detect_evil_and_good",
                             {
                                 "Granted": {
                                     "source": {
@@ -233,6 +259,19 @@
                     {
                         "spell": [
                             "nat20_core::spell.protection_from_evil_and_good",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.purify_food_and_drink",
                             {
                                 "Granted": {
                                     "source": {

@@ -1,18 +1,19 @@
-//! The spells of level 2 of DAT-9 (SRD 5.2.1, Spells): what each one's rules do at the table.
+//! The spells of level 2 of DAT-9 (SRD 5.2.1, Spells), and what the engine keeps of the told ones
+//! of DAT-10 and DAT-11: what each one's rules do at the table.
 //! Their levels, schools, ranges and dice are checked against the seed in `srd_trades_seed.rs`.
 
 use hecs::Entity;
 use nat20_core::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::action::ActionConditionResolution,
+        actions::action::{ActionConditionResolution, ActionContext},
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome, D20CheckResult, RollMode},
         damage::{AttackSource, DamageRollResult, DamageType},
         dice::{DiceSet, DiceSetResult, DieSize},
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
         id::{EffectId, SpeciesId, SpellId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
-        modifier::{ModifierKindResult, ModifierSource},
+        modifier::{Modifiable, ModifierKind, ModifierKindResult, ModifierSource},
         saving_throw::SavingThrowKind,
         skill::Skill,
         spells::spellbook::{GrantedSpellSource, SpellSource},
@@ -1076,4 +1077,257 @@ fn warding_bond_is_for_another_creature() {
             "{target}"
         );
     }
+}
+
+// -- The rules of the told spells: Alter Self --
+
+const UNARMED: D20CheckKind = D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Unarmed));
+
+/// The caster takes a form, by the spell or by its Magic action
+fn change(scenario: &mut Scenario, spell: &str, form: &str) {
+    scenario
+        .probe("caster")
+        .act(format!("action.{spell}").as_str())
+        .variant(format!("variant.alter_self.{form}").as_str())
+        .perform();
+}
+
+#[rstest]
+#[case("claws", DamageType::Slashing)]
+#[case("fangs", DamageType::Piercing)]
+#[case("hooves", DamageType::Bludgeoning)]
+#[case("horns", DamageType::Piercing)]
+fn natural_weapons_strike_with_a_d6_and_the_casting_ability(
+    #[case] form: &str,
+    #[case] damage_type: DamageType,
+) {
+    let mut scenario = fight("alter_self", 2, 1.5);
+    change(&mut scenario, "alter_self", form);
+    scenario
+        .probe("caster")
+        .assert_concentration(effect(&format!("alter_self.{form}")))
+        .end_turn();
+    round(&mut scenario);
+    scenario
+        .probe("caster")
+        .d20_force_outcome(UNARMED, D20CheckOutcome::Success)
+        .act("action.unarmed_attack")
+        .target_entity("foe")
+        .perform();
+    let intelligence = modifier(&scenario, "caster", Ability::Intelligence);
+    assert_ne!(
+        intelligence,
+        modifier(&scenario, "caster", Ability::Strength)
+    );
+    let roll = damage(&scenario, "caster");
+    assert_eq!(
+        dice_from(&roll, &ModifierSource::Base),
+        d(1, DieSize::D6, damage_type)
+    );
+    assert_eq!(roll.total, faces(&roll)[0] as i32 + intelligence);
+
+    let attack = checks(&scenario, "caster", &UNARMED).remove(0);
+    let modifiers = attack.check.modifiers();
+    assert!(
+        modifiers
+            .get(&ModifierSource::Ability(Ability::Intelligence))
+            .is_some()
+    );
+    assert!(
+        modifiers
+            .get(&ModifierSource::Ability(Ability::Strength))
+            .is_none()
+    );
+}
+
+#[test]
+fn a_new_look_gives_no_weapons() {
+    let mut scenario = fight("alter_self", 2, 1.5);
+    change(&mut scenario, "alter_self", "change_appearance");
+    let roll = systems::loadout::attack_damage_roll(
+        &scenario.engine_state.world,
+        scenario.entity("caster"),
+        &ActionContext::unarmed_attack(),
+    );
+    assert_eq!(roll.components[0].damage_type, DamageType::Bludgeoning);
+    let base = roll.components[0].modifiers().get(&ModifierSource::Base);
+    assert_eq!(base, Some(&ModifierKind::Flat(1)));
+}
+
+#[test]
+fn a_changed_form_keeps_the_time_left_and_the_concentration() {
+    let mut scenario = fight("alter_self", 2, 1.5);
+    let (claws, water) = (
+        effect("alter_self.claws"),
+        effect("alter_self.aquatic_adaptation"),
+    );
+    change(&mut scenario, "alter_self", "claws");
+    let whole = scenario
+        .probe("caster")
+        .effect_remaining_turns(claws.clone());
+    scenario.probe("caster").end_turn();
+    round(&mut scenario);
+    let left = scenario
+        .probe("caster")
+        .effect_remaining_turns(claws.clone());
+    assert!(left < whole, "{left:?} of {whole:?}");
+
+    change(&mut scenario, "alter_self_change", "aquatic_adaptation");
+    scenario
+        .probe("caster")
+        .assert_no_effect(claws.clone())
+        .assert_effect_instances(water.clone(), 1)
+        .assert_concentration(water.clone());
+    assert_eq!(
+        scenario
+            .probe("caster")
+            .effect_remaining_turns(water.clone()),
+        left
+    );
+    // The new form offers the change too, and losing Concentration ends it
+    scenario.probe("caster").end_turn();
+    round(&mut scenario);
+    change(&mut scenario, "alter_self_change", "horns");
+    scenario.probe("caster").assert_no_effect(water.clone());
+    let caster = scenario.entity("caster");
+    systems::spells::break_concentration(&mut scenario.engine_state, caster);
+    scenario
+        .probe("caster")
+        .assert_no_effect(effect("alter_self.horns"))
+        .assert_no_action("action.alter_self_change");
+}
+
+// -- Enthrall --
+
+fn perception(scenario: &Scenario, handle: &str) -> i32 {
+    let entity = scenario.entity(handle);
+    systems::d20::passive_score(&scenario.engine_state, entity, Skill::Perception)
+}
+
+#[rstest]
+#[case(D20CheckOutcome::Failure, -10)]
+#[case(D20CheckOutcome::Success, 0)]
+fn an_enthralled_creature_notices_less(#[case] outcome: D20CheckOutcome, #[case] change: i32) {
+    let mut scenario = meet("enthrall", 2, 3.0);
+    let before = perception(&scenario, "foe");
+    cast_against(&mut scenario, "enthrall", Ability::Wisdom, outcome, "foe");
+    assert_eq!(perception(&scenario, "foe"), before + change);
+}
+
+#[test]
+fn a_creature_the_caster_fights_is_never_enthralled() {
+    let mut scenario = fight("enthrall", 2, 3.0);
+    let before = perception(&scenario, "foe");
+    act(&mut scenario, "enthrall", "foe");
+    scenario.probe("foe").assert_no_effect(effect("enthrall"));
+    assert_eq!(perception(&scenario, "foe"), before);
+    let saved = checks(&scenario, "foe", &save(Ability::Wisdom)).remove(0);
+    assert_eq!(saved.outcome, Some(D20CheckOutcome::Success));
+}
+
+// -- Zone of Truth, Detect Thoughts --
+
+#[rstest]
+#[case(D20CheckOutcome::Failure, true)]
+#[case(D20CheckOutcome::Success, false)]
+fn a_zone_of_truth_binds_those_who_fail_the_save(
+    #[case] outcome: D20CheckOutcome,
+    #[case] bound: bool,
+) {
+    let mut scenario = meet("zone_of_truth", 2, 9.0);
+    scenario
+        .probe("foe")
+        .d20_force_outcome(save(Ability::Charisma), outcome);
+    scenario
+        .probe("caster")
+        .act("action.zone_of_truth")
+        .target_point([9.0, 0.0, 1.5])
+        .perform();
+    let zone = effect("zone_of_truth");
+    scenario
+        .probe("caster")
+        .assert_effect_instances(zone.clone(), 1);
+    scenario.probe("foe").assert_no_effect(zone.clone());
+    let held = scenario
+        .probe("foe")
+        .has_effect("effect.spell.zone_of_truth.bound");
+    assert_eq!(held, bound);
+}
+
+#[rstest]
+#[case(D20CheckOutcome::Failure, true)]
+#[case(D20CheckOutcome::Success, false)]
+fn a_save_against_the_probe_ends_detect_thoughts(
+    #[case] outcome: D20CheckOutcome,
+    #[case] lasts: bool,
+) {
+    let mut scenario = fight("detect_thoughts", 2, 3.0);
+    scenario
+        .probe("caster")
+        .assert_no_action("action.detect_thoughts_probe");
+    cast(&mut scenario, "detect_thoughts");
+    scenario
+        .probe("caster")
+        .assert_concentration(effect("detect_thoughts"))
+        .end_turn();
+    round(&mut scenario);
+    let probe = "detect_thoughts_probe";
+    cast_against(&mut scenario, probe, Ability::Wisdom, outcome, "foe");
+    let sensing = scenario
+        .probe("caster")
+        .has_effect(effect("detect_thoughts"));
+    assert_eq!(sensing, lasts);
+    if !lasts {
+        scenario
+            .probe("caster")
+            .assert_no_concentration()
+            .assert_no_action("action.detect_thoughts_probe");
+    }
+}
+
+// -- Continual Flame --
+
+#[test]
+fn a_continual_flame_burns_past_a_rest_and_can_be_covered() {
+    let mut scenario = meet("continual_flame", 2, 5.0);
+    act(&mut scenario, "continual_flame", "caster");
+    scenario.engine_state.ambient_light = LightLevel::Darkness;
+    let foe = scenario.entity("foe");
+    let light = |scenario: &Scenario| systems::vision::light_on(&scenario.engine_state, foe);
+    // 5 m is about 16 feet, inside the Bright Light
+    assert_eq!(light(&scenario), LightLevel::Bright);
+    scenario.probe("caster").rest(RestKind::Long);
+    assert_eq!(light(&scenario), LightLevel::Bright);
+
+    let flame = |scenario: &mut Scenario, action: &str| {
+        let action = format!("action.{action}_continual_flame");
+        scenario.probe("caster").act(action.as_str()).perform();
+        scenario.probe("caster").rest(RestKind::Short);
+    };
+    flame(&mut scenario, "cover");
+    assert_eq!(light(&scenario), LightLevel::Darkness);
+    flame(&mut scenario, "uncover");
+    assert_eq!(light(&scenario), LightLevel::Bright);
+    scenario
+        .probe("caster")
+        .assert_no_action("action.uncover_continual_flame");
+}
+
+// -- Casting Time: 1 minute --
+
+#[rstest]
+#[case("identify", 1)]
+#[case("illusory_script", 1)]
+#[case("augury", 2)]
+#[case("magic_mouth", 2)]
+fn a_fight_has_no_minute_to_cast_in(#[case] spell: &str, #[case] level: u8) {
+    let action = format!("action.{spell}");
+    let mut scenario = meet(spell, level, 3.0);
+    scenario
+        .probe("caster")
+        .assert_action_available(action.as_str());
+    begin(&mut scenario, &["caster", "foe"]);
+    scenario
+        .probe("caster")
+        .assert_action_unavailable(action.as_str());
 }

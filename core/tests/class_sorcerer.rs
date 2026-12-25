@@ -174,6 +174,7 @@ fn a_level_3_draconic_sorcerer_has_scales_and_her_spells() {
         .assert_resource_tiered(SLOT, 2, Operator::Equal(2))
         .assert_has_action("action.sorcerer.create_spell_slot_2")
         // Always prepared, though not on the Sorcerer list
+        .assert_action_available("action.alter_self")
         .assert_action_available("action.command")
         .assert_action_available("action.scorching_ray");
 }

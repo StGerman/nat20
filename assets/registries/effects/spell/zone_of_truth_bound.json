@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.zone_of_truth.bound",
+    "kind": "debuff",
+    "description": "You can't speak a deliberate lie while you are in the zone of truth, and you know it. You may be evasive or keep silent.",
+    "_comment": "Narrated: the engine records the cast and leaves this effect while the spell lasts; it has no rule, whoever tells the story says what it does.",
+    "stacking_policy": "replace"
+}

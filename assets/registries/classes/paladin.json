@@ -103,20 +103,25 @@
             "nat20_core::spell.bless",
             "nat20_core::spell.command",
             "nat20_core::spell.cure_wounds",
+            "nat20_core::spell.detect_evil_and_good",
             "nat20_core::spell.detect_magic",
             "nat20_core::spell.detect_poison_and_disease",
             "nat20_core::spell.divine_favor",
             "nat20_core::spell.divine_smite",
+            "nat20_core::spell.gentle_repose",
             "nat20_core::spell.heroism",
             "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.locate_object",
             "nat20_core::spell.magic_weapon",
             "nat20_core::spell.prayer_of_healing",
             "nat20_core::spell.protection_from_evil_and_good",
             "nat20_core::spell.protection_from_poison",
+            "nat20_core::spell.purify_food_and_drink",
             "nat20_core::spell.searing_smite",
             "nat20_core::spell.shield_of_faith",
             "nat20_core::spell.shining_smite",
-            "nat20_core::spell.warding_bond"
+            "nat20_core::spell.warding_bond",
+            "nat20_core::spell.zone_of_truth"
         ]
     },
     "effects_by_level": {

@@ -519,6 +519,8 @@ fn a_level_up_offers_only_the_invocations_she_qualifies_for() {
         "eldritch_spear.poison_spray",
         "fiendish_vigor",
         "lessons_of_the_first_ones",
+        "mask_of_many_faces",
+        "misty_visions",
         "repelling_blast.eldritch_blast",
         "repelling_blast.poison_spray",
     ] {
@@ -751,6 +753,24 @@ fn fiendish_vigor_casts_false_life_at_its_highest_without_a_slot() {
     assert_eq!(temporary_hit_points(&scenario, "warlock"), 12);
     scenario
         .probe("warlock")
+        .assert_resource_tiered(PACT, 1, Operator::Equal(2));
+}
+
+#[rstest]
+#[case("mask_of_many_faces", "disguise_self")]
+#[case("misty_visions", "silent_image")]
+fn an_illusion_invocation_casts_its_spell_without_a_slot(#[case] name: &str, #[case] spell: &str) {
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    let action = format!("action.{spell}");
+    scenario
+        .probe("warlock")
+        .assert_no_action(action.as_str())
+        .apply_effect(invocation(name).as_str())
+        .act(action.as_str())
+        .perform();
+    scenario
+        .probe("warlock")
+        .assert_effect(format!("effect.spell.{spell}").as_str())
         .assert_resource_tiered(PACT, 1, Operator::Equal(2));
 }
 

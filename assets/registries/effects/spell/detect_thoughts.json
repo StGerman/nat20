@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.spell.detect_thoughts",
+    "kind": "buff",
+    "description": "You sense thinking creatures within 30 feet of you and can read what is most on a creature's mind. You can take an action to probe deeper.",
+    "_comment": "What is sensed and read has no rule: whoever tells the story says it.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.detect_thoughts_probe",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "stacking_policy": "replace"
+}

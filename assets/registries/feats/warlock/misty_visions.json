@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.misty_visions",
+    "description": "You can cast Silent Image without expending a spell slot.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock, level 2+), written as a feat with no kind so that only the Warlock's Invocations choice offers it.",
+    "effects": [
+        "nat20_core::effect.warlock.invocation.misty_visions"
+    ]
+}

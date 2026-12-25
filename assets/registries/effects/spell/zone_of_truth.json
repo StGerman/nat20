@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.zone_of_truth",
+    "kind": "buff",
+    "description": "You keep a zone of truth, a 15-foot sphere: you know who in it can't lie.",
+    "_comment": "Narrated: the engine records the cast and leaves this effect while the spell lasts; it has no rule, whoever tells the story says what it does.",
+    "stacking_policy": "replace"
+}

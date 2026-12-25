@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.mask_of_many_faces",
+    "kind": "buff",
+    "description": "You can cast Disguise Self without expending a spell slot.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.disguise_self",
+            "level": 1
+        }
+    ]
+}

@@ -2,7 +2,10 @@ use hecs::{Entity, Ref, World};
 
 use crate::{
     components::{
-        d20::{AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckResult, RollMode},
+        d20::{
+            AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckOutcome, D20CheckResult,
+            RollMode,
+        },
         damage::AttackSource,
         id::{ActionId, EffectId, EntityIdentifier},
         items::equipment::loadout::Loadout,
@@ -187,6 +190,9 @@ pub struct CheckTerms<'a> {
     /// What gives the check Disadvantage this once (Shatter: "A Construct has Disadvantage
     /// on the save")
     pub disadvantage: Option<ModifierSource>,
+    /// What makes the check a success whatever it rolls (Enthrall: "Any creature you or your
+    /// companions are fighting automatically succeeds on this save")
+    pub succeeds: Option<ModifierSource>,
 }
 
 fn check_no_event_on(
@@ -228,6 +234,9 @@ fn check_no_event_on(
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Disadvantage, source);
+    }
+    if let Some(source) = terms.succeeds {
+        check.set_forced_outcome(source, D20CheckOutcome::Success);
     }
 
     check.roll_dc(engine_state, entity, dc).unwrap()
