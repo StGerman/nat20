@@ -213,17 +213,30 @@ impl LevelUpSession {
         }
 
         // An Expertise prompt offers the skills the creature is proficient in now,
-        // which the decisions before it may have changed
+        // which the decisions before it may have changed; a subclass's skill prompt
+        // offers those it is not, so that no pick is lost on a skill it has. A class's
+        // first skills may still repeat its background's, as saved heroes do.
         let current = expertise_skills(&engine_state.world, self.character);
         for prompt in self.pending_prompts.iter_mut() {
-            if let LevelUpPrompt::SkillProficiency {
-                skills,
-                expertise: true,
-                among,
-                ..
-            } = prompt
-            {
-                *skills = among_or_all(&current, among);
+            match prompt {
+                LevelUpPrompt::SkillProficiency {
+                    skills,
+                    expertise: true,
+                    among,
+                    ..
+                } => *skills = among_or_all(&current, among),
+                LevelUpPrompt::SkillProficiency {
+                    skills,
+                    choices,
+                    source: ModifierSource::Subclass(_),
+                    ..
+                } => {
+                    let lacked = skills_lacked(&engine_state.world, self.character, skills);
+                    if lacked.len() >= *choices as usize {
+                        *skills = lacked;
+                    }
+                }
+                _ => {}
             }
         }
 
@@ -499,8 +512,20 @@ fn resolve_level_up_prompt(
                         message: None,
                     });
                 }
-                systems::helpers::get_component_mut::<SkillSet>(&mut engine_state.world, entity)
-                    .set_proficiency(skill, Proficiency::new(level, source.clone()));
+                let known = systems::helpers::get_component_mut::<SkillSet>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                // A skill chosen again keeps its Expertise
+                if level == ProficiencyLevel::Proficient
+                    && known
+                        .get(skill)
+                        .proficiency()
+                        .is_some_and(|held| *held.level() == ProficiencyLevel::Expertise)
+                {
+                    continue;
+                }
+                known.set_proficiency(skill, Proficiency::new(level, source.clone()));
             }
         }
 
@@ -611,6 +636,8 @@ fn resolve_level_up_prompt(
 
             // A higher Constitution raises the Hit Points of every level gained
             systems::health::update_hit_points(&mut engine_state.world, entity);
+            // A higher Charisma gives a Bard one more Bardic Inspiration
+            systems::resources::recount_by_ability(&mut engine_state.world, entity, None);
         }
 
         (
@@ -748,6 +775,22 @@ pub fn expertise_skills(world: &World, entity: Entity) -> HashSet<Skill> {
                 .proficiency()
                 .is_some_and(|proficiency| *proficiency.level() == ProficiencyLevel::Proficient)
         })
+        .collect()
+}
+
+/// Those of `skills` that `entity` is not proficient in; half a Proficiency Bonus (Jack of
+/// All Trades) is no proficiency
+fn skills_lacked(world: &World, entity: Entity, skills: &HashSet<Skill>) -> HashSet<Skill> {
+    let known = systems::helpers::get_component::<SkillSet>(world, entity);
+    skills
+        .iter()
+        .filter(|skill| {
+            known
+                .get(skill)
+                .proficiency()
+                .is_none_or(|proficiency| *proficiency.level() == ProficiencyLevel::Half)
+        })
+        .copied()
         .collect()
 }
 

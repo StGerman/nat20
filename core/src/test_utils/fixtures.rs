@@ -960,6 +960,136 @@ pub mod creatures {
             }
         }
 
+        /// A bard of the College of Lore who plays the lute, the flute and the drum. She
+        /// knows Mending and Minor Illusion, then Dancing Lights; Cure Wounds, Healing Word,
+        /// Sleep and Thunderwave, then Faerie Fire, Hold Person and Invisibility; has
+        /// Expertise in Performance and Persuasion; and raises Charisma at level 4. Built for
+        /// levels 1 to 4.
+        pub fn bard(levels: u8) -> CharacterTemplate {
+            let bard = ClassId::new("nat20_core", "class.bard");
+            let pick = |id: &str, ids: &[&str]| {
+                LevelUpDecision::spells(
+                    id,
+                    &bard,
+                    &None,
+                    ids.iter()
+                        .map(|id| SpellId::new("nat20_core", *id))
+                        .collect(),
+                )
+            };
+            CharacterTemplate {
+                name: Name::new("Bella Bard"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.red",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&bard)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Performance,
+                        Skill::Persuasion,
+                        Skill::Stealth,
+                    ])),
+                    LevelUpDecision::from_choice(
+                        "choice.tool_proficiency.bard",
+                        ["item.lute", "item.flute", "item.drum"]
+                            .map(|id| ChoiceItem::ToolProficiency(ItemId::new("nat20_core", id)))
+                            .to_vec(),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.bard",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.leather_armor")),
+                                (2, ItemId::new("nat20_core", "item.dagger")),
+                                (1, ItemId::new("nat20_core", "item.lute")),
+                                (1, ItemId::new("nat20_core", "item.entertainers_pack")),
+                            ],
+                            money: "19 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    pick(
+                        "choice.cantrips",
+                        &["spell.mending", "spell.minor_illusion"],
+                    ),
+                    pick(
+                        "choice.spells",
+                        &[
+                            "spell.cure_wounds",
+                            "spell.healing_word",
+                            "spell.sleep",
+                            "spell.thunderwave",
+                        ],
+                    ),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Performance,
+                        Skill::Persuasion,
+                    ])),
+                    pick("choice.spells", &["spell.faerie_fire"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.bard.college_of_lore",
+                    ))),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::History,
+                        Skill::Insight,
+                        Skill::Perception,
+                    ])),
+                    pick("choice.spells", &["spell.hold_person"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
+                        Ability::Charisma,
+                        2,
+                    )])),
+                    pick("choice.spells", &["spell.invisibility"]),
+                    pick("choice.cantrips", &["spell.dancing_lights"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                ],
+            }
+        }
+
         /// A Draconic Sorcerer who knows Fire Bolt, Mending, Minor Illusion and
         /// Prestidigitation, then Ray of Frost; Magic Missile and Shield, then Sleep and
         /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises

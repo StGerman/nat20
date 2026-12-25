@@ -1,0 +1,62 @@
+{
+    "id": "nat20_core::effect.bard.jack_of_all_trades",
+    "kind": "buff",
+    "description": "You can add half your Proficiency Bonus (round down) to any ability check you make that uses a skill proficiency you lack and that doesn't otherwise use your Proficiency Bonus.",
+    "_comment": "SRD 5.2.1, Bard level 2. A check takes its best proficiency, so half counts only where the bard has none; Initiative uses no skill.",
+    "modifiers": [
+        {
+            "skill": "acrobatics half_proficiency"
+        },
+        {
+            "skill": "animal_handling half_proficiency"
+        },
+        {
+            "skill": "arcana half_proficiency"
+        },
+        {
+            "skill": "athletics half_proficiency"
+        },
+        {
+            "skill": "deception half_proficiency"
+        },
+        {
+            "skill": "history half_proficiency"
+        },
+        {
+            "skill": "insight half_proficiency"
+        },
+        {
+            "skill": "intimidation half_proficiency"
+        },
+        {
+            "skill": "investigation half_proficiency"
+        },
+        {
+            "skill": "medicine half_proficiency"
+        },
+        {
+            "skill": "nature half_proficiency"
+        },
+        {
+            "skill": "perception half_proficiency"
+        },
+        {
+            "skill": "performance half_proficiency"
+        },
+        {
+            "skill": "persuasion half_proficiency"
+        },
+        {
+            "skill": "religion half_proficiency"
+        },
+        {
+            "skill": "sleight_of_hand half_proficiency"
+        },
+        {
+            "skill": "stealth half_proficiency"
+        },
+        {
+            "skill": "survival half_proficiency"
+        }
+    ]
+}

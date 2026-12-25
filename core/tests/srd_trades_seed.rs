@@ -28,6 +28,7 @@ use nat20_core::{
         id::{ClassId, ResourceId},
         level_up::LevelUpPrompt,
         resource::{ResourceAmount, ResourceMap},
+        skill::Skill,
         spells::spellbook::Spellbook,
     },
     registry::registry::ClassesRegistry,
@@ -35,6 +36,7 @@ use nat20_core::{
     test_utils::scenario::Scenario,
 };
 use serde_json::Value;
+use strum::IntoEnumIterator;
 
 /// The boxes a dropped feature or a held spell may wait for; `none` is one no
 /// box brings.
@@ -50,11 +52,12 @@ const BOXES: &[&str] = &[
 
 /// The SRD classes core has no file for yet, each landed by its own New trades
 /// pull request.
-const AWAITED: &[&str] = &["bard", "druid", "monk", "rogue"];
+const AWAITED: &[&str] = &["druid", "monk", "rogue"];
 
 /// The highest level each class's test fixture is built for.
 const FIXTURE_LEVELS: &[(&str, u8)] = &[
     ("barbarian", 4),
+    ("bard", 4),
     ("cleric", 4),
     ("fighter", 4),
     ("paladin", 2),
@@ -216,7 +219,12 @@ fn class_tables_match_the_srd() {
         );
         assert_eq!(
             as_strings(class.base.skill_proficiencies.iter()),
-            strings(&row["skills"]["from"]),
+            // The Bard chooses among every skill; Initiative is one only in core
+            if row["skills"]["from"] == "any" {
+                as_strings(Skill::iter().filter(|skill| *skill != Skill::Initiative))
+            } else {
+                strings(&row["skills"]["from"])
+            },
             "{name}: skills offered"
         );
 

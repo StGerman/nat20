@@ -120,7 +120,11 @@ pub fn check_no_event(
     }
     check.set_ability(Some(tool.ability));
     if let Some(proficiency) = tool_proficiency(&engine_state.world, entity, tool_id) {
-        if check.proficiency().is_some() {
+        // Half a Proficiency Bonus (Jack of All Trades) is for a skill the creature lacks
+        if check
+            .proficiency()
+            .is_some_and(|skill| *skill.level() != ProficiencyLevel::Half)
+        {
             check.add_advantage(
                 AdvantageType::Advantage,
                 ModifierSource::Item(tool_id.clone()),
