@@ -347,6 +347,9 @@ pub enum ActionItemContext {
     /// Somewhere in the inventory. Items are immutable registry content, so any
     /// copy of the item will do
     Carried(ItemId),
+    /// In one of the creature's equipment slots: the action of a magic item that
+    /// works while worn (the Periapt of Health's Magic action)
+    Worn(ItemId),
 }
 
 /// Represents the context in which an action is performed.
@@ -416,6 +419,22 @@ impl ActionContext {
         Self {
             item: Some(ActionItemContext::Carried(id)),
             ..Self::default()
+        }
+    }
+
+    /// The action of a worn item, e.g. the Periapt of Health's
+    pub fn worn(id: ItemId) -> Self {
+        Self {
+            item: Some(ActionItemContext::Worn(id)),
+            ..Self::default()
+        }
+    }
+
+    /// The worn item whose action this is
+    pub fn worn_item(&self) -> Option<&ItemId> {
+        match &self.item {
+            Some(ActionItemContext::Worn(id)) => Some(id),
+            _ => None,
         }
     }
 

@@ -77,8 +77,12 @@ pub fn charges_spent(
 ) -> Option<(ItemId, u32)> {
     match cast_of(context) {
         Some((item, entry)) => (entry.charges > 0).then_some((item, entry.charges)),
-        None => action_charges
-            .and_then(|charges| context.carried_item().map(|item| (item.clone(), charges))),
+        None => action_charges.and_then(|charges| {
+            context
+                .carried_item()
+                .or(context.worn_item())
+                .map(|item| (item.clone(), charges))
+        }),
     }
 }
 

@@ -1,0 +1,23 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Periapt of Health. Wondrous Item, Uncommon (Requires Attunement). Worn in the amulet slot by a creature attuned to it. Its once-a-day healing is one charge regained in full at dawn (systems::charges, nat20-table decision 0154 C); its Advantage is the Antitoxin's (SaveAgainst::Poisoned). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.periapt_of_health",
+        "name": "Periapt of Health",
+        "description": "A pendant of green stone on a leather cord: while you wear it and are attuned to it, you shrug off poison more easily, and once a day you can draw on it to close your wounds a little.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "amulet",
+    "effects": [
+        "nat20_core::effect.item.periapt_of_health"
+    ],
+    "actions": [
+        "nat20_core::action.item.periapt_of_health"
+    ]
+}
