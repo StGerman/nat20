@@ -15,7 +15,10 @@ use crate::{
             targeting::TargetInstance,
         },
         activity::{Activity, ActivityError, ActivityState, ActivityStateTag},
-        d20::{AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckOutcome, RollMode},
+        d20::{
+            AdvantageType, D20Check, D20CheckDC, D20CheckKind, D20CheckOutcome, D20CheckResult,
+            RollMode,
+        },
         damage::{
             DamageComponent, DamageComponentResult, DamageResistances, DamageRollResult, DamageType,
         },
@@ -1901,54 +1904,8 @@ impl EventFilterKind {
                 return result_action == action_id;
             }
 
-            (
-                EventFilterKind::D20Check {
-                    kind,
-                    modifier,
-                    advantage,
-                    roll_mode,
-                    dc: expected_dc,
-                },
-                EventKind::D20CheckResolved { result, dc, .. },
-            ) => {
-                if *kind != dc.kind() {
-                    return false;
-                }
-
-                if let Some(expected_dc) = expected_dc
-                    && dc.total() != *expected_dc
-                {
-                    return false;
-                }
-
-                if let Some((modifier_source, modifier_value)) = modifier {
-                    let Some(event_modifier) = result.modifier_result.get(modifier_source) else {
-                        return false;
-                    };
-
-                    if !event_modifier.matches_kind(modifier_value) {
-                        return false;
-                    }
-                }
-
-                if let Some((advantage_source, advantage_type)) = advantage
-                    && !result
-                        .advantage_tracker()
-                        .summary()
-                        .get(advantage_source)
-                        .map(|a| *a == *advantage_type)
-                        .unwrap_or(false)
-                {
-                    return false;
-                }
-
-                if let Some(roll_mode) = roll_mode
-                    && result.advantage_tracker().roll_mode() != *roll_mode
-                {
-                    return false;
-                }
-
-                true
+            (EventFilterKind::D20Check { .. }, EventKind::D20CheckResolved { result, dc, .. }) => {
+                self.matches_d20_check(result, dc)
             }
 
             (
@@ -2019,6 +1976,58 @@ impl EventFilterKind {
 
             _ => false,
         }
+    }
+
+    fn matches_d20_check(&self, result: &D20CheckResult, dc: &D20CheckDC) -> bool {
+        let EventFilterKind::D20Check {
+            kind,
+            modifier,
+            advantage,
+            roll_mode,
+            dc: expected_dc,
+        } = self
+        else {
+            return false;
+        };
+
+        if *kind != dc.kind() {
+            return false;
+        }
+
+        if let Some(expected_dc) = expected_dc
+            && dc.total() != *expected_dc
+        {
+            return false;
+        }
+
+        if let Some((modifier_source, modifier_value)) = modifier {
+            let Some(event_modifier) = result.modifier_result.get(modifier_source) else {
+                return false;
+            };
+
+            if !event_modifier.matches_kind(modifier_value) {
+                return false;
+            }
+        }
+
+        if let Some((advantage_source, advantage_type)) = advantage
+            && !result
+                .advantage_tracker()
+                .summary()
+                .get(advantage_source)
+                .map(|a| *a == *advantage_type)
+                .unwrap_or(false)
+        {
+            return false;
+        }
+
+        if let Some(roll_mode) = roll_mode
+            && result.advantage_tracker().roll_mode() != *roll_mode
+        {
+            return false;
+        }
+
+        true
     }
 }
 
