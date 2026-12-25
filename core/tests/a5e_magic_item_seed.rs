@@ -1066,7 +1066,12 @@ fn the_box_of_bees_spends_all_three_charges_on_a_swarm_that_stings_for_1() {
         .act("fighter", "action.item.loose_the_bees")
         .target_entity("goblin")
         .perform();
-    assert_eq!(charges_left(&scenario, BOX), 0);
+    // The last charge rolls a d20: on 5 or less the box is gone, and its
+    // count starts afresh
+    let fighter = scenario.entity("fighter");
+    let gone =
+        !systems::attunement::has_item(&scenario.engine_state.world, fighter, &ItemId::from(BOX));
+    assert!(gone || charges_left(&scenario, BOX) == 0);
     scenario
         .probe("goblin")
         .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);
