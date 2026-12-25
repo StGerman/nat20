@@ -1,0 +1,12 @@
+{
+    "source": "Amulet of the Pleasing Bouquet",
+    "carried": {
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.amulet_of_the_pleasing_bouquet: kind `amulet`, rarity and value",
+        "While wearing it, you can spend an action and expend 1 charge from the amulet to fill your nostrils with pleasing scents for 1 hour": "nat20_core::action.item.sniff_pleasing_bouquet: narrated, the Action and 1 charge",
+        "The amulet has 3 charges and regains 1d3 charges each dawn": "charges: max 3, 1d3 regained at dawn",
+        "If you expend the last charge, roll a d20. On a or 5 or less, the amulet loses its magic and becomes a mundane item": "`last_charge_destroyed_on` 5: the item is gone"
+    },
+    "dropped": {
+        "you can expend 3 charges as a reaction to gain advantage on saving throws against the dangerous smell until the end of your next turn": "not in core: core's saves don't know which come from a smell"
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.hurl_listening_quill",
+    "description": "You speak another command word, expend all 3 charges and hurl the quill at a creature you can see within 10 feet. For 1 minute it attacks once a round at the end of your turn, +2 to hit, 1d4 Piercing on a hit.",
+    "summary": "Spend all three charges and hurl the quill at a creature within 10 feet: it jabs at it for a minute.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Listening Quills. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. The quill's attacks wait on Summons.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.listening_quills"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 3,
+    "targeting": {
+        "kind": "single",
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of the Scribe. Wand, common (requires attunement by a bard or wizard). It works while carried. Attunement by a Wizard: the Bard joins with New trades. Its 1d6 charges are 3, what it regains at dawn: a roll when found would need item instances (v2, decision 0154). Illusory Script waits on the spell; copying asks the Narrator's Arcana check.",
+    "item": {
+        "id": "nat20_core::item.wand_of_the_scribe",
+        "name": "Wand of the Scribe",
+        "description": "A wand that writes like a quill and never runs dry. With its charges it copies a document without a forger's kit, or takes down a minute of speech in any language you know.",
+        "weight": "1 lb",
+        "value": "75 GP",
+        "rarity": "common",
+        "attunement": {
+            "classes": [
+                "nat20_core::class.wizard"
+            ]
+        },
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "3",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.copy_with_wand_of_the_scribe",
+        "nat20_core::action.item.transcribe_with_wand_of_the_scribe"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "source": "Seeds of Necessity",
+    "carried": {
+        "Wondrous item, uncommon (cost 500 gp)": "nat20_core::item.seeds_of_necessity: kind `carried`, rarity and value",
+        "A pouch of seeds of necessity contains 1d10 coin-sized seeds": "charges: max 5, none regained, the pouch spent with the last",
+        "When you plant one of these seeds in soil and water it while you picture in your mind an object which you desire": "nat20_core::action.item.plant_seed_of_necessity: narrated, the Action and 1 charge"
+    },
+    "dropped": {
+        "When you plant and water a seed of necessity, roll a d100. On a result of 100, instead of the object you requested, a friendly awakened shrub grows in its place. On a result of 13 or less, the seed was a bad seed and instead grows into a hostile awakened tree": "waits on Summons"
+    }
+}

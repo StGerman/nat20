@@ -1,0 +1,12 @@
+{
+    "source": "Protean Needlepoint",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.protean_needlepoint: kind `carried`, attunement, rarity and value",
+        "you can choose the form it takes by spending 1 minute threading it with the proper filament": "nat20_core::action.item.thread_protean_needlepoint: narrated, the Action stands for the minute"
+    },
+    "dropped": {
+        "While sized as a canvas needle, the protean needlepoint can be used as an improvised magic weapon that deals 1 piercing damage": "not in core: improvised weapons",
+        "When it is sized as a glover needle, it is an improvised magic weapon that deals 1d4 piercing damage": "not in core: improvised weapons",
+        "When you score a critical hit with the needle, the needle's tip snaps off, and the needle becomes a mundane object": "not in core: improvised weapons"
+    }
+}

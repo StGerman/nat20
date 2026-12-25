@@ -1,0 +1,12 @@
+{
+    "source": "Clockwork Calendar",
+    "carried": {
+        "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.clockwork_calendar: kind `carried`, rarity and value",
+        "you can adjust the dials to display the current day of the year for the geographical region of the world you are located in": "nat20_core::action.item.read_clockwork_calendar: narrated, the Action",
+        "you can use a bonus action to smash the clockwork calendar and destroy it": "nat20_core::action.item.smash_clockwork_calendar: narrated, a Bonus Action, `destroys_item`"
+    },
+    "dropped": {
+        "After 1 hour you can make a DC 16 Investigation or Arcana check": "the Narrator asks for the check",
+        "gaining the benefits of the haste spell until the end of your next turn": "waits on the Haste spell (New trades)"
+    }
+}

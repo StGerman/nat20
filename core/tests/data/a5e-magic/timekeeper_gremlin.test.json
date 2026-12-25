@@ -1,0 +1,9 @@
+{
+    "source": "Timekeeper Gremlin",
+    "carried": {
+        "Wondrous item (gear gremlin), common (cost 50 gp)": "nat20_core::item.timekeeper_gremlin: a plain item, rarity and value"
+    },
+    "dropped": {
+        "The gremlin accurately counts aloud the seconds, minutes, and hours as they pass, immediately losing count when interrupted": "narrated: the Narrator tells it"
+    }
+}

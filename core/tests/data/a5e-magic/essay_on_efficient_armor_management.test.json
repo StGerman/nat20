@@ -1,0 +1,10 @@
+{
+    "source": "Essay on Efficient Armor Management",
+    "carried": {
+        "Wondrous item, common (cost 80 gp)": "nat20_core::item.essay_on_efficient_armor_management: a plain item, rarity and value"
+    },
+    "dropped": {
+        "Spending 1 hour over 3 days memorizing the essay's techniques teaches you how to use an action to doff light and medium armors": "not in core: armour comes off only out of a fight (Stas, 2026-12-24)",
+        "The parchment then becomes a mundane item for a year and a day before it regains its magic": "narrated: the Narrator tells it"
+    }
+}

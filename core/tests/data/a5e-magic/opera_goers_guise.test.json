@@ -1,0 +1,9 @@
+{
+    "source": "Opera-Goer's Guise",
+    "carried": {
+        "Wondrous item, common (requires attunement; cost 95 gp)": "nat20_core::item.opera_goers_guise: kind `headwear`, attunement, rarity and value"
+    },
+    "dropped": {
+        "While wearing this mask, you can magically understand any language, provided as it is sung": "narrated: the Narrator tells it"
+    }
+}

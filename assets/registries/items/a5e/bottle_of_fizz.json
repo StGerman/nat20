@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bottle of Fizz. Wondrous item, uncommon. It works while carried. Its 5d10 rocks are 25 charges, the dice's middle: a roll when found would need item instances (v2, decision 0154). The bottle is spent with its last rock.",
+    "item": {
+        "id": "nat20_core::item.bottle_of_fizz",
+        "name": "Bottle of Fizz",
+        "description": "A thick glass bottle of small red rocks. Throw one to the ground and it bursts into a round of fireworks, bright for 50 feet and heard 200 feet away.",
+        "weight": "1 lb",
+        "value": "350 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 25,
+            "last_charge_destroyed_on": 20
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.throw_bottle_of_fizz_rock"
+    ]
+}

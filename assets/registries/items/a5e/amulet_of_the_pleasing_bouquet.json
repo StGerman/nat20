@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Amulet of the Pleasing Bouquet. Wondrous item, common. Worn at the throat (`amulet`). Its 3 charges are one count for the item id (nat20-table decision 0154 C).",
+    "item": {
+        "id": "nat20_core::item.amulet_of_the_pleasing_bouquet",
+        "name": "Amulet of the Pleasing Bouquet",
+        "description": "A pomander on a chain, filled with a scent its maker chose. Spend a charge and for an hour you smell only that scent, whatever reeks around you.",
+        "weight": "1 oz",
+        "value": "50 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1d3",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "amulet",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.sniff_pleasing_bouquet"
+    ]
+}

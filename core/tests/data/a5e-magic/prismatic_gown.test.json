@@ -1,0 +1,9 @@
+{
+    "source": "Prismatic Gown",
+    "carried": {
+        "Wondrous item, common (requires attunement; cost 90 gp)": "nat20_core::item.prismatic_gown: kind `carried`, attunement, rarity and value"
+    },
+    "dropped": {
+        "you have advantage on saving throws against spells from the prismatic school": "not in 2024 rules: no prismatic school"
+    }
+}

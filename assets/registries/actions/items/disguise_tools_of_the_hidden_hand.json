@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.disguise_tools_of_the_hidden_hand",
+    "description": "You take an action to give the thieves' tools the look of any one set of Artisan's Tools. Using them for a task of that trade ends the illusion, and an action's inspection with a DC 13 Investigation check sees through it.",
+    "summary": "Make the thieves' tools look like a set of artisan's tools.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tools of the Hidden Hand. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.tools_of_the_hidden_hand"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

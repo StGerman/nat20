@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.speak_quick_canoe_paddle",
+    "description": "While using a water vehicle, you speak the paddle's command word and expend 1 charge, doubling the vehicle's speed until the start of your next turn.",
+    "summary": "Spend a charge while paddling: your boat goes twice as fast until your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Quick Canoe Paddle. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.quick_canoe_paddle"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

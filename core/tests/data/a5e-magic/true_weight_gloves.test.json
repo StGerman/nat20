@@ -1,0 +1,10 @@
+{
+    "source": "True-Weight Gloves",
+    "carried": {
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.true_weight_gloves: kind `gloves`, rarity and value",
+        "While wearing these gloves, you can hold two objects in your hands and know the exact weight of both objects": "nat20_core::action.item.weigh_with_true_weight_gloves: narrated, the Action"
+    },
+    "dropped": {
+        "you can speak a command word that makes an object disappear in a puff of green smoke if it is counterfeit": "narrated: the Narrator tells it"
+    }
+}

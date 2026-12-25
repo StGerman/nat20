@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.plant_seed_of_necessity",
+    "description": "You plant a seed in soil and water it while picturing a simple wooden object with no moving parts, no larger than a 10-foot cube. Over 1 minute it grows into something close to that picture, and the seed is used up.",
+    "summary": "Plant and water a seed while picturing a simple wooden object: in a minute it grows into it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.seeds_of_necessity"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Explorer's Chalk. Wondrous item, common. It works while carried.",
+    "item": {
+        "id": "nat20_core::item.explorers_chalk",
+        "name": "Explorer's Chalk",
+        "description": "A well-used stick of white chalk that never wears down. Its marks can't be wiped away for a day, and while holding it you can feel which way the nearest one lies.",
+        "weight": "1 oz",
+        "value": "95 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 6,
+            "regain_at_dawn": "1d6",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.mark_with_explorers_chalk",
+        "nat20_core::action.item.sense_explorers_chalk"
+    ]
+}

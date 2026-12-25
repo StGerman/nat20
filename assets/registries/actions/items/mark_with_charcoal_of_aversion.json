@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.mark_with_charcoal_of_aversion",
+    "description": "You take an action and expend 1 charge to draw an X on one object up to the size of a door, not worn by a creature. For 24 hours, or until it is wiped away, a creature other than you that sees it makes a DC 10 Intelligence saving throw; on a failure it doesn't notice the object as anything out of the ordinary.",
+    "summary": "Spend a charge and draw an X on an object no bigger than a door: for a day, those who see it may not notice it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Charcoal Stick of Aversion. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.charcoal_stick_of_aversion"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

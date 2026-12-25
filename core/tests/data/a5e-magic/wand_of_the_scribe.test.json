@@ -1,0 +1,15 @@
+{
+    "source": "Wand of the Scribe",
+    "carried": {
+        "Wand, common (requires attunement by a bard or wizard; cost 75 gp)": "nat20_core::item.wand_of_the_scribe: kind `carried`, attunement by a Wizard, rarity and value",
+        "The wand has 1d6 charges and regains 3 charges at dawn": "charges: max 3, 3 regained at dawn",
+        "You can also expend 1 charge to create a copy of any mundane document without requiring a forgery kit": "nat20_core::action.item.copy_with_wand_of_the_scribe: narrated, the Action and 1 charge",
+        "you can expend 2 charges to transcribe 1 minute of conversation that you can hear": "nat20_core::action.item.transcribe_with_wand_of_the_scribe: narrated, the Action and 2 charges",
+        "If you expend the wand's last charge, roll a d20. On a 5 or less, the wand bursts": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "While holding the wand, you can expend 1 charge to cast illusory script": "waits on the Illusory Script spell (New trades)",
+        "substituting an Arcana check for any ability check you would normally make to create the forgery": "the Narrator asks for the check",
+        "requires attunement by a bard or wizard": "the Bard joins with New trades"
+    }
+}

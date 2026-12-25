@@ -1,0 +1,13 @@
+{
+    "source": "Family Scrapbook",
+    "carried": {
+        "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.family_scrapbook: kind `carried`, rarity and value",
+        "When in need of advice, you can open the leather-bound tome and spend 1 minute looking for a similar situation": "nat20_core::action.item.consult_family_scrapbook: narrated, the Action and the day's charge",
+        "Once you have used this feature, you cannot do so again until you finish a long rest": "charges: max 1, regained at dawn",
+        "you can use a bonus action to rapidly find one tale of questing relevant to your situation and rip it out of the book": "nat20_core::action.item.rip_family_scrapbook: narrated, a Bonus Action, `destroys_item`"
+    },
+    "dropped": {
+        "Roll a d10 and on a 7 or higher, you learn one fact relevant to the situation": "the roll is the engine's: the Narrator asks for a check if they want one",
+        "Before the end of your next turn, you can cast this spell without the need for material components": "waits on New trades' spells: narrated until then"
+    }
+}

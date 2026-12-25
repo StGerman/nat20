@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.thread_protean_needlepoint",
+    "description": "You spend 1 minute threading the needle with cotton, silk, wool or leather, and it takes the matching form: a sharp needle, an embroidery needle, a canvas needle or a glover's needle.",
+    "summary": "Spend a minute threading the needle to choose its shape.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Protean Needlepoint. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.protean_needlepoint"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Jade Tiger. Wondrous item, uncommon (requires attunement). It works while carried. The tracking die would be a 1d4 (nat20-table DAT-12), but core's Survival checks don't know when they follow tracks, so it is the Narrator's. Hiding is out of the Demo scope and not in core, so the hunt is narrated; speaking the word uses the figurine up.",
+    "item": {
+        "id": "nat20_core::item.jade_tiger",
+        "name": "Jade Tiger",
+        "description": "A jade figurine holding the memories of a weretiger that hunted under the jungle moon. It sharpens your tracking for an hour a day. Speak its word once and you recall its hardest hunt, slipping out of sight as you strike, and then its magic is gone.",
+        "weight": "1 lb",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.recall_jade_tiger_hunt"
+    ]
+}

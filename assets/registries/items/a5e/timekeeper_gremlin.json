@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Timekeeper Gremlin. Wondrous item (gear gremlin), common. A plain item.",
+    "id": "nat20_core::item.timekeeper_gremlin",
+    "name": "Timekeeper Gremlin",
+    "description": "An iron locket with a tiny gremlin inside, counting the seconds, minutes and hours aloud, and losing count the moment it is interrupted.",
+    "weight": "1 oz",
+    "value": "50 GP",
+    "rarity": "common"
+}

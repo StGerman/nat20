@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.light_gallow_finger",
+    "description": "You light one finger like a candle. It sheds Bright Light in a 5-foot radius and Dim Light for 10 feet more, seen only by its holder.",
+    "summary": "Light a finger: a candle's light that only you can see by.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Gallow Hand. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.gallow_hand"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,7 +1,87 @@
 {
     "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Enchanted Items chapter (a5e_srd_18_enchanted_items.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
-    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
+    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17, on core's rules) and batch C (ITM-18, narrated: `batch` \"C\"). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
     "items": [
+        {
+            "name": "Amulet of the Pleasing Bouquet",
+            "id": "amulet_of_the_pleasing_bouquet",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Anthology of Enhanced Radiance",
+            "id": "anthology_of_enhanced_radiance",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Atlas to Libation",
+            "id": "atlas_to_libation",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "35 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Bag of Cheese",
+            "id": "bag_of_cheese",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "5 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Barrow Bread",
+            "id": "barrow_bread",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "2 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Bead of Tracking",
+            "id": "bead_of_tracking",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "200 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Birdsong Whistle",
+            "id": "birdsong_whistle",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "85 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Book of Storing",
+            "id": "book_of_storing",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "350 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Borrower's Bookmark",
+            "id": "borrowers_bookmark",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "40 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Bottle of Fizz",
+            "id": "bottle_of_fizz",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "350 GP",
+            "batch": "C"
+        },
         {
             "name": "Box of Bees",
             "id": "box_of_bees",
@@ -17,11 +97,43 @@
             "cost": "120 GP"
         },
         {
+            "name": "Candle of the Surreptitious Scholar",
+            "id": "candle_of_the_surreptitious_scholar",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
             "name": "Cantrip Wand",
             "id": "cantrip_wand",
             "rarity": "uncommon",
             "attunement": false,
             "cost": "500 GP"
+        },
+        {
+            "name": "Charcoal Stick of Aversion",
+            "id": "charcoal_stick_of_aversion",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Clockwork Calendar",
+            "id": "clockwork_calendar",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Compendium of Many Colors",
+            "id": "compendium_of_many_colors",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "60 GP",
+            "batch": "C"
         },
         {
             "name": "Cunning Tools",
@@ -31,11 +143,27 @@
             "cost": "250 GP"
         },
         {
+            "name": "Describing Gremlins",
+            "id": "describing_gremlins",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "225 GP",
+            "batch": "C"
+        },
+        {
             "name": "Draconic Diorama",
             "id": "draconic_diorama",
             "rarity": "common",
             "attunement": false,
             "cost": "45 GP"
+        },
+        {
+            "name": "Dreamscrying Bowl",
+            "id": "dreamscrying_bowl",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "100 GP",
+            "batch": "C"
         },
         {
             "name": "Enchanted Music Sheet",
@@ -45,11 +173,67 @@
             "cost": "55 GP"
         },
         {
+            "name": "Essay on Efficient Armor Management",
+            "id": "essay_on_efficient_armor_management",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "80 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Ever-Shifting Map",
+            "id": "ever_shifting_map",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "100 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Explorer's Chalk",
+            "id": "explorers_chalk",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "95 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Family Scrapbook",
+            "id": "family_scrapbook",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Fathomer's Ring",
+            "id": "fathomers_ring",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "85 GP",
+            "batch": "C"
+        },
+        {
             "name": "Figurine of Shared Affliction",
             "id": "figurine_of_shared_affliction",
             "rarity": "uncommon",
             "attunement": true,
             "cost": "500 GP"
+        },
+        {
+            "name": "Finder Gremlin",
+            "id": "finder_gremlin",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "20 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Fizzy Rocks",
+            "id": "fizzy_rocks",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "95 GP",
+            "batch": "C"
         },
         {
             "name": "Flask of Inebriation",
@@ -59,11 +243,115 @@
             "cost": "90 GP"
         },
         {
+            "name": "Friendly Joybuzzer",
+            "id": "friendly_joybuzzer",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Gallow Hand",
+            "id": "gallow_hand",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "110 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Glass Ring",
+            "id": "glass_ring",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Glasses of Rodentius",
+            "id": "glasses_of_rodentius",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "130 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Glove of Swift Return",
+            "id": "glove_of_swift_return",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "200 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Gossip Earring",
+            "id": "gossip_earring",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "105 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Gremlin Translator",
+            "id": "gremlin_translator",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "250 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Guide to Respecting Social Mores",
+            "id": "guide_to_respecting_social_mores",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "450 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Hat of Grand Entrances",
+            "id": "hat_of_grand_entrances",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "35 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Humour Realignment Transfiguration",
+            "id": "humour_realignment_transfiguration",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "30 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Ice Riders",
+            "id": "ice_riders",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "260 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Inkpot of the Thrifty Apprentice",
+            "id": "inkpot_of_the_thrifty_apprentice",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "75 GP",
+            "batch": "C"
+        },
+        {
             "name": "Inspiring Pahu",
             "id": "inspiring_pahu",
             "rarity": "uncommon",
             "attunement": false,
             "cost": "140 GP"
+        },
+        {
+            "name": "Ironweed Rope",
+            "id": "ironweed_rope",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "200 GP",
+            "batch": "C"
         },
         {
             "name": "Ivory Knights",
@@ -73,11 +361,51 @@
             "cost": "150 GP"
         },
         {
+            "name": "Jade Tiger",
+            "id": "jade_tiger",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
             "name": "Jarred Brain",
             "id": "jarred_brain",
             "rarity": "common",
             "attunement": false,
             "cost": "75 GP"
+        },
+        {
+            "name": "Legerdemain Gloves",
+            "id": "legerdemain_gloves",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "95 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Library Scarf",
+            "id": "library_scarf",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Listening Quills",
+            "id": "listening_quills",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Lockpicks of Memory",
+            "id": "lockpicks_of_memory",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
         },
         {
             "name": "Lucky Halfling Foot",
@@ -94,11 +422,67 @@
             "cost": "200 GP"
         },
         {
+            "name": "Marble of Direction",
+            "id": "marble_of_direction",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
             "name": "Maternal Cameo",
             "id": "maternal_cameo",
             "rarity": "common",
             "attunement": false,
             "cost": "90 GP"
+        },
+        {
+            "name": "Meteorological Map",
+            "id": "meteorological_map",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Mourning Medallion",
+            "id": "mourning_medallion",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "135 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Oil of Cosmetic Enhancement",
+            "id": "oil_of_cosmetic_enhancement",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Opera-Goer's Guise",
+            "id": "opera_goers_guise",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "95 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Organizer Gremlin",
+            "id": "organizer_gremlin",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "90 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Paramour's Daisy",
+            "id": "paramours_daisy",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "130 GP",
+            "batch": "C"
         },
         {
             "name": "Perfume Vile",
@@ -108,11 +492,59 @@
             "cost": "120 GP"
         },
         {
+            "name": "Plague Doctor's Mask",
+            "id": "plague_doctors_mask",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Portraiture Gremlin",
+            "id": "portraiture_gremlin",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "200 GP",
+            "batch": "C"
+        },
+        {
             "name": "Preserved Imp's Head",
             "id": "preserved_imps_head",
             "rarity": "common",
             "attunement": false,
             "cost": "35 GP"
+        },
+        {
+            "name": "Prismatic Gown",
+            "id": "prismatic_gown",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "90 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Protean Needlepoint",
+            "id": "protean_needlepoint",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Quick Canoe Paddle",
+            "id": "quick_canoe_paddle",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "75 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Quiver of the Hunt",
+            "id": "quiver_of_the_hunt",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "300 GP",
+            "batch": "C"
         },
         {
             "name": "Restorative Ointment",
@@ -123,6 +555,14 @@
             "item_value": "70 GP"
         },
         {
+            "name": "Sack of Sacks",
+            "id": "sack_of_sacks",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "55 GP",
+            "batch": "C"
+        },
+        {
             "name": "Satyr Boots",
             "id": "satyr_boots",
             "rarity": "uncommon",
@@ -130,11 +570,75 @@
             "cost": "110 GP"
         },
         {
+            "name": "Scrap of Forbidden Text",
+            "id": "scrap_of_forbidden_text",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "20 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Seafarer's Quill",
+            "id": "seafarers_quill",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Second-Light Lantern",
+            "id": "second_light_lantern",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "125 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Security Gremlin",
+            "id": "security_gremlin",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "100 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Seeds of Necessity",
+            "id": "seeds_of_necessity",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Shoulder Dragon Brooch",
+            "id": "shoulder_dragon_brooch",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "90 GP",
+            "batch": "C"
+        },
+        {
             "name": "Skeleton Key",
             "id": "skeleton_key",
             "rarity": "uncommon",
             "attunement": false,
             "cost": "145 GP"
+        },
+        {
+            "name": "Skull Liqueur",
+            "id": "skull_liqueur",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "370 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Snake-Eye Bones",
+            "id": "snake_eye_bones",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "55 GP",
+            "batch": "C"
         },
         {
             "name": "Spindle of Spinning",
@@ -158,11 +662,67 @@
             "cost": "80 GP"
         },
         {
+            "name": "Timekeeper Gremlin",
+            "id": "timekeeper_gremlin",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Tome of the Endless Tale",
+            "id": "tome_of_the_endless_tale",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Tome of Triumphant Tavern Keeping",
+            "id": "tome_of_triumphant_tavern_keeping",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "135 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Tools of the Hidden Hand",
+            "id": "tools_of_the_hidden_hand",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "30 GP",
+            "batch": "C"
+        },
+        {
+            "name": "True-Weight Gloves",
+            "id": "true_weight_gloves",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
             "name": "Unliving Rune",
             "id": "unliving_rune",
             "rarity": "common",
             "attunement": false,
             "cost": "75 GP"
+        },
+        {
+            "name": "Vial of Beauty",
+            "id": "vial_of_beauty",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "60 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Wand of Cobwebs",
+            "id": "wand_of_cobwebs",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "batch": "C"
         },
         {
             "name": "Wand of Elocution",
@@ -172,11 +732,51 @@
             "cost": "500 GP"
         },
         {
+            "name": "Wand of Erudition",
+            "id": "wand_of_erudition",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "500 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Wand of the Scribe",
+            "id": "wand_of_the_scribe",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "75 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Waystone",
+            "id": "waystone",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP",
+            "batch": "C"
+        },
+        {
+            "name": "Wig of Styling",
+            "id": "wig_of_styling",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "15 GP",
+            "batch": "C"
+        },
+        {
             "name": "Wood Woad Amulet",
             "id": "wood_woad_amulet",
             "rarity": "common",
             "attunement": true,
             "cost": "90 GP"
+        },
+        {
+            "name": "Zlick's Message Cushion",
+            "id": "zlicks_message_cushion",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "45 GP",
+            "batch": "C"
         }
     ]
 }

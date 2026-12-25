@@ -1,0 +1,13 @@
+{
+    "source": "Wand of Erudition",
+    "carried": {
+        "Wand, uncommon (requires attunement, cost 500 gp)": "nat20_core::item.wand_of_erudition: kind `carried`, attunement, rarity and value",
+        "This wand has 5 charges and regains 1d4 + 1 expended charges at dawn": "charges: max 5, 1d4 + 1 regained at dawn",
+        "While holding the wand, you can use an action to expend 1 charge and target one willing humanoid you can see within 30 feet": "nat20_core::action.item.lend_with_wand_of_erudition: narrated, the Action and 1 charge, a creature within 30 feet",
+        "When the last charge is expended, roll a d20. On a 1, the wand fades from existence": "`last_charge_destroyed_on` 1"
+    },
+    "dropped": {
+        "Proficiency with one skill or tool with which you're proficient": "narrated: core grants no proficiency for a time from an item",
+        "and you forget you ever owned it": "narrated: the Narrator tells it"
+    }
+}

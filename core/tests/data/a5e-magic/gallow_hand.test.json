@@ -1,0 +1,12 @@
+{
+    "source": "Gallow Hand",
+    "carried": {
+        "Wondrous item, uncommon (cost 110 gp)": "nat20_core::item.gallow_hand: kind `carried`, rarity and value",
+        "The fingers can be lit just like a normal candle to shed bright light in a 5-foot radius and dim light for a further 10 feet": "nat20_core::action.item.light_gallow_finger: narrated, the Action",
+        "all five fingers of the hand can be lit as an action": "nat20_core::action.item.light_gallow_hand: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "The light shed by a gallow hand is only visible to its holder and is completely invisible to all other creatures": "narrated: core's light is seen by everyone",
+        "Any creature other than the holder that enters this area of light for the first time on its turn or starts its turn there must succeed on a DC 13 Wisdom saving throw or become charmed": "waits on zones (Wings)"
+    }
+}

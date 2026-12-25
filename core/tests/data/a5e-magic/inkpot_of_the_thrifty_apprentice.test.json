@@ -1,0 +1,13 @@
+{
+    "source": "Inkpot of the Thrifty Apprentice",
+    "carried": {
+        "Wondrous item, common (cost 75 gp)": "nat20_core::item.inkpot_of_the_thrifty_apprentice: kind `carried`, rarity and value",
+        "When you speak the command word and use a bonus action to expend 1 charge, it fills with enough ink of the color of your choice to fill 50 pages of parchment": "nat20_core::action.item.fill_thrifty_inkpot: narrated, a Bonus Action and 1 charge",
+        "When you speak another command word and expend all 3 charges as an action, a 15-foot cone of ink erupts from the inkpot": "nat20_core::action.item.spray_thrifty_inkpot: narrated, the Action and 3 charges",
+        "The inkpot has 3 charges and regains 1d3 charges each dawn. If you expend the last charge, roll a d20. On a 5 or less, the inkpot loses its magic and becomes a mundane item": "charges: max 3, 1d3 regained at dawn, `last_charge_destroyed_on` 5"
+    },
+    "dropped": {
+        "Creatures in the area make a DC 10 Dexterity saving throw. On a failure, a creature is blinded until it spends an action cleaning the ink away from its eyes": "the Narrator's to call: no save rides a narrated action (rule N1)",
+        "This ink is extremely hard to remove from any surface, including cloth or flesh": "narrated: the Narrator tells it"
+    }
+}

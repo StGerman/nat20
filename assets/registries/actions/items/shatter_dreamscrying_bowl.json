@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.shatter_dreamscrying_bowl",
+    "description": "You shatter the bowl and choose one sleeping creature you can see within 30 feet. Until it wakes naturally, no other magic can interrupt or touch its dream and sleep.",
+    "summary": "Shatter the bowl: one sleeper within 30 feet sleeps and dreams undisturbed by any other magic until they wake.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Dreamscrying Bowl. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.dreamscrying_bowl"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "destroys_item": true,
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

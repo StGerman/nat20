@@ -1,0 +1,25 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. Wondrous item, common (requires attunement). Worn (`amulet`), pinned at the breast. Once in 24 hours is one charge regained at dawn. The illusion is the Narrator's; the attack is played, one action per damage type.",
+    "item": {
+        "id": "nat20_core::item.shoulder_dragon_brooch",
+        "name": "Shoulder Dragon Brooch",
+        "description": "A brooch with a pseudodragon's scale. Picture any dragon and a tiny, lifelike illusion of it perches on your shoulder, snapping at flies. Once a day you can set it on a creature beside you: a breath of acid, frost, fire or lightning.",
+        "weight": "1 oz",
+        "value": "90 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "amulet",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.conjure_shoulder_dragon",
+        "nat20_core::action.item.shoulder_dragon_acid",
+        "nat20_core::action.item.shoulder_dragon_cold",
+        "nat20_core::action.item.shoulder_dragon_fire",
+        "nat20_core::action.item.shoulder_dragon_lightning"
+    ]
+}

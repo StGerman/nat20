@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.rip_family_scrapbook",
+    "description": "You take a Bonus Action to rip out one tale fitting your situation. Choose a level 1 spell with a casting time of an action from any class's list: before the end of your next turn you can cast it without Material components. The scrapbook becomes mundane.",
+    "summary": "Rip out a fitting tale: before the end of your next turn you may cast a 1st-level spell from it. The book is plain after.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.family_scrapbook"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "destroys_item": true,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

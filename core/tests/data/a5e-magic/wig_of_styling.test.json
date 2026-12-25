@@ -1,0 +1,10 @@
+{
+    "source": "Wig of Styling",
+    "carried": {
+        "Wondrous item, common (cost 15 gp)": "nat20_core::item.wig_of_styling: kind `headwear`, rarity and value",
+        "This wig has 2 charges and regains 1 charge each dawn": "charges: max 2, 1 regained at dawn",
+        "While wearing the wig, you can use an action to expend 1 charge to change the length, style, and color of the wig": "nat20_core::action.item.restyle_wig_of_styling: narrated, the Action and 1 charge",
+        "If you expend the wig's last charge, roll a d20. On a 1, the wig is fixed in its current length, style, and color, becoming a mundane object": "`last_charge_destroyed_on` 1"
+    },
+    "dropped": {}
+}

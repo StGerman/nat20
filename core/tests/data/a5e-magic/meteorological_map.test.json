@@ -1,0 +1,11 @@
+{
+    "source": "Meteorological Map",
+    "carried": {
+        "Wondrous item, uncommon (cost 150 gp)": "nat20_core::item.meteorological_map: kind `carried`, rarity and value",
+        "Writing the name of a specific place (no larger than a small town) on one of its blank pages causes the book to magically write out a 50-word description of the current weather conditions there": "nat20_core::action.item.write_meteorological_map: narrated, the Action and 1 charge",
+        "The book contains 25 blank pages": "charges: max 25, none regained"
+    },
+    "dropped": {
+        "Pages can't be erased or otherwise divorced from their target location once the location's name has been written": "narrated: the Narrator tells it"
+    }
+}

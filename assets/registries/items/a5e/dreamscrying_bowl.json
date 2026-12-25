@@ -1,0 +1,18 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Dreamscrying Bowl. Wondrous item, uncommon (requires attunement). It works while carried.",
+    "item": {
+        "id": "nat20_core::item.dreamscrying_bowl",
+        "name": "Dreamscrying Bowl",
+        "description": "A terracotta washbowl. Filled with holy water, it shows your last dream, or the dream of a sleeper within reach. Shattered, it keeps one sleeper's dream and sleep safe from all other magic until they wake.",
+        "weight": "2 lb",
+        "value": "100 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.scry_in_dreamscrying_bowl",
+        "nat20_core::action.item.shatter_dreamscrying_bowl"
+    ]
+}

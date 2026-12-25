@@ -1,0 +1,10 @@
+{
+    "source": "Wand of Cobwebs",
+    "carried": {
+        "Wand, uncommon (cost 150 gp)": "nat20_core::item.wand_of_cobwebs: kind `carried`, rarity and value",
+        "The wand has 10 charges and regains 1d6 + 4 charges at dusk": "charges: max 10, 1d6 + 4 regained at dawn",
+        "While holding the wand, you can use an action to expend 1 charge to conjure wispy cobwebs in a 1-foot cube that you can see within 30 feet": "nat20_core::action.item.conjure_cobwebs: narrated, the Action and 1 charge",
+        "If you expend the wand's last charge, roll a d20. On a 5 or less, the wand disintegrates into a mass of cobwebs": "`last_charge_destroyed_on` 5"
+    },
+    "dropped": {}
+}

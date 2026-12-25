@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Quick Canoe Paddle. Wondrous item, common. It works while carried. Core has no vehicles (nat20-table DAT-12), so the speed is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.quick_canoe_paddle",
+        "name": "Quick Canoe Paddle",
+        "description": "A paddle stained with octopus ink. Speak its word while you paddle and your boat goes twice as fast for a moment.",
+        "weight": "2 lb",
+        "value": "75 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.speak_quick_canoe_paddle"
+    ]
+}

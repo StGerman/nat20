@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.light_scholars_candle",
+    "description": "You speak the command word and expend 1 charge. The candle burns for 1 hour, shedding Bright Light in a 5-foot radius and Dim Light for 5 feet more, seen only by you.",
+    "summary": "Spend a charge: the candle burns for an hour with a light only you can see.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Candle of the Surreptitious Scholar. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.candle_of_the_surreptitious_scholar"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

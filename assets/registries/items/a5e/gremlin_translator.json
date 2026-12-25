@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Gremlin Translator. Wondrous item (gear gremlin), uncommon. It works while carried.",
+    "item": {
+        "id": "nat20_core::item.gremlin_translator",
+        "name": "Gremlin Translator",
+        "description": "A tiny orange gremlin living in a silver earring. In any language it knows five phrases: excuse me, please, yes, no, and where is the privy. It tries to translate anything else, and catches only those words.",
+        "weight": "1 oz",
+        "value": "250 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.prompt_gremlin_translator"
+    ]
+}

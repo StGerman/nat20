@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.blow_birdsong_whistle",
+    "description": "You blow through the whistle, and every creature within 100 feet hears songbirds singing, indistinguishable from real ones.",
+    "summary": "Blow the whistle: everyone within 100 feet hears songbirds, true to life.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Birdsong Whistle. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.birdsong_whistle"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

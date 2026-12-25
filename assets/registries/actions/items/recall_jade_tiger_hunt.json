@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.recall_jade_tiger_hunt",
+    "description": "You speak the command word and recall one of the weretiger's hardest hunts. For the next minute you can take a Bonus Action to try to hide just before or after you take the Attack action. The figurine loses its magic.",
+    "summary": "Speak the word and recall the weretiger's hardest hunt. The figurine's magic is gone after.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Jade Tiger. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.jade_tiger"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "destroys_item": true,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

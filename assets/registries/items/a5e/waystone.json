@@ -1,0 +1,22 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Waystone. Wondrous item, common. It works while carried. One item is one stone, at A5E's cost each. Which stones are linked is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.waystone",
+        "name": "Waystone",
+        "description": "A pocket stone from a long journey. Kept touching another for an hour, two waystones are drawn to each other for a week per hour. Speak its word and it pulls toward the nearest waystone within five miles, or toward its linked one at any distance, until dawn.",
+        "weight": "1 lb",
+        "value": "50 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 20
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.call_waystone",
+        "nat20_core::action.item.call_waystone_far"
+    ]
+}

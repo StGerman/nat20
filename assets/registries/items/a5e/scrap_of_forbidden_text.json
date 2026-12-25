@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Scrap of Forbidden Text. Wondrous item, common. It works while carried. Once until a Long Rest is one charge regained at dawn. The expertise die is a 1d4 (nat20-table DAT-12), on the next Arcana or History check, which any skill check ends here (core's end condition can't name the skill). Eating it for a success is left out: core's checks have no outcome set from outside (Rule 4).",
+    "item": {
+        "id": "nat20_core::item.scrap_of_forbidden_text",
+        "name": "Scrap of Forbidden Text",
+        "description": "A scrap torn from a mad adventurer's diary. Study it and your next Arcana or History check within a minute is sharper. Eat it, and the check simply succeeds, though something from beyond takes notice of you.",
+        "weight": "1 oz",
+        "value": "20 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.study_scrap_of_forbidden_text"
+    ]
+}

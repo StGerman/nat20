@@ -1,0 +1,13 @@
+{
+    "source": "Friendly Joybuzzer",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.friendly_joybuzzer: kind `ring`, attunement, rarity and value",
+        "whenever a creature presses the button (even inadvertently through a handshake) for the next minute it becomes happier and friendlier towards you": "nat20_core::action.item.buzz_friendly_joybuzzer: narrated, the Action, a creature within 5 feet",
+        "while you are shaking hands with a creature you can choose to destroy the friendly joybuzzer": "nat20_core::action.item.shock_with_friendly_joybuzzer: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "You have advantage on Sleight of Hand checks made to hide the friendly joybuzzer": "the Narrator's: core's checks don't know what is hidden",
+        "For the duration, you gain an expertise die on Charisma checks against the creature": "the Narrator's: core's checks don't know whom they are made against",
+        "Make a melee spell attack with advantage, using your highest mental ability score as your spellcasting ability score": "waits on Shocking Grasp (New trades)"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Marble of Direction. Wondrous item, common. It works while carried.",
+    "item": {
+        "id": "nat20_core::item.marble_of_direction",
+        "name": "Marble of Direction",
+        "description": "A child's lost marble. On a level floor it rolls with the air currents. Speak its word as you set it down and it rolls to the nearest way out of the room, and is a plain marble after.",
+        "weight": "1 oz",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.roll_marble_of_direction"
+    ]
+}

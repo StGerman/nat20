@@ -1,0 +1,14 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Ice Riders. Wondrous item, uncommon (requires attunement). Worn (`boots`). Difficult terrain is not in core yet, so ignoring the cold's is the Narrator's (nat20-table DAT-12).",
+    "item": {
+        "id": "nat20_core::item.ice_riders",
+        "name": "Ice Riders",
+        "description": "Boots soled with yeti hide. You walk on ice and snow as on firm ground, leave only shallow prints in deep drifts, and can step onto floating ice without tipping it.",
+        "weight": "2 lb",
+        "value": "260 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "boots",
+    "effects": []
+}

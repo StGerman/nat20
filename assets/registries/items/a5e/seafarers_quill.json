@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seafarer's Quill. Wondrous item, uncommon. It works while carried. The expertise die would be a 1d4 (nat20-table DAT-12) on Forgery Kit checks copying cursive: core's tool checks don't know the hand, so it is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.seafarers_quill",
+        "name": "Seafarer's Quill",
+        "description": "A swan-feather quill that writes in a perfect cursive, a help to any forger copying a cursive hand. Break it and everything it wrote in the last minute matches the copied hand almost perfectly.",
+        "weight": "1 oz",
+        "value": "150 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.break_seafarers_quill"
+    ]
+}

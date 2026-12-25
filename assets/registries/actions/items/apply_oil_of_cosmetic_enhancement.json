@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.apply_oil_of_cosmetic_enhancement",
+    "description": "You spend 10 minutes massaging the oil into a nonmagical object of natural materials smaller than a 5-foot cube, permanently changing its colours, adding designs, or making it blend into its surroundings.",
+    "summary": "Spend ten minutes working the oil into a plain object: its look changes for good.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Oil of Cosmetic Enhancement. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.oil_of_cosmetic_enhancement"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

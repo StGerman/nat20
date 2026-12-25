@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Ironweed Rope. Wondrous item, uncommon. A plain item: one item is 50 feet, at A5E's cost per 50 feet. Core does not attack objects, so its toughness is the Narrator's.",
+    "id": "nat20_core::item.ironweed_rope",
+    "name": "Ironweed Rope",
+    "description": "Fifty feet of rope woven from a tough, fibrous plant: AC 17, 10 Hit Points, and hard to cut, crush or pierce with anything but magic.",
+    "weight": "10 lb",
+    "value": "200 GP",
+    "rarity": "uncommon"
+}

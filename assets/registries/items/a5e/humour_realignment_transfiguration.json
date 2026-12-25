@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Humour Realignment Transfiguration. Varies, common. It works while carried. Its months are the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.humour_realignment_transfiguration",
+        "name": "Humour Realignment Transfiguration",
+        "description": "A slow magic for a body more truly your own: a potion, an amulet or a pouch of ritual herbs. Five minutes of ritual after each Long Rest, and over six months your body takes the form you choose, within your heritage. Stop, and it eases back as slowly.",
+        "weight": "1 oz",
+        "value": "30 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.perform_humour_realignment"
+    ]
+}

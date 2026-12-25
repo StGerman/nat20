@@ -1,0 +1,11 @@
+{
+    "source": "Dreamscrying Bowl",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 100 gp)": "nat20_core::item.dreamscrying_bowl: kind `carried`, attunement, rarity and value",
+        "fill it with holy water, the reflection on its surface portrays your most recent dream, or the dream of a sleeping creature within your reach": "nat20_core::action.item.scry_in_dreamscrying_bowl: narrated, the Action",
+        "you can shatter the bowl and choose one sleeping creature you can see within 30 feet": "nat20_core::action.item.shatter_dreamscrying_bowl: narrated, the Action, a creature within 30 feet, `destroys_item`"
+    },
+    "dropped": {
+        "Until the sleeping creature awakens naturally, its dream and sleep cannot be interrupted or effected by any other magic": "narrated: the Narrator tells it"
+    }
+}

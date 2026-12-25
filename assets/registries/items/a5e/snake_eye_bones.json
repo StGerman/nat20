@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Snake-Eye Bones. Wondrous item, common. It works while carried. A game of dice is the fiction's, so the double ones are told, not rolled: the engine's own dice are never set (Rule 4).",
+    "item": {
+        "id": "nat20_core::item.snake_eye_bones",
+        "name": "Snake-Eye Bones",
+        "description": "A pair of dice that never chip or fade. Speak the word as they roll and they come up double ones.",
+        "weight": "1 oz",
+        "value": "55 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.load_snake_eye_bones"
+    ]
+}

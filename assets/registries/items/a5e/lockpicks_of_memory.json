@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Lockpicks of Memory. Wondrous item, uncommon. It works while carried. The borrowed skill or tool for ten minutes is narrated: core grants no proficiency for a time from an item.",
+    "item": {
+        "id": "nat20_core::item.lockpicks_of_memory",
+        "name": "Lockpicks of Memory",
+        "description": "Lockpicks that twitch near any lock they opened in the last year, and open it again at a touch. Spend all their magic and you can borrow ten minutes of a past owner's memory, or one of their skills for ten minutes; then they rust away.",
+        "weight": "1 lb",
+        "value": "150 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.reopen_with_lockpicks_of_memory",
+        "nat20_core::action.item.exhaust_lockpicks_of_memory"
+    ]
+}

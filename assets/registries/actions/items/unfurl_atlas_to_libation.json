@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.unfurl_atlas_to_libation",
+    "description": "As a Bonus Action you break the seal and unfurl the map. It fills in with the land for 1 mile around you, with you at its centre and a dotted line to an X at the nearest drinkable alcohol. It rolls up again if no alcohol is within a mile, or once you come within 50 feet of some. The seal reforms after 24 hours.",
+    "summary": "Break the seal: the map shows a mile around you and a dotted line to the nearest drink. Once a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Atlas to Libation. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.atlas_to_libation"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

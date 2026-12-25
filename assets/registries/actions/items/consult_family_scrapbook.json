@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.consult_family_scrapbook",
+    "description": "You spend 1 minute looking through the scrapbook for a situation like yours. You learn one fact, relevant or not. You can't do so again until the next dawn.",
+    "summary": "Leaf through the scrapbook for a tale like yours: it may hold one useful fact, or only a stray one. Once a day.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.family_scrapbook"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

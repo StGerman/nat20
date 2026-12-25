@@ -1,0 +1,10 @@
+{
+    "source": "Mourning Medallion",
+    "carried": {
+        "Wondrous item, uncommon (cost 135 gp)": "nat20_core::item.mourning_medallion: kind `amulet`, rarity and value"
+    },
+    "dropped": {
+        "When you are reduced to 0 hit points while wearing the medallion, before falling unconscious you can use your reaction to ask the medallion a single question": "waits on a reaction as Hit Points reach 0 (long tail)",
+        "when you are reduced to 0 hit points but not killed outright, you can use your reaction to rip the medallion from its braid. If you do, you drop to 1 hit point instead": "waits on a reaction as Hit Points reach 0 (long tail)"
+    }
+}

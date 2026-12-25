@@ -1,0 +1,22 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inkpot of the Thrifty Apprentice. Wondrous item, common. It works while carried. The cone of ink and its blinding save wait on cones in a narrated action: they are the Narrator's for now.",
+    "item": {
+        "id": "nat20_core::item.inkpot_of_the_thrifty_apprentice",
+        "name": "Inkpot of the Thrifty Apprentice",
+        "description": "A plain-looking inkpot that fills itself with ink of the colour you name, hard to wash out of anything. Spend all its charges and it sprays a cone of ink that can blind.",
+        "weight": "1 lb",
+        "value": "75 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1d3",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.fill_thrifty_inkpot",
+        "nat20_core::action.item.spray_thrifty_inkpot"
+    ]
+}

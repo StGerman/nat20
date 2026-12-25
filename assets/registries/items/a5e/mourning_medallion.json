@@ -1,0 +1,13 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Mourning Medallion. Wondrous item, uncommon. Worn at the throat (`amulet`). Both uses are reactions as Hit Points reach 0, which wait on that reaction (long tail): for now it is jewelry.",
+    "item": {
+        "id": "nat20_core::item.mourning_medallion",
+        "name": "Mourning Medallion",
+        "description": "A medallion on a rope of braided hair. As you fall, it answers one question with yes, no or unknown, from all the dead have known. Torn from its braid as you fall, it keeps you standing.",
+        "weight": "1 oz",
+        "value": "135 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "amulet",
+    "effects": []
+}

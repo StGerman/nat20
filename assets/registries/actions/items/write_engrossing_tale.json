@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.write_engrossing_tale",
+    "description": "You speak another command word and expend 3 charges. The next creature to open the tome makes a DC 10 Wisdom saving throw, unless it can't read; on a failure it is enthralled for 1 hour and notices nothing that isn't directly harmful to it.",
+    "summary": "Spend all three charges: a tale so absorbing it may hold its next reader for an hour.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tome of the Endless Tale. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.tome_of_the_endless_tale"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 3,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.weigh_with_true_weight_gloves",
+    "description": "Holding an object in each outstretched palm, you learn their exact weights. You can speak the command word to make either vanish in a puff of green smoke if it is counterfeit.",
+    "summary": "Weigh two things in your palms: you know each one's exact weight, and may unmask a fake.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: True-Weight Gloves. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.true_weight_gloves"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "source": "Glove of Swift Return",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 200 gp)": "nat20_core::item.glove_of_swift_return: kind `gloves`, attunement, rarity and value",
+        "any weapon you throw returns to your gloved hand immediately after it hits or misses the target": "core keeps a thrown weapon in hand already"
+    },
+    "dropped": {}
+}

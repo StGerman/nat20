@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bead of Tracking. Wondrous item, uncommon (requires attunement). It works while carried. The expertise die would be a 1d4 (nat20-table DAT-12), but core's checks don't know which creature is being tracked, so it is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.bead_of_tracking",
+        "name": "Bead of Tracking",
+        "description": "A tiny bead covered in hooks. Hook it onto a creature's clothes or hide and it hangs there unseen, binding you to that creature: you track it more easily while it stays.",
+        "weight": "1 oz",
+        "value": "200 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.place_bead_of_tracking"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "source": "Jade Tiger",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.jade_tiger: kind `carried`, attunement, rarity and value",
+        "When you speak the jade tiger's command word, you vividly recall one of the weretiger's most challenging hunts": "nat20_core::action.item.recall_jade_tiger_hunt: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "you gain an expertise die on Survival checks made to find and follow tracks for up to 1 hour per day": "the Narrator's: core's Survival checks don't know when they follow tracks",
+        "For the next minute, you can use a bonus action to make a Stealth check to hide immediately before or after you take the Attack action": "not in core: hiding"
+    }
+}

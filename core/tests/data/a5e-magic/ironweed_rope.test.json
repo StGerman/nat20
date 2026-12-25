@@ -1,0 +1,9 @@
+{
+    "source": "Ironweed Rope",
+    "carried": {
+        "Wondrous item, uncommon (cost 200 gp per 50 feet)": "nat20_core::item.ironweed_rope: a plain item, rarity and value of 50 feet"
+    },
+    "dropped": {
+        "it has AC 17, 10 hit points, and resistance to bludgeoning, piercing, and slashing damage from nonmagical attacks": "narrated: core does not attack objects"
+    }
+}

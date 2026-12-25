@@ -1,0 +1,10 @@
+{
+    "source": "Skull Liqueur",
+    "carried": {
+        "Potion, uncommon (cost 370 gp)": "nat20_core::item.skull_liqueur: rarity and value",
+        "Pouring the contents of this phial into the mouth of a dead creature": "nat20_core::action.item.pour_skull_liqueur: narrated, the Action, a dead creature within 5 feet, the phial used up"
+    },
+    "dropped": {
+        "animates the corpse as if it were the target of a speak with dead spell": "waits on the Speak with Dead spell (New trades)"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "source": "Tools of the Hidden Hand",
+    "carried": {
+        "Wondrous item, common (cost 30 gp)": "nat20_core::item.tools_of_the_hidden_hand: kind `carried`, rarity and value",
+        "As an action, you can alter the shape of these thieves' tools to resemble any one set of artisan's tools": "nat20_core::action.item.disguise_tools_of_the_hidden_hand: narrated, the Action",
+        "you can touch the tools and command them to truly become whatever type of artisan's tools they appear to be": "nat20_core::action.item.turn_tools_of_the_hidden_hand: narrated, the Action, `destroys_item`"
+    },
+    "dropped": {
+        "A creature that uses an action to inspect the tools sees through the illusion on a DC 13 Investigation check": "the Narrator asks for the check",
+        "You add your proficiency bonus to the first ability check you make with that set of artisan's tools": "the Narrator's: core does not turn one item into another"
+    }
+}
