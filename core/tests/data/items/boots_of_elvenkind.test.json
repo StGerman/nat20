@@ -1,0 +1,10 @@
+{
+    "source": "Boots of Elvenkind",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.boots_of_elvenkind: its boots slot and rarity",
+        "You also have Advantage on Dexterity (Stealth) checks": "nat20_core::effect.item.boots_of_elvenkind (`stealth advantage`), while worn (tests/worn_and_carried_items.rs)"
+    },
+    "dropped": {
+        "While you wear these boots, your steps make no sound, regardless of the surface you are moving across": "the Narrator's: core has no sound, the description says it"
+    }
+}

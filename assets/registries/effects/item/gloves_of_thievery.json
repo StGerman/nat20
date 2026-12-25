@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.gloves_of_thievery",
+    "kind": "buff",
+    "description": "Gloves of Thievery: +5 to Dexterity (Sleight of Hand) checks.",
+    "modifiers": [
+        {
+            "skill": "sleight_of_hand +5"
+        }
+    ]
+}

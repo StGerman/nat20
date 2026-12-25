@@ -1,0 +1,10 @@
+{
+    "source": "Necklace of Adaptation",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.necklace_of_adaptation: its amulet slot, rarity and `attunement: any`",
+        "and you have Advantage on saving throws made to avoid or end the Poisoned condition": "nat20_core::effect.item.necklace_of_adaptation (`against: poisoned`, as the Antitoxin), while worn by a creature attuned to it"
+    },
+    "dropped": {
+        "While wearing this necklace, you can breathe normally in any environment": "the Narrator's: core has no breathing rules (underwater is the Water box), the description says it"
+    }
+}

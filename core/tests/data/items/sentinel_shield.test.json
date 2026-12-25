@@ -1,0 +1,10 @@
+{
+    "source": "Sentinel Shield",
+    "carried": {
+        "Armor (Shield), Uncommon": "nat20_core::item.sentinel_shield: a Shield (+2 Armor Class, 6 lb) of its rarity",
+        "While holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks": "nat20_core::effect.item.sentinel_shield (`initiative advantage`, `perception advantage`), while held"
+    },
+    "dropped": {
+        "The Shield is emblazoned with a symbol of an eye": "the description says it"
+    }
+}

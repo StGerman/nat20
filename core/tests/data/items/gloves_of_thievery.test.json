@@ -1,0 +1,10 @@
+{
+    "source": "Gloves of Thievery",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.gloves_of_thievery: its gloves slot and rarity",
+        "While wearing them, you gain a +5 bonus to Dexterity (Sleight of Hand) checks": "nat20_core::effect.item.gloves_of_thievery (`sleight_of_hand +5`), while worn"
+    },
+    "dropped": {
+        "These gloves are imperceptible while worn": "the Narrator's, the description says it"
+    }
+}

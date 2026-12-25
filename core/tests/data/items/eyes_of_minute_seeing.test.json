@@ -1,0 +1,9 @@
+{
+    "source": "Eyes of Minute Seeing",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.eyes_of_minute_seeing: a plain item of its rarity, whose description carries the rest"
+    },
+    "dropped": {
+        "While wearing them, your vision improves significantly out to a range of 1 foot, granting you Darkvision within that range and Advantage on Intelligence (Investigation) checks made to examine something within that range": "the Narrator's: core cannot tell a check on something within 1 foot from another, and has no range that short for Darkvision"
+    }
+}

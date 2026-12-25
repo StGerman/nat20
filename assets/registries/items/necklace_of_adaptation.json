@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Necklace of Adaptation. Wondrous Item, Uncommon (Requires Attunement). Worn in the amulet slot by a creature attuned to it. Core has no rules for breathing (underwater, in smoke or a poison cloud as air), so breathing in any surroundings is the Narrator's to tell; the Advantage is the Antitoxin's (SaveAgainst::Poisoned). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.necklace_of_adaptation",
+        "name": "Necklace of Adaptation",
+        "description": "A pendant of glass bubbles on a fine chain: while you wear it and are attuned to it, you breathe normally anywhere, and you have Advantage on saving throws to avoid or end the Poisoned condition.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "amulet",
+    "effects": [
+        "nat20_core::effect.item.necklace_of_adaptation"
+    ]
+}

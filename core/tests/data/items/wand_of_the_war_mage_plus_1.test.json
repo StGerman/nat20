@@ -1,0 +1,10 @@
+{
+    "source": "Wand of the War Mage, +1, +2, or +3",
+    "carried": {
+        "Wand, Uncommon (+1) (Requires Attunement by a Spellcaster)": "nat20_core::item.wand_of_the_war_mage_plus_1: `carried` (core has no slot for a wand), Uncommon, `attunement: spellcaster`; the Rare +2 and Very Rare +3 are above tier 1",
+        "While holding this wand, you gain a bonus to spell attack rolls determined by the wand's rarity": "nat20_core::effect.item.wand_of_the_war_mage_plus_1: +1 to spell attack rolls, while carried by a spellcaster attuned to it"
+    },
+    "dropped": {
+        "In addition, you ignore Half Cover when making a spell attack roll": "the Narrator's: core has no cover, the description says it"
+    }
+}

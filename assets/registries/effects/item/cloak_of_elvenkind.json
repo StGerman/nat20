@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.cloak_of_elvenkind",
+    "kind": "buff",
+    "description": "Cloak of Elvenkind: Advantage on Dexterity (Stealth) checks.",
+    "modifiers": [
+        {
+            "skill": "stealth advantage"
+        }
+    ]
+}

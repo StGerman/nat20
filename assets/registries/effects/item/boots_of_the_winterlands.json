@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.boots_of_the_winterlands",
+    "kind": "buff",
+    "description": "Boots of the Winterlands: Resistance to Cold damage.",
+    "modifiers": [
+        {
+            "resistance": "cold resistance"
+        }
+    ]
+}

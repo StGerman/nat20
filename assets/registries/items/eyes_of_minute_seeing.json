@@ -1,0 +1,9 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Eyes of Minute Seeing. Wondrous Item, Uncommon. Everything it gives is within 1 foot (Darkvision there, Advantage on Intelligence (Investigation) checks to examine what is that close), which core cannot tell from any other check, so it is a plain item and the Narrator's to apply. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "id": "nat20_core::item.eyes_of_minute_seeing",
+    "name": "Eyes of Minute Seeing",
+    "description": "Crystal lenses that fit over the eyes: while you wear them you see clearly within a foot of your face, even in darkness, and you have Advantage on Intelligence (Investigation) checks to examine something that close.",
+    "weight": "1 oz",
+    "value": "400 GP",
+    "rarity": "uncommon"
+}
