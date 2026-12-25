@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.item.periapt_of_health",
+    "kind": "buff",
+    "description": "Periapt of Health: Advantage on saving throws to avoid or end the Poisoned condition.",
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "poisoned"
+        }
+    ]
+}

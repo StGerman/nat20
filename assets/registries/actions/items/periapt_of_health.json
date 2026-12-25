@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::action.item.periapt_of_health",
+    "description": "While wearing this pendant, you can take a Magic action to regain 2d4 + 2 Hit Points. Once used, this property can't be used again until the next dawn.",
+    "summary": "Draw on the pendant to regain 2d4 + 2 Hit Points. It works once a day and comes back at dawn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Periapt of Health. The Magic action is the Action. Once until the next dawn is the item's one charge, regained in full at dawn (systems::charges), as the Circlet of Blasting's.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "2d4 + 2"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.periapt_of_health"
+        }
+    ],
+    "item_charges": 1,
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
