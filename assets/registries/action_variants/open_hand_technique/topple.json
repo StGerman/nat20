@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::variant.open_hand_technique.topple",
+    "description": "The target must succeed on a Dexterity saving throw or have the Prone condition.",
+    "phases": [
+        {
+            "requires": "success",
+            "condition": {
+                "saving_throw": "ability_save_dc(wisdom);dexterity"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.condition.prone",
+                            "lifetime": "permanent"
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

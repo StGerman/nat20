@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.monk.uncanny_metabolism",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

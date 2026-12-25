@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.monk.focus_point",
+    "kind": "flat",
+    "recharge": "short_rest"
+}

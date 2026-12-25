@@ -364,7 +364,7 @@ impl Loadout {
             .as_ref()
             .expect("Action context must contain attack metadata");
 
-        match attack.kind {
+        let mut roll = match attack.kind {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
@@ -380,7 +380,10 @@ impl Loadout {
                 roll
             }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
-        }
+        };
+        // A Monk's Martial Arts: the die, and Dexterity
+        systems::martial_arts::damage_roll(world, entity, context, &mut roll);
+        roll
     }
 
     /// The weapon a weapon attack context is performed with
@@ -515,6 +518,8 @@ impl AttackRollProvider for Loadout {
                 }
 
                 attack_roll.merge_from(self.attack_rolls.get(weapon.kind()));
+                // A Monk's Martial Arts: Dexterity
+                systems::martial_arts::attack_roll(world, actor, context, &mut attack_roll);
 
                 (AttackSource::Weapon(*weapon.kind()), attack_roll)
             }
@@ -536,6 +541,7 @@ impl AttackRollProvider for Loadout {
                     strength_modifier,
                 );
                 attack_roll.merge_from(self.attack_rolls.get(&WeaponKind::Unarmed));
+                systems::martial_arts::attack_roll(world, actor, context, &mut attack_roll);
 
                 (AttackSource::Weapon(WeaponKind::Unarmed), attack_roll)
             }

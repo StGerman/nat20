@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::subclass.monk.warrior_of_the_open_hand",
+    "_comment": "SRD 5.2.1 Warrior of the Open Hand, level 3 (Open Hand Technique). Not built: every feature from level 6.",
+    "base": {
+        "actions_by_level": {
+            "3": [
+                "nat20_core::action.monk.open_hand_technique"
+            ]
+        }
+    }
+}
