@@ -306,6 +306,11 @@ pub struct EffectDefinition {
     /// [`crate::components::effects::aura`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub turn_start_aura: Option<ActionId>,
+    /// What the creature and its allies within `range_feet` have on their
+    /// Initiative rolls while the creature is awake (the Weapon of Warning:
+    /// `{"range_feet": 30, "modifier": "advantage"}`)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub initiative_aura: Option<crate::components::effects::aura::InitiativeAura>,
     /// The size the creature has while the effect lasts, a form it shape-shifts
     /// into (the Doppelganger's Shape-Shift: "Its game statistics, other than its
     /// size, are the same in each form"); its true size returns when the effect
@@ -437,6 +442,7 @@ impl From<EffectDefinition> for Effect {
         effect.size = definition.size;
         effect.adhesive = definition.adhesive.clone();
         effect.turn_start_aura = definition.turn_start_aura.clone();
+        effect.initiative_aura = definition.initiative_aura.clone();
 
         // 2. Hook-based modifiers
         // Build the scripted d20 check hooks, fanning out over all keys when

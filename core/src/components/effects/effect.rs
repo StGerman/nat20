@@ -157,6 +157,10 @@ pub struct Effect {
     /// ([`crate::components::effects::aura`])
     pub turn_start_aura: Option<ActionId>,
 
+    /// What the creature and its allies near it have on Initiative rolls
+    /// ([`crate::components::effects::aura::initiative_check`])
+    pub initiative_aura: Option<crate::components::effects::aura::InitiativeAura>,
+
     /// The size the creature has while the effect lasts, a form it shape-shifts
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
@@ -227,6 +231,7 @@ impl Effect {
             shares_applier_damage: false,
             web: None,
             turn_start_aura: None,
+            initiative_aura: None,
             size: None,
             adhesive: None,
             condition_immunities: Vec::new(),

@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Battleaxe. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.battleaxe_of_warning",
+        "name": "Battleaxe of Warning",
+        "description": "A battleaxe that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "4 lb",
+        "value": "410 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.battleaxe",
+        "attunement": "any"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ]
+    ],
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Dart. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.dart_of_warning",
+        "name": "Dart of Warning",
+        "description": "A dart that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "4 oz",
+        "value": "400 GP, 5 CP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.dart",
+        "attunement": "any"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Finesse",
+        "Thrown (6.096 / 18.288 m)",
+        "Range (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}
