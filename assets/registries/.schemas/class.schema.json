@@ -745,6 +745,11 @@
                                     "maximum": 255,
                                     "minimum": 0
                                 },
+                                "expertise": {
+                                    "description": "Expertise in the picks instead of proficiency (Deft Explorer, the Rogue's\nand the Bard's Expertise): only skills the creature is proficient in and\nhas no Expertise in. A level-up session fills `skills` with them each time\nthe prompt is asked, so the registry leaves it empty",
+                                    "type": "boolean",
+                                    "default": false
+                                },
                                 "skills": {
                                     "type": "array",
                                     "items": {

@@ -170,6 +170,7 @@ impl Class {
                 skills: skill_proficiencies.clone(),
                 choices: skill_prompts,
                 source: ModifierSource::Class(id.clone()),
+                expertise: false,
             });
 
         // Add subclass prompt
