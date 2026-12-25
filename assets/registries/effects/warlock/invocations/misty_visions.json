@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.misty_visions",
+    "kind": "buff",
+    "description": "You can cast Silent Image without expending a spell slot.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.silent_image",
+            "level": 1
+        }
+    ]
+}

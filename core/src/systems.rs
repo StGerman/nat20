@@ -1,5 +1,6 @@
 pub mod actions;
 pub mod ai;
+pub mod alter_self;
 pub mod attunement;
 pub mod backgrounds;
 pub mod cantrips;

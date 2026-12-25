@@ -1,0 +1,58 @@
+{
+    "id": "nat20_core::spell.detect_thoughts_probe",
+    "description": "While Detect Thoughts lasts, you can take a Magic action to probe deeper into the mind of a creature within 30 feet. The target makes a Wisdom saving throw. On a failed save, you discern the target's reasoning, emotions, and something that looms large in its mind (such as a worry, love, or hate). On a successful save, the spell ends. Either way, the target knows that you are probing into its mind.",
+    "summary": "Probe deeper into the mind of a creature within 30 feet: unless it makes a Wisdom save, you learn its reasoning, its feelings and what weighs on it most. A made save ends the spell.",
+    "_comment": "Not the SRD's own spell: the deeper probe of Detect Thoughts, offered by its effect while the spell lasts. The save is rolled; what is learned is told.",
+    "base_level": 2,
+    "school": "divination",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.detect_thoughts"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    },
+                    "requires": "failure"
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::variant.alter_self.claws",
+    "description": "You grow claws: your Unarmed Strikes deal 1d6 Slashing damage and use your spellcasting ability.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.alter_self.claws",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

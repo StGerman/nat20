@@ -624,6 +624,8 @@ const NOT_A_SPELL: &[&str] = &[
     "dragons_breath_poison",
     "flame_blade_strike",
     "heat_metal_again",
+    "alter_self_change",
+    "detect_thoughts_probe",
     "fiendish_vigor",
     "hex_reapply",
     "hunters_mark_move",

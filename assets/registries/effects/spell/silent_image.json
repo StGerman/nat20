@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.silent_image",
+    "kind": "buff",
+    "description": "You keep up a silent image within 60 feet of you, up to a 15-foot cube, and can make it move. A touch gives it away.",
+    "_comment": "Narrated: the engine records the cast and leaves this effect while the spell lasts; it has no rule, whoever tells the story says what it does.",
+    "stacking_policy": "replace"
+}

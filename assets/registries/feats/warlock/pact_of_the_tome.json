@@ -387,6 +387,19 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.comprehend_languages",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.detect_magic",
                             {
                                 "Granted": {
@@ -401,6 +414,45 @@
                     {
                         "spell": [
                             "nat20_core::spell.detect_poison_and_disease",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.identify",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.illusory_script",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.purify_food_and_drink",
                             {
                                 "Granted": {
                                     "source": {

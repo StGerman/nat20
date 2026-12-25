@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::spell.alter_self",
+    "description": "You alter your physical form. Choose one of the following options. Its effects last for the duration, during which you can take a Magic action to replace the option you chose with a different one. Aquatic Adaptation: you sprout gills and grow webs between your fingers. You can breathe underwater and gain a Swim Speed equal to your Speed. Change Appearance: you alter your appearance. You decide what you look like, including your height, weight, facial features, sound of your voice, hair length, coloration, and other distinguishing characteristics. You can make yourself appear as a member of another species, though none of your statistics change. You can't appear as a creature of a different size, and your basic shape stays the same. For the duration, you can take a Magic action to change your appearance in this way again. Natural Weapons: you grow claws (Slashing), fangs (Piercing), horns (Piercing), or hooves (Bludgeoning). When you use your Unarmed Strike to deal damage with that new growth, it deals 1d6 damage of the type in parentheses instead of dealing the normal damage for your Unarmed Strike, and you use your spellcasting ability modifier for the attack and damage rolls rather than using Strength.",
+    "summary": "Change your body: gills and webbed fingers, another face and voice, or natural weapons for your Unarmed Strikes. An action changes it again. Concentration, up to 1 hour.",
+    "_comment": "The natural weapons' die, damage type and ability are core's systems/alter_self.rs. Breathing and swimming underwater and the new look are told. Another form on a later turn is spell.alter_self_change.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.alter_self.aquatic_adaptation",
+                "nat20_core::variant.alter_self.change_appearance",
+                "nat20_core::variant.alter_self.claws",
+                "nat20_core::variant.alter_self.fangs",
+                "nat20_core::variant.alter_self.hooves",
+                "nat20_core::variant.alter_self.horns"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

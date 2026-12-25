@@ -16,7 +16,5 @@
         "Draconic Spells": "nat20_core::subclass.sorcerer.draconic_sorcery"
     },
     "told": {},
-    "dropped": {
-        "Draconic Spells / Alter Self": "new-trades"
-    }
+    "dropped": {}
 }

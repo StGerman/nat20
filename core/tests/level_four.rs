@@ -188,7 +188,7 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
 fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
     // A feat without a kind is offered only by its own class's choice; a new one (an upstream
     // sync's, say) would otherwise drop silently out of the level 4 choice
-    const CLASS_OPTIONS: [&str; 33] = [
+    const CLASS_OPTIONS: [&str; 35] = [
         "nat20_core::feat.divine_order.protector",
         "nat20_core::feat.divine_order.thaumaturge",
         "nat20_core::feat.fighting_style.blessed_warrior",
@@ -216,6 +216,8 @@ fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
         "nat20_core::feat.warlock.invocation.eldritch_spear.poison_spray",
         "nat20_core::feat.warlock.invocation.fiendish_vigor",
         "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones",
+        "nat20_core::feat.warlock.invocation.mask_of_many_faces",
+        "nat20_core::feat.warlock.invocation.misty_visions",
         "nat20_core::feat.warlock.invocation.pact_of_the_blade",
         "nat20_core::feat.warlock.invocation.pact_of_the_tome",
         "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch",

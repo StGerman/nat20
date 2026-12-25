@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::spell.augury",
+    "description": "You receive an omen from an otherworldly entity about the results of a course of action that you plan to take within the next 30 minutes. The GM chooses the omen: Weal (for results that will be good), Woe (bad), Weal and woe (good and bad), or Indifference (neither good nor bad). The spell doesn't account for circumstances, such as other spells, that might change the results. If you cast the spell more than once before finishing a Long Rest, there is a cumulative 25 percent chance for each casting after the first that you get no answer.",
+    "summary": "Ask for an omen on what you mean to do within 30 minutes: weal, woe, both or neither. Asked again before a Long Rest, it may stay silent. Not in a fight.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says which omen came. The chance of no answer is told too. The tokens worth 25+ GP are not asked for. It takes a minute, so it can't be cast in a fight.",
+    "base_level": 2,
+    "school": "divination",
+    "flags": [
+        "verbal",
+        "somatic",
+        "ritual"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "usability": {
+        "script": "nat20_core::script.spell.minute_long"
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
