@@ -1,0 +1,15 @@
+{
+    "source": "Spindle of Spinning",
+    "carried": {
+        "Wondrous item, uncommon (cost 300 gp)": "nat20_core::item.spindle_of_spinning: rarity and value",
+        "You can use an action to stab with this spindle, treating it as a magical improvised weapon and making a melee weapon attack against a creature within reach": "a Simple melee weapon with no properties: core has no improvised weapons",
+        "On a hit, you deal 1 piercing damage": "damage 1 Piercing, `damage_bonus` 0",
+        "the creature must succeed on a DC 15 Strength saving throw or fall into a magical slumber (as the sleep spell) for 2d4 hours": "nat20_core::effect.item.spindle_of_spinning's rider: a DC 15 Strength save or nat20_core::effect.item.spindle_slumber (Unconscious, effect.spell.asleep) for 5 hours, the middle of 2d4",
+        "A sleeping creature awakens when it takes damage": "effect.spell.asleep: systems::sleep::wake"
+    },
+    "dropped": {
+        "or if it hears a loud noise within 50 feet of it": "the Narrator's",
+        "When a creature uses an action to try and shake or slap the sleeper awake, that creature must succeed on a DC 15 Strength saving throw or fall asleep for 1d4 hours": "not in core yet: action.shake_awake asks no save",
+        "The needle breaks when you roll a 1 on a weapon attack roll using it, dispersing its sleep magic in a 30-foot radius": "not in core yet"
+    }
+}

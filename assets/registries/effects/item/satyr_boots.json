@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.item.satyr_boots",
+    "kind": "buff",
+    "description": "Satyr Boots: add 1d4 to Charisma (Performance) checks.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Satyr Boots.",
+    "modifiers": [
+        {
+            "skill": "performance +1d4"
+        }
+    ]
+}

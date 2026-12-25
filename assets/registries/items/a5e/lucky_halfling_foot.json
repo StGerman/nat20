@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Lucky Halfling Foot. Wondrous item, uncommon (requires attunement). Worn at the throat (`amulet`). Its reroll is offered as action.item.trust_lucky_halfling_foot. Once in 24 hours is once until a Long Rest, a use of resource.item.lucky_halfling_foot. Disadvantage on Persuasion with halflings, and the funeral rites, are the Narrator's: core has no Heroic Inspiration.",
+    "item": {
+        "id": "nat20_core::item.lucky_halfling_foot",
+        "name": "Lucky Halfling Foot",
+        "description": "A hairy halfling foot, chemically preserved, on a plain chain. Once a day, when you roll a 1 on the d20 of an attack, a check or a saving throw, you roll again. Halflings can sense it on you, even hidden.",
+        "weight": "1 lb",
+        "value": "115 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "amulet",
+    "effects": [
+        "nat20_core::effect.item.lucky_halfling_foot"
+    ]
+}

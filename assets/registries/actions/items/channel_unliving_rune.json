@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.item.channel_unliving_rune",
+    "description": "When you hit a target with a melee weapon attack, you can take a Reaction to activate the Unliving Rune: the hit deals an extra 1d4 Necrotic damage, and the target can't regain Hit Points until the start of your next turn. You can't do so again until you finish a Short or Long Rest.",
+    "summary": "You hit with a melee weapon: channel the rune for 1d4 more Necrotic damage, and the wound can't heal until your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune. Offered by the rune's effect once the hit's damage is rolled, as Divine Smite is, so the 1d4 joins that roll and doubles on a Critical Hit.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.item.channel_unliving_rune"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.reaction": 1,
+        "nat20_core::resource.item.unliving_rune": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.item.channel_unliving_rune",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 0.5,
+        "perform_time": 0.0
+    }
+}

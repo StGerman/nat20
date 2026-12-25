@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.spindle_slumber",
+    "kind": "debuff",
+    "description": "Asleep from the Spindle of Spinning: the creature has the Unconscious condition. It wakes if it takes damage, or if someone within 5 feet of it takes an action to shake it awake.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Spindle of Spinning: \"a magical slumber (as the sleep spell)\". It holds effect.spell.asleep, so damage wakes the sleeper (systems::sleep::wake), action.shake_awake ends it, and an Elf's Trance guards against it. A loud noise within 50 feet is the Narrator's.",
+    "children": [
+        "nat20_core::effect.condition.unconscious",
+        "nat20_core::effect.spell.asleep"
+    ]
+}

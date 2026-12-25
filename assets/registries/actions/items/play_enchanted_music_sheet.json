@@ -1,0 +1,66 @@
+{
+    "id": "nat20_core::action.item.play_enchanted_music_sheet",
+    "description": "You hum the opening three notes, and the Enchanted Music Sheet plays a fey performance for 10 minutes. Up to six creatures of your choice within 30 feet that hear it gain 2 Temporary Hit Points. You can't do so again until you finish a Short or Long Rest.",
+    "summary": "Hum the opening notes: up to six creatures you choose within 30 feet gain 2 Temporary Hit Points. Once until a rest.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Enchanted Music Sheet. The Action, as a 2024 magic item is used with the Magic action. Hearing it is the Narrator's to tell. The Temporary Hit Points last 1 hour.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.enchanted_music",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.enchanted_music_sheet"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1,
+        "nat20_core::resource.item.enchanted_music_sheet": 1
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "6",
+                "allow_duplicates": false
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

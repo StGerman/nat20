@@ -1,0 +1,66 @@
+{
+    "id": "nat20_core::action.item.beat_inspiring_pahu",
+    "description": "You expend 1 charge of the Inspiring Pahu and play it for a creature you can see within 20 feet that has 0 Hit Points. Until the start of your next turn, it has Advantage on Death Saving Throws.",
+    "summary": "Spend a charge and beat the drum for a dying creature you can see within 20 feet: until your next turn it rolls its Death Saving Throws with Advantage.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inspiring Pahu. The Bonus Action. A creature with 0 Hit Points that still makes Death Saving Throws is Unconscious in core; a Stable one makes none.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.inspiring_pahu",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.inspiring_pahu"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "20 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "normal",
+                    "stable",
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

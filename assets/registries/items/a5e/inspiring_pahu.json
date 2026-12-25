@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inspiring Pahu. Wondrous item, uncommon. A drum works while carried. Its 2 charges are one count for the item id (nat20-table decision 0154 C), 1 regained each dawn; spending the last rolls a d20, and on 5 or less the drum is a plain drum, which core holds as destroyed. Playing it with 2 charges for Inspiration is not offered: core has no Heroic Inspiration.",
+    "item": {
+        "id": "nat20_core::item.inspiring_pahu",
+        "name": "Inspiring Pahu",
+        "description": "A large bass drum covered in cured sharkskin, whose deep beat sets the tempo for a war song. Twice a day its beat can hold a dying friend to life for a moment.",
+        "weight": "10 lb",
+        "value": "140 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.beat_inspiring_pahu"
+    ]
+}

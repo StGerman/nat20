@@ -1,0 +1,15 @@
+{
+    "source": "Satyr Boots",
+    "carried": {
+        "Wondrous item (patron token), uncommon (cost 110 gp)": "nat20_core::item.satyr_boots: kind `boots`, rarity and value",
+        "While you wear these boots, you gain an expertise die on Performance checks made to dance": "nat20_core::effect.item.satyr_boots: +1d4 on all Performance checks (nat20-table DAT-12)",
+        "As an action, you can transform your legs and feet into the furry haunches and cloven hooves of a goat. The transformation lasts for 1 minute": "nat20_core::action.item.take_satyr_legs: the Action, nat20_core::effect.item.satyr_legs for 1 minute",
+        "While transformed, your Speed becomes 40 feet, you gain an expertise die on Acrobatics checks": "10 feet more Speed (40 for every SRD species but the Goliath) and +1d4 on Acrobatics",
+        "When the effect ends, the boots fall apart and become useless until a properly trained satyr cobbler repairs them for you": "one charge that does not come back"
+    },
+    "dropped": {
+        "and you ignore nonmagical difficult terrain": "core has no difficult terrain",
+        "or until you use another action to return to your normal form": "turning back early is not offered",
+        "(patron token)": "A5E's, not kept"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.item.inspiring_pahu",
+    "kind": "buff",
+    "description": "The Inspiring Pahu's beat: Advantage on Death Saving Throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inspiring Pahu.",
+    "stacking_policy": "replace",
+    "on_saving_throw": [
+        {
+            "kind": "death",
+            "modifier": "advantage"
+        }
+    ]
+}

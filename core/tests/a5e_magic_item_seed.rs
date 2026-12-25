@@ -46,21 +46,14 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("box_of_bees", "ITM-17 part 2"),
-    ("bubble_wand", "ITM-17 part 2"),
-    ("draconic_diorama", "ITM-17 part 2"),
-    ("enchanted_music_sheet", "ITM-17 part 2"),
-    ("figurine_of_shared_affliction", "ITM-17 part 2"),
-    ("flask_of_inebriation", "ITM-17 part 2"),
-    ("inspiring_pahu", "ITM-17 part 2"),
-    ("ivory_knights", "ITM-17 part 2"),
-    ("lucky_halfling_foot", "ITM-17 part 2"),
-    ("luminescent_gum", "ITM-17 part 2"),
-    ("perfume_vile", "ITM-17 part 2"),
-    ("satyr_boots", "ITM-17 part 2"),
-    ("skeleton_key", "ITM-17 part 2"),
-    ("spindle_of_spinning", "ITM-17 part 2"),
-    ("unliving_rune", "ITM-17 part 2"),
+    ("box_of_bees", "ITM-17 part 2b"),
+    ("bubble_wand", "ITM-17 part 2b"),
+    ("draconic_diorama", "ITM-17 part 2b"),
+    ("figurine_of_shared_affliction", "ITM-17 part 2b"),
+    ("ivory_knights", "ITM-17 part 2b"),
+    ("luminescent_gum", "ITM-17 part 2b"),
+    ("perfume_vile", "ITM-17 part 2b"),
+    ("skeleton_key", "ITM-17 part 2b"),
 ];
 
 /// A row whose items are a family: the prefix its members' ids share
@@ -447,8 +440,13 @@ fn d4() -> DiceSet {
     DiceSet::new(1, DieSize::D4)
 }
 
+/// The Fighter makes the check, succeeding on it: a failed check would wait on
+/// Tactical Mind's offer, and the check would not be resolved
 fn check(scenario: &mut Scenario, dc: D20CheckDC) {
-    scenario.probe("fighter").d20_check(&dc);
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(dc.kind(), D20CheckOutcome::Success)
+        .d20_check(&dc);
 }
 
 fn test_dc() -> nat20_core::components::modifier::ModifierMap {
@@ -695,4 +693,339 @@ fn the_jarred_brain_shocks_for_1d6_then_gives_advantage_on_intelligence_checks()
             )
             .assert_event_count(1);
     }
+}
+
+/// A level 5 Fighter carrying `item`, a Goblin Warrior 2 m (about 5 feet) in
+/// front of it, out of a fight
+fn beside_a_goblin(item: &str) -> Scenario {
+    let mut scenario = hero_with(item, false);
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([2.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+}
+
+fn save(ability: Ability) -> D20CheckKind {
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(ability))
+}
+
+#[test]
+fn the_flask_of_inebriation_poisons_a_cone_until_a_constitution_save_ends_it() {
+    const FLASK: &str = "item.flask_of_inebriation";
+    const SPRAY: &str = "action.item.spray_flask_of_inebriation";
+    const POISONED: &str = "effect.condition.poisoned";
+    let mut scenario = beside_a_goblin(FLASK);
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Failure);
+    scenario
+        .act("fighter", SPRAY)
+        .target_point([1.0, 0.0, 0.0])
+        .perform();
+    scenario.probe("goblin").assert_effect(POISONED);
+    assert_eq!(charges_left(&scenario, FLASK), 1);
+
+    // A failed repeat at the end of its turn keeps it, a success ends it
+    scenario.probe("goblin").end_turn();
+    scenario.probe("goblin").assert_effect(POISONED);
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(save(Ability::Constitution), D20CheckOutcome::Success);
+    scenario.probe("goblin").end_turn();
+    scenario.probe("goblin").assert_no_effect(POISONED);
+
+    // One charge back at dawn, never more than two
+    systems::charges::regain_at_dawn(&mut scenario.engine_state);
+    assert_eq!(charges_left(&scenario, FLASK), 2);
+    systems::charges::regain_at_dawn(&mut scenario.engine_state);
+    assert_eq!(charges_left(&scenario, FLASK), 2);
+}
+
+#[test]
+fn the_inspiring_pahu_gives_a_dying_creature_advantage_on_death_saves() {
+    const PAHU: &str = "item.inspiring_pahu";
+    const BEAT: &str = "action.item.beat_inspiring_pahu";
+    let mut scenario = hero_with(PAHU, false);
+    scenario
+        .spawn_hero("wizard", "hero.wizard")
+        .position([3.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    // Only a creature with 0 Hit Points that still makes Death Saving Throws
+    scenario
+        .act("fighter", BEAT)
+        .target_entity("wizard")
+        .assert_perform_fails();
+    let hp = scenario.probe("wizard").hp();
+    scenario.probe("wizard").damage(hp, DamageType::Bludgeoning);
+    scenario
+        .act("fighter", BEAT)
+        .target_entity("wizard")
+        .perform();
+    assert_eq!(charges_left(&scenario, PAHU), 1);
+    scenario
+        .probe("wizard")
+        .assert_effect("effect.item.inspiring_pahu");
+    scenario
+        .probe("wizard")
+        .d20_check(&D20CheckDC::SavingThrow {
+            saving_throw: SavingThrowKind::Death,
+            dc: test_dc().evaluate(),
+        });
+    scenario
+        .event_filter()
+        .actor("wizard")
+        .d20_advantage(
+            D20CheckKind::SavingThrow(SavingThrowKind::Death),
+            ModifierSource::Effect("effect.item.inspiring_pahu".into()),
+            nat20_core::components::d20::AdvantageType::Advantage,
+        )
+        .assert_event_count(1);
+}
+
+#[test]
+fn the_spindle_of_spinning_pricks_for_1_and_puts_a_failed_strength_save_to_sleep() {
+    const SPINDLE: &str = "item.spindle_of_spinning";
+    const SLUMBER: &str = "effect.item.spindle_slumber";
+    let melee = D20CheckKind::AttackRoll(nat20_core::components::damage::AttackSource::Weapon(
+        nat20_core::components::items::equipment::weapon::WeaponKind::Melee,
+    ));
+    let mut scenario = beside_a_goblin(SPINDLE);
+    scenario.probe("fighter").equip(SPINDLE);
+    scenario
+        .probe("goblin")
+        .d20_force_outcome(save(Ability::Strength), D20CheckOutcome::Failure);
+    let before = scenario.probe("goblin").hp();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(melee, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| {
+            context.equipped_slot()
+                == Some(
+                    &nat20_core::components::items::equipment::slots::EquipmentSlot::MeleeMainHand,
+                )
+        })
+        .target_entity("goblin")
+        .perform();
+    scenario.update(5.0);
+    assert_eq!(before - scenario.probe("goblin").hp(), 1);
+    scenario
+        .probe("goblin")
+        .assert_effect(SLUMBER)
+        .assert_effect("effect.condition.unconscious");
+    // Damage wakes the sleeper
+    scenario.probe("goblin").damage(1, DamageType::Bludgeoning);
+    scenario.probe("goblin").assert_no_effect(SLUMBER);
+}
+
+/// A seed whose first d20 is a 1
+fn seed_of_a_1() -> u64 {
+    use nat20_core::components::{d20::D20Check, rng};
+    let plain = D20Check::new(D20CheckKind::Skill(Skill::Arcana), None);
+    (0..10_000)
+        .find(|seed| {
+            rng::seed(*seed);
+            plain.roll().selected_roll == 1
+        })
+        .expect("a seed that rolls a 1")
+}
+
+/// The dice the Fighter's last resolved check threw again (the filter gives the
+/// newest event first)
+fn last_rerolled(scenario: &Scenario) -> Vec<u8> {
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .filter()
+        .iter()
+        .find_map(|event| match &event.kind {
+            nat20_core::engine::event::EventKind::D20CheckResolved { result, .. } => {
+                Some(result.rerolled.clone())
+            }
+            _ => None,
+        })
+        .expect("a d20 check")
+}
+
+#[test]
+fn the_lucky_halfling_foot_rerolls_one_1_until_a_long_rest() {
+    use nat20_core::{components::rng, systems::time::RestKind};
+    const FOOT: &str = "item.lucky_halfling_foot";
+    const TRUST: &str = "action.item.trust_lucky_halfling_foot";
+    let seed = seed_of_a_1();
+    let mut scenario = hero_with(FOOT, true);
+    let roll = |scenario: &mut Scenario| {
+        rng::seed(seed);
+        check(scenario, skill(Skill::Arcana));
+        let offered = offered(scenario, "fighter", TRUST);
+        if offered {
+            scenario
+                .react("fighter")
+                .option_filter(|option| option.action_id == ActionId::from(TRUST))
+                .perform();
+            assert_eq!(last_rerolled(scenario), vec![1], "the 1 is thrown again");
+        }
+        offered
+    };
+    // Not attuned: no reroll
+    assert!(!roll(&mut scenario));
+    attune(&mut scenario, FOOT);
+    assert!(roll(&mut scenario));
+    // Spent: the next 1 stands
+    assert!(!roll(&mut scenario));
+    scenario.probe("fighter").rest(RestKind::Long);
+    assert!(roll(&mut scenario));
+}
+
+/// Whether the creature is offered `action` as a reaction now
+fn offered(scenario: &Scenario, who: &str, action: &str) -> bool {
+    use nat20_core::engine::action_prompt::ActionPromptKind;
+    let entity = scenario.entity(who);
+    let Some(prompt) = scenario.engine_state.next_prompt_entity(entity) else {
+        return false;
+    };
+    let ActionPromptKind::Reactions { options, .. } = &prompt.kind else {
+        return false;
+    };
+    options
+        .get(&entity)
+        .into_iter()
+        .flatten()
+        .any(|option| option.action_id == ActionId::from(action))
+}
+
+#[test]
+fn the_unliving_rune_adds_1d4_necrotic_to_a_melee_hit_and_stops_its_healing_once_a_rest() {
+    use nat20_core::systems::time::RestKind;
+    const RUNE: &str = "item.unliving_rune";
+    const CHANNEL: &str = "action.item.channel_unliving_rune";
+    let melee = D20CheckKind::AttackRoll(nat20_core::components::damage::AttackSource::Weapon(
+        nat20_core::components::items::equipment::weapon::WeaponKind::Melee,
+    ));
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(5)
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([1.5, 0.0, 0.0], true)
+        .spawn();
+    scenario.probe("fighter").give_item(RUNE);
+    let fighter = scenario.entity("fighter");
+    systems::attunement::sync_carried(&mut scenario.engine_state, fighter);
+    scenario
+        .encounter()
+        .initiative_order(vec!["fighter", "goblin"])
+        .build();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(melee, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| context.is_melee_attack())
+        .target_entity("goblin")
+        .perform();
+    assert!(offered(&scenario, "fighter", CHANNEL));
+    scenario
+        .react("fighter")
+        .option_filter(|option| option.action_id == ActionId::from(CHANNEL))
+        .perform();
+    scenario.update(5.0);
+    let necrotic = scenario
+        .event_filter()
+        .actor("fighter")
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            nat20_core::engine::event::EventKind::DamageRollResolved { result, .. } => {
+                Some(result.clone())
+            }
+            _ => None,
+        })
+        .flat_map(|roll| roll.components)
+        .any(|component| component.damage_type == DamageType::Necrotic);
+    assert!(necrotic, "the hit carries the rune's Necrotic damage");
+    if scenario.probe("goblin").is_alive() {
+        scenario
+            .probe("goblin")
+            .assert_effect("effect.item.unliving_rune_drained");
+    }
+    scenario
+        .probe("fighter")
+        .assert_resource("resource.item.unliving_rune", Operator::Equal(0));
+    let encounter = scenario
+        .engine_state
+        .encounter_for_entity(fighter)
+        .unwrap()
+        .id()
+        .clone();
+    systems::combat::end_encounter(&mut scenario.engine_state, &encounter);
+    scenario.probe("fighter").rest(RestKind::Short);
+    scenario
+        .probe("fighter")
+        .assert_resource("resource.item.unliving_rune", Operator::Equal(1));
+}
+
+#[test]
+fn satyr_boots_add_1d4_to_performance_and_once_give_a_goats_legs() {
+    use uom::si::length::foot;
+    const BOOTS: &str = "item.satyr_boots";
+    const LEGS: &str = "action.item.take_satyr_legs";
+    let mut scenario = hero_with(BOOTS, true);
+    check(&mut scenario, skill(Skill::Performance));
+    let boots = ModifierSource::Effect("effect.item.satyr_boots".into());
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_modifier(D20CheckKind::Skill(Skill::Performance), boots, d4())
+        .assert_event_count(1);
+    let walking = scenario.probe("fighter").movement_speed().get::<foot>();
+    scenario.probe("fighter").act(LEGS).perform();
+    scenario.update(5.0);
+    let legs = scenario.probe("fighter").movement_speed().get::<foot>();
+    assert_eq!((legs - walking).round(), 10.0);
+    check(&mut scenario, skill(Skill::Acrobatics));
+    scenario
+        .event_filter()
+        .actor("fighter")
+        .d20_modifier(
+            D20CheckKind::Skill(Skill::Acrobatics),
+            ModifierSource::Effect("effect.item.satyr_legs".into()),
+            d4(),
+        )
+        .assert_event_count(1);
+    // Once: the boots fall apart, and no dawn mends them
+    systems::charges::regain_at_dawn(&mut scenario.engine_state);
+    assert_eq!(charges_left(&scenario, BOOTS), 0);
+    scenario.probe("fighter").end_turn();
+    scenario.probe("fighter").assert_action_unavailable(LEGS);
+}
+
+#[test]
+fn the_enchanted_music_sheet_gives_its_listeners_2_temporary_hit_points_once_a_rest() {
+    use nat20_core::systems::time::RestKind;
+    const SHEET: &str = "item.enchanted_music_sheet";
+    const PLAY: &str = "action.item.play_enchanted_music_sheet";
+    const MUSIC: &str = "effect.item.enchanted_music";
+    let mut scenario = hero_with(SHEET, false);
+    scenario
+        .spawn_hero("wizard", "hero.wizard")
+        .position([3.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .act("fighter", PLAY)
+        .target_entities(vec!["fighter", "wizard"])
+        .perform();
+    for who in ["fighter", "wizard"] {
+        scenario.probe(who).assert_effect(MUSIC);
+    }
+    scenario.probe("fighter").end_turn();
+    scenario.probe("fighter").assert_action_unavailable(PLAY);
+    scenario.probe("fighter").rest(RestKind::Short);
+    scenario.probe("fighter").assert_action_available(PLAY);
 }
