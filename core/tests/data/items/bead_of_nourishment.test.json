@@ -1,0 +1,9 @@
+{
+    "source": "Bead of Nourishment",
+    "carried": {
+        "Wondrous Item, Common": "nat20_core::item.bead_of_nourishment: rarity"
+    },
+    "dropped": {
+        "This flavorless, gelatinous bead dissolves on your tongue and provides as much nourishment as 1 day of Rations": "the Narrator's: core keeps no hunger, so the bead is carried, given and eaten in the telling, as Rations are"
+    }
+}

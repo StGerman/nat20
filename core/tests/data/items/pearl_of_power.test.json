@@ -1,0 +1,12 @@
+{
+    "source": "Pearl of Power",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement by a Spellcaster)": "nat20_core::item.pearl_of_power: rarity and `attunement: spellcaster`",
+        "While this pearl is on your person": "`kind: carried`: the inventory offers its action to a creature attuned to it",
+        "you can take a Magic action to regain one expended spell slot of level 3 or lower": "nat20_core::action.item.pearl_of_power: the Action; its script restores the highest expended slot of level 3 or lower, and the action is offered only while one is expended",
+        "Once you use the pearl, it can't be used again until the next dawn": "the item's one charge (`charges.max: 1`, `regain_at_dawn: all`), spent by the action's `item_charges: 1`"
+    },
+    "dropped": {
+        "Choosing which expended slot comes back": "the highest one of level 3 or lower always does"
+    }
+}
