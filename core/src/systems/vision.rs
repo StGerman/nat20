@@ -3,7 +3,10 @@
 //! creature carries near it; Darkvision sees one step brighter within its range. A creature
 //! trying to see something in Darkness is Blinded: its attack rolls against what it
 //! can't see have Disadvantage, and attacks against it by what it can't see have
-//! Advantage, so when neither side sees the other the two cancel.
+//! Advantage, so when neither side sees the other the two cancel. A creature with
+//! the Invisible condition is seen only by one that sees the invisible (See
+//! Invisibility), and its attacks and those against it count as unseen the same
+//! way, under Invisible's own sources.
 
 use hecs::Entity;
 use uom::si::length::foot;
@@ -11,6 +14,7 @@ use uom::si::length::foot;
 use crate::{
     components::{
         d20::{AdvantageType, D20Check, D20CheckKind},
+        effects::effect_manager::EffectManager,
         id::EffectId,
         modifier::ModifierSource,
         skill::Skill,
@@ -27,6 +31,10 @@ pub const BLINDED_TARGET: &str = "nat20_core::effect.condition.blinded.target";
 /// The Disadvantage of a Wisdom (Perception) check made where the creature sees only
 /// Dim Light or Darkness
 pub const OBSCURED: &str = "nat20_core::effect.vision.obscured";
+/// The Invisible condition: the Advantage of its creature's attacks on what can't
+/// see it, and, under a source of its own, the Disadvantage of attacks against it
+pub const INVISIBLE: &str = "nat20_core::effect.condition.invisible";
+pub const INVISIBLE_TARGET: &str = "nat20_core::effect.condition.invisible.target";
 
 fn source(id: &str) -> ModifierSource {
     ModifierSource::Effect(EffectId::from(id))
@@ -83,11 +91,37 @@ pub fn light_seen(engine_state: &EngineState, viewer: Entity, target: Entity) ->
     light
 }
 
-/// Whether `viewer` can see `target`: not Blinded, and the target is not in Darkness as
-/// the viewer sees it
+/// Whether `viewer` can see `target`: not Blinded, the target is not in Darkness as
+/// the viewer sees it, and it is not Invisible to the viewer
 pub fn can_see(engine_state: &EngineState, viewer: Entity, target: Entity) -> bool {
+    sees_by_light(engine_state, viewer, target) && !invisible_to(engine_state, viewer, target)
+}
+
+/// Whether `viewer` can see `target` by the light alone: not Blinded, and the target
+/// is not in Darkness as the viewer sees it
+fn sees_by_light(engine_state: &EngineState, viewer: Entity, target: Entity) -> bool {
     !systems::effects::has_effect(engine_state, viewer, &EffectId::from(BLINDED))
         && light_seen(engine_state, viewer, target) > LightLevel::Darkness
+}
+
+/// Whether `target` has the Invisible condition and `viewer` can't see the
+/// invisible. A creature always sees itself.
+pub fn invisible_to(engine_state: &EngineState, viewer: Entity, target: Entity) -> bool {
+    viewer != target
+        && systems::effects::has_effect(engine_state, target, &EffectId::from(INVISIBLE))
+        && !sees_invisible(engine_state, viewer)
+}
+
+/// Whether an effect on the creature lets it see the invisible (See Invisibility)
+pub fn sees_invisible(engine_state: &EngineState, entity: Entity) -> bool {
+    engine_state
+        .world
+        .get::<&EffectManager>(entity)
+        .is_ok_and(|manager| {
+            manager
+                .values()
+                .any(|instance| instance.effect().sees_invisible)
+        })
 }
 
 /// Unseen Attackers and Targets: Disadvantage on an attack against a target the
@@ -98,15 +132,25 @@ pub fn apply_to_attack(
     target: Entity,
     check: &mut D20Check,
 ) {
-    if !can_see(engine_state, attacker, target) {
+    // Invisible: "Attack rolls against you have Disadvantage, and your attack rolls
+    // have Advantage", against a creature that can't see you
+    if !sees_by_light(engine_state, attacker, target) {
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Disadvantage, source(BLINDED));
+    } else if invisible_to(engine_state, attacker, target) {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Disadvantage, source(INVISIBLE_TARGET));
     }
-    if !can_see(engine_state, target, attacker) {
+    if !sees_by_light(engine_state, target, attacker) {
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Advantage, source(BLINDED_TARGET));
+    } else if invisible_to(engine_state, target, attacker) {
+        check
+            .advantage_tracker_mut()
+            .add(AdvantageType::Advantage, source(INVISIBLE));
     }
 }
 

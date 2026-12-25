@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.see_invisibility",
+    "kind": "buff",
+    "description": "For the duration, you see creatures and objects that have the Invisible condition as if they were visible, and you can see into the Ethereal Plane.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), See Invisibility. Seeing into the Ethereal Plane is words only: core has no planes.",
+    "sees_invisible": true
+}

@@ -31,6 +31,9 @@
         },
         "allowed_targets": [
             {
+                "tag": "seen_by_actor"
+            },
+            {
                 "life_states": [
                     "dead"
                 ],

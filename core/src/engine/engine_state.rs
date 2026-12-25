@@ -385,6 +385,8 @@ impl EngineState {
             }
         }
 
+        // Invisibility ends after its creature's attack roll, damage or spell
+        systems::invisible::on_event(self, &event);
         // A grapple ends once its grappler can't hold on (Incapacitated, at 0 Hit
         // Points, dead, gone) or is out of its range, whatever event did that
         systems::grapple::end_broken_grapples(self);

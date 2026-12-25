@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::effect.spell.invisibility",
+    "kind": "buff",
+    "description": "Invisible from Invisibility until the spell ends. The spell ends early immediately after the creature makes an attack roll, deals damage, or casts a spell.",
+    "children": [
+        "nat20_core::effect.condition.invisible"
+    ],
+    "ends_on_attack_damage_or_spell": true
+}

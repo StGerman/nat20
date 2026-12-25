@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.condition.invisible",
+    "kind": "buff",
+    "description": "Invisible: if you're Invisible when you roll Initiative, you have Advantage on the roll. You aren't affected by any effect that requires its target to be seen unless the effect's creator can somehow see you. Attack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don't gain this benefit against that creature.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Conditions > Invisible. The vision system (systems::vision::can_see) doesn't see an Invisible creature unless the viewer sees the invisible (See Invisibility), so the attack rolls' Advantage and Disadvantage and the refusal of what needs it seen (the seen_by_actor filter) follow from that. Hiding with it (Surprise, Concealment of the gear) is out with Hide.",
+    "modifiers": [
+        {
+            "skill": "initiative advantage"
+        }
+    ]
+}

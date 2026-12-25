@@ -275,6 +275,16 @@ pub struct EffectDefinition {
     /// yourself"); a permanent effect otherwise stays
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub lasts_until_ended: bool,
+    /// The effect ends on its creature immediately after it makes an attack
+    /// roll, deals damage or casts a spell (Invisibility); see
+    /// [`crate::systems::invisible`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_on_attack_damage_or_spell: bool,
+    /// The creature sees creatures and objects that have the Invisible condition
+    /// as if they were visible (See Invisibility); see
+    /// [`crate::systems::vision::can_see`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sees_invisible: bool,
     /// The creature is swallowed by the effect's applier (the Giant Toad's
     /// Swallow): Total Cover from everything outside it, damage at the end of
     /// each of the swallower's turns, and how it leaves a dead swallower; see
@@ -691,6 +701,8 @@ impl From<EffectDefinition> for Effect {
             );
             effect.death_action = definition.death_action.clone();
             effect.lasts_until_ended = definition.lasts_until_ended;
+            effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
+            effect.sees_invisible = definition.sees_invisible;
             effect.swallow = definition.swallow.clone();
             effect.bars_applier = definition.bars_applier.clone();
             effect.shares_applier_damage = definition.shares_applier_damage;

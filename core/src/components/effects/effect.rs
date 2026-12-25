@@ -136,6 +136,14 @@ pub struct Effect {
     /// (Burning: "As an action, you can extinguish fire on yourself")
     pub lasts_until_ended: bool,
 
+    /// The effect ends on its creature immediately after it makes an attack
+    /// roll, deals damage or casts a spell ([`crate::systems::invisible`])
+    pub ends_on_attack_damage_or_spell: bool,
+
+    /// The creature sees what has the Invisible condition as if it were visible
+    /// ([`crate::systems::vision::can_see`])
+    pub sees_invisible: bool,
+
     /// The creature is swallowed by the effect's applier
     /// ([`crate::components::effects::swallow`])
     pub swallow: Option<crate::components::effects::swallow::SwallowDefinition>,
@@ -226,6 +234,8 @@ impl Effect {
             requires: Vec::new(),
             death_action: None,
             lasts_until_ended: false,
+            ends_on_attack_damage_or_spell: false,
+            sees_invisible: false,
             swallow: None,
             bars_applier: None,
             shares_applier_damage: false,
