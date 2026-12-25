@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.spell.vicious_mockery",
+    "kind": "debuff",
+    "description": "You have Disadvantage on your next attack roll before the end of your next turn.",
+    "on_attack_roll": [
+        {
+            "modifier": "disadvantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "attack_roll",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

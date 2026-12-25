@@ -26,7 +26,33 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.light",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.resistance",
                             {
                                 "Granted": {
                                     "source": {

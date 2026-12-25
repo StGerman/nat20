@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.chill_touch",
+    "kind": "debuff",
+    "description": "You can't regain Hit Points until the end of the caster's next turn.",
+    "cant_regain_hit_points": true
+}

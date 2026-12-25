@@ -95,7 +95,7 @@ pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
         let attack = ActionData::new(
             action.actor.clone(),
             horde_breaker(),
-            action.context.clone(),
+            action.context.without_spell(),
             ResourceAmountMap::new(),
             vec![TargetInstance::entity(EntityIdentifier::from_world(
                 &engine_state.world,

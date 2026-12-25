@@ -57,6 +57,7 @@ fn is_hero(world: &World, entity: Entity) -> bool {
 /// attacks
 fn is_attack_of_the_attack_action(context: &ActionContext, cost: &ResourceAmountMap) -> bool {
     (context.is_weapon_attack() || context.is_unarmed_attack())
+        && !systems::cantrips::is_spell_with_weapon(context)
         && (cost.contains_key(&action_resource()) || cost.contains_key(&extra_attack_resource()))
 }
 

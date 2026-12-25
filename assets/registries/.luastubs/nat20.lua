@@ -624,6 +624,11 @@ function EngineState:martial_arts(entity) end
 ---@return boolean
 function EngineState:has_shield(entity) end
 
+--- Whether the entity holds a Club or a Quarterstaff, magic ones included (Shillelagh).
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:holds_club_or_staff(entity) end
+
 --- Whether the entity has spent any movement this turn.
 ---@param entity ScriptEntity
 ---@return boolean

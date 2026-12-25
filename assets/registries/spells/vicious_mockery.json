@@ -1,0 +1,65 @@
+{
+    "id": "nat20_core::spell.vicious_mockery",
+    "description": "You unleash a string of insults laced with subtle enchantments at one creature you can see or hear within range. The target must succeed on a Wisdom saving throw or take 1d6 Psychic damage and have Disadvantage on the next attack roll it makes before the end of its next turn. Cantrip Upgrade. The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).",
+    "summary": "An insult with a barb of magic: the target makes a Wisdom saving throw or takes psychic damage and has Disadvantage on its next attack before its next turn ends.",
+    "base_level": 0,
+    "school": "enchantment",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + (character_level + 1) / 6)d6;psychic"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.vicious_mockery",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

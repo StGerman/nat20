@@ -869,6 +869,7 @@ fn pact_of_the_tome_offers_every_cantrip_and_level_1_ritual() {
         "nat20_core::spell.fiendish_vigor",
         "nat20_core::spell.hex_reapply",
         "nat20_core::spell.hunters_mark_move",
+        "nat20_core::spell.produce_flame_hurl",
     ];
     let mut cantrips = BTreeSet::new();
     let mut rituals = BTreeSet::new();

@@ -917,6 +917,15 @@ impl Spellbook {
             {
                 Some(ability)
             }
+            // A step of a spell the creature knows (the flame Produce Flame lets it hurl)
+            SpellSource::Granted {
+                source: GrantedSpellSource::Effect(effect),
+                ..
+            } if let Some(ability) =
+                systems::spells::effect_spell_ability(world, entity, effect) =>
+            {
+                Some(ability)
+            }
             SpellSource::Granted { .. } => Some(
                 systems::helpers::get_component::<AbilityScoreMap>(world, entity)
                     .get_max_score(SPELL_CASTING_ABILITIES)
@@ -1123,6 +1132,22 @@ impl ActionProvider for Spellbook {
         for (spell_id, source) in castable_spell_ids.iter() {
             let spell = SpellsRegistry::get(spell_id)
                 .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
+
+            // A cantrip that makes a weapon attack is cast with each weapon in hand
+            if spell.is_cantrip() && spell.action().contexts.iter().any(|c| c.is_weapon_attack()) {
+                let cast = ActionContext::spell(spell_id.clone(), source.clone(), 0);
+                for context in
+                    systems::cantrips::casts_with_weapons(world, entity, spell.action(), &cast)
+                {
+                    systems::actions::add_action_to_map(
+                        &mut actions,
+                        spell.action().id(),
+                        &context,
+                        spell.action().resource_cost(),
+                    );
+                }
+                continue;
+            }
 
             // If the spell has a fixed context use that
             if !spell.action().contexts.is_empty() {

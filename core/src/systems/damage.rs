@@ -1,10 +1,14 @@
+use hecs::{Entity, World};
+
 use crate::{
     components::{
         actions::{
             action::{ActionConditionResolution, DamageFunction},
             targeting::TargetInstance,
         },
-        damage::{DamageRoll, DamageRollResult},
+        damage::{
+            DamageResistances, DamageRoll, DamageRollResult, DamageType, MitigationOperation,
+        },
         effects::attack_rider,
         modifier::ModifierSource,
     },
@@ -31,6 +35,7 @@ pub fn damage_roll(
     );
     systems::metamagic::pre_damage_roll(engine_state, &mut damage_roll, action);
     systems::invocations::pre_damage_roll(engine_state, &mut damage_roll, action);
+    systems::cantrips::pre_damage_roll(engine_state, &mut damage_roll, action);
 
     let mut result = damage_roll.roll(resolution.is_crit());
 
@@ -42,6 +47,7 @@ pub fn damage_roll(
         resolution,
     );
     systems::metamagic::post_damage_roll(engine_state, &mut result, action);
+    systems::cantrips::post_damage_roll(engine_state, &mut result, action);
 
     result
 }
@@ -93,4 +99,35 @@ pub fn damage_roll_fn(
 ) -> DamageRollResult {
     let roll = damage_roll_fn(&engine_state.world, action.actor.id(), &action.context);
     damage_roll(roll, engine_state, action, resolution)
+}
+
+/// How much a creature minds a damage type, lower is worse for it
+fn minded(world: &World, target: Entity, damage_type: DamageType) -> u8 {
+    let Ok(resistances) = world.get::<&DamageResistances>(target) else {
+        return 1;
+    };
+    match resistances
+        .effective_resistance(damage_type)
+        .map(|effect| effect.operation)
+    {
+        Some(MitigationOperation::Vulnerability) => 0,
+        None => 1,
+        Some(MitigationOperation::FlatReduction(_) | MitigationOperation::DiceReduction(_)) => 2,
+        Some(MitigationOperation::Resistance) => 3,
+        Some(MitigationOperation::Immunity) => 4,
+    }
+}
+
+/// The damage type a target minds most of the attack's `own` and the `offered` ones it may be
+/// instead: Vulnerability first, then none, then a reduction, then Resistance; its own on a tie
+pub fn most_minded(
+    world: &World,
+    target: Entity,
+    own: DamageType,
+    offered: &[DamageType],
+) -> DamageType {
+    std::iter::once(own)
+        .chain(offered.iter().copied())
+        .min_by_key(|damage_type| minded(world, target, *damage_type))
+        .unwrap_or(own)
 }

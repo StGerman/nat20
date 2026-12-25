@@ -150,12 +150,14 @@
             "nat20_core::spell.hex",
             "nat20_core::spell.hold_person",
             "nat20_core::spell.invisibility",
+            "nat20_core::spell.mage_hand",
             "nat20_core::spell.minor_illusion",
             "nat20_core::spell.misty_step",
             "nat20_core::spell.poison_spray",
             "nat20_core::spell.prestidigitation",
             "nat20_core::spell.ray_of_enfeeblement",
             "nat20_core::spell.speak_with_animals",
+            "nat20_core::spell.true_strike",
             "nat20_core::spell.unseen_servant"
         ]
     },
@@ -251,6 +253,9 @@
                             "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray"
                         },
                         {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.true_strike"
+                        },
+                        {
                             "feat": "nat20_core::feat.warlock.invocation.devils_sight"
                         },
                         {
@@ -282,6 +287,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.repelling_blast.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.true_strike"
                         }
                     ],
                     "picks": 1,
@@ -305,6 +313,9 @@
                             "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray"
                         },
                         {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.true_strike"
+                        },
+                        {
                             "feat": "nat20_core::feat.warlock.invocation.devils_sight"
                         },
                         {
@@ -336,6 +347,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.repelling_blast.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.true_strike"
                         }
                     ],
                     "picks": 2,

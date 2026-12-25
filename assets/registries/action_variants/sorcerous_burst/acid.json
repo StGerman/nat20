@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.sorcerous_burst.acid",
+    "description": "The target takes Acid damage.",
+    "phases": [
+        {
+            "condition": {
+                "attack_roll": "spell_attack_roll"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "damage": "(1 + (character_level + 1) / 6)d8;acid"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

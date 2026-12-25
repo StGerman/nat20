@@ -188,7 +188,7 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
 fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
     // A feat without a kind is offered only by its own class's choice; a new one (an upstream
     // sync's, say) would otherwise drop silently out of the level 4 choice
-    const CLASS_OPTIONS: [&str; 30] = [
+    const CLASS_OPTIONS: [&str; 32] = [
         "nat20_core::feat.divine_order.protector",
         "nat20_core::feat.divine_order.thaumaturge",
         "nat20_core::feat.fighting_style.blessed_warrior",
@@ -208,6 +208,7 @@ fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
         "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch",
         "nat20_core::feat.warlock.invocation.agonizing_blast.eldritch_blast",
         "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray",
+        "nat20_core::feat.warlock.invocation.agonizing_blast.true_strike",
         "nat20_core::feat.warlock.invocation.devils_sight",
         "nat20_core::feat.warlock.invocation.eldritch_mind",
         "nat20_core::feat.warlock.invocation.eldritch_spear.eldritch_blast",
@@ -219,6 +220,7 @@ fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
         "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch",
         "nat20_core::feat.warlock.invocation.repelling_blast.eldritch_blast",
         "nat20_core::feat.warlock.invocation.repelling_blast.poison_spray",
+        "nat20_core::feat.warlock.invocation.repelling_blast.true_strike",
     ];
     for id in FeatsRegistry::keys() {
         let feat = FeatsRegistry::get(id).unwrap();

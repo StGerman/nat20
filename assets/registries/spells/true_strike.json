@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::spell.true_strike",
+    "description": "Guided by a flash of magical insight, you make one attack with the weapon used in the spell's casting. The attack uses your spellcasting ability for the attack and damage rolls instead of using Strength or Dexterity. If the attack deals damage, it can be Radiant damage or the weapon's normal damage type (your choice). Cantrip Upgrade. Whether you deal Radiant damage or the weapon's normal damage type, the attack deals extra Radiant damage when you reach levels 5 (1d6), 11 (2d6), and 17 (3d6).",
+    "summary": "Attack once with a weapon you hold and are proficient with, using your spellcasting ability in place of Strength or Dexterity. The damage can be radiant.",
+    "_comment": "Cast with each weapon in hand the caster is proficient with; the ability, the damage type (the one the target minds most) and the Radiant damage of the upgrade are core's systems/cantrips.rs.",
+    "base_level": 0,
+    "school": "divination",
+    "flags": [
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        "melee_main_hand",
+        "melee_off_hand",
+        "ranged_main_hand",
+        "ranged_off_hand",
+        "thrown_main_hand",
+        "thrown_off_hand"
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

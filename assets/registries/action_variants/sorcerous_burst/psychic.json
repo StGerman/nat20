@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.sorcerous_burst.psychic",
+    "description": "The target takes Psychic damage.",
+    "phases": [
+        {
+            "condition": {
+                "attack_roll": "spell_attack_roll"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "damage": "(1 + (character_level + 1) / 6)d8;psychic"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

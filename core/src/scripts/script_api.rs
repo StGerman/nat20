@@ -1411,6 +1411,13 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             .is_some())
     });
 
+    methods.add_method("holds_club_or_staff", |_, this, entity: ScriptEntity| {
+        Ok(systems::cantrips::holds_club_or_staff(
+            &this.world,
+            entity.into(),
+        ))
+    });
+
     methods.add_method(
         "attacks_with_finesse_or_ranged_weapon",
         |_, this, (entity, context): (ScriptEntity, ActionContext)| {

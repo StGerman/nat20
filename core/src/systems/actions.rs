@@ -316,7 +316,7 @@ pub fn action_usable(
         ));
     }
 
-    if !action.contexts.is_empty() && !action.contexts.contains(action_context) {
+    if !systems::cantrips::is_context_of(action, action_context) {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
