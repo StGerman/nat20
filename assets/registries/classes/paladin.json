@@ -311,6 +311,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.fighting_style.two_weapon_fighting"
+                        },
+                        {
+                            "feat": "nat20_core::feat.fighting_style.blessed_warrior"
                         }
                     ],
                     "picks": 1,

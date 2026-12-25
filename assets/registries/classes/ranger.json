@@ -233,6 +233,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.fighting_style.two_weapon_fighting"
+                        },
+                        {
+                            "feat": "nat20_core::feat.fighting_style.druidic_warrior"
                         }
                     ],
                     "picks": 1,
