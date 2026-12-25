@@ -1,0 +1,17 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Dryness. Wondrous Item, Uncommon. Core has no slot for it, so it works while carried (`carried`). Its pinches are not counted: the SRD gives it no charges and rolls 1d6 + 4 when the packet is found, which waits for item instances. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.dust_of_dryness",
+        "name": "Dust of Dryness",
+        "description": "A small packet of dust. A pinch sprinkled over water shrinks up to a 15-foot cube of it into a marble-sized pellet; a pinch on a watery Elemental withers it.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.dust_of_dryness_sprinkle",
+        "nat20_core::action.item.dust_of_dryness_on_an_elemental"
+    ]
+}

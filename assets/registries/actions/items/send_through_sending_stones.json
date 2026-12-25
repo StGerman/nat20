@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.item.send_through_sending_stones",
+    "description": "While you touch one stone, you can cast Sending from it. The target is the bearer of the other stone. If no creature bears the other stone, you know that fact as soon as you use the stone, and you don't cast the spell. Sending: you send a short message of 25 words or fewer to the target, who hears it in their mind and can answer at once in the same way.",
+    "summary": "Touch a stone and speak a short message: whoever bears the other stone hears it and can answer.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Sending Stones. Wondrous Item, Uncommon. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. Sending is not a spell in core (New trades, 2026-12-24), so the stones send it as their own narrated action, costing the Action as Sending's casting time does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.sending_stones"
+        }
+    ],
+    "item_charges": 1,
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

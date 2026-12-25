@@ -1,0 +1,17 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Ring of Mind Shielding. Ring, Uncommon (Requires Attunement). Worn in a ring slot by a creature attuned to it. Narrated: core has no rule for reading thoughts, telling lies or telepathy. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.ring_of_mind_shielding",
+        "name": "Ring of Mind Shielding",
+        "description": "A plain ring: while you wear it and are attuned to it, no magic can read your thoughts, tell whether you lie, or learn your alignment or creature type, and no one speaks into your mind unless you allow it.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "ring",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.ring_of_mind_shielding_imperceptible"
+    ]
+}

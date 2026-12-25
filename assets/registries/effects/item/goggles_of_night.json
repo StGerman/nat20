@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.goggles_of_night",
+    "kind": "buff",
+    "description": "Goggles of Night: while you wear them you have Darkvision out to 60 feet.",
+    "modifiers": [
+        {
+            "darkvision_feet": 60
+        }
+    ]
+}

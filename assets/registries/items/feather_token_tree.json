@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Feather Token. Wondrous Item, Rarity Varies. Only the Tree token is Uncommon and in this box; the Anchor and the Fan wait for ships, the others are Rare. Used up like a potion. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.feather_token_tree",
+        "name": "Feather Token (Tree)",
+        "description": "A small token shaped like a feather. Outdoors, touched to the ground, it is gone and a tall oak tree springs up in its place.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.use_feather_token_tree"
+}

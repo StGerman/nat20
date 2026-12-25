@@ -1,0 +1,60 @@
+{
+    "id": "nat20_core::action.item.anoint_with_oil_of_slipperiness",
+    "description": "One vial of this oil can cover one Medium or smaller creature, along with the equipment it's wearing and carrying. Applying the oil takes 10 minutes. The affected creature then gains the effect of the Freedom of Movement spell for 8 hours.",
+    "summary": "Coat yourself or a creature beside you: for 8 hours it slips free of what would hold it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Oil of Slipperiness. Potion, Uncommon. Offered as an Action, since core has no ten-minute action; the Narrator gives it the time. The vial is used up. Pouring it on the ground waits for zones.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.oil_of_slipperiness",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "8 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.oil_of_slipperiness"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

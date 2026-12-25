@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Water Breathing. Potion, Uncommon. Used up when drunk. The SRD gives no price: 400 GP is the value core gives an Uncommon item; a potion weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.potion_of_water_breathing",
+        "name": "Potion of Water Breathing",
+        "description": "A cloudy green potion that smells of the sea, with a jellyfish-like bubble floating in it. Whoever drinks it can breathe underwater for a day.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.drink_potion_of_water_breathing"
+}

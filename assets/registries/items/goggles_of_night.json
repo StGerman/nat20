@@ -1,0 +1,15 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Goggles of Night. Wondrous Item, Uncommon. Worn in the headwear slot. Core keeps the longest Darkvision a creature has, so goggles on a creature that already has Darkvision give 60 feet, not 60 more. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.goggles_of_night",
+        "name": "Goggles of Night",
+        "description": "Dark lenses in a leather strap: while you wear them you see in the dark out to 60 feet.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "headwear",
+    "effects": [
+        "nat20_core::effect.item.goggles_of_night"
+    ]
+}

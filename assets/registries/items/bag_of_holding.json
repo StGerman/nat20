@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::item.bag_of_holding",
+    "name": "Bag of Holding",
+    "description": "A cloth bag far larger inside than out: it holds up to 500 pounds in 64 cubic feet, weighs 5 pounds whatever is in it, and taking a thing out of it is a Utilize action. Overloaded, pierced or torn, it is destroyed and its contents are lost.",
+    "weight": "5 lb",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Bag of Holding. Wondrous Item, Uncommon. Narrated: core's inventory has no containers, so what goes in the bag is the Narrator's to keep. The SRD gives no price: 400 GP is the value core gives an Uncommon item."
+}

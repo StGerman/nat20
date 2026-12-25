@@ -1,0 +1,61 @@
+{
+    "id": "nat20_core::action.item.decanter_of_endless_water_geyser",
+    "description": "Geyser. The decanter produces 30 gallons of water that gushes forth in a Line 30 feet long and 1 foot wide. One creature of your choice in the Line must succeed on a DC 13 Strength saving throw or take 1d4 Bludgeoning damage and have the Prone condition.",
+    "summary": "Speak the third word: a geyser hits one creature within 30 feet, which makes a Strength saving throw or is knocked Prone and bruised.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Decanter of Endless Water. Wondrous Item, Uncommon. The Geyser's Line hits one creature of your choice, so it targets that creature within 30 feet. Knocking over an object instead waits for objects in core.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "13;strength"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d4;bludgeoning"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.prone",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.decanter_of_endless_water"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

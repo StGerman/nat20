@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.item.oil_of_slipperiness",
+    "kind": "buff",
+    "description": "Oil of Slipperiness: for 8 hours you have the benefit of Freedom of Movement. Difficult Terrain doesn't cost you extra movement, magic can't reduce your Speed or make you Paralyzed or Restrained, and you can spend 5 feet of movement to escape nonmagical restraints or a grapple.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Oil of Slipperiness, and the Freedom of Movement spell. A marker for now: core does not tell magical from nonmagical restraint, so the Narrator applies it.",
+    "modifiers": []
+}

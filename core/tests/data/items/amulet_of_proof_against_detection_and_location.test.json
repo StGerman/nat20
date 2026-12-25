@@ -1,0 +1,9 @@
+{
+    "source": "Amulet of Proof against Detection and Location",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "rarity, `attunement: any`, worn in the amulet slot"
+    },
+    "dropped": {
+        "you can't be targeted by Divination spells or perceived through magical scrying sensors unless you allow it": "narrated: core has no rule for Divination targeting or scrying, so the Narrator keeps the wearer out of them"
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::item.efficient_quiver",
+    "name": "Efficient Quiver",
+    "description": "A quiver of three compartments, each far larger inside: up to 60 arrows or bolts, 18 javelins, and 6 long things such as bows, quarterstaffs or spears. It never weighs more than 2 pounds, and you draw from it as from any quiver.",
+    "weight": "2 lb",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Efficient Quiver. Wondrous Item, Uncommon. Narrated: core's inventory has no containers and arrows are not counted (nat20-table's Things design), so what the quiver holds is the Narrator's. The SRD gives no price: 400 GP is the value core gives an Uncommon item."
+}
