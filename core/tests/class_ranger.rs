@@ -534,3 +534,44 @@ fn horde_breaker_follows_a_miss_too() {
     let scenario = horde(D20CheckOutcome::Failure);
     assert_eq!(horde_breaker_attacks_on(&scenario, "beside"), 1);
 }
+
+const CHANGE_PREY: &str = "resource.ranger.hunter.change_hunters_prey";
+
+#[test]
+fn a_hunter_changes_her_prey_out_of_a_fight_once_between_rests() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("ranger", "hero.ranger")
+        .level(3)
+        .spawn();
+    scenario
+        .probe("ranger")
+        .assert_effect(COLOSSUS_SLAYER)
+        .assert_resource(CHANGE_PREY, Operator::Equal(1))
+        .assert_action_unavailable("action.ranger.hunter.take_colossus_slayer")
+        .act("action.ranger.hunter.take_horde_breaker")
+        .perform();
+    scenario
+        .probe("ranger")
+        .assert_effect("effect.ranger.hunter.horde_breaker")
+        .assert_no_effect(COLOSSUS_SLAYER)
+        .assert_resource(CHANGE_PREY, Operator::Equal(0))
+        .assert_action_unavailable("action.ranger.hunter.take_colossus_slayer")
+        .rest(RestKind::Short)
+        .assert_resource(CHANGE_PREY, Operator::Equal(1))
+        .act("action.ranger.hunter.take_colossus_slayer")
+        .perform();
+    scenario
+        .probe("ranger")
+        .assert_effect(COLOSSUS_SLAYER)
+        .assert_no_effect("effect.ranger.hunter.horde_breaker");
+}
+
+#[test]
+fn a_hunter_keeps_her_prey_in_a_fight() {
+    let mut scenario = hunt(3);
+    scenario
+        .probe("ranger")
+        .assert_resource(CHANGE_PREY, Operator::Equal(1))
+        .assert_action_unavailable("action.ranger.hunter.take_horde_breaker");
+}

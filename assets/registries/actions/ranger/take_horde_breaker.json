@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.ranger.hunter.take_horde_breaker",
+    "description": "Whenever you finish a Short or Long Rest, you can change the Hunter's Prey option you chose.",
+    "summary": "Out of a fight, change your Hunter's Prey to Horde Breaker. You can do it once between rests.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.ranger.hunters_prey"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.ranger.hunter.change_hunters_prey": 1
+    },
+    "usability": {
+        "script": "nat20_core::script.action.ranger.hunters_prey"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

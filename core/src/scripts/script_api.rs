@@ -1364,6 +1364,11 @@ impl UserData for EngineState {
             },
         );
 
+        // In a fight: the creature is a combatant of an encounter
+        methods.add_method("in_combat", |_, this, entity: ScriptEntity| {
+            Ok(systems::combat::is_in_combat(this, entity.into()))
+        });
+
         methods.add_method(
             "has_effect",
             |_, this, (target, effect_id): (ScriptEntity, String)| {

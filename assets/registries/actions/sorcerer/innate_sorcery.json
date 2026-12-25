@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.sorcerer.innate_sorcery",
     "description": "An event in your past left an indelible mark on you, infusing you with simmering magic. As a Bonus Action, you can unleash that magic for 1 minute, during which you gain the following benefits: the spell save DC of your Sorcerer spells increases by 1, and you have Advantage on the attack rolls of Sorcerer spells you cast. You can use this feature twice, and you regain all expended uses of it when you finish a Long Rest.",
-    "summary": "For 1 minute your spells' attack rolls have Advantage. You can do it twice; a Long Rest gives both back.",
-    "_comment": "Not built yet: the spell save DC's +1 (no effect raises a spell save DC). The Advantage is on every spell attack roll the Sorcerer makes, which for one who casts only Sorcerer spells is the same.",
+    "summary": "For 1 minute your spells are harder to resist and their attack rolls have Advantage. You can do it twice; a Long Rest gives both back.",
+    "_comment": "The +1 and the Advantage are on every spell the Sorcerer casts, which for one who casts only Sorcerer spells is the same.",
     "kind": {
         "standard": {
             "phases": [
