@@ -6,6 +6,6 @@
         "The gremlin comes with enough pigments for 5 paintings": "charges: max 5, none regained"
     },
     "dropped": {
-        "it can be resupplied with paints worth at least 12 gp per subsequent painting": "the Narrator's"
+        "it can be resupplied with paints worth at least 12 gp per subsequent painting": "not in core: the five pictures do not come back, and a second box shares their count (one count per item id, decision 0154)"
     }
 }

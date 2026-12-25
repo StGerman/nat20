@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Hat of Grand Entrances. Wondrous item, common (requires attunement). Worn (`headwear`). Its 10 minutes between entrances are the Narrator's.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Hat of Grand Entrances. Wondrous item, common (requires attunement). Worn (`headwear`). Its 10 minutes between entrances are not in core.",
     "item": {
         "id": "nat20_core::item.hat_of_grand_entrances",
         "name": "Hat of Grand Entrances",

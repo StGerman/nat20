@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.roll_marble_of_direction",
-    "description": "You speak the command word as you set the marble on a level surface. It rolls to the nearest exit of the room and comes to rest against it, then becomes a mundane marble.",
-    "summary": "Speak the word and set the marble down: it rolls to the nearest way out of the room, and is plain after.",
+    "description": "You speak the command word as you set the marble on a level surface. It rolls to the nearest exit of the room and comes to rest against it. Its magic is spent.",
+    "summary": "Speak the word and set the marble down: it rolls to the nearest way out of the room, and is spent.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Marble of Direction. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {
         "standard": {

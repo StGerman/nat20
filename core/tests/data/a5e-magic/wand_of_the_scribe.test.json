@@ -10,6 +10,8 @@
     "dropped": {
         "While holding the wand, you can expend 1 charge to cast illusory script": "waits on the Illusory Script spell (New trades)",
         "substituting an Arcana check for any ability check you would normally make to create the forgery": "the Narrator asks for the check",
-        "requires attunement by a bard or wizard": "the Bard joins with New trades"
+        "requires attunement by a bard or wizard": "the Bard joins with New trades",
+        "The wand never runs out of ink when used this way": "narrated: the Narrator tells it",
+        "You don't need to understand the language being spoken, and can choose to write it in any language you know": "narrated: the Narrator tells it"
     }
 }

@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. Wondrous item, common (requires attunement). Worn (`amulet`), pinned at the breast. Once in 24 hours is one charge regained at dawn. The illusion is the Narrator's; the attack is played, one action per damage type.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. Wondrous item, common (requires attunement). Core has no slot for a brooch, so it works while carried, as the Brooch of Shielding does. Once in 24 hours is one charge regained at dawn. The illusion is the Narrator's; the attack is played, one action per damage type.",
     "item": {
         "id": "nat20_core::item.shoulder_dragon_brooch",
         "name": "Shoulder Dragon Brooch",
@@ -13,7 +13,7 @@
             "regain_at_dawn": "all"
         }
     },
-    "kind": "amulet",
+    "kind": "carried",
     "effects": [],
     "actions": [
         "nat20_core::action.item.conjure_shoulder_dragon",

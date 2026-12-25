@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::action.item.mark_deeply_with_charcoal_of_aversion",
-    "description": "As the mark above, but you expend 2 charges and the save is DC 15.",
+    "description": "As the mark above, but you expend 2 charges, and it is harder still to notice the object.",
     "summary": "Spend two charges for a deeper mark that is harder to see through.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Charcoal Stick of Aversion. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {

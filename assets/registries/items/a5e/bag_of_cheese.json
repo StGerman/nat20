@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bag of Cheese. Wondrous item, common. Its Supply is a Ration (nat20-table DAT-12). Turning it inside out uses it up. Core's inventory has no containers, so what goes in the bag is the Narrator's.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bag of Cheese. Wondrous item, common. Its Supply is a Ration (nat20-table DAT-12). Turning it inside out uses it up and adds no Ration: a narrated use gives no item. Core's inventory has no containers, so what goes in the bag is the Narrator's.",
     "item": {
         "id": "nat20_core::item.bag_of_cheese",
         "name": "Bag of Cheese",
-        "description": "A yellow bag with \"cheese\" embroidered on it. Food put inside turns to cheese of the same taste and state, and anything else comes out smelling of cheese. Turned inside out, it becomes a day's ration of cheese.",
+        "description": "A yellow bag with \"cheese\" embroidered on it. Food put inside turns to cheese of the same taste and state, and anything else comes out smelling of cheese. Turned inside out, it is a day's worth of cheese to share out on the spot, and no longer a bag.",
         "weight": "1 lb",
         "value": "5 GP",
         "rarity": "common"

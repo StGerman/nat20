@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Plague Doctor's Mask. Wondrous item, uncommon (requires attunement). Worn (`headwear`). Disease is not in core (nat20-table DAT-12), so its saving throw bonus and the Medicine Advantage are the Narrator's. Breathing it in uses the mask up.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Plague Doctor's Mask. Wondrous item, uncommon (requires attunement). Worn (`headwear`). Disease is not in core (nat20-table DAT-12), so its saving throw bonus and the Medicine Advantage are left out: what the doctor knew is told. Breathing it in uses the mask up.",
     "item": {
         "id": "nat20_core::item.plague_doctors_mask",
         "name": "Plague Doctor's Mask",
-        "description": "A beaked mask sealed with hellish wax. It guards you against disease. Breathe in its scent and the memories of the doctor who made it come to you: you know how to treat one ordinary disease until your next Long Rest, and the mask is plain after.",
+        "description": "A beaked mask sealed with hellish wax. Breathe in its scent and the memories of the doctor who made it come to you: how they treated one ordinary disease. The mask is spent after.",
         "weight": "1 lb",
         "value": "150 GP",
         "rarity": "uncommon",

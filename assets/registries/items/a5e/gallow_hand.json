@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Gallow Hand. Wondrous item, uncommon. It works while carried. A light seen only by some is not in core, so both lights are the Narrator's. Lighting all five uses the hand up; its charm on those who enter the light waits on zones (Wings).",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Gallow Hand. Wondrous item, uncommon. It works while carried. A light seen only by some is not in core, so a finger's light is the Narrator's. Lighting all five, which charms those who enter the light, waits on zones (Wings) and is not offered until then.",
     "item": {
         "id": "nat20_core::item.gallow_hand",
         "name": "Gallow Hand",
-        "description": "A hanged man's hand dipped in wax, its fingers wicked with his own hair. Light a finger and it gives a light only its holder sees. Light all five and it burns a minute with a light only others see, which holds them where they stand, then melts to a nub.",
+        "description": "A hanged man's hand dipped in wax, its fingers wicked with his own hair. Light a finger and it gives a light only its holder sees.",
         "weight": "1 lb",
         "value": "110 GP",
         "rarity": "uncommon"
@@ -11,7 +11,6 @@
     "kind": "carried",
     "effects": [],
     "actions": [
-        "nat20_core::action.item.light_gallow_finger",
-        "nat20_core::action.item.light_gallow_hand"
+        "nat20_core::action.item.light_gallow_finger"
     ]
 }

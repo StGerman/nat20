@@ -1,5 +1,8 @@
 {
     "source": "Explorer's Chalk",
+    "at_will": [
+        "nat20_core::action.item.sense_explorers_chalk"
+    ],
     "carried": {
         "Wondrous item, common (cost 95 gp)": "nat20_core::item.explorers_chalk: kind `carried`, rarity and value",
         "The explorer's chalk has 6 charges and regains 1d6 expended charges each dawn": "charges: max 6, 1d6 regained at dawn",

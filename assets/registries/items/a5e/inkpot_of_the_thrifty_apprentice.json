@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inkpot of the Thrifty Apprentice. Wondrous item, common. It works while carried. The cone of ink and its blinding save wait on cones in a narrated action: they are the Narrator's for now.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Inkpot of the Thrifty Apprentice. Wondrous item, common. It works while carried. The cone of ink that blinds is not offered yet: core has no action for it, and a narrated one can neither save nor blind.",
     "item": {
         "id": "nat20_core::item.inkpot_of_the_thrifty_apprentice",
         "name": "Inkpot of the Thrifty Apprentice",
-        "description": "A plain-looking inkpot that fills itself with ink of the colour you name, hard to wash out of anything. Spend all its charges and it sprays a cone of ink that can blind.",
+        "description": "A plain-looking inkpot that fills itself with ink of the colour you name, hard to wash out of anything.",
         "weight": "1 lb",
         "value": "75 GP",
         "rarity": "common",
@@ -16,7 +16,6 @@
     "kind": "carried",
     "effects": [],
     "actions": [
-        "nat20_core::action.item.fill_thrifty_inkpot",
-        "nat20_core::action.item.spray_thrifty_inkpot"
+        "nat20_core::action.item.fill_thrifty_inkpot"
     ]
 }

@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Library Scarf. Wondrous item, common. Worn about the neck and shoulders (`cloak`). Its reaction for Cold resistance waits on a reaction to damage taken (long tail).",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Library Scarf. Wondrous item, common. Core has no slot for a scarf, so it works while carried, as the Brooch of Shielding does. Its reaction for Cold resistance waits on a reaction to damage taken (long tail).",
     "item": {
         "id": "nat20_core::item.library_scarf",
         "name": "Library Scarf",
@@ -13,7 +13,7 @@
             "last_charge_destroyed_on": 5
         }
     },
-    "kind": "cloak",
+    "kind": "carried",
     "effects": [],
     "actions": [
         "nat20_core::action.item.warm_with_library_scarf"

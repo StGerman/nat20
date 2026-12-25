@@ -2,7 +2,7 @@
     "id": "nat20_core::action.item.post_security_gremlin",
     "description": "While the tin is open, you set the gremlin to patrol an area, such as a room, campsite or building, watching for one creature type of your choice. When it spots one, it shouts loud enough to be heard within 30 feet and returns to the tin.",
     "summary": "Set the gremlin to patrol an area, watching for one kind of creature.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Security Gremlin. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Security Gremlin. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [

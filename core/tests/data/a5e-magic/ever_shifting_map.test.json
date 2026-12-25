@@ -3,10 +3,10 @@
     "carried": {
         "Wondrous item, uncommon (requires attunement; cost 100 gp)": "nat20_core::item.ever_shifting_map: kind `carried`, attunement, rarity and value",
         "When you speak a command word etched on the back corner of the map while you are underground": "nat20_core::action.item.speak_ever_shifting_map: narrated, the Action and its one charge",
-        "The information on the map disappears after your next long rest, at which point all writing vanishes from the parchment and it becomes a mundane item": "one charge, `last_charge_destroyed_on` 20: the map is spent with it"
+        "The information on the map disappears after your next long rest, at which point all writing vanishes from the parchment and it becomes a mundane item": "charges: max 1, none regained; the map is kept, blank. The Long Rest is the Narrator's"
     },
     "dropped": {
         "Whenever you examine the map, you can immediately find north no matter where you are": "narrated: the Narrator tells it",
-        "gives you advantage on ability checks to find secret doors": "the Narrator's: secret doors are the scene's"
+        "gives you advantage on ability checks to find secret doors": "not in core: its checks don't know what they look for"
     }
 }

@@ -1,8 +1,11 @@
 {
     "source": "Gremlin Translator",
+    "at_will": [
+        "nat20_core::action.item.prompt_gremlin_translator"
+    ],
     "carried": {
         "Wondrous item (gear gremlin), uncommon (cost 250 gp)": "nat20_core::item.gremlin_translator: kind `carried`, rarity and value",
-        "When prompted the gremlin provides you with the correct translation of any of those phrases in any language": "nat20_core::action.item.prompt_gremlin_translator: narrated, a Bonus Action"
+        "When prompted the gremlin provides you with the correct translation of any of those phrases in any language": "nat20_core::action.item.prompt_gremlin_translator: narrated, the Action (A5E names none)"
     },
     "dropped": {
         "It can also attempt to translate anything spoken or written in any language, but it only recognizes the words that comprise the above phrases": "narrated: the Narrator tells it"

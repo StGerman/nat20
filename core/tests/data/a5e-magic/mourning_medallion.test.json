@@ -5,6 +5,9 @@
     },
     "dropped": {
         "When you are reduced to 0 hit points while wearing the medallion, before falling unconscious you can use your reaction to ask the medallion a single question": "waits on a reaction as Hit Points reach 0 (long tail)",
-        "when you are reduced to 0 hit points but not killed outright, you can use your reaction to rip the medallion from its braid. If you do, you drop to 1 hit point instead": "waits on a reaction as Hit Points reach 0 (long tail)"
+        "when you are reduced to 0 hit points but not killed outright, you can use your reaction to rip the medallion from its braid. If you do, you drop to 1 hit point instead": "waits on a reaction as Hit Points reach 0 (long tail)",
+        "When you use this property, roll a d20": "waits on that reaction",
+        "On a 6 or higher, the medallion can't be used this way again until the next dawn": "waits on that reaction",
+        "On a 5 or less, the medallion becomes a mundane piece of jewelry": "waits on that reaction"
     }
 }

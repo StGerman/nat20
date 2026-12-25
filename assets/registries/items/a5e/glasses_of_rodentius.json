@@ -1,16 +1,13 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glasses of Rodentius. Wondrous item, uncommon. Worn (`headwear`). Snapping them for Charm Monster waits on the spell (New trades) and is narrated until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glasses of Rodentius. Wondrous item, uncommon. Worn (`headwear`). Snapping them for Charm Monster waits on the spell (New trades) and is not offered until then.",
     "item": {
         "id": "nat20_core::item.glasses_of_rodentius",
         "name": "Glasses of Rodentius",
-        "description": "Green-tinted glasses with tiny rats coiled along the arms. Wearing them, you see the paths rats have run in the last two days as shimmering green lines, the newest brightest. Snapped in half, they charm the rats around you for a minute.",
+        "description": "Green-tinted glasses with tiny rats coiled along the arms. Wearing them, you see the paths rats have run in the last two days as shimmering green lines, the newest brightest.",
         "weight": "1 oz",
         "value": "130 GP",
         "rarity": "uncommon"
     },
     "kind": "headwear",
-    "effects": [],
-    "actions": [
-        "nat20_core::action.item.snap_glasses_of_rodentius"
-    ]
+    "effects": []
 }

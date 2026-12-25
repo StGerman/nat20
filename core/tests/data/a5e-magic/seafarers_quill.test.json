@@ -5,7 +5,7 @@
         "As a bonus action, you can break the quill, magically transforming everything it has written in the last minute to almost perfectly match the original handwriting of whoever you were copying last": "nat20_core::action.item.break_seafarers_quill: narrated, a Bonus Action, `destroys_item`"
     },
     "dropped": {
-        "granting you an expertise die on any forgery kit check you make as long as the handwriting you're copying is also in cursive": "the Narrator's: core's tool checks don't know the hand",
-        "Creatures have disadvantage on checks made to realize it is a forgery": "the Narrator's to apply when asking for the check"
+        "granting you an expertise die on any forgery kit check you make as long as the handwriting you're copying is also in cursive": "not in core: its tool checks don't know the hand",
+        "Creatures have disadvantage on checks made to realize it is a forgery": "not in core: nothing at the table can give Disadvantage on a check from outside; that the forgery is near perfect is told"
     }
 }

@@ -1,5 +1,8 @@
 {
     "source": "Finder Gremlin",
+    "at_will": [
+        "nat20_core::action.item.prompt_finder_gremlin"
+    ],
     "carried": {
         "Wondrous item (gear gremlin), common (cost 20 gp)": "nat20_core::item.finder_gremlin: kind `carried`, rarity and value",
         "When prompted with a bonus action, the gremlin uses the cup and needle to try and find magnetic north": "nat20_core::action.item.prompt_finder_gremlin: narrated, a Bonus Action"

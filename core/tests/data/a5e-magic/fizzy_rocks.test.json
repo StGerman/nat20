@@ -4,10 +4,10 @@
         "Wondrous item, common (cost 95 gp)": "nat20_core::item.fizzy_rocks: kind `carried`, rarity and value",
         "contains a dozen brightly colored sugary pebbles that fizz when eaten": "charges: max 12, none regained, the packet spent with the last",
         "When you consume a piece of this candy, you can use a bonus action to throw your voice to any point you can see within 60 feet": "nat20_core::action.item.eat_fizzy_rock: narrated, a Bonus Action and 1 charge",
-        "you can consume all 12 fizzy rocks to cast thunderwave as a 2nd-level spell (dealing 2d8 thunder damage; save DC 14)": "the item's `spells` entry: Thunderwave at level 2 for 12 charges, save DC 14"
+        "you can consume all 12 fizzy rocks to cast thunderwave as a 2nd-level spell (dealing 2d8 thunder damage; save DC 14)": "the item's `spells` entry: Thunderwave at level 2 for 12 charges, save DC 14; it deals 3d8, SRD 5.2.1's damage at that level"
     },
     "dropped": {
         "You are made an additional target of the spell when casting it in this way": "not in core: Thunderwave's cube never holds its caster",
-        "When a creature consumes both fizzy lifter and fizzy rocks within a minute of each other": "the Narrator's: there is no Fizzy Lifter"
+        "When a creature consumes both fizzy lifter and fizzy rocks within a minute of each other": "not in core: there is no Fizzy Lifter"
     }
 }

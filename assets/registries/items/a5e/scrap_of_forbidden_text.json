@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.scrap_of_forbidden_text",
         "name": "Scrap of Forbidden Text",
-        "description": "A scrap torn from a mad adventurer's diary. Study it and your next Arcana or History check within a minute is sharper. Eat it, and the check simply succeeds, though something from beyond takes notice of you.",
+        "description": "A scrap torn from a mad adventurer's diary. Study it, and if the next skill you try within a minute is Arcana or History, you are the sharper for it.",
         "weight": "1 oz",
         "value": "20 GP",
         "rarity": "common",

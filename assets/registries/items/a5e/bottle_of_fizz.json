@@ -9,7 +9,7 @@
         "rarity": "uncommon",
         "charges": {
             "max": 25,
-            "last_charge_destroyed_on": 20
+            "destroyed_with_last_charge": true
         }
     },
     "kind": "carried",

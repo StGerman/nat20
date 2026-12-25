@@ -3,7 +3,7 @@
     "item": {
         "id": "nat20_core::item.mourning_medallion",
         "name": "Mourning Medallion",
-        "description": "A medallion on a rope of braided hair. As you fall, it answers one question with yes, no or unknown, from all the dead have known. Torn from its braid as you fall, it keeps you standing.",
+        "description": "A medallion on a rope of braided hair, cut from someone now dead.",
         "weight": "1 oz",
         "value": "135 GP",
         "rarity": "uncommon"

@@ -1,5 +1,8 @@
 {
     "source": "Describing Gremlins",
+    "at_will": [
+        "nat20_core::action.item.ask_describing_gremlins"
+    ],
     "carried": {
         "Wondrous item (gear gremlins), uncommon (cost 225 gp)": "nat20_core::item.describing_gremlins: kind `carried`, rarity and value",
         "If you place a single drop of a substance in front of the series of gremlins": "nat20_core::action.item.ask_describing_gremlins: narrated, the Action stands for the minute"

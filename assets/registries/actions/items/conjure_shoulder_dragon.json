@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.item.conjure_shoulder_dragon",
-    "description": "You picture one dragon of your choice and a Tiny illusion of it appears on your shoulder, behaving like a dragon. A creature that handles it sees through it with a DC 12 Investigation check. You can dismiss it as a Bonus Action.",
+    "description": "You picture one dragon of your choice and a Tiny illusion of it appears on your shoulder, behaving like a dragon. A creature that handles it may see through it. You can dismiss it as a Bonus Action.",
     "summary": "Picture a dragon: a tiny, lifelike illusion of it perches on your shoulder.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Shoulder Dragon Brooch. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [
@@ -18,7 +18,7 @@
     },
     "contexts": [
         {
-            "worn": "nat20_core::item.shoulder_dragon_brooch"
+            "item": "nat20_core::item.shoulder_dragon_brooch"
         }
     ],
     "resource_cost": {

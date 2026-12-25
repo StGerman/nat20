@@ -7,7 +7,8 @@
         "When the last charge is expended, roll a d20. On a 1, the wand fades from existence": "`last_charge_destroyed_on` 1"
     },
     "dropped": {
-        "Proficiency with one skill or tool with which you're proficient": "narrated: core grants no proficiency for a time from an item",
-        "and you forget you ever owned it": "narrated: the Narrator tells it"
+        "Proficiency with one skill or tool with which you're proficient": "not in core: it grants no proficiency for a time from an item",
+        "and you forget you ever owned it": "narrated: the Narrator tells it",
+        "When the effect ends, the target forgets the information you imparted": "narrated: the Narrator tells it"
     }
 }

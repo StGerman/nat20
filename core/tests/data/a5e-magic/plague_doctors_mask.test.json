@@ -6,6 +6,7 @@
     },
     "dropped": {
         "While wearing this mask, you gain an expertise die on Constitution saving throws against disease": "not in core: disease",
-        "Until you finish a long rest, you have advantage on Medicine checks made to treat one nonmagical disease of your choice": "not in core: disease"
+        "Until you finish a long rest, you have advantage on Medicine checks made to treat one nonmagical disease of your choice": "not in core: disease",
+        "The mask then becomes a mundane object": "`destroys_item`: the mask leaves the pack"
     }
 }

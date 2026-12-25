@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::action.item.light_lantern_for_its_holder",
-    "description": "You expend a charge to shed a light visible only to those touching the lantern's handle, for a minute per charge spent.",
-    "summary": "Spend a charge: a light seen only by whoever touches the lantern's handle.",
+    "description": "You expend a charge to shed, for 1 minute, a light visible only to those touching the lantern's handle.",
+    "summary": "Spend a charge: for a minute, a light seen only by whoever touches the lantern's handle.",
     "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Second-Light Lantern. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
     "kind": {
         "standard": {

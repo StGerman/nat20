@@ -81,6 +81,10 @@ fn spend_from(
     if left > 0 {
         return;
     }
+    if definition.destroyed_with_last_charge {
+        destroy(engine_state, entity, item);
+        return;
+    }
     let Some(destroyed_on) = definition.last_charge_destroyed_on else {
         return;
     };
@@ -159,6 +163,7 @@ mod tests {
             max: 1,
             regain_at_dawn: None,
             last_charge_destroyed_on: Some(destroyed_on),
+            destroyed_with_last_charge: false,
         };
         (scenario, item, definition)
     }
@@ -191,6 +196,21 @@ mod tests {
             0
         );
         // The next one found is full
+        assert_eq!(scenario.engine_state.item_charges.spent(&item), 0);
+    }
+
+    #[test]
+    fn an_item_destroyed_with_its_last_charge_rolls_nothing() {
+        let (mut scenario, item, mut definition) = last_charge(20);
+        definition.last_charge_destroyed_on = None;
+        definition.destroyed_with_last_charge = true;
+        let hero = scenario.entity("hero");
+        spend_from(&mut scenario.engine_state, hero, &item, 1, &definition);
+        assert!(rolled(&scenario).is_empty());
+        assert_eq!(
+            systems::inventory::item_count(&scenario.engine_state.world, hero, &item),
+            0
+        );
         assert_eq!(scenario.engine_state.item_charges.spent(&item), 0);
     }
 

@@ -9,6 +9,7 @@
     },
     "dropped": {
         "Second-light is visible only to creatures with darkvision": "narrated: core's light is seen by everyone",
-        "This light lasts for a number of minutes equal to the charges expended": "one charge here: the 1d4 is the Narrator's"
+        "This light lasts for a number of minutes equal to the charges expended": "one charge and one minute here: core rolls no charges to spend",
+        "which can be a hooded lantern or a bullseye lantern": "not in core: it is a wondrous item, with no plain light of its own"
     }
 }

@@ -1,17 +1,23 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tools of the Hidden Hand. Wondrous item, common. It works while carried. Becoming the artisan's tools is narrated and uses the item up: core does not turn one item into another, and the proficiency on the first check is the Narrator's.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Tools of the Hidden Hand. Wondrous item, common. Thieves' Tools (`base`), so a proficiency with Thieves' Tools counts with them. Their look is the Narrator's: a tool has no actions in core. Becoming a set of Artisan's Tools for good is not offered: core does not turn one item into another.",
     "item": {
         "id": "nat20_core::item.tools_of_the_hidden_hand",
         "name": "Tools of the Hidden Hand",
-        "description": "Thieves' Tools that can take the look of any set of Artisan's Tools. Command them while the look holds and they become those tools for good, sharp for their first job.",
+        "description": "Thieves' Tools that can take the look of any set of Artisan's Tools you like, until you try to do that trade's work with them.",
         "weight": "1 lb",
         "value": "30 GP",
-        "rarity": "common"
+        "rarity": "common",
+        "base": "nat20_core::item.thieves_tools"
     },
-    "kind": "carried",
-    "effects": [],
-    "actions": [
-        "nat20_core::action.item.disguise_tools_of_the_hidden_hand",
-        "nat20_core::action.item.turn_tools_of_the_hidden_hand"
+    "ability": "dexterity",
+    "utilize": [
+        {
+            "description": "Pick a lock",
+            "dc": 15
+        },
+        {
+            "description": "disarm a trap",
+            "dc": 15
+        }
     ]
 }

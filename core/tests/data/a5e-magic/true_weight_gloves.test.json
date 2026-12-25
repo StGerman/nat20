@@ -1,5 +1,8 @@
 {
     "source": "True-Weight Gloves",
+    "at_will": [
+        "nat20_core::action.item.weigh_with_true_weight_gloves"
+    ],
     "carried": {
         "Wondrous item, common (cost 50 gp)": "nat20_core::item.true_weight_gloves: kind `gloves`, rarity and value",
         "While wearing these gloves, you can hold two objects in your hands and know the exact weight of both objects": "nat20_core::action.item.weigh_with_true_weight_gloves: narrated, the Action"

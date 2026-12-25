@@ -2,7 +2,7 @@
     "id": "nat20_core::action.item.prompt_finder_gremlin",
     "description": "You take a Bonus Action to prompt the gremlin, which uses its cup and needle to find magnetic north. It is sometimes confused and points the opposite way.",
     "summary": "Prompt the gremlin: it points north, though sometimes the wrong way.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Finder Gremlin. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Finder Gremlin. Narrated (nat20-table's Things design, rule N1): the engine records the use, which costs nothing, and whoever tells the story says what it does.",
     "kind": {
         "standard": {
             "phases": [

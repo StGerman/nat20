@@ -1,9 +1,9 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Listening Quills. Wondrous item, uncommon (requires attunement). It works while carried. The quill's attacks are a summon's and wait on Summons: hurling it is narrated until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Listening Quills. Wondrous item, uncommon (requires attunement). It works while carried. The quill's attacks are a summon's and wait on Summons: hurling it is not offered until then. A target heard but not seen is not offered either: core targets what the user sees.",
     "item": {
         "id": "nat20_core::item.listening_quills",
         "name": "Listening Quills",
-        "description": "A gilded raven quill. Spend a charge and it springs up to copy everything one speaker within 60 feet says, for up to an hour. Spend all three and you can hurl it to jab at someone for a minute.",
+        "description": "A gilded raven quill. Spend a charge and it springs up to copy everything one speaker within 60 feet says, for up to an hour.",
         "weight": "1 oz",
         "value": "150 GP",
         "rarity": "uncommon",
@@ -16,7 +16,6 @@
     "kind": "carried",
     "effects": [],
     "actions": [
-        "nat20_core::action.item.set_listening_quill",
-        "nat20_core::action.item.hurl_listening_quill"
+        "nat20_core::action.item.set_listening_quill"
     ]
 }
