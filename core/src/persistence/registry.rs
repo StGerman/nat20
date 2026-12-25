@@ -14,7 +14,7 @@ use crate::{
         effects::effect_manager::EffectManager,
         faction::FactionSet,
         health::hit_points::HitPoints,
-        id::FeatId,
+        id::{EffectId, FeatId, ItemId, SpellId},
         items::{
             equipment::{
                 armor::{ArmorTrainingMap, ArmorType},
@@ -207,35 +207,7 @@ fn missing_policy(reference: &RegistryReference) -> MissingPolicy {
 
         RegistryReference::Effect(effect_id) => MissingPolicy::Droppable(Box::new({
             let effect_id = effect_id.clone();
-            move |engine_state| {
-                for (entity, effect_manager) in engine_state
-                    .world
-                    .query_mut::<(Entity, &mut EffectManager)>()
-                {
-                    let mut all_instances_to_remove = HashSet::new();
-
-                    for (id, _) in effect_manager
-                        .effects
-                        .iter()
-                        .filter(|(_, instance)| instance.effect_id == effect_id)
-                    {
-                        all_instances_to_remove.extend(effect_manager.relatives(id));
-                    }
-
-                    if all_instances_to_remove.is_empty() {
-                        continue;
-                    }
-
-                    debug!(
-                        "Dropping instances for effect_id {} from {:?}: {:?}",
-                        effect_id, entity, all_instances_to_remove
-                    );
-
-                    effect_manager
-                        .effects
-                        .retain(|id, _| !all_instances_to_remove.contains(id));
-                }
-            }
+            move |engine_state| drop_effect(engine_state, &effect_id)
         })),
 
         RegistryReference::Faction(faction_id) => MissingPolicy::Droppable(Box::new({
@@ -258,40 +230,7 @@ fn missing_policy(reference: &RegistryReference) -> MissingPolicy {
 
         RegistryReference::Item(item_id) => MissingPolicy::Droppable(Box::new({
             let item_id = item_id.clone();
-            move |engine_state| {
-                for inventory in engine_state.world.query_mut::<&mut Inventory>() {
-                    inventory.remove_item(InventoryItemIdentifier::Id {
-                        id: item_id.clone(),
-                        filter: ItemIdFilter::All,
-                    });
-                }
-
-                let mut equipped = Vec::new();
-                for (entity, loadout) in engine_state.world.query::<(Entity, &Loadout)>().iter() {
-                    for slot in EquipmentSlot::iter() {
-                        if loadout.item_in_slot(&slot) == Some(&item_id) {
-                            equipped.push((entity, slot));
-                        }
-                    }
-                }
-                for (entity, slot) in equipped {
-                    systems::loadout::unequip(engine_state, entity, &slot);
-                }
-
-                let world_items = engine_state
-                    .world
-                    .query::<(Entity, &WorldItem)>()
-                    .iter()
-                    .filter(|(_, world_item)| world_item.item == item_id)
-                    .map(|(entity, _)| entity)
-                    .collect::<Vec<_>>();
-                for entity in world_items {
-                    engine_state
-                        .world
-                        .despawn(entity)
-                        .expect("World item was just queried");
-                }
-            }
+            move |engine_state| drop_item(engine_state, &item_id)
         })),
 
         RegistryReference::Resource(resource_id) => MissingPolicy::Droppable(Box::new({
@@ -312,27 +251,93 @@ fn missing_policy(reference: &RegistryReference) -> MissingPolicy {
 
         RegistryReference::Spell(spell_id) => MissingPolicy::Droppable(Box::new({
             let spell_id = spell_id.clone();
-            move |engine_state| {
-                for spellbook in engine_state.world.query_mut::<&mut Spellbook>() {
-                    let classes = spellbook.class_states().keys().cloned().collect::<Vec<_>>();
-                    for class in classes {
-                        spellbook
-                            .remove_spell(&spell_id, &SpellSource::Class(class.clone()))
-                            .expect(
-                                format!(
-                                    "Failed to remove spell {} from class {:?}",
-                                    spell_id, class
-                                )
-                                .as_str(),
-                            );
-                    }
-
-                    for (_source, spells) in spellbook.granted_spells_mut() {
-                        spells.spells.remove(&spell_id);
-                    }
-                }
-            }
+            move |engine_state| drop_spell(engine_state, &spell_id)
         })),
+    }
+}
+
+/// Takes the spell out of every spellbook, learned or granted.
+fn drop_spell(engine_state: &mut EngineState, spell_id: &SpellId) {
+    for spellbook in engine_state.world.query_mut::<&mut Spellbook>() {
+        let classes = spellbook.class_states().keys().cloned().collect::<Vec<_>>();
+        for class in classes {
+            spellbook
+                .remove_spell(spell_id, &SpellSource::Class(class.clone()))
+                .expect(
+                    format!("Failed to remove spell {} from class {:?}", spell_id, class).as_str(),
+                );
+        }
+
+        for (_source, spells) in spellbook.granted_spells_mut() {
+            spells.spells.remove(spell_id);
+        }
+    }
+}
+
+/// Takes the item out of every inventory, off everyone wearing it, and off the ground.
+fn drop_item(engine_state: &mut EngineState, item_id: &ItemId) {
+    for inventory in engine_state.world.query_mut::<&mut Inventory>() {
+        inventory.remove_item(InventoryItemIdentifier::Id {
+            id: item_id.clone(),
+            filter: ItemIdFilter::All,
+        });
+    }
+
+    let mut equipped = Vec::new();
+    for (entity, loadout) in engine_state.world.query::<(Entity, &Loadout)>().iter() {
+        for slot in EquipmentSlot::iter() {
+            if loadout.item_in_slot(&slot) == Some(item_id) {
+                equipped.push((entity, slot));
+            }
+        }
+    }
+    for (entity, slot) in equipped {
+        systems::loadout::unequip(engine_state, entity, &slot);
+    }
+
+    let world_items = engine_state
+        .world
+        .query::<(Entity, &WorldItem)>()
+        .iter()
+        .filter(|(_, world_item)| world_item.item == *item_id)
+        .map(|(entity, _)| entity)
+        .collect::<Vec<_>>();
+    for entity in world_items {
+        engine_state
+            .world
+            .despawn(entity)
+            .expect("World item was just queried");
+    }
+}
+
+/// Takes the effect off everyone, with the instances that hang on it.
+fn drop_effect(engine_state: &mut EngineState, effect_id: &EffectId) {
+    for (entity, effect_manager) in engine_state
+        .world
+        .query_mut::<(Entity, &mut EffectManager)>()
+    {
+        let mut all_instances_to_remove = HashSet::new();
+
+        for (id, _) in effect_manager
+            .effects
+            .iter()
+            .filter(|(_, instance)| instance.effect_id == *effect_id)
+        {
+            all_instances_to_remove.extend(effect_manager.relatives(id));
+        }
+
+        if all_instances_to_remove.is_empty() {
+            continue;
+        }
+
+        debug!(
+            "Dropping instances for effect_id {} from {:?}: {:?}",
+            effect_id, entity, all_instances_to_remove
+        );
+
+        effect_manager
+            .effects
+            .retain(|id, _| !all_instances_to_remove.contains(id));
     }
 }
 

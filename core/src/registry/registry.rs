@@ -438,33 +438,7 @@ impl RegistrySet {
             .collect();
         let under = |name: &str| -> Vec<PathBuf> { roots.iter().map(|r| r.join(name)).collect() };
 
-        let all_directories: Vec<PathBuf> = [
-            "actions",
-            "action_variants",
-            "backgrounds",
-            "classes",
-            "effects",
-            "factions",
-            "feats",
-            "items",
-            "monsters",
-            "resources",
-            "species",
-            "spells",
-            "subclasses",
-            "subspecies",
-        ]
-        .iter()
-        .flat_map(|name| under(name))
-        .collect();
-        // Scripts come from the root alone: a script's id is its path below the root, in core's
-        // namespace, and the Lua search path is the root's. An overlay holds JSON only.
-        let all_directories: Vec<&Path> = all_directories
-            .iter()
-            .map(PathBuf::as_path)
-            .filter(|d| d.starts_with(root_directory))
-            .collect();
-
+        let script_directories = Self::script_directories(&roots, root_directory);
         let rules_path = root_directory.join("rules.json");
 
         let mut errors: Vec<RegistryError> = Vec::new();
@@ -495,7 +469,7 @@ impl RegistrySet {
         ) = registry_reference::record_references_scoped(|| {
             (
                 // Load scripts first (but do not fail early).
-                Self::load_scripts_from_directories(&all_directories, &mut errors),
+                Self::load_scripts_from_directories(&script_directories, &mut errors),
                 Registry::load_registry(&under("actions"), &mut errors),
                 Registry::load_registry(&under("action_variants"), &mut errors),
                 Registry::load_registry(&under("backgrounds"), &mut errors),
@@ -557,25 +531,64 @@ impl RegistrySet {
             return Err(RegistryError::Many(errors));
         }
 
-        for entry in set.actions.entries.values() {
+        set.validate_phases();
+        set.validate_monster_experience();
+
+        Ok(set)
+    }
+
+    /// The folders scripts are loaded from. Scripts come from the root alone: a script's
+    /// id is its path below the root, in core's namespace, and the Lua search path is the
+    /// root's. An overlay holds JSON only.
+    fn script_directories(roots: &[&Path], root_directory: &Path) -> Vec<PathBuf> {
+        [
+            "actions",
+            "action_variants",
+            "backgrounds",
+            "classes",
+            "effects",
+            "factions",
+            "feats",
+            "items",
+            "monsters",
+            "resources",
+            "species",
+            "spells",
+            "subclasses",
+            "subspecies",
+        ]
+        .iter()
+        .flat_map(|name| roots.iter().map(move |root| root.join(name)))
+        .filter(|directory| directory.starts_with(root_directory))
+        .collect()
+    }
+
+    /// Every phase of an action or a spell gets what it needs from the ones before it.
+    fn validate_phases(&self) {
+        for entry in self.actions.entries.values() {
             let definition = &entry.definition;
             definition.kind.validate_phase_requirements(
                 &definition.id,
                 &definition.targeting,
-                &set.action_variants,
+                &self.action_variants,
             );
         }
-        for entry in set.spells.entries.values() {
+        for entry in self.spells.entries.values() {
             let definition = &entry.definition;
             definition.kind.validate_phase_requirements(
                 &definition.id,
                 &definition.targeting,
-                &set.action_variants,
+                &self.action_variants,
             );
         }
-        for entry in set.monsters.entries.values() {
+    }
+
+    /// Every monster's challenge rating has its XP in the rules, and only one at
+    /// challenge rating 0 states its own.
+    fn validate_monster_experience(&self) {
+        for entry in self.monsters.entries.values() {
             let definition = &entry.definition;
-            if !set
+            if !self
                 .rules
                 .experience_by_challenge_rating
                 .contains_key(&definition.challenge_rating)
@@ -594,8 +607,6 @@ impl RegistrySet {
                 );
             }
         }
-
-        Ok(set)
     }
 
     /// An overlay with a Lua script in it is an error: overlays carry JSON only for now.
@@ -619,7 +630,7 @@ impl RegistrySet {
     }
 
     fn load_scripts_from_directories(
-        directories: &[&Path],
+        directories: &[PathBuf],
         errors: &mut Vec<RegistryError>,
     ) -> HashMap<ScriptId, RegistryEntry<Script, Script>> {
         let mut scripts = HashMap::new();

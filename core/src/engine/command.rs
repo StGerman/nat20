@@ -449,24 +449,7 @@ impl DebugCommand {
                 Ok(CommandOutcome::Applied)
             }
 
-            DebugCommand::Spawn { template } => {
-                let entity = template
-                    .spawn(engine_state, None)
-                    .map_err(DebugCommandError::SpawnFailed)?;
-
-                // Several copies of one creature are much easier to tell apart in
-                // the log when their names differ
-                if let Ok(mut name) = engine_state.world.get::<&mut Name>(entity) {
-                    *name = Name::new(format!("{} ({:?})", name.as_str(), entity));
-                }
-
-                Ok(match template {
-                    SpawnTemplate::Character { .. } => CommandOutcome::CharacterCreated(entity),
-                    SpawnTemplate::Monster { .. } | SpawnTemplate::WorldItem(_) => {
-                        CommandOutcome::Applied
-                    }
-                })
-            }
+            DebugCommand::Spawn { template } => Self::spawn(engine_state, template),
 
             DebugCommand::Damage {
                 entity,
@@ -566,6 +549,26 @@ impl DebugCommand {
                 Ok(CommandOutcome::Applied)
             }
         }
+    }
+
+    fn spawn(
+        engine_state: &mut EngineState,
+        template: SpawnTemplate,
+    ) -> Result<CommandOutcome, DebugCommandError> {
+        let entity = template
+            .spawn(engine_state, None)
+            .map_err(DebugCommandError::SpawnFailed)?;
+
+        // Several copies of one creature are much easier to tell apart in
+        // the log when their names differ
+        if let Ok(mut name) = engine_state.world.get::<&mut Name>(entity) {
+            *name = Name::new(format!("{} ({:?})", name.as_str(), entity));
+        }
+
+        Ok(match template {
+            SpawnTemplate::Character { .. } => CommandOutcome::CharacterCreated(entity),
+            SpawnTemplate::Monster { .. } | SpawnTemplate::WorldItem(_) => CommandOutcome::Applied,
+        })
     }
 }
 
