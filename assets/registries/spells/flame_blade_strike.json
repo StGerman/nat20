@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::spell.flame_blade_strike",
+    "description": "Until Flame Blade ends, you can take a Magic action to make a melee spell attack with the fiery blade. On a hit, the target takes Fire damage equal to 3d6 plus your spellcasting ability modifier.",
+    "summary": "Strike with the blade of fire: a melee spell attack that deals fire damage.",
+    "_comment": "Not the SRD's own spell: the strike of Flame Blade, offered by effect.spell.flame_blade while the blade burns, at the level the spell was cast.",
+    "base_level": 2,
+    "school": "evocation",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "spell_attack_roll"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + spell_level)d6 + spellcasting_modifier;fire"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,69 @@
+{
+    "id": "nat20_core::variant.heat_metal.weapon",
+    "description": "You heat the metal weapon in its hand, or its armor when it holds none.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "damage": "(spell_level)d8;fire"
+                    },
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.heat_metal.weapon",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "script": "nat20_core::script.spell.heat_metal"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        },
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.heat_metal.control",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.heat_metal.just_cast",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

@@ -191,6 +191,8 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     debug!("Ending turn for entity {:?}", entity);
     // A swallower's turn end hurts what it has swallowed
     crate::components::effects::swallow::on_turn_end(engine_state, entity);
+    // Acid Arrow's later damage
+    systems::enchantments::on_turn_end(engine_state, entity);
 }
 
 pub fn start_rest(

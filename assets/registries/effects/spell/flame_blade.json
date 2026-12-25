@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.spell.flame_blade",
+    "kind": "buff",
+    "description": "A blade of fire burns in your hand: Bright Light in a 10-foot radius and Dim Light for an additional 10 feet. You can take an action to strike with it.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 10,
+                "dim_feet": 10
+            }
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::spell.flame_blade_strike",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "stacking_policy": "replace"
+}

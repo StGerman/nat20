@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.spell.dragons_breath.lightning",
+    "kind": "buff",
+    "description": "You can take an action to exhale a 15-foot cone of Lightning damage.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.dragons_breath_lightning",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "stacking_policy": "replace"
+}

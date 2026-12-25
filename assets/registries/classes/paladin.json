@@ -109,9 +109,14 @@
             "nat20_core::spell.divine_smite",
             "nat20_core::spell.heroism",
             "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.magic_weapon",
+            "nat20_core::spell.prayer_of_healing",
             "nat20_core::spell.protection_from_evil_and_good",
+            "nat20_core::spell.protection_from_poison",
             "nat20_core::spell.searing_smite",
-            "nat20_core::spell.shield_of_faith"
+            "nat20_core::spell.shield_of_faith",
+            "nat20_core::spell.shining_smite",
+            "nat20_core::spell.warding_bond"
         ]
     },
     "effects_by_level": {

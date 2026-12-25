@@ -1367,7 +1367,9 @@
                 "sees_actor",
                 "world_items",
                 "seen_by_actor",
-                "unarmored"
+                "unarmored",
+                "bears_metal",
+                "holds_nonmagical_weapon"
             ]
         },
         "EventKindTag": {

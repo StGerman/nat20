@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.spell.heat_metal.control",
+    "kind": "buff",
+    "description": "You keep metal red-hot: on a later turn you can take a Bonus Action to burn whoever holds or wears it.",
+    "actions": [
+        {
+            "id": "nat20_core::spell.heat_metal_again",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "stacking_policy": "replace"
+}

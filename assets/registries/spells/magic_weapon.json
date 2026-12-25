@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::spell.magic_weapon",
+    "description": "You touch a nonmagical weapon. Until the spell ends, that weapon becomes a magic weapon with a +1 bonus to attack rolls and damage rolls. The spell ends early if you cast it again. Using a Higher-Level Spell Slot: the bonus increases to +2 with a level 3-5 spell slot. The bonus increases to +3 with a level 6+ spell slot.",
+    "summary": "Touch a creature's nonmagical weapon: for 1 hour it has +1 to attack and damage rolls, +2 with a slot of level 3. It ends if the weapon is let go or you cast it again.",
+    "_comment": "The weapon is one a creature has in hand, and the enchantment goes with the creature: it ends when the weapon is let go. The bonus is core's systems/enchanted_items.rs.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.magic_weapon.melee",
+                "nat20_core::variant.magic_weapon.ranged"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "holds_nonmagical_weapon"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

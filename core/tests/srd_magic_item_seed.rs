@@ -617,6 +617,13 @@ fn adamantine_armor_turns_a_critical_hit_into_a_normal_hit() {
 const NOT_A_SPELL: &[&str] = &[
     "armor_of_shadows",
     "chromatic_orb_leap",
+    "dragons_breath_acid",
+    "dragons_breath_cold",
+    "dragons_breath_fire",
+    "dragons_breath_lightning",
+    "dragons_breath_poison",
+    "flame_blade_strike",
+    "heat_metal_again",
     "fiendish_vigor",
     "hex_reapply",
     "hunters_mark_move",

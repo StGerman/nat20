@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.calm_emotions.indifferent",
+    "kind": "debuff",
+    "description": "Your emotions are calm: you are Indifferent about those you were hostile toward, until you take damage or see an ally of yours take it.",
+    "stacking_policy": "replace"
+}

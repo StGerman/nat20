@@ -597,6 +597,10 @@ pub enum EntityFilter {
     /// A creature that wears no armor (Mage Armor: "a willing creature who isn't wearing
     /// armor"); clothes are none
     Unarmored,
+    /// A creature that holds a metal weapon or wears metal armor (Heat Metal)
+    BearsMetal,
+    /// A creature that holds a weapon that isn't magical (Magic Weapon)
+    HoldsNonmagicalWeapon,
 }
 
 impl EntityFilter {
@@ -671,6 +675,10 @@ impl EntityFilter {
             }
 
             EntityFilter::Unarmored => systems::loadout::is_unarmored(world, entity),
+            EntityFilter::BearsMetal => systems::enchanted_items::bears_metal(world, entity),
+            EntityFilter::HoldsNonmagicalWeapon => {
+                systems::enchanted_items::holds_nonmagical_weapon(world, entity)
+            }
 
             EntityFilter::HeldByWeb => crate::components::effects::web::holds(world, entity),
 

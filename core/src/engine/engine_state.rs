@@ -411,6 +411,8 @@ impl EngineState {
         systems::invisible::on_event(self, &event);
         // Shillelagh ends once its weapon is let go
         systems::cantrips::on_event(self, &event);
+        // Magic Weapon ends with its weapon let go, and so does the metal's heat
+        systems::enchanted_items::on_event(self, &event);
         // A grapple ends once its grappler can't hold on (Incapacitated, at 0 Hit
         // Points, dead, gone) or is out of its range, whatever event did that
         systems::grapple::end_broken_grapples(self);
@@ -418,6 +420,8 @@ impl EngineState {
         systems::frightened::end_orphaned(self);
         // And a Charmed condition whose charmer is
         systems::charmed::end_orphaned(self);
+        // A Warding Bond ends when its caster is down or the two are too far apart
+        systems::warding_bond::settle(self);
         // A creature at 0 Hit Points has the Unconscious condition, and one up
         // again no longer has it
         systems::unconscious::settle(self);
@@ -737,12 +741,15 @@ impl EngineState {
                         }
                     }
                 };
+                // A hit may strike one of Mirror Image's duplicates instead
+                let result = systems::mirror_image::divert(self, actor.id(), result, &dc)
+                    .unwrap_or_else(|| result.clone());
 
                 self.process_event_scoped(
                     self.scope_id_for_entity(actor.id()),
                     Event::new(EventKind::D20CheckResolved {
                         actor: actor.clone(),
-                        result: result.clone(),
+                        result,
                         dc,
                     })
                     .as_response_to(event.id)

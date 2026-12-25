@@ -812,6 +812,12 @@ impl ActionConditionResolution {
         )
     }
 
+    /// Whether the attack hit something else in its target's place (Mirror Image)
+    pub fn is_diverted(&self) -> bool {
+        matches!(self, ActionConditionResolution::Conditional { result, .. }
+            if result.diverted.is_some())
+    }
+
     pub fn is_saving_throw(&self) -> bool {
         matches!(
             self,

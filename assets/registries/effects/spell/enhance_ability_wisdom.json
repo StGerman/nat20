@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.spell.enhance_ability.wisdom",
+    "kind": "buff",
+    "description": "You have Advantage on Wisdom checks.",
+    "modifiers": [
+        {
+            "skill": "animal_handling advantage"
+        },
+        {
+            "skill": "insight advantage"
+        },
+        {
+            "skill": "medicine advantage"
+        },
+        {
+            "skill": "perception advantage"
+        },
+        {
+            "skill": "survival advantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

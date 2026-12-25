@@ -404,6 +404,7 @@ impl D20Check {
             rerolled: Vec::new(),
             raised_from: None,
             selected_roll,
+            diverted: None,
             outcome,
             crit_threshold,
             modifier_result,
@@ -678,6 +679,11 @@ pub struct D20CheckResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub raised_from: Option<u8>,
     pub selected_roll: u8,
+    /// The d6s of an attack roll that hit something else in its target's place, one of
+    /// Mirror Image's duplicates: the attack counts as a miss, and nothing of a miss's
+    /// (half damage, Graze) touches the target ([`crate::systems::mirror_image`])
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diverted: Option<Vec<u8>>,
     pub outcome: Option<D20CheckOutcome>,
     pub crit_threshold: u8,
     pub modifier_result: ModifierResult,

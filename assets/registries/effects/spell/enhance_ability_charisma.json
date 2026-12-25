@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.enhance_ability.charisma",
+    "kind": "buff",
+    "description": "You have Advantage on Charisma checks.",
+    "modifiers": [
+        {
+            "skill": "deception advantage"
+        },
+        {
+            "skill": "intimidation advantage"
+        },
+        {
+            "skill": "performance advantage"
+        },
+        {
+            "skill": "persuasion advantage"
+        }
+    ],
+    "stacking_policy": "replace"
+}

@@ -6,6 +6,7 @@ use tracing::{debug, error};
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
+        actions::action::ActionSpellContext,
         class::{
             ClassAndSubclass, SpellAccessModel, SpellReplacementModel, SpellcastingProgression,
             SpellcastingRules,
@@ -395,6 +396,29 @@ pub fn known_spell_ability(world: &World, entity: Entity, spell: &SpellId) -> Op
         })
         .filter_map(|(_, source)| spellbook.casting_ability(world, entity, source))
         .max_by_key(|ability| (scores.ability_modifier(ability).total(), *ability))
+}
+
+/// The spell behind a step of it that an effect on `entity` grants (`source`), and who cast
+/// it: `None` for any other source, and when the caster is gone
+pub fn cast_behind(
+    world: &World,
+    entity: Entity,
+    source: &SpellSource,
+) -> Option<(Entity, ActionSpellContext)> {
+    let SpellSource::Granted {
+        source: GrantedSpellSource::Effect(effect),
+        ..
+    } = source
+    else {
+        return None;
+    };
+    let manager = world.get::<&EffectManager>(entity).ok()?;
+    manager
+        .values()
+        .filter(|instance| instance.effect_id == *effect)
+        .find_map(|instance| Some((instance.applier(world)?, instance.spell.clone()?)))
+        // A step of a step would look for itself
+        .filter(|(caster, spell)| *caster != entity || spell.source != *source)
 }
 
 /// The ability of the spell that laid `effect` on the creature, when it knows that spell
