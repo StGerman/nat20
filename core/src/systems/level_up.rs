@@ -196,6 +196,22 @@ impl LevelUpSession {
 
         self.pending_prompts.sort_by_key(|p| p.priority());
 
+        // A choice offers only the feats the creature can take now: their prerequisites
+        // met, and none it holds unless it repeats (an Eldritch Invocation of level 2 is
+        // not offered at level 1, nor one chosen at a lower level)
+        for prompt in self.pending_prompts.iter_mut() {
+            if let LevelUpPrompt::Choice(spec) = prompt {
+                let world = &engine_state.world;
+                let character = self.character;
+                spec.options.retain(|item| match item {
+                    ChoiceItem::Feat(feat_id) => {
+                        systems::feats::can_acquire_feat(world, character, feat_id).is_ok()
+                    }
+                    _ => true,
+                });
+            }
+        }
+
         // An Expertise prompt offers the skills the creature is proficient in now,
         // which the decisions before it may have changed
         let current = expertise_skills(&engine_state.world, self.character);

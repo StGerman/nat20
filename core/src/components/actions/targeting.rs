@@ -11,7 +11,7 @@ use uom::{
     Conversion,
     si::{
         f32::{Angle, Length, Velocity},
-        length::{Unit, meter},
+        length::{Unit, foot, meter},
     },
 };
 
@@ -912,6 +912,15 @@ impl TargetingRange {
         TargetingRange {
             normal: self.normal * factor,
             max: self.max * factor,
+        }
+    }
+
+    /// The range `feet` farther, normal and long alike, e.g. Eldritch Spear's
+    pub fn plus_feet(&self, feet: f32) -> Self {
+        let extra = Self::length_to_mm(Length::new::<foot>(feet));
+        TargetingRange {
+            normal: self.normal + extra,
+            max: self.max + extra,
         }
     }
 

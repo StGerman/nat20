@@ -80,20 +80,45 @@ pub fn darkvision_feet(engine_state: &EngineState, entity: Entity) -> u32 {
         .map_or(0, |darkvision| darkvision.range_feet())
 }
 
-/// The light at `target` as `viewer` sees it, Darkvision included
+/// How far the creature sees normally in Dim Light and Darkness (Devil's Sight), 0 with no
+/// such sight
+pub fn sees_in_darkness_feet(engine_state: &EngineState, entity: Entity) -> u32 {
+    engine_state
+        .world
+        .get::<&EffectManager>(entity)
+        .map_or(0, |manager| {
+            manager
+                .values()
+                .map(|instance| instance.effect().sees_in_darkness_feet)
+                .max()
+                .unwrap_or(0)
+        })
+}
+
+/// Whether `target` is within `feet` of `viewer` (the viewer itself always is)
+fn within(engine_state: &EngineState, viewer: Entity, target: Entity, feet: u32) -> bool {
+    viewer == target
+        || systems::geometry::distance_between_entities(&engine_state.world, viewer, target)
+            .is_some_and(|distance| distance.get::<foot>() <= feet as f32)
+}
+
+/// The light at `target` as `viewer` sees it, Darkvision and Devil's Sight included
 pub fn light_seen(engine_state: &EngineState, viewer: Entity, target: Entity) -> LightLevel {
     let light = light_on(engine_state, target);
+    // "You can see normally in Dim Light and Darkness ... within 120 feet of yourself"
+    let devils_sight = sees_in_darkness_feet(engine_state, viewer);
+    if light < LightLevel::Bright
+        && devils_sight > 0
+        && within(engine_state, viewer, target, devils_sight)
+    {
+        return LightLevel::Bright;
+    }
     let darkvision = darkvision_feet(engine_state, viewer);
-    if light < LightLevel::Bright && darkvision > 0 {
-        let within = if viewer == target {
-            true
-        } else {
-            systems::geometry::distance_between_entities(&engine_state.world, viewer, target)
-                .is_some_and(|distance| distance.get::<foot>() <= darkvision as f32)
-        };
-        if within {
-            return light.one_step_brighter();
-        }
+    if light < LightLevel::Bright
+        && darkvision > 0
+        && within(engine_state, viewer, target, darkvision)
+    {
+        return light.one_step_brighter();
     }
     light
 }

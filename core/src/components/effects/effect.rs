@@ -144,6 +144,9 @@ pub struct Effect {
     /// The creature sees what has the Invisible condition as if it were visible
     /// ([`crate::systems::vision::can_see`])
     pub sees_invisible: bool,
+    /// The creature sees normally in Dim Light and Darkness within this many feet of
+    /// itself, 0 for no such sight (Devil's Sight; [`crate::systems::vision::light_seen`])
+    pub sees_in_darkness_feet: u32,
 
     /// A die the creature holds, given by another, to add to one failed D20 Test of
     /// its own; the effect ends when it is rolled ([`crate::systems::held_die`])
@@ -245,6 +248,7 @@ impl Effect {
             lasts_until_ended: false,
             ends_on_attack_damage_or_spell: false,
             sees_invisible: false,
+            sees_in_darkness_feet: 0,
             held_die: None,
             swallow: None,
             bars_applier: None,

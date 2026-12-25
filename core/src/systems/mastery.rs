@@ -319,7 +319,7 @@ pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
 
 /// "you can push the creature up to 10 feet straight away from yourself if it is Large or
 /// smaller": the full 10 feet
-fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData) {
+pub fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData) {
     let too_big = engine_state
         .world
         .get::<&CreatureSize>(target)

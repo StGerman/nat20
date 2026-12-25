@@ -29,7 +29,11 @@ SPELLS = ROOT / "assets/registries/spells"
 OUT = ROOT / "assets/registries/items/scrolls"
 
 # Spell files that are a step of another spell, not a spell a scroll can bear
-NOT_A_SPELL = {"nat20_core::spell.hex_reapply", "nat20_core::spell.hunters_mark_move"}
+NOT_A_SPELL = {
+    "nat20_core::spell.fiendish_vigor",
+    "nat20_core::spell.hex_reapply",
+    "nat20_core::spell.hunters_mark_move",
+}
 
 # Level: (cost, save DC, attack bonus, rarity), from the SRD's Spell Scroll
 # table, Adventuring Gear and Scribing Spell Scrolls

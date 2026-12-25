@@ -1,6 +1,7 @@
 {
     "_comment": "Every SRD spell of levels 0 to 2 that core has no file for, with the box that will bring it (rule S3). `new-trades` rows land in this box's spell batches; a row leaves this map in the pull request that lands its spell, and a row moves to another box only in a pull request of its own. `not_srd` lists core's spells of levels 0 to 2 that are not the SRD's.",
     "not_srd": [
+        "fiendish_vigor",
         "hex_reapply",
         "hunters_mark_move"
     ],

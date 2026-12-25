@@ -52,6 +52,22 @@ pub mod creatures {
             )
         }
 
+        /// Eldritch Invocations, by their names after `feat.warlock.invocation.`
+        pub fn invocations<const N: usize>(names: [&str; N]) -> LevelUpDecision {
+            LevelUpDecision::from_choice(
+                "choice.warlock.eldritch_invocations",
+                names
+                    .iter()
+                    .map(|name| {
+                        ChoiceItem::Feat(FeatId::new(
+                            "nat20_core",
+                            format!("feat.warlock.invocation.{name}"),
+                        ))
+                    })
+                    .collect(),
+            )
+        }
+
         /// Magic Initiate's level 1 spell from `list`
         pub fn magic_initiate_level_1(list: &str, spell: &str) -> LevelUpDecision {
             LevelUpDecision::single_choice_with_id(
@@ -1135,6 +1151,7 @@ pub mod creatures {
                         ],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    invocations(["eldritch_mind"]),
                     // Level 2
                     LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                         "nat20_core",
@@ -1147,6 +1164,7 @@ pub mod creatures {
                         vec![SpellId::new("nat20_core", "spell.hex")],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
+                    invocations(["devils_sight", "fiendish_vigor"]),
                     // Level 3
                     LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                         "nat20_core",

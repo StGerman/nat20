@@ -234,7 +234,104 @@
             }
         ]
     },
-    "prompts_by_level": {},
+    "prompts_by_level": {
+        "1": [
+            {
+                "choice": {
+                    "id": "choice.warlock.eldritch_invocations",
+                    "label": "Eldritch Invocations",
+                    "options": [
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.devils_sight"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_mind"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_spear.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_spear.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.fiendish_vigor"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.poison_spray"
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            }
+        ],
+        "2": [
+            {
+                "choice": {
+                    "id": "choice.warlock.eldritch_invocations",
+                    "label": "Eldritch Invocations",
+                    "options": [
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.devils_sight"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_mind"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_spear.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.eldritch_spear.poison_spray"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.fiendish_vigor"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.eldritch_blast"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.repelling_blast.poison_spray"
+                        }
+                    ],
+                    "picks": 2,
+                    "allow_duplicates": false
+                }
+            }
+        ]
+    },
     "actions_by_level": {
         "2": [
             "nat20_core::action.warlock.magical_cunning"

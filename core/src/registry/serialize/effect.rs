@@ -285,6 +285,11 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::can_see`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sees_invisible: bool,
+    /// Within this many feet of itself the creature sees normally in Dim Light and
+    /// Darkness, magical or not (the Warlock's Devil's Sight); see
+    /// [`crate::systems::vision::light_seen`]
+    #[serde(default, skip_serializing_if = "is_zero_feet")]
+    pub sees_in_darkness_feet: u32,
     /// A die the creature holds, given by another, to add to one failed D20 Test of
     /// its own (Bardic Inspiration: "Once within the next hour when the creature
     /// fails a D20 Test, the creature can roll the Bardic Inspiration die and add
@@ -366,6 +371,10 @@ pub struct EffectDefinition {
     /// creature has the effect
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub second_failure: Option<EffectId>,
+}
+
+fn is_zero_feet(value: &u32) -> bool {
+    *value == 0
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -755,6 +764,7 @@ impl From<EffectDefinition> for Effect {
             effect.lasts_until_ended = definition.lasts_until_ended;
             effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
             effect.sees_invisible = definition.sees_invisible;
+            effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
             effect.held_die = definition.held_die;
             effect.swallow = definition.swallow.clone();
             effect.bars_applier = definition.bars_applier.clone();

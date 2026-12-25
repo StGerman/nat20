@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.repelling_blast.poison_spray",
+    "kind": "buff",
+    "description": "When you hit a Large or smaller creature with Poison Spray, you can push the creature up to 10 feet straight away from you.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}

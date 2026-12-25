@@ -2,7 +2,7 @@
     "source": "warlock",
     "columns": {
         "Eldritch Invocations": {
-            "dropped": "new-trades"
+            "choice": "choice.warlock.eldritch_invocations"
         }
     },
     "entries": {
@@ -11,11 +11,15 @@
         "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
         "Magical Cunning": "nat20_core::action.warlock.magical_cunning",
         "Dark One's Blessing": "nat20_core::effect.warlock.fiend.dark_ones_blessing",
-        "Fiend Spells": "nat20_core::subclass.warlock.fiend_patron"
+        "Fiend Spells": "nat20_core::subclass.warlock.fiend_patron",
+        "Eldritch Invocations": "choice.warlock.eldritch_invocations"
     },
     "told": {},
     "dropped": {
-        "Eldritch Invocations": "new-trades",
-        "Fiend Spells / Suggestion": "new-trades"
+        "Fiend Spells / Suggestion": "new-trades",
+        "Eldritch Invocations / Armor of Shadows, Mask of Many Faces and Misty Visions": "new-trades",
+        "Eldritch Invocations / Pact of the Blade and Pact of the Tome": "new-trades",
+        "Eldritch Invocations / Pact of the Chain": "summons",
+        "Eldritch Invocations / Otherworldly Leap": "climb-and-jump"
     }
 }

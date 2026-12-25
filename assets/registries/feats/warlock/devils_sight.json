@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.devils_sight",
+    "description": "You can see normally in Dim Light and Darkness, both magical and nonmagical, within 120 feet of yourself.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind so that only the Warlock's Invocations choice offers it.",
+    "prerequisite": {
+        "class": "nat20_core::class.warlock",
+        "class_level": 2
+    },
+    "effects": [
+        "nat20_core::effect.warlock.invocation.devils_sight"
+    ]
+}

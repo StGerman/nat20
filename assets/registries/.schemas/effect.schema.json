@@ -387,6 +387,12 @@
                 }
             ]
         },
+        "sees_in_darkness_feet": {
+            "description": "Within this many feet of itself the creature sees normally in Dim Light and\nDarkness, magical or not (the Warlock's Devil's Sight); see\n[`crate::systems::vision::light_seen`]",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+        },
         "sees_invisible": {
             "description": "The creature sees creatures and objects that have the Invisible condition\nas if they were visible (See Invisibility); see\n[`crate::systems::vision::can_see`]",
             "type": "boolean"

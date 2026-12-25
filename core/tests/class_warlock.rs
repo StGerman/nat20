@@ -4,16 +4,28 @@ use nat20_core::{
         damage::{AttackSource, DamageComponent, DamageType},
         dice::{DiceSet, DieSize},
         health::hit_points::HitPoints,
-        id::{EffectId, ResourceId},
+        id::{ClassId, EffectId, FeatId, ResourceId},
         items::equipment::weapon::WeaponKind,
+        level_up::{ChoiceItem, LevelUpPrompt},
         modifier::{ModifierMap, ModifierSource},
         resource::{ResourceAmount, ResourceMap},
+        saving_throw::SavingThrowKind,
         skill::Skill,
+        vision::LightLevel,
     },
-    systems::{self, time::RestKind},
+    registry::registry::FeatsRegistry,
+    systems::{
+        self,
+        level_up::{LevelUpDecision, LevelUpSession},
+        time::RestKind,
+    },
     test_utils::scenario::{Operator, Scenario},
 };
 use rstest::rstest;
+use uom::si::{
+    f32::Length,
+    length::{foot, meter},
+};
 
 #[rstest]
 #[case(1, 1)]
@@ -421,4 +433,315 @@ fn dark_ones_blessing_never_from_a_friend_dropped_beside_her() {
         .spawn();
     scenario.probe("fighter").kill();
     assert_eq!(temporary_hit_points(&scenario, "warlock"), 0);
+}
+
+// -- Eldritch Invocations --
+
+const INVOCATIONS: &str = "choice.warlock.eldritch_invocations";
+
+fn invocation(name: &str) -> String {
+    format!("effect.warlock.invocation.{name}")
+}
+
+/// The invocations a level-up of the `warlock` offers once her class is chosen, by their names
+/// after `feat.warlock.invocation.`
+fn offered(scenario: &mut Scenario, choice: &str) -> Vec<String> {
+    let warlock = scenario.entity("warlock");
+    let mut session = LevelUpSession::new(&scenario.engine_state.world, warlock);
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+                "nat20_core",
+                "class.warlock",
+            ))),
+        )
+        .unwrap();
+    pending_feats(&session, choice)
+}
+
+fn pending_feats(session: &LevelUpSession, choice: &str) -> Vec<String> {
+    session
+        .pending_prompts()
+        .iter()
+        .find_map(|prompt| match prompt {
+            LevelUpPrompt::Choice(spec) if spec.id == choice => Some(spec),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no {choice} pending"))
+        .options
+        .iter()
+        .map(|item| match item {
+            ChoiceItem::Feat(id) => id
+                .id()
+                .trim_start_matches("feat.warlock.invocation.")
+                .to_string(),
+            other => panic!("not a feat: {other:?}"),
+        })
+        .collect()
+}
+
+#[test]
+fn a_warlock_has_one_invocation_at_level_1_and_three_at_level_2() {
+    let mut scenario = warlock_and_goblin(1, 9.0);
+    scenario
+        .probe("warlock")
+        .assert_effect(invocation("eldritch_mind").as_str())
+        .assert_no_effect(invocation("devils_sight").as_str());
+
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario
+        .probe("warlock")
+        .assert_effect(invocation("eldritch_mind").as_str())
+        .assert_effect(invocation("devils_sight").as_str())
+        .assert_effect(invocation("fiendish_vigor").as_str());
+}
+
+#[test]
+fn a_level_up_offers_only_the_invocations_she_qualifies_for() {
+    // Level 1 to 2: she knows Eldritch Blast and Poison Spray, not Chill Touch, and holds
+    // Eldritch Mind
+    let mut scenario = warlock_and_goblin(1, 9.0);
+    let options = offered(&mut scenario, INVOCATIONS);
+    for name in [
+        "agonizing_blast.eldritch_blast",
+        "agonizing_blast.poison_spray",
+        "devils_sight",
+        "eldritch_spear.eldritch_blast",
+        "eldritch_spear.poison_spray",
+        "fiendish_vigor",
+        "lessons_of_the_first_ones",
+        "repelling_blast.eldritch_blast",
+        "repelling_blast.poison_spray",
+    ] {
+        assert!(options.contains(&name.to_string()), "{name}: {options:?}");
+    }
+    for name in [
+        "agonizing_blast.chill_touch",
+        "repelling_blast.chill_touch",
+        "eldritch_mind",
+    ] {
+        assert!(!options.contains(&name.to_string()), "{name}: {options:?}");
+    }
+
+    // At level 1 an invocation of level 2 is not hers to take
+    let scenario = warlock_and_goblin(1, 9.0);
+    let feat = |name: &str| {
+        FeatsRegistry::get(&FeatId::new(
+            "nat20_core",
+            format!("feat.warlock.invocation.{name}"),
+        ))
+        .unwrap()
+    };
+    let world = &scenario.engine_state.world;
+    let hero = scenario.entity("warlock");
+    assert!(!feat("agonizing_blast.eldritch_blast").meets_prerequisite(world, hero));
+    assert!(!feat("devils_sight").meets_prerequisite(world, hero));
+    assert!(feat("eldritch_mind").meets_prerequisite(world, hero));
+}
+
+#[test]
+fn lessons_of_the_first_ones_offers_an_origin_feat_she_lacks() {
+    let mut scenario = warlock_and_goblin(1, 9.0);
+    let warlock = scenario.entity("warlock");
+    let mut session = LevelUpSession::new(&scenario.engine_state.world, warlock);
+    for decision in [
+        LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+            "nat20_core",
+            "class.warlock",
+        ))),
+        LevelUpDecision::from_choice(
+            INVOCATIONS,
+            ["lessons_of_the_first_ones", "devils_sight"]
+                .iter()
+                .map(|name| {
+                    ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        format!("feat.warlock.invocation.{name}"),
+                    ))
+                })
+                .collect(),
+        ),
+    ] {
+        session
+            .advance(&mut scenario.engine_state, &decision)
+            .unwrap();
+    }
+    let options: Vec<String> = session
+        .pending_prompts()
+        .iter()
+        .find_map(|prompt| match prompt {
+            LevelUpPrompt::Choice(spec)
+                if spec.id == "choice.warlock.lessons_of_the_first_ones" =>
+            {
+                Some(spec)
+            }
+            _ => None,
+        })
+        .expect("the Origin feat is asked")
+        .options
+        .iter()
+        .map(|item| match item {
+            ChoiceItem::Feat(id) => id.id().to_string(),
+            other => panic!("not a feat: {other:?}"),
+        })
+        .collect();
+    // Her Acolyte's Magic Initiate is hers already
+    assert!(options.contains(&"feat.alert".to_string()), "{options:?}");
+    assert!(
+        !options.contains(&"feat.magic_initiate.cleric".to_string()),
+        "{options:?}"
+    );
+}
+
+#[test]
+fn agonizing_blast_adds_charisma_to_the_cantrips_damage() {
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario
+        .probe("warlock")
+        .apply_effect(invocation("agonizing_blast.eldritch_blast").as_str());
+    scenario
+        .probe("warlock")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Spell),
+            D20CheckOutcome::Success,
+        )
+        .act("action.eldritch_blast")
+        .target_entity("goblin")
+        .perform();
+    scenario
+        .event_filter()
+        .actor("warlock")
+        .damage_roll(DamageComponent::new(
+            ModifierMap::from(
+                ModifierSource::Effect(EffectId::new(
+                    "nat20_core",
+                    invocation("agonizing_blast.eldritch_blast"),
+                )),
+                3,
+            ),
+            DamageType::Force,
+        ))
+        .assert_event_count(1);
+}
+
+#[test]
+fn eldritch_spear_carries_the_cantrip_30_feet_a_warlock_level_farther() {
+    // 50 metres, about 164 feet: past Eldritch Blast's 120, within 120 + 60
+    let mut scenario = warlock_and_goblin(2, 50.0);
+    let goblin = scenario.target("goblin");
+    assert!(
+        scenario
+            .probe("warlock")
+            .usable_on("action.eldritch_blast", goblin.clone())
+            .is_err()
+    );
+    scenario
+        .probe("warlock")
+        .apply_effect(invocation("eldritch_spear.eldritch_blast").as_str());
+    assert!(
+        scenario
+            .probe("warlock")
+            .usable_on("action.eldritch_blast", goblin.clone())
+            .is_ok()
+    );
+    // Poison Spray's Spear is another invocation
+    assert!(
+        scenario
+            .probe("warlock")
+            .usable_on("action.poison_spray", goblin)
+            .is_err()
+    );
+}
+
+#[test]
+fn repelling_blast_pushes_a_creature_hit_10_feet_away() {
+    // Where the ogre stands after the Warlock's hit, with the invocation or without
+    let after_hit = |repelling: bool| {
+        let mut scenario = Scenario::new();
+        scenario
+            .spawn_hero("warlock", "hero.warlock")
+            .level(2)
+            .faction("faction.players")
+            .spawn();
+        // Large, and with Hit Points to take the blast
+        scenario
+            .spawn_monster("ogre", "monster.ogre")
+            .position([3.0, 0.0, 0.0], false)
+            .spawn();
+        if repelling {
+            scenario
+                .probe("warlock")
+                .apply_effect(invocation("repelling_blast.eldritch_blast").as_str());
+        }
+        let start = scenario.probe("ogre").position();
+        scenario
+            .probe("warlock")
+            .d20_force_outcome(
+                D20CheckKind::AttackRoll(AttackSource::Spell),
+                D20CheckOutcome::Success,
+            )
+            .act("action.eldritch_blast")
+            .target_entity("ogre")
+            .perform();
+        (scenario, start)
+    };
+    let (mut scenario, start) = after_hit(false);
+    scenario
+        .probe("ogre")
+        .assert_position(start, Length::new::<foot>(0.1));
+    let (mut scenario, start) = after_hit(true);
+    let end = start + parry3d::na::Vector3::x() * Length::new::<foot>(10.0).get::<meter>();
+    scenario
+        .probe("ogre")
+        .assert_position(end, Length::new::<foot>(0.1));
+}
+
+#[test]
+fn eldritch_mind_gives_advantage_on_the_save_to_keep_concentration() {
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario
+        .probe("warlock")
+        .act("action.hex")
+        .variant("variant.hex.strength")
+        .target_entity("goblin")
+        .perform();
+    scenario.probe("warlock").damage(2, DamageType::Fire);
+    scenario
+        .event_filter()
+        .actor("warlock")
+        .d20_advantage(
+            D20CheckKind::SavingThrow(SavingThrowKind::Concentration),
+            ModifierSource::Effect(EffectId::new("nat20_core", invocation("eldritch_mind"))),
+            AdvantageType::Advantage,
+        )
+        .assert_event_count(1);
+}
+
+#[test]
+fn devils_sight_sees_in_darkness_within_120_feet() {
+    let sees = |level: u8, metres: f32| {
+        let mut scenario = warlock_and_goblin(level, metres);
+        scenario.engine_state.ambient_light = LightLevel::Darkness;
+        let (warlock, goblin) = (scenario.entity("warlock"), scenario.entity("goblin"));
+        systems::vision::can_see(&scenario.engine_state, warlock, goblin)
+    };
+    // About 82 feet off: past her Dragonborn Darkvision's 60, within Devil's Sight's 120
+    assert!(sees(2, 25.0));
+    assert!(!sees(1, 25.0));
+    // About 164 feet off, past both
+    assert!(!sees(2, 50.0));
+}
+
+#[test]
+fn fiendish_vigor_casts_false_life_at_its_highest_without_a_slot() {
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario
+        .probe("warlock")
+        .act("action.fiendish_vigor")
+        .perform();
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 12);
+    scenario
+        .probe("warlock")
+        .assert_resource_tiered(PACT, 1, Operator::Equal(2));
 }

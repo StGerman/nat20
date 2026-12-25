@@ -1031,6 +1031,7 @@ pub fn targeting_context(
     let action = get_action(action_id).unwrap();
     let mut targeting = action.targeting()(world, entity, context);
     systems::metamagic::targeting(world, entity, action, context, &mut targeting);
+    systems::invocations::targeting(world, entity, context, &mut targeting);
     targeting
 }
 

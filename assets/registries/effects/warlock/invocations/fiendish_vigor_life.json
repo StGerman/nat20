@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.fiendish_vigor_life",
+    "kind": "buff",
+    "description": "You've bolstered yourself with a necromantic facsimile of life: the highest Temporary Hit Points False Life gives, for the duration.",
+    "modifiers": [
+        {
+            "temporary_hit_points": "12"
+        }
+    ]
+}

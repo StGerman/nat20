@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.eldritch_mind",
+    "description": "You have Advantage on Constitution saving throws that you make to maintain Concentration.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind so that only the Warlock's Invocations choice offers it.",
+    "effects": [
+        "nat20_core::effect.warlock.invocation.eldritch_mind"
+    ]
+}

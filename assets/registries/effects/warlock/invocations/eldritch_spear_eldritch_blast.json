@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.eldritch_spear.eldritch_blast",
+    "kind": "buff",
+    "description": "When you cast Eldritch Blast, its range increases by a number of feet equal to 30 times your Warlock level.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}

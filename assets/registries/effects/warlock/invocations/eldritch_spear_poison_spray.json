@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.eldritch_spear.poison_spray",
+    "kind": "buff",
+    "description": "When you cast Poison Spray, its range increases by a number of feet equal to 30 times your Warlock level.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}
