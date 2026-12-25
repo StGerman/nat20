@@ -10,6 +10,7 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::action::ActionContext,
+        id::ClassId,
         level::CharacterLevels,
         spells::spellbook::Spellbook,
     },
@@ -40,6 +41,22 @@ fn spellcasting_modifier(world: &World, entity: Entity, context: &ActionContext)
                 .total()
         })
 }
+
+/// The SRD 5.2.1 classes
+const SRD_CLASSES: [&str; 12] = [
+    "barbarian",
+    "bard",
+    "cleric",
+    "druid",
+    "fighter",
+    "monk",
+    "paladin",
+    "ranger",
+    "rogue",
+    "sorcerer",
+    "warlock",
+    "wizard",
+];
 
 pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
     let mut map = HashMap::from([
@@ -79,7 +96,16 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
         ),
     ]);
 
-    let classes = ClassesRegistry::keys();
+    let mut classes: Vec<ClassId> = ClassesRegistry::keys().cloned().collect();
+    // Every SRD class has its level variable, the ones core has no class for yet
+    // too (0 for every creature until it has), so a feature can be written before
+    // its class lands, e.g. Wild Shape's `class.druid.level`
+    for name in SRD_CLASSES {
+        let class_id = ClassId::new("nat20_core", format!("class.{name}"));
+        if !classes.contains(&class_id) {
+            classes.push(class_id);
+        }
+    }
 
     for class_id in classes {
         // TODO: Consider if namespace should be included in variable name
@@ -88,7 +114,7 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
             variable_name,
             Arc::new(
                 move |world: &World, entity: Entity, _context: &ActionContext| {
-                    systems::class::class_level(world, entity, class_id) as i32
+                    systems::class::class_level(world, entity, &class_id) as i32
                 },
             ) as Arc<VariableFunction>,
         );

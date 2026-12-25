@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::resource.druid.wild_shape",
+    "kind": "flat",
+    "recharge": "long_rest",
+    "partial_recharge": [
+        {
+            "on": "short_rest",
+            "uses": 1
+        }
+    ]
+}

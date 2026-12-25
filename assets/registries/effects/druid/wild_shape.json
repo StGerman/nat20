@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.druid.wild_shape",
+    "kind": "buff",
+    "description": "You are in a Beast's form. You gain a number of Temporary Hit Points equal to your Druid level. You can't cast spells, but shape-shifting doesn't break your Concentration or otherwise interfere with a spell you've already cast. You can leave the form early as a Bonus Action.",
+    "modifiers": [
+        {
+            "temporary_hit_points": "class.druid.level"
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.druid.leave_wild_shape"
+        }
+    ],
+    "on_action_usability": [
+        {
+            "script": "nat20_core::script.effect.druid.wild_shape"
+        }
+    ]
+}

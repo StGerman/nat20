@@ -114,6 +114,17 @@
             "description": "A spell that restores Hit Points to the creature ends the effect (the\nBearded Devil's infernal wound: \"The wound closes [...] after a spell\nrestores Hit Points to the target\")",
             "type": "boolean"
         },
+        "form": {
+            "description": "The Beast stat block whose form the creature takes while the effect lasts\n(Wild Shape: \"Your game statistics are replaced by the Beast's stat block,\nbut you retain your creature type; Hit Points; Hit Point Dice;\nIntelligence, Wisdom, and Charisma scores; class features; languages; and\nfeats\"); the creature is itself again when the effect ends, and it ends\nwhen the creature is Incapacitated or dies. See\n[`crate::components::effects::form`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/MonsterId"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "held_die": {
             "description": "A die the creature holds, given by another, to add to one failed D20 Test of\nits own (Bardic Inspiration: \"Once within the next hour when the creature\nfails a D20 Test, the creature can roll the Bardic Inspiration die and add\nthe number rolled\"); the effect ends when the die is rolled. See\n[`crate::systems::held_die`]",
             "type": [
@@ -1968,6 +1979,11 @@
                 "bright_feet",
                 "dim_feet"
             ]
+        },
+        "MonsterId": {
+            "description": "Registry id `[namespace::]monster.<name>`, e.g. `nat20_core::monster.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?monster[A-Za-z0-9_.]*$"
         },
         "MultiattackAction": {
             "description": "One named action of a Multiattack: the action, how many times the\nMultiattack uses it, and whether each use replaces an attack.",
