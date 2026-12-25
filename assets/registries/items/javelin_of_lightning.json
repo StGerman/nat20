@@ -1,0 +1,32 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Javelin of Lightning. Weapon (Javelin), Uncommon. A magic javelin made from core's Javelin (its mastery and damage). Its bolt is offered while it is in a hand (`extra_weapon_actions`, a worn item's action). Once until dawn is one charge regained in full at dawn (systems::charges, nat20-table decision 0154 C). The SRD gives no price: 400 GP is the value core gives an Uncommon item, plus the Javelin's cost.",
+    "item": {
+        "id": "nat20_core::item.javelin_of_lightning",
+        "name": "Javelin of Lightning",
+        "description": "A magic javelin. Once a day, thrown at a target up to 120 feet away, it can become a bolt of lightning that strikes everything in a line to it, then return to your hand.",
+        "weight": "2 lb",
+        "value": "400 GP, 5 SP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.javelin",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Thrown (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [
+        "nat20_core::action.item.javelin_of_lightning_bolt"
+    ],
+    "effects": []
+}
