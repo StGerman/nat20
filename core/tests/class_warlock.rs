@@ -3,12 +3,15 @@ use nat20_core::{
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponent, DamageType},
         dice::{DiceSet, DieSize},
-        id::EffectId,
+        health::hit_points::HitPoints,
+        id::{EffectId, ResourceId},
         items::equipment::weapon::WeaponKind,
         modifier::{ModifierMap, ModifierSource},
+        resource::{ResourceAmount, ResourceMap},
         skill::Skill,
     },
-    test_utils::scenario::Scenario,
+    systems::{self, time::RestKind},
+    test_utils::scenario::{Operator, Scenario},
 };
 use rstest::rstest;
 
@@ -274,4 +277,148 @@ fn warlock_hex_reapply_on_kill() {
         .assert_concentration("effect.spell.hex.strength")
         .assert_no_effect("effect.spell.hex_reapply")
         .assert_no_action("action.hex_reapply");
+}
+
+// -- Magical Cunning and the Fiend Patron --
+
+const PACT: &str = "resource.warlock.pact_magic_spell_slot";
+const CUNNING: &str = "action.warlock.magical_cunning";
+const BLESSING: &str = "effect.warlock.fiend.dark_ones_blessing";
+
+/// A Warlock of `level` on the players' side, a goblin warrior `metres` east of her
+fn warlock_and_goblin(level: u8, metres: f32) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("warlock", "hero.warlock")
+        .level(level)
+        .faction("faction.players")
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([metres, 0.0, 0.0], false)
+        .spawn();
+    scenario
+}
+
+fn temporary_hit_points(scenario: &Scenario, handle: &str) -> u32 {
+    let world = &scenario.engine_state.world;
+    systems::helpers::get_component::<HitPoints>(world, scenario.entity(handle))
+        .temp()
+        .map_or(0, |temp| temp.amount())
+}
+
+fn spend_pact_slots(scenario: &mut Scenario, tier: u8, amount: u8) {
+    let warlock = scenario.entity("warlock");
+    systems::helpers::get_component_mut::<ResourceMap>(&mut scenario.engine_state.world, warlock)
+        .spend(
+            &ResourceId::new("nat20_core", PACT),
+            &ResourceAmount::Tiered { tier, amount },
+        )
+        .unwrap();
+}
+
+#[test]
+fn magical_cunning_regains_half_the_pact_slots_once_a_long_rest() {
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario
+        .probe("warlock")
+        .assert_resource_tiered(PACT, 1, Operator::Equal(2))
+        // Nothing spent, nothing to regain
+        .assert_action_unavailable(CUNNING);
+
+    spend_pact_slots(&mut scenario, 1, 2);
+    scenario.probe("warlock").act(CUNNING).perform();
+    // Half of 2, rounded up
+    scenario
+        .probe("warlock")
+        .assert_resource_tiered(PACT, 1, Operator::Equal(1))
+        .assert_resource("resource.warlock.magical_cunning", Operator::Equal(0))
+        .assert_action_unavailable(CUNNING)
+        .rest(RestKind::Short)
+        .assert_resource_tiered(PACT, 1, Operator::Equal(2))
+        .assert_resource("resource.warlock.magical_cunning", Operator::Equal(0))
+        .rest(RestKind::Long)
+        .assert_resource("resource.warlock.magical_cunning", Operator::Equal(1));
+}
+
+#[test]
+fn magical_cunning_regains_the_slots_of_her_level_and_never_in_a_fight() {
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    // At level 3 her two slots are level 2
+    spend_pact_slots(&mut scenario, 2, 1);
+    scenario
+        .encounter()
+        .initiative_order(vec!["warlock", "goblin"])
+        .build();
+    // The rite takes a minute
+    scenario.probe("warlock").assert_action_unavailable(CUNNING);
+
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    spend_pact_slots(&mut scenario, 2, 1);
+    scenario.probe("warlock").act(CUNNING).perform();
+    scenario
+        .probe("warlock")
+        .assert_resource_tiered(PACT, 2, Operator::Equal(2));
+}
+
+#[test]
+fn a_level_3_fiend_warlock_has_the_blessing_and_her_patrons_spells() {
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    scenario
+        .probe("warlock")
+        .assert_effect(BLESSING)
+        // Always prepared, though not on the Warlock list
+        .assert_action_available("action.burning_hands")
+        .assert_action_available("action.command")
+        .assert_action_available("action.scorching_ray");
+
+    let mut scenario = warlock_and_goblin(2, 9.0);
+    scenario.probe("warlock").assert_no_effect(BLESSING);
+}
+
+#[test]
+fn dark_ones_blessing_when_she_drops_an_enemy_far_off() {
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    let hp = scenario.probe("goblin").hp();
+    scenario.probe("goblin").damage(hp - 1, DamageType::Fire);
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 0);
+
+    scenario
+        .probe("warlock")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Spell),
+            D20CheckOutcome::Success,
+        )
+        .act("action.eldritch_blast")
+        .target_entity("goblin")
+        .perform();
+    assert_eq!(scenario.probe("goblin").hp(), 0);
+    // Charisma 3 + Warlock level 3
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 6);
+}
+
+#[test]
+fn dark_ones_blessing_when_another_drops_an_enemy_within_10_feet() {
+    // About 6 feet off
+    let mut scenario = warlock_and_goblin(3, 2.0);
+    scenario.probe("goblin").kill();
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 6);
+
+    // 30 feet off, someone else's kill is not hers
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    scenario.probe("goblin").kill();
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 0);
+}
+
+#[test]
+fn dark_ones_blessing_never_from_a_friend_dropped_beside_her() {
+    let mut scenario = warlock_and_goblin(3, 9.0);
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(1)
+        .faction("faction.players")
+        .position([1.0, 0.0, 0.0], false)
+        .spawn();
+    scenario.probe("fighter").kill();
+    assert_eq!(temporary_hit_points(&scenario, "warlock"), 0);
 }

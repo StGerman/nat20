@@ -8,13 +8,14 @@
     "entries": {
         "Pact Magic": "spellcasting",
         "Warlock Subclass": "nat20_core::subclass.warlock.fiend_patron",
-        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement"
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Magical Cunning": "nat20_core::action.warlock.magical_cunning",
+        "Dark One's Blessing": "nat20_core::effect.warlock.fiend.dark_ones_blessing",
+        "Fiend Spells": "nat20_core::subclass.warlock.fiend_patron"
     },
     "told": {},
     "dropped": {
         "Eldritch Invocations": "new-trades",
-        "Magical Cunning": "new-trades",
-        "Dark One's Blessing": "new-trades",
-        "Fiend Spells": "new-trades"
+        "Fiend Spells / Suggestion": "new-trades"
     }
 }

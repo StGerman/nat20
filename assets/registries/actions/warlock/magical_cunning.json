@@ -1,0 +1,34 @@
+{
+    "id": "nat20_core::action.warlock.magical_cunning",
+    "description": "You can perform an esoteric rite for 1 minute. At the end of it, you regain expended Pact Magic spell slots but no more than a number equal to half your maximum (round up). Once you use this feature, you can't do so again until you finish a Long Rest.",
+    "summary": "A rite of 1 minute, out of a fight: you regain spent Pact Magic slots, up to half of them rounded up. Once until a Long Rest.",
+    "_comment": "Refused in a fight, where no action lasts a minute; outside one the rite is told as a minute and made at once (actions/warlock/magical_cunning.lua).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.warlock.magical_cunning"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.warlock.magical_cunning": 1
+    },
+    "usability": {
+        "script": "nat20_core::script.action.warlock.magical_cunning"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
