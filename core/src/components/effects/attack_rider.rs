@@ -240,6 +240,39 @@ pub struct AtZeroHitPointsDefinition {
     pub lifetime: EffectLifetimeTemplate,
 }
 
+impl AtZeroHitPointsDefinition {
+    /// Makes the target Stable when it says so, then lays the effect
+    fn lay(
+        &self,
+        engine_state: &mut EngineState,
+        data: &ActionData,
+        target: Entity,
+        source: &ModifierSource,
+    ) {
+        let actor = data.actor.id();
+        if self.stable
+            && let Some(new_state) = systems::health::stabilize(&mut engine_state.world, target)
+        {
+            engine_state.process_event(Event::new(EventKind::LifeStateChanged {
+                entity: EntityIdentifier::from_world(&engine_state.world, target),
+                new_state,
+                actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
+            }));
+        }
+        lay_effect(
+            engine_state,
+            actor,
+            target,
+            source,
+            &data.context,
+            &self.effect,
+            self.lifetime,
+            None,
+            ActionConditionResolution::Unconditional,
+        );
+    }
+}
+
 /// What a failed save does to a target that already has a rider's effect.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct SubsequentFailureDefinition {
@@ -611,26 +644,7 @@ impl AttackRiderDefinition {
         if let Some(at_zero) = &self.at_zero_hit_points
             && reduced_to_zero(result)
         {
-            if at_zero.stable
-                && let Some(new_state) = systems::health::stabilize(&mut engine_state.world, target)
-            {
-                engine_state.process_event(Event::new(EventKind::LifeStateChanged {
-                    entity: EntityIdentifier::from_world(&engine_state.world, target),
-                    new_state,
-                    actor: Some(EntityIdentifier::from_world(&engine_state.world, actor)),
-                }));
-            }
-            lay_effect(
-                engine_state,
-                actor,
-                target,
-                source,
-                context,
-                &at_zero.effect,
-                at_zero.lifetime,
-                None,
-                ActionConditionResolution::Unconditional,
-            );
+            at_zero.lay(engine_state, data, target, source);
         }
         let effect = self.effect_and_lifetime();
         if effect.is_none()
