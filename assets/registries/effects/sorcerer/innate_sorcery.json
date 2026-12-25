@@ -1,8 +1,11 @@
 {
     "id": "nat20_core::effect.sorcerer.innate_sorcery",
     "kind": "buff",
-    "description": "Your innate magic is unleashed: you have Advantage on the attack rolls of the spells you cast.",
+    "description": "Your innate magic is unleashed: the spell save DC of the spells you cast increases by 1, and you have Advantage on their attack rolls.",
     "modifiers": [
+        {
+            "spell_save_dc": 1
+        },
         {
             "attack_roll_source": "spell",
             "attack_roll_modifier": "advantage"

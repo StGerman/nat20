@@ -847,6 +847,12 @@ pub enum EffectModifier {
     DamageResistance {
         resistance: DamageResistanceProvider,
     },
+    /// Raises the creature's spell save DC by the amount while the effect lasts, for
+    /// every spell it casts (Innate Sorcery: "the spell save DC of your Sorcerer spells
+    /// increases by 1")
+    SpellSaveDc {
+        spell_save_dc: i32,
+    },
     Resource {
         resource: ResourceId,
         #[serde(default)]
@@ -1025,6 +1031,20 @@ impl EffectModifier {
                     }
                     EffectPhase::Unapply => {
                         res.remove_effect(modifier.damage_type, &mitigation_effect);
+                    }
+                }
+            }
+
+            EffectModifier::SpellSaveDc { spell_save_dc } => {
+                let spellbook = systems::helpers::get_component_mut::<Spellbook>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                let modifiers = spellbook.saving_throw_modifiers_mut();
+                match phase {
+                    EffectPhase::Apply => modifiers.add_modifier(source, *spell_save_dc),
+                    EffectPhase::Unapply => {
+                        modifiers.remove_modifier(&source);
                     }
                 }
             }

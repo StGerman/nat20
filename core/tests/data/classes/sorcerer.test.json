@@ -17,8 +17,6 @@
     "told": {},
     "dropped": {
         "Metamagic": "new-trades",
-        "Innate Sorcery / the spell save DC's +1": "new-trades",
-        "Font of Magic / a created slot above the maximum": "new-trades",
         "Draconic Spells / Alter Self, Chromatic Orb and Dragon's Breath": "new-trades"
     }
 }
