@@ -37,7 +37,6 @@ use serde_json::Value;
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
     ("Bracers of Archery", "ITM-11"),
-    ("Brooch of Shielding", "ITM-11"),
     ("Gauntlets of Ogre Power", "ITM-11"),
     ("Gloves of Missile Snaring", "ITM-11"),
     ("Headband of Intellect", "ITM-11"),

@@ -1950,6 +1950,18 @@
                     "required": [
                         "script"
                     ]
+                },
+                {
+                    "description": "Immunity to the damage of one spell: \"you have Immunity to damage from the\nMagic Missile spell\" (Brooch of Shielding). Every component of damage\ndealt by a cast of the spell comes to 0, with the effect's Immunity\nnamed on it",
+                    "type": "object",
+                    "properties": {
+                        "immune_to_spell": {
+                            "$ref": "#/definitions/SpellId"
+                        }
+                    },
+                    "required": [
+                        "immune_to_spell"
+                    ]
                 }
             ]
         },

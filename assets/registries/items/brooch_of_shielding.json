@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Brooch of Shielding. Wondrous Item, Uncommon (Requires Attunement). Core has no slot for a brooch, so it works while carried (`carried`, Things design W1) by a creature attuned to it. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 1 oz is ours.",
+    "item": {
+        "id": "nat20_core::item.brooch_of_shielding",
+        "name": "Brooch of Shielding",
+        "description": "A silver brooch shaped like a small round shield: while you wear it and are attuned to it, you have Resistance to Force damage, and the Magic Missile spell does you no harm at all.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.brooch_of_shielding"
+    ]
+}
