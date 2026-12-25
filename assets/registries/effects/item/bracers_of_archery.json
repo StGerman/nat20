@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.item.bracers_of_archery",
+    "kind": "buff",
+    "description": "Bracers of Archery: proficiency with the Longbow and Shortbow, and +2 to damage rolls made with them.",
+    "modifiers": [
+        {
+            "weapon_proficiency": [
+                "nat20_core::item.longbow",
+                "nat20_core::item.shortbow"
+            ]
+        }
+    ],
+    "pre_damage_roll": [
+        {
+            "weapons": [
+                "nat20_core::item.longbow",
+                "nat20_core::item.shortbow"
+            ],
+            "damage_bonus": 2
+        }
+    ]
+}

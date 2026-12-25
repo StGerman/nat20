@@ -8,7 +8,9 @@ use strum::IntoEnumIterator;
 use crate::{
     components::{
         ability::AbilityScoreMap,
-        actions::action::{ActionConditionResolution, ActionContext, ActionResult},
+        actions::action::{
+            ActionAttackKind, ActionConditionResolution, ActionContext, ActionResult,
+        },
         d20::{D20Check, D20CheckKey, D20CheckMap},
         damage::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
@@ -37,8 +39,8 @@ use crate::{
             hit_points::{HitPoints, TemporaryHitPoints},
             undead_fortitude::UndeadFortitudeDefinition,
         },
-        id::{ActionId, EffectId, ResourceId, ScriptId},
-        items::equipment::{armor::ArmorClass, loadout::Loadout},
+        id::{ActionId, EffectId, ItemId, ResourceId, ScriptId},
+        items::equipment::{armor::ArmorClass, loadout::Loadout, weapon::WeaponItemProficiencyMap},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierMap, ModifierSource},
         resource::{
             ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap, ResourceMergePolicy,
@@ -802,6 +804,12 @@ pub enum EffectModifier {
     Darkvision {
         darkvision_feet: u32,
     },
+    /// Proficiency with these weapons while the effect lasts, a magic weapon made
+    /// from one included (Bracers of Archery: "proficiency with the Longbow and
+    /// Shortbow")
+    WeaponProficiency {
+        weapon_proficiency: Vec<ItemId>,
+    },
     Concentration {
         #[serde(default)]
         break_concentration: bool,
@@ -1100,6 +1108,30 @@ impl EffectModifier {
                 match phase {
                     EffectPhase::Apply => darkvision.add(source.clone(), *darkvision_feet),
                     EffectPhase::Unapply => darkvision.remove(&source),
+                }
+            }
+
+            EffectModifier::WeaponProficiency { weapon_proficiency } => {
+                if engine_state
+                    .world
+                    .get::<&WeaponItemProficiencyMap>(entity)
+                    .is_err()
+                {
+                    let _ = engine_state
+                        .world
+                        .insert_one(entity, WeaponItemProficiencyMap::default());
+                }
+                let proficiencies = systems::helpers::get_component_mut::<WeaponItemProficiencyMap>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                for weapon in weapon_proficiency {
+                    match phase {
+                        EffectPhase::Apply => {
+                            proficiencies.set_proficient(weapon.clone(), source.clone())
+                        }
+                        EffectPhase::Unapply => proficiencies.remove_proficient(weapon, &source),
+                    }
                 }
             }
 
@@ -1471,11 +1503,60 @@ pub enum DamageRollHookDefinition {
         #[serde(deserialize_with = "script::damage_roll_hook")]
         script: ScriptId,
     },
+    /// A bonus to the damage of attacks made with these weapons, a magic weapon
+    /// made from one included (Bracers of Archery: "a +2 bonus to damage rolls
+    /// made with such weapons"). It goes on the weapon's own damage
+    WithWeapons {
+        weapons: Vec<ItemId>,
+        damage_bonus: i32,
+    },
 }
 
 impl HookEffect<DamageRollHook> for DamageRollHookDefinition {
-    fn build_hook(&self, _effect: &EffectId) -> DamageRollHook {
+    fn build_hook(&self, effect: &EffectId) -> DamageRollHook {
         match self {
+            DamageRollHookDefinition::WithWeapons {
+                weapons,
+                damage_bonus,
+            } => {
+                let weapons = weapons.clone();
+                let bonus = *damage_bonus;
+                let source = ModifierSource::Effect(effect.clone());
+                Arc::new(
+                    move |engine_state: &EngineState,
+                          entity: Entity,
+                          damage_roll: &mut DamageRoll,
+                          action: &ActionData,
+                          _resolution: &ActionConditionResolution| {
+                        let context = &action.context;
+                        let weapon_attack = context.attack.as_ref().is_some_and(|attack| {
+                            matches!(
+                                attack.kind,
+                                ActionAttackKind::MeleeWeapon
+                                    | ActionAttackKind::RangedWeapon
+                                    | ActionAttackKind::ThrownWeapon
+                            )
+                        });
+                        let Some(slot) = context.equipped_slot() else {
+                            return;
+                        };
+                        if !weapon_attack {
+                            return;
+                        }
+                        let loadout = systems::loadout::loadout(&engine_state.world, entity);
+                        let with_named = loadout
+                            .weapon_in_hand(slot)
+                            .is_some_and(|weapon| weapons.iter().any(|named| weapon.is_a(named)));
+                        if with_named && let Some(component) = damage_roll.components.first_mut() {
+                            crate::components::modifier::Modifiable::add_modifier(
+                                component,
+                                source.clone(),
+                                bonus,
+                            );
+                        }
+                    },
+                )
+            }
             DamageRollHookDefinition::Script { script } => {
                 let script_id = script.clone();
                 Arc::new(

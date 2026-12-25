@@ -46,6 +46,9 @@ pub struct Item {
     pub charges: Option<ChargesDefinition>,
     /// The spells it casts (`systems::item_spells`)
     pub spells: Vec<ItemSpell>,
+    /// The item a magic weapon, armour, shield or ammunition is made from: a
+    /// +1 Longbow is still a Longbow for "attacks made with a Longbow"
+    pub base: Option<ItemId>,
 }
 
 impl Default for Item {
@@ -60,6 +63,7 @@ impl Default for Item {
             attunement: None,
             charges: None,
             spells: Vec::new(),
+            base: None,
         }
     }
 }

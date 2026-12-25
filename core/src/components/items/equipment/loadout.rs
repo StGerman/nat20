@@ -23,7 +23,8 @@ use crate::{
                 },
                 slots::{EquipmentSlot, SlotProvider},
                 weapon::{
-                    MELEE_RANGE_DEFAULT, Weapon, WeaponKind, WeaponProficiencyMap, WeaponProperties,
+                    MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponKind,
+                    WeaponProficiencyMap, WeaponProperties,
                 },
             },
             inventory::ItemInstance,
@@ -441,11 +442,19 @@ impl AttackRollProvider for Loadout {
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
                 let weapon = self.context_weapon(context);
-                let mut attack_roll = weapon.attack_roll(
-                    &systems::helpers::get_component::<AbilityScoreMap>(world, actor),
+                let proficiency =
                     systems::helpers::get_component::<WeaponProficiencyMap>(world, actor)
                         .proficiency(weapon.category())
-                        .as_ref(),
+                        .or_else(|| {
+                            let named = world.get::<&WeaponItemProficiencyMap>(actor).ok()?;
+                            named
+                                .categories()
+                                .find(|named_weapon| weapon.is_a(named_weapon))
+                                .and_then(|named_weapon| named.proficiency(named_weapon))
+                        });
+                let mut attack_roll = weapon.attack_roll(
+                    &systems::helpers::get_component::<AbilityScoreMap>(world, actor),
+                    proficiency.as_ref(),
                 );
 
                 let range = match attack_context.kind {

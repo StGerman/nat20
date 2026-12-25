@@ -36,8 +36,9 @@ pub struct ItemDefinition {
     /// The item a magic weapon, armour, shield or ammunition is made from
     /// (`nat20_core::item.longsword` for a +1 Longsword). The file states the
     /// base's damage, properties, weight and mastery as they are, and what the
-    /// magic changes; the magic-item seed test checks the two agree. Not read
-    /// at play.
+    /// magic changes; the magic-item seed test checks the two agree. At play
+    /// the item counts as its base where a rule names a weapon (Bracers of
+    /// Archery: "attacks made with a Longbow").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<ItemId>,
     /// "Requires Attunement": who can attune to it (`any`, `spellcaster`, or
@@ -70,6 +71,7 @@ impl From<ItemDefinition> for Item {
             attunement: def.attunement,
             charges: def.charges,
             spells: def.spells,
+            base: def.base,
         }
     }
 }
