@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.rogue.thief.fast_hands",
+    "kind": "buff",
+    "description": "As a Bonus Action, you can take the Utilize action, or take the Magic action to use a magic item that requires that action, or make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves' Tools or to pick a pocket.",
+    "_comment": "An item's action is paid with the Bonus Action while the Thief has it, and with the Action after that: nothing is lost, since what else the Bonus Action does for her, Dash and Disengage, the Action does too. The Sleight of Hand checks cost nothing in core, whose checks the Narrator calls for. A spell cast from a magic item keeps its own cost.",
+    "on_resource_cost": [
+        {
+            "script": "nat20_core::script.effect.rogue.fast_hands"
+        }
+    ]
+}

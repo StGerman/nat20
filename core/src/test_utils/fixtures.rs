@@ -1308,6 +1308,96 @@ pub mod creatures {
             }
         }
 
+        /// A Rogue, a Thief, with a Shortsword, two Daggers and a Shortbow, an expert in Sleight
+        /// of Hand and Perception, who raises Dexterity and Constitution at level 4. Built for
+        /// levels 1 to 4.
+        pub fn rogue(levels: u8) -> CharacterTemplate {
+            let rogue = ClassId::new("nat20_core", "class.rogue");
+            let item = |id: &str| ItemId::new("nat20_core", id);
+            CharacterTemplate {
+                name: Name::new("Roza Rogue"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.red",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&rogue)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Acrobatics,
+                        Skill::Investigation,
+                        Skill::Perception,
+                        Skill::SleightOfHand,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.rogue",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, item("item.leather_armor")),
+                                (2, item("item.dagger")),
+                                (1, item("item.shortsword")),
+                                (1, item("item.shortbow")),
+                                (1, item("item.arrows")),
+                                (1, item("item.quiver")),
+                                (1, item("item.thieves_tools")),
+                                (1, item("item.burglars_pack")),
+                            ],
+                            money: "8 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(item("item.gaming_set_dice")),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    // Expertise
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Perception,
+                        Skill::SleightOfHand,
+                    ])),
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.rogue.thief",
+                    ))),
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([
+                        (Ability::Dexterity, 1),
+                        (Ability::Constitution, 1),
+                    ])),
+                ],
+            }
+        }
+
         /// A Draconic Sorcerer who knows Fire Bolt, Mending, Minor Illusion and
         /// Prestidigitation, then Ray of Frost; Magic Missile and Shield, then Sleep and
         /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises

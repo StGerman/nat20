@@ -624,6 +624,18 @@ function EngineState:martial_arts(entity) end
 ---@return boolean
 function EngineState:has_shield(entity) end
 
+--- Whether the entity has spent any movement this turn.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:has_moved(entity) end
+
+--- Whether the attack of `context` is made with a weapon in the entity's hand that is a Ranged
+--- weapon or has the Finesse property (Sneak Attack).
+---@param entity ScriptEntity
+---@param context ActionContext
+---@return boolean
+function EngineState:attacks_with_finesse_or_ranged_weapon(entity, context) end
+
 --- Whether the entity is taking its first turn since it rolled Initiative for this fight.
 ---@param entity ScriptEntity
 ---@return boolean

@@ -159,7 +159,10 @@ pub fn mastered(world: &World, entity: Entity) -> Vec<ItemId> {
         if kinds.contains(&id) {
             continue;
         }
-        let Some(weapon) = base_weapon(&id) else {
+        // "Kinds of weapons of your choice with which you have proficiency"
+        let Some(weapon) = base_weapon(&id)
+            .filter(|weapon| systems::loadout::weapon_proficiency(world, entity, weapon).is_some())
+        else {
             continue;
         };
         if melee > 0 && *weapon.kind() == WeaponKind::Melee {

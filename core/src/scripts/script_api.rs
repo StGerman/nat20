@@ -33,7 +33,10 @@ use crate::{
         },
         health::hit_points::HitPoints,
         id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
-        items::inventory::ItemInstance,
+        items::{
+            equipment::weapon::{WeaponKind, WeaponProperties},
+            inventory::ItemInstance,
+        },
         level::CharacterLevels,
         modifier::{
             FlatModifierMap, Modifiable, ModifierKind, ModifierKindResult, ModifierMap,
@@ -1422,6 +1425,27 @@ impl UserData for EngineState {
                 .shield()
                 .is_some())
         });
+
+        methods.add_method("has_moved", |_, this, entity: ScriptEntity| {
+            Ok(systems::movement::speed(this, entity.into())
+                .moved_this_turn()
+                .get::<foot>()
+                > 0.0)
+        });
+
+        methods.add_method(
+            "attacks_with_finesse_or_ranged_weapon",
+            |_, this, (entity, context): (ScriptEntity, ActionContext)| {
+                let loadout = systems::loadout::loadout(&this.world, entity.into());
+                Ok(context
+                    .equipped_slot()
+                    .and_then(|slot| loadout.weapon_in_hand(slot))
+                    .is_some_and(|weapon| {
+                        *weapon.kind() == WeaponKind::Ranged
+                            || weapon.has_property(&WeaponProperties::Finesse)
+                    }))
+            },
+        );
 
         methods.add_method("first_turn_of_fight", |_, this, entity: ScriptEntity| {
             let entity = entity.into();
