@@ -1,0 +1,78 @@
+{
+    "id": "nat20_core::action.item.spray_flask_of_inebriation",
+    "description": "You expend 1 charge of the Flask of Inebriation and spray its contents in a 10-foot Cone. Each creature in the Cone makes a DC 10 Constitution saving throw; on a failure it has the Poisoned condition, and it repeats the save at the end of each of its turns, ending it on a success.",
+    "summary": "Spend a charge and spray the flask in a 10-foot cone. Whoever the drink overcomes is Poisoned until they shake it off at the end of one of their turns.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Flask of Inebriation. The Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "10;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.poisoned",
+                                    "lifetime": "permanent",
+                                    "end_condition": {
+                                        "event_filter": {
+                                            "turn_boundary": {
+                                                "entity": "target",
+                                                "boundary": "end"
+                                            }
+                                        },
+                                        "on_trigger": "repeat_apply_condition"
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.flask_of_inebriation"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "cone": {
+                        "angle": "60 degrees",
+                        "length": "10 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

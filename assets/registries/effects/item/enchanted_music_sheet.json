@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.enchanted_music_sheet",
+    "kind": "buff",
+    "description": "Carrying an Enchanted Music Sheet: once until you finish a Short or Long Rest, you can play it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Enchanted Music Sheet.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.item.enchanted_music_sheet",
+            "amount": 1
+        }
+    ]
+}

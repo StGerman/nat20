@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::action.item.trust_lucky_halfling_foot",
+    "description": "When you roll a 1 on the d20 of an attack roll, ability check or saving throw while wearing the Lucky Halfling Foot, you can roll the die again, and you must use the new roll. You can't do so again until you finish a Long Rest.",
+    "summary": "You rolled a 1: roll the die again and keep the new roll. Once until a Long Rest.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Lucky Halfling Foot. Offered by the foot's effect once the d20 is rolled, before its outcome; it costs no Reaction, as Tactical Mind costs none. Once in 24 hours is once until a Long Rest. The checks are those core rolls as a skill.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.item.trust_lucky_halfling_foot"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.item.lucky_halfling_foot": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.item.trust_lucky_halfling_foot",
+        "events": [
+            "d20_check_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.2
+    }
+}

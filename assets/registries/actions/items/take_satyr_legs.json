@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.take_satyr_legs",
+    "description": "Your legs and feet become the furry haunches and cloven hooves of a goat for 1 minute: your Speed increases by 10 feet and you add 1d4 to Dexterity (Acrobatics) checks. When the minute ends, the Satyr Boots fall apart and are useless until mended.",
+    "summary": "Your legs become a goat's for a minute: 10 feet more Speed and 1d4 on Acrobatics. Then the boots fall apart.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Satyr Boots. The Action. A5E's Speed becomes 40 feet: core adds 10 feet, which is 40 for every SRD species but the Goliath. Core has no difficult terrain to ignore. Turning back early is not offered.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.satyr_legs",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.satyr_boots"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

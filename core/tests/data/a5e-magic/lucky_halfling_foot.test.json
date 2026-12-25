@@ -1,0 +1,12 @@
+{
+    "source": "Lucky Halfling Foot",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 115 gp)": "nat20_core::item.lucky_halfling_foot: kind `amulet`, attunement, rarity and value",
+        "Whenever you roll a natural 1 for an attack roll, ability check, or saving throw while wearing this necklace, you may choose to reroll and must use the new result": "nat20_core::action.item.trust_lucky_halfling_foot, offered by nat20_core::effect.item.lucky_halfling_foot when the kept d20 of an attack roll, saving throw or skill check shows a 1: that die is rolled again and stands; it costs no Reaction",
+        "Once you make a reroll in this way, you cannot do so again for 24 hours": "a use of nat20_core::resource.item.lucky_halfling_foot, back on a Long Rest"
+    },
+    "dropped": {
+        "While wearing this necklace you have disadvantage on Charisma (Persuasion) checks to influence halflings": "the Narrator's: core asks no check of a listener's species",
+        "these mortal remains can be buried or burned properly through halfling funerary rites taking 1 hour. Up to 8 creatures in attendance gain inspiration": "core has no Heroic Inspiration"
+    }
+}

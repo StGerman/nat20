@@ -42,6 +42,9 @@ pub enum ChargeRegain {
     /// Every expended charge ("regains all expended charges"), and the one
     /// charge of an item used once a day
     All,
+    /// A set number ("regains 1 charge each dawn", the A5E Flask of
+    /// Inebriation): `1`
+    Count(u32),
     /// A roll: `1d3`, or `1d6 + 1`
     Dice { dice: DiceSet, bonus: u32 },
 }
@@ -51,6 +54,7 @@ impl ChargeRegain {
     pub fn roll(&self, spent: u32) -> (u32, Option<DiceSetResult>) {
         match self {
             ChargeRegain::All => (spent, None),
+            ChargeRegain::Count(count) => (*count, None),
             ChargeRegain::Dice { dice, bonus } => {
                 let roll = dice.roll();
                 (roll.total() + bonus, Some(roll))
@@ -63,6 +67,7 @@ impl fmt::Display for ChargeRegain {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ChargeRegain::All => write!(f, "all"),
+            ChargeRegain::Count(count) => write!(f, "{count}"),
             ChargeRegain::Dice { dice, bonus: 0 } => write!(f, "{dice}"),
             ChargeRegain::Dice { dice, bonus } => write!(f, "{dice} + {bonus}"),
         }
@@ -75,6 +80,9 @@ impl FromStr for ChargeRegain {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         if s == "all" {
             return Ok(ChargeRegain::All);
+        }
+        if let Ok(count) = s.trim().parse() {
+            return Ok(ChargeRegain::Count(count));
         }
         let (dice, bonus) = match s.split_once('+') {
             Some((dice, bonus)) => (
@@ -110,8 +118,8 @@ impl From<ChargeRegain> for String {
 impl_string_schema!(
     ChargeRegain,
     "ChargeRegain",
-    "description": "What an item regains at dawn: `all`, or dice as `<count>d<size>` with an optional ` + <n>`.",
-    "examples": ["all", "1d3", "1d6 + 1"]
+    "description": "What an item regains at dawn: `all`, a number, or dice as `<count>d<size>` with an optional ` + <n>`.",
+    "examples": ["all", "1", "1d3", "1d6 + 1"]
 );
 
 /// The charges spent of each item id, for the whole game

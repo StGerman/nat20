@@ -1,0 +1,25 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Spindle of Spinning. Wondrous item, uncommon. A magic improvised weapon: core has no improvised weapons, so it is a Simple melee weapon with no properties whose hit deals 1 Piercing damage and no more (`damage_bonus` 0). Its hit carries a DC 15 Strength save against a magical sleep (effect.item.spindle_of_spinning). Waking a sleeper by touch spreading the sleep, and the needle breaking on a 1, are not in core yet.",
+    "item": {
+        "id": "nat20_core::item.spindle_of_spinning",
+        "name": "Spindle of Spinning",
+        "description": "A spinning wheel's spindle with a needle-sharp point. Stab with it and the wound is a pinprick, but the one it pricks may fall into an enchanted sleep for hours.",
+        "weight": "1 lb",
+        "value": "300 GP",
+        "rarity": "uncommon"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1",
+            "piercing"
+        ]
+    ],
+    "damage_bonus": 0,
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.spindle_of_spinning"
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Flask of Inebriation. Wondrous item, common. It works while carried. Any liquid poured in turns strong, which is the Narrator's; a full flask is not counted. Its 2 charges are one count for the item id (nat20-table decision 0154 C), 1 regained each dawn. Spending the last charge rolls a d20: on 5 or less it is a plain flask, which core holds as destroyed.",
+    "item": {
+        "id": "nat20_core::item.flask_of_inebriation",
+        "name": "Flask of Inebriation",
+        "description": "A plain, rough old steel flask. Whatever you pour into it turns strong drink. Twice a day you can spray it out in a 10-foot cone: whoever is caught in it may be poisoned by the drink until they shake it off.",
+        "weight": "1 lb",
+        "value": "90 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 2,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.spray_flask_of_inebriation"
+    ]
+}

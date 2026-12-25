@@ -1,0 +1,15 @@
+{
+    "source": "Unliving Rune",
+    "carried": {
+        "Wondrous item, common (cost 75 gp)": "nat20_core::item.unliving_rune: kind `carried`, rarity and value",
+        "When you hit a target with a melee weapon attack, you can use your reaction to activate the rune, dealing an additional 1d4 necrotic damage": "nat20_core::action.item.channel_unliving_rune: a Reaction once the hit's damage is rolled, 1d4 Necrotic joins it",
+        "preventing the target from regaining hit points until the start of your next turn": "nat20_core::effect.item.unliving_rune_drained: can't regain Hit Points until the start of your next turn",
+        "You can't do so again until you finish a rest": "a use of nat20_core::resource.item.unliving_rune, back on a Short or Long Rest"
+    },
+    "dropped": {
+        "the rune consumes one of your Hit Dice each dawn": "not in core yet: no dawn hook takes a Hit Point Die",
+        "During a short rest, you can deal yourself 1d6 necrotic damage to peel the rune off your skin": "the Narrator's",
+        "When exposed to direct sunlight for a minute or more, the rune is destroyed": "the Narrator's",
+        "As an action, you can place the rune on a humanoid corpse that has died within the last 8 hours": "core has no summons yet"
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.item.spindle_of_spinning",
+    "kind": "buff",
+    "description": "Wielding the Spindle of Spinning: a creature it hits makes a DC 15 Strength saving throw or falls into a magical sleep.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Spindle of Spinning. The sleep lasts 2d4 hours; core's lifetimes are not rolled, so it lasts 5 hours, the middle of that roll.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.spindle_of_spinning",
+        "saving_throw": "strength",
+        "dc": 15,
+        "effect": "nat20_core::effect.item.spindle_slumber",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "start",
+                "duration": {
+                    "time": "5 hours"
+                }
+            }
+        }
+    }
+}

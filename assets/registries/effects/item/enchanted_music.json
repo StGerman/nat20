@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.enchanted_music",
+    "kind": "buff",
+    "description": "Heard the Enchanted Music Sheet: 2 Temporary Hit Points.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Enchanted Music Sheet.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "temporary_hit_points": "2"
+        }
+    ]
+}

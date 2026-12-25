@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Satyr Boots. Wondrous item (patron token), uncommon. Worn (`boots`). The expertise die is a 1d4 (nat20-table DAT-12), on all Performance, not only Performance to dance. Turning into a goat's legs is once: one charge that does not come back, as the boots fall apart until a satyr cobbler mends them, which is the Narrator's. A patron token is A5E's and is not kept.",
+    "item": {
+        "id": "nat20_core::item.satyr_boots",
+        "name": "Satyr Boots",
+        "description": "Soft boots that dance well: you add 1d4 to Performance checks while you wear them. Once, they can turn your legs into a goat's furry haunches and hooves for a minute, quick and sure-footed, and then they fall apart.",
+        "weight": "1 lb",
+        "value": "110 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 1
+        }
+    },
+    "kind": "boots",
+    "effects": [
+        "nat20_core::effect.item.satyr_boots"
+    ],
+    "actions": [
+        "nat20_core::action.item.take_satyr_legs"
+    ]
+}

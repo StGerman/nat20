@@ -1,0 +1,13 @@
+{
+    "source": "Inspiring Pahu",
+    "carried": {
+        "Wondrous item, uncommon (cost 140 gp)": "nat20_core::item.inspiring_pahu: kind `carried`, rarity and value",
+        "This drum has 2 charges and regains 1 charge each dawn": "charges: max 2, 1 regained at dawn",
+        "You can use a bonus action to play it and expend 1 charge, focusing its energies on a living creature that has 0 hit points and that you can see within 20 feet": "nat20_core::action.item.beat_inspiring_pahu: the Bonus Action, one charge, an Unconscious creature you can see within 20 feet",
+        "Until the start of your next turn, the creature has advantage on death saving throws": "nat20_core::effect.item.inspiring_pahu: Advantage on Death Saving Throws until the start of your next turn",
+        "If you expend the last charge, roll a d20. On a result of 5 or less, the sharkskin membrane covering the drum breaks and it becomes a mundane item": "`last_charge_destroyed_on` 5: the item is gone"
+    },
+    "dropped": {
+        "Alternatively, you can use an action to play it and expend 2 charges. Each creature within 30 feet of you that hears you play makes a DC 20 Constitution saving throw. On a success, a creature gains inspiration": "core has no Heroic Inspiration"
+    }
+}

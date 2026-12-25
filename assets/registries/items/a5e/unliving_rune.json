@@ -1,0 +1,15 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune. Wondrous item, common. It works while carried, which stands for applied to the skin. Once until a rest is a use of resource.item.unliving_rune, back on a Short or Long Rest. Its Hit Die eaten each dawn, peeling it off, sunlight, and a zombie raised with it are not in core yet: no dawn hook takes a Hit Die, and core has no summons.",
+    "item": {
+        "id": "nat20_core::item.unliving_rune",
+        "name": "Unliving Rune",
+        "description": "A tiny splotch of darkly glowing ink, worn on the skin like a tattoo. Once between rests, when you hit with a melee weapon, it adds 1d4 Necrotic damage and keeps the wound from healing until your next turn. It feeds on its wearer, who looks a little sickly.",
+        "weight": "0 lb",
+        "value": "75 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.unliving_rune"
+    ]
+}

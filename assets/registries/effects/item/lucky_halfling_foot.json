@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.item.lucky_halfling_foot",
+    "kind": "buff",
+    "description": "Lucky Halfling Foot: once until you finish a Long Rest, when you roll a 1 on the d20 of an attack roll, ability check or saving throw, you can roll it again and use the new roll.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Lucky Halfling Foot. The reroll is offered as action.item.trust_lucky_halfling_foot, which costs no Reaction.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.item.lucky_halfling_foot",
+            "amount": 1
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.item.trust_lucky_halfling_foot"
+        }
+    ]
+}

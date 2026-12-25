@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.item.unliving_rune",
+    "kind": "buff",
+    "description": "Unliving Rune: once until you finish a Short or Long Rest, a Reaction after a melee weapon hit adds 1d4 Necrotic damage, and the target can't regain Hit Points until the start of your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.item.unliving_rune",
+            "amount": 1
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.item.channel_unliving_rune"
+        }
+    ]
+}

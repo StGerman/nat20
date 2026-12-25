@@ -1,0 +1,18 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Enchanted Music Sheet. Wondrous item, common. It works while carried. Once until a rest is a use of resource.item.enchanted_music_sheet, back on a Short or Long Rest; a creature's limit of once until a Long Rest is not kept, as no count is kept per listener. Accompanying it with a DC 12 Performance check, which empowers it and spends the sheet, is not in core yet: no action hangs on its user's own check. Amending the melody is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.enchanted_music_sheet",
+        "name": "Enchanted Music Sheet",
+        "description": "Fine parchment that notes down a fey performance. Hum its opening three notes and it plays ten minutes of hauntingly lovely music, and those you choose who hear it feel braver for it.",
+        "weight": "1 oz",
+        "value": "55 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.enchanted_music_sheet"
+    ],
+    "actions": [
+        "nat20_core::action.item.play_enchanted_music_sheet"
+    ]
+}

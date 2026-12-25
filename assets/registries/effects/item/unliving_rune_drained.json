@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.item.unliving_rune_drained",
+    "kind": "debuff",
+    "description": "Struck by an Unliving Rune: the creature can't regain Hit Points.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune. Laid until the start of the rune's wearer's next turn.",
+    "stacking_policy": "replace",
+    "cant_regain_hit_points": true
+}
