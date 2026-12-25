@@ -319,11 +319,12 @@
                             "type": "object",
                             "properties": {
                                 "body": {
-                                    "description": "Script id of a Lua reaction body, e.g. `nat20_core::script.shield`, or the built-in `cancel_event`.",
+                                    "description": "Script id of a Lua reaction body, e.g. `nat20_core::script.shield`, or a built-in: `cancel_event`, `held_die`.",
                                     "type": "string",
                                     "examples": [
                                         "nat20_core::script.shield",
-                                        "cancel_event"
+                                        "cancel_event",
+                                        "held_die"
                                     ]
                                 }
                             },
@@ -440,11 +441,12 @@
                     "type": "object",
                     "properties": {
                         "reaction": {
-                            "description": "Script id of a Lua reaction body, e.g. `nat20_core::script.shield`, or the built-in `cancel_event`.",
+                            "description": "Script id of a Lua reaction body, e.g. `nat20_core::script.shield`, or a built-in: `cancel_event`, `held_die`.",
                             "type": "string",
                             "examples": [
                                 "nat20_core::script.shield",
-                                "cancel_event"
+                                "cancel_event",
+                                "held_die"
                             ]
                         }
                     },
@@ -1873,10 +1875,11 @@
                     }
                 },
                 "script": {
-                    "description": "Script id of a Lua reaction trigger, e.g. `nat20_core::script.shield`.",
+                    "description": "Script id of a Lua reaction trigger, e.g. `nat20_core::script.shield`, or the built-in `held_die`.",
                     "type": "string",
                     "examples": [
-                        "nat20_core::script.shield"
+                        "nat20_core::script.shield",
+                        "held_die"
                     ]
                 },
                 "targets": {

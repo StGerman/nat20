@@ -369,7 +369,10 @@ impl EngineState {
     }
 
     pub(crate) fn process_event_scoped(&mut self, scope_id: EventScope, event: Event) {
-        let event = event.with_scope(scope_id);
+        let mut event = event.with_scope(scope_id);
+        // Out of a fight a held die joins its holder's failed D20 Test before the
+        // test is logged; nobody is asked
+        systems::held_die::roll_out_of_fight(self, &mut event);
         self.event_log.push(event.clone());
 
         let triggerd_listeners = self.event_dispatcher.dispatch(&event);

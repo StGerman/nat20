@@ -281,6 +281,12 @@ function D20CheckResult:get_advantage(source) end
 ---@param force_use_new boolean
 function D20CheckResult:reroll_bonus(bonus, source, force_use_new) end
 
+--- Roll `dice` and take the number rolled off the total, as its own entry from `source`
+--- (Cutting Words); the outcome is decided again against the new total
+---@param dice string    -- e.g. "1d6"
+---@param source string  -- e.g. "nat20_core::action.bard.cutting_words"
+function D20CheckResult:subtract_dice(dice, source) end
+
 --- Rolls again the one d20 that shows `face` and keeps the new die in its place; the
 --- kept roll follows the roll mode, the modifiers stay. False when no die shows `face`.
 ---@param face integer

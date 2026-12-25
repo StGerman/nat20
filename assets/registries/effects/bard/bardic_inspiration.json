@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.bard.bardic_inspiration",
+    "kind": "buff",
+    "description": "Once within the next hour when you fail a D20 Test, you can roll the Bardic Inspiration die and add the number rolled, potentially turning the failure into a success. You can have only one Bardic Inspiration die at a time.",
+    "stacking_policy": "replace",
+    "held_die": "1d6",
+    "actions": [
+        {
+            "id": "nat20_core::action.held_die"
+        }
+    ]
+}

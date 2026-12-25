@@ -203,6 +203,7 @@ fn apply_class_base(
                 resources.add(resource.clone(), amount.clone(), policy);
             }
         }
+        systems::resources::recount_by_ability(&mut engine_state.world, entity, None);
     }
 
     // Actions

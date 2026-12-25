@@ -482,7 +482,8 @@ fn help_stabilize_goes_on_after_tactical_mind() {
     scenario
         .probe("fighter")
         .assert_resource("resource.fighter.second_wind", Operator::Equal(1))
-        .assert_resource("resource.reaction", Operator::Equal(0));
+        // Tactical Mind spends no Reaction
+        .assert_resource("resource.reaction", Operator::Equal(1));
 
     // The Help action resumes after the reaction and resolves its check
     let wizard = scenario.entity("wizard");

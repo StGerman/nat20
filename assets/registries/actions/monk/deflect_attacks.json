@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::action.monk.deflect_attacks",
+    "description": "When an attack roll hits you and its damage includes Bludgeoning, Piercing, or Slashing damage, you can take a Reaction to reduce the attack's total damage against you. The reduction equals 1d10 plus your Dexterity modifier and Monk level.",
+    "summary": "An attack hits you with bludgeoning, piercing or slashing damage: use your Reaction to take 1d10 + your Dexterity modifier + your Monk level off it.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.monk.deflect_attacks"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.reaction": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.monk.deflect_attacks",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.2
+    }
+}

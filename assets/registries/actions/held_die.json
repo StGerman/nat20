@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::action.held_die",
+    "description": "When you fail a D20 Test, you can roll the die another creature gave you and add the number rolled to the test, potentially turning the failure into a success. The die is then gone. This takes no Reaction.",
+    "summary": "You failed a D20 Test: roll the die you were given and add it. The die is then gone. Takes no Reaction.",
+    "kind": {
+        "reaction": {
+            "body": "held_die"
+        }
+    },
+    "resource_cost": {},
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "held_die",
+        "events": [
+            "d20_check_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.2
+    }
+}
