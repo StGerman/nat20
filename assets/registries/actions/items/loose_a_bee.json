@@ -1,0 +1,67 @@
+{
+    "id": "nat20_core::action.item.loose_a_bee",
+    "description": "You speak the command word and expend 1 charge of the Box of Bees: a bee flies out to harass a creature of your choice within 20 feet. For 1 minute, at the start of each of its turns it makes a DC 5 Constitution saving throw; on a failure it has Disadvantage on its next attack roll or ability check that turn.",
+    "summary": "Spend a charge and send a bee at a creature within 20 feet. For a minute, at the start of each of its turns the bee may put it off its next attack or check.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Box of Bees. The Action. A5E's \"next attack roll or ability check\" lasts until the start of its next turn here.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.bee",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.box_of_bees"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "20 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

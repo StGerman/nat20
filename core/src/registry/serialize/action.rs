@@ -76,6 +76,10 @@ pub struct ActionDefinition {
     /// offered only while that many are left
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item_charges: Option<u32>,
+    /// The action destroys the item in its context, carried or worn (the A5E
+    /// Bubble Wand's snap)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub destroys_item: bool,
 }
 
 impl ActionKindDefinition {
@@ -255,6 +259,7 @@ impl From<ActionDefinition> for Action {
                 .map(|target_usability| target_usability.function()),
             charge: value.charge,
             item_charges: value.item_charges,
+            destroys_item: value.destroys_item,
         }
     }
 }

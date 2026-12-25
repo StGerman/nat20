@@ -1996,6 +1996,12 @@
                     "type": "integer",
                     "format": "uint32",
                     "minimum": 0
+                },
+                "raise_feet": {
+                    "description": "Within this many feet the light is one step brighter than it would be\nwithout this source, Darkness as Dim and Dim as Bright (the A5E\nLuminescent Gum: \"Any darkness within a range of 120 feet becomes dim\nlight, and any dim light within the same range becomes bright light\")",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
                 }
             },
             "required": [

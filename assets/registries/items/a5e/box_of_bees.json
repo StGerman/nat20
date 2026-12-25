@@ -1,0 +1,23 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Box of Bees. Wondrous item, uncommon (requires attunement). It works while carried. Its 3 charges are one count for the item id (nat20-table decision 0154 C), 1d3 regained each dawn; spending the last rolls a d20, and on 5 or less it is a plain box, which core holds as destroyed. The command words are the actions' names.",
+    "item": {
+        "id": "nat20_core::item.box_of_bees",
+        "name": "Box of Bees",
+        "description": "A plain wooden box about two inches long that hums faintly. Speak one word and a single bee bursts out to pester someone; speak another and spend all its charges, and a swarm comes out to sting.",
+        "weight": "1 oz",
+        "value": "110 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1d3",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.loose_a_bee",
+        "nat20_core::action.item.loose_the_bees"
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::effect.item.soap_bubble",
+    "kind": "buff",
+    "description": "Inside a giant soap bubble from a Bubble Wand: a +5 bonus to AC. The bubble bursts when an attack hits you.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bubble Wand. The first attack that hits ends it (script.effect.item.soap_bubble).",
+    "stacking_policy": "replace",
+    "on_armor_class": [
+        {
+            "modifier": "+5"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "script": {
+                    "events": [
+                        "d20_check_performed"
+                    ],
+                    "script": "nat20_core::script.effect.item.soap_bubble"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

@@ -41,9 +41,11 @@ fn source(id: &str) -> ModifierSource {
 }
 
 /// The light on `target`: the ambient light, or the brightest light a creature casts on
-/// it, measured between the two creatures' spaces (as Darkvision's range is)
+/// it, measured between the two creatures' spaces (as Darkvision's range is), one
+/// step brighter within a source that raises it (the A5E Luminescent Gum)
 pub fn light_on(engine_state: &EngineState, target: Entity) -> LightLevel {
     let mut light = engine_state.ambient_light;
+    let mut raised = false;
     for (carrier, sources) in engine_state.world.query::<(Entity, &LightSources)>().iter() {
         if sources.is_empty() {
             continue;
@@ -61,8 +63,13 @@ pub fn light_on(engine_state: &EngineState, target: Entity) -> LightLevel {
         if let Some(cast) = sources.light_at(feet) {
             light = light.max(cast);
         }
+        raised |= sources.raises_at(feet);
     }
-    light
+    if raised {
+        light.one_step_brighter()
+    } else {
+        light
+    }
 }
 
 /// The creature's Darkvision range in feet, 0 with none

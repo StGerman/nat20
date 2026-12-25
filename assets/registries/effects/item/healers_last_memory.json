@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.item.healers_last_memory",
+    "kind": "buff",
+    "description": "Reliving the healer's last memory: Advantage on Death Saving Throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Figurine of Shared Affliction. A5E's minute is until the creature finishes a Short or Long Rest (script.effect.item.healers_last_memory): it is laid as the creature falls, when core ends a creature's timed effects, so it is laid permanent and the rest ends it.",
+    "stacking_policy": "replace",
+    "on_saving_throw": [
+        {
+            "kind": "death",
+            "modifier": "advantage"
+        }
+    ],
+    "on_rest": [
+        {
+            "script": "nat20_core::script.effect.item.healers_last_memory"
+        }
+    ]
+}

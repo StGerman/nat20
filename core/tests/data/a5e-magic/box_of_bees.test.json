@@ -1,0 +1,13 @@
+{
+    "source": "Box of Bees",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 110 gp)": "nat20_core::item.box_of_bees: kind `carried`, attunement, rarity and value",
+        "When you speak the command word and use an action to expend 1 charge, the lid slides open and a bee erupts out of the box to harass a creature of your choice within 20 feet": "nat20_core::action.item.loose_a_bee: the Action, one charge, a creature within 20 feet",
+        "A creature harassed by the bee must succeed on a DC 5 Constitution saving throw at the start of each of its turns for 1 minute. On a failure, the creature makes its next attack roll or ability check with disadvantage": "nat20_core::effect.item.bee for 1 minute: its turn-start save, and nat20_core::effect.item.bee_sting until its next attack roll or check, or the start of its next turn",
+        "When you speak another command word and expend all 3 charges, a dozen or more bees swarm out of the box and attack": "nat20_core::action.item.loose_the_bees: the Action, three charges",
+        "A creature attacked by the bees must succeed on a DC 10 Constitution saving throw at the start of each of its turns for 1 minute. On a failure, the creature takes 1 point of damage and has disadvantage on attack rolls and ability checks for 1 round": "nat20_core::effect.item.bee_swarm for 1 minute: its turn-start save, 1 Piercing damage and nat20_core::effect.item.bee_stings until the start of its next turn",
+        "The box has 3 charges and regains 1d3 charges each dawn": "charges: max 3, 1d3 regained at dawn",
+        "If you expend the last charge, roll a d20. On a result of 5 or less, the box loses its magic and becomes a mundane item": "`last_charge_destroyed_on` 5: the item is gone"
+    },
+    "dropped": {}
+}

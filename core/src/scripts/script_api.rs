@@ -1427,6 +1427,24 @@ impl UserData for EngineState {
             },
         );
 
+        // Damage no attack or saving throw brings, rolled by the engine: "1",
+        // "1d6" or "1d4 + 1" of a damage type (the A5E Box of Bees' sting)
+        methods.add_method_mut(
+            "take_damage",
+            |_, this, (target, amount, damage_type, source): (ScriptEntity, String, String, String)| {
+                let damage_type = serde_plain::from_str(&damage_type)
+                    .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
+                systems::health::take_damage_of(
+                    this,
+                    target.into(),
+                    parse_modifier(&amount)?,
+                    damage_type,
+                    &parse_source(&source)?,
+                );
+                Ok(())
+            },
+        );
+
         methods.add_method_mut(
             "heal",
             |_, this, (target, amount): (ScriptEntity, Table)| {

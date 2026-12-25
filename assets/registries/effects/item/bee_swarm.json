@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.bee_swarm",
+    "kind": "debuff",
+    "description": "Attacked by the bees of a Box of Bees: at the start of each of its turns the creature makes a DC 10 Constitution saving throw, and on a failure it takes 1 Piercing damage and has Disadvantage on attack rolls and ability checks until the start of its next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Box of Bees.",
+    "stacking_policy": "replace",
+    "on_turn_start": [
+        {
+            "script": "nat20_core::script.effect.item.bee_swarm"
+        }
+    ]
+}

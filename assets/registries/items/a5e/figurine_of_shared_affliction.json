@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Figurine of Shared Affliction. Wondrous item, uncommon (requires attunement). It works while carried by a creature attuned to it. Its last memory is once for the creature, a use of resource.item.figurine_of_shared_affliction that never comes back (no item instances before v2, nat20-table decision 0154 C). Advantage on a Medicine check to treat a disease or poison is not in core yet: core has no diseases and no check to treat a poison.",
+    "item": {
+        "id": "nat20_core::item.figurine_of_shared_affliction",
+        "name": "Figurine of Shared Affliction",
+        "description": "A small wooden figurine, carved by a healer who took others' sickness into himself, that comes to look like whoever attunes to it. When you fall, it relives his last memory and holds you to life for a minute, then turns to a featureless carving for good.",
+        "weight": "1 lb",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.figurine_of_shared_affliction"
+    ]
+}

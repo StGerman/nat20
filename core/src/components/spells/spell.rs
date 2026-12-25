@@ -92,6 +92,7 @@ impl Spell {
                 target_usability,
                 charge: None,
                 item_charges: None,
+                destroys_item: false,
             },
         }
     }

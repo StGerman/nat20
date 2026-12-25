@@ -1,0 +1,28 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Bubble Wand. Wand, uncommon. A wand works while held: core has no hand for it, so it works carried. Its 7 charges are one count for the item id (nat20-table decision 0154 C), 1d6 + 1 regained each dawn; spending the last rolls a d20, and on a 1 it is gone. Dancing Lights is cast from it for 2 charges, with the user's spellcasting; a spray of harmless bubbles for 1 charge is the Narrator's. Its snap is its Reaction, action.item.snap_bubble_wand, which destroys it (`destroys_item`). The bubble's Fly Speed is not in core yet: flight comes with Wings.",
+    "item": {
+        "id": "nat20_core::item.bubble_wand",
+        "name": "Bubble Wand",
+        "description": "A slender timber wand with a wooden ring at its tip. It blows colourful bubbles, or for two charges glowing bubbles that light the way. Snap it as a blow comes in and a giant soap bubble closes around you.",
+        "weight": "1 lb",
+        "value": "120 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 7,
+            "regain_at_dawn": "1d6 + 1",
+            "last_charge_destroyed_on": 1
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.dancing_lights",
+                "level": 0,
+                "charges": 2
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.snap_bubble_wand"
+    ]
+}

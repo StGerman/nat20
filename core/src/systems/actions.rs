@@ -657,6 +657,16 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
     {
         systems::charges::spend(engine_state, action_data.actor.id(), &item, cost);
     }
+    // An action that destroys its item (the A5E Bubble Wand's snap)
+    if action.destroys_item
+        && let Some(item) = action_data
+            .context
+            .carried_item()
+            .or(action_data.context.worn_item())
+            .cloned()
+    {
+        systems::charges::destroy(engine_state, action_data.actor.id(), &item);
+    }
     // A spell cast from a thing that is gone once it is cast (a Spell Scroll)
     if let Some(item) = systems::item_spells::used_up(&action_data.context) {
         systems::inventory::use_up_item(&mut engine_state.world, action_data.actor.id(), &item);
