@@ -20,7 +20,7 @@ use crate::{
         },
         id::EntityIdentifier,
         level::CharacterLevels,
-        modifier::{ModifierKind, ModifierMap, ModifierResult, ModifierSource},
+        modifier::{ModifierKind, ModifierKindResult, ModifierMap, ModifierResult, ModifierSource},
         saving_throw::SavingThrowKind,
         spells::{concentration::CONCENTRATION_SAVING_THROW_DC_DEFAULT, spellbook::Spellbook},
     },
@@ -711,7 +711,21 @@ pub fn spend_hit_point_die(
         ModifierSource::Ability(Ability::Constitution),
         constitution_modifier,
     );
-    let result = healing.evaluate();
+    let mut result = healing.evaluate();
+    let doubling = engine_state
+        .world
+        .get::<&HitPointDice>(entity)
+        .ok()
+        .and_then(|dice| dice.doubling().cloned());
+    if let Some(source) = doubling {
+        // "double the number of Hit Points it restores": the die and the
+        // Constitution modifier, at least 1, twice over
+        let restored = result.total().max(1);
+        result.add_modifier_result(
+            source,
+            ModifierKindResult::Flat(2 * restored - result.total()),
+        );
+    }
 
     debug!(
         "Entity {:?} spent a {:?} Hit Point Die and regains {} HP",

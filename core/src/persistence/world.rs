@@ -33,7 +33,11 @@ use crate::{
         },
         items::{
             attunement::Attunements,
-            equipment::{armor::ArmorTrainingMap, loadout::Loadout, weapon::WeaponProficiencyMap},
+            equipment::{
+                armor::ArmorTrainingMap,
+                loadout::Loadout,
+                weapon::{WeaponItemProficiencyMap, WeaponProficiencyMap},
+            },
             inventory::Inventory,
             tool::ToolProficiencyMap,
         },
@@ -242,6 +246,7 @@ saved_components! {
     "saving_throws" => SavingThrows(SavingThrowSet),
     "resistances" => Resistances(DamageResistances),
     "weapon_proficiencies" => WeaponProficiencies(WeaponProficiencyMap),
+    "weapon_item_proficiencies" => WeaponItemProficiencies(WeaponItemProficiencyMap),
     "armor_training" => ArmorTraining(ArmorTrainingMap),
     "tool_proficiencies" => ToolProficiencies(ToolProficiencyMap),
     "inventory" => Inventory(Inventory),

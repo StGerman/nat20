@@ -8,7 +8,9 @@ use strum::IntoEnumIterator;
 use crate::{
     components::{
         ability::AbilityScoreMap,
-        actions::action::{ActionConditionResolution, ActionContext, ActionResult},
+        actions::action::{
+            ActionAttackKind, ActionConditionResolution, ActionContext, ActionResult,
+        },
         d20::{D20Check, D20CheckKey, D20CheckMap},
         damage::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
@@ -34,11 +36,12 @@ use crate::{
         },
         health::{
             bloodied::CreatureState,
+            hit_point_dice::HitPointDice,
             hit_points::{HitPoints, TemporaryHitPoints},
             undead_fortitude::UndeadFortitudeDefinition,
         },
-        id::{ActionId, EffectId, ResourceId, ScriptId, SpellId},
-        items::equipment::{armor::ArmorClass, loadout::Loadout},
+        id::{ActionId, EffectId, ItemId, ResourceId, ScriptId, SpellId},
+        items::equipment::{armor::ArmorClass, loadout::Loadout, weapon::WeaponItemProficiencyMap},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierMap, ModifierSource},
         resource::{
             ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap, ResourceMergePolicy,
@@ -478,6 +481,19 @@ impl From<EffectDefinition> for Effect {
                         kind,
                         build_d20_modifier_hooks(modifier, *while_state, *against, &effect_id),
                     ),
+                    SavingThrowHookDefinition::MinimumRoll { minimum_roll, kind } => {
+                        let face = *minimum_roll;
+                        (
+                            kind,
+                            D20CheckHooks {
+                                ability_hook: Arc::new(|_, _, _| None),
+                                check_hook: Arc::new(|_, _, _| {}),
+                                result_hook: Arc::new(move |_, _, result| {
+                                    result.raise_roll_to(face);
+                                }),
+                            },
+                        )
+                    }
                 };
                 let kinds = match kind {
                     Some(kind) => vec![*kind],
@@ -802,6 +818,19 @@ pub enum EffectModifier {
     Darkvision {
         darkvision_feet: u32,
     },
+    /// A spent Hit Point Die restores twice the Hit Points while the effect lasts
+    /// (the Periapt of Wound Closure: "Whenever you roll a Hit Point Die to regain
+    /// Hit Points, double the number of Hit Points it restores"). Only a creature
+    /// with Hit Point Dice: a monster has none
+    DoubleHitPointDiceHealing {
+        double_hit_point_dice_healing: bool,
+    },
+    /// Proficiency with these weapons while the effect lasts, a magic weapon made
+    /// from one included (Bracers of Archery: "proficiency with the Longbow and
+    /// Shortbow")
+    WeaponProficiency {
+        weapon_proficiency: Vec<ItemId>,
+    },
     Concentration {
         #[serde(default)]
         break_concentration: bool,
@@ -1103,6 +1132,43 @@ impl EffectModifier {
                 }
             }
 
+            EffectModifier::DoubleHitPointDiceHealing {
+                double_hit_point_dice_healing,
+            } => {
+                if *double_hit_point_dice_healing
+                    && let Ok(mut dice) = engine_state.world.get::<&mut HitPointDice>(entity)
+                {
+                    match phase {
+                        EffectPhase::Apply => dice.add_doubling(source.clone()),
+                        EffectPhase::Unapply => dice.remove_doubling(&source),
+                    }
+                }
+            }
+
+            EffectModifier::WeaponProficiency { weapon_proficiency } => {
+                if engine_state
+                    .world
+                    .get::<&WeaponItemProficiencyMap>(entity)
+                    .is_err()
+                {
+                    let _ = engine_state
+                        .world
+                        .insert_one(entity, WeaponItemProficiencyMap::default());
+                }
+                let proficiencies = systems::helpers::get_component_mut::<WeaponItemProficiencyMap>(
+                    &mut engine_state.world,
+                    entity,
+                );
+                for weapon in weapon_proficiency {
+                    match phase {
+                        EffectPhase::Apply => {
+                            proficiencies.set_proficient(weapon.clone(), source.clone())
+                        }
+                        EffectPhase::Unapply => proficiencies.remove_proficient(weapon, &source),
+                    }
+                }
+            }
+
             EffectModifier::HitPointsPerLevel {
                 hit_points_per_level,
             } => {
@@ -1267,6 +1333,16 @@ pub enum SavingThrowHookDefinition {
         /// other magical effects"); every save when omitted
         #[serde(default, skip_serializing_if = "Option::is_none")]
         against: Option<SaveAgainst>,
+    },
+    /// The kept die of the creature's own saving throw counts as at least this
+    /// face (the Periapt of Wound Closure: "Whenever you make a Death Saving
+    /// Throw, you can change a roll of 9 or lower to a 10"), the outcome decided
+    /// from it. A face that helps is always taken
+    MinimumRoll {
+        minimum_roll: u8,
+        /// Restrict to one saving throw kind; all of them when omitted
+        #[serde(default)]
+        kind: Option<SavingThrowKind>,
     },
 }
 
@@ -1471,11 +1547,60 @@ pub enum DamageRollHookDefinition {
         #[serde(deserialize_with = "script::damage_roll_hook")]
         script: ScriptId,
     },
+    /// A bonus to the damage of attacks made with these weapons, a magic weapon
+    /// made from one included (Bracers of Archery: "a +2 bonus to damage rolls
+    /// made with such weapons"). It goes on the weapon's own damage
+    WithWeapons {
+        weapons: Vec<ItemId>,
+        damage_bonus: i32,
+    },
 }
 
 impl HookEffect<DamageRollHook> for DamageRollHookDefinition {
-    fn build_hook(&self, _effect: &EffectId) -> DamageRollHook {
+    fn build_hook(&self, effect: &EffectId) -> DamageRollHook {
         match self {
+            DamageRollHookDefinition::WithWeapons {
+                weapons,
+                damage_bonus,
+            } => {
+                let weapons = weapons.clone();
+                let bonus = *damage_bonus;
+                let source = ModifierSource::Effect(effect.clone());
+                Arc::new(
+                    move |engine_state: &EngineState,
+                          entity: Entity,
+                          damage_roll: &mut DamageRoll,
+                          action: &ActionData,
+                          _resolution: &ActionConditionResolution| {
+                        let context = &action.context;
+                        let weapon_attack = context.attack.as_ref().is_some_and(|attack| {
+                            matches!(
+                                attack.kind,
+                                ActionAttackKind::MeleeWeapon
+                                    | ActionAttackKind::RangedWeapon
+                                    | ActionAttackKind::ThrownWeapon
+                            )
+                        });
+                        let Some(slot) = context.equipped_slot() else {
+                            return;
+                        };
+                        if !weapon_attack {
+                            return;
+                        }
+                        let loadout = systems::loadout::loadout(&engine_state.world, entity);
+                        let with_named = loadout
+                            .weapon_in_hand(slot)
+                            .is_some_and(|weapon| weapons.iter().any(|named| weapon.is_a(named)));
+                        if with_named && let Some(component) = damage_roll.components.first_mut() {
+                            crate::components::modifier::Modifiable::add_modifier(
+                                component,
+                                source.clone(),
+                                bonus,
+                            );
+                        }
+                    },
+                )
+            }
             DamageRollHookDefinition::Script { script } => {
                 let script_id = script.clone();
                 Arc::new(
