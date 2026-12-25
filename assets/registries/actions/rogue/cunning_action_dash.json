@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::action.rogue.cunning_action_dash",
+    "description": "On your turn, you can take the Dash action as a Bonus Action.",
+    "summary": "Dash as a Bonus Action: extra movement equal to your Speed this turn.",
+    "_comment": "SRD 5.2.1, Rogue level 2, Cunning Action: Dash, Disengage or Hide. Hide waits for nat20-table's tasks/hide-and-stealth.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.dash",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -13,9 +13,10 @@ use crate::{
             armor::ArmorClass,
             loadout::{Loadout, TryEquipError},
             slots::EquipmentSlot,
-            weapon::MELEE_RANGE_DEFAULT,
+            weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponProficiencyMap},
         },
         modifier::{ModifierMap, ModifierSource},
+        proficiency::Proficiency,
     },
     engine::{
         engine_state::EngineState,
@@ -178,4 +179,18 @@ pub fn use_ability_if_higher(
         modifiers.remove_modifier(&ModifierSource::Ability(used));
         modifiers.add_modifier(ModifierSource::Ability(ability), modifier);
     }
+}
+
+/// The creature's proficiency with `weapon`: by its category, or by name, a magic weapon by the
+/// one it is made from
+pub fn weapon_proficiency(world: &World, entity: Entity, weapon: &Weapon) -> Option<Proficiency> {
+    systems::helpers::get_component::<WeaponProficiencyMap>(world, entity)
+        .proficiency(weapon.category())
+        .or_else(|| {
+            let named = world.get::<&WeaponItemProficiencyMap>(entity).ok()?;
+            named
+                .categories()
+                .find(|named_weapon| weapon.is_a(named_weapon))
+                .and_then(|named_weapon| named.proficiency(named_weapon))
+        })
 }

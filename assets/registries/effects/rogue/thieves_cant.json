@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.rogue.thieves_cant",
+    "kind": "buff",
+    "description": "You know Thieves' Cant and one other language of your choice.",
+    "_comment": "SRD 5.2.1, Rogue level 1. Told: core has no languages."
+}

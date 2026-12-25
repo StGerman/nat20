@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.rogue.sneak_attack",
+    "kind": "buff",
+    "description": "Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack roll if you have Advantage on the roll and the attack uses a Finesse or a Ranged weapon. The extra damage's type is the same as the weapon's type. You don't need Advantage on the attack roll if at least one of your allies is within 5 feet of the target, the ally doesn't have the Incapacitated condition, and you don't have Disadvantage on the attack roll. The extra damage grows with your Rogue level.",
+    "_comment": "Dealt on the first hit of the turn that qualifies, on another creature's turn too.",
+    "pre_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.rogue.sneak_attack"
+        }
+    ]
+}
