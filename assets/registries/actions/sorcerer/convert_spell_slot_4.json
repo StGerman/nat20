@@ -1,0 +1,30 @@
+{
+    "id": "nat20_core::action.sorcerer.convert_spell_slot_4",
+    "description": "You can expend a spell slot to gain a number of Sorcery Points equal to the slot's level (no action required): a level 4 slot gives 4. You can't have more Sorcery Points than your Sorcerer level.",
+    "summary": "Spend a level 4 spell slot to regain 4 Sorcery Points, up to your maximum.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.sorcerer.font_of_magic"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "usability": {
+        "script": "nat20_core::script.action.sorcerer.font_of_magic"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

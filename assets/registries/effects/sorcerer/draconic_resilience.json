@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.sorcerer.draconic.draconic_resilience",
+    "kind": "buff",
+    "description": "The magic in your body manifests physical traits of your draconic gift. Your Hit Point maximum increases by 3, and it increases by 1 whenever you gain another Sorcerer level. Parts of you are also covered by dragon-like scales. While you aren't wearing armor, your base Armor Class equals 10 plus your Dexterity and Charisma modifiers.",
+    "_comment": "The Hit Points count every level, which for a Sorcerer of one class is her Sorcerer level.",
+    "modifiers": [
+        {
+            "hit_points_per_level": 1
+        }
+    ],
+    "on_armor_class": [
+        {
+            "script": "nat20_core::script.effect.sorcerer.draconic_resilience"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.sorcerer.innate_sorcery",
+    "kind": "buff",
+    "description": "Your innate magic is unleashed: you have Advantage on the attack rolls of the spells you cast.",
+    "modifiers": [
+        {
+            "attack_roll_source": "spell",
+            "attack_roll_modifier": "advantage"
+        }
+    ]
+}
