@@ -1,0 +1,11 @@
+{
+    "source": "cultist-fanatic",
+    "entries": {
+        "Pact Blade": "nat20_core::item.cultist_fanatic_pact_blade",
+        "Spellcasting": "spellcasting"
+    },
+    "dropped": {
+        "Spellcasting / Command": "godmother",
+        "Spiritual Weapon": "godmother"
+    }
+}

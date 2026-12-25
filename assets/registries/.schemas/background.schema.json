@@ -368,6 +368,11 @@
                     "required": [
                         "Effect"
                     ]
+                },
+                {
+                    "description": "The Spellcasting of the creature's own stat block ([`StatBlockSpellcasting`])",
+                    "type": "string",
+                    "const": "StatBlock"
                 }
             ]
         },

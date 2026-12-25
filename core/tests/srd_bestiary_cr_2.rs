@@ -12,7 +12,8 @@
 //! `web_and_trample.rs`), and the Sea Hag (ENG-68 part 19, whose Vile
 //! Appearance and Death Glare are tested in `aura_and_shape_shift.rs`), and the
 //! Mimic (ENG-68 part 21, whose Bite, Pseudopod, Shape-Shift and Adhesive are
-//! tested in `adhesive_and_object_form.rs`). The Ogre
+//! tested in `adhesive_and_object_form.rs`), and the Cultist Fanatic (ENG-64,
+//! whose spells are tested in `monster_spellcasting.rs`). The Ogre
 //! Zombie landed
 //! earlier and keeps its tests where they are. `stat_blocks_match_the_srd`
 //! already compares their numbers; this file compares each attack's bonus,
@@ -49,6 +50,7 @@ const CR_2: &[(&str, &str)] = &[
     ("awakened_tree", "awakened-tree"),
     ("berserker", "berserker"),
     ("centaur_trooper", "centaur-trooper"),
+    ("cultist_fanatic", "cultist-fanatic"),
     ("ettercap", "ettercap"),
     ("giant_boar", "giant-boar"),
     ("giant_constrictor_snake", "giant-constrictor-snake"),

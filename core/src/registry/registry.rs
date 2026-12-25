@@ -533,6 +533,7 @@ impl RegistrySet {
 
         set.validate_phases();
         set.validate_monster_experience();
+        set.validate_monster_spellcasting();
 
         Ok(set)
     }
@@ -605,6 +606,25 @@ impl RegistrySet {
                     "Monster {} states its own XP at challenge rating {}; a stat block may state XP only at challenge rating 0",
                     definition.id, definition.challenge_rating
                 );
+            }
+        }
+    }
+
+    /// A stat block casts each spell at a level it can be cast at, and a cantrip,
+    /// which is always at will, has no uses a day.
+    fn validate_monster_spellcasting(&self) {
+        for entry in self.monsters.entries.values() {
+            let definition = &entry.definition;
+            for spell in definition.spellcasting.iter().flat_map(|s| &s.spells) {
+                let base_level = self.spells.entries[&spell.id].definition.base_level;
+                if spell.level.is_some_and(|level| level < base_level)
+                    || (base_level == 0 && (spell.level.is_some() || spell.uses.is_some()))
+                {
+                    panic!(
+                        "Monster {} casts {}, a spell of level {}, as {:?}",
+                        definition.id, spell.id, base_level, spell
+                    );
+                }
             }
         }
     }

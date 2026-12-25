@@ -271,6 +271,9 @@ fn drop_spell(engine_state: &mut EngineState, spell_id: &SpellId) {
         for (_source, spells) in spellbook.granted_spells_mut() {
             spells.spells.remove(spell_id);
         }
+        if let Some(block) = spellbook.stat_block_mut() {
+            block.spells.retain(|spell| spell.id != *spell_id);
+        }
     }
 }
 
@@ -407,6 +410,8 @@ fn remove_modifier(world: &mut World, source: &ModifierSource) {
                     GrantedSpellSource::Feat(feat_id) => ModifierSource::Feat(feat_id),
                     GrantedSpellSource::Species(species_id) => ModifierSource::Species(species_id),
                     GrantedSpellSource::Effect(effect_id) => ModifierSource::Effect(effect_id),
+                    // Never a key here: a stat block's spells are the spellbook's own
+                    GrantedSpellSource::StatBlock => return true,
                 };
                 source != &modifier_source
             });

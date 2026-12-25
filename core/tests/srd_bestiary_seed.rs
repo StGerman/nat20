@@ -326,8 +326,8 @@ fn modifiers_follow_their_scores() {
     }
 }
 
-/// The ids a block reaches: its gear, effects and actions, and the conditions it
-/// is immune to.
+/// The ids a block reaches: its gear, effects and actions, the conditions it is
+/// immune to and its `spellcasting`.
 fn reachable(definition: &MonsterDefinition) -> Vec<String> {
     definition
         .gear
@@ -341,6 +341,12 @@ fn reachable(definition: &MonsterDefinition) -> Vec<String> {
                 .condition_immunities
                 .iter()
                 .map(|word| format!("condition_immunities.{word}")),
+        )
+        .chain(
+            definition
+                .spellcasting
+                .iter()
+                .map(|_| "spellcasting".to_string()),
         )
         .collect()
 }

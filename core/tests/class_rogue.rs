@@ -342,8 +342,8 @@ fn a_rogue_is_trained_in_every_martial_weapon_that_is_finesse_or_light() {
         let Some(ItemInstance::Weapon(weapon)) = ItemsRegistry::get(id) else {
             continue;
         };
-        // Upstream's test weapon and the Spy's own are not on the equipment list
-        let unlisted = ["item.admin_dagger", "item.spy_"]
+        // Upstream's test weapon and the monsters' own are not on the equipment list
+        let unlisted = ["item.admin_dagger", "item.spy_", "item.cultist_fanatic_"]
             .iter()
             .any(|prefix| id.id().starts_with(prefix));
         if unlisted || *weapon.category() != WeaponCategory::Martial {

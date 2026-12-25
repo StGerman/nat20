@@ -17,6 +17,7 @@ use crate::{
         proficiency::ProficiencyLevel,
         skill::Skill,
         species::{CreatureSize, CreatureType},
+        spells::stat_block_spellcasting::StatBlockSpellcasting,
     },
     registry::serialize::quantity::LengthExpressionDefinition,
 };
@@ -60,6 +61,10 @@ pub struct MonsterDefinition {
     /// effects give it.
     #[serde(default)]
     pub actions: Vec<ActionId>,
+    /// The spells the stat block casts, under Spellcasting or under a name of their
+    /// own ("Spiritual Weapon (2/Day)").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spellcasting: Option<StatBlockSpellcasting>,
     /// The AI that controls the monster; the random one when left out.
     #[serde(default)]
     pub brain: Option<AIControllerId>,

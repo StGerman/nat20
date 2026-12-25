@@ -167,6 +167,17 @@
         "speed": {
             "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `m`/`meter(s)`, `ft`/`foot`/`feet`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
             "type": "string"
+        },
+        "spellcasting": {
+            "description": "The spells the stat block casts, under Spellcasting or under a name of their\nown (\"Spiritual Weapon (2/Day)\").",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/StatBlockSpellcasting"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         }
     },
     "required": [
@@ -315,6 +326,99 @@
                 "proficient",
                 "expertise",
                 "half"
+            ]
+        },
+        "ResourceId": {
+            "description": "Registry id `[namespace::]resource.<name>`, e.g. `nat20_core::resource.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?resource[A-Za-z0-9_.]*$"
+        },
+        "SpellId": {
+            "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
+        },
+        "StatBlockSpell": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "#/definitions/SpellId"
+                },
+                "level": {
+                    "description": "The level it is cast at (\"level 3 version\"); its lowest when left out.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "uses": {
+                    "description": "How often it is cast; at will when left out.",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/StatBlockSpellUses"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "StatBlockSpellUses": {
+            "description": "\"X/Day\". Spells that share their uses name the same resource.",
+            "type": "object",
+            "properties": {
+                "per_day": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
+                "resource": {
+                    "description": "A flat resource that recharges on a Long Rest; each cast spends one.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ResourceId"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "resource",
+                "per_day"
+            ]
+        },
+        "StatBlockSpellcasting": {
+            "type": "object",
+            "properties": {
+                "ability": {
+                    "description": "The spellcasting ability the stat block names.",
+                    "type": "string",
+                    "examples": [
+                        "strength",
+                        "dexterity",
+                        "constitution",
+                        "intelligence",
+                        "wisdom",
+                        "charisma"
+                    ]
+                },
+                "spells": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StatBlockSpell"
+                    }
+                }
+            },
+            "required": [
+                "ability",
+                "spells"
             ]
         }
     }
