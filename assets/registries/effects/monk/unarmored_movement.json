@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monk.unarmored_movement",
+    "kind": "buff",
+    "description": "Your Speed increases by 10 feet while you aren't wearing armor or wielding a Shield.",
+    "on_speed": [
+        {
+            "script": "nat20_core::script.effect.monk.unarmored_movement"
+        }
+    ]
+}

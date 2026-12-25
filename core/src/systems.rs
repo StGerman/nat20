@@ -30,6 +30,7 @@ pub mod item_spells;
 pub mod level_up;
 pub mod light;
 pub mod loadout;
+pub mod martial_arts;
 pub mod mastery;
 pub mod metamagic;
 pub mod monsters;

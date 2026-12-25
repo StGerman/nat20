@@ -1229,6 +1229,85 @@ pub mod creatures {
             }
         }
 
+        /// A Monk, Warrior of the Open Hand, with a Spear, five Daggers and a Flute, who raises
+        /// Wisdom at level 4. Built for levels 1 to 4.
+        pub fn monk(levels: u8) -> CharacterTemplate {
+            let monk = ClassId::new("nat20_core", "class.monk");
+            let item = |id: &str| ItemId::new("nat20_core", id);
+            CharacterTemplate {
+                name: Name::new("Mina Monk"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.red",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&monk)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Acrobatics,
+                        Skill::Insight,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.monk",
+                        ChoiceItem::ToolProficiency(item("item.flute")),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.monk",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, item("item.spear")),
+                                (5, item("item.dagger")),
+                                (1, item("item.flute")),
+                                (1, item("item.explorers_pack")),
+                            ],
+                            money: "11 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(item("item.gaming_set_dice")),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.monk.warrior_of_the_open_hand",
+                    ))),
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
+                ],
+            }
+        }
+
         /// A Draconic Sorcerer who knows Fire Bolt, Mending, Minor Illusion and
         /// Prestidigitation, then Ray of Frost; Magic Missile and Shield, then Sleep and
         /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises

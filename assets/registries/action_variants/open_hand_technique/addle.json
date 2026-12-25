@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::variant.open_hand_technique.addle",
+    "description": "The target can't make Opportunity Attacks until the start of its next turn.",
+    "phases": [
+        {
+            "requires": "success",
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.monk.addled",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

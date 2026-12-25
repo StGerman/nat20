@@ -219,6 +219,15 @@ impl UserData for DamageRoll {
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method_mut("set_damage_type", |_, this, damage_type: String| {
+            let damage_type = serde_plain::from_str(&damage_type)
+                .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
+            for component in &mut this.components {
+                component.damage_type = damage_type;
+            }
+            Ok(())
+        });
+
         methods.add_method_mut(
             "add_damage",
             |_, this, (dice, damage_type, source): (String, String, String)| {
@@ -1404,6 +1413,23 @@ impl UserData for EngineState {
             Ok(systems::invocations::bondable_weapon(&this.world, entity.into()).is_some())
         });
 
+        methods.add_method("martial_arts", |_, this, entity: ScriptEntity| {
+            Ok(systems::martial_arts::active(&this.world, entity.into()))
+        });
+
+        methods.add_method("has_shield", |_, this, entity: ScriptEntity| {
+            Ok(systems::loadout::loadout(&this.world, entity.into())
+                .shield()
+                .is_some())
+        });
+
+        methods.add_method("first_turn_of_fight", |_, this, entity: ScriptEntity| {
+            let entity = entity.into();
+            Ok(this
+                .encounter_for_entity(entity)
+                .is_some_and(|encounter| encounter.is_first_turn_of(entity)))
+        });
+
         methods.add_method_mut(
             "swap_positions",
             |_, this, (a, b): (ScriptEntity, ScriptEntity)| {
@@ -1674,6 +1700,11 @@ impl UserData for ResourceAmountMap {
                 .map(|resource| !resource.is_empty())
                 .unwrap_or(false))
         });
+        methods.add_method_mut("remove_resource", |_, this, resource: String| {
+            this.remove(&parse_id::<ResourceId>(&resource)?);
+            Ok(())
+        });
+
         methods.add_method_mut(
             "replace_resource",
             |_, this, (from, to, new_amount): (String, String, String)| {

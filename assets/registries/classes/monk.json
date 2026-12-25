@@ -1,0 +1,929 @@
+{
+    "id": "nat20_core::class.monk",
+    "_comment": "SRD 5.2.1 Monk, levels 1 to 4, with the Warrior of the Open Hand (Martial Arts, Unarmored Defense, Monk's Focus, Unarmored Movement, Uncanny Metabolism, Deflect Attacks, Ability Score Improvement). Not built: Slow Fall (core has no falling) and every feature from level 5. The Martial weapons with the Light property come from effect.monk.weapon_training. The starting tool is offered as its own pack of the equipment choice, whichever tool the proficiency choice took.",
+    "hit_die": "d8",
+    "hp_per_level": 5,
+    "default_abilities": {
+        "scores": {
+            "strength": 12,
+            "dexterity": 15,
+            "constitution": 13,
+            "intelligence": 10,
+            "wisdom": 14,
+            "charisma": 8
+        },
+        "plus_2_bonus": "dexterity",
+        "plus_1_bonus": "wisdom"
+    },
+    "saving_throw_proficiencies": [
+        "strength",
+        "dexterity"
+    ],
+    "subclass_level": 3,
+    "subclasses": [
+        "nat20_core::subclass.monk.warrior_of_the_open_hand"
+    ],
+    "feat_levels": [
+        4,
+        8,
+        12,
+        16,
+        19
+    ],
+    "skill_proficiencies": [
+        "acrobatics",
+        "athletics",
+        "history",
+        "insight",
+        "religion",
+        "stealth"
+    ],
+    "skill_prompts": 2,
+    "armor_proficiencies": [],
+    "weapon_proficiencies": [
+        "simple"
+    ],
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.monk.weapon_training",
+            "nat20_core::effect.monk.martial_arts",
+            "nat20_core::effect.monk.unarmored_defense"
+        ],
+        "2": [
+            "nat20_core::effect.monk.monks_focus",
+            "nat20_core::effect.monk.unarmored_movement"
+        ],
+        "3": [
+            "nat20_core::effect.monk.deflect_attacks"
+        ]
+    },
+    "resources_by_level": {
+        "2": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "2"
+            },
+            {
+                "id": "nat20_core::resource.monk.uncanny_metabolism",
+                "budget": "1"
+            }
+        ],
+        "3": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "3"
+            }
+        ],
+        "4": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "4"
+            }
+        ],
+        "5": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "5"
+            }
+        ],
+        "6": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "6"
+            }
+        ],
+        "7": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "7"
+            }
+        ],
+        "8": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "8"
+            }
+        ],
+        "9": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "9"
+            }
+        ],
+        "10": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "10"
+            }
+        ],
+        "11": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "11"
+            }
+        ],
+        "12": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "12"
+            }
+        ],
+        "13": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "13"
+            }
+        ],
+        "14": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "14"
+            }
+        ],
+        "15": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "15"
+            }
+        ],
+        "16": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "16"
+            }
+        ],
+        "17": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "17"
+            }
+        ],
+        "18": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "18"
+            }
+        ],
+        "19": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "19"
+            }
+        ],
+        "20": [
+            {
+                "id": "nat20_core::resource.monk.focus_point",
+                "budget": "20"
+            }
+        ]
+    },
+    "prompts_by_level": {
+        "1": [
+            {
+                "choice": {
+                    "id": "choice.tool_proficiency.monk",
+                    "label": "Artisan's Tools or Musical Instrument",
+                    "options": [
+                        {
+                            "tool_proficiency": "nat20_core::item.alchemists_supplies"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.brewers_supplies"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.calligraphers_supplies"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.carpenters_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.cartographers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.cobblers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.cooks_utensils"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.glassblowers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.jewelers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.leatherworkers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.masons_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.painters_supplies"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.potters_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.smiths_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.tinkers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.weavers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.woodcarvers_tools"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.bagpipes"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.drum"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.dulcimer"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.flute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.horn"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.lute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.lyre"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.pan_flute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.shawm"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.viol"
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            },
+            {
+                "choice": {
+                    "id": "choice.starting_equipment.monk",
+                    "label": "Monk Starting Equipment",
+                    "options": [
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.alchemists_supplies"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.brewers_supplies"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.calligraphers_supplies"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.carpenters_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.cartographers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.cobblers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.cooks_utensils"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.glassblowers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.jewelers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.leatherworkers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.masons_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.painters_supplies"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.potters_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.smiths_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.tinkers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.weavers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.woodcarvers_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.bagpipes"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.drum"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.dulcimer"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.flute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.horn"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lyre"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.pan_flute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.shawm"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.spear"
+                                    ],
+                                    [
+                                        5,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.viol"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ]
+                                ],
+                                "money": "11 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [],
+                                "money": "50 GP"
+                            }
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            }
+        ]
+    },
+    "actions_by_level": {
+        "1": [
+            "nat20_core::action.monk.bonus_unarmed_strike"
+        ],
+        "2": [
+            "nat20_core::action.monk.flurry_of_blows",
+            "nat20_core::action.monk.patient_defense",
+            "nat20_core::action.monk.patient_defense_dodge",
+            "nat20_core::action.monk.step_of_the_wind",
+            "nat20_core::action.monk.step_of_the_wind_disengage",
+            "nat20_core::action.monk.uncanny_metabolism"
+        ],
+        "3": [
+            "nat20_core::action.monk.deflect_attacks",
+            "nat20_core::action.monk.deflect_attacks_redirect"
+        ]
+    }
+}

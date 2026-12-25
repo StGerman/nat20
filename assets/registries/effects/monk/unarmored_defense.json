@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monk.unarmored_defense",
+    "kind": "buff",
+    "description": "While you aren't wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers.",
+    "on_armor_class": [
+        {
+            "script": "nat20_core::script.effect.monk.unarmored_defense"
+        }
+    ]
+}

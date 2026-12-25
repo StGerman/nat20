@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monk.addled",
+    "kind": "debuff",
+    "description": "You can't make Opportunity Attacks until the start of your next turn.",
+    "on_action_usability": [
+        {
+            "script": "nat20_core::script.effect.monk.addled"
+        }
+    ]
+}

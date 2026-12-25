@@ -282,22 +282,6 @@ fn with_pact_weapon(world: &World, entity: Entity, context: &ActionContext) -> b
         })
 }
 
-/// Charisma in place of the roll's Strength or Dexterity, when its modifier is the higher
-fn charisma_instead(world: &World, entity: Entity, modifiers: &mut ModifierMap) {
-    let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
-    let charisma = scores.ability_modifier(&Ability::Charisma).total();
-    for ability in [Ability::Strength, Ability::Dexterity] {
-        let source = ModifierSource::Ability(ability);
-        if modifiers.get(&source).is_some() {
-            if charisma > scores.ability_modifier(&ability).total() {
-                modifiers.remove_modifier(&source);
-                modifiers.add_modifier(ModifierSource::Ability(Ability::Charisma), charisma);
-            }
-            return;
-        }
-    }
-}
-
 /// The bond's proficiency and Charisma, on an attack roll with the bonded weapon
 pub fn pact_weapon_attack_roll(
     world: &World,
@@ -312,7 +296,12 @@ pub fn pact_weapon_attack_roll(
         ProficiencyLevel::Proficient,
         blade_source(),
     ));
-    charisma_instead(world, entity, attack_roll.modifiers_mut());
+    systems::loadout::use_ability_if_higher(
+        world,
+        entity,
+        Ability::Charisma,
+        attack_roll.modifiers_mut(),
+    );
 }
 
 /// Charisma on the damage roll of the bonded weapon
@@ -326,7 +315,12 @@ pub fn pact_weapon_damage_roll(
         return;
     }
     if let Some(component) = damage_roll.components.first_mut() {
-        charisma_instead(world, entity, component.modifiers_mut());
+        systems::loadout::use_ability_if_higher(
+            world,
+            entity,
+            Ability::Charisma,
+            component.modifiers_mut(),
+        );
     }
 }
 

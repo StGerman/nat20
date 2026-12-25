@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monk.weapon_training",
+    "kind": "buff",
+    "description": "You have proficiency with Martial weapons that have the Light property.",
+    "modifiers": [
+        {
+            "weapon_proficiency": [
+                "nat20_core::item.hand_crossbow",
+                "nat20_core::item.scimitar",
+                "nat20_core::item.shortsword"
+            ]
+        }
+    ]
+}

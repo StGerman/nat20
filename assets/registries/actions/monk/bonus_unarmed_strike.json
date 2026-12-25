@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::action.monk.bonus_unarmed_strike",
+    "description": "You can make an Unarmed Strike as a Bonus Action while you are unarmed or wielding only Monk weapons and you aren't wearing armor or wielding a Shield.",
+    "summary": "One Unarmed Strike as a Bonus Action. Not in armor, with a Shield or with a weapon that isn't a Monk's.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "usability": {
+        "script": "nat20_core::script.action.monk.bonus_unarmed_strike"
+    },
+    "contexts": [
+        "unarmed"
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
