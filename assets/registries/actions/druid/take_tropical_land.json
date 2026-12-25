@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.druid.circle_of_the_land.take_tropical",
+    "description": "Whenever you finish a Long Rest, choose one type of land: arid, polar, temperate, or tropical. You have the spells listed for your Druid level and lower prepared.",
+    "summary": "Out of a fight, change your land to tropical and have its spells prepared instead. You can do it once between Long Rests.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.druid.land"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.druid.circle_of_the_land.change_land": 1
+    },
+    "usability": {
+        "script": "nat20_core::script.action.druid.land"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.druid.beast_shapes",
+    "kind": "buff",
+    "description": "You stay in a Wild Shape form for a number of hours equal to half your Druid level.",
+    "on_effect_lifetime": [
+        {
+            "script": "nat20_core::script.effect.druid.beast_shapes"
+        }
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.druid.druidic",
+    "kind": "buff",
+    "description": "You know Druidic, the secret language of Druids, and can use it to leave hidden messages. You always have the Speak with Animals spell prepared.",
+    "_comment": "SRD 5.2.1, Druid level 1. Told: core has no languages. The spell is the class's `spells_by_level`."
+}

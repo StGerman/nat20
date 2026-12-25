@@ -31,6 +31,7 @@ pub static HERO_TEMPLATES: LazyLock<BTreeMap<&'static str, CharacterTemplate>> =
             ("hero.paladin", heroes::paladin(1)),
             ("hero.ranger", heroes::ranger(1)),
             ("hero.bard", heroes::bard(1)),
+            ("hero.druid", heroes::druid(1)),
             ("hero.sorcerer", heroes::sorcerer(1)),
             ("hero.wizard", heroes::wizard(1)),
             ("hero.warlock", heroes::warlock(1)),

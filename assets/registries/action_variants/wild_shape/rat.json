@@ -1,6 +1,10 @@
 {
     "id": "nat20_core::variant.wild_shape.rat",
     "description": "You shape-shift into a Rat.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.rat"
+    },
     "phases": [
         {
             "payload": {

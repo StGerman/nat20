@@ -1090,6 +1090,145 @@ pub mod creatures {
             }
         }
 
+        /// A druid of the Circle of the Land, a Warden, whose land is temperate. She knows
+        /// Druidcraft and Guidance, then Mending; prepares Cure Wounds, Faerie Fire, Healing
+        /// Word and Thunderwave, then one more spell a level; takes the forms of a Rat, a
+        /// Riding Horse, a Spider and a Wolf, then of an Ape and a Black Bear; and raises
+        /// Wisdom at level 4. Built for levels 1 to 4.
+        pub fn druid(levels: u8) -> CharacterTemplate {
+            let druid = ClassId::new("nat20_core", "class.druid");
+            let pick = |id: &str, ids: &[&str]| {
+                LevelUpDecision::spells(
+                    id,
+                    &druid,
+                    &None,
+                    ids.iter()
+                        .map(|id| SpellId::new("nat20_core", *id))
+                        .collect(),
+                )
+            };
+            let forms = |id: &str, beasts: &[&str]| {
+                LevelUpDecision::from_choice(
+                    id,
+                    beasts
+                        .iter()
+                        .map(|beast| {
+                            ChoiceItem::Feat(FeatId::new(
+                                "nat20_core",
+                                format!("feat.wild_shape.{beast}"),
+                            ))
+                        })
+                        .collect(),
+                )
+            };
+            CharacterTemplate {
+                name: Name::new("Dora Druid"),
+                levels,
+                level_up_decisions: vec![
+                    // Level 1
+                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                        "nat20_core",
+                        "species.dragonborn",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                        "nat20_core",
+                        "subspecies.dragonborn.red",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                        "nat20_core",
+                        "background.soldier",
+                    ))),
+                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
+                    LevelUpDecision::AbilityScores(
+                        ClassesRegistry::get(&druid)
+                            .unwrap()
+                            .default_abilities
+                            .clone(),
+                    ),
+                    LevelUpDecision::SkillProficiency(HashSet::from([
+                        Skill::Nature,
+                        Skill::Perception,
+                    ])),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.primal_order",
+                        ChoiceItem::Feat(FeatId::new("nat20_core", "feat.primal_order.warden")),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.druid",
+                        ChoiceItem::Equipment {
+                            items: vec![
+                                (1, ItemId::new("nat20_core", "item.leather_armor")),
+                                (1, ItemId::new("nat20_core", "item.shield")),
+                                (1, ItemId::new("nat20_core", "item.sickle")),
+                                (
+                                    1,
+                                    ItemId::new("nat20_core", "item.druidic_focus_wooden_staff"),
+                                ),
+                                (1, ItemId::new("nat20_core", "item.explorers_pack")),
+                                (1, ItemId::new("nat20_core", "item.herbalism_kit")),
+                            ],
+                            money: "9 GP".to_string(),
+                        },
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.tool_proficiency.soldier",
+                        ChoiceItem::ToolProficiency(ItemId::new(
+                            "nat20_core",
+                            "item.gaming_set_dice",
+                        )),
+                    ),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.starting_equipment.soldier",
+                        ChoiceItem::Equipment {
+                            items: Vec::new(),
+                            money: "50 GP".to_string(),
+                        },
+                    ),
+                    pick("choice.cantrips", &["spell.druidcraft", "spell.guidance"]),
+                    pick(
+                        "choice.spells",
+                        &[
+                            "spell.cure_wounds",
+                            "spell.faerie_fire",
+                            "spell.healing_word",
+                            "spell.thunderwave",
+                        ],
+                    ),
+                    // Level 2
+                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
+                    forms(
+                        "choice.druid.known_forms",
+                        &["rat", "riding_horse", "spider", "wolf"],
+                    ),
+                    pick("choice.spells", &["spell.ice_knife"]),
+                    // Level 3
+                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                        "nat20_core",
+                        "subclass.druid.circle_of_the_land",
+                    ))),
+                    LevelUpDecision::single_choice_with_id(
+                        "choice.druid.land",
+                        ChoiceItem::Effect(EffectId::new(
+                            "nat20_core",
+                            "effect.druid.circle_of_the_land.temperate",
+                        )),
+                    ),
+                    pick("choice.spells", &["spell.hold_person"]),
+                    // Level 4
+                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
+                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
+                        "nat20_core",
+                        "feat.ability_score_improvement",
+                    ))),
+                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
+                    forms("choice.druid.known_forms.level_4", &["ape", "black_bear"]),
+                    pick("choice.spells", &["spell.pass_without_trace"]),
+                    pick("choice.cantrips", &["spell.mending"]),
+                ],
+            }
+        }
+
         /// A Draconic Sorcerer who knows Fire Bolt, Mending, Minor Illusion and
         /// Prestidigitation, then Ray of Frost; Magic Missile and Shield, then Sleep and
         /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises

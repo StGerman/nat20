@@ -1,0 +1,86 @@
+{
+    "id": "nat20_core::feat.primal_order.magician",
+    "description": "You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1).",
+    "_comment": "The Druid's Primal Order option (SRD 5.2.1), written as a feat with no kind so that only the Primal Order choice offers it. The cantrip is offered from every Druid cantrip core has (class_druid.rs keeps the list whole); Wisdom is its ability, as a Druid spell's.",
+    "effects": [
+        "nat20_core::effect.druid.magician"
+    ],
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.primal_order.magician.cantrip",
+                "label": "Magician: one more Druid cantrip",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.druidcraft",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.primal_order.magician"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.guidance",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.primal_order.magician"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.primal_order.magician"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.poison_spray",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.primal_order.magician"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.spare_the_dying",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.primal_order.magician"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 1,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "spellcasting_ability": "wisdom"
+}

@@ -2,6 +2,7 @@
     "id": "nat20_core::effect.druid.wild_shape_spider",
     "kind": "buff",
     "description": "You are in the form of a Spider: your game statistics are the Spider's, but you keep your creature type, Hit Points, Hit Point Dice, Intelligence, Wisdom and Charisma, class features, languages and feats.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
     "form": "nat20_core::monster.spider",
     "children": [
         "nat20_core::effect.druid.wild_shape"

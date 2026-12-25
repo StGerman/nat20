@@ -9,12 +9,12 @@ use crate::{
         actions::action::{
             Action, ActionCondition, ActionContext, ActionKind, ActionPayload,
             ActionPayloadComponent, ActionPhaseSpec, ActionSpellContext, ActionTimeline,
-            ActionUsabilityFunction, ActionVariant, DamageOnFailure, PayloadDelivery,
-            PhaseRequirement, PhaseTargets, TargetUsabilityFunction,
+            ActionUsabilityFunction, ActionVariant, AreaShapeFunction, DamageOnFailure,
+            PayloadDelivery, PhaseRequirement, PhaseTargets, TargetUsabilityFunction,
         },
         effects::effect::EffectInstanceTemplate,
         health::life_state::LifeStateChange,
-        id::{ActionId, ActionVariantId, EffectId, ItemId, ScriptId},
+        id::{ActionId, ActionVariantId, EffectId, FeatId, ItemId, ScriptId},
         items::equipment::slots::EquipmentSlot,
         proficiency::ProficiencyLevel,
         resource::{RechargeRule, ResourceAmountMap},
@@ -154,7 +154,9 @@ fn validate_phase_sequence<'a>(
                     TargetingDefinition::Custom(custom)
                         if matches!(custom.kind, TargetingKindDefinition::Area { .. })
                 ),
-                PhaseTargetsDefinition::Actor => false,
+                PhaseTargetsDefinition::MostWoundedFriend(_) | PhaseTargetsDefinition::Actor => {
+                    false
+                }
             };
             assert!(
                 !previous_is_area,
@@ -530,19 +532,29 @@ pub enum PhaseTargetsDefinition {
     #[default]
     Inherited,
     Shape(AreaShapeDefinition),
+    /// The one creature friendly to the actor, itself included, that needs healing
+    /// most inside a shape centered on each chosen target (Land's Aid: "One creature
+    /// of your choice in that area regains 2d6 Hit Points"). None if no one there has
+    /// lost Hit Points. The action's own `allowed_targets` don't apply to it
+    MostWoundedFriend(AreaShapeDefinition),
     Actor,
+}
+
+fn shape_function(shape: AreaShapeDefinition) -> Arc<AreaShapeFunction> {
+    Arc::new(move |world, entity, action_context| {
+        shape
+            .evaluate(world, entity, action_context, &PARSER_VARIABLES)
+            .unwrap()
+    })
 }
 
 impl From<PhaseTargetsDefinition> for PhaseTargets {
     fn from(value: PhaseTargetsDefinition) -> Self {
         match value {
             PhaseTargetsDefinition::Inherited => PhaseTargets::Inherited,
-            PhaseTargetsDefinition::Shape(shape) => {
-                PhaseTargets::Shape(Arc::new(move |world, entity, action_context| {
-                    shape
-                        .evaluate(world, entity, action_context, &PARSER_VARIABLES)
-                        .unwrap()
-                }))
+            PhaseTargetsDefinition::Shape(shape) => PhaseTargets::Shape(shape_function(shape)),
+            PhaseTargetsDefinition::MostWoundedFriend(shape) => {
+                PhaseTargets::MostWoundedFriend(shape_function(shape))
             }
             PhaseTargetsDefinition::Actor => PhaseTargets::Actor,
         }
@@ -648,6 +660,8 @@ pub enum ActionUsabilityDefinition {
     Script(#[serde(deserialize_with = "script::action_usability")] ScriptId),
     /// The actor must be proficient in this skill
     SkillProficiency(Skill),
+    /// The actor must have this feat, e.g. a Beast form a Druid has learned
+    Feat(FeatId),
 }
 
 impl ActionUsabilityDefinition {
@@ -675,6 +689,14 @@ impl ActionUsabilityDefinition {
                         Some(ProficiencyLevel::Proficient | ProficiencyLevel::Expertise) => None,
                         _ => Some(format!("Requires proficiency in {}", skill)),
                     }
+                }
+            }),
+
+            ActionUsabilityDefinition::Feat(feat) => Arc::new({
+                let feat = feat.clone();
+                move |engine_state, entity, _action_id, _action_context| {
+                    (!systems::feats::feats(&engine_state.world, entity).contains(&feat))
+                        .then(|| "You haven't learned this".to_string())
                 }
             }),
         }

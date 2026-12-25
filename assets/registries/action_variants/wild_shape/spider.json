@@ -1,6 +1,10 @@
 {
     "id": "nat20_core::variant.wild_shape.spider",
     "description": "You shape-shift into a Spider.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.spider"
+    },
     "phases": [
         {
             "payload": {

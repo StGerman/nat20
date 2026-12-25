@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.druid.wild_shape_constrictor_snake",
+    "kind": "buff",
+    "description": "You are in the form of a Constrictor Snake: your game statistics are the Constrictor Snake's, but you keep your creature type, Hit Points, Hit Point Dice, Intelligence, Wisdom and Charisma, class features, languages and feats.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "form": "nat20_core::monster.constrictor_snake",
+    "children": [
+        "nat20_core::effect.druid.wild_shape"
+    ],
+    "requires_children": true
+}
