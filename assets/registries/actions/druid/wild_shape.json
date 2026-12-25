@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::action.druid.wild_shape",
+    "description": "As a Bonus Action, you shape-shift into a Beast form that you have learned for this feature. You stay in that form for a number of hours equal to half your Druid level or until you use Wild Shape again, have the Incapacitated condition, or die. You can also leave the form early as a Bonus Action. You can use Wild Shape twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.",
+    "summary": "Bonus Action: take the form of a Beast you know for up to an hour. You keep your own Hit Points and mind and gain Temporary Hit Points equal to your Druid level; you can't cast spells.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.wild_shape.rat",
+                "nat20_core::variant.wild_shape.riding_horse",
+                "nat20_core::variant.wild_shape.spider",
+                "nat20_core::variant.wild_shape.wolf"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.druid.wild_shape": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

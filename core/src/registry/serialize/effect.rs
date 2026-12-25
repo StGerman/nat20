@@ -334,6 +334,15 @@ pub struct EffectDefinition {
     /// ends. See [`crate::components::effects::form`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<crate::components::species::CreatureSize>,
+    /// The Beast stat block whose form the creature takes while the effect lasts
+    /// (Wild Shape: "Your game statistics are replaced by the Beast's stat block,
+    /// but you retain your creature type; Hit Points; Hit Point Dice;
+    /// Intelligence, Wisdom, and Charisma scores; class features; languages; and
+    /// feats"); the creature is itself again when the effect ends, and it ends
+    /// when the creature is Incapacitated or dies. See
+    /// [`crate::components::effects::form`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<crate::components::id::MonsterId>,
     /// A creature no larger than `max_size` that hits this creature with a melee
     /// attack has the Grappled condition, this creature its grappler, by
     /// `grapple` (the Mimic's Adhesive, Object Form Only: "The mimic adheres to
@@ -457,6 +466,42 @@ impl From<EffectDefinition> for Effect {
             ));
         }
         effect.size = definition.size;
+
+        // A beast's form: taken on apply, the creature itself again on unapply
+        if let Some(beast) = definition.form.clone() {
+            let form_effect = effect_id.clone();
+            let inner = effect.on_apply.take();
+            effect.on_apply = Some(Arc::new(
+                move |engine_state: &mut EngineState,
+                      entity: Entity,
+                      context: Option<&ActionContext>| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity, context);
+                    }
+                    crate::components::effects::form::take_beast_form(
+                        engine_state,
+                        entity,
+                        &form_effect,
+                        &beast,
+                    );
+                },
+            ));
+            let form_effect = effect_id.clone();
+            let inner = effect.on_unapply.take();
+            effect.on_unapply = Some(Arc::new(
+                move |engine_state: &mut EngineState, entity: Entity| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity);
+                    }
+                    crate::components::effects::form::leave_beast_form(
+                        engine_state,
+                        entity,
+                        &form_effect,
+                    );
+                },
+            ));
+        }
+        effect.form = definition.form.clone();
         effect.adhesive = definition.adhesive.clone();
         effect.turn_start_aura = definition.turn_start_aura.clone();
         effect.initiative_aura = definition.initiative_aura.clone();

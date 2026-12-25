@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.druid.wild_shape_riding_horse",
+    "kind": "buff",
+    "description": "You are in the form of a Riding Horse: your game statistics are the Riding Horse's, but you keep your creature type, Hit Points, Hit Point Dice, Intelligence, Wisdom and Charisma, class features, languages and feats.",
+    "form": "nat20_core::monster.riding_horse",
+    "children": [
+        "nat20_core::effect.druid.wild_shape"
+    ],
+    "requires_children": true
+}
