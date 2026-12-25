@@ -358,6 +358,8 @@ pub(crate) fn finalize_death(
     for (hook, applier) in death_hooks {
         hook(engine_state, target, killer, applier);
     }
+    // A Warlock's pact weapon bond ends when she dies
+    systems::invocations::end_bond(engine_state, target);
 
     let temporary_effects = systems::effects::remove_temporary_effects(engine_state, target);
     // A creature that dies is attuned to nothing (SRD 5.2.1, Magic Items)

@@ -32,7 +32,7 @@ use crate::{
             EffectLifetimeTemplate,
         },
         health::hit_points::HitPoints,
-        id::{ClassId, EffectId, EntityIdentifier, ResourceId},
+        id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
         items::inventory::ItemInstance,
         level::CharacterLevels,
         modifier::{
@@ -1388,6 +1388,21 @@ impl UserData for EngineState {
                 )
             },
         );
+
+        // Pact of the Blade: a bond with a weapon conjured into the main hand, or, with no
+        // item, with the magic weapon held there
+        methods.add_method_mut(
+            "bond_pact_weapon",
+            |_, this, (entity, item): (ScriptEntity, Option<String>)| {
+                let item = item.map(|item| parse_id::<ItemId>(&item)).transpose()?;
+                systems::invocations::bond(this, entity.into(), item);
+                Ok(())
+            },
+        );
+
+        methods.add_method("pact_weapon_bondable", |_, this, entity: ScriptEntity| {
+            Ok(systems::invocations::bondable_weapon(&this.world, entity.into()).is_some())
+        });
 
         methods.add_method_mut(
             "swap_positions",

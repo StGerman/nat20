@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::action.warlock.pact_of_the_blade",
+    "description": "As a Bonus Action, you can conjure a pact weapon in your hand—a Simple or Martial Melee weapon of your choice with which you bond—or create a bond with a magic weapon you touch; you can't bond with a magic weapon if someone else is attuned to it or another Warlock is bonded with it. Until the bond ends, you have proficiency with the weapon, and you can use it as a Spellcasting Focus. Whenever you attack with the bonded weapon, you can use your Charisma modifier for the attack and damage rolls instead of using Strength or Dexterity; and you can cause the weapon to deal Necrotic, Psychic, or Radiant damage or its normal damage type. Your bond with the weapon ends if you use this feature's Bonus Action again, if the weapon is more than 5 feet away from you for 1 minute or more, or if you die. A conjured weapon disappears when the bond ends.",
+    "summary": "Conjure a Simple or Martial melee weapon into your hand, or bond with the magic one you hold. You are proficient with it and may attack with Charisma; its damage turns to what the foe minds most.",
+    "_comment": "Charisma is used when its modifier is the higher, and the damage type is chosen for her: the one the target minds most (systems/invocations.rs). Not built: the bond ending when the weapon lies more than 5 feet away for a minute, and the weapon as a Spellcasting Focus.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.pact_of_the_blade.battleaxe",
+                "nat20_core::variant.pact_of_the_blade.club",
+                "nat20_core::variant.pact_of_the_blade.dagger",
+                "nat20_core::variant.pact_of_the_blade.flail",
+                "nat20_core::variant.pact_of_the_blade.glaive",
+                "nat20_core::variant.pact_of_the_blade.greataxe",
+                "nat20_core::variant.pact_of_the_blade.greatclub",
+                "nat20_core::variant.pact_of_the_blade.greatsword",
+                "nat20_core::variant.pact_of_the_blade.halberd",
+                "nat20_core::variant.pact_of_the_blade.handaxe",
+                "nat20_core::variant.pact_of_the_blade.javelin",
+                "nat20_core::variant.pact_of_the_blade.lance",
+                "nat20_core::variant.pact_of_the_blade.light_hammer",
+                "nat20_core::variant.pact_of_the_blade.longsword",
+                "nat20_core::variant.pact_of_the_blade.mace",
+                "nat20_core::variant.pact_of_the_blade.maul",
+                "nat20_core::variant.pact_of_the_blade.morningstar",
+                "nat20_core::variant.pact_of_the_blade.pike",
+                "nat20_core::variant.pact_of_the_blade.quarterstaff",
+                "nat20_core::variant.pact_of_the_blade.rapier",
+                "nat20_core::variant.pact_of_the_blade.scimitar",
+                "nat20_core::variant.pact_of_the_blade.shortsword",
+                "nat20_core::variant.pact_of_the_blade.sickle",
+                "nat20_core::variant.pact_of_the_blade.spear",
+                "nat20_core::variant.pact_of_the_blade.trident",
+                "nat20_core::variant.pact_of_the_blade.war_pick",
+                "nat20_core::variant.pact_of_the_blade.warhammer",
+                "nat20_core::variant.pact_of_the_blade.whip",
+                "nat20_core::variant.pact_of_the_blade.held"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,19 +1,27 @@
+use std::collections::BTreeSet;
+
 use nat20_core::{
     components::{
-        d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
+        ability::Ability,
+        d20::{AdvantageType, D20Check, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageComponent, DamageType},
         dice::{DiceSet, DieSize},
         health::hit_points::HitPoints,
-        id::{ClassId, EffectId, FeatId, ResourceId},
-        items::equipment::weapon::WeaponKind,
+        id::{ActionId, ClassId, EffectId, FeatId, ItemId, ResourceId, SpellId},
+        items::{
+            equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+            inventory::Inventory,
+        },
         level_up::{ChoiceItem, LevelUpPrompt},
-        modifier::{ModifierMap, ModifierSource},
+        modifier::{Modifiable, ModifierMap, ModifierSource},
+        proficiency::ProficiencyLevel,
         resource::{ResourceAmount, ResourceMap},
         saving_throw::SavingThrowKind,
         skill::Skill,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
         vision::LightLevel,
     },
-    registry::registry::FeatsRegistry,
+    registry::registry::{FeatsRegistry, SpellsRegistry},
     systems::{
         self,
         level_up::{LevelUpDecision, LevelUpSession},
@@ -744,4 +752,370 @@ fn fiendish_vigor_casts_false_life_at_its_highest_without_a_slot() {
     scenario
         .probe("warlock")
         .assert_resource_tiered(PACT, 1, Operator::Equal(2));
+}
+
+const TOME: &str = "nat20_core::feat.warlock.invocation.pact_of_the_tome";
+
+fn spell_choice(choice: &str, spells: &[&str], level: u8) -> LevelUpDecision {
+    LevelUpDecision::from_choice(
+        choice,
+        spells
+            .iter()
+            .map(|spell| {
+                ChoiceItem::Spell(
+                    SpellId::new("nat20_core", *spell),
+                    SpellSource::Granted {
+                        source: GrantedSpellSource::Feat(TOME.parse().unwrap()),
+                        level,
+                    },
+                )
+            })
+            .collect(),
+    )
+}
+
+#[test]
+fn pact_of_the_tome_prepares_its_cantrips_and_rituals_cast_only_with_a_slot() {
+    let mut scenario = warlock_and_goblin(1, 9.0);
+    let warlock = scenario.entity("warlock");
+    let mut session = LevelUpSession::new(&scenario.engine_state.world, warlock);
+    for decision in [
+        LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+            "nat20_core",
+            "class.warlock",
+        ))),
+        LevelUpDecision::from_choice(
+            INVOCATIONS,
+            vec![
+                ChoiceItem::Feat(TOME.parse().unwrap()),
+                ChoiceItem::Feat(FeatId::new(
+                    "nat20_core",
+                    "feat.warlock.invocation.devils_sight",
+                )),
+            ],
+        ),
+        spell_choice(
+            "choice.warlock.pact_of_the_tome.cantrips",
+            &["spell.fire_bolt", "spell.guidance", "spell.sacred_flame"],
+            0,
+        ),
+        spell_choice(
+            "choice.warlock.pact_of_the_tome.rituals",
+            &["spell.detect_magic", "spell.alarm"],
+            1,
+        ),
+    ] {
+        session
+            .advance(&mut scenario.engine_state, &decision)
+            .unwrap();
+    }
+    scenario
+        .probe("warlock")
+        .assert_effect("effect.warlock.invocation.pact_of_the_tome")
+        .assert_action_available("action.fire_bolt")
+        .assert_action_available("action.sacred_flame")
+        .assert_action_available("action.detect_magic");
+
+    // Every cast of Detect Magic spends a Pact slot or is a Ritual
+    let actions = systems::actions::all_actions(&scenario.engine_state, warlock);
+    let casts = actions
+        .get(&ActionId::new("nat20_core", "action.detect_magic"))
+        .expect("Detect Magic is cast");
+    let pact = ResourceId::new("nat20_core", PACT);
+    for (context, cost) in casts {
+        let ritual = context.spell.as_ref().is_some_and(|spell| spell.ritual);
+        assert!(
+            ritual || cost.get(&pact).is_some(),
+            "a cast without a slot: {context:?} {cost:?}"
+        );
+    }
+    assert!(casts.iter().any(|(_, cost)| cost.get(&pact).is_some()));
+
+    // Its spells are cast with Charisma, as Warlock spells
+    let (context, _) = actions
+        .get(&ActionId::new("nat20_core", "action.fire_bolt"))
+        .unwrap()
+        .first()
+        .unwrap()
+        .clone();
+    let book = systems::helpers::get_component::<Spellbook>(&scenario.engine_state.world, warlock);
+    let spell = context.spell.as_ref().unwrap();
+    assert_eq!(
+        book.casting_ability(&scenario.engine_state.world, warlock, &spell.source),
+        Some(Ability::Charisma)
+    );
+}
+
+#[test]
+fn pact_of_the_tome_offers_every_cantrip_and_level_1_ritual() {
+    let tome = FeatsRegistry::get(&TOME.parse().unwrap()).unwrap();
+    let offered = |choice: &str| -> BTreeSet<String> {
+        tome.prompts()
+            .iter()
+            .find_map(|prompt| match prompt {
+                LevelUpPrompt::Choice(spec) if spec.id == choice => Some(spec),
+                _ => None,
+            })
+            .unwrap()
+            .options
+            .iter()
+            .map(|item| match item {
+                ChoiceItem::Spell(id, _) => id.to_string(),
+                other => panic!("not a spell: {other:?}"),
+            })
+            .collect()
+    };
+    let not_spells = [
+        "nat20_core::spell.fiendish_vigor",
+        "nat20_core::spell.hex_reapply",
+        "nat20_core::spell.hunters_mark_move",
+    ];
+    let mut cantrips = BTreeSet::new();
+    let mut rituals = BTreeSet::new();
+    for id in SpellsRegistry::keys() {
+        if not_spells.contains(&id.to_string().as_str()) {
+            continue;
+        }
+        let spell = SpellsRegistry::get(id).unwrap();
+        if spell.base_level() == 0 {
+            cantrips.insert(id.to_string());
+        } else if spell.base_level() == 1 && spell.is_ritual() {
+            rituals.insert(id.to_string());
+        }
+    }
+    assert_eq!(
+        offered("choice.warlock.pact_of_the_tome.cantrips"),
+        cantrips
+    );
+    assert_eq!(offered("choice.warlock.pact_of_the_tome.rituals"), rituals);
+}
+
+const BLADE: &str = "action.warlock.pact_of_the_blade";
+
+/// A level 2 Warlock with Pact of the Blade and a goblin warrior beside her
+fn blade_warlock() -> Scenario {
+    let mut scenario = warlock_and_goblin(2, 1.0);
+    scenario
+        .probe("warlock")
+        .apply_effect(invocation("pact_of_the_blade").as_str());
+    scenario
+}
+
+fn conjure(scenario: &mut Scenario, weapon: &str) {
+    scenario
+        .probe("warlock")
+        .act(BLADE)
+        .variant(format!("variant.pact_of_the_blade.{weapon}").as_str())
+        .perform();
+    // A new turn, for the next Bonus Action
+    scenario.probe("warlock").end_turn();
+}
+
+fn main_hand_attack(scenario: &mut Scenario) -> D20Check {
+    scenario.probe("warlock").preview_attack_roll(
+        "goblin",
+        "action.melee_attack",
+        EquipmentSlot::MeleeMainHand,
+    )
+}
+
+fn proficient(check: &D20Check) -> bool {
+    check
+        .proficiency()
+        .is_some_and(|proficiency| *proficiency.level() == ProficiencyLevel::Proficient)
+}
+
+#[test]
+fn pact_of_the_blade_conjures_a_weapon_she_is_proficient_with_and_wields_with_charisma() {
+    // A longsword is a Martial weapon, which a Warlock is not trained in
+    let mut plain = warlock_and_goblin(2, 1.0);
+    plain.probe("warlock").equip("item.longsword");
+    let check = main_hand_attack(&mut plain);
+    assert!(!proficient(&check));
+    assert!(
+        check
+            .modifiers()
+            .get(&ModifierSource::Ability(Ability::Charisma))
+            .is_none()
+    );
+
+    let mut scenario = blade_warlock();
+    let held = scenario
+        .probe("warlock")
+        .equipped_item(&EquipmentSlot::MeleeMainHand);
+    conjure(&mut scenario, "longsword");
+    scenario
+        .probe("warlock")
+        .assert_equipped(&EquipmentSlot::MeleeMainHand, Some("item.longsword"));
+    let check = main_hand_attack(&mut scenario);
+    assert!(proficient(&check));
+    let modifiers = check.modifiers();
+    assert!(
+        modifiers
+            .get(&ModifierSource::Ability(Ability::Charisma))
+            .is_some()
+    );
+    assert!(
+        modifiers
+            .get(&ModifierSource::Ability(Ability::Strength))
+            .is_none()
+    );
+    assert!(
+        modifiers
+            .get(&ModifierSource::Ability(Ability::Dexterity))
+            .is_none()
+    );
+
+    // What she held went to her pack
+    if let Some(held) = held {
+        let world = &scenario.engine_state.world;
+        let inventory =
+            systems::helpers::get_component::<Inventory>(world, scenario.entity("warlock"));
+        assert!(inventory.items().contains(&held), "{held} not in her pack");
+    }
+
+    // The damage is rolled with Charisma too
+    scenario
+        .probe("warlock")
+        .d20_force_outcome(
+            D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+            D20CheckOutcome::Success,
+        )
+        .act("action.melee_attack")
+        .context_filter(|context, _| context.equipped_slot() == Some(&EquipmentSlot::MeleeMainHand))
+        .target_entity("goblin")
+        .perform();
+    scenario
+        .event_filter()
+        .actor("warlock")
+        .damage_roll(DamageComponent::new(
+            ModifierMap::from(ModifierSource::Ability(Ability::Charisma), 3),
+            DamageType::Slashing,
+        ))
+        .assert_event_count(1);
+}
+
+#[test]
+fn a_new_pact_weapon_ends_the_old_bond_and_the_conjured_weapon_disappears() {
+    let mut scenario = blade_warlock();
+    conjure(&mut scenario, "longsword");
+    conjure(&mut scenario, "mace");
+    scenario
+        .probe("warlock")
+        .assert_equipped(&EquipmentSlot::MeleeMainHand, Some("item.mace"));
+    let world = &scenario.engine_state.world;
+    let inventory = systems::helpers::get_component::<Inventory>(world, scenario.entity("warlock"));
+    assert!(!inventory.items().contains(&ItemId::from("item.longsword")));
+    drop(inventory);
+    assert!(proficient(&main_hand_attack(&mut scenario)));
+}
+
+#[test]
+fn the_pact_bond_ends_when_she_dies() {
+    let mut scenario = blade_warlock();
+    conjure(&mut scenario, "longsword");
+    let entity = scenario.entity("warlock");
+    assert!(
+        scenario
+            .engine_state
+            .world
+            .get::<&systems::invocations::PactWeapon>(entity)
+            .is_ok()
+    );
+    let max = scenario.probe("warlock").max_hp();
+    scenario
+        .probe("warlock")
+        .damage(max * 3, DamageType::Bludgeoning);
+    assert!(
+        scenario
+            .engine_state
+            .world
+            .get::<&systems::invocations::PactWeapon>(entity)
+            .is_err()
+    );
+    scenario
+        .probe("warlock")
+        .assert_equipped(&EquipmentSlot::MeleeMainHand, None);
+}
+
+#[test]
+fn pact_of_the_blade_bonds_a_magic_weapon_in_hand_but_not_a_plain_one() {
+    let mut scenario = blade_warlock();
+    scenario.probe("warlock").equip("item.longsword");
+    scenario
+        .probe("warlock")
+        .act(BLADE)
+        .variant("variant.pact_of_the_blade.held")
+        .assert_perform_fails();
+    scenario
+        .probe("warlock")
+        .unequip_to_inventory(&EquipmentSlot::MeleeMainHand)
+        .equip("item.javelin_of_lightning")
+        .assert_equipped(
+            &EquipmentSlot::MeleeMainHand,
+            Some("item.javelin_of_lightning"),
+        );
+    scenario
+        .probe("warlock")
+        .act(BLADE)
+        .variant("variant.pact_of_the_blade.held")
+        .perform();
+    scenario.probe("warlock").end_turn();
+    let bond = scenario
+        .engine_state
+        .world
+        .get::<&systems::invocations::PactWeapon>(scenario.entity("warlock"))
+        .map(|bond| (*bond).clone())
+        .expect("a bond");
+    assert_eq!(bond.item, ItemId::from("item.javelin_of_lightning"));
+    assert!(!bond.conjured);
+    // A new bond ends this one, and a magic weapon not conjured stays: in her pack now
+    conjure(&mut scenario, "mace");
+    let world = &scenario.engine_state.world;
+    let inventory = systems::helpers::get_component::<Inventory>(world, scenario.entity("warlock"));
+    assert!(
+        inventory
+            .items()
+            .contains(&ItemId::from("item.javelin_of_lightning"))
+    );
+}
+
+#[test]
+fn the_pact_weapon_deals_the_damage_its_target_minds_most() {
+    let strike = |rage: bool| {
+        let mut scenario = blade_warlock();
+        if rage {
+            // Resistance to Bludgeoning, Piercing and Slashing damage
+            scenario
+                .probe("goblin")
+                .apply_effect("effect.barbarian.rage");
+        }
+        conjure(&mut scenario, "longsword");
+        scenario
+            .probe("warlock")
+            .d20_force_outcome(
+                D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+                D20CheckOutcome::Success,
+            )
+            .act("action.melee_attack")
+            .context_filter(|context, _| {
+                context.equipped_slot() == Some(&EquipmentSlot::MeleeMainHand)
+            })
+            .target_entity("goblin")
+            .perform();
+        scenario
+    };
+    let typed = |scenario: &Scenario, damage_type: DamageType| {
+        scenario
+            .event_filter()
+            .actor("warlock")
+            .damage_roll(DamageComponent::new(ModifierMap::default(), damage_type))
+            .filter()
+            .len()
+    };
+    let plain = strike(false);
+    assert_eq!(typed(&plain, DamageType::Slashing), 1);
+    let resisted = strike(true);
+    assert_eq!(typed(&resisted, DamageType::Slashing), 0);
+    assert_eq!(typed(&resisted, DamageType::Necrotic), 1);
 }

@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.pact_of_the_blade.held",
+    "description": "You bond with the magic weapon in your hand.",
+    "usability": {
+        "script": "nat20_core::script.action.warlock.pact_of_the_blade"
+    },
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.warlock.pact_of_the_blade"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

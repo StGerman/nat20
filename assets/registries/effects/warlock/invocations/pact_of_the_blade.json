@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.pact_of_the_blade",
+    "kind": "buff",
+    "description": "As a Bonus Action you can conjure a pact weapon in your hand or bond with a magic weapon you hold. You are proficient with the bonded weapon, can attack with Charisma, and can change its damage to Necrotic, Psychic or Radiant.",
+    "actions": [
+        {
+            "id": "nat20_core::action.warlock.pact_of_the_blade"
+        }
+    ]
+}

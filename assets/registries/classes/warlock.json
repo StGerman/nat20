@@ -269,6 +269,12 @@
                             "feat": "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones"
                         },
                         {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_blade"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                        },
+                        {
                             "feat": "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch"
                         },
                         {
@@ -315,6 +321,12 @@
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_blade"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.repelling_blast.chill_touch"

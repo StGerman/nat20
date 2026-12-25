@@ -1,0 +1,292 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.pact_of_the_tome",
+    "description": "Stitching together strands of shadow, you conjure forth a book in your hand at the end of a Short or Long Rest. This Book of Shadows (you determine its appearance) contains eldritch magic that only you can access. Cantrips and Rituals: when the book appears, choose three cantrips, and choose two level 1 spells that have the Ritual tag. The spells can be from any class's spell list, and they must be spells you don't already have prepared. While the book is on your person, you have the chosen spells prepared, and they function as Warlock spells for you. Spellcasting Focus: you can use the book as a Spellcasting Focus.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind. The spells are chosen once, when the invocation is taken, from every cantrip and level 1 Ritual in core (pact_of_the_tome_offers_every_cantrip_and_level_1_ritual in class_warlock.rs keeps the lists whole); choosing again at each rest and the book as a thing that can be lost are not built. The level 1 spells are cast with her Pact Magic slots or as Rituals, never without a slot; Charisma is their ability, as a Warlock spell's.",
+    "effects": [
+        "nat20_core::effect.warlock.invocation.pact_of_the_tome"
+    ],
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.warlock.pact_of_the_tome.cantrips",
+                "label": "Book of Shadows: three cantrips",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.acid_splash",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.chill_touch",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.dancing_lights",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.druidcraft",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.eldritch_blast",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.fire_bolt",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.guidance",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.minor_illusion",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.poison_spray",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.prestidigitation",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.ray_of_frost",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.sacred_flame",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.spare_the_dying",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.thaumaturgy",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 3,
+                "allow_duplicates": false
+            }
+        },
+        {
+            "choice": {
+                "id": "choice.warlock.pact_of_the_tome.rituals",
+                "label": "Book of Shadows: two level 1 Rituals",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.alarm",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.detect_magic",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.detect_poison_and_disease",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.speak_with_animals",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.unseen_servant",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 2,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "granted_spells_only_with_slots": true,
+    "spellcasting_ability": "charisma"
+}

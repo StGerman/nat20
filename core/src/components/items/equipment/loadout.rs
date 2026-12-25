@@ -367,13 +367,18 @@ impl Loadout {
         match attack.kind {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
-            | ActionAttackKind::ThrownWeapon => self.weapon_damage_roll(
-                world,
-                entity,
-                context
-                    .equipped_slot()
-                    .expect("Weapon attacks require an equipment slot"),
-            ),
+            | ActionAttackKind::ThrownWeapon => {
+                let mut roll = self.weapon_damage_roll(
+                    world,
+                    entity,
+                    context
+                        .equipped_slot()
+                        .expect("Weapon attacks require an equipment slot"),
+                );
+                // A Warlock's pact weapon: Charisma
+                systems::invocations::pact_weapon_damage_roll(world, entity, context, &mut roll);
+                roll
+            }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
         }
     }
@@ -455,6 +460,13 @@ impl AttackRollProvider for Loadout {
                 let mut attack_roll = weapon.attack_roll(
                     &systems::helpers::get_component::<AbilityScoreMap>(world, actor),
                     proficiency.as_ref(),
+                );
+                // A Warlock's pact weapon: proficiency, and Charisma
+                systems::invocations::pact_weapon_attack_roll(
+                    world,
+                    actor,
+                    context,
+                    &mut attack_roll,
                 );
 
                 let range = match attack_context.kind {
