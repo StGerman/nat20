@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.spell.command.flee",
+    "kind": "debuff",
+    "description": "Told to flee: you spend your next turn moving away from the one who gave the command as fast as you can.",
+    "_comment": "\"By the fastest available means\": Dash, as an action or as the Bonus Action a feature makes of it. A Dash that spends a limited use is not open (Adrenaline Rush, Step of the Wind with its Focus Point).",
+    "compelled": {
+        "kind": "word",
+        "movement": "away_from_source",
+        "actions": [
+            "nat20_core::action.dash",
+            "nat20_core::action.monk.step_of_the_wind",
+            "nat20_core::action.monster.cunning_action_dash",
+            "nat20_core::action.rogue.cunning_action_dash"
+        ]
+    }
+}

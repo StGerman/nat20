@@ -295,6 +295,11 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::invisible_to`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub known_to_applier: bool,
+    /// The effect compels the creature: on its own turn its decisions are made by the side of
+    /// whoever laid the effect, within what this allows (Command); see
+    /// [`crate::systems::compelled`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
     /// The creature's Armor Class is at least this (Barkskin: "the target has an Armor
     /// Class of 17 if its AC is lower than that")
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -454,6 +459,7 @@ impl From<EffectDefinition> for Effect {
         effect.sees_invisible = definition.sees_invisible;
         effect.bars_invisible_benefit = definition.bars_invisible_benefit;
         effect.known_to_applier = definition.known_to_applier;
+        effect.compelled = definition.compelled;
         effect.armor_class_at_least = definition.armor_class_at_least;
         effect.ends_when_cast_again = definition.ends_when_cast_again;
         effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;

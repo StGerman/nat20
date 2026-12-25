@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.command.halt",
+    "kind": "debuff",
+    "description": "Told to halt: on your next turn you don't move, and take no action or Bonus Action.",
+    "compelled": {
+        "kind": "word",
+        "movement": "none",
+        "actions": []
+    }
+}

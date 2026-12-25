@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.command.approach",
+    "kind": "debuff",
+    "description": "Told to approach: on your next turn you walk toward the one who gave the command by the shortest route, and stop within 5 feet of them.",
+    "compelled": {
+        "kind": "word",
+        "movement": "toward_source",
+        "actions": []
+    }
+}

@@ -122,6 +122,10 @@ pub struct WeaponDefinition {
     /// weapon uses it; a monster's attack has none
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mastery: Option<crate::components::items::equipment::weapon::WeaponMastery>,
+    /// A monster attack that is no thing in its hand: a bite, a claw, a slam, or a rock it picks
+    /// up as it throws it. A creature told to drop what it holds keeps it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub not_held: bool,
 }
 
 /// A part of a weapon's attack that holds only against the targets a filter
@@ -167,6 +171,7 @@ impl From<WeaponDefinition> for Weapon {
         )
         .with_attack_action(def.attack_action)
         .with_mastery(def.mastery)
+        .with_not_held(def.not_held)
     }
 }
 

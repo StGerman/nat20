@@ -78,6 +78,17 @@
                 "$ref": "#/definitions/EffectId"
             }
         },
+        "compelled": {
+            "description": "The effect compels the creature: on its own turn its decisions are made by the side of\nwhoever laid the effect, within what this allows (Command); see\n[`crate::systems::compelled`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/CompelledDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "condition_immunities": {
             "description": "Conditions the creature is immune to while the effect lasts, by word as a\nstat block lists them (Petrified: \"You have Immunity to the Poisoned\ncondition\"): `[\"poisoned\"]`. A condition it already has stays",
             "type": "array",
@@ -1088,6 +1099,60 @@
             "description": "Registry id `[namespace::]class.<name>`, e.g. `nat20_core::class.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?class[A-Za-z0-9_.]*$"
+        },
+        "CompelledDefinition": {
+            "description": "What the creature may do on a turn it is driven. It can always end the turn.",
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "description": "The only actions it may take; the ones made for the order are granted by the effect's\n`actions`. Reactions are not of the turn and stay its own.",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/ActionId"
+                    }
+                },
+                "kind": {
+                    "$ref": "#/definitions/CompelledKind"
+                },
+                "movement": {
+                    "$ref": "#/definitions/CompelledMovement"
+                }
+            },
+            "required": [
+                "kind",
+                "movement"
+            ]
+        },
+        "CompelledKind": {
+            "description": "What holds the creature",
+            "oneOf": [
+                {
+                    "description": "An order spoken to it, which it follows (Command)",
+                    "type": "string",
+                    "const": "word"
+                }
+            ]
+        },
+        "CompelledMovement": {
+            "description": "Which way the creature may walk on a turn it is driven",
+            "oneOf": [
+                {
+                    "description": "It doesn't move, not even to stand up",
+                    "type": "string",
+                    "const": "none"
+                },
+                {
+                    "description": "Toward whoever laid the effect, by the shortest route, no nearer than 5 feet",
+                    "type": "string",
+                    "const": "toward_source"
+                },
+                {
+                    "description": "Away from whoever laid the effect",
+                    "type": "string",
+                    "const": "away_from_source"
+                }
+            ]
         },
         "CreatureSize": {
             "type": "string",

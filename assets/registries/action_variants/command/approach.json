@@ -1,5 +1,30 @@
 {
     "id": "nat20_core::variant.command.approach",
     "description": "The target moves toward you by the shortest and most direct route, ending its turn if it moves within 5 feet of you.",
-    "phases": []
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;wisdom"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.command.approach",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
 }

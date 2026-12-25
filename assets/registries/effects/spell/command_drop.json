@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.spell.command.drop",
+    "kind": "debuff",
+    "description": "Told to drop: on your next turn you drop whatever you are holding, and your turn ends.",
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.drop"
+        }
+    ],
+    "compelled": {
+        "kind": "word",
+        "movement": "none",
+        "actions": [
+            "nat20_core::action.compelled.drop"
+        ]
+    }
+}

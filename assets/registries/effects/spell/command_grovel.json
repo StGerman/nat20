@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.spell.command.grovel",
+    "kind": "debuff",
+    "description": "Told to grovel: on your next turn you fall Prone, and your turn ends.",
+    "actions": [
+        {
+            "id": "nat20_core::action.compelled.grovel"
+        }
+    ],
+    "compelled": {
+        "kind": "word",
+        "movement": "none",
+        "actions": [
+            "nat20_core::action.compelled.grovel"
+        ]
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::action.compelled.drop",
+    "description": "Drop whatever you are holding. Your Shield stays on its strap.",
+    "summary": "Let go of every weapon in your hands. A Shield stays on its strap.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Command: \"Drop. The target drops whatever it is holding and then ends its turn.\" Given by effect.spell.command.drop for the turn; systems::compelled leaves nothing else to do on it but end it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.action.compelled.drop"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

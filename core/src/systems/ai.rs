@@ -12,7 +12,7 @@ use crate::{
         id::{AIControllerId, ActionVariantId},
     },
     engine::{
-        action_prompt::{ActionData, ActionPrompt},
+        action_prompt::{ActionData, ActionPrompt, ActionPromptKind},
         engine_state::EngineState,
     },
     registry::{self},
@@ -24,6 +24,13 @@ pub fn decide_activity(
     prompt: &ActionPrompt,
     actor: Entity,
 ) -> Option<Activity> {
+    // An order leaves the AI little to choose
+    if matches!(prompt.kind, ActionPromptKind::Action { .. })
+        && systems::compelled::driven(engine_state, actor).is_some()
+    {
+        return systems::compelled::decide(engine_state, actor);
+    }
+
     let controller_id =
         systems::helpers::get_component_clone::<AIControllerId>(&engine_state.world, actor);
 

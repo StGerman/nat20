@@ -1,5 +1,30 @@
 {
     "id": "nat20_core::variant.command.flee",
     "description": "The target spends its turn moving away from you by the fastest available means.",
-    "phases": []
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;wisdom"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.command.flee",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
 }

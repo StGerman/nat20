@@ -25,10 +25,12 @@ local function attacked_hook(engine_state, effect, victim, attacker, check)
 end
 
 --- Stand up at the start of the turn, spending half the Speed (rounded down)
---- of movement; a creature at 0 Hit Points, with a Speed of 0 or laughing stays down
+--- of movement; a creature at 0 Hit Points, with a Speed of 0, laughing or compelled not
+--- to move stays down
 ---@type TurnStartHookFn
 local function turn_start_hook(engine_state, entity)
-    if engine_state:hp_current(entity) <= 0 or engine_state:has_effect(entity, LAUGHTER) then
+    if engine_state:hp_current(entity) <= 0 or engine_state:has_effect(entity, LAUGHTER)
+        or engine_state:held_in_place(entity) then
         return
     end
 

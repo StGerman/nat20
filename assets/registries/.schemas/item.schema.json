@@ -919,6 +919,10 @@
                         }
                     ]
                 },
+                "not_held": {
+                    "description": "A monster attack that is no thing in its hand: a bite, a claw, a slam, or a rock it picks\nup as it throws it. A creature told to drop what it holds keeps it.",
+                    "type": "boolean"
+                },
                 "properties": {
                     "type": "array",
                     "items": {

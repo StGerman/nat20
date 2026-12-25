@@ -339,28 +339,41 @@ pub fn action_usable(
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
 
-    if let Some(reason) =
-        crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
-    {
-        return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-    }
-
-    if let Some(reason) =
-        systems::metamagic::usability(engine_state, actor, action_id, action_context)
-    {
-        return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-    }
-
-    if let Some(reason) = systems::effects::effects(&engine_state.world, actor).action_usability(
+    if let Some(reason) = refused_by_a_rule(
         engine_state,
         actor,
         action_id,
         action_context,
+        resource_cost,
     ) {
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
 
     Ok(())
+}
+
+/// Why something the creature is under refuses it the action: what swallowed it, what compels it,
+/// a Metamagic option it chose, or an effect of its own
+fn refused_by_a_rule(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    action_context: &ActionContext,
+    resource_cost: &ResourceAmountMap,
+) -> Option<String> {
+    crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
+        .or_else(|| {
+            systems::compelled::refuses_action(engine_state, actor, action_id, resource_cost)
+        })
+        .or_else(|| systems::metamagic::usability(engine_state, actor, action_id, action_context))
+        .or_else(|| {
+            systems::effects::effects(&engine_state.world, actor).action_usability(
+                engine_state,
+                actor,
+                action_id,
+                action_context,
+            )
+        })
 }
 
 /// Whether the items the action is used with are there: its charges, the thing carried, worn or

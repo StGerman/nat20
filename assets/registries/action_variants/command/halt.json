@@ -1,5 +1,30 @@
 {
     "id": "nat20_core::variant.command.halt",
     "description": "On its turn, the target doesn't move and takes no action or Bonus Action.",
-    "phases": []
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;wisdom"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.command.halt",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
 }
