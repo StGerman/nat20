@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.item.philter_of_love",
+    "kind": "debuff",
+    "description": "Philter of Love: the source of the Charmed condition its drinker has.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Philter of Love. Laid on no one: it names where the Charmed condition came from."
+}

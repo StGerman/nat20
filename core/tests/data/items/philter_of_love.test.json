@@ -1,0 +1,11 @@
+{
+    "source": "Philter of Love",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.philter_of_love: rarity",
+        "The next time you see a creature within 10 minutes after drinking this philter": "nat20_core::action.item.drink_philter_of_love: the Bonus Action's target, one creature the drinker can see within 120 feet",
+        "you are charmed by that creature and have the Charmed condition for 1 hour": "its script lays nat20_core::effect.condition.charmed on the drinker, with the target as the charmer, for 600 rounds"
+    },
+    "dropped": {
+        "within 10 minutes after drinking": "the drinker and the creature are named at once: a creature first seen later in the 10 minutes is the Narrator's"
+    }
+}
