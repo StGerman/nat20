@@ -1044,6 +1044,49 @@ impl UserData for EngineState {
             },
         );
 
+        // How many uses of the resource are spent: of one tier (a spell slot level)
+        // when `tier` is given, else of the whole; 0 when the entity has none
+        methods.add_method(
+            "expended_resource",
+            |_, this, (entity, resource_id, tier): (ScriptEntity, String, Option<u8>)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                let resources =
+                    systems::helpers::get_component::<ResourceMap>(&this.world, entity.into());
+                let spent = |max: u8, current: u8| max.saturating_sub(current);
+                Ok(match (resources.get(&id), tier) {
+                    (Some(ResourceBudgetKind::Flat(budget)), None) => {
+                        spent(budget.max_uses_total(), budget.current_uses())
+                    }
+                    (Some(ResourceBudgetKind::Tiered(budgets)), Some(tier)) => {
+                        budgets.get(&tier).map_or(0, |budget| {
+                            spent(budget.max_uses_total(), budget.current_uses())
+                        })
+                    }
+                    (Some(ResourceBudgetKind::Tiered(budgets)), None) => budgets
+                        .values()
+                        .map(|budget| spent(budget.max_uses_total(), budget.current_uses()))
+                        .sum(),
+                    _ => 0,
+                })
+            },
+        );
+
+        // Gives back `amount` of the resource, never above its maximum; false when
+        // the entity has no such resource or tier
+        methods.add_method_mut(
+            "restore_resource",
+            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+                let id = parse_id::<ResourceId>(&resource_id)?;
+                let amount = parse_resource_amount(amount)?;
+                Ok(systems::helpers::get_component_mut::<ResourceMap>(
+                    &mut this.world,
+                    entity.into(),
+                )
+                .restore(&id, &amount)
+                .is_ok())
+            },
+        );
+
         methods.add_method_mut(
             "remove_resource",
             |_, this, (entity, resource_id): (ScriptEntity, String)| {

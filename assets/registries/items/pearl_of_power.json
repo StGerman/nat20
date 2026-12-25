@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pearl of Power. Wondrous Item, Uncommon (Requires Attunement by a Spellcaster). Works while carried (`carried`) by a creature attuned to it. Its once-a-day use is one charge regained in full at dawn (systems::charges, nat20-table decision 0154 C). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.pearl_of_power",
+        "name": "Pearl of Power",
+        "description": "A lustrous pearl. While a spellcaster carries it and is attuned to it, once a day it gives back a spent spell slot of level 3 or lower.",
+        "weight": "0 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "spellcaster",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.pearl_of_power"
+    ]
+}
