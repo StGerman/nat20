@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Wand of the War Mage, +1. Wand, Uncommon (+1), Rare (+2), or Very Rare (+3) (Requires Attunement by a Spellcaster). Only the Uncommon +1 is tier 1. Core has no slot for a wand, so it works while carried (`carried`) by a spellcaster attuned to it. Core has no cover, so ignoring Half Cover is the Narrator's to tell. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.wand_of_the_war_mage_plus_1",
+        "name": "Wand of the War Mage, +1",
+        "description": "A slim wand of bone and brass: while you hold it and are attuned to it, you have a +1 bonus to spell attack rolls, and Half Cover does not protect a target from your spell attacks.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "spellcaster"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.wand_of_the_war_mage_plus_1"
+    ]
+}

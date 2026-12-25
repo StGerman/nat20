@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.item.sentinel_shield",
+    "kind": "buff",
+    "description": "Sentinel Shield: Advantage on Initiative rolls and Wisdom (Perception) checks.",
+    "modifiers": [
+        {
+            "skill": "initiative advantage"
+        },
+        {
+            "skill": "perception advantage"
+        }
+    ]
+}

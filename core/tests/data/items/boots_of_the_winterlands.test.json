@@ -1,0 +1,11 @@
+{
+    "source": "Boots of the Winterlands",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.boots_of_the_winterlands: its boots slot, rarity and `attunement: any`",
+        "Cold Resistance. You have Resistance to Cold damage": "nat20_core::effect.item.boots_of_the_winterlands (`cold resistance`), while worn by a creature attuned to them"
+    },
+    "dropped": {
+        "and can tolerate temperatures of 0 degrees Fahrenheit or lower without any additional protection": "the Narrator's: core has no weather, the description says it",
+        "Winter Strider. You ignore Difficult Terrain created by ice or snow": "the Narrator's: core's terrain does not know ice or snow, the description says it"
+    }
+}

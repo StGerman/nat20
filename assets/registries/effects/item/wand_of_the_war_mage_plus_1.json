@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.item.wand_of_the_war_mage_plus_1",
+    "kind": "buff",
+    "description": "Wand of the War Mage, +1: +1 to spell attack rolls.",
+    "modifiers": [
+        {
+            "attack_roll_source": "spell",
+            "attack_roll_modifier": "+1"
+        }
+    ]
+}

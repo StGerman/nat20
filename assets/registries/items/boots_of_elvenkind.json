@@ -1,0 +1,15 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Boots of Elvenkind. Wondrous Item, Uncommon. Worn in the boots slot. Silent steps are the Narrator's to tell. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.boots_of_elvenkind",
+        "name": "Boots of Elvenkind",
+        "description": "Soft boots of grey leather: while you wear them your steps make no sound on any ground, and you have Advantage on Dexterity (Stealth) checks.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "boots",
+    "effects": [
+        "nat20_core::effect.item.boots_of_elvenkind"
+    ]
+}

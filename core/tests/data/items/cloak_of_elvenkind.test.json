@@ -1,0 +1,10 @@
+{
+    "source": "Cloak of Elvenkind",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.cloak_of_elvenkind: its cloak slot, rarity and `attunement: any`",
+        "and you have Advantage on Dexterity (Stealth) checks": "nat20_core::effect.item.cloak_of_elvenkind (`stealth advantage`), while worn by a creature attuned to it"
+    },
+    "dropped": {
+        "While you wear this cloak, Wisdom (Perception) checks made to perceive you have Disadvantage": "the Narrator's: core has no hiding contests (Hide is out of core), the description says it"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Cloak of Elvenkind. Wondrous Item, Uncommon (Requires Attunement). Worn in the cloak slot by a creature attuned to it. Core has no hiding contests, so the Disadvantage on Wisdom (Perception) checks made to perceive the wearer is the Narrator's to apply. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.cloak_of_elvenkind",
+        "name": "Cloak of Elvenkind",
+        "description": "A cloak of shifting woodland greys that blends with whatever is behind it: while you wear it and are attuned to it, you have Advantage on Dexterity (Stealth) checks, and those who look for you have Disadvantage on the Wisdom (Perception) checks to see you.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "cloak",
+    "effects": [
+        "nat20_core::effect.item.cloak_of_elvenkind"
+    ]
+}

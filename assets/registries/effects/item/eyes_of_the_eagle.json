@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.eyes_of_the_eagle",
+    "kind": "buff",
+    "description": "Eyes of the Eagle: Advantage on Wisdom (Perception) checks.",
+    "modifiers": [
+        {
+            "skill": "perception advantage"
+        }
+    ]
+}

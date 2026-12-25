@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Boots of the Winterlands. Wondrous Item, Uncommon (Requires Attunement). Worn in the boots slot by a creature attuned to them. Core has no cold weather or ice terrain: bearing the cold and walking on ice and snow as on open ground are the Narrator's to tell. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.boots_of_the_winterlands",
+        "name": "Boots of the Winterlands",
+        "description": "Snug furred boots that stay warm: while you wear them and are attuned to them, you have Resistance to Cold damage, you bear bitter cold without other protection, and ice and snow do not slow you.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "boots",
+    "effects": [
+        "nat20_core::effect.item.boots_of_the_winterlands"
+    ]
+}

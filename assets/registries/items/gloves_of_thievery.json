@@ -1,0 +1,15 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gloves of Thievery. Wondrous Item, Uncommon. Worn in the gloves slot. That no one sees them on the hands is the Narrator's to tell. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.gloves_of_thievery",
+        "name": "Gloves of Thievery",
+        "description": "Thin gloves no one can see on the hands that wear them: while you wear them, you have a +5 bonus to Dexterity (Sleight of Hand) checks.",
+        "weight": "0 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "gloves",
+    "effects": [
+        "nat20_core::effect.item.gloves_of_thievery"
+    ]
+}

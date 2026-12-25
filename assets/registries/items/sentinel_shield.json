@@ -1,0 +1,15 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Sentinel Shield. Armor (Shield), Uncommon. A Shield (+2 Armor Class, 6 lb) whose effect works while it is held. The Shield's own 6 lb; 400 GP is the value core gives an Uncommon item.",
+    "item": {
+        "id": "nat20_core::item.sentinel_shield",
+        "name": "Sentinel Shield",
+        "description": "A shield emblazoned with an open eye: while you hold it, it gives its +2 to Armor Class, and you have Advantage on Initiative rolls and Wisdom (Perception) checks.",
+        "weight": "6 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "armor_class_bonus": 2,
+    "effects": [
+        "nat20_core::effect.item.sentinel_shield"
+    ]
+}

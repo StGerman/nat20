@@ -1,0 +1,15 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Eyes of the Eagle. Wondrous Item, Uncommon. Core has no slot for lenses, so they work while carried (`carried`, Things design W1). Core's Perception checks are by sight, so the Advantage goes on every one; a check by sound or smell alone, and making out distant details, are the Narrator's. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.eyes_of_the_eagle",
+        "name": "Eyes of the Eagle",
+        "description": "Crystal lenses that fit over the eyes: while you wear them you have Advantage on Wisdom (Perception) checks that rely on sight, and in clear weather you can make out small details of creatures and things very far away.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.eyes_of_the_eagle"
+    ]
+}

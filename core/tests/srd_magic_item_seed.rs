@@ -36,23 +36,14 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Boots of Elvenkind", "ITM-11"),
-    ("Boots of the Winterlands", "ITM-11"),
     ("Bracers of Archery", "ITM-11"),
     ("Brooch of Shielding", "ITM-11"),
-    ("Cloak of Elvenkind", "ITM-11"),
-    ("Eyes of Minute Seeing", "ITM-11"),
-    ("Eyes of the Eagle", "ITM-11"),
     ("Gauntlets of Ogre Power", "ITM-11"),
     ("Gloves of Missile Snaring", "ITM-11"),
-    ("Gloves of Thievery", "ITM-11"),
     ("Headband of Intellect", "ITM-11"),
-    ("Necklace of Adaptation", "ITM-11"),
     ("Periapt of Health", "ITM-11"),
     ("Periapt of Wound Closure", "ITM-11"),
     ("Ring of Warmth", "ITM-11"),
-    ("Sentinel Shield", "ITM-11"),
-    ("Wand of the War Mage, +1, +2, or +3", "ITM-11"),
     ("Weapon of Warning", "ITM-11"),
     ("Bead of Nourishment", "ITM-12"),
     ("Dust of Sneezing and Choking", "ITM-12"),

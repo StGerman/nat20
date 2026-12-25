@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.item.necklace_of_adaptation",
+    "kind": "buff",
+    "description": "Necklace of Adaptation: Advantage on saving throws to avoid or end the Poisoned condition.",
+    "on_saving_throw": [
+        {
+            "modifier": "advantage",
+            "against": "poisoned"
+        }
+    ]
+}
