@@ -104,8 +104,13 @@ pub fn attack_riders(engine_state: &EngineState, monster: Entity) -> Vec<(String
             let weapon = EquipmentSlot::weapon_slots()
                 .iter()
                 .filter_map(|slot| loadout.weapon_in_hand(slot))
-                .find(|weapon| weapon.item().id == rider.weapon)
-                .unwrap_or_else(|| panic!("{}: the rider's weapon is not in hand", rider.weapon))
+                .find(|weapon| rider.weapon.as_ref() == Some(&weapon.item().id))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{}: the rider's weapon is not in hand",
+                        rider.weapon.as_ref().unwrap()
+                    )
+                })
                 .item()
                 .name
                 .clone();
@@ -131,7 +136,9 @@ pub fn rider_extra_damage(
             EquipmentSlot::weapon_slots()
                 .iter()
                 .filter_map(|slot| loadout.weapon_in_hand(slot))
-                .any(|weapon| weapon.item().id == rider.weapon && weapon.item().name == entry)
+                .any(|weapon| {
+                    rider.weapon.as_ref() == Some(&weapon.item().id) && weapon.item().name == entry
+                })
         })
         .filter_map(|rider| rider.damage)
         .filter(|damage| !damage.replaces)
@@ -348,7 +355,9 @@ fn rider_effect_check(
             EquipmentSlot::weapon_slots()
                 .iter()
                 .filter_map(|slot| loadout.weapon_in_hand(slot))
-                .any(|weapon| weapon.item().id == rider.weapon && weapon.item().name == entry)
+                .any(|weapon| {
+                    rider.weapon.as_ref() == Some(&weapon.item().id) && weapon.item().name == entry
+                })
         })
         .and_then(|rider| rider.effect)
         .unwrap_or_else(|| panic!("{block} {entry}: no rider effect for the check DC"));
@@ -548,7 +557,7 @@ pub fn rider_grapples(engine_state: &EngineState, monster: Entity) -> Vec<(Strin
             let weapon = EquipmentSlot::weapon_slots()
                 .iter()
                 .filter_map(|slot| loadout.weapon_in_hand(slot))
-                .find(|weapon| weapon.item().id == rider.weapon)?
+                .find(|weapon| rider.weapon.as_ref() == Some(&weapon.item().id))?
                 .item()
                 .name
                 .clone();

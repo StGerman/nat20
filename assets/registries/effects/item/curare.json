@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::effect.item.curare",
+    "kind": "buff",
+    "description": "A weapon coated with Curare: the next creature it hits with Piercing or Slashing damage within 1 minute makes a DC 13 Constitution saving throw or has the Stunned condition until the end of its next turn, and the coat is spent.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Simple Poisons: Curare (vial). On the wielder, not the weapon, as Basic Poison (no item instances before v2). The rider's `spent_on_hit` ends it with the first weapon hit that cuts or pierces, whatever the save.",
+    "stacking_policy": "replace",
+    "attack_rider": {
+        "coat_damage_types": [
+            "piercing",
+            "slashing"
+        ],
+        "saving_throw": "constitution",
+        "dc": 13,
+        "effect": "nat20_core::effect.condition.stunned",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "end",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        },
+        "stacks": true,
+        "spent_on_hit": true
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Simple Poisons: Poison, advanced (vial). Applied as a Bonus Action, as the 2024 Basic Poison is.",
+    "item": {
+        "id": "nat20_core::item.advanced_poison",
+        "name": "Advanced Poison",
+        "description": "A vial of advanced poison. Applied as a Bonus Action, it coats a weapon or up to three pieces of ammunition: the next creature it hits with Piercing or Slashing damage within 1 minute makes a DC 13 Constitution saving throw or takes 2d6 Poison damage and has the Poisoned condition until the end of your next turn. The coat is spent on that hit.",
+        "weight": "0 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.coat_with_advanced_poison"
+}

@@ -710,6 +710,13 @@
                         }
                     ]
                 },
+                "coat_damage_types": {
+                    "description": "For a rider with no `weapon`, a coat (a poison on a blade): the rider rides\nany weapon hit whose damage is of one of these types, e.g. Piercing and\nSlashing",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                },
                 "damage": {
                     "description": "Damage the rider deals with the hit, past the target's size and type limits\nand the charge, before any saving throw (which guards only the effect)",
                     "anyOf": [
@@ -738,6 +745,17 @@
                     "anyOf": [
                         {
                             "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "failed_save_damage": {
+                    "description": "Damage the target takes only when it fails the saving throw, after the hit\n(a poison's \"or take 2d6 poison damage\"); rolled by the engine, with no\nattack",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/RiderDamage"
                         },
                         {
                             "type": "null"
@@ -816,6 +834,11 @@
                         "concentration"
                     ]
                 },
+                "spent_on_hit": {
+                    "description": "When true the effect that holds the rider ends with the first hit the rider\nrides, whatever the save (a poison \"retains its potency for 1 minute or\nuntil you hit with the weapon\")",
+                    "type": "boolean",
+                    "default": false
+                },
                 "stacks": {
                     "description": "When true a target that already has the rider's effect gets another\ninstance with its own lifetime (the Bearded Devil's Beard: each devil's\npoison lasts \"until the start of the devil's next turn\", so a second\ndevil's hit is not swallowed by the first one's). Otherwise a target that\nhas the effect, from any attacker, is skipped (the Infernal Glaive: \"If\nthe target [...] doesn't already have an infernal wound\")",
                     "type": "boolean"
@@ -848,10 +871,13 @@
                     }
                 },
                 "weapon": {
-                    "description": "The weapon item whose hits carry the rider, e.g. the Ghoul's Claw",
-                    "allOf": [
+                    "description": "The weapon item whose hits carry the rider, e.g. the Ghoul's Claw; none for\na coat, which `coat_damage_types` gives instead",
+                    "anyOf": [
                         {
                             "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
                         }
                     ]
                 },
@@ -866,10 +892,7 @@
                         }
                     ]
                 }
-            },
-            "required": [
-                "weapon"
-            ]
+            }
         },
         "AttackRollHookDefinition": {
             "description": "A scripted d20 check hook: the script defines `check_hook` (pre-roll)\nand/or `result_hook` (post-roll). Registry validation requires at least\none of the two.",
