@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.agonizing_blast.chill_touch",
+    "kind": "buff",
+    "description": "You can add your Charisma modifier to the damage rolls of Chill Touch.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}

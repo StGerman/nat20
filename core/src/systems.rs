@@ -25,6 +25,7 @@ pub mod helpers;
 pub mod horde_breaker;
 pub mod inventory;
 pub mod invisible;
+pub mod invocations;
 pub mod item_spells;
 pub mod level_up;
 pub mod light;

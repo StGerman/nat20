@@ -9,8 +9,9 @@
 //! feature, or a clause of a carried one (`"Divine Order / Thaumaturge"`), to
 //! the box that will bring it. `columns` says what carries each column of the
 //! class table other than the spell columns, which the test reads itself: a
-//! `resource` whose uses it compares, an `effect` whose own test checks the
-//! number, or a box it is `dropped` to.
+//! `resource` whose uses it compares, a `choice` whose picks by each level it
+//! compares, an `effect` whose own test checks the number, or a box it is
+//! `dropped` to.
 //!
 //! The spells' account is `tests/data/spells.test.json`: every seed row core
 //! has no file for, `held` with its box.
@@ -25,6 +26,7 @@ use nat20_core::{
     components::{
         class::ClassAndSubclass,
         id::{ClassId, ResourceId},
+        level_up::LevelUpPrompt,
         resource::{ResourceAmount, ResourceMap},
         spells::spellbook::Spellbook,
     },
@@ -300,7 +302,24 @@ fn class_tables_match_the_srd() {
                     }
                     other => {
                         let carrier = &account["columns"][other];
-                        if let Some(resource) = carrier["resource"].as_str() {
+                        if let Some(choice) = carrier["choice"].as_str() {
+                            // The picks of a class choice by this level, e.g. the Warlock's
+                            // Eldritch Invocations
+                            let picks: u8 = class
+                                .base
+                                .prompts_by_level
+                                .iter()
+                                .filter(|(at, _)| **at <= level)
+                                .flat_map(|(_, prompts)| prompts.iter())
+                                .filter_map(|prompt| match prompt {
+                                    LevelUpPrompt::Choice(spec) if spec.id == choice => {
+                                        Some(spec.picks)
+                                    }
+                                    _ => None,
+                                })
+                                .sum();
+                            assert_eq!(picks, count(cell), "{what}: {other}");
+                        } else if let Some(resource) = carrier["resource"].as_str() {
                             let resource: ResourceId = resource.parse().unwrap();
                             let have: u8 = uses(&resources, &resource)
                                 .into_iter()

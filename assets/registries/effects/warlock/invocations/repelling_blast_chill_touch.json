@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.repelling_blast.chill_touch",
+    "kind": "buff",
+    "description": "When you hit a Large or smaller creature with Chill Touch, you can push the creature up to 10 feet straight away from you.",
+    "_comment": "No rule here: core's systems/invocations.rs reads this effect."
+}

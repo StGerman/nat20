@@ -607,7 +607,7 @@ fn adamantine_armor_turns_a_critical_hit_into_a_normal_hit() {
 
 /// Spell files that are a step of another spell, with no scroll of their own
 /// (`NOT_A_SPELL` in `gen_spell_scrolls.py`)
-const NOT_A_SPELL: &[&str] = &["hex_reapply", "hunters_mark_move"];
+const NOT_A_SPELL: &[&str] = &["fiendish_vigor", "hex_reapply", "hunters_mark_move"];
 
 /// The Spell Scroll table's row for a level: save DC, attack bonus, rarity
 fn scroll_row(level: u64) -> (u64, u64, &'static str) {

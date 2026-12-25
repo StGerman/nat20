@@ -10,11 +10,12 @@ use crate::{
     components::{
         ability::Ability,
         feat::{Feat, FeatCategory, FeatPrerequisite},
-        id::{EffectId, FeatId},
+        id::{ClassId, EffectId, FeatId, SpellId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
         resource::{ResourceAmount, ResourceAmountMap},
+        spells::spellbook::Spellbook,
     },
     systems,
 };
@@ -22,8 +23,27 @@ use crate::{
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum FeatPrerequisiteDefinition {
-    MinimumLevel { minimum_level: u8 },
-    HasFeat { feat: FeatId },
+    MinimumLevel {
+        minimum_level: u8,
+    },
+    HasFeat {
+        feat: FeatId,
+    },
+    /// A level in one class, e.g. an Eldritch Invocation's "Level 2+ Warlock"
+    ClassLevel {
+        class: ClassId,
+        class_level: u8,
+    },
+    /// A cantrip the creature knows as a spell of `class`, e.g. Agonizing Blast's "a Warlock
+    /// Cantrip That Deals Damage", written for each such cantrip
+    KnowsCantrip {
+        cantrip: SpellId,
+        of_class: ClassId,
+    },
+    /// Every one of these
+    All {
+        all: Vec<FeatPrerequisiteDefinition>,
+    },
 }
 
 impl FeatPrerequisiteDefinition {
@@ -41,6 +61,29 @@ impl FeatPrerequisiteDefinition {
                 Arc::new(move |world, entity| {
                     systems::helpers::get_component::<Vec<FeatId>>(world, entity).contains(&feat_id)
                 })
+            }
+            FeatPrerequisiteDefinition::ClassLevel { class, class_level } => {
+                let (class, minimum) = (class.clone(), *class_level);
+                Arc::new(move |world, entity| {
+                    systems::helpers::get_component::<CharacterLevels>(world, entity)
+                        .class_level(&class)
+                        .is_some_and(|level| level.level() >= minimum)
+                })
+            }
+            FeatPrerequisiteDefinition::KnowsCantrip { cantrip, of_class } => {
+                let (cantrip, class) = (cantrip.clone(), of_class.clone());
+                Arc::new(move |world, entity| {
+                    systems::helpers::get_component::<Spellbook>(world, entity)
+                        .class_states()
+                        .iter()
+                        .any(|(key, state)| {
+                            key.class == class && state.selections.cantrips.contains(&cantrip)
+                        })
+                })
+            }
+            FeatPrerequisiteDefinition::All { all } => {
+                let all: Vec<_> = all.iter().map(|p| p.to_function()).collect();
+                Arc::new(move |world, entity| all.iter().all(|p| p(world, entity)))
             }
         }
     }

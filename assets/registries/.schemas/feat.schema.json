@@ -434,6 +434,56 @@
                     "required": [
                         "feat"
                     ]
+                },
+                {
+                    "description": "A level in one class, e.g. an Eldritch Invocation's \"Level 2+ Warlock\"",
+                    "type": "object",
+                    "properties": {
+                        "class": {
+                            "$ref": "#/definitions/ClassId"
+                        },
+                        "class_level": {
+                            "type": "integer",
+                            "format": "uint8",
+                            "maximum": 255,
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "class",
+                        "class_level"
+                    ]
+                },
+                {
+                    "description": "A cantrip the creature knows as a spell of `class`, e.g. Agonizing Blast's \"a Warlock\nCantrip That Deals Damage\", written for each such cantrip",
+                    "type": "object",
+                    "properties": {
+                        "cantrip": {
+                            "$ref": "#/definitions/SpellId"
+                        },
+                        "of_class": {
+                            "$ref": "#/definitions/ClassId"
+                        }
+                    },
+                    "required": [
+                        "cantrip",
+                        "of_class"
+                    ]
+                },
+                {
+                    "description": "Every one of these",
+                    "type": "object",
+                    "properties": {
+                        "all": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/FeatPrerequisiteDefinition"
+                            }
+                        }
+                    },
+                    "required": [
+                        "all"
+                    ]
                 }
             ]
         },

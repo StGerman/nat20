@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.devils_sight",
+    "kind": "buff",
+    "description": "You can see normally in Dim Light and Darkness, both magical and nonmagical, within 120 feet of yourself.",
+    "sees_in_darkness_feet": 120
+}

@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.agonizing_blast.eldritch_blast",
+    "description": "Choose one of your known Warlock cantrips that deals damage. You can add your Charisma modifier to that spell's damage rolls. (Chosen for Eldritch Blast.)",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind for each eligible cantrip on core's Warlock list, so that only the Warlock's Invocations choice offers it and the invocation can be taken again for another cantrip. Core's systems/invocations.rs makes the rule.",
+    "prerequisite": {
+        "all": [
+            {
+                "class": "nat20_core::class.warlock",
+                "class_level": 2
+            },
+            {
+                "cantrip": "nat20_core::spell.eldritch_blast",
+                "of_class": "nat20_core::class.warlock"
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.warlock.invocation.agonizing_blast.eldritch_blast"
+    ]
+}

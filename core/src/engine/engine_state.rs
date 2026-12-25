@@ -681,6 +681,8 @@ impl EngineState {
                     crate::components::effects::adhesive::on_hit(self, &action, result);
                     // A hero's weapon mastery property
                     systems::mastery::on_action_result(self, &action, result, &event.id);
+                    // A Warlock's Repelling Blast
+                    systems::invocations::on_action_result(self, &action, result);
                 }
 
                 for new_state in result.new_life_states() {

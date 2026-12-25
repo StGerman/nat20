@@ -1,0 +1,37 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.lessons_of_the_first_ones",
+    "description": "You have received knowledge from an elder entity of the multiverse, allowing you to gain one Origin feat of your choice. You can gain this invocation more than once. Each time you do so, choose a different Origin feat.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind. Its choice lists core's Origin feats; one the Warlock holds and can't repeat is not offered.",
+    "prerequisite": {
+        "class": "nat20_core::class.warlock",
+        "class_level": 2
+    },
+    "repeatable": true,
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.warlock.lessons_of_the_first_ones",
+                "label": "Origin Feat",
+                "options": [
+                    {
+                        "feat": "nat20_core::feat.alert"
+                    },
+                    {
+                        "feat": "nat20_core::feat.magic_initiate.cleric"
+                    },
+                    {
+                        "feat": "nat20_core::feat.magic_initiate.wizard"
+                    },
+                    {
+                        "feat": "nat20_core::feat.savage_attacker"
+                    },
+                    {
+                        "feat": "nat20_core::feat.skilled"
+                    }
+                ],
+                "picks": 1,
+                "allow_duplicates": false
+            }
+        }
+    ]
+}
