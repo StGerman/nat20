@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_greater_healing",
+    "description": "As a Bonus Action, you drink a Potion of Greater Healing or administer it to another creature within 5 feet of yourself. The creature that drinks it regains 4d4 + 4 Hit Points.",
+    "summary": "Drink it, or give it to a creature within 5 feet. The drinker regains 4d4 + 4 Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Healing (greater). Drunk or given the way core gives a Potion of Healing.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "4d4 + 4"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_greater_healing"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

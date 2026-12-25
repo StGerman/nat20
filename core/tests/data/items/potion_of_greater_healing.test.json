@@ -1,0 +1,9 @@
+{
+    "source": "Potion of Healing (greater)",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.potion_of_greater_healing: rarity",
+        "You regain 4d4 + 4 Hit Points when you drink this potion": "nat20_core::action.item.drink_potion_of_greater_healing: `healing: 4d4 + 4` on the drinker",
+        "Drinking or administering a potion": "the action's Bonus Action and its single target within 5 feet, as core's Potion of Healing"
+    },
+    "dropped": {}
+}

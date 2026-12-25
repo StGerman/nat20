@@ -1,0 +1,12 @@
+{
+    "source": "Potion of Giant Strength (hill)",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.potion_of_hill_giant_strength: rarity",
+        "When you drink this potion, your Strength score changes for 1 hour": "nat20_core::action.item.drink_potion_of_hill_giant_strength: the effect for 1 hour on the drinker",
+        "Potion of Giant Strength (hill): Str. 21": "nat20_core::effect.item.potion_of_hill_giant_strength `ability: strength=21`",
+        "The potion has no effect on you if your Strength is equal to or greater than that score": "the floor sets only a lower score (AbilityScore::total)"
+    },
+    "dropped": {
+        "Administering the potion to another creature": "drinking only: the action targets the drinker"
+    }
+}

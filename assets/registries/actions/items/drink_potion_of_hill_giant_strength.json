@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_hill_giant_strength",
+    "description": "As a Bonus Action, you drink a Potion of Hill Giant Strength. Your Strength score is 21 for 1 hour. The potion has no effect on you if your Strength is already 21 or higher.",
+    "summary": "Drink it: your Strength is 21 for 1 hour.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Giant Strength (hill). Drinking a potion is a Bonus Action (SRD 5.2.1, Rules Glossary, Potion).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.potion_of_hill_giant_strength",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_hill_giant_strength"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

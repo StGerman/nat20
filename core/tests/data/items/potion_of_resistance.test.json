@@ -1,0 +1,12 @@
+{
+    "source": "Potion of Resistance",
+    "carried": {
+        "Potion, Uncommon": "items/potions/potion_of_<type>_resistance: rarity, one item per damage type",
+        "When you drink this potion, you have Resistance to one type of damage for 1 hour": "nat20_core::action.item.drink_potion_of_<type>_resistance: the effect for 1 hour on the drinker",
+        "The GM chooses the type": "whoever lays the potion picks its item: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant or thunder"
+    },
+    "dropped": {
+        "or determines it randomly by rolling on the following table": "no d10 roll: each type is its own item, laid by choice",
+        "Administering the potion to another creature": "drinking only: the action targets the drinker"
+    }
+}

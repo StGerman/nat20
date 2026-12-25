@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Poison, Uncommon. Its disguise is the Narrator's: the stand-in item a pack lays for an unknown thing (nat20-table decision 0154). The SRD gives no price: 400 GP is the value core gives an Uncommon item; a potion weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.potion_of_poison",
+        "name": "Potion of Poison",
+        "description": "Poison masked by illusion: it looks, smells and tastes like a beneficial potion. Whoever drinks it takes Poison damage and may be Poisoned for an hour.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.drink_potion_of_poison"
+}

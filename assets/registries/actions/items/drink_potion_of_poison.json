@@ -1,0 +1,59 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_poison",
+    "description": "As a Bonus Action, you drink a Potion of Poison. You take 4d6 Poison damage and must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour.",
+    "summary": "Drink it: 4d6 Poison damage, and a Constitution saving throw against being Poisoned for 1 hour.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Poison. The damage always lands; the save decides only the condition.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "4d6;poison"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "condition": {
+                        "saving_throw": "13;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.poisoned",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_poison"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
