@@ -24,7 +24,7 @@ use std::{
 
 use nat20_core::{
     components::{
-        class::ClassAndSubclass,
+        class::{Class, ClassAndSubclass},
         id::{ClassId, ResourceId},
         level_up::LevelUpPrompt,
         resource::{ResourceAmount, ResourceMap},
@@ -184,6 +184,168 @@ fn the_class_seed_holds_the_twelve_classes_at_levels_1_to_4() {
     }
 }
 
+/// The numbers of a class that don't change with its level.
+fn base_matches(class: &Class, row: &Value, name: &str) {
+    assert_eq!(
+        class.hit_die as u64,
+        row["hit_die"].as_u64().unwrap(),
+        "{name}: hit die"
+    );
+    assert_eq!(
+        as_strings(class.saving_throw_proficiencies),
+        strings(&row["saving_throws"]),
+        "{name}: saving throws"
+    );
+    assert_eq!(
+        as_strings(class.base.armor_proficiencies.iter()),
+        strings(&row["armor_training"]),
+        "{name}: armor training"
+    );
+    assert_eq!(
+        as_strings(class.base.weapon_proficiencies.iter()),
+        strings(&row["weapon_proficiencies"]["categories"]),
+        "{name}: weapons"
+    );
+    assert_eq!(
+        class.base.skill_prompts as u64,
+        row["skills"]["choose"].as_u64().unwrap(),
+        "{name}: skills to choose"
+    );
+    assert_eq!(
+        as_strings(class.base.skill_proficiencies.iter()),
+        // The Bard chooses among every skill; Initiative is one only in core
+        if row["skills"]["from"] == "any" {
+            as_strings(Skill::iter().filter(|skill| *skill != Skill::Initiative))
+        } else {
+            strings(&row["skills"]["from"])
+        },
+        "{name}: skills offered"
+    );
+}
+
+/// Every column of one level of the class table, on a hero of that level.
+fn level_matches(class: &Class, id: &ClassId, level: u8, level_row: &Value, account: &Value) {
+    let name = id.id().trim_start_matches("class.");
+    let what = format!("{name} {level}");
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("hero", &format!("hero.{name}"))
+        .level(level)
+        .spawn();
+    let world = &scenario.engine_state.world;
+    let hero = scenario.entity("hero");
+    let resources = systems::helpers::get_component::<ResourceMap>(world, hero);
+    let book = systems::helpers::get_component::<Spellbook>(world, hero);
+    let state = book
+        .class_states()
+        .iter()
+        .find(|(key, _): &(&ClassAndSubclass, _)| key.class == *id)
+        .map(|(_, state)| state);
+    let rules = class.base.spellcasting.as_ref();
+    let slots = rules
+        .map(|r| uses(&resources, &r.spellcasting_resource))
+        .unwrap_or_default();
+    for (column, cell) in level_row["columns"].as_object().unwrap() {
+        match column.as_str() {
+            "Cantrips" => assert_eq!(
+                state.map_or(0, |s| s.selections.cantrips.max_size()),
+                count(cell) as usize,
+                "{what}: cantrips"
+            ),
+            "Prepared Spells" => assert_eq!(
+                state.map_or(0, |s| s
+                    .selections
+                    .prepared_spells
+                    .max_size()
+                    .max(s.selections.learned_spells.max_size())),
+                count(cell) as usize,
+                "{what}: prepared spells"
+            ),
+            tiered if tiered.starts_with("Spell Slots ") => {
+                let tier: u8 = tiered["Spell Slots ".len()..].parse().unwrap();
+                let have = slots
+                    .iter()
+                    .find_map(|a| match a {
+                        ResourceAmount::Tiered { tier: t, amount } if *t == tier => Some(*amount),
+                        _ => None,
+                    })
+                    .unwrap_or(0);
+                assert_eq!(have, count(cell), "{what}: level {tier} slots");
+            }
+            "Spell Slots" | "Slot Level" => pact_slots_match(&slots, column, cell, &what),
+            other => {
+                let carrier = &account["columns"][other];
+                let what = format!("{what}: {other}");
+                carried_column_matches(class, level, &resources, carrier, cell, &what);
+            }
+        }
+    }
+}
+
+/// Pact Magic: all its slots are of one level.
+fn pact_slots_match(slots: &[ResourceAmount], column: &str, cell: &Value, what: &str) {
+    let pact: Vec<(u8, u8)> = slots
+        .iter()
+        .filter_map(|a| match a {
+            ResourceAmount::Tiered { tier, amount } if *amount > 0 => Some((*tier, *amount)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(pact.len(), 1, "{what}: pact slots {pact:?}");
+    let (tier, amount) = pact[0];
+    let want = count(cell);
+    if column == "Spell Slots" {
+        assert_eq!(amount, want, "{what}: pact slots");
+    } else {
+        assert_eq!(tier, want, "{what}: pact slot level");
+    }
+}
+
+/// A column of the class's own, against what its account says carries it.
+fn carried_column_matches(
+    class: &Class,
+    level: u8,
+    resources: &ResourceMap,
+    carrier: &Value,
+    cell: &Value,
+    what: &str,
+) {
+    if let Some(choice) = carrier["choice"].as_str() {
+        // The picks of a class choice by this level, e.g. the Warlock's
+        // Eldritch Invocations
+        let picks: u8 = class
+            .base
+            .prompts_by_level
+            .iter()
+            .filter(|(at, _)| **at <= level)
+            .flat_map(|(_, prompts)| prompts.iter())
+            .filter_map(|prompt| match prompt {
+                LevelUpPrompt::Choice(spec) if spec.id == choice => Some(spec.picks),
+                _ => None,
+            })
+            .sum();
+        assert_eq!(picks, count(cell), "{what}");
+    } else if let Some(resource) = carrier["resource"].as_str() {
+        let resource: ResourceId = resource.parse().unwrap();
+        let have: u8 = uses(resources, &resource)
+            .into_iter()
+            .map(|a| match a {
+                ResourceAmount::Flat(n) => n,
+                ResourceAmount::Tiered { amount, .. } => amount,
+            })
+            .sum();
+        assert_eq!(have, count(cell), "{what}");
+    } else {
+        assert!(
+            carrier["effect"].is_string()
+                || carrier["dropped"]
+                    .as_str()
+                    .is_some_and(|b| BOXES.contains(&b)),
+            "{what} has no carrier in the account"
+        );
+    }
+}
+
 /// K1: each class in core has the numbers of its seed row; the classes core
 /// lacks are exactly the awaited ones.
 #[test]
@@ -196,41 +358,7 @@ fn class_tables_match_the_srd() {
             missing.push(name.to_string());
             continue;
         };
-        assert_eq!(
-            class.hit_die as u64,
-            row["hit_die"].as_u64().unwrap(),
-            "{name}: hit die"
-        );
-        assert_eq!(
-            as_strings(class.saving_throw_proficiencies),
-            strings(&row["saving_throws"]),
-            "{name}: saving throws"
-        );
-        assert_eq!(
-            as_strings(class.base.armor_proficiencies.iter()),
-            strings(&row["armor_training"]),
-            "{name}: armor training"
-        );
-        assert_eq!(
-            as_strings(class.base.weapon_proficiencies.iter()),
-            strings(&row["weapon_proficiencies"]["categories"]),
-            "{name}: weapons"
-        );
-        assert_eq!(
-            class.base.skill_prompts as u64,
-            row["skills"]["choose"].as_u64().unwrap(),
-            "{name}: skills to choose"
-        );
-        assert_eq!(
-            as_strings(class.base.skill_proficiencies.iter()),
-            // The Bard chooses among every skill; Initiative is one only in core
-            if row["skills"]["from"] == "any" {
-                as_strings(Skill::iter().filter(|skill| *skill != Skill::Initiative))
-            } else {
-                strings(&row["skills"]["from"])
-            },
-            "{name}: skills offered"
-        );
+        base_matches(class, &row, name);
 
         let account = read(data(&format!("classes/{name}.test.json")));
         let top = FIXTURE_LEVELS
@@ -243,116 +371,7 @@ fn class_tables_match_the_srd() {
             if level > top {
                 continue;
             }
-            let what = format!("{name} {level}");
-            let mut scenario = Scenario::new();
-            scenario
-                .spawn_hero("hero", &format!("hero.{name}"))
-                .level(level)
-                .spawn();
-            let world = &scenario.engine_state.world;
-            let hero = scenario.entity("hero");
-            let resources = systems::helpers::get_component::<ResourceMap>(world, hero);
-            let book = systems::helpers::get_component::<Spellbook>(world, hero);
-            let state = book
-                .class_states()
-                .iter()
-                .find(|(key, _): &(&ClassAndSubclass, _)| key.class == id)
-                .map(|(_, state)| state);
-            let rules = class.base.spellcasting.as_ref();
-            for (column, cell) in level_row["columns"].as_object().unwrap() {
-                match column.as_str() {
-                    "Cantrips" => assert_eq!(
-                        state.map_or(0, |s| s.selections.cantrips.max_size()),
-                        count(cell) as usize,
-                        "{what}: cantrips"
-                    ),
-                    "Prepared Spells" => assert_eq!(
-                        state.map_or(0, |s| s
-                            .selections
-                            .prepared_spells
-                            .max_size()
-                            .max(s.selections.learned_spells.max_size())),
-                        count(cell) as usize,
-                        "{what}: prepared spells"
-                    ),
-                    slots if slots.starts_with("Spell Slots ") => {
-                        let tier: u8 = slots["Spell Slots ".len()..].parse().unwrap();
-                        let have = rules
-                            .map(|r| uses(&resources, &r.spellcasting_resource))
-                            .unwrap_or_default()
-                            .into_iter()
-                            .find_map(|a| match a {
-                                ResourceAmount::Tiered { tier: t, amount } if t == tier => {
-                                    Some(amount)
-                                }
-                                _ => None,
-                            })
-                            .unwrap_or(0);
-                        assert_eq!(have, count(cell), "{what}: level {tier} slots");
-                    }
-                    // Pact Magic: all its slots are of one level
-                    "Spell Slots" | "Slot Level" => {
-                        let pact: Vec<(u8, u8)> = rules
-                            .map(|r| uses(&resources, &r.spellcasting_resource))
-                            .unwrap_or_default()
-                            .into_iter()
-                            .filter_map(|a| match a {
-                                ResourceAmount::Tiered { tier, amount } if amount > 0 => {
-                                    Some((tier, amount))
-                                }
-                                _ => None,
-                            })
-                            .collect();
-                        assert_eq!(pact.len(), 1, "{what}: pact slots {pact:?}");
-                        let (tier, amount) = pact[0];
-                        let want = count(cell);
-                        if column == "Spell Slots" {
-                            assert_eq!(amount, want, "{what}: pact slots");
-                        } else {
-                            assert_eq!(tier, want, "{what}: pact slot level");
-                        }
-                    }
-                    other => {
-                        let carrier = &account["columns"][other];
-                        if let Some(choice) = carrier["choice"].as_str() {
-                            // The picks of a class choice by this level, e.g. the Warlock's
-                            // Eldritch Invocations
-                            let picks: u8 = class
-                                .base
-                                .prompts_by_level
-                                .iter()
-                                .filter(|(at, _)| **at <= level)
-                                .flat_map(|(_, prompts)| prompts.iter())
-                                .filter_map(|prompt| match prompt {
-                                    LevelUpPrompt::Choice(spec) if spec.id == choice => {
-                                        Some(spec.picks)
-                                    }
-                                    _ => None,
-                                })
-                                .sum();
-                            assert_eq!(picks, count(cell), "{what}: {other}");
-                        } else if let Some(resource) = carrier["resource"].as_str() {
-                            let resource: ResourceId = resource.parse().unwrap();
-                            let have: u8 = uses(&resources, &resource)
-                                .into_iter()
-                                .map(|a| match a {
-                                    ResourceAmount::Flat(n) => n,
-                                    ResourceAmount::Tiered { amount, .. } => amount,
-                                })
-                                .sum();
-                            assert_eq!(have, count(cell), "{what}: {other}");
-                        } else {
-                            assert!(
-                                carrier["effect"].is_string()
-                                    || carrier["dropped"]
-                                        .as_str()
-                                        .is_some_and(|b| BOXES.contains(&b)),
-                                "{what}: column {other} has no carrier in the account"
-                            );
-                        }
-                    }
-                }
-            }
+            level_matches(class, &id, level, level_row, &account);
         }
     }
     assert_eq!(missing, AWAITED, "the classes core lacks");
