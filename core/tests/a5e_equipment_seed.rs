@@ -23,15 +23,19 @@ use std::{
 use nat20_core::{
     components::{
         ability::Ability,
+        actions::action::{ActionContext, ActionResultComponent},
         d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
+        damage::{AttackSource, DamageType},
         dice::{DiceSet, DieSize},
         id::ItemId,
+        items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         items::{inventory::ItemInstance, money::MonetaryValue, tool::ToolGroup},
         modifier::{ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         time::TimeMode,
         vision::LightLevel,
     },
+    engine::event::EventKind,
     registry::registry::ItemsRegistry,
     systems::{self, vision},
     test_utils::{
@@ -42,18 +46,10 @@ use nat20_core::{
 use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
-const NOT_YET: &[(&str, &str)] = &[
-    (
-        "curare",
-        "ITM-16, part 2: a coat that asks a save on the hit",
-    ),
-    ("advanced_poison", "ITM-16, part 2"),
-    ("potent_poison", "ITM-16, part 2"),
-    (
-        "unstable_arcanum",
-        "ITM-16, part 2: a blast at the start of the next turn",
-    ),
-];
+const NOT_YET: &[(&str, &str)] = &[(
+    "unstable_arcanum",
+    "ITM-15: a blast at the start of the next turn",
+)];
 
 /// How an A5E item's `_comment` begins.
 const NOTICE: &str = "A5E System Reference Document (CC-BY-4.0, see NOTICE.md)";
@@ -444,4 +440,119 @@ fn the_tanglefoot_bag_restrains_until_a_strength_save_at_the_start_of_the_target
             .probe("target")
             .has_effect("effect.condition.restrained")
     );
+}
+
+const MELEE_ATTACK_ROLL: D20CheckKind =
+    D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
+
+/// In a fight (turn by turn, so a Stunned lasting to the end of the target's next
+/// turn holds), the Fighter, its weapon coated with `poison`, swings its Greatsword (Slashing)
+/// at the target, which hits; the target's Constitution save comes out as `save`.
+fn coat_and_hit(poison: &str, save: D20CheckOutcome) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .position([0.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .spawn_monster("target", "monster.ogre")
+        .position([1.0, 0.0, 0.0], true)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario
+        .probe("fighter")
+        .give_item(format!("item.{poison}").as_str());
+    scenario
+        .probe("fighter")
+        .act(format!("action.item.coat_with_{poison}").as_str())
+        .perform();
+    scenario.update(5.0);
+    scenario
+        .probe("fighter")
+        .assert_effect(format!("effect.item.{poison}").as_str())
+        .assert_resource("resource.bonus_action", Operator::Equal(0));
+    assert_eq!(count(&scenario, &format!("item.{poison}")), 0);
+
+    scenario
+        .probe("target")
+        .d20_force_outcome(CONSTITUTION_SAVE, save);
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(MELEE_ATTACK_ROLL, D20CheckOutcome::Success)
+        .act("action.melee_attack")
+        .context_filter(|context, _| {
+            context == &ActionContext::melee_weapon(EquipmentSlot::MeleeMainHand)
+        })
+        .target_entity("target")
+        .perform();
+    scenario.update(5.0);
+    scenario
+}
+
+/// The Poison damage the target took from rolls with no attack, the poison's own.
+fn poison_rolls(scenario: &Scenario) -> usize {
+    scenario
+        .event_filter()
+        .actor("target")
+        .filter()
+        .iter()
+        .filter(|event| match &event.kind {
+            EventKind::ActionResult { result, .. } => result.components.iter().any(|c| {
+                matches!(c, ActionResultComponent::Damage(damage)
+                    if damage.damage_roll.as_ref().is_some_and(|roll| roll
+                        .components
+                        .iter()
+                        .any(|part| part.damage_type == DamageType::Poison)))
+            }),
+            _ => false,
+        })
+        .count()
+}
+
+#[test]
+fn curare_stuns_the_creature_its_next_cut_hits_on_a_failed_save_and_is_spent() {
+    let mut scenario = coat_and_hit("curare", D20CheckOutcome::Failure);
+    scenario
+        .probe("target")
+        .assert_effect("effect.condition.stunned")
+        .assert_effect("effect.condition.incapacitated");
+    scenario
+        .probe("fighter")
+        .assert_no_effect("effect.item.curare");
+
+    let mut scenario = coat_and_hit("curare", D20CheckOutcome::Success);
+    assert!(
+        !scenario
+            .probe("target")
+            .has_effect("effect.condition.stunned")
+    );
+    scenario
+        .probe("fighter")
+        .assert_no_effect("effect.item.curare");
+}
+
+#[test]
+fn the_advanced_and_potent_poisons_deal_their_dice_and_poison_only_on_a_failed_save() {
+    for poison in ["advanced_poison", "potent_poison"] {
+        let mut scenario = coat_and_hit(poison, D20CheckOutcome::Failure);
+        scenario
+            .probe("target")
+            .assert_effect("effect.condition.poisoned");
+        assert_eq!(poison_rolls(&scenario), 1, "{poison}");
+        scenario
+            .probe("fighter")
+            .assert_no_effect(format!("effect.item.{poison}").as_str());
+
+        let mut scenario = coat_and_hit(poison, D20CheckOutcome::Success);
+        assert!(
+            !scenario
+                .probe("target")
+                .has_effect("effect.condition.poisoned")
+        );
+        assert_eq!(poison_rolls(&scenario), 0, "{poison}");
+        scenario
+            .probe("fighter")
+            .assert_no_effect(format!("effect.item.{poison}").as_str());
+    }
 }

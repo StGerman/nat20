@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::effect.item.potent_poison",
+    "kind": "buff",
+    "description": "A weapon coated with Potent Poison: the next creature it hits with Piercing or Slashing damage within 1 minute makes a DC 14 Constitution saving throw or takes 2d8 Poison damage and has the Poisoned condition until the end of your next turn, and the coat is spent.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Simple Poisons: Poison, potent (vial). On the wielder, not the weapon, as Basic Poison (no item instances before v2). The rider's `spent_on_hit` ends it with the first weapon hit that cuts or pierces, whatever the save.",
+    "stacking_policy": "replace",
+    "attack_rider": {
+        "coat_damage_types": [
+            "piercing",
+            "slashing"
+        ],
+        "saving_throw": "constitution",
+        "dc": 14,
+        "effect": "nat20_core::effect.condition.poisoned",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "end",
+                "duration": {
+                    "turns": 2
+                }
+            }
+        },
+        "stacks": true,
+        "failed_save_damage": {
+            "dice": "2d8",
+            "damage_type": "poison"
+        },
+        "spent_on_hit": true
+    }
+}

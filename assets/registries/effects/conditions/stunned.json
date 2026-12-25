@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.condition.stunned",
+    "kind": "debuff",
+    "description": "Stunned: the creature has the Incapacitated condition, automatically fails Strength and Dexterity saving throws, and attack rolls against it have Advantage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rules Glossary, Stunned. As Paralyzed, without the Critical Hit within 5 feet and the Speed of 0.",
+    "children": [
+        "nat20_core::effect.condition.incapacitated"
+    ],
+    "modifiers": [
+        {
+            "saving_throw": "strength failure"
+        },
+        {
+            "saving_throw": "dexterity failure"
+        }
+    ],
+    "on_attacked": [
+        {
+            "modifier": "advantage"
+        }
+    ]
+}

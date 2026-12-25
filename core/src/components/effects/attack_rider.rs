@@ -56,6 +56,13 @@
 //! first step that turns away ends the count, so a bent path or a walk away and
 //! back counts only its last straight leg. An action taken after the walk (or a
 //! new turn) leaves the attack with no walk before it.
+//!
+//! A rider may name no weapon and ride a coat instead (a poison on a blade: "You
+//! can use the poison in this vial to coat one slashing or piercing weapon"): it
+//! then rides any weapon hit of its bearer whose damage is of one of the coat's
+//! types, and may deal damage only on a failed save ("must make a DC 13
+//! Constitution saving throw or take 2d6 poison damage and be poisoned"). A rider
+//! may be spent with the first hit it rides, which ends the effect that holds it.
 
 use std::{str::FromStr, sync::Arc};
 
@@ -109,8 +116,25 @@ use crate::{
 /// hit or on a failed saving throw against a fixed DC.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct AttackRiderDefinition {
-    /// The weapon item whose hits carry the rider, e.g. the Ghoul's Claw
-    pub weapon: ItemId,
+    /// The weapon item whose hits carry the rider, e.g. the Ghoul's Claw; none for
+    /// a coat, which `coat_damage_types` gives instead
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weapon: Option<ItemId>,
+    /// For a rider with no `weapon`, a coat (a poison on a blade): the rider rides
+    /// any weapon hit whose damage is of one of these types, e.g. Piercing and
+    /// Slashing
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coat_damage_types: Vec<DamageType>,
+    /// When true the effect that holds the rider ends with the first hit the rider
+    /// rides, whatever the save (a poison "retains its potency for 1 minute or
+    /// until you hit with the weapon")
+    #[serde(default)]
+    pub spent_on_hit: bool,
+    /// Damage the target takes only when it fails the saving throw, after the hit
+    /// (a poison's "or take 2d6 poison damage"); rolled by the engine, with no
+    /// attack
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failed_save_damage: Option<RiderDamage>,
     /// Targets of these creature types are not subjected to the rider (Undead)
     #[serde(default)]
     pub unless_creature_types: Vec<CreatureType>,
@@ -395,15 +419,26 @@ impl AttackRiderDefinition {
         self.save();
         self.effect_and_lifetime();
         assert!(
+            self.weapon.is_some() != !self.coat_damage_types.is_empty(),
+            "{}: an attack rider names a weapon or a coat's damage types, not both",
+            self.label()
+        );
+        assert!(
+            self.failed_save_damage.is_none() || self.saving_throw.is_some(),
+            "{}: failed_save_damage needs a saving throw",
+            self.label()
+        );
+        assert!(
             self.effect.is_some()
                 || self.dies_at_zero_hit_points
                 || self.damage.is_some()
+                || self.failed_save_damage.is_some()
                 || self.push.is_some()
                 || self.drains()
                 || self.follow_up.is_some()
                 || self.at_zero_hit_points.is_some(),
             "{}: an attack rider needs an effect, damage, a push, a drain, a follow-up or a fall at 0 Hit Points",
-            self.weapon
+            self.label()
         );
         let rider = self.clone();
         let source = ModifierSource::Effect(effect_id.clone());
@@ -471,6 +506,7 @@ impl AttackRiderDefinition {
                 }
                 if !rider.is_rider_weapon(engine_state, actor, data)
                     || !rider.attacker_in_state(engine_state, actor)
+                    || !rider.coat_holds(roll.components.iter().map(|c| &c.damage_type))
                 {
                     return;
                 }
@@ -508,9 +544,13 @@ impl AttackRiderDefinition {
         let Some(slot) = context.equipped_slot().copied() else {
             return false;
         };
+        let Some(rider_weapon) = &self.weapon else {
+            // A coat rides any weapon; the hit's damage types decide
+            return true;
+        };
         systems::loadout::loadout(&engine_state.world, actor)
             .item_in_slot(&slot)
-            .is_some_and(|weapon| weapon == &self.weapon)
+            .is_some_and(|weapon| weapon == rider_weapon)
     }
 
     /// Whether the rider's charge holds for this hit: always, for a rider without
@@ -551,6 +591,14 @@ impl AttackRiderDefinition {
         if !self.is_rider_weapon(engine_state, actor, data) {
             return;
         }
+        if !self.coat_holds(hit_damage_types(result)) {
+            return;
+        }
+        if self.spent_on_hit
+            && let ModifierSource::Effect(effect_id) = source
+        {
+            systems::effects::remove_effects_by_id(engine_state, actor, effect_id);
+        }
         let target = result.target.id();
         if self.is_exempt(engine_state, target) {
             return;
@@ -585,7 +633,12 @@ impl AttackRiderDefinition {
             );
         }
         let effect = self.effect_and_lifetime();
-        if effect.is_none() && self.push.is_none() && !self.drains() && self.follow_up.is_none() {
+        if effect.is_none()
+            && self.push.is_none()
+            && !self.drains()
+            && self.follow_up.is_none()
+            && self.failed_save_damage.is_none()
+        {
             return;
         }
         if !self.charged(engine_state, actor, target) {
@@ -672,6 +725,16 @@ impl AttackRiderDefinition {
         let target = result.target.id();
         let effect = self.effect_and_lifetime();
 
+        if let Some(damage) = &self.failed_save_damage {
+            systems::health::take_rolled_damage(
+                engine_state,
+                target,
+                &damage.dice,
+                0,
+                damage.damage_type,
+                source,
+            );
+        }
         if let Some(drain) = &self.ability_drain {
             drain_ability(engine_state, actor, target, drain, source);
         }
@@ -757,6 +820,21 @@ impl AttackRiderDefinition {
     }
 
     /// Whether the rider drains a score or the Hit Point maximum.
+    /// The rider's weapon, or its coat's damage types, for a message.
+    fn label(&self) -> String {
+        match &self.weapon {
+            Some(weapon) => weapon.to_string(),
+            None => format!("a coat for {:?}", self.coat_damage_types),
+        }
+    }
+
+    /// Whether a coat's rider rides damage of these types: any of them is one of
+    /// the coat's (always, for a rider with a weapon).
+    fn coat_holds<'a>(&self, mut damage_types: impl Iterator<Item = &'a DamageType>) -> bool {
+        self.weapon.is_some()
+            || damage_types.any(|damage_type| self.coat_damage_types.contains(damage_type))
+    }
+
     fn drains(&self) -> bool {
         self.ability_drain.is_some() || self.hit_point_maximum_drain
     }
@@ -769,7 +847,7 @@ impl AttackRiderDefinition {
             (None, None) => None,
             _ => panic!(
                 "{}: an attack rider needs both saving_throw and dc, or neither",
-                self.weapon
+                self.label()
             ),
         }
     }
@@ -782,7 +860,7 @@ impl AttackRiderDefinition {
             (None, None) => None,
             _ => panic!(
                 "{}: an attack rider needs both effect and lifetime, or neither",
-                self.weapon
+                self.label()
             ),
         }
     }
@@ -927,6 +1005,21 @@ fn drain_ability(
 
 /// Whether the hit's damage reduced its target to 0 Hit Points and left it
 /// Unconscious: it had more before, so it starts its Death Saving Throws afresh.
+/// The damage types of a hit's damage roll.
+fn hit_damage_types(result: &ActionResult) -> impl Iterator<Item = &DamageType> {
+    result
+        .components
+        .iter()
+        .flat_map(|component| match component {
+            ActionResultComponent::Damage(damage) => damage
+                .damage_roll
+                .as_ref()
+                .map(|roll| roll.components.iter().map(|c| &c.damage_type).collect())
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        })
+}
+
 fn reduced_to_zero(result: &ActionResult) -> bool {
     result.components.iter().any(|component| {
         matches!(
