@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
+        ability::Ability,
         feat::{Feat, FeatCategory, FeatPrerequisite},
         id::{EffectId, FeatId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
@@ -77,6 +78,11 @@ pub struct FeatDefinition {
     /// slots the creature has, e.g. Magic Initiate's level 1 spell
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub granted_spells_use_slots: bool,
+    /// The ability the spells this feat grants are cast with, e.g. Wisdom for the
+    /// Ranger's Druidic Warrior. Leave it out for the highest of Intelligence, Wisdom
+    /// and Charisma
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spellcasting_ability: Option<Ability>,
 }
 
 impl TryFrom<FeatDefinition> for Feat {
@@ -105,7 +111,8 @@ impl TryFrom<FeatDefinition> for Feat {
         .with_training(value.armor_training, value.weapon_proficiencies)
         .with_category(value.category)
         .with_granted_spell_costs(value.granted_spell_costs)
-        .with_granted_spells_use_slots(value.granted_spells_use_slots))
+        .with_granted_spells_use_slots(value.granted_spells_use_slots)
+        .with_spellcasting_ability(value.spellcasting_ability))
     }
 }
 

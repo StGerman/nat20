@@ -87,6 +87,21 @@
             "type": "boolean",
             "default": false
         },
+        "spellcasting_ability": {
+            "description": "The ability the spells this feat grants are cast with, e.g. Wisdom for the\nRanger's Druidic Warrior. Leave it out for the highest of Intelligence, Wisdom\nand Charisma",
+            "type": [
+                "string",
+                "null"
+            ],
+            "examples": [
+                "strength",
+                "dexterity",
+                "constitution",
+                "intelligence",
+                "wisdom",
+                "charisma"
+            ]
+        },
         "weapon_proficiencies": {
             "description": "Weapon proficiencies the feat grants.",
             "type": "array",
