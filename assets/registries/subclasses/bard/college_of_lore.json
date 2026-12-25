@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::subclass.bard.college_of_lore",
+    "_comment": "SRD 5.2.1 College of Lore, level 3 (Bonus Proficiencies, Cutting Words).",
+    "base": {
+        "prompts_by_level": {
+            "3": [
+                {
+                    "skill_proficiency": {
+                        "skills": [
+                            "acrobatics",
+                            "animal_handling",
+                            "arcana",
+                            "athletics",
+                            "deception",
+                            "history",
+                            "insight",
+                            "intimidation",
+                            "investigation",
+                            "medicine",
+                            "nature",
+                            "perception",
+                            "performance",
+                            "persuasion",
+                            "religion",
+                            "sleight_of_hand",
+                            "stealth",
+                            "survival"
+                        ],
+                        "choices": 3,
+                        "source": "nat20_core::subclass.bard.college_of_lore"
+                    }
+                }
+            ]
+        },
+        "actions_by_level": {
+            "3": [
+                "nat20_core::action.bard.cutting_words"
+            ]
+        }
+    }
+}
