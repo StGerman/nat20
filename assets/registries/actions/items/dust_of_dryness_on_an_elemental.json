@@ -1,0 +1,58 @@
+{
+    "id": "nat20_core::action.item.dust_of_dryness_on_an_elemental",
+    "description": "As a Utilize action, you can sprinkle a pinch of the dust on an Elemental within 5 feet of yourself that is composed mostly of water (such as a Water Elemental). Such a creature exposed to a pinch of the dust makes a DC 13 Constitution saving throw, taking 10d6 Necrotic damage on a failed save or half as much damage on a successful one.",
+    "summary": "Sprinkle a pinch on a watery Elemental beside you: it makes a Constitution saving throw against Necrotic damage, half on a success.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Dryness. Wondrous Item, Uncommon. Any Elemental can be targeted: core does not know what an Elemental is made of, so the Narrator offers it only for a watery one.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "13;constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "10d6;necrotic",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.dust_of_dryness"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "creature_types": [
+                    "elemental"
+                ]
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

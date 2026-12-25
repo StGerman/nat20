@@ -1,0 +1,13 @@
+{
+    "source": "Bag of Holding",
+    "carried": {
+        "Wondrous Item, Uncommon": "rarity",
+        "The bag weighs 5 pounds, regardless of its contents": "`weight: 5 lb`"
+    },
+    "dropped": {
+        "The bag can hold up to 500 pounds, not exceeding a volume of 64 cubic feet": "narrated: core's inventory has no containers, so its contents are the Narrator's",
+        "Retrieving an item from the bag requires a Utilize action": "narrated, with the contents",
+        "If the bag is overloaded, pierced, or torn, it is destroyed": "narrated: no item is destroyed by damage in core",
+        "Placing a Bag of Holding inside an extradimensional space created by a Handy Haversack, Portable Hole, or similar item instantly destroys both items": "narrated: no such space is in core"
+    }
+}

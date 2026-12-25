@@ -1,0 +1,10 @@
+{
+    "source": "Goggles of Night",
+    "carried": {
+        "Wondrous Item, Uncommon": "rarity, worn in the headwear slot",
+        "While wearing these dark lenses, you have Darkvision out to 60 feet": "nat20_core::effect.item.goggles_of_night, `darkvision_feet: 60`"
+    },
+    "dropped": {
+        "If you already have Darkvision, wearing the goggles increases its range by 60 feet": "core keeps the longest Darkvision a creature has, so the goggles add a 60-foot range and the longer one counts"
+    }
+}

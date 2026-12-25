@@ -1,0 +1,12 @@
+{
+    "source": "Ring of Mind Shielding",
+    "carried": {
+        "Ring, Uncommon (Requires Attunement)": "rarity, `attunement: any`, worn in a ring slot",
+        "You can take a Magic action to cause the ring to become imperceptible": "nat20_core::action.item.ring_of_mind_shielding_imperceptible, narrated, costing the Action"
+    },
+    "dropped": {
+        "you are immune to magic that allows other creatures to read your thoughts, determine whether you are lying, know your alignment, or know your creature type": "narrated: core has no such magic yet",
+        "Creatures can telepathically communicate with you only if you allow it": "narrated: core has no telepathy",
+        "If you die while wearing the ring, your soul enters it": "narrated: no resurrection or souls at the table"
+    }
+}

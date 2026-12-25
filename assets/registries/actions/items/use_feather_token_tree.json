@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.use_feather_token_tree",
+    "description": "You must be outdoors to use this token. You can take a Magic action to touch it to an unoccupied space on the ground. The token disappears, and in its place a nonmagical oak tree springs into existence. The tree is 60 feet tall and has a 5-foot-diameter trunk, and its branches at the top spread out in a 20-foot radius.",
+    "summary": "Outdoors, touch the token to the ground: it is gone, and a 60-foot oak stands in its place.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Feather Token. Wondrous Item, Rarity Varies; the Tree is Uncommon. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. The token is used up.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.feather_token_tree"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

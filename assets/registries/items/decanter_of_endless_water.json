@@ -1,0 +1,17 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Decanter of Endless Water. Wondrous Item, Uncommon. Core has no slot for it, so it works while carried (`carried`). The SRD gives no price: 400 GP is the value core gives an Uncommon item.",
+    "item": {
+        "id": "nat20_core::item.decanter_of_endless_water",
+        "name": "Decanter of Endless Water",
+        "description": "A stoppered flask that sloshes as if full. Speak a command word and it pours fresh or salt water: a splash, a fountain, or a geyser that can knock a creature down.",
+        "weight": "2 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.decanter_of_endless_water_pour",
+        "nat20_core::action.item.decanter_of_endless_water_geyser"
+    ]
+}

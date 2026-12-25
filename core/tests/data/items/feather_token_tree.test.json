@@ -1,0 +1,11 @@
+{
+    "source": "Feather Token (Tree)",
+    "carried": {
+        "Wondrous Item, Rarity Varies": "the Tree token, Uncommon",
+        "You can take a Magic action to touch it to an unoccupied space on the ground. The token disappears, and in its place a nonmagical oak tree springs into existence": "nat20_core::action.item.use_feather_token_tree, narrated, costing the Action, and the token is used up"
+    },
+    "dropped": {
+        "You must be outdoors to use this token": "narrated: core has no indoors and outdoors",
+        "The tree is 60 feet tall and has a 5-foot-diameter trunk": "narrated: no terrain is made in core"
+    }
+}

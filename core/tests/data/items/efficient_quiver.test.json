@@ -1,0 +1,11 @@
+{
+    "source": "Efficient Quiver",
+    "carried": {
+        "Wondrous Item, Uncommon": "rarity",
+        "never weighing more than 2 pounds": "`weight: 2 lb`",
+        "You can draw any item the quiver contains as if doing so from a regular quiver or scabbard": "drawing a weapon is the same as from the pack in core"
+    },
+    "dropped": {
+        "The shortest compartment can hold up to 60 Arrows, Bolts, or similar objects. The midsize compartment holds up to 18 Javelins or similar objects. The longest compartment holds up to 6 long objects": "narrated: core's inventory has no containers and arrows are not counted"
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Sending Stones. Wondrous Item, Uncommon. One item is the pair: its once-until-dawn is one charge regained in full at dawn, kept for the item id (systems::charges, nat20-table decision 0154 C), so the two stones share it as the SRD says. Core has no slot for it, so it works while carried. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.sending_stones",
+        "name": "Sending Stones",
+        "description": "A pair of carved stones made to match. Once a day, whoever touches one can send a short message to whoever bears the other, and hear the answer.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.send_through_sending_stones"
+    ]
+}

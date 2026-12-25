@@ -1,0 +1,12 @@
+{
+    "source": "Sending Stones",
+    "carried": {
+        "Sending Stones come in pairs": "one item is the pair",
+        "While you touch one stone, you can cast Sending from it. The target is the bearer of the other stone": "nat20_core::action.item.send_through_sending_stones, narrated, costing the Action",
+        "Once Sending is cast using either stone, the stones can't be used again until the next dawn": "one charge for the pair (`charges.max: 1`, `regain_at_dawn: all`), spent by `item_charges: 1`"
+    },
+    "dropped": {
+        "If no creature bears the other stone, you know that fact as soon as you use the stone, and you don't cast the spell": "narrated: the charge is spent all the same",
+        "If one of the stones in a pair is destroyed, the other one becomes nonmagical": "one item is the pair: they are kept and lost together"
+    }
+}

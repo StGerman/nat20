@@ -1,0 +1,10 @@
+{
+    "source": "Potion of Water Breathing",
+    "carried": {
+        "Potion, Uncommon": "rarity, used up",
+        "You can breathe underwater for 24 hours after drinking this potion": "nat20_core::action.item.drink_potion_of_water_breathing, narrated, a Bonus Action"
+    },
+    "dropped": {
+        "breathe underwater": "narrated: being underwater waits for the Water box"
+    }
+}

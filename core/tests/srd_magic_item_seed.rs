@@ -36,21 +36,6 @@ use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
 const NOT_YET: &[(&str, &str)] = &[
-    ("Amulet of Proof against Detection and Location", "ITM-13"),
-    ("Bag of Holding", "ITM-13"),
-    ("Decanter of Endless Water", "ITM-13"),
-    ("Dust of Dryness", "ITM-13"),
-    ("Efficient Quiver", "ITM-13"),
-    ("Feather Token (Tree)", "ITM-13"),
-    ("Goggles of Night", "ITM-13"),
-    ("Immovable Rod", "ITM-13"),
-    ("Oil of Slipperiness", "ITM-13"),
-    ("Potion of Water Breathing", "ITM-13"),
-    ("Ring of Mind Shielding", "ITM-13"),
-    ("Rope of Climbing", "ITM-13"),
-    ("Sending Stones", "ITM-13"),
-    ("Wand of Magic Detection", "ITM-13"),
-    ("Wand of Secrets", "ITM-13"),
     ("Eyes of Charming", "ITM-14"),
     ("Hat of Disguise", "ITM-14"),
     ("Helm of Comprehending Languages", "ITM-14"),
@@ -94,6 +79,7 @@ const ONCE_A_DAY: &[&str] = &[
     "Javelin of Lightning",
     "Pearl of Power",
     "Periapt of Health",
+    "Sending Stones",
 ];
 
 const UNCOMMON_CP: u64 = 400 * 100;

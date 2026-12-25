@@ -1,0 +1,11 @@
+{
+    "source": "Wand of Magic Detection",
+    "carried": {
+        "This wand has 3 charges": "`charges.max: 3`",
+        "The wand regains 1d3 expended charges daily at dawn": "`regain_at_dawn: 1d3`",
+        "While holding it, you can expend 1 charge to cast Detect Magic from it": "`spells`: nat20_core::spell.detect_magic at level 1 for 1 charge, offered while carried"
+    },
+    "dropped": {
+        "While holding it": "a wand works carried: core has no hand for it"
+    }
+}

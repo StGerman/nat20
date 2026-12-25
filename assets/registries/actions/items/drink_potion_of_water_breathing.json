@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_water_breathing",
+    "description": "You can breathe underwater for 24 hours after drinking this potion.",
+    "summary": "Drink it: for a day you can breathe underwater.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Water Breathing. Potion, Uncommon. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. Drinking a potion is a Bonus Action (SRD 5.2.1, Potion of Healing). Underwater waits for the Water box.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_water_breathing"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

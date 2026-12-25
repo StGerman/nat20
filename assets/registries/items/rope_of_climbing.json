@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Rope of Climbing. Wondrous Item, Uncommon. Core has no slot for it, so it works while carried (`carried`). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item; it weighs what a 50-foot Rope does.",
+    "item": {
+        "id": "nat20_core::item.rope_of_climbing",
+        "name": "Rope of Climbing",
+        "description": "Sixty feet of rope that moves at your command: its free end crawls where you say, ties itself on or lets go, knots itself to be easier to climb, or coils up. It holds up to 3,000 pounds.",
+        "weight": "5 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.command_rope_of_climbing"
+    ]
+}

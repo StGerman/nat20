@@ -1,0 +1,20 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Wand of Magic Detection. Wand, Uncommon. A wand works while held: core has no hand for it, so it works carried (systems::item_spells). Its 3 charges are one count for the item id across the game (systems::charges, nat20-table decision 0154 C). Detect Magic is narrated in core. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 1 lb is ours.",
+    "id": "nat20_core::item.wand_of_magic_detection",
+    "name": "Wand of Magic Detection",
+    "description": "A slender wand with three charges that regains 1d3 of them each dawn. One charge casts Detect Magic: you sense magic around you and can see its aura.",
+    "weight": "1 lb",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "charges": {
+        "max": 3,
+        "regain_at_dawn": "1d3"
+    },
+    "spells": [
+        {
+            "spell": "nat20_core::spell.detect_magic",
+            "level": 1,
+            "charges": 1
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "source": "Decanter of Endless Water",
+    "carried": {
+        "Wondrous Item, Uncommon": "rarity, carried",
+        "The decanter weighs 2 pounds": "`weight: 2 lb`",
+        "You can take a Magic action to remove the stopper and issue one of three command words": "two actions, each costing the Action",
+        "Splash. The decanter produces 1 gallon of water. Fountain. The decanter produces 5 gallons of water": "nat20_core::action.item.decanter_of_endless_water_pour, narrated",
+        "One creature of your choice in the Line must succeed on a DC 13 Strength saving throw or take 1d4 Bludgeoning damage and have the Prone condition": "nat20_core::action.item.decanter_of_endless_water_geyser: `13;strength`, `1d4;bludgeoning` and Prone on a failure"
+    },
+    "dropped": {
+        "gushes forth in a Line 30 feet long and 1 foot wide": "the Geyser targets one creature within 30 feet, the one the Line would hit",
+        "Instead of a creature, you can target one object in the Line": "waits for objects in core",
+        "The water stops pouring out at the start of your next turn": "narrated: water on the ground waits for the Water box"
+    }
+}

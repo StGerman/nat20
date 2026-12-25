@@ -1,0 +1,14 @@
+{
+    "source": "Oil of Slipperiness",
+    "carried": {
+        "Potion, Uncommon": "rarity, used up",
+        "One vial of this oil can cover one Medium or smaller creature, along with the equipment it's wearing and carrying": "nat20_core::action.item.anoint_with_oil_of_slipperiness, one creature within 5 feet, you included",
+        "The affected creature then gains the effect of the Freedom of Movement spell for 8 hours": "nat20_core::effect.item.oil_of_slipperiness, 8 hours, with Freedom of Movement's text"
+    },
+    "dropped": {
+        "Applying the oil takes 10 minutes": "offered as an Action: core has no ten-minute action, so the Narrator gives it the time",
+        "one additional vial is required for each size category above Medium": "one vial covers any creature",
+        "Freedom of Movement": "a marker effect: core does not tell magical from nonmagical restraint, so the Narrator applies what it does",
+        "Alternatively, the oil can be poured on the ground as a Magic action, where it covers a 10-foot square, duplicating the effect of the Grease spell": "waits for zones (the Wings box)"
+    }
+}

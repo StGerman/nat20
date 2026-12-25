@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.decanter_of_endless_water_pour",
+    "description": "You can take a Magic action to remove the stopper and issue one of three command words, whereupon an amount of fresh water or salt water (your choice) pours out of the flask. Splash: 1 gallon. Fountain: 5 gallons.",
+    "summary": "Speak a command word: the decanter pours a gallon or five of fresh or salt water.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Decanter of Endless Water. Wondrous Item, Uncommon. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does. Splash and Fountain only; the Geyser is its own action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.decanter_of_endless_water"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

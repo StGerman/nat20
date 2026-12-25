@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Oil of Slipperiness. Potion, Uncommon. Used up like a potion. The SRD gives no price: 400 GP is the value core gives an Uncommon item; a vial weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.oil_of_slipperiness",
+        "name": "Oil of Slipperiness",
+        "description": "A vial of sticky black oil. Rubbed over a creature and its gear, it lets it slip free of anything that would hold or slow it for 8 hours.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.anoint_with_oil_of_slipperiness"
+}

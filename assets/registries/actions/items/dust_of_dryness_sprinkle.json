@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.dust_of_dryness_sprinkle",
+    "description": "As a Utilize action, you can sprinkle a pinch of the dust over water, turning up to a 15-foot Cube of water into one marble-sized pellet, which floats or rests near where the dust was sprinkled. A creature can take a Utilize action to smash the pellet against a hard surface, releasing the water.",
+    "summary": "Sprinkle a pinch over water: up to a 15-foot cube of it shrinks into one marble-sized pellet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Dryness. Wondrous Item, Uncommon. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.dust_of_dryness"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "source": "Dust of Dryness",
+    "carried": {
+        "Wondrous Item, Uncommon": "rarity, carried",
+        "As a Utilize action, you can sprinkle a pinch of the dust over water, turning up to a 15-foot Cube of water into one marble-sized pellet": "nat20_core::action.item.dust_of_dryness_sprinkle, narrated, costing the Action",
+        "sprinkle a pinch of the dust on an Elemental within 5 feet of yourself": "nat20_core::action.item.dust_of_dryness_on_an_elemental, a single Elemental within 5 feet",
+        "makes a DC 13 Constitution saving throw, taking 10d6 Necrotic damage on a failed save or half as much damage on a successful one": "`13;constitution`, `10d6;necrotic`, half on a success"
+    },
+    "dropped": {
+        "This small packet contains 1d6 + 4 pinches of dust": "the pinches are not counted: rolled when the packet is found, which waits for item instances (v2)",
+        "that is composed mostly of water": "any Elemental can be targeted; the Narrator offers it only for a watery one",
+        "A creature can take a Utilize action to smash the pellet": "narrated, with the pellet"
+    }
+}
