@@ -203,6 +203,10 @@ pub struct Effect {
     /// ([`crate::components::effects::adhesive`])
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
 
+    /// The effect compels the creature: whoever laid it makes its decisions on its turn
+    /// ([`crate::systems::compelled`])
+    pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
+
     /// Conditions the creature is immune to while the effect lasts, by word
     /// (Petrified: "You have Immunity to the Poisoned condition")
     pub condition_immunities: Vec<String>,
@@ -277,6 +281,7 @@ impl Effect {
             size: None,
             form: None,
             adhesive: None,
+            compelled: None,
             condition_immunities: Vec::new(),
             second_failure: None,
         }

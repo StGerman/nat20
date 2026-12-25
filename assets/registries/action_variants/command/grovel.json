@@ -3,13 +3,23 @@
     "description": "The target has the Prone condition and then ends its turn.",
     "phases": [
         {
-            "requires": "success",
+            "condition": {
+                "saving_throw": "spell_save_dc;wisdom"
+            },
             "payload": {
                 "components": [
                     {
                         "effect": {
-                            "effect_id": "nat20_core::effect.condition.prone",
-                            "lifetime": "permanent"
+                            "effect_id": "nat20_core::effect.spell.command.grovel",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
                         }
                     }
                 ],

@@ -126,6 +126,7 @@ fn the_block_lists_its_spells() {
         [
             ("spell.light".to_string(), None),
             ("spell.thaumaturgy".to_string(), None),
+            ("spell.command".to_string(), Some(2)),
             ("spell.hold_person".to_string(), Some(1)),
         ]
     );
@@ -263,7 +264,7 @@ fn a_spell_is_cast_at_its_lowest_level_unless_the_block_names_another() {
     assert_eq!(levels, [2]);
 
     // "Hold Person (level 3 version)"
-    let (engine_state, monster) = changed(|block| spellcasting(block).spells[2].level = Some(3));
+    let (engine_state, monster) = changed(|block| spellcasting(block).spells[3].level = Some(3));
     let hold_person = casts(&engine_state, monster, HOLD_PERSON);
     assert_eq!(hold_person.len(), 1);
     let (context, cost) = &hold_person[0];

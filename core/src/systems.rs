@@ -9,6 +9,7 @@ pub mod charmed;
 pub mod chromatic_orb;
 pub mod class;
 pub mod combat;
+pub mod compelled;
 pub mod control;
 pub mod d20;
 pub mod damage;

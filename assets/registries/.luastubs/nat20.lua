@@ -602,6 +602,16 @@ function EngineState:swap_positions(a, b) end
 ---@return string? item_id nil if `world_item` isn't (or is no longer) an item in the world
 function EngineState:pick_up(entity, world_item) end
 
+--- Lets go of every weapon in the entity's hands, which fall at its feet. A Shield and a part
+--- of its body stay.
+---@param entity ScriptEntity
+function EngineState:drop_held(entity) end
+
+--- Whether the entity is on a turn it is compelled, by an effect that doesn't let it move.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:held_in_place(entity) end
+
 --- Pact of the Blade: ends the entity's bond, then bonds a weapon conjured into its main hand
 --- (what it held there goes to its pack), or, with no item, the magic weapon it holds there.
 ---@param entity ScriptEntity

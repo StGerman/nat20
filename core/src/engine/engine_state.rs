@@ -179,18 +179,7 @@ impl EngineState {
 
         info!("Submitting movement for {:?} to goal {:?}", entity, goal);
 
-        let in_combat = systems::combat::is_in_combat(&self, entity);
-        let path = systems::movement::path(self, entity, &goal, true, in_combat)?;
-        // A creature can't end its move in another creature's space: a goal
-        // where one stands, or a path cut to the movement left, ends on the last
-        // free spot along the way (SRD 5.2.1, Moving Around Other Creatures).
-        let path = systems::movement::stop_on_free_spot(self, entity, path, in_combat)?;
-        // A Frightened creature can't willingly move closer to the source of
-        // fear (SRD 5.2.1, Conditions > Frightened); forced movement never
-        // comes through here
-        if systems::frightened::refuses_path(self, entity, &path.taken_path) {
-            return Err(MovementError::ConditionPrevents);
-        }
+        let path = systems::movement::walk(self, entity, &goal)?;
 
         if systems::movement::speed(self, entity).remaining_movement() <= Length::new::<meter>(0.0)
         {

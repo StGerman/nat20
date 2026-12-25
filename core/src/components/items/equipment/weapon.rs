@@ -264,6 +264,8 @@ pub struct Weapon {
     attack_action: Option<ActionId>,
     /// The base weapon's mastery property
     mastery: Option<WeaponMastery>,
+    /// See [`Self::is_held`]
+    not_held: bool,
 }
 
 impl Weapon {
@@ -328,7 +330,19 @@ impl Weapon {
             against: Vec::new(),
             attack_action: None,
             mastery: None,
+            not_held: false,
         }
+    }
+
+    pub fn with_not_held(mut self, not_held: bool) -> Self {
+        self.not_held = not_held;
+        self
+    }
+
+    /// Whether it is a thing in a hand, which can be let go. A monster's bite, claw or slam, or
+    /// the rock it picks up as it throws it, is not
+    pub fn is_held(&self) -> bool {
+        !self.not_held
     }
 
     pub fn with_mastery(mut self, mastery: Option<WeaponMastery>) -> Self {

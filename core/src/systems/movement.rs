@@ -59,7 +59,8 @@ pub enum MovementError {
     NotYourTurn,
     NotAlive,
     /// A condition forbids this willing move (Frightened: a path that comes
-    /// closer to the source of fear). Nothing is spent
+    /// closer to the source of fear), or the order a compelled creature follows
+    /// doesn't lead there. Nothing is spent
     ConditionPrevents,
 }
 
@@ -121,6 +122,34 @@ pub fn path(
         full_path,
         taken_path,
     })
+}
+
+/// The walk the entity makes when told to go to `goal`: as far as its movement goes in a fight,
+/// ending on a free spot, and not one a condition or an order forbids it.
+pub fn walk(
+    engine_state: &EngineState,
+    entity: Entity,
+    goal: &Point3<f32>,
+) -> Result<PathResult, MovementError> {
+    let in_combat = systems::combat::is_in_combat(engine_state, entity);
+    let path = path(engine_state, entity, goal, true, in_combat)?;
+    let path = systems::compelled::cut_path(engine_state, entity, path);
+    // A creature can't end its move in another creature's space: a goal
+    // where one stands, or a path cut to the movement left, ends on the last
+    // free spot along the way (SRD 5.2.1, Moving Around Other Creatures).
+    let path = stop_on_free_spot(engine_state, entity, path, in_combat)?;
+    // A Frightened creature can't willingly move closer to the source of
+    // fear (SRD 5.2.1, Conditions > Frightened); forced movement never
+    // comes through here, and a walk the creature is compelled to isn't willing
+    let refused = if systems::compelled::driven(engine_state, entity).is_some() {
+        systems::compelled::refuses_path(engine_state, entity, &path.taken_path)
+    } else {
+        systems::frightened::refuses_path(engine_state, entity, &path.taken_path)
+    };
+    if refused {
+        return Err(MovementError::ConditionPrevents);
+    }
+    Ok(path)
 }
 
 #[derive(Debug, Clone)]

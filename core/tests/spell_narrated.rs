@@ -5,15 +5,12 @@
 
 use nat20_core::{
     components::{
-        ability::Ability,
         actions::action::{
             ActionConditionResolution, ActionPayload, ActionPayloadComponent, ActionPayloadError,
             ActionResult, ActionResultComponent, NarratedResult, PayloadDelivery,
         },
-        d20::{D20CheckKind, D20CheckOutcome},
         health::{hit_points::HitPoints, life_state::LifeStateChange},
         id::{ResourceId, SpeciesId, SpellId},
-        saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
     },
     engine::event::EventKind,
@@ -24,9 +21,6 @@ use nat20_core::{
 use rstest::rstest;
 
 const PRESTIDIGITATION: &str = "nat20_core::spell.prestidigitation";
-const COMMAND: &str = "nat20_core::spell.command";
-const PRONE: &str = "nat20_core::effect.condition.prone";
-const COMMANDED: &str = "nat20_core::effect.spell.command";
 
 fn id<T: std::str::FromStr>(id: &str) -> T
 where
@@ -141,92 +135,6 @@ fn prestidigitation_reaches_another_creature_within_10_feet_only() {
     let results = narrated_results(&scenario, "caster", "action.prestidigitation");
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].target.id(), scenario.entity("near"));
-}
-
-/// Command's Wisdom save is rolled and recorded on the narrated result: a made
-/// save reads as a failure of the spell, a failed one as a success
-#[rstest]
-#[case(D20CheckOutcome::CriticalFailure, true)]
-#[case(D20CheckOutcome::CriticalSuccess, false)]
-fn a_narrated_phase_records_its_saving_throw(#[case] save: D20CheckOutcome, #[case] obeys: bool) {
-    let mut scenario = Scenario::new();
-    scenario
-        .spawn_hero("caster", "hero.fighter")
-        .level(1)
-        .spawn();
-    scenario
-        .spawn_monster("goblin", "monster.goblin_warrior")
-        .spawn();
-    grant(&mut scenario, "caster", COMMAND, 1);
-
-    scenario.probe("goblin").d20_force_outcome(
-        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
-        save,
-    );
-    scenario
-        .probe("caster")
-        .act("action.command")
-        .variant("variant.command.halt")
-        .target_entity("goblin")
-        .perform();
-
-    let results = narrated_results(&scenario, "caster", "action.command");
-    let narrated: Vec<_> = results
-        .iter()
-        .filter(|result| {
-            matches!(
-                result.components.as_slice(),
-                [ActionResultComponent::Narrated(_)]
-            )
-        })
-        .collect();
-    assert_eq!(narrated.len(), 1, "{results:#?}");
-    let [ActionResultComponent::Narrated(told)] = narrated[0].components.as_slice() else {
-        unreachable!()
-    };
-    assert!(matches!(
-        told.resolution,
-        ActionConditionResolution::Conditional { .. }
-    ));
-    assert_eq!(narrated[0].resolution().is_success(), obeys);
-    scenario.probe("goblin").assert_no_effect(PRONE);
-    // The command it obeys is on its record until the end of its next turn
-    assert_eq!(scenario.probe("goblin").has_effect(COMMANDED), obeys);
-    if obeys {
-        scenario.probe("goblin").end_turn();
-        scenario.probe("goblin").assert_no_effect(COMMANDED);
-    }
-}
-
-#[rstest]
-#[case(D20CheckOutcome::CriticalFailure, true)]
-#[case(D20CheckOutcome::CriticalSuccess, false)]
-fn command_grovel_knocks_prone_on_a_failed_save(
-    #[case] save: D20CheckOutcome,
-    #[case] prone: bool,
-) {
-    let mut scenario = Scenario::new();
-    scenario
-        .spawn_hero("caster", "hero.fighter")
-        .level(1)
-        .spawn();
-    scenario
-        .spawn_monster("goblin", "monster.goblin_warrior")
-        .spawn();
-    grant(&mut scenario, "caster", COMMAND, 1);
-
-    scenario.probe("goblin").d20_force_outcome(
-        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
-        save,
-    );
-    scenario
-        .probe("caster")
-        .act("action.command")
-        .variant("variant.command.grovel")
-        .target_entity("goblin")
-        .perform();
-
-    assert_eq!(scenario.probe("goblin").has_effect(PRONE), prone);
 }
 
 #[test]

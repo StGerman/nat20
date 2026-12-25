@@ -10,6 +10,7 @@
     },
     "category": "martial",
     "kind": "melee",
+    "not_held": true,
     "properties": [],
     "damage": [
         [

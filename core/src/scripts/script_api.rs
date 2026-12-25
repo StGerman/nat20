@@ -1386,6 +1386,15 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         },
     );
 
+    methods.add_method_mut("drop_held", |_, this, entity: ScriptEntity| {
+        systems::compelled::drop_held(this, entity.into());
+        Ok(())
+    });
+
+    methods.add_method("held_in_place", |_, this, entity: ScriptEntity| {
+        Ok(systems::compelled::held_in_place(this, entity.into()))
+    });
+
     // Pact of the Blade: a bond with a weapon conjured into the main hand, or, with no
     // item, with the magic weapon held there
     methods.add_method_mut(

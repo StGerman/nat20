@@ -201,14 +201,22 @@ pub enum InventoryCommand {
 
 impl InventoryCommand {
     fn permissions(&self) -> Vec<Permission> {
+        vec![Permission::Control(self.entity())]
+    }
+
+    fn entity(&self) -> Entity {
         match self {
             InventoryCommand::Equip { entity, .. }
             | InventoryCommand::Unequip { entity, .. }
-            | InventoryCommand::Drop { entity, .. } => vec![Permission::Control(*entity)],
+            | InventoryCommand::Drop { entity, .. } => *entity,
         }
     }
 
     fn apply(self, engine_state: &mut EngineState) -> Result<(), InventoryCommandError> {
+        // What it is compelled to do with what it holds is an action
+        if systems::compelled::driven(engine_state, self.entity()).is_some() {
+            return Err(InventoryCommandError::Compelled);
+        }
         match self {
             InventoryCommand::Equip {
                 entity,
@@ -277,6 +285,8 @@ pub enum InventoryCommandError {
     EquipError(InventoryEquipError),
     UnequipError(InventoryUnequipError),
     DropError(TakeItemError),
+    /// The entity is on a turn it is compelled, and its gear is not the driver's to handle
+    Compelled,
 }
 
 /// Commands for creating characters, building them up and handing them over

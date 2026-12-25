@@ -10,6 +10,7 @@
     },
     "category": "simple",
     "kind": "ranged",
+    "not_held": true,
     "properties": [
         "finesse",
         "Range (7.62 / 15.24 m)"

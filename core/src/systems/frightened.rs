@@ -145,15 +145,17 @@ pub fn refuses_path(engine_state: &EngineState, entity: Entity, path: &WorldPath
         .into_iter()
         .filter(|source| in_fight(engine_state, entity, *source))
         .filter_map(|source| systems::geometry::get_foot_position(world, source))
-        .any(|source| {
-            let start_distance = flat_distance(&start, &source);
-            path_points(path)
-                .any(|point| flat_distance(&point, &source) < start_distance - CLOSER_EPSILON)
-        })
+        .any(|source| comes_closer(path, &start, &source))
+}
+
+/// Whether `path` comes at any point closer to `source` than `start` is.
+pub(crate) fn comes_closer(path: &WorldPath, start: &Point3<f32>, source: &Point3<f32>) -> bool {
+    let start_distance = flat_distance(start, source);
+    path_points(path).any(|point| flat_distance(&point, source) < start_distance - CLOSER_EPSILON)
 }
 
 /// The path's points, and points every [`PATH_STEP`] between them.
-fn path_points(path: &WorldPath) -> impl Iterator<Item = Point3<f32>> + '_ {
+pub(crate) fn path_points(path: &WorldPath) -> impl Iterator<Item = Point3<f32>> + '_ {
     path.points.windows(2).flat_map(|pair| {
         let (from, to) = (pair[0], pair[1]);
         let steps = ((to - from).norm() / PATH_STEP).ceil().max(1.0) as usize;
@@ -163,7 +165,7 @@ fn path_points(path: &WorldPath) -> impl Iterator<Item = Point3<f32>> + '_ {
 
 /// The distance along the ground (y is up), so a source standing on a ledge
 /// above is not "closer" for being reached by the stairs' first step.
-fn flat_distance(a: &Point3<f32>, b: &Point3<f32>) -> f32 {
+pub(crate) fn flat_distance(a: &Point3<f32>, b: &Point3<f32>) -> f32 {
     ((a.x - b.x).powi(2) + (a.z - b.z).powi(2)).sqrt()
 }
 
