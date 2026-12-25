@@ -380,6 +380,7 @@ impl D20Check {
             check,
             rolls,
             rerolled: Vec::new(),
+            raised_from: None,
             selected_roll,
             outcome,
             crit_threshold,
@@ -645,6 +646,11 @@ pub struct D20CheckResult {
     /// Disadvantage was lost after the roll is not kept
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rerolled: Vec<u8>,
+    /// The face the kept die showed before a rule raised it (the Periapt of Wound
+    /// Closure turns a Death Saving Throw of 9 or lower into a 10): the die now
+    /// reads the raised face, and this is what was rolled
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raised_from: Option<u8>,
     pub selected_roll: u8,
     pub outcome: Option<D20CheckOutcome>,
     pub crit_threshold: u8,
@@ -701,6 +707,28 @@ impl D20CheckResult {
     /// Rolls again the one d20 that shows `face` and keeps the new die in its place,
     /// e.g. the Halfling's Luck on a 1. The kept roll follows the roll mode again;
     /// the modifiers stay as rolled. False when no die shows `face`
+    /// Raises the kept die to `face` when it shows less, and decides the outcome
+    /// again from the new face (a natural 1 raised is no longer one). Returns
+    /// whether it was raised; `raised_from` keeps the face rolled
+    pub fn raise_roll_to(&mut self, face: u8) -> bool {
+        if self.selected_roll >= face {
+            return false;
+        }
+        if let Some(kept) = self
+            .rolls
+            .iter_mut()
+            .find(|roll| **roll == self.selected_roll)
+        {
+            *kept = face;
+        }
+        self.raised_from.get_or_insert(self.selected_roll);
+        self.selected_roll = face;
+        self.outcome = self
+            .check
+            .determine_outcome(self.selected_roll, self.crit_threshold);
+        true
+    }
+
     pub fn reroll_die_showing(&mut self, face: u8) -> bool {
         let Some(index) = self.rolls.iter().position(|roll| *roll == face) else {
             return false;

@@ -181,6 +181,9 @@ pub enum ActionContextDefinition {
     Spell(ActionSpellContext),
     /// A carried item the action uses up, e.g. a potion
     Item(ItemId),
+    /// A worn item's own action, offered while it is in one of the creature's
+    /// slots (the Periapt of Health)
+    Worn(ItemId),
 }
 
 impl From<ActionContextDefinition> for ActionContext {
@@ -206,6 +209,7 @@ impl From<ActionContextDefinition> for ActionContext {
             }
             ActionContextDefinition::Unarmed => ActionContext::unarmed_attack(),
             ActionContextDefinition::Item(id) => ActionContext::item(id),
+            ActionContextDefinition::Worn(id) => ActionContext::worn(id),
             ActionContextDefinition::Spell(ActionSpellContext { id, source, level }) => {
                 ActionContext::spell(id, source, level)
             }

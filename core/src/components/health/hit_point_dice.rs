@@ -1,6 +1,6 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use crate::components::dice::DieSize;
+use crate::components::{dice::DieSize, modifier::ModifierSource};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HitPointDiceError {
@@ -17,11 +17,29 @@ pub enum HitPointDiceError {
 pub struct HitPointDice {
     /// Die size -> (remaining, max)
     pools: BTreeMap<DieSize, (u8, u8)>,
+    /// What doubles the Hit Points a spent die restores (the Periapt of Wound
+    /// Closure); doubled once however many there are
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    doubled_by: BTreeSet<ModifierSource>,
 }
 
 impl HitPointDice {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Doubles the Hit Points a spent die restores while `source` lasts
+    pub fn add_doubling(&mut self, source: ModifierSource) {
+        self.doubled_by.insert(source);
+    }
+
+    pub fn remove_doubling(&mut self, source: &ModifierSource) {
+        self.doubled_by.remove(source);
+    }
+
+    /// What doubles the Hit Points a spent die restores, if anything
+    pub fn doubling(&self) -> Option<&ModifierSource> {
+        self.doubled_by.iter().next()
     }
 
     pub fn max(&self, die: DieSize) -> u8 {

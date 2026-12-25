@@ -1,0 +1,10 @@
+{
+    "source": "Periapt of Health",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.periapt_of_health: amulet slot, rarity and `attunement: any`",
+        "While wearing this pendant, you can take a Magic action to regain 2d4 + 2 Hit Points": "nat20_core::action.item.periapt_of_health: the Action, `healing: 2d4 + 2` on itself, in the `worn` context (offered by the loadout while the pendant is in a slot and works for the wearer)",
+        "Once used, this property can't be used again until the next dawn": "the item's one charge (`charges.max: 1`, `regain_at_dawn: all`), spent by the action's `item_charges: 1`",
+        "In addition, you have Advantage on saving throws to avoid or end the Poisoned condition while you wear this pendant": "nat20_core::effect.item.periapt_of_health `on_saving_throw` Advantage `against: poisoned`"
+    },
+    "dropped": {}
+}

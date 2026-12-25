@@ -316,6 +316,16 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
+    // A worn item's action needs the item in one of the creature's slots
+    if let Some(item) = action_context.worn_item() {
+        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
+        if !<crate::components::items::equipment::slots::EquipmentSlot as strum::IntoEnumIterator>::iter()
+            .any(|slot| loadout.item_in_slot(&slot) == Some(item))
+        {
+            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+        }
+    }
+
     if action_context.attack.is_some() {
         let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
         if !loadout.is_valid_context(action_context) {
