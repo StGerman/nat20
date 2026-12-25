@@ -5,10 +5,15 @@ extern crate nat20_core;
 
 use nat20_core::{
     components::{
-        d20::{AdvantageType, D20CheckKind},
+        ability::Ability,
+        d20::{AdvantageType, D20CheckDC, D20CheckKind},
         damage::AttackSource,
+        id::ClassId,
         modifier::ModifierSource,
+        saving_throw::SavingThrowKind,
+        spells::spellbook::Spellbook,
     },
+    systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -65,35 +70,58 @@ fn innate_sorcery_gives_advantage_on_spell_attack_rolls_for_a_minute() {
         .assert_no_effect("effect.sorcerer.innate_sorcery");
 }
 
+/// The Sorcerer's spell save DC, as a Dexterity save
+fn spell_save_dc(scenario: &Scenario) -> i32 {
+    let sorcerer = scenario.entity("sorcerer");
+    let world = &scenario.engine_state.world;
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, sorcerer);
+    match spellbook.class_saving_throw(
+        world,
+        sorcerer,
+        &ClassId::from("class.sorcerer"),
+        SavingThrowKind::Ability(Ability::Dexterity),
+    ) {
+        D20CheckDC::SavingThrow { dc, .. } => dc.total(),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn innate_sorcery_raises_the_spell_save_dc_by_1_for_a_minute() {
+    let mut scenario = sorcerer(1);
+    // 8 + Charisma 3 + Proficiency 2
+    assert_eq!(spell_save_dc(&scenario), 13);
+    scenario
+        .probe("sorcerer")
+        .act("action.sorcerer.innate_sorcery")
+        .perform();
+    assert_eq!(spell_save_dc(&scenario), 14);
+    scenario.engine_state.update(61.0);
+    assert_eq!(spell_save_dc(&scenario), 13);
+}
+
 #[test]
 fn font_of_magic_turns_points_into_a_slot_and_slots_into_points() {
     let mut scenario = sorcerer(2);
     scenario
-        .spawn_monster("goblin", "monster.goblin_warrior")
-        .position([5.0, 0.0, 0.0], false)
-        .spawn();
-    scenario
         .probe("sorcerer")
         .assert_resource(POINTS, Operator::Equal(2))
         .assert_resource_tiered(SLOT, 1, Operator::Equal(3))
-        // Full points and full slots: neither way is open
+        // Full points: nothing to convert a slot into
         .assert_action_unavailable("action.sorcerer.convert_spell_slot_1")
-        .assert_action_unavailable("action.sorcerer.create_spell_slot_1")
+        // A created slot needs no spent one
+        .assert_action_available("action.sorcerer.create_spell_slot_1")
         .assert_no_action("action.sorcerer.create_spell_slot_2");
 
     scenario
         .probe("sorcerer")
-        .act("action.magic_missile")
-        .target_entities(vec!["goblin"; 3])
-        .perform();
-    scenario
-        .probe("sorcerer")
-        .assert_resource_tiered(SLOT, 1, Operator::Equal(2))
         .act("action.sorcerer.create_spell_slot_1")
         .perform();
+    // One slot above the maximum of 3
     scenario
         .probe("sorcerer")
-        .assert_resource_tiered(SLOT, 1, Operator::Equal(3))
+        .assert_effect("effect.sorcerer.created_spell_slot_1")
+        .assert_resource_tiered(SLOT, 1, Operator::Equal(4))
         .assert_resource(POINTS, Operator::Equal(0));
 
     for points in 1..=2 {
@@ -104,11 +132,30 @@ fn font_of_magic_turns_points_into_a_slot_and_slots_into_points() {
         scenario
             .probe("sorcerer")
             .assert_resource(POINTS, Operator::Equal(points))
-            .assert_resource_tiered(SLOT, 1, Operator::Equal(3 - points));
+            .assert_resource_tiered(SLOT, 1, Operator::Equal(4 - points));
     }
     scenario
         .probe("sorcerer")
         .assert_action_unavailable("action.sorcerer.convert_spell_slot_1");
+}
+
+#[test]
+fn a_created_spell_slot_vanishes_on_a_long_rest() {
+    let mut scenario = sorcerer(2);
+    scenario
+        .probe("sorcerer")
+        .act("action.sorcerer.create_spell_slot_1")
+        .perform();
+    scenario
+        .probe("sorcerer")
+        .assert_resource_tiered(SLOT, 1, Operator::Equal(4))
+        .rest(RestKind::Short)
+        .assert_effect("effect.sorcerer.created_spell_slot_1")
+        .assert_resource_tiered(SLOT, 1, Operator::Equal(4))
+        .rest(RestKind::Long)
+        .assert_no_effect("effect.sorcerer.created_spell_slot_1")
+        .assert_resource_tiered(SLOT, 1, Operator::Equal(3))
+        .assert_resource(POINTS, Operator::Equal(2));
 }
 
 #[test]
