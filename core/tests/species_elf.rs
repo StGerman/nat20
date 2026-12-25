@@ -127,17 +127,21 @@ fn a_lineage_spell_is_cast_once_per_long_rest_without_a_slot() {
         .probe("elf")
         .assert_resource(uses, Operator::Equal(1))
         .act("action.detect_magic")
+        .context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
         .perform();
     scenario
         .probe("elf")
         .assert_resource(uses, Operator::Equal(0))
-        .assert_action_unavailable("action.detect_magic");
+        .end_turn();
+    // Only the Ritual is left: it spends no use
+    assert!(only_rituals_left(&scenario, "elf", "action.detect_magic"));
 
     scenario.probe("elf").rest(RestKind::Long);
     scenario
         .probe("elf")
         .assert_resource(uses, Operator::Equal(1))
         .assert_action_available("action.detect_magic");
+    assert!(!only_rituals_left(&scenario, "elf", "action.detect_magic"));
 }
 
 #[test]
@@ -182,4 +186,17 @@ fn faerie_fire_outlines_a_creature_that_fails_its_save() {
         .advantage_tracker()
         .roll_mode();
     assert_eq!(mode, RollMode::Disadvantage);
+}
+
+/// Every cast of `action` the creature can still make is a Ritual
+fn only_rituals_left(scenario: &Scenario, handle: &str, action: &str) -> bool {
+    let available =
+        systems::actions::available_actions(&scenario.engine_state, scenario.entity(handle));
+    available
+        .get(&nat20_core::components::id::ActionId::from(action))
+        .is_some_and(|contexts| {
+            contexts
+                .iter()
+                .all(|(context, _)| context.spell.as_ref().is_some_and(|spell| spell.ritual))
+        })
 }

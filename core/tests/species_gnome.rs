@@ -89,13 +89,25 @@ fn a_forest_gnome_speaks_with_animals_proficiency_bonus_times_per_long_rest() {
         .assert_action_available("action.minor_illusion")
         .assert_resource(SPEAK, Operator::Equal(2));
     for _ in 0..2 {
-        scenario.act("gnome", "action.speak_with_animals").perform();
+        scenario
+            .act("gnome", "action.speak_with_animals")
+            .context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
+            .perform();
         scenario.probe("gnome").end_turn();
     }
     scenario
         .probe("gnome")
-        .assert_resource(SPEAK, Operator::Equal(0))
-        .assert_action_unavailable("action.speak_with_animals")
+        .assert_resource(SPEAK, Operator::Equal(0));
+    // Only the Ritual is left, which spends no use
+    let available =
+        systems::actions::available_actions(&scenario.engine_state, scenario.entity("gnome"));
+    assert!(
+        available[&nat20_core::components::id::ActionId::from("action.speak_with_animals")]
+            .iter()
+            .all(|(context, _)| context.spell.as_ref().is_some_and(|spell| spell.ritual))
+    );
+    scenario
+        .probe("gnome")
         .rest(RestKind::Long)
         .assert_resource(SPEAK, Operator::Equal(2));
 }

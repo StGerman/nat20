@@ -568,6 +568,10 @@
                     "maximum": 255,
                     "minimum": 0
                 },
+                "ritual": {
+                    "description": "Cast as a Ritual: at the spell's own level, out of a fight, spending no\nspell slot or use",
+                    "type": "boolean"
+                },
                 "source": {
                     "$ref": "#/definitions/SpellSource"
                 }
@@ -1839,11 +1843,20 @@
             "pattern": "^([A-Za-z0-9_]+::)?species[A-Za-z0-9_.]*$"
         },
         "SpellFlag": {
-            "type": "string",
-            "enum": [
-                "concentration",
-                "verbal",
-                "somatic"
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "concentration",
+                        "verbal",
+                        "somatic"
+                    ]
+                },
+                {
+                    "description": "The Ritual tag: a caster who has the spell ready can also cast it as a\nRitual out of a fight, spending no spell slot",
+                    "type": "string",
+                    "const": "ritual"
+                }
             ]
         },
         "SpellId": {
