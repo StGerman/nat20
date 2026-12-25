@@ -47,6 +47,56 @@ use crate::{
     systems::{self, effects::EffectApplicationResult},
 };
 
+/// A benefit on Initiative rolls a creature's effect gives it and its allies
+/// within `range_feet` (the Weapon of Warning: "you and allies within 30 feet
+/// of you gain the following benefits ... Each subject has Advantage on its
+/// Initiative rolls"). A dead or unconscious creature gives none
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+pub struct InitiativeAura {
+    pub range_feet: u32,
+    pub modifier: crate::registry::serialize::modifier::D20Modifier,
+}
+
+/// `entity`'s Initiative check, with what the initiative auras of the
+/// creatures around it give it: its own, and those of its allies within range
+pub fn initiative_check(
+    engine_state: &EngineState,
+    entity: Entity,
+) -> crate::components::d20::D20Check {
+    use crate::components::{
+        faction::Attitude,
+        skill::{Skill, SkillSet},
+    };
+    let world = &engine_state.world;
+    let mut check = systems::helpers::get_component::<SkillSet>(world, entity)
+        .get(&Skill::Initiative)
+        .clone();
+    for (source, effects) in world.query::<(Entity, &EffectManager)>().iter() {
+        for instance in effects.values() {
+            let Some(aura) = &instance.effect().initiative_aura else {
+                continue;
+            };
+            let awake = world
+                .get::<&LifeState>(source)
+                .is_ok_and(|life_state| *life_state == LifeState::Normal);
+            let reaches = source == entity
+                || (systems::factions::attitude_from_to(world, source, entity)
+                    == Attitude::Friendly
+                    && systems::geometry::distance_between_entities(world, source, entity)
+                        .is_some_and(|distance| {
+                            distance.get::<uom::si::length::foot>() <= aura.range_feet as f32
+                        }));
+            if awake && reaches {
+                aura.modifier.apply(
+                    &mut check,
+                    ModifierSource::Effect(instance.effect_id.clone()),
+                );
+            }
+        }
+    }
+    check
+}
+
 /// Runs every aura near `entity` as it starts its turn.
 pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     let sources: Vec<(Entity, ActionId)> = engine_state

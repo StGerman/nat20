@@ -12,7 +12,6 @@ use crate::{
         health::life_state::{DEATH_SAVING_THROW_DC, LifeState},
         modifier::{ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
-        skill::{Skill, SkillSet},
         time::{EntityClock, TimeMode, TimeStep, TurnBoundary},
     },
     engine::{
@@ -131,9 +130,7 @@ fn roll_initiative(
         .into_iter()
         .map(|entity| {
             let mut check =
-                systems::helpers::get_component::<SkillSet>(&engine_state.world, *entity)
-                    .get(&Skill::Initiative)
-                    .clone();
+                crate::components::effects::aura::initiative_check(engine_state, *entity);
             if surprised.contains(entity) {
                 check.add_advantage(
                     AdvantageType::Disadvantage,
@@ -172,11 +169,8 @@ pub fn join_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId
             encounter_id: Some(*encounter_id),
         },
     );
-    let roll = systems::helpers::get_component::<SkillSet>(&engine_state.world, entity).check(
-        &Skill::Initiative,
-        engine_state,
-        entity,
-    );
+    let roll = crate::components::effects::aura::initiative_check(engine_state, entity)
+        .roll_hooks(engine_state, entity);
     engine_state
         .encounter_mut(encounter_id)
         .expect("Inconsistent state: encounter not found")

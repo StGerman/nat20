@@ -128,6 +128,17 @@
         "id": {
             "$ref": "#/definitions/EffectId"
         },
+        "initiative_aura": {
+            "description": "What the creature and its allies within `range_feet` have on their\nInitiative rolls while the creature is awake (the Weapon of Warning:\n`{\"range_feet\": 30, \"modifier\": \"advantage\"}`)",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/InitiativeAura"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "kind": {
             "$ref": "#/definitions/EffectKind"
         },
@@ -1887,6 +1898,31 @@
                         "script"
                     ]
                 }
+            ]
+        },
+        "InitiativeAura": {
+            "description": "A benefit on Initiative rolls a creature's effect gives it and its allies\nwithin `range_feet` (the Weapon of Warning: \"you and allies within 30 feet\nof you gain the following benefits ... Each subject has Advantage on its\nInitiative rolls\"). A dead or unconscious creature gives none",
+            "type": "object",
+            "properties": {
+                "modifier": {
+                    "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                    "type": "string",
+                    "examples": [
+                        "advantage",
+                        "+2",
+                        "+1d4",
+                        "crit(-1)"
+                    ]
+                },
+                "range_feet": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "range_feet",
+                "modifier"
             ]
         },
         "ItemId": {

@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, made from Sling. Written by core/tests/data/gen_magic_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.sling_of_warning",
+        "name": "Sling of Warning",
+        "description": "A sling that keeps watch: while it is in your hand and you are attuned to it, you and your allies near you are never caught slow when a fight begins.",
+        "weight": "0 lb",
+        "value": "400 GP, 1 SP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.sling",
+        "attunement": "any"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": [
+        "nat20_core::effect.item.weapon_of_warning"
+    ]
+}
