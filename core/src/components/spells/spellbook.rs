@@ -37,7 +37,10 @@ use crate::{
         proficiency::{Proficiency, ProficiencyLevel},
         resource::{ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap},
         saving_throw::SavingThrowKind,
-        spells::{concentration::ConcentrationTracker, spell::Spell},
+        spells::{
+            concentration::ConcentrationTracker, spell::Spell,
+            stat_block_spellcasting::StatBlockSpellcasting,
+        },
     },
     registry::registry::{ClassesRegistry, EffectsRegistry, FeatsRegistry, SpellsRegistry},
     systems,
@@ -191,6 +194,8 @@ pub enum GrantedSpellSource {
     Feat(FeatId),
     Species(SpeciesId),
     Effect(EffectId),
+    /// The Spellcasting of the creature's own stat block ([`StatBlockSpellcasting`])
+    StatBlock,
 }
 
 /// A class-independent spell source (items/feats/race/boons).
@@ -305,6 +310,9 @@ pub struct Spellbook {
         deserialize_with = "granted_from_pairs_or_map"
     )]
     granted: HashMap<GrantedSpellSource, GrantedSpellMap>,
+    /// What a monster casts by its stat block
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    stat_block: Option<StatBlockSpellcasting>,
     concentration: ConcentrationTracker,
 
     saving_throw: ModifierMap,
@@ -322,6 +330,7 @@ impl Spellbook {
         Self {
             class_states: HashMap::new(),
             granted: HashMap::new(),
+            stat_block: None,
             concentration: ConcentrationTracker::default(),
             saving_throw: ModifierMap::from(
                 ModifierSource::Base,
@@ -362,6 +371,18 @@ impl Spellbook {
 
     pub fn granted_spells_mut(&mut self) -> &mut HashMap<GrantedSpellSource, GrantedSpellMap> {
         &mut self.granted
+    }
+
+    pub fn set_stat_block(&mut self, spellcasting: StatBlockSpellcasting) {
+        self.stat_block = Some(spellcasting);
+    }
+
+    pub fn stat_block(&self) -> Option<&StatBlockSpellcasting> {
+        self.stat_block.as_ref()
+    }
+
+    pub fn stat_block_mut(&mut self) -> Option<&mut StatBlockSpellcasting> {
+        self.stat_block.as_mut()
     }
 
     pub fn insert_class_state(
@@ -755,6 +776,7 @@ impl Spellbook {
     /// Global list of castable spells across:
     /// - all class states
     /// - granted sources (items/feats)
+    /// - the stat block of a monster
     pub fn all_castable_spells(&self, resources: &ResourceMap) -> HashSet<(SpellId, SpellSource)> {
         let mut castable = HashSet::new();
 
@@ -769,6 +791,16 @@ impl Spellbook {
                     },
                 ));
             }
+        }
+
+        for spell in self.stat_block.iter().flat_map(|block| &block.spells) {
+            castable.insert((
+                spell.id.clone(),
+                SpellSource::Granted {
+                    source: GrantedSpellSource::StatBlock,
+                    level: spell.cast_level(),
+                },
+            ));
         }
 
         // Per-class castables
@@ -896,8 +928,8 @@ impl Spellbook {
 
     /// The ability a spell from `source` is cast with, if any: a class's own; for
     /// a spell cast from an item, the user's best casting class's, and none
-    /// without one (+0, rule Cs1 of `systems::item_spells`); for another granted
-    /// spell, the highest spellcasting ability
+    /// without one (+0, rule Cs1 of `systems::item_spells`); for a monster's, the one
+    /// its stat block names; for another granted spell, the highest spellcasting ability
     pub fn casting_ability(
         &self,
         world: &World,
@@ -917,6 +949,10 @@ impl Spellbook {
             {
                 Some(ability)
             }
+            SpellSource::Granted {
+                source: GrantedSpellSource::StatBlock,
+                ..
+            } if let Some(block) = &self.stat_block => Some(block.ability),
             // A step of a spell the creature knows (the flame Produce Flame lets it hurl)
             SpellSource::Granted {
                 source: GrantedSpellSource::Effect(effect),
@@ -1134,14 +1170,16 @@ fn contexts_without_slots(
     spell.is_cantrip().then(|| vec![cast()])
 }
 
-/// The cast of a spell a feat, an effect or the like grants, at the granted level and
-/// for the price the grant sets
+/// The cast of a spell a feat, an effect, a stat block or the like grants, at the granted
+/// level and for the price the grant sets. `stat_block_uses` is what a stat block's spell
+/// spends a use of
 fn add_granted_cast(
     actions: &mut ActionMap,
     spell: &Spell,
     source: &SpellSource,
     granted_source: &GrantedSpellSource,
     level: u8,
+    stat_block_uses: Option<ResourceId>,
 ) {
     let spell_id = spell.id();
     let context = ActionContext::spell(spell_id.clone(), source.clone(), level);
@@ -1153,9 +1191,12 @@ fn add_granted_cast(
     {
         add_granted_spell_cost(&mut resource_cost, cost);
     }
-    if let GrantedSpellSource::Effect(effect_id) = granted_source
-        && let Some(uses) = granted_spell_uses(effect_id, spell_id)
-    {
+    let uses = match granted_source {
+        GrantedSpellSource::Effect(effect_id) => granted_spell_uses(effect_id, spell_id),
+        GrantedSpellSource::StatBlock => stat_block_uses,
+        _ => None,
+    };
+    if let Some(uses) = uses {
         let mut cost = ResourceAmountMap::new();
         cost.insert(uses, ResourceAmount::Flat(1));
         add_granted_spell_cost(&mut resource_cost, &cost);
@@ -1230,7 +1271,15 @@ impl ActionProvider for Spellbook {
 
             // "If a spell has the Ritual tag, you can cast it as a Ritual" when it
             // is ready: out of a fight, at its own level, with no slot or use
-            if spell.is_ritual() && !in_a_fight(world, entity) {
+            // A stat block states how often its spells are cast, and prepares none
+            let prepared = !matches!(
+                source,
+                SpellSource::Granted {
+                    source: GrantedSpellSource::StatBlock,
+                    ..
+                }
+            );
+            if spell.is_ritual() && prepared && !in_a_fight(world, entity) {
                 systems::actions::add_action_to_map(
                     &mut actions,
                     spell.action().id(),
@@ -1244,7 +1293,18 @@ impl ActionProvider for Spellbook {
                     source: granted_source,
                     level,
                 } => {
-                    add_granted_cast(&mut actions, spell, source, granted_source, *level);
+                    let stat_block_uses = self
+                        .stat_block
+                        .as_ref()
+                        .and_then(|block| block.uses(spell_id, *level));
+                    add_granted_cast(
+                        &mut actions,
+                        spell,
+                        source,
+                        granted_source,
+                        *level,
+                        stat_block_uses,
+                    );
 
                     // "You can also cast the spell using any spell slots you have":
                     // a class that readies the same spell already offers those casts

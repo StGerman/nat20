@@ -2391,6 +2391,89 @@
             "spell_save_dcs": []
         },
         {
+            "id": "cultist-fanatic",
+            "name": "Cultist Fanatic",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "humanoid",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 2,
+            "hit_points": 44,
+            "hit_dice": "8d8 + 8",
+            "speed_ft": 30,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 11,
+                "dexterity": 14,
+                "constitution": 12,
+                "intelligence": 10,
+                "wisdom": 14,
+                "charisma": 13
+            },
+            "saving_throws": {
+                "wisdom": 4
+            },
+            "skills": {
+                "deception": 3,
+                "persuasion": 3,
+                "religion": 2
+            },
+            "passive_perception": 12,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Holy Symbol",
+                "Leather Armor"
+            ],
+            "traits": [],
+            "actions": [
+                "Pact Blade",
+                "Spellcasting"
+            ],
+            "bonus_actions": [
+                "Spiritual Weapon"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Spiritual Weapon": "2/Day"
+            },
+            "attacks": [
+                {
+                    "entry": "Pact Blade",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 2",
+                            "type": "slashing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "necrotic"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [
+                {
+                    "entry": "Spellcasting",
+                    "dc": 12
+                }
+            ]
+        },
+        {
             "id": "death-dog",
             "name": "Death Dog",
             "size": [

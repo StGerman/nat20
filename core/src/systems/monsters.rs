@@ -19,9 +19,14 @@ use crate::{
         level::StatedExperience,
         modifier::ModifierSource,
         proficiency::Proficiency,
+        resource::{
+            ResourceAmount, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
+            ResourceMergePolicy,
+        },
         saving_throw::{SavingThrowKind, SavingThrowSet},
         skill::SkillSet,
         speed::Speed,
+        spells::{spellbook::Spellbook, stat_block_spellcasting::StatBlockSpellcasting},
     },
     engine::engine_state::EngineState,
     entities::{common::spawn_bundle, creature::Monster},
@@ -58,7 +63,7 @@ impl std::error::Error for SpawnMonsterError {}
 
 /// Spawns the monster with the stat block `monster_id` from the registry: its
 /// numbers, its gear (see [`equip_gear`]), its
-/// skill and saving throw proficiencies and its permanent effects, at full Hit
+/// skill and saving throw proficiencies, its spells and its permanent effects, at full Hit
 /// Points. It is controlled by the stat block's AI (the random one if it names
 /// none) until the caller says otherwise. Nothing is left in the world if
 /// spawning fails.
@@ -169,6 +174,10 @@ fn fill_in(
         systems::actions::add_action(&mut engine_state.world, entity, action);
     }
 
+    if let Some(spellcasting) = &definition.spellcasting {
+        add_spellcasting(engine_state, entity, spellcasting, &source);
+    }
+
     systems::effects::add_permanent_effects(
         engine_state,
         entity,
@@ -180,6 +189,39 @@ fn fill_in(
     let _ = systems::health::heal_full(&mut engine_state.world, entity);
 
     Ok(())
+}
+
+/// Gives a monster the spells of its stat block, with every use a day unspent
+fn add_spellcasting(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spellcasting: &StatBlockSpellcasting,
+    source: &ModifierSource,
+) {
+    let resources =
+        systems::helpers::get_component_mut::<ResourceMap>(&mut engine_state.world, entity);
+    for uses in spellcasting
+        .spells
+        .iter()
+        .filter_map(|spell| spell.uses.as_ref())
+    {
+        resources
+            .add(
+                uses.resource.clone(),
+                ResourceBudgetKind::from_amount(
+                    &ResourceAmount::Flat(uses.per_day),
+                    source.clone(),
+                ),
+                // Spells that share their uses share one budget
+                &ResourceMergePolicy {
+                    current_uses: ResourceMergeOperation::Replace,
+                    max_uses: ResourceMergeOperation::Replace,
+                },
+            )
+            .expect("a stat block's spell uses are a flat resource");
+    }
+    systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity)
+        .set_stat_block(spellcasting.clone());
 }
 
 /// Gives a monster its stat block's `gear`, in order, with training in each armour

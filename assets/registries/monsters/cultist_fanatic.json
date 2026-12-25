@@ -1,0 +1,56 @@
+{
+    "id": "nat20_core::monster.cultist_fanatic",
+    "name": "Cultist Fanatic",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Cultist Fanatic. AC 13 comes from the gear (Leather Armor 11 + Dex 2). Pact Blade +4 and 1d8 + 2 Slashing from Dexterity (item.cultist_fanatic_pact_blade is Finesse) plus 2d6 Necrotic. Spellcasting with Wisdom: DC 12 is 8 + Wis 2 + PB 2, +4 to hit. Light and Thaumaturgy at will, Hold Person 1/Day. Not here yet: Command 2/Day (it comes with the effect that makes a creature obey) and Spiritual Weapon 2/Day (an effect with a position). Deception +3, Persuasion +3, Religion +2 and the Wisdom save +4 are proficiency. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 44,
+        "dice": "8d8 + 8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 11,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 13
+    },
+    "skills": {
+        "deception": "proficient",
+        "persuasion": "proficient",
+        "religion": "proficient"
+    },
+    "saving_throws": {
+        "wisdom": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.leather_armor",
+        "nat20_core::item.cultist_fanatic_pact_blade",
+        "nat20_core::item.holy_symbol_amulet"
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "spells": [
+            {
+                "id": "nat20_core::spell.light"
+            },
+            {
+                "id": "nat20_core::spell.thaumaturgy"
+            },
+            {
+                "id": "nat20_core::spell.hold_person",
+                "uses": {
+                    "resource": "nat20_core::resource.monster.hold_person",
+                    "per_day": 1
+                }
+            }
+        ]
+    },
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "_comment": "The Cultist Fanatic's Pact Blade (SRD 5.2.1, CC-BY-4.0): +4 to hit is Dexterity +2 and PB +2, so Finesse; 1d8 + 2 Slashing damage plus 2d6 Necrotic damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.cultist_fanatic_pact_blade",
+        "name": "Pact Blade",
+        "description": "The cultist fanatic's pact blade.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ],
+        [
+            "2d6",
+            "necrotic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -51,6 +51,8 @@ BOX = [
     "Tiger", "Tough", "Tough Boss", "Vampire Familiar", "Venomous Snake",
     "Violet Fungus", "Warhorse", "Warhorse Skeleton", "Warrior Infantry",
     "Warrior Veteran", "Weasel", "Wight", "Winter Wolf", "Worg", "Zombie",
+    # The Godmother's (nat20-table).
+    "Cultist Fanatic",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",

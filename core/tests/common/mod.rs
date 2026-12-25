@@ -8,15 +8,18 @@ use std::{collections::HashMap, fs, path::PathBuf};
 use hecs::Entity;
 use nat20_core::{
     components::{
+        ability::Ability,
         actions::action::{
             ActionCondition, ActionContext, ActionPayloadComponent, AttackRollProvider,
-            DamageOnFailure,
+            DamageOnFailure, SavingThrowProvider,
         },
         d20::D20CheckDC,
         id::{ActionId, EffectId, MonsterId},
         items::equipment::slots::EquipmentSlot,
         level::{ChallengeRating, Level},
+        saving_throw::SavingThrowKind,
         skill::Skill,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
     registry::registry::{ActionsRegistry, EffectsRegistry, rules},
@@ -169,16 +172,47 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
         escape_dcs_match(&engine_state, monster, block, &entries, expected);
         check_dcs_match(&engine_state, monster, block, expected);
 
-        // No spell save DC is compared yet: a block's spellcasting entries are
-        // dropped (the Sea Hag's Coven Magic, the Doppelganger's Read Thoughts),
-        // so none may be accounted as landed.
+        // A dropped entry (the Sea Hag's Coven Magic, the Doppelganger's Read
+        // Thoughts) has no DC to compare
         for spell in expected["spell_save_dcs"].as_array().unwrap() {
             let entry = spell["entry"].as_str().unwrap();
-            assert!(
-                !entries.contains_key(entry),
-                "{block} {entry}: spell_save_dcs needs a comparison"
-            );
+            if let Some(carrier) = entries.get(entry) {
+                assert_eq!(carrier, "spellcasting", "{block} {entry}");
+                assert_eq!(
+                    i64::from(spell_save_dc(&engine_state, monster)),
+                    spell["dc"].as_i64().unwrap(),
+                    "{block} {entry} spell save DC"
+                );
+            }
         }
+    }
+}
+
+/// A cast of the first spell of the monster's stat block.
+pub fn stat_block_cast(engine_state: &EngineState, monster: Entity) -> ActionContext {
+    let spellbook = systems::helpers::get_component::<Spellbook>(&engine_state.world, monster);
+    let spell = &spellbook.stat_block().expect("spellcasting").spells[0];
+    ActionContext::spell(
+        spell.id.clone(),
+        SpellSource::Granted {
+            source: GrantedSpellSource::StatBlock,
+            level: spell.cast_level(),
+        },
+        spell.cast_level(),
+    )
+}
+
+/// The save DC of the spells the monster's stat block casts.
+pub fn spell_save_dc(engine_state: &EngineState, monster: Entity) -> i32 {
+    let world = &engine_state.world;
+    match systems::helpers::get_component::<Spellbook>(world, monster).saving_throw(
+        world,
+        monster,
+        &stat_block_cast(engine_state, monster),
+        SavingThrowKind::Ability(Ability::Wisdom),
+    ) {
+        D20CheckDC::SavingThrow { dc, .. } => dc.total(),
+        other => panic!("not a saving throw: {other:?}"),
     }
 }
 
