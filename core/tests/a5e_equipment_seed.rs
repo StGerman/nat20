@@ -23,7 +23,7 @@ use std::{
 use nat20_core::{
     components::{
         ability::Ability,
-        d20::{D20CheckDC, D20CheckKind},
+        d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         dice::{DiceSet, DieSize},
         id::ItemId,
         items::{inventory::ItemInstance, money::MonetaryValue, tool::ToolGroup},
@@ -49,8 +49,6 @@ const NOT_YET: &[(&str, &str)] = &[
     ),
     ("advanced_poison", "ITM-16, part 2"),
     ("potent_poison", "ITM-16, part 2"),
-    ("flash_bomb", "ITM-16, part 2: a thrown flask"),
-    ("tanglefoot_bag", "ITM-16, part 2"),
     (
         "unstable_arcanum",
         "ITM-16, part 2: a blast at the start of the next turn",
@@ -354,5 +352,96 @@ fn the_lantern_burns_a_flask_of_oil_and_lights_15_feet_bright() {
     assert_eq!(
         vision::light_on(&scenario.engine_state, far),
         LightLevel::Dim
+    );
+}
+
+const CONSTITUTION_SAVE: D20CheckKind =
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution));
+const STRENGTH_SAVE: D20CheckKind =
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Strength));
+
+/// A Fighter and a Goblin Warrior 3 m (about 10 feet) apart in a fight, the Fighter
+/// carrying one of `item`.
+fn thrower_with(item: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_monster("target", "monster.goblin_warrior")
+        .position([3.0, 0.0, 0.0], true)
+        .spawn();
+    scenario.probe("fighter").give_item(item);
+    scenario
+}
+
+fn throw(scenario: &mut Scenario, action: &str, save: D20CheckKind, outcome: D20CheckOutcome) {
+    scenario.probe("target").d20_force_outcome(save, outcome);
+    scenario
+        .probe("fighter")
+        .act(action)
+        .target_entity("target")
+        .perform();
+    scenario.update(5.0);
+}
+
+#[test]
+fn the_flash_bomb_blinds_on_a_failed_constitution_save_and_is_used_up() {
+    let mut scenario = thrower_with("item.flash_bomb");
+    throw(
+        &mut scenario,
+        "action.item.throw_flash_bomb",
+        CONSTITUTION_SAVE,
+        D20CheckOutcome::Failure,
+    );
+    scenario
+        .probe("target")
+        .assert_effect("effect.condition.blinded");
+    scenario
+        .probe("fighter")
+        .assert_resource("resource.action", Operator::Equal(0));
+    assert_eq!(count(&scenario, "item.flash_bomb"), 0);
+
+    let mut scenario = thrower_with("item.flash_bomb");
+    throw(
+        &mut scenario,
+        "action.item.throw_flash_bomb",
+        CONSTITUTION_SAVE,
+        D20CheckOutcome::Success,
+    );
+    assert!(
+        !scenario
+            .probe("target")
+            .has_effect("effect.condition.blinded")
+    );
+}
+
+#[test]
+fn the_tanglefoot_bag_restrains_until_a_strength_save_at_the_start_of_the_targets_turn() {
+    let mut scenario = thrower_with("item.tanglefoot_bag");
+    throw(
+        &mut scenario,
+        "action.item.throw_tanglefoot_bag",
+        STRENGTH_SAVE,
+        D20CheckOutcome::Failure,
+    );
+    scenario
+        .probe("target")
+        .assert_effect("effect.item.tangled")
+        .assert_effect("effect.condition.restrained");
+    assert_eq!(count(&scenario, "item.tanglefoot_bag"), 0);
+
+    // The goblin's turn starts: it pulls free
+    scenario
+        .probe("target")
+        .d20_force_outcome(STRENGTH_SAVE, D20CheckOutcome::Success);
+    scenario.probe("target").end_turn();
+    scenario.update(5.0);
+    assert!(!scenario.probe("target").has_effect("effect.item.tangled"));
+    assert!(
+        !scenario
+            .probe("target")
+            .has_effect("effect.condition.restrained")
     );
 }

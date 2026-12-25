@@ -1,0 +1,11 @@
+{
+    "source": "Flash bomb",
+    "carried": {
+        "Flash bomb": "item.flash_bomb, 50 GP, 3 lb",
+        "You can use an action to throw this glass bauble": "action.item.throw_flash_bomb, the Action, used up",
+        "a creature within 20 feet. The target must make a DC 14 Constitution saving throw or becomes blinded until the end of your next turn": "`14;constitution`, effect.condition.blinded until the end of the thrower's next turn"
+    },
+    "dropped": {
+        "making a ranged improvised weapon attack": "2024's thrown flasks (Acid, Alchemist's Fire) ask a save alone, so the attack roll goes"
+    }
+}

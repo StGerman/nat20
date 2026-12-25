@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Tanglefoot bag. The improvised attack is a saving throw alone, the Strength check is a Strength saving throw, and A5E's grappled is the sap's Restrained, as a Web's is.",
+    "item": {
+        "id": "nat20_core::item.tanglefoot_bag",
+        "name": "Tanglefoot Bag",
+        "description": "An airtight sack of glue and sap that hardens on what it hits. In place of one attack of the Attack action, it can be thrown at a creature within 20 feet: unless it succeeds on a DC 13 Strength saving throw, it has the Restrained condition. It repeats the save at the start of each of its turns, breaking free on a success; the sap can also be destroyed (AC 13; HP 6).",
+        "weight": "3 lb",
+        "value": "50 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.throw_tanglefoot_bag"
+}

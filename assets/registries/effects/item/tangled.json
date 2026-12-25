@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.item.tangled",
+    "kind": "debuff",
+    "description": "Stuck in a Tanglefoot Bag's sap: the creature has the Restrained condition until it succeeds on a DC 13 Strength saving throw at the start of one of its turns, or until the sap is destroyed (AC 13; HP 6).",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Tanglefoot bag. Restrained is its child; a creature immune to Restrained is not held.",
+    "requires_children": true,
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "web": {
+        "armor_class": 13,
+        "hit_points": 6,
+        "immunities": []
+    }
+}
