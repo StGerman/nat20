@@ -39,7 +39,6 @@ const NOT_YET: &[(&str, &str)] = &[
     ("Gloves of Missile Snaring", "ITM-11"),
     ("Periapt of Health", "ITM-11"),
     ("Periapt of Wound Closure", "ITM-11"),
-    ("Ring of Warmth", "ITM-11"),
     ("Weapon of Warning", "ITM-11"),
     ("Bead of Nourishment", "ITM-12"),
     ("Dust of Sneezing and Choking", "ITM-12"),

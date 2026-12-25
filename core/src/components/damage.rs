@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::components::{
+    dice::DiceSet,
     items::equipment::weapon::WeaponKind,
     modifier::{
         Modifiable, ModifierKind, ModifierKindResult, ModifierMap, ModifierResult, ModifierSource,
@@ -252,6 +253,10 @@ pub enum MitigationOperation {
     Vulnerability,      // multiply by 2
     Immunity,           // set to 0
     FlatReduction(i32), // subtract N
+    /// Subtract what the dice roll, rolled for each damage taken (the Ring of
+    /// Warmth: "reduces the damage you take by 2d8"). The record of the damage
+    /// keeps the amount rolled as a `FlatReduction` from the same source
+    DiceReduction(DiceSet),
 }
 
 impl MitigationOperation {
@@ -261,13 +266,14 @@ impl MitigationOperation {
             MitigationOperation::Vulnerability => value * 2,
             MitigationOperation::Immunity => 0,
             MitigationOperation::FlatReduction(amount) => (value - amount).max(0),
+            MitigationOperation::DiceReduction(dice) => (value - dice.roll().total() as i32).max(0),
         }
     }
 
     fn priority(&self) -> u8 {
         match self {
             MitigationOperation::Immunity => 0,
-            MitigationOperation::FlatReduction(_) => 1,
+            MitigationOperation::FlatReduction(_) | MitigationOperation::DiceReduction(_) => 1,
             MitigationOperation::Resistance => 2,
             MitigationOperation::Vulnerability => 3,
         }
@@ -281,6 +287,7 @@ impl fmt::Display for MitigationOperation {
             MitigationOperation::Vulnerability => write!(f, "* 2"),
             MitigationOperation::Immunity => write!(f, "* 0"),
             MitigationOperation::FlatReduction(amount) => write!(f, "- {}", amount),
+            MitigationOperation::DiceReduction(dice) => write!(f, "- {}", dice),
         }
     }
 }
@@ -306,6 +313,12 @@ impl FromStr for MitigationOperation {
                     .map_err(|_| format!("Invalid FlatReduction amount '{}'", amount_str))?;
                 Ok(MitigationOperation::FlatReduction(amount))
             }
+            _ if s.starts_with("dice_reduction(") && s.ends_with(')') => {
+                let dice = &s["dice_reduction(".len()..s.len() - 1];
+                Ok(MitigationOperation::DiceReduction(dice.parse().map_err(
+                    |_| format!("Invalid DiceReduction dice '{}'", dice),
+                )?))
+            }
             _ => Err(format!("Unknown MitigationOperation: {}", s)),
         }
     }
@@ -328,6 +341,7 @@ impl From<MitigationOperation> for String {
             MitigationOperation::FlatReduction(amount) => {
                 format!("flat_reduction({})", amount)
             }
+            MitigationOperation::DiceReduction(dice) => format!("dice_reduction({})", dice),
         }
     }
 }
@@ -386,7 +400,13 @@ impl DamageResistances {
                 let mut sorted_effects = effects.clone();
                 sorted_effects.sort_by_key(|e| e.operation.priority());
 
-                for effect in sorted_effects {
+                for mut effect in sorted_effects {
+                    // A reduction by dice is rolled here, and recorded as the
+                    // amount it rolled
+                    if let MitigationOperation::DiceReduction(dice) = effect.operation {
+                        effect.operation =
+                            MitigationOperation::FlatReduction(dice.roll().total() as i32);
+                    }
                     value = effect.operation.apply(value);
                     applied_mods.push(effect);
                     if value <= 0 {

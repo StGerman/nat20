@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Ring of Warmth. Ring, Uncommon (Requires Attunement). Worn in the ring slot by a creature attuned to it. The 2d8 is rolled by the engine for each Cold damage taken (MitigationOperation::DiceReduction) and applied before Resistance, as reductions are. Being unharmed by temperatures of 0 degrees Fahrenheit or lower is the Narrator's to tell: core has no weather. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.ring_of_warmth",
+        "name": "Ring of Warmth",
+        "description": "A copper ring that is always warm to the touch: while you wear it and are attuned to it, cold bites less deep, and the bitterest frost does you and what you carry no harm.",
+        "weight": "0 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "ring",
+    "effects": [
+        "nat20_core::effect.item.ring_of_warmth"
+    ]
+}

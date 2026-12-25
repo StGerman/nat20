@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.ring_of_warmth",
+    "kind": "buff",
+    "description": "Ring of Warmth: Cold damage taken is reduced by 2d8.",
+    "modifiers": [
+        {
+            "resistance": "cold -2d8"
+        }
+    ]
+}

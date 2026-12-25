@@ -1,0 +1,10 @@
+{
+    "source": "Ring of Warmth",
+    "carried": {
+        "Ring, Uncommon (Requires Attunement)": "nat20_core::item.ring_of_warmth: ring slot, rarity and `attunement: any`",
+        "If you take Cold damage while wearing this ring, the ring reduces the damage you take by 2d8": "nat20_core::effect.item.ring_of_warmth `resistance: cold -2d8` (MitigationOperation::DiceReduction, rolled for each damage and recorded as the amount rolled)"
+    },
+    "dropped": {
+        "In addition, while wearing this ring, you and everything you wear and carry are unharmed by temperatures of 0 degrees Fahrenheit or lower": "the Narrator's: core has no weather or temperature"
+    }
+}
