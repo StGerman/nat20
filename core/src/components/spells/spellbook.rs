@@ -1106,6 +1106,101 @@ fn add_slot_casts(
     }
 }
 
+/// The contexts of a spell cast at one level with no slot: a cantrip, or a spell whose
+/// action fixes its own. `None` for a spell cast with a slot or as a granted one
+fn contexts_without_slots(
+    world: &World,
+    entity: Entity,
+    spell: &Spell,
+    source: &SpellSource,
+) -> Option<Vec<ActionContext>> {
+    let cast = || ActionContext::spell(spell.id().clone(), source.clone(), 0);
+    let fixed = &spell.action().contexts;
+
+    // A cantrip that makes a weapon attack is cast with each weapon in hand
+    if spell.is_cantrip() && fixed.iter().any(|c| c.is_weapon_attack()) {
+        return Some(systems::cantrips::casts_with_weapons(
+            world,
+            entity,
+            spell.action(),
+            &cast(),
+        ));
+    }
+    // If the spell has a fixed context use that
+    if !fixed.is_empty() {
+        return Some(fixed.clone());
+    }
+    // Cantrips: single context, level 0.
+    spell.is_cantrip().then(|| vec![cast()])
+}
+
+/// The cast of a spell a feat, an effect or the like grants, at the granted level and
+/// for the price the grant sets
+fn add_granted_cast(
+    actions: &mut ActionMap,
+    spell: &Spell,
+    source: &SpellSource,
+    granted_source: &GrantedSpellSource,
+    level: u8,
+) {
+    let spell_id = spell.id();
+    let context = ActionContext::spell(spell_id.clone(), source.clone(), level);
+
+    let mut resource_cost = spell.action().resource_cost().clone();
+    if let GrantedSpellSource::Feat(feat_id) = granted_source
+        && let Some(cost) =
+            FeatsRegistry::get(feat_id).and_then(|feat| feat.granted_spell_cost(level))
+    {
+        add_granted_spell_cost(&mut resource_cost, cost);
+    }
+    if let GrantedSpellSource::Effect(effect_id) = granted_source
+        && let Some(uses) = granted_spell_uses(effect_id, spell_id)
+    {
+        let mut cost = ResourceAmountMap::new();
+        cost.insert(uses, ResourceAmount::Flat(1));
+        add_granted_spell_cost(&mut resource_cost, &cost);
+    }
+
+    // A levelled spell some feats grant has no cast without a slot (the
+    // Book of Shadows' Rituals)
+    let only_with_slots = level > 0
+        && matches!(
+            granted_source,
+            GrantedSpellSource::Feat(feat_id) if FeatsRegistry::get(feat_id)
+                .is_some_and(|feat| feat.granted_spells_only_with_slots())
+        );
+
+    // Added beside, not over, the class's contexts for the same spell
+    if !only_with_slots {
+        systems::actions::add_action_to_map(actions, spell.action().id(), &context, &resource_cost);
+    }
+}
+
+impl Spellbook {
+    /// Ritual Adept: a learned Ritual the class lets her cast unprepared, out of a fight
+    fn add_unprepared_rituals(
+        &self,
+        world: &World,
+        entity: Entity,
+        resources: &ResourceMap,
+        castable: &HashSet<(SpellId, SpellSource)>,
+        actions: &mut ActionMap,
+    ) {
+        if !in_a_fight(world, entity) {
+            for (spell_id, source) in self.unprepared_rituals(resources, castable) {
+                let spell = SpellsRegistry::get(&spell_id)
+                    .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
+                systems::actions::add_action_to_map(
+                    actions,
+                    spell.action().id(),
+                    &ActionContext::ritual(spell_id.clone(), source, spell.base_level()),
+                    spell.action().resource_cost(),
+                );
+            }
+        }
+    }
+}
+
 impl ActionProvider for Spellbook {
     fn actions(&self, world: &World, entity: Entity) -> ActionMap {
         let mut actions = ActionMap::new();
@@ -1114,44 +1209,15 @@ impl ActionProvider for Spellbook {
         let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
         let castable_spell_ids = self.all_castable_spells(&resources);
 
-        // Ritual Adept: a learned Ritual the class lets her cast unprepared, out of a fight
-        if !in_a_fight(world, entity) {
-            for (spell_id, source) in self.unprepared_rituals(&resources, &castable_spell_ids) {
-                let spell = SpellsRegistry::get(&spell_id)
-                    .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
-                systems::actions::add_action_to_map(
-                    &mut actions,
-                    spell.action().id(),
-                    &ActionContext::ritual(spell_id.clone(), source, spell.base_level()),
-                    spell.action().resource_cost(),
-                );
-            }
-        }
+        self.add_unprepared_rituals(world, entity, &resources, &castable_spell_ids, &mut actions);
 
         // 2) Emit actions for each spell.
         for (spell_id, source) in castable_spell_ids.iter() {
             let spell = SpellsRegistry::get(spell_id)
                 .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
 
-            // A cantrip that makes a weapon attack is cast with each weapon in hand
-            if spell.is_cantrip() && spell.action().contexts.iter().any(|c| c.is_weapon_attack()) {
-                let cast = ActionContext::spell(spell_id.clone(), source.clone(), 0);
-                for context in
-                    systems::cantrips::casts_with_weapons(world, entity, spell.action(), &cast)
-                {
-                    systems::actions::add_action_to_map(
-                        &mut actions,
-                        spell.action().id(),
-                        &context,
-                        spell.action().resource_cost(),
-                    );
-                }
-                continue;
-            }
-
-            // If the spell has a fixed context use that
-            if !spell.action().contexts.is_empty() {
-                for context in spell.action().contexts.iter() {
+            if let Some(contexts) = contexts_without_slots(world, entity, spell, source) {
+                for context in &contexts {
                     systems::actions::add_action_to_map(
                         &mut actions,
                         spell.action().id(),
@@ -1159,19 +1225,6 @@ impl ActionProvider for Spellbook {
                         spell.action().resource_cost(),
                     );
                 }
-                continue;
-            }
-
-            // Cantrips: single context, level 0.
-            if spell.is_cantrip() {
-                let context = ActionContext::spell(spell_id.clone(), source.clone(), 0);
-
-                systems::actions::add_action_to_map(
-                    &mut actions,
-                    spell.action().id(),
-                    &context,
-                    spell.action().resource_cost(),
-                );
                 continue;
             }
 
@@ -1191,52 +1244,18 @@ impl ActionProvider for Spellbook {
                     source: granted_source,
                     level,
                 } => {
-                    let context = ActionContext::spell(spell_id.clone(), source.clone(), *level);
-
-                    let mut resource_cost = spell.action().resource_cost().clone();
-                    if let GrantedSpellSource::Feat(feat_id) = granted_source
-                        && let Some(cost) = FeatsRegistry::get(feat_id)
-                            .and_then(|feat| feat.granted_spell_cost(*level))
-                    {
-                        add_granted_spell_cost(&mut resource_cost, cost);
-                    }
-                    if let GrantedSpellSource::Effect(effect_id) = granted_source
-                        && let Some(uses) = granted_spell_uses(effect_id, spell_id)
-                    {
-                        let mut cost = ResourceAmountMap::new();
-                        cost.insert(uses, ResourceAmount::Flat(1));
-                        add_granted_spell_cost(&mut resource_cost, &cost);
-                    }
-
-                    // A levelled spell some feats grant has no cast without a slot (the
-                    // Book of Shadows' Rituals)
-                    let only_with_slots = *level > 0
-                        && matches!(
-                            granted_source,
-                            GrantedSpellSource::Feat(feat_id) if FeatsRegistry::get(feat_id)
-                                .is_some_and(|feat| feat.granted_spells_only_with_slots())
-                        );
-
-                    // Added beside, not over, the class's contexts for the same spell
-                    if !only_with_slots {
-                        systems::actions::add_action_to_map(
-                            &mut actions,
-                            spell.action().id(),
-                            &context,
-                            &resource_cost,
-                        );
-                    }
+                    add_granted_cast(&mut actions, spell, source, granted_source, *level);
 
                     // "You can also cast the spell using any spell slots you have":
                     // a class that readies the same spell already offers those casts
+                    let cast_by_a_class = castable_spell_ids.iter().any(|(id, source)| {
+                        id == spell_id && matches!(source, SpellSource::Class(_))
+                    });
                     let slots_of_the_feat = matches!(
                         granted_source,
                         GrantedSpellSource::Feat(feat_id) if FeatsRegistry::get(feat_id)
                             .is_some_and(|feat| feat.granted_spells_use_slots())
                     );
-                    let cast_by_a_class = castable_spell_ids.iter().any(|(id, source)| {
-                        id == spell_id && matches!(source, SpellSource::Class(_))
-                    });
                     if slots_of_the_feat && !cast_by_a_class {
                         for slot in self.spellcasting_resources() {
                             add_slot_casts(&mut actions, spell, source, &slot, &resources);
