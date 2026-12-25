@@ -219,10 +219,11 @@ impl LevelUpSession {
             if let LevelUpPrompt::SkillProficiency {
                 skills,
                 expertise: true,
+                among,
                 ..
             } = prompt
             {
-                *skills = current.clone();
+                *skills = among_or_all(&current, among);
             }
         }
 
@@ -470,12 +471,13 @@ fn resolve_level_up_prompt(
                 choices,
                 source,
                 expertise,
+                among,
             },
             LevelUpDecision::SkillProficiency(selected_skills),
         ) => {
             let (skills, level) = if *expertise {
                 (
-                    expertise_skills(&engine_state.world, entity),
+                    among_or_all(&expertise_skills(&engine_state.world, entity), among),
                     ProficiencyLevel::Expertise,
                 )
             } else {
@@ -725,8 +727,16 @@ pub enum ApplyLevelUpError {
     },
 }
 
-/// Replays `decisions` level by level. On an error the character is left with
-/// whatever levels were applied before it.
+/// The skills an Expertise prompt offers: those it may give Expertise in, only `among` when
+/// it names any
+fn among_or_all(skills: &HashSet<Skill>, among: &HashSet<Skill>) -> HashSet<Skill> {
+    if among.is_empty() {
+        skills.clone()
+    } else {
+        skills.intersection(among).copied().collect()
+    }
+}
+
 /// The skills `entity` is proficient in and has no Expertise in: what an Expertise
 /// prompt offers
 pub fn expertise_skills(world: &World, entity: Entity) -> HashSet<Skill> {
@@ -741,6 +751,8 @@ pub fn expertise_skills(world: &World, entity: Entity) -> HashSet<Skill> {
         .collect()
 }
 
+/// Replays `decisions` level by level. On an error the character is left with
+/// whatever levels were applied before it.
 pub fn apply_level_up_decision(
     engine_state: &mut EngineState,
     entity: Entity,

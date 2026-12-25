@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::class.cleric",
-    "_comment": "SRD 5.2.1 Cleric, levels 1 to 3 (Spellcasting, Divine Order, Channel Divinity with Divine Spark, the Life Domain). Thaumaturge, Turn Undead and every later feature are not built yet. The spell list holds only the Cleric spells core has.",
+    "_comment": "SRD 5.2.1 Cleric, levels 1 to 3 (Spellcasting, Divine Order, Channel Divinity with Divine Spark and Turn Undead, the Life Domain, the Ability Score Improvement at level 4). Not built yet: the end of Turn Undead when the Cleric is Incapacitated, and every feature from level 5. The spell list holds only the Cleric spells core has.",
     "hit_die": "d8",
     "hp_per_level": 5,
     "default_abilities": {
@@ -147,6 +147,9 @@
                     "options": [
                         {
                             "feat": "nat20_core::feat.divine_order.protector"
+                        },
+                        {
+                            "feat": "nat20_core::feat.divine_order.thaumaturge"
                         }
                     ],
                     "picks": 1,
@@ -192,7 +195,8 @@
     },
     "actions_by_level": {
         "2": [
-            "nat20_core::action.cleric.divine_spark"
+            "nat20_core::action.cleric.divine_spark",
+            "nat20_core::action.cleric.turn_undead"
         ]
     }
 }

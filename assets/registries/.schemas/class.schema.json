@@ -739,6 +739,14 @@
                         "skill_proficiency": {
                             "type": "object",
                             "properties": {
+                                "among": {
+                                    "description": "Expertise only among these skills, when not empty (the Wizard's Scholar: Arcana,\nHistory, Investigation, Medicine, Nature or Religion)",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/Skill"
+                                    },
+                                    "uniqueItems": true
+                                },
                                 "choices": {
                                     "type": "integer",
                                     "format": "uint8",
@@ -1015,6 +1023,10 @@
                 },
                 "readiness_model": {
                     "$ref": "#/definitions/CastingReadinessModel"
+                },
+                "rituals_unprepared": {
+                    "description": "A spell with the Ritual tag the class has learned can be cast as a Ritual without\nbeing prepared (the Wizard's Ritual Adept: \"if that spell has the Ritual tag and the\nspell is in your spellbook. You needn't have the spell prepared\")",
+                    "type": "boolean"
                 },
                 "spell_list": {
                     "description": "The universe of spells this class can ever touch.",

@@ -561,6 +561,8 @@ pub mod creatures {
                         &None,
                         vec![SpellId::new("nat20_core", "spell.shield")],
                     ),
+                    // Scholar
+                    LevelUpDecision::SkillProficiency(HashSet::from([Skill::Investigation])),
                     // Level 3
                     LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                         "nat20_core",

@@ -187,6 +187,10 @@ pub enum LevelUpPrompt {
         /// the prompt is asked, so the registry leaves it empty
         #[serde(default)]
         expertise: bool,
+        /// Expertise only among these skills, when not empty (the Wizard's Scholar: Arcana,
+        /// History, Investigation, Medicine, Nature or Religion)
+        #[serde(default, skip_serializing_if = "HashSet::is_empty")]
+        among: HashSet<Skill>,
     },
     ReplaceSpells {
         spells: Vec<SpellId>,

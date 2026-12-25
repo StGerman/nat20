@@ -1,5 +1,6 @@
 {
     "id": "nat20_core::class.wizard",
+    "_comment": "SRD 5.2.1 Wizard, levels 1 to 4, with the Evoker (Spellcasting, Ritual Adept, Arcane Recovery, Scholar, the Evoker's Potent Cantrip, Ability Score Improvement). Ritual Adept is spellcasting.rituals_unprepared; reading from the book is told. Not built yet: Evocation Savant and every feature from level 5. The spell list holds only the Wizard spells core has.",
     "hit_die": "d6",
     "hp_per_level": 4,
     "default_abilities": {
@@ -128,10 +129,44 @@
             "nat20_core::spell.sleep",
             "nat20_core::spell.thunderwave",
             "nat20_core::spell.unseen_servant"
+        ],
+        "rituals_unprepared": true
+    },
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.wizard.arcane_recovery"
+        ],
+        "2": [
+            "nat20_core::effect.wizard.scholar"
         ]
     },
-    "effects_by_level": {},
-    "resources_by_level": {},
-    "prompts_by_level": {},
+    "resources_by_level": {
+        "1": [
+            {
+                "id": "nat20_core::resource.wizard.arcane_recovery",
+                "budget": "1"
+            }
+        ]
+    },
+    "prompts_by_level": {
+        "2": [
+            {
+                "skill_proficiency": {
+                    "skills": [],
+                    "choices": 1,
+                    "source": "nat20_core::effect.wizard.scholar",
+                    "expertise": true,
+                    "among": [
+                        "arcana",
+                        "history",
+                        "investigation",
+                        "medicine",
+                        "nature",
+                        "religion"
+                    ]
+                }
+            }
+        ]
+    },
     "actions_by_level": {}
 }

@@ -1,5 +1,7 @@
 extern crate nat20_core;
 
+use std::collections::BTreeSet;
+
 use nat20_core::{
     components::{
         ability::Ability,
@@ -7,12 +9,15 @@ use nat20_core::{
         damage::{AttackSource, DamageType},
         dice::{DiceSet, DieSize},
         health::life_state::LifeState,
+        id::{ClassId, FeatId},
         items::equipment::{armor::ArmorTrainingMap, armor::ArmorType, weapon::WeaponCategory},
+        level_up::{ChoiceItem, LevelUpPrompt},
         modifier::{FlatModifiable, ModifierMap, ModifierSource},
         proficiency::ProficiencyLevel,
         saving_throw::SavingThrowKind,
         skill::Skill,
     },
+    registry::registry::{ClassesRegistry, FeatsRegistry, SpellsRegistry},
     systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
@@ -457,4 +462,149 @@ fn shield_of_faith_adds_2_to_armor_class() {
     scenario
         .probe("cleric")
         .assert_concentration("effect.spell.shield_of_faith");
+}
+
+const TURNED: &str = "effect.cleric.turned";
+const FRIGHTENED: &str = "effect.condition.frightened";
+const INCAPACITATED: &str = "effect.condition.incapacitated";
+
+/// The chapel, with a zombie 3 metres (about 10 feet) from the Cleric
+fn crypt(save: D20CheckOutcome) -> Scenario {
+    let mut scenario = chapel();
+    scenario
+        .spawn_monster("zombie", "monster.zombie")
+        .position([0.0, 0.0, 3.0], false)
+        .spawn();
+    scenario.probe("zombie").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
+        save,
+    );
+    scenario
+}
+
+fn turn_undead(scenario: &mut Scenario) {
+    let cleric = scenario.probe("cleric").position();
+    scenario
+        .act("cleric", "action.cleric.turn_undead")
+        .target_point(cleric)
+        .perform();
+    scenario.update(5.0);
+}
+
+#[test]
+fn turn_undead_frightens_and_incapacitates_an_undead_that_fails_its_save() {
+    let mut scenario = crypt(D20CheckOutcome::Failure);
+    turn_undead(&mut scenario);
+    scenario
+        .probe("zombie")
+        .assert_effect(TURNED)
+        .assert_effect(FRIGHTENED)
+        .assert_effect(INCAPACITATED);
+    // Spell save DC 13: 8 + Wisdom 3 + proficiency 2
+    scenario
+        .event_filter()
+        .actor("zombie")
+        .d20_dc(
+            D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
+            13,
+        )
+        .assert_event_count(1);
+    // Only Undead: the goblin beside her makes no save
+    assert!(!scenario.probe("goblin").has_effect(TURNED));
+    scenario
+        .probe("cleric")
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(1));
+}
+
+#[test]
+fn turn_undead_does_nothing_to_an_undead_that_saves() {
+    let mut scenario = crypt(D20CheckOutcome::Success);
+    turn_undead(&mut scenario);
+    assert!(!scenario.probe("zombie").has_effect(TURNED));
+    assert!(!scenario.probe("zombie").has_effect(FRIGHTENED));
+}
+
+#[test]
+fn damage_ends_the_turning_on_the_undead_that_takes_it() {
+    let mut scenario = crypt(D20CheckOutcome::Failure);
+    turn_undead(&mut scenario);
+    scenario.probe("zombie").damage(1, DamageType::Radiant);
+    scenario.update(1.0);
+    assert!(!scenario.probe("zombie").has_effect(TURNED));
+    assert!(!scenario.probe("zombie").has_effect(FRIGHTENED));
+    assert!(!scenario.probe("zombie").has_effect(INCAPACITATED));
+}
+
+#[test]
+fn the_clerics_death_ends_the_turning() {
+    let mut scenario = crypt(D20CheckOutcome::Failure);
+    turn_undead(&mut scenario);
+    let cleric = scenario.entity("cleric");
+    systems::health::die(&mut scenario.engine_state, cleric, None);
+    scenario.update(1.0);
+    assert_eq!(life_state(&scenario, "cleric"), LifeState::Dead);
+    assert!(!scenario.probe("zombie").has_effect(TURNED));
+    assert!(!scenario.probe("zombie").has_effect(FRIGHTENED));
+}
+
+const THAUMATURGE: &str = "feat.divine_order.thaumaturge";
+
+#[test]
+fn thaumaturge_adds_wisdom_to_intelligence_arcana_and_religion_checks() {
+    let mut scenario = chapel();
+    scenario
+        .probe("cleric")
+        .apply_effect("effect.cleric.thaumaturge");
+    let check = |skill| D20CheckDC::Skill {
+        skill,
+        dc: ModifierMap::from(ModifierSource::Custom("Test check".to_string()), 1).evaluate(),
+    };
+    scenario
+        .probe("cleric")
+        .d20_check(&check(Skill::Arcana))
+        .d20_check(&check(Skill::Religion))
+        .d20_check(&check(Skill::History));
+    let source = ModifierSource::Effect("effect.cleric.thaumaturge".into());
+    for (skill, count) in [
+        (Skill::Arcana, 1),
+        (Skill::Religion, 1),
+        (Skill::History, 0),
+    ] {
+        scenario
+            .event_filter()
+            .actor("cleric")
+            .d20_modifier(
+                D20CheckKind::Skill(skill),
+                source.clone(),
+                WISDOM_MODIFIER as i32,
+            )
+            .assert_event_count(count);
+    }
+}
+
+#[test]
+fn thaumaturge_offers_every_cleric_cantrip() {
+    let feat = FeatsRegistry::get(&FeatId::from(THAUMATURGE)).expect("the feat");
+    let offered: BTreeSet<String> = feat
+        .prompts()
+        .iter()
+        .flat_map(|prompt| match prompt {
+            LevelUpPrompt::Choice(spec) => spec.options.clone(),
+            _ => Vec::new(),
+        })
+        .filter_map(|item| match item {
+            ChoiceItem::Spell(spell, _) => Some(spell.to_string()),
+            _ => None,
+        })
+        .collect();
+    let cleric = ClassesRegistry::get(&ClassId::from("class.cleric")).expect("the Cleric");
+    let cantrips: BTreeSet<String> = cleric
+        .spellcasting_rules(&None)
+        .expect("a caster")
+        .spell_list
+        .iter()
+        .filter(|spell| SpellsRegistry::get(spell).is_some_and(|spell| spell.is_cantrip()))
+        .map(|spell| spell.to_string())
+        .collect();
+    assert_eq!(offered, cantrips);
 }

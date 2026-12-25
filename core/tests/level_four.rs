@@ -188,8 +188,9 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
 fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
     // A feat without a kind is offered only by its own class's choice; a new one (an upstream
     // sync's, say) would otherwise drop silently out of the level 4 choice
-    const CLASS_OPTIONS: [&str; 27] = [
+    const CLASS_OPTIONS: [&str; 28] = [
         "nat20_core::feat.divine_order.protector",
+        "nat20_core::feat.divine_order.thaumaturge",
         "nat20_core::feat.fighting_style.blessed_warrior",
         "nat20_core::feat.fighting_style.druidic_warrior",
         "nat20_core::feat.metamagic.careful_spell",

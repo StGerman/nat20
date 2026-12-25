@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.wizard.arcane_recovery",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

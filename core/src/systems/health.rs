@@ -360,6 +360,8 @@ pub(crate) fn finalize_death(
     }
     // A Warlock's pact weapon bond ends when she dies
     systems::invocations::end_bond(engine_state, target);
+    // and a Cleric's Turn Undead on every creature she turned
+    systems::turn_undead::on_death(engine_state, target);
 
     let temporary_effects = systems::effects::remove_temporary_effects(engine_state, target);
     // A creature that dies is attuned to nothing (SRD 5.2.1, Magic Items)
@@ -537,6 +539,8 @@ pub fn damage(
     // Points has the Unconscious condition before anything else reads it
     if damage_taken > 0 {
         systems::sleep::wake(engine_state, target);
+        // and a Cleric's Turn Undead
+        systems::turn_undead::on_damage(engine_state, target);
     }
     systems::unconscious::sync_one(engine_state, target);
 

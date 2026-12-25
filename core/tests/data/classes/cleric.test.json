@@ -17,7 +17,6 @@
     },
     "told": {},
     "dropped": {
-        "Divine Order / Thaumaturge": "new-trades",
-        "Channel Divinity / Turn Undead": "new-trades"
+        "Channel Divinity / Turn Undead's end when the Cleric is Incapacitated": "none"
     }
 }
