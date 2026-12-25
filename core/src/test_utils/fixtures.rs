@@ -27,6 +27,87 @@ pub mod creatures {
 
         use super::*;
 
+        fn pick_species(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new("nat20_core", id)))
+        }
+
+        fn pick_subspecies(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                "nat20_core",
+                id,
+            )))
+        }
+
+        fn pick_background(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                "nat20_core",
+                id,
+            )))
+        }
+
+        fn pick_class(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new("nat20_core", id)))
+        }
+
+        fn pick_subclass(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new("nat20_core", id)))
+        }
+
+        fn pick_feat(id: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new("nat20_core", id)))
+        }
+
+        /// The ability scores the class suggests
+        fn default_scores(class: &str) -> LevelUpDecision {
+            LevelUpDecision::AbilityScores(
+                ClassesRegistry::get(&ClassId::new("nat20_core", class))
+                    .unwrap()
+                    .default_abilities
+                    .clone(),
+            )
+        }
+
+        fn raise<const N: usize>(abilities: [(Ability, u8); N]) -> LevelUpDecision {
+            LevelUpDecision::AbilityScoreImprovement(HashMap::from(abilities))
+        }
+
+        fn train<const N: usize>(skills: [Skill; N]) -> LevelUpDecision {
+            LevelUpDecision::SkillProficiency(HashSet::from(skills))
+        }
+
+        fn tool(choice: &str, item: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice_with_id(
+                choice,
+                ChoiceItem::ToolProficiency(ItemId::new("nat20_core", item)),
+            )
+        }
+
+        /// One option of a starting equipment choice, which must be named whole
+        fn equipment(choice: &str, items: &[(u8, &str)], money: &str) -> LevelUpDecision {
+            LevelUpDecision::single_choice_with_id(
+                choice,
+                ChoiceItem::Equipment {
+                    items: items
+                        .iter()
+                        .map(|(count, id)| (*count, ItemId::new("nat20_core", *id)))
+                        .collect(),
+                    money: money.to_string(),
+                },
+            )
+        }
+
+        fn class_spells(choice: &str, class: &str, spells: &[&str]) -> LevelUpDecision {
+            LevelUpDecision::spells(
+                choice,
+                &ClassId::new("nat20_core", class),
+                &None,
+                spells
+                    .iter()
+                    .map(|id| SpellId::new("nat20_core", *id))
+                    .collect(),
+            )
+        }
+
         /// A spell the Magic Initiate feat for `list` ("cleric" or "wizard") grants
         fn magic_initiate_spell(list: &str, id: &str, level: u8) -> ChoiceItem {
             ChoiceItem::Spell(
@@ -90,175 +171,66 @@ pub mod creatures {
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.white",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&ClassId::new("nat20_core", "class.barbarian"))
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Athletics,
-                        Skill::Intimidation,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.white"),
+                    pick_background("background.soldier"),
+                    pick_class("class.barbarian"),
+                    default_scores("class.barbarian"),
+                    train([Skill::Athletics, Skill::Intimidation]),
+                    equipment(
                         "choice.starting_equipment.barbarian",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.greataxe")),
-                                (4, ItemId::new("nat20_core", "item.handaxe")),
-                                (10, ItemId::new("nat20_core", "item.torch")),
-                                (2, ItemId::new("nat20_core", "item.oil")),
-                            ],
-                            money: "15 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.greataxe"),
+                            (4, "item.handaxe"),
+                            (10, "item.torch"),
+                            (2, "item.oil"),
+                        ],
+                        "15 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.barbarian.path_of_the_berserker",
-                    ))),
-                    LevelUpDecision::SkillProficiency(HashSet::from([Skill::Survival])),
+                    pick_class("class.barbarian"),
+                    pick_subclass("subclass.barbarian.path_of_the_berserker"),
+                    train([Skill::Survival]),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Strength,
-                        2,
-                    )])),
+                    pick_class("class.barbarian"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Strength, 2)]),
                     // Level 5
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 6
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 7
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 8
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Constitution,
-                        2,
-                    )])),
+                    pick_class("class.barbarian"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Constitution, 2)]),
                     // Level 9
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 10
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 11
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 12
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Constitution,
-                        2,
-                    )])),
+                    pick_class("class.barbarian"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Constitution, 2)]),
                     // Level 13
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 14
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 15
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                     // Level 16
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Dexterity,
-                        2,
-                    )])),
+                    pick_class("class.barbarian"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Dexterity, 2)]),
                     // Level 17
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.barbarian",
-                    ))),
+                    pick_class("class.barbarian"),
                 ],
             }
         }
@@ -270,28 +242,11 @@ pub mod creatures {
                 level_up_decisions: vec![
                     // Level 1
                     // TODO: Everyone is dragonborn for now
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.white",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&ClassId::new("nat20_core", "class.fighter"))
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.white"),
+                    pick_background("background.soldier"),
+                    pick_class("class.fighter"),
+                    default_scores("class.fighter"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new(
@@ -299,184 +254,74 @@ pub mod creatures {
                             "feat.fighting_style.great_weapon_fighting",
                         )),
                     ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Acrobatics,
-                        Skill::Perception,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    train([Skill::Acrobatics, Skill::Perception]),
+                    equipment(
                         "choice.starting_equipment.fighter",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.chain_mail")),
-                                (1, ItemId::new("nat20_core", "item.greatsword")),
-                                (1, ItemId::new("nat20_core", "item.flail")),
-                                (8, ItemId::new("nat20_core", "item.javelin")),
-                                (10, ItemId::new("nat20_core", "item.torch")),
-                                (2, ItemId::new("nat20_core", "item.oil")),
-                            ],
-                            money: "4 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.chain_mail"),
+                            (1, "item.greatsword"),
+                            (1, "item.flail"),
+                            (8, "item.javelin"),
+                            (10, "item.torch"),
+                            (2, "item.oil"),
+                        ],
+                        "4 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.fighter.champion",
-                    ))),
+                    pick_class("class.fighter"),
+                    pick_subclass("subclass.fighter.champion"),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Strength,
-                        2,
-                    )])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Strength, 2)]),
                     // Level 5
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 6
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([
-                        (Ability::Strength, 1),
-                        (Ability::Dexterity, 1),
-                    ])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Strength, 1), (Ability::Dexterity, 1)]),
                     // Level 7
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.defense")),
                     ),
                     // Level 8
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Dexterity,
-                        2,
-                    )])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Dexterity, 2)]),
                     // Level 9
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 10
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 11
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 12
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Dexterity,
-                        2,
-                    )])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Dexterity, 2)]),
                     // Level 13
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 14
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Constitution,
-                        2,
-                    )])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Constitution, 2)]),
                     // Level 15
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 16
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 14
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Constitution,
-                        2,
-                    )])),
+                    pick_class("class.fighter"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Constitution, 2)]),
                     // Level 17
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                     // Level 18
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.fighter",
-                    ))),
+                    pick_class("class.fighter"),
                 ],
             }
         }
@@ -488,157 +333,68 @@ pub mod creatures {
                 level_up_decisions: vec![
                     // Level 1
                     // TODO: Everyone is dragonborn for now
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.sage",
-                    ))),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.sage"),
                     magic_initiate_cantrips("wizard", ["spell.prestidigitation", "spell.mending"]),
                     magic_initiate_level_1("wizard", "spell.longstrider"),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&ClassId::new("nat20_core", "class.wizard"))
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Investigation,
-                        Skill::Insight,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_class("class.wizard"),
+                    default_scores("class.wizard"),
+                    train([Skill::Investigation, Skill::Insight]),
+                    equipment(
                         "choice.starting_equipment.sage",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.quarterstaff")),
-                                (1, ItemId::new("nat20_core", "item.calligraphers_supplies")),
-                                (1, ItemId::new("nat20_core", "item.book")),
-                                (8, ItemId::new("nat20_core", "item.parchment")),
-                                (1, ItemId::new("nat20_core", "item.robe")),
-                            ],
-                            money: "8 GP".to_string(),
-                        },
-                    ),
-                    LevelUpDecision::spells(
-                        "choice.cantrips",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![
-                            SpellId::new("nat20_core", "spell.fire_bolt"),
-                            SpellId::new("nat20_core", "spell.acid_splash"),
-                            SpellId::new("nat20_core", "spell.poison_spray"),
+                        &[
+                            (1, "item.quarterstaff"),
+                            (1, "item.calligraphers_supplies"),
+                            (1, "item.book"),
+                            (8, "item.parchment"),
+                            (1, "item.robe"),
                         ],
+                        "8 GP",
                     ),
-                    LevelUpDecision::spells(
+                    class_spells(
+                        "choice.cantrips",
+                        "class.wizard",
+                        &["spell.fire_bolt", "spell.acid_splash", "spell.poison_spray"],
+                    ),
+                    class_spells(
                         "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![
-                            SpellId::new("nat20_core", "spell.magic_missile"),
-                            SpellId::new("nat20_core", "spell.expeditious_retreat"),
-                            SpellId::new("nat20_core", "spell.ice_knife"),
-                            SpellId::new("nat20_core", "spell.burning_hands"),
+                        "class.wizard",
+                        &[
+                            "spell.magic_missile",
+                            "spell.expeditious_retreat",
+                            "spell.ice_knife",
+                            "spell.burning_hands",
                         ],
                     ),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.shield")],
-                    ),
+                    pick_class("class.wizard"),
+                    class_spells("choice.spells", "class.wizard", &["spell.shield"]),
                     // Scholar
-                    LevelUpDecision::SkillProficiency(HashSet::from([Skill::Investigation])),
+                    train([Skill::Investigation]),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.wizard.evoker",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.scorching_ray")],
-                    ),
+                    pick_class("class.wizard"),
+                    pick_subclass("subclass.wizard.evoker"),
+                    class_spells("choice.spells", "class.wizard", &["spell.scorching_ray"]),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Intelligence,
-                        2,
-                    )])),
-                    LevelUpDecision::spells(
-                        "choice.cantrips",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.ray_of_frost")],
-                    ),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.false_life")],
-                    ),
+                    pick_class("class.wizard"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Intelligence, 2)]),
+                    class_spells("choice.cantrips", "class.wizard", &["spell.ray_of_frost"]),
+                    class_spells("choice.spells", "class.wizard", &["spell.false_life"]),
                     // Level 5
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::spells(
+                    pick_class("class.wizard"),
+                    class_spells(
                         "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![
-                            SpellId::new("nat20_core", "spell.fireball"),
-                            SpellId::new("nat20_core", "spell.counterspell"),
-                        ],
+                        "class.wizard",
+                        &["spell.fireball", "spell.counterspell"],
                     ),
                     // Level 6
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.lightning_bolt")],
-                    ),
+                    pick_class("class.wizard"),
+                    class_spells("choice.spells", "class.wizard", &["spell.lightning_bolt"]),
                     // Level 7
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.wizard",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.wizard"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.thunderwave")],
-                    ),
+                    pick_class("class.wizard"),
+                    class_spells("choice.spells", "class.wizard", &["spell.thunderwave"]),
                 ],
             }
         }
@@ -646,120 +402,61 @@ pub mod creatures {
         /// A Cleric with Divine Order: Protector and every Cleric spell core has prepared
         /// (four at level 1, the fifth at level 2). Built for levels 1 to 3.
         pub fn cleric(levels: u8) -> CharacterTemplate {
-            let cleric = ClassId::new("nat20_core", "class.cleric");
-            let spell = |id: &str| SpellId::new("nat20_core", id);
             CharacterTemplate {
                 name: Name::new("Jimmy Cleric"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.white",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.acolyte",
-                    ))),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.white"),
+                    pick_background("background.acolyte"),
                     magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.mending"]),
                     magic_initiate_level_1("cleric", "spell.command"),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&cleric)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Medicine,
-                        Skill::Persuasion,
-                    ])),
+                    pick_class("class.cleric"),
+                    default_scores("class.cleric"),
+                    train([Skill::Medicine, Skill::Persuasion]),
                     LevelUpDecision::single_choice_with_id(
                         "choice.divine_order",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.divine_order.protector")),
                     ),
-                    LevelUpDecision::single_choice_with_id(
+                    equipment(
                         "choice.starting_equipment.cleric",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.shield")),
-                                (1, ItemId::new("nat20_core", "item.mace")),
-                                (1, ItemId::new("nat20_core", "item.lamp")),
-                            ],
-                            money: "7 GP".to_string(),
-                        },
+                        &[(1, "item.shield"), (1, "item.mace"), (1, "item.lamp")],
+                        "7 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.acolyte",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
-                    LevelUpDecision::spells(
+                    equipment("choice.starting_equipment.acolyte", &[], "50 GP"),
+                    class_spells(
                         "choice.cantrips",
-                        &cleric,
-                        &None,
-                        vec![
-                            spell("spell.guidance"),
-                            spell("spell.sacred_flame"),
-                            spell("spell.spare_the_dying"),
+                        "class.cleric",
+                        &[
+                            "spell.guidance",
+                            "spell.sacred_flame",
+                            "spell.spare_the_dying",
                         ],
                     ),
-                    LevelUpDecision::spells(
+                    class_spells(
                         "choice.spells",
-                        &cleric,
-                        &None,
-                        vec![
-                            spell("spell.bless"),
-                            spell("spell.cure_wounds"),
-                            spell("spell.guiding_bolt"),
-                            spell("spell.healing_word"),
+                        "class.cleric",
+                        &[
+                            "spell.bless",
+                            "spell.cure_wounds",
+                            "spell.guiding_bolt",
+                            "spell.healing_word",
                         ],
                     ),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &cleric,
-                        &None,
-                        vec![spell("spell.shield_of_faith")],
-                    ),
+                    pick_class("class.cleric"),
+                    class_spells("choice.spells", "class.cleric", &["spell.shield_of_faith"]),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.cleric.life_domain",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &cleric,
-                        &None,
-                        vec![spell("spell.hold_person")],
-                    ),
+                    pick_class("class.cleric"),
+                    pick_subclass("subclass.cleric.life_domain"),
+                    class_spells("choice.spells", "class.cleric", &["spell.hold_person"]),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(cleric.clone())),
-                    LevelUpDecision::spells(
-                        "choice.cantrips",
-                        &cleric,
-                        &None,
-                        vec![spell("spell.mending")],
-                    ),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &cleric,
-                        &None,
-                        vec![spell("spell.command")],
-                    ),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
+                    pick_class("class.cleric"),
+                    class_spells("choice.cantrips", "class.cleric", &["spell.mending"]),
+                    class_spells("choice.spells", "class.cleric", &["spell.command"]),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Wisdom, 2)]),
                 ],
             }
         }
@@ -767,76 +464,43 @@ pub mod creatures {
         /// A Paladin with the Defense style who prepares Bless, Command and, at level 2,
         /// Cure Wounds. Built for levels 1 and 2.
         pub fn paladin(levels: u8) -> CharacterTemplate {
-            let paladin = ClassId::new("nat20_core", "class.paladin");
-            let spell = |id: &str| SpellId::new("nat20_core", id);
             CharacterTemplate {
                 name: Name::new("Billy Paladin"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.white",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.acolyte",
-                    ))),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.white"),
+                    pick_background("background.acolyte"),
                     magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.guidance"]),
                     magic_initiate_level_1("cleric", "spell.healing_word"),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(paladin.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&paladin)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Intimidation,
-                        Skill::Persuasion,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_class("class.paladin"),
+                    default_scores("class.paladin"),
+                    train([Skill::Intimidation, Skill::Persuasion]),
+                    equipment(
                         "choice.starting_equipment.paladin",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.chain_mail")),
-                                (1, ItemId::new("nat20_core", "item.shield")),
-                                (1, ItemId::new("nat20_core", "item.longsword")),
-                                (6, ItemId::new("nat20_core", "item.javelin")),
-                                (1, ItemId::new("nat20_core", "item.lamp")),
-                            ],
-                            money: "9 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.chain_mail"),
+                            (1, "item.shield"),
+                            (1, "item.longsword"),
+                            (6, "item.javelin"),
+                            (1, "item.lamp"),
+                        ],
+                        "9 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.acolyte",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
-                    LevelUpDecision::spells(
+                    equipment("choice.starting_equipment.acolyte", &[], "50 GP"),
+                    class_spells(
                         "choice.spells",
-                        &paladin,
-                        &None,
-                        vec![spell("spell.bless"), spell("spell.command")],
+                        "class.paladin",
+                        &["spell.bless", "spell.command"],
                     ),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(paladin.clone())),
+                    pick_class("class.paladin"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.defense")),
                     ),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &paladin,
-                        &None,
-                        vec![spell("spell.cure_wounds")],
-                    ),
+                    class_spells("choice.spells", "class.paladin", &["spell.cure_wounds"]),
                 ],
             }
         }
@@ -845,98 +509,47 @@ pub mod creatures {
         /// Cure Wounds and Longstrider, then Detect Magic, Alarm and Speak with
         /// Animals, and raises Dexterity at level 4. Built for levels 1 to 4.
         pub fn ranger(levels: u8) -> CharacterTemplate {
-            let ranger = ClassId::new("nat20_core", "class.ranger");
-            let spells = |ids: &[&str]| {
-                LevelUpDecision::spells(
-                    "choice.spells",
-                    &ranger,
-                    &None,
-                    ids.iter()
-                        .map(|id| SpellId::new("nat20_core", *id))
-                        .collect(),
-                )
-            };
+            let spells = |ids: &[&str]| class_spells("choice.spells", "class.ranger", ids);
             CharacterTemplate {
                 name: Name::new("Robin Ranger"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.white",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&ranger)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Perception,
-                        Skill::Stealth,
-                        Skill::Survival,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.white"),
+                    pick_background("background.soldier"),
+                    pick_class("class.ranger"),
+                    default_scores("class.ranger"),
+                    train([Skill::Perception, Skill::Stealth, Skill::Survival]),
+                    equipment(
                         "choice.starting_equipment.ranger",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.studded_leather_armor")),
-                                (1, ItemId::new("nat20_core", "item.scimitar")),
-                                (1, ItemId::new("nat20_core", "item.shortsword")),
-                                (1, ItemId::new("nat20_core", "item.longbow")),
-                                (1, ItemId::new("nat20_core", "item.arrows")),
-                                (1, ItemId::new("nat20_core", "item.quiver")),
-                                (
-                                    1,
-                                    ItemId::new(
-                                        "nat20_core",
-                                        "item.druidic_focus_sprig_of_mistletoe",
-                                    ),
-                                ),
-                                (1, ItemId::new("nat20_core", "item.explorers_pack")),
-                            ],
-                            money: "7 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.studded_leather_armor"),
+                            (1, "item.scimitar"),
+                            (1, "item.shortsword"),
+                            (1, "item.longbow"),
+                            (1, "item.arrows"),
+                            (1, "item.quiver"),
+                            (1, "item.druidic_focus_sprig_of_mistletoe"),
+                            (1, "item.explorers_pack"),
+                        ],
+                        "7 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     spells(&["spell.cure_wounds", "spell.longstrider"]),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
+                    pick_class("class.ranger"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.archery")),
                     ),
                     // Deft Explorer's Expertise
-                    LevelUpDecision::SkillProficiency(HashSet::from([Skill::Survival])),
+                    train([Skill::Survival]),
                     spells(&["spell.detect_magic"]),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.ranger.hunter",
-                    ))),
+                    pick_class("class.ranger"),
+                    pick_subclass("subclass.ranger.hunter"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.hunters_prey",
                         ChoiceItem::Effect(EffectId::new(
@@ -946,15 +559,9 @@ pub mod creatures {
                     ),
                     spells(&["spell.alarm"]),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ranger.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Dexterity,
-                        2,
-                    )])),
+                    pick_class("class.ranger"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Dexterity, 2)]),
                     spells(&["spell.speak_with_animals"]),
                 ],
             }
@@ -966,78 +573,36 @@ pub mod creatures {
         /// Expertise in Performance and Persuasion; and raises Charisma at level 4. Built for
         /// levels 1 to 4.
         pub fn bard(levels: u8) -> CharacterTemplate {
-            let bard = ClassId::new("nat20_core", "class.bard");
-            let pick = |id: &str, ids: &[&str]| {
-                LevelUpDecision::spells(
-                    id,
-                    &bard,
-                    &None,
-                    ids.iter()
-                        .map(|id| SpellId::new("nat20_core", *id))
-                        .collect(),
-                )
-            };
+            let pick = |id: &str, ids: &[&str]| class_spells(id, "class.bard", ids);
             CharacterTemplate {
                 name: Name::new("Bella Bard"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&bard)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Performance,
-                        Skill::Persuasion,
-                        Skill::Stealth,
-                    ])),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.soldier"),
+                    pick_class("class.bard"),
+                    default_scores("class.bard"),
+                    train([Skill::Performance, Skill::Persuasion, Skill::Stealth]),
                     LevelUpDecision::from_choice(
                         "choice.tool_proficiency.bard",
                         ["item.lute", "item.flute", "item.drum"]
                             .map(|id| ChoiceItem::ToolProficiency(ItemId::new("nat20_core", id)))
                             .to_vec(),
                     ),
-                    LevelUpDecision::single_choice_with_id(
+                    equipment(
                         "choice.starting_equipment.bard",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.leather_armor")),
-                                (2, ItemId::new("nat20_core", "item.dagger")),
-                                (1, ItemId::new("nat20_core", "item.lute")),
-                                (1, ItemId::new("nat20_core", "item.entertainers_pack")),
-                            ],
-                            money: "19 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.leather_armor"),
+                            (2, "item.dagger"),
+                            (1, "item.lute"),
+                            (1, "item.entertainers_pack"),
+                        ],
+                        "19 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     pick(
                         "choice.cantrips",
                         &["spell.mending", "spell.minor_illusion"],
@@ -1053,36 +618,20 @@ pub mod creatures {
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Performance,
-                        Skill::Persuasion,
-                    ])),
+                    pick_class("class.bard"),
+                    train([Skill::Performance, Skill::Persuasion]),
                     pick("choice.spells", &["spell.faerie_fire"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.bard.college_of_lore",
-                    ))),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::History,
-                        Skill::Insight,
-                        Skill::Perception,
-                    ])),
+                    pick_class("class.bard"),
+                    pick_subclass("subclass.bard.college_of_lore"),
+                    train([Skill::History, Skill::Insight, Skill::Perception]),
                     pick("choice.spells", &["spell.hold_person"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(bard.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Charisma,
-                        2,
-                    )])),
+                    pick_class("class.bard"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Charisma, 2)]),
                     pick("choice.spells", &["spell.invisibility"]),
                     pick("choice.cantrips", &["spell.dancing_lights"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
@@ -1096,17 +645,7 @@ pub mod creatures {
         /// Riding Horse, a Spider and a Wolf, then of an Ape and a Black Bear; and raises
         /// Wisdom at level 4. Built for levels 1 to 4.
         pub fn druid(levels: u8) -> CharacterTemplate {
-            let druid = ClassId::new("nat20_core", "class.druid");
-            let pick = |id: &str, ids: &[&str]| {
-                LevelUpDecision::spells(
-                    id,
-                    &druid,
-                    &None,
-                    ids.iter()
-                        .map(|id| SpellId::new("nat20_core", *id))
-                        .collect(),
-                )
-            };
+            let pick = |id: &str, ids: &[&str]| class_spells(id, "class.druid", ids);
             let forms = |id: &str, beasts: &[&str]| {
                 LevelUpDecision::from_choice(
                     id,
@@ -1126,64 +665,30 @@ pub mod creatures {
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&druid)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Nature,
-                        Skill::Perception,
-                    ])),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.soldier"),
+                    pick_class("class.druid"),
+                    default_scores("class.druid"),
+                    train([Skill::Nature, Skill::Perception]),
                     LevelUpDecision::single_choice_with_id(
                         "choice.primal_order",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.primal_order.warden")),
                     ),
-                    LevelUpDecision::single_choice_with_id(
+                    equipment(
                         "choice.starting_equipment.druid",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.leather_armor")),
-                                (1, ItemId::new("nat20_core", "item.shield")),
-                                (1, ItemId::new("nat20_core", "item.sickle")),
-                                (
-                                    1,
-                                    ItemId::new("nat20_core", "item.druidic_focus_wooden_staff"),
-                                ),
-                                (1, ItemId::new("nat20_core", "item.explorers_pack")),
-                                (1, ItemId::new("nat20_core", "item.herbalism_kit")),
-                            ],
-                            money: "9 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.leather_armor"),
+                            (1, "item.shield"),
+                            (1, "item.sickle"),
+                            (1, "item.druidic_focus_wooden_staff"),
+                            (1, "item.explorers_pack"),
+                            (1, "item.herbalism_kit"),
+                        ],
+                        "9 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     pick("choice.cantrips", &["spell.druidcraft", "spell.guidance"]),
                     pick(
                         "choice.spells",
@@ -1195,18 +700,15 @@ pub mod creatures {
                         ],
                     ),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
+                    pick_class("class.druid"),
                     forms(
                         "choice.druid.known_forms",
                         &["rat", "riding_horse", "spider", "wolf"],
                     ),
                     pick("choice.spells", &["spell.ice_knife"]),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.druid.circle_of_the_land",
-                    ))),
+                    pick_class("class.druid"),
+                    pick_subclass("subclass.druid.circle_of_the_land"),
                     LevelUpDecision::single_choice_with_id(
                         "choice.druid.land",
                         ChoiceItem::Effect(EffectId::new(
@@ -1216,12 +718,9 @@ pub mod creatures {
                     ),
                     pick("choice.spells", &["spell.hold_person"]),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(druid.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
+                    pick_class("class.druid"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Wisdom, 2)]),
                     forms("choice.druid.known_forms.level_4", &["ape", "black_bear"]),
                     pick("choice.spells", &["spell.pass_without_trace"]),
                     pick("choice.cantrips", &["spell.mending"]),
@@ -1232,78 +731,39 @@ pub mod creatures {
         /// A Monk, Warrior of the Open Hand, with a Spear, five Daggers and a Flute, who raises
         /// Wisdom at level 4. Built for levels 1 to 4.
         pub fn monk(levels: u8) -> CharacterTemplate {
-            let monk = ClassId::new("nat20_core", "class.monk");
-            let item = |id: &str| ItemId::new("nat20_core", id);
             CharacterTemplate {
                 name: Name::new("Mina Monk"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&monk)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Acrobatics,
-                        Skill::Insight,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.monk",
-                        ChoiceItem::ToolProficiency(item("item.flute")),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.soldier"),
+                    pick_class("class.monk"),
+                    default_scores("class.monk"),
+                    train([Skill::Acrobatics, Skill::Insight]),
+                    tool("choice.tool_proficiency.monk", "item.flute"),
+                    equipment(
                         "choice.starting_equipment.monk",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, item("item.spear")),
-                                (5, item("item.dagger")),
-                                (1, item("item.flute")),
-                                (1, item("item.explorers_pack")),
-                            ],
-                            money: "11 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.spear"),
+                            (5, "item.dagger"),
+                            (1, "item.flute"),
+                            (1, "item.explorers_pack"),
+                        ],
+                        "11 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(item("item.gaming_set_dice")),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
+                    pick_class("class.monk"),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.monk.warrior_of_the_open_hand",
-                    ))),
+                    pick_class("class.monk"),
+                    pick_subclass("subclass.monk.warrior_of_the_open_hand"),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(monk.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(Ability::Wisdom, 2)])),
+                    pick_class("class.monk"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Wisdom, 2)]),
                 ],
             }
         }
@@ -1312,88 +772,49 @@ pub mod creatures {
         /// of Hand and Perception, who raises Dexterity and Constitution at level 4. Built for
         /// levels 1 to 4.
         pub fn rogue(levels: u8) -> CharacterTemplate {
-            let rogue = ClassId::new("nat20_core", "class.rogue");
-            let item = |id: &str| ItemId::new("nat20_core", id);
             CharacterTemplate {
                 name: Name::new("Roza Rogue"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&rogue)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.soldier"),
+                    pick_class("class.rogue"),
+                    default_scores("class.rogue"),
+                    train([
                         Skill::Acrobatics,
                         Skill::Investigation,
                         Skill::Perception,
                         Skill::SleightOfHand,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    ]),
+                    equipment(
                         "choice.starting_equipment.rogue",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, item("item.leather_armor")),
-                                (2, item("item.dagger")),
-                                (1, item("item.shortsword")),
-                                (1, item("item.shortbow")),
-                                (1, item("item.arrows")),
-                                (1, item("item.quiver")),
-                                (1, item("item.thieves_tools")),
-                                (1, item("item.burglars_pack")),
-                            ],
-                            money: "8 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.leather_armor"),
+                            (2, "item.dagger"),
+                            (1, "item.shortsword"),
+                            (1, "item.shortbow"),
+                            (1, "item.arrows"),
+                            (1, "item.quiver"),
+                            (1, "item.thieves_tools"),
+                            (1, "item.burglars_pack"),
+                        ],
+                        "8 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(item("item.gaming_set_dice")),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     // Expertise
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Perception,
-                        Skill::SleightOfHand,
-                    ])),
+                    train([Skill::Perception, Skill::SleightOfHand]),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
+                    pick_class("class.rogue"),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.rogue.thief",
-                    ))),
+                    pick_class("class.rogue"),
+                    pick_subclass("subclass.rogue.thief"),
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(rogue.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([
-                        (Ability::Dexterity, 1),
-                        (Ability::Constitution, 1),
-                    ])),
+                    pick_class("class.rogue"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Dexterity, 1), (Ability::Constitution, 1)]),
                 ],
             }
         }
@@ -1403,71 +824,30 @@ pub mod creatures {
         /// Burning Hands, Misty Step and Scorching Ray, and Invisibility; and raises
         /// Charisma at level 4. Built for levels 1 to 4.
         pub fn sorcerer(levels: u8) -> CharacterTemplate {
-            let sorcerer = ClassId::new("nat20_core", "class.sorcerer");
-            let pick = |id: &str, ids: &[&str]| {
-                LevelUpDecision::spells(
-                    id,
-                    &sorcerer,
-                    &None,
-                    ids.iter()
-                        .map(|id| SpellId::new("nat20_core", *id))
-                        .collect(),
-                )
-            };
+            let pick = |id: &str, ids: &[&str]| class_spells(id, "class.sorcerer", ids);
             CharacterTemplate {
                 name: Name::new("Sunny Sorcerer"),
                 levels,
                 level_up_decisions: vec![
                     // Level 1
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.red",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.soldier",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&sorcerer)
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Arcana,
-                        Skill::Persuasion,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.red"),
+                    pick_background("background.soldier"),
+                    pick_class("class.sorcerer"),
+                    default_scores("class.sorcerer"),
+                    train([Skill::Arcana, Skill::Persuasion]),
+                    equipment(
                         "choice.starting_equipment.sorcerer",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.spear")),
-                                (2, ItemId::new("nat20_core", "item.dagger")),
-                                (1, ItemId::new("nat20_core", "item.arcane_focus_crystal")),
-                                (1, ItemId::new("nat20_core", "item.dungeoneers_pack")),
-                            ],
-                            money: "28 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.spear"),
+                            (2, "item.dagger"),
+                            (1, "item.arcane_focus_crystal"),
+                            (1, "item.dungeoneers_pack"),
+                        ],
+                        "28 GP",
                     ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.tool_proficiency.soldier",
-                        ChoiceItem::ToolProficiency(ItemId::new(
-                            "nat20_core",
-                            "item.gaming_set_dice",
-                        )),
-                    ),
-                    LevelUpDecision::single_choice_with_id(
-                        "choice.starting_equipment.soldier",
-                        ChoiceItem::Equipment {
-                            items: Vec::new(),
-                            money: "50 GP".to_string(),
-                        },
-                    ),
+                    tool("choice.tool_proficiency.soldier", "item.gaming_set_dice"),
+                    equipment("choice.starting_equipment.soldier", &[], "50 GP"),
                     pick(
                         "choice.cantrips",
                         &[
@@ -1480,7 +860,7 @@ pub mod creatures {
                     pick("choice.spells", &["spell.magic_missile", "spell.shield"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
+                    pick_class("class.sorcerer"),
                     LevelUpDecision::from_choice(
                         "choice.sorcerer.metamagic",
                         vec![
@@ -1497,26 +877,17 @@ pub mod creatures {
                     pick("choice.spells", &["spell.sleep", "spell.burning_hands"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.sorcerer.draconic_sorcery",
-                    ))),
+                    pick_class("class.sorcerer"),
+                    pick_subclass("subclass.sorcerer.draconic_sorcery"),
                     pick(
                         "choice.spells",
                         &["spell.misty_step", "spell.scorching_ray"],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(sorcerer.clone())),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Charisma,
-                        2,
-                    )])),
+                    pick_class("class.sorcerer"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Charisma, 2)]),
                     pick("choice.spells", &["spell.invisibility"]),
                     pick("choice.cantrips", &["spell.ray_of_frost"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
@@ -1531,127 +902,60 @@ pub mod creatures {
                 level_up_decisions: vec![
                     // Level 1
                     // TODO: Everyone is dragonborn for now
-                    LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                        "nat20_core",
-                        "species.dragonborn",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                        "nat20_core",
-                        "subspecies.dragonborn.black",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                        "nat20_core",
-                        "background.acolyte",
-                    ))),
+                    pick_species("species.dragonborn"),
+                    pick_subspecies("subspecies.dragonborn.black"),
+                    pick_background("background.acolyte"),
                     magic_initiate_cantrips("cleric", ["spell.thaumaturgy", "spell.mending"]),
                     magic_initiate_level_1("cleric", "spell.command"),
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.warlock",
-                    ))),
-                    LevelUpDecision::AbilityScores(
-                        ClassesRegistry::get(&ClassId::new("nat20_core", "class.warlock"))
-                            .unwrap()
-                            .default_abilities
-                            .clone(),
-                    ),
-                    LevelUpDecision::SkillProficiency(HashSet::from([
-                        Skill::Arcana,
-                        Skill::Deception,
-                    ])),
-                    LevelUpDecision::single_choice_with_id(
+                    pick_class("class.warlock"),
+                    default_scores("class.warlock"),
+                    train([Skill::Arcana, Skill::Deception]),
+                    equipment(
                         "choice.starting_equipment.acolyte",
-                        ChoiceItem::Equipment {
-                            items: vec![
-                                (1, ItemId::new("nat20_core", "item.calligraphers_supplies")),
-                                (1, ItemId::new("nat20_core", "item.book")),
-                                (1, ItemId::new("nat20_core", "item.holy_symbol_amulet")),
-                                (10, ItemId::new("nat20_core", "item.parchment")),
-                                (1, ItemId::new("nat20_core", "item.robe")),
-                            ],
-                            money: "8 GP".to_string(),
-                        },
+                        &[
+                            (1, "item.calligraphers_supplies"),
+                            (1, "item.book"),
+                            (1, "item.holy_symbol_amulet"),
+                            (10, "item.parchment"),
+                            (1, "item.robe"),
+                        ],
+                        "8 GP",
                     ),
-                    LevelUpDecision::spells(
+                    class_spells(
                         "choice.cantrips",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![
-                            SpellId::new("nat20_core", "spell.eldritch_blast"),
-                            SpellId::new("nat20_core", "spell.poison_spray"),
-                        ],
+                        "class.warlock",
+                        &["spell.eldritch_blast", "spell.poison_spray"],
                     ),
-                    LevelUpDecision::spells(
+                    class_spells(
                         "choice.spells",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![
-                            SpellId::new("nat20_core", "spell.expeditious_retreat"),
-                            SpellId::new("nat20_core", "spell.hellish_rebuke"),
-                        ],
+                        "class.warlock",
+                        &["spell.expeditious_retreat", "spell.hellish_rebuke"],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     invocations(["eldritch_mind"]),
                     // Level 2
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.warlock",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.hex")],
-                    ),
+                    pick_class("class.warlock"),
+                    class_spells("choice.spells", "class.warlock", &["spell.hex"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     invocations(["devils_sight", "fiendish_vigor"]),
                     // Level 3
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.warlock",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                        "nat20_core",
-                        "subclass.warlock.fiend_patron",
-                    ))),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.hold_person")],
-                    ),
+                    pick_class("class.warlock"),
+                    pick_subclass("subclass.warlock.fiend_patron"),
+                    class_spells("choice.spells", "class.warlock", &["spell.hold_person"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.warlock",
-                    ))),
-                    LevelUpDecision::single_choice(ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.ability_score_improvement",
-                    ))),
-                    LevelUpDecision::AbilityScoreImprovement(HashMap::from([(
-                        Ability::Charisma,
-                        2,
-                    )])),
-                    LevelUpDecision::spells(
-                        "choice.spells",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.misty_step")],
-                    ),
-                    LevelUpDecision::spells(
+                    pick_class("class.warlock"),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Charisma, 2)]),
+                    class_spells("choice.spells", "class.warlock", &["spell.misty_step"]),
+                    class_spells(
                         "choice.cantrips",
-                        &ClassId::new("nat20_core", "class.warlock"),
-                        &None,
-                        vec![SpellId::new("nat20_core", "spell.prestidigitation")],
+                        "class.warlock",
+                        &["spell.prestidigitation"],
                     ),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 5
-                    LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                        "nat20_core",
-                        "class.warlock",
-                    ))),
+                    pick_class("class.warlock"),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                 ],
             }
