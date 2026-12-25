@@ -202,6 +202,67 @@ fn accounts() -> BTreeMap<String, Value> {
     accounts
 }
 
+/// The charges, attunement and rarity of one item's block against its seed row.
+fn check_numbers(errors: &mut Vec<String>, row: &Value, name: &str, data: &Value) {
+    let charges = &data["charges"];
+    if ONCE_A_DAY.contains(&name) {
+        if row["charges"] != Value::Null
+            || charges["max"] != 1
+            || charges["regain_at_dawn"] != "all"
+        {
+            errors.push(format!(
+                "{name}: once a day is one charge back at dawn, and no SRD charges"
+            ));
+        }
+    } else {
+        for (seed_field, field) in [
+            ("charges", "max"),
+            ("regains_at_dawn", "regain_at_dawn"),
+            ("last_charge_destroyed_on", "last_charge_destroyed_on"),
+        ] {
+            if row[seed_field] != charges[field] {
+                errors.push(format!(
+                    "{name}: {field} {} in core, {seed_field} {} in the SRD",
+                    charges[field], row[seed_field]
+                ));
+            }
+        }
+    }
+    if attunement(&row["attunement"]) != data["attunement"] {
+        errors.push(format!(
+            "{name}: attunement {} in core, {} in the SRD",
+            data["attunement"], row["attunement"]
+        ));
+    }
+    if data["rarity"] != row["rarity"] {
+        errors.push(format!(
+            "{name}: rarity {} in core, {} in the SRD",
+            data["rarity"], row["rarity"]
+        ));
+    }
+}
+
+/// Every account answers to a seed row, and every clause in it names something.
+fn check_accounts(
+    errors: &mut Vec<String>,
+    accounts: &BTreeMap<String, Value>,
+    names: &BTreeSet<String>,
+) {
+    for (id, account) in accounts {
+        let source = account["source"].as_str().unwrap_or("");
+        if !names.contains(source) {
+            errors.push(format!("{id}: accounts for {source}, which is no seed row"));
+        }
+        for part in ["carried", "dropped"] {
+            for (clause, carrier) in account[part].as_object().unwrap() {
+                if carrier.as_str().is_none_or(str::is_empty) {
+                    errors.push(format!("{id}: {part} \"{clause}\" names nothing"));
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn magic_items_match_the_srd() {
     let files = item_files();
@@ -254,65 +315,11 @@ fn magic_items_match_the_srd() {
                 "{name}: no account tests/data/items/{account}.test.json"
             )),
         }
-        if let Some(file) = file
-            && ONCE_A_DAY.contains(&name)
-        {
-            let charges = &block(file)["charges"];
-            if row["charges"] != Value::Null
-                || charges["max"] != 1
-                || charges["regain_at_dawn"] != "all"
-            {
-                errors.push(format!(
-                    "{name}: once a day is one charge back at dawn, and no SRD charges"
-                ));
-            }
-        } else if let Some(file) = file {
-            let charges = &block(file)["charges"];
-            for (seed_field, field) in [
-                ("charges", "max"),
-                ("regains_at_dawn", "regain_at_dawn"),
-                ("last_charge_destroyed_on", "last_charge_destroyed_on"),
-            ] {
-                if row[seed_field] != charges[field] {
-                    errors.push(format!(
-                        "{name}: {field} {} in core, {seed_field} {} in the SRD",
-                        charges[field], row[seed_field]
-                    ));
-                }
-            }
-        }
-        if let Some(file) = file
-            && attunement(&row["attunement"]) != block(file)["attunement"]
-        {
-            errors.push(format!(
-                "{name}: attunement {} in core, {} in the SRD",
-                block(file)["attunement"],
-                row["attunement"]
-            ));
-        }
-        if let Some(file) = file
-            && block(file)["rarity"] != row["rarity"]
-        {
-            errors.push(format!(
-                "{name}: rarity {} in core, {} in the SRD",
-                block(file)["rarity"],
-                row["rarity"]
-            ));
+        if let Some(file) = file {
+            check_numbers(&mut errors, &row, name, block(file));
         }
     }
-    for (id, account) in &accounts {
-        let source = account["source"].as_str().unwrap_or("");
-        if !names.contains(source) {
-            errors.push(format!("{id}: accounts for {source}, which is no seed row"));
-        }
-        for part in ["carried", "dropped"] {
-            for (clause, carrier) in account[part].as_object().unwrap() {
-                if carrier.as_str().is_none_or(str::is_empty) {
-                    errors.push(format!("{id}: {part} \"{clause}\" names nothing"));
-                }
-            }
-        }
-    }
+    check_accounts(&mut errors, &accounts, &names);
     assert!(
         errors.is_empty(),
         "{} magic item errors:\n{}",

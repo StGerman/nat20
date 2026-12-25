@@ -12,6 +12,8 @@ extern crate nat20_core;
 mod tests {
     use std::{collections::HashMap, fs, path::PathBuf};
 
+    use hecs::{Entity, World};
+
     use nat20_core::{
         components::{
             ability::{Ability, AbilityScoreMap},
@@ -23,7 +25,8 @@ mod tests {
             skill::{Skill, SkillSet},
             species::{CreatureSize, CreatureType},
         },
-        registry::registry::MonstersRegistry,
+        engine::engine_state::EngineState,
+        registry::{registry::MonstersRegistry, serialize::monster::MonsterDefinition},
         systems,
         test_utils::fixtures,
     };
@@ -104,121 +107,144 @@ mod tests {
             let monster = systems::monsters::spawn(&mut engine_state, &monster_id)
                 .unwrap_or_else(|error| panic!("{id}: {error}"));
 
-            assert_eq!(
-                systems::loadout::armor_class(&engine_state, monster).total(),
-                as_i32(&expected["armor_class"]),
-                "{id} AC"
-            );
-            assert_eq!(
-                systems::movement::speed(&engine_state, monster)
-                    .total_speed()
-                    .get::<foot>()
-                    .round(),
-                expected["speed_ft"].as_f64().unwrap() as f32,
-                "{id} speed"
-            );
+            defences_match(&engine_state, monster, definition, &id, expected);
+            rating_and_kind_match(&engine_state.world, monster, &id, expected);
+            scores_match(&engine_state.world, monster, &id, expected);
+            saves_and_skills_match(&engine_state.world, monster, &id, expected);
+        }
+    }
 
-            let world = &engine_state.world;
-            let hit_points = systems::helpers::get_component::<HitPoints>(world, monster);
-            let expected_hit_points = expected["hit_points"].as_u64().unwrap() as u32;
-            assert_eq!(
-                (hit_points.current(), hit_points.max()),
-                (expected_hit_points, expected_hit_points),
-                "{id} HP"
-            );
-            assert_eq!(
-                dice(&definition.hit_points.dice),
-                dice(expected["hit_dice"].as_str().unwrap()),
-                "{id} hit dice"
-            );
+    fn defences_match(
+        engine_state: &EngineState,
+        monster: Entity,
+        definition: &MonsterDefinition,
+        id: &str,
+        expected: &Value,
+    ) {
+        assert_eq!(
+            systems::loadout::armor_class(engine_state, monster).total(),
+            as_i32(&expected["armor_class"]),
+            "{id} AC"
+        );
+        assert_eq!(
+            systems::movement::speed(engine_state, monster)
+                .total_speed()
+                .get::<foot>()
+                .round(),
+            expected["speed_ft"].as_f64().unwrap() as f32,
+            "{id} speed"
+        );
 
-            let challenge_rating =
-                systems::helpers::get_component::<ChallengeRating>(world, monster);
-            assert_eq!(
-                challenge_rating.to_string(),
-                expected["challenge_rating"].as_str().unwrap(),
-                "{id} CR"
-            );
-            assert_eq!(
-                systems::experience::worth(world, monster),
-                expected["experience"].as_u64().unwrap() as u32,
-                "{id} XP"
-            );
-            let proficiency_bonus = challenge_rating.proficiency_bonus();
-            assert_eq!(
-                u64::from(proficiency_bonus),
-                expected["proficiency_bonus"].as_u64().unwrap(),
-                "{id} PB"
-            );
+        let world = &engine_state.world;
+        let hit_points = systems::helpers::get_component::<HitPoints>(world, monster);
+        let expected_hit_points = expected["hit_points"].as_u64().unwrap() as u32;
+        assert_eq!(
+            (hit_points.current(), hit_points.max()),
+            (expected_hit_points, expected_hit_points),
+            "{id} HP"
+        );
+        assert_eq!(
+            dice(&definition.hit_points.dice),
+            dice(expected["hit_dice"].as_str().unwrap()),
+            "{id} hit dice"
+        );
+    }
 
-            let size = serde_json::to_value(&*systems::helpers::get_component::<CreatureSize>(
-                world, monster,
-            ))
-            .unwrap();
-            assert!(
-                expected["size"].as_array().unwrap().contains(&size),
-                "{id} size {size}"
+    /// Challenge rating, experience, Proficiency Bonus, size and type.
+    fn rating_and_kind_match(world: &World, monster: Entity, id: &str, expected: &Value) {
+        let challenge_rating = systems::helpers::get_component::<ChallengeRating>(world, monster);
+        assert_eq!(
+            challenge_rating.to_string(),
+            expected["challenge_rating"].as_str().unwrap(),
+            "{id} CR"
+        );
+        assert_eq!(
+            systems::experience::worth(world, monster),
+            expected["experience"].as_u64().unwrap() as u32,
+            "{id} XP"
+        );
+        let proficiency_bonus = challenge_rating.proficiency_bonus();
+        assert_eq!(
+            u64::from(proficiency_bonus),
+            expected["proficiency_bonus"].as_u64().unwrap(),
+            "{id} PB"
+        );
+
+        let size = serde_json::to_value(&*systems::helpers::get_component::<CreatureSize>(
+            world, monster,
+        ))
+        .unwrap();
+        assert!(
+            expected["size"].as_array().unwrap().contains(&size),
+            "{id} size {size}"
+        );
+        let creature_type = serde_json::to_value(
+            &*systems::helpers::get_component::<CreatureType>(world, monster),
+        )
+        .unwrap();
+        assert_eq!(creature_type, expected["creature_type"], "{id} type");
+    }
+
+    fn scores_match(world: &World, monster: Entity, id: &str, expected: &Value) {
+        let abilities = systems::helpers::get_component::<AbilityScoreMap>(world, monster);
+        for ability in Ability::iter() {
+            let key = serde_json::to_value(ability).unwrap();
+            let key = key.as_str().unwrap();
+            assert_eq!(
+                abilities.get(&ability).total(),
+                as_i32(&expected["abilities"][key]),
+                "{id} {key} score"
             );
-            let creature_type = serde_json::to_value(&*systems::helpers::get_component::<
-                CreatureType,
-            >(world, monster))
-            .unwrap();
-            assert_eq!(creature_type, expected["creature_type"], "{id} type");
+        }
+    }
 
-            let abilities = systems::helpers::get_component::<AbilityScoreMap>(world, monster);
-            let modifier = |ability: &Ability| abilities.ability_modifier(ability).total();
-            for ability in Ability::iter() {
-                let key = serde_json::to_value(ability).unwrap();
-                let key = key.as_str().unwrap();
-                assert_eq!(
-                    abilities.get(&ability).total(),
-                    as_i32(&expected["abilities"][key]),
-                    "{id} {key} score"
-                );
-            }
+    fn saves_and_skills_match(world: &World, monster: Entity, id: &str, expected: &Value) {
+        let proficiency_bonus =
+            systems::helpers::get_component::<ChallengeRating>(world, monster).proficiency_bonus();
+        let abilities = systems::helpers::get_component::<AbilityScoreMap>(world, monster);
+        let modifier = |ability: &Ability| abilities.ability_modifier(ability).total();
 
-            let saving_throws = systems::helpers::get_component::<SavingThrowSet>(world, monster);
-            for ability in Ability::iter() {
-                let key = serde_json::to_value(ability).unwrap();
-                let key = key.as_str().unwrap();
-                let bonus = modifier(&ability)
-                    + saving_throws
-                        .get(&SavingThrowKind::Ability(ability))
-                        .proficiency()
-                        .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
-                let stated = expected["saving_throws"]
+        let saving_throws = systems::helpers::get_component::<SavingThrowSet>(world, monster);
+        for ability in Ability::iter() {
+            let key = serde_json::to_value(ability).unwrap();
+            let key = key.as_str().unwrap();
+            let bonus = modifier(&ability)
+                + saving_throws
+                    .get(&SavingThrowKind::Ability(ability))
+                    .proficiency()
+                    .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
+            let stated = expected["saving_throws"]
+                .get(key)
+                .map_or_else(|| modifier(&ability), as_i32);
+            assert_eq!(bonus, stated, "{id} {key} save");
+        }
+
+        let skills = systems::helpers::get_component::<SkillSet>(world, monster);
+        for skill in Skill::iter() {
+            let key = serde_json::to_value(skill).unwrap();
+            let key = key.as_str().unwrap();
+            let check = skills.get(&skill);
+            // A flat bonus an effect states (the Giant Frog's Stealth +1)
+            let stated_bonus = check.modifiers().min();
+            assert_eq!(
+                stated_bonus,
+                check.modifiers().max(),
+                "{id} {skill:?}: a skill modifier that is not flat"
+            );
+            let bonus = modifier(&skill.ability())
+                + stated_bonus
+                + check
+                    .proficiency()
+                    .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
+            // The seed holds Initiative on the AC line, not among the skills.
+            let stated = if skill == Skill::Initiative {
+                as_i32(&expected["initiative"])
+            } else {
+                expected["skills"]
                     .get(key)
-                    .map_or_else(|| modifier(&ability), as_i32);
-                assert_eq!(bonus, stated, "{id} {key} save");
-            }
-
-            let skills = systems::helpers::get_component::<SkillSet>(world, monster);
-            for skill in Skill::iter() {
-                let key = serde_json::to_value(skill).unwrap();
-                let key = key.as_str().unwrap();
-                let check = skills.get(&skill);
-                // A flat bonus an effect states (the Giant Frog's Stealth +1)
-                let stated_bonus = check.modifiers().min();
-                assert_eq!(
-                    stated_bonus,
-                    check.modifiers().max(),
-                    "{id} {skill:?}: a skill modifier that is not flat"
-                );
-                let bonus = modifier(&skill.ability())
-                    + stated_bonus
-                    + check
-                        .proficiency()
-                        .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
-                // The seed holds Initiative on the AC line, not among the skills.
-                let stated = if skill == Skill::Initiative {
-                    as_i32(&expected["initiative"])
-                } else {
-                    expected["skills"]
-                        .get(key)
-                        .map_or_else(|| modifier(&skill.ability()), as_i32)
-                };
-                assert_eq!(bonus, stated, "{id} {key}");
-            }
+                    .map_or_else(|| modifier(&skill.ability()), as_i32)
+            };
+            assert_eq!(bonus, stated, "{id} {key}");
         }
     }
 }
