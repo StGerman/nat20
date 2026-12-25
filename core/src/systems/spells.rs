@@ -7,8 +7,9 @@ use crate::{
     components::{
         class::{
             ClassAndSubclass, SpellAccessModel, SpellReplacementModel, SpellcastingProgression,
+            SpellcastingRules,
         },
-        id::{EntityIdentifier, ResourceId, SpellId},
+        id::{ClassId, EntityIdentifier, ResourceId, SpellId},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -121,6 +122,84 @@ pub fn remove_spell(
         })
 }
 
+/// Gives the creature the spell slots of its level as a spellcaster
+fn set_spell_slots(world: &mut World, entity: Entity, class: &ClassId) {
+    let spellcaster_levels = spellcaster_levels(world, entity);
+    let slots_per_level = SPELL_SLOTS_PER_LEVEL.get(&spellcaster_levels).unwrap();
+
+    let resources = systems::helpers::get_component_mut::<ResourceMap>(world, entity);
+    for (level, &num_slots) in slots_per_level.iter().enumerate() {
+        let spellslot_level = level as u8 + 1;
+        resources
+            .add(
+                // TODO: Don't hardcode this?
+                ResourceId::new("nat20_core", "resource.spell_slot"),
+                ResourceBudgetKind::from_amount(
+                    &ResourceAmount::Tiered {
+                        tier: spellslot_level,
+                        amount: num_slots,
+                    },
+                    // TODO: What if it's the subclass which grants the spell slot?
+                    ModifierSource::Class(class.clone()),
+                ),
+                &ResourceMergePolicy {
+                    current_uses: ResourceMergeOperation::Skip,
+                    max_uses: ResourceMergeOperation::Replace,
+                },
+            )
+            .expect("Failed to add spell slot");
+    }
+}
+
+/// Raises how many of the class's spells the creature may know to those of the level, and returns
+/// how many more cantrips and spells that is
+fn raise_spell_caps(
+    spellbook: &mut Spellbook,
+    class_and_subclass: &ClassAndSubclass,
+    spellcasting_rules: &SpellcastingRules,
+    level: u8,
+) -> (usize, usize) {
+    let max_cantrips = spellcasting_rules.cantrips_per_level.get(&level).unwrap();
+    let max_prepared_spells = spellcasting_rules
+        .prepared_spells_per_level
+        .get(&level)
+        .unwrap();
+    let max_learned_spells = if spellcasting_rules.access_model == SpellAccessModel::Learned {
+        max_prepared_spells
+    } else {
+        &0
+    };
+
+    if spellbook.class_state_mut(class_and_subclass).is_none() {
+        spellbook.insert_class_state(
+            class_and_subclass.clone(),
+            ClassSpellcastingState::new(*max_cantrips, *max_learned_spells, *max_prepared_spells),
+        );
+
+        (
+            *max_cantrips,
+            max(*max_prepared_spells, *max_learned_spells),
+        )
+    } else {
+        let class_state = spellbook.class_state_mut(class_and_subclass).unwrap();
+        let new_cantrips = *max_cantrips - class_state.selections.cantrips.max_size();
+        let new_spells = match spellcasting_rules.access_model {
+            SpellAccessModel::EntireClassList => {
+                *max_prepared_spells - class_state.selections.prepared_spells.max_size()
+            }
+            SpellAccessModel::Learned => {
+                *max_learned_spells - class_state.selections.learned_spells.max_size()
+            }
+        };
+        spellbook
+            .class_state_mut(class_and_subclass)
+            .unwrap()
+            .set_caps(*max_cantrips, *max_learned_spells, *max_prepared_spells);
+
+        (new_cantrips, new_spells)
+    }
+}
+
 pub fn update_spellbook(
     world: &mut World,
     entity: Entity,
@@ -129,33 +208,7 @@ pub fn update_spellbook(
 ) -> Vec<LevelUpPrompt> {
     let mut prompts = Vec::new();
 
-    let spellcaster_levels = spellcaster_levels(world, entity);
-    let slots_per_level = SPELL_SLOTS_PER_LEVEL.get(&spellcaster_levels).unwrap();
-
-    {
-        let resources = systems::helpers::get_component_mut::<ResourceMap>(world, entity);
-        for (level, &num_slots) in slots_per_level.iter().enumerate() {
-            let spellslot_level = level as u8 + 1;
-            resources
-                .add(
-                    // TODO: Don't hardcode this?
-                    ResourceId::new("nat20_core", "resource.spell_slot"),
-                    ResourceBudgetKind::from_amount(
-                        &ResourceAmount::Tiered {
-                            tier: spellslot_level,
-                            amount: num_slots,
-                        },
-                        // TODO: What if it's the subclass which grants the spell slot?
-                        ModifierSource::Class(class_and_subclass.class.clone()),
-                    ),
-                    &ResourceMergePolicy {
-                        current_uses: ResourceMergeOperation::Skip,
-                        max_uses: ResourceMergeOperation::Replace,
-                    },
-                )
-                .expect("Failed to add spell slot");
-        }
-    }
+    set_spell_slots(world, entity, &class_and_subclass.class);
 
     {
         let (new_cantrips, new_spells, replacement_model, spellcasting_resource) =
@@ -164,54 +217,8 @@ pub fn update_spellbook(
                 .spellcasting_rules(&class_and_subclass.subclass)
             {
                 let spellbook = systems::helpers::get_component_mut::<Spellbook>(world, entity);
-
-                let max_cantrips = spellcasting_rules.cantrips_per_level.get(&level).unwrap();
-                let max_prepared_spells = spellcasting_rules
-                    .prepared_spells_per_level
-                    .get(&level)
-                    .unwrap();
-                let max_learned_spells =
-                    if spellcasting_rules.access_model == SpellAccessModel::Learned {
-                        max_prepared_spells
-                    } else {
-                        &0
-                    };
-
-                let (new_cantrips, new_spells) = if spellbook
-                    .class_state_mut(&class_and_subclass)
-                    .is_none()
-                {
-                    spellbook.insert_class_state(
-                        class_and_subclass.clone(),
-                        ClassSpellcastingState::new(
-                            *max_cantrips,
-                            *max_learned_spells,
-                            *max_prepared_spells,
-                        ),
-                    );
-
-                    (
-                        *max_cantrips,
-                        max(*max_prepared_spells, *max_learned_spells),
-                    )
-                } else {
-                    let class_state = spellbook.class_state_mut(&class_and_subclass).unwrap();
-                    let new_cantrips = *max_cantrips - class_state.selections.cantrips.max_size();
-                    let new_spells = match spellcasting_rules.access_model {
-                        SpellAccessModel::EntireClassList => {
-                            *max_prepared_spells - class_state.selections.prepared_spells.max_size()
-                        }
-                        SpellAccessModel::Learned => {
-                            *max_learned_spells - class_state.selections.learned_spells.max_size()
-                        }
-                    };
-                    spellbook
-                        .class_state_mut(&class_and_subclass)
-                        .unwrap()
-                        .set_caps(*max_cantrips, *max_learned_spells, *max_prepared_spells);
-
-                    (new_cantrips, new_spells)
-                };
+                let (new_cantrips, new_spells) =
+                    raise_spell_caps(spellbook, &class_and_subclass, spellcasting_rules, level);
 
                 (
                     new_cantrips,

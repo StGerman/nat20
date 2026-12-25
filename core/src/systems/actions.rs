@@ -320,43 +320,7 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if let Some((item, cost)) =
-        systems::item_spells::charges_spent(action_context, action.item_charges)
-        && !systems::charges::can_spend(engine_state, &item, cost)
-    {
-        return Err(ActionUsabilityError::NotEnoughCharges {
-            left: systems::charges::left(engine_state, &item).unwrap_or(0),
-            item,
-        });
-    }
-
-    if let Some(item) = action_context.carried_item()
-        && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
-            || systems::inventory::item_count(
-                &engine_state.world,
-                actor,
-                &systems::inventory::spent_item(item),
-            ) == 0)
-    {
-        return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-    }
-
-    // A worn item's action needs the item in one of the creature's slots
-    if let Some(item) = action_context.worn_item() {
-        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
-        if !<crate::components::items::equipment::slots::EquipmentSlot as strum::IntoEnumIterator>::iter()
-            .any(|slot| loadout.item_in_slot(&slot) == Some(item))
-        {
-            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-        }
-    }
-
-    if action_context.attack.is_some() {
-        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
-        if !loadout.is_valid_context(action_context) {
-            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-        }
-    }
+    items_usable(engine_state, actor, action, action_context)?;
 
     if let Some(spell) = SpellsRegistry::get(&action_id.into()) {
         if spell.has_flag(SpellFlag::Concentration)
@@ -396,6 +360,54 @@ pub fn action_usable(
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
 
+    Ok(())
+}
+
+/// Whether the items the action is used with are there: its charges, the thing carried, worn or
+/// held
+fn items_usable(
+    engine_state: &EngineState,
+    actor: Entity,
+    action: &Action,
+    action_context: &ActionContext,
+) -> Result<(), ActionUsabilityError> {
+    if let Some((item, cost)) =
+        systems::item_spells::charges_spent(action_context, action.item_charges)
+        && !systems::charges::can_spend(engine_state, &item, cost)
+    {
+        return Err(ActionUsabilityError::NotEnoughCharges {
+            left: systems::charges::left(engine_state, &item).unwrap_or(0),
+            item,
+        });
+    }
+
+    if let Some(item) = action_context.carried_item()
+        && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
+            || systems::inventory::item_count(
+                &engine_state.world,
+                actor,
+                &systems::inventory::spent_item(item),
+            ) == 0)
+    {
+        return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+    }
+
+    // A worn item's action needs the item in one of the creature's slots
+    if let Some(item) = action_context.worn_item() {
+        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
+        if !<crate::components::items::equipment::slots::EquipmentSlot as strum::IntoEnumIterator>::iter()
+            .any(|slot| loadout.item_in_slot(&slot) == Some(item))
+        {
+            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+        }
+    }
+
+    if action_context.attack.is_some() {
+        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
+        if !loadout.is_valid_context(action_context) {
+            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+        }
+    }
     Ok(())
 }
 
@@ -473,6 +485,32 @@ fn variant_usable(
     }
 }
 
+/// Why the action can't be aimed at the creature `entity`, whatever its range
+fn refused_target(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    context: &ActionContext,
+    resource_cost: &ResourceAmountMap,
+    entity: Entity,
+) -> Option<String> {
+    systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
+        // A swallowed creature has Total Cover from everything outside its swallower
+        .or_else(|| {
+            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
+        })
+        // A rider's follow-up attack is made only against the creature it hit
+        .or_else(|| {
+            crate::components::effects::attack_rider::refused_follow_up_target(
+                engine_state,
+                actor,
+                context,
+                resource_cost,
+                entity,
+            )
+        })
+}
+
 pub fn action_usable_on_targets(
     engine_state: &EngineState,
     actor: Entity,
@@ -527,21 +565,10 @@ pub fn action_usable_on_targets(
         })
         .collect();
     for entity in targeted {
-        if let Some(reason) =
-            systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
-        {
-            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-        }
-        // A swallowed creature has Total Cover from everything outside its swallower
-        if let Some(reason) =
-            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
-        {
-            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-        }
-        // A rider's follow-up attack is made only against the creature it hit
-        if let Some(reason) = crate::components::effects::attack_rider::refused_follow_up_target(
+        if let Some(reason) = refused_target(
             engine_state,
             actor,
+            action_id,
             context,
             resource_cost,
             entity,
