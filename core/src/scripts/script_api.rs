@@ -26,6 +26,7 @@ use crate::{
             DamageMitigationResult, DamageModifiable, DamageRoll, DamageRollResult,
             MitigationOperation,
         },
+        dice::DiceSet,
         effects::effect::{
             EffectEntiyReference, EffectInstance, EffectInstanceTemplate, EffectLifetime,
             EffectLifetimeTemplate,
@@ -263,6 +264,18 @@ impl UserData for DamageRollResult {
             "add_damage",
             |_, this, (amount, damage_type, source): (String, String, String)| {
                 add_damage_component(this, amount, damage_type, source)
+            },
+        );
+
+        methods.add_method_mut(
+            "reduce",
+            |_, this, (dice, bonus, source): (String, i64, String)| {
+                let dice: DiceSet = dice
+                    .parse()
+                    .map_err(|e| LuaError::RuntimeError(format!("Invalid dice '{dice}': {e:?}")))?;
+                let source = parse_source(&source)?;
+                let amount = dice.roll().total() as i64 + bonus;
+                Ok(this.reduce(amount as i32, source))
             },
         );
 

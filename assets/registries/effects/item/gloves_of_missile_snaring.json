@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.gloves_of_missile_snaring",
+    "kind": "buff",
+    "description": "Gloves of Missile Snaring: a Reaction to take 1d10 plus the Dexterity modifier off the damage of a Ranged or Thrown weapon attack that hits.",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.snare_missile"
+        }
+    ]
+}

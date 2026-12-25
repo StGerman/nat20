@@ -1,0 +1,11 @@
+{
+    "source": "Gloves of Missile Snaring",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.gloves_of_missile_snaring: gloves slot, rarity and `attunement: any`",
+        "If you're hit by an attack roll made with a Ranged or Thrown weapon while wearing these gloves, you can take a Reaction to reduce the damage by 1d10 plus your Dexterity modifier": "nat20_core::action.item.snare_missile, offered by the gloves' effect: a Reaction to the hit's damage roll (script.action.item.snare_missile, ActionContext::is_ranged_attack), taking 1d10 + Dexterity off it (DamageRollResult::reduce, recorded on the roll from the gloves' effect)"
+    },
+    "dropped": {
+        "if you have a free hand": "not checked: core does not ask which hand is free for a reaction",
+        "If you reduce the damage to 0, you can catch the ammunition or weapon if it is small enough for you to hold in that hand": "the Narrator's: arrows are not counted (Stas, 2026-12-24)"
+    }
+}

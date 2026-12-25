@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::action.item.snare_missile",
+    "description": "If you're hit by an attack roll made with a Ranged or Thrown weapon while wearing these gloves, you can take a Reaction to reduce the damage by 1d10 plus your Dexterity modifier if you have a free hand. If you reduce the damage to 0, you can catch the ammunition or weapon if it is small enough for you to hold in that hand.",
+    "summary": "A shot or a thrown weapon hits you: snatch at it and take 1d10 + your Dexterity modifier off its damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gloves of Missile Snaring. Offered by the gloves' effect while worn by a creature attuned to them; the reaction answers the attack's damage roll (script.action.item.snare_missile), as Divine Smite answers its own. A free hand is not checked, and catching what was thrown is the Narrator's (arrows are not counted).",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.item.snare_missile"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.reaction": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.item.snare_missile",
+        "events": [
+            "damage_roll_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 0.5,
+        "perform_time": 0.0
+    }
+}

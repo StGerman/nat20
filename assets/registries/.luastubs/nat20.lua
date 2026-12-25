@@ -42,6 +42,14 @@ function DamageRollResult:clamp_damage_dice_min(min) end
 ---@param source string       -- e.g. "nat20_core::action.spell.hex"
 function DamageRollResult:add_damage(dice, damage_type, source) end
 
+--- Roll `dice`, add `bonus`, and take that much off the damage, from the first component on,
+--- none below 0; each part taken is recorded on its component from `source`
+---@param dice string    -- e.g. "1d10"
+---@param bonus integer  -- e.g. the reactor's Dexterity modifier
+---@param source string  -- e.g. "nat20_core::effect.item.gloves_of_missile_snaring"
+---@return integer -- how much was taken off
+function DamageRollResult:reduce(dice, bonus, source) end
+
 --- Roll the first component's base dice (a weapon's damage dice) again and keep the higher roll
 ---@return boolean -- true if the new roll was kept
 function DamageRollResult:reroll_base_dice_keep_higher() end

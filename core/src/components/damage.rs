@@ -180,6 +180,25 @@ pub struct DamageRollResult {
 }
 
 impl DamageRollResult {
+    /// Takes `amount` off the damage, from the first component on, none below
+    /// 0, each part taken recorded on its component as a negative amount from
+    /// `source` (the Gloves of Missile Snaring: "reduce the damage by 1d10 plus
+    /// your Dexterity modifier"). Returns how much was taken off
+    pub fn reduce(&mut self, amount: i32, source: ModifierSource) -> i32 {
+        let mut left = amount.max(0);
+        for component in &mut self.components {
+            let taken = left.min(component.result.total().max(0));
+            if taken > 0 {
+                component
+                    .result
+                    .add_modifier_result(source.clone(), ModifierKindResult::Flat(-taken));
+                left -= taken;
+            }
+        }
+        self.recalculate_total();
+        amount.max(0) - left
+    }
+
     pub fn recalculate_total(&mut self) {
         self.total = self.components.iter_mut().map(|c| c.result.total()).sum();
     }
