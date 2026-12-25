@@ -1,0 +1,5 @@
+# The longest and the most complex function core may have: CI's `lint` job fails above either.
+# They are nat20-table's two limits (its decision 0160), and there are no exceptions: a function
+# that outgrows one is split, never marked or allowed.
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25
