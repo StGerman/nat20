@@ -11,22 +11,36 @@
 //! changes that cast. A spell it can't change costs nothing more, so a chosen option is never
 //! paid for and lost.
 //!
-//! Built here: Empowered, Extended, Quickened, Subtle and Transmuted Spell. Subtle Spell has no
-//! rule in the engine, which casts no component: the points are spent, and the Narrator tells a
-//! spell cast with no word or gesture. Careful, Distant, Heightened, Seeking and Twinned Spell
-//! wait for ENG-85's second part.
+//! Careful and Heightened Spell name their creatures as they are chosen: the action targets them
+//! and lays a mark on each (`effect.sorcerer.metamagic.careful_spell.protected`,
+//! `effect.sorcerer.metamagic.heightened_spell.target`) until the end of the turn. Seeking Spell
+//! is paid only when a spell attack misses and the d20 is rolled again.
+//!
+//! All ten SRD options are built. Subtle Spell has no rule in the engine, which casts no
+//! component: the points are spent, and the Narrator tells a spell cast with no word or gesture.
+//! Twinned Spell raises the spell's level for its targets only: no SRD spell of levels 0 to 2
+//! that gains a target at a higher level changes anything else with it.
 
-use hecs::Entity;
+use hecs::{Entity, World};
+use uom::si::length::foot;
 
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::action::{
-            Action, ActionContext, ActionKind, ActionPayloadComponent, ActionPhaseSpec,
+        actions::{
+            action::{
+                Action, ActionCondition, ActionContext, ActionKind, ActionPayloadComponent,
+                ActionPhaseSpec,
+            },
+            targeting::{TargetingContext, TargetingKind, TargetingRange},
         },
+        d20::{AdvantageType, D20Check, D20CheckKind, D20CheckOutcome, D20CheckResult},
         damage::{DamageRoll, DamageRollResult, DamageType},
         dice::{DiceSet, DiceSetResult},
-        effects::effect::{EffectLifetime, EffectLifetimeTemplate},
+        effects::{
+            effect::{EffectInstanceId, EffectLifetime, EffectLifetimeTemplate},
+            effect_manager::EffectManager,
+        },
         id::{ActionId, EffectId, ResourceId, SpellId},
         modifier::{ModifierKindResult, ModifierSource},
         resource::{ResourceAmount, ResourceAmountMap},
@@ -62,6 +76,26 @@ pub enum Metamagic {
     /// 1 Sorcery Point to change that damage type to one of the other listed types: Acid, Cold,
     /// Fire, Lightning, Poison, Thunder."
     Transmuted(DamageType),
+    /// "When you cast a spell that forces other creatures to make a saving throw, you can
+    /// protect some of those creatures ... Choose a number of those creatures up to your Charisma
+    /// modifier (minimum of one). A chosen creature automatically succeeds on its saving throw,
+    /// and it takes no damage if it would normally take half damage on a successful save."
+    Careful,
+    /// "When you cast a spell that has a range of at least 5 feet, you can spend 1 Sorcery Point
+    /// to double the spell's range. Or when you cast a spell that has a range of Touch, you can
+    /// spend 1 Sorcery Point to make the spell's range 30 feet."
+    Distant,
+    /// "When you cast a spell that forces a creature to make a saving throw, you can spend 2
+    /// Sorcery Points to give one target of the spell Disadvantage on saves against the spell."
+    Heightened,
+    /// "If you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll
+    /// the d20, and you must use the new roll. You can use Seeking Spell even if you've already
+    /// used a different Metamagic option during the casting of the spell."
+    Seeking,
+    /// "When you cast a spell, such as Charm Person, that can be cast with a higher-level spell
+    /// slot to target an additional creature, you can spend 1 Sorcery Point to increase the
+    /// spell's effective level by 1."
+    Twinned,
 }
 
 /// The damage types Transmuted Spell changes between
@@ -102,6 +136,11 @@ pub fn extended_concentration() -> EffectId {
 const LEVELED_SPELL: &str = "metamagic.leveled_spell";
 const QUICKENED_SPELL: &str = "metamagic.quickened_spell";
 
+/// Touch, in feet: the engine writes it as a range of 5 feet
+const TOUCH_FEET: f32 = 5.0;
+/// "make the spell's range 30 feet"
+const DISTANT_TOUCH_FEET: f32 = 30.0;
+
 /// "A spell with a duration of 1 minute or longer"
 const EXTENDED_FROM: f32 = 60.0;
 /// "to a maximum duration of 24 hours"
@@ -115,6 +154,11 @@ impl Metamagic {
             Metamagic::Quickened => "quickened_spell",
             Metamagic::Subtle => "subtle_spell",
             Metamagic::Transmuted(_) => "transmuted_spell",
+            Metamagic::Careful => "careful_spell",
+            Metamagic::Distant => "distant_spell",
+            Metamagic::Heightened => "heightened_spell",
+            Metamagic::Seeking => "seeking_spell",
+            Metamagic::Twinned => "twinned_spell",
         }
     }
 
@@ -132,17 +176,37 @@ impl Metamagic {
         }
     }
 
+    /// The option itself, as the Sorcerer knows it: the source of what it does to a roll
+    pub fn feature(&self) -> EffectId {
+        EffectId::new("nat20_core", format!("{PREFIX}{}", self.word()))
+    }
+
     /// Sorcery Points
     pub fn cost(&self) -> u8 {
         match self {
-            Metamagic::Quickened => 2,
+            Metamagic::Quickened | Metamagic::Heightened => 2,
             _ => 1,
         }
     }
 
-    /// "unless otherwise noted": Empowered Spell goes with any other option
+    /// "unless otherwise noted": Empowered and Seeking Spell go with any other option
     fn joins_another(&self) -> bool {
-        matches!(self, Metamagic::Empowered)
+        matches!(self, Metamagic::Empowered | Metamagic::Seeking)
+    }
+
+    /// Paid as the spell is cast; Seeking Spell only when the attack misses
+    fn paid_at_cast(&self) -> bool {
+        !matches!(self, Metamagic::Seeking)
+    }
+
+    /// The mark the option's action lays on the creatures it names
+    fn mark(&self) -> Option<EffectId> {
+        let mark = match self {
+            Metamagic::Careful => "careful_spell.protected",
+            Metamagic::Heightened => "heightened_spell.target",
+            _ => return None,
+        };
+        Some(EffectId::new("nat20_core", format!("{PREFIX}{mark}")))
     }
 
     fn from_effect(effect_id: &EffectId) -> Option<Metamagic> {
@@ -152,6 +216,11 @@ impl Metamagic {
             "extended_spell.next_spell" => Metamagic::Extended,
             "quickened_spell.next_spell" => Metamagic::Quickened,
             "subtle_spell.next_spell" => Metamagic::Subtle,
+            "careful_spell.next_spell" => Metamagic::Careful,
+            "distant_spell.next_spell" => Metamagic::Distant,
+            "heightened_spell.next_spell" => Metamagic::Heightened,
+            "seeking_spell.next_spell" => Metamagic::Seeking,
+            "twinned_spell.next_spell" => Metamagic::Twinned,
             _ => {
                 let damage_type = rest.strip_prefix("transmuted_spell.")?;
                 Metamagic::Transmuted(
@@ -173,6 +242,11 @@ impl Metamagic {
             "quickened_spell" => Metamagic::Quickened,
             "subtle_spell" => Metamagic::Subtle,
             "transmuted_spell" => Metamagic::Transmuted(DamageType::Fire),
+            "careful_spell" => Metamagic::Careful,
+            "distant_spell" => Metamagic::Distant,
+            "heightened_spell" => Metamagic::Heightened,
+            "seeking_spell" => Metamagic::Seeking,
+            "twinned_spell" => Metamagic::Twinned,
             _ => return None,
         };
         Some(option)
@@ -185,7 +259,11 @@ impl Metamagic {
 
 /// The options a creature has chosen for its next spell
 pub fn chosen(engine_state: &EngineState, entity: Entity) -> Vec<Metamagic> {
-    systems::effects::effects(&engine_state.world, entity)
+    chosen_in(&engine_state.world, entity)
+}
+
+fn chosen_in(world: &World, entity: Entity) -> Vec<Metamagic> {
+    systems::effects::effects(world, entity)
         .iter()
         .filter_map(|(_, instance)| Metamagic::from_effect(&instance.effect_id))
         .collect()
@@ -201,6 +279,10 @@ pub struct MetamagicCast {
 fn cast(engine_state: &EngineState, entity: Entity) -> Option<hecs::Ref<'_, MetamagicCast>> {
     engine_state.world.get::<&MetamagicCast>(entity).ok()
 }
+
+/// The creatures a Heightened Spell was cast against keep its Disadvantage on their saves
+/// against what it laid on them (a repeat save at the end of a turn), while it lasts
+pub struct HeightenedAgainst(pub Vec<EffectInstanceId>);
 
 /// Every phase of an action, its variants' too
 fn every_phase(action: &Action) -> Vec<&ActionPhaseSpec> {
@@ -218,7 +300,7 @@ fn every_phase(action: &Action) -> Vec<&ActionPhaseSpec> {
 
 /// The damage types the spell deals, by what its damage rolls would be for this caster
 fn damage_types(
-    engine_state: &EngineState,
+    world: &World,
     entity: Entity,
     action: &Action,
     context: &ActionContext,
@@ -227,7 +309,7 @@ fn damage_types(
     for phase in every_phase(action) {
         for component in phase.payload.components() {
             if let ActionPayloadComponent::Damage { damage, .. } = component {
-                for part in damage(&engine_state.world, entity, context).components {
+                for part in damage(world, entity, context).components {
                     if !types.contains(&part.damage_type) {
                         types.push(part.damage_type);
                     }
@@ -255,13 +337,53 @@ fn lasts_a_minute(action: &Action) -> bool {
     })
 }
 
-/// Whether the option can change this cast of a spell
-fn changes(
-    engine_state: &EngineState,
+/// The spell's phases have a condition of this kind
+fn has_condition(action: &Action, saving_throw: bool) -> bool {
+    every_phase(action)
+        .iter()
+        .any(|phase| match phase.condition {
+            ActionCondition::SavingThrow(_) => saving_throw,
+            ActionCondition::AttackRoll(_) => !saving_throw,
+            _ => false,
+        })
+}
+
+/// "a range of at least 5 feet", Touch among them
+fn has_range(targeting: &TargetingContext) -> bool {
+    targeting.kind.check_range() && targeting.range.max().get::<foot>() >= TOUCH_FEET - 0.01
+}
+
+/// The spell's targeting with its level raised by one
+fn raised(
+    world: &World,
     entity: Entity,
-    option: &Metamagic,
+    action: &Action,
     context: &ActionContext,
-) -> bool {
+) -> Option<TargetingContext> {
+    let mut up = context.clone();
+    let spell = up.spell.as_mut()?;
+    if spell.level == 0 {
+        return None;
+    }
+    spell.level += 1;
+    Some(action.targeting()(world, entity, &up))
+}
+
+/// How many creatures the spell targets. Darts and rays that may strike one creature twice
+/// (Magic Missile, Scorching Ray) are no "additional creature"
+fn max_targets(targeting: &TargetingContext) -> Option<usize> {
+    match targeting.kind {
+        TargetingKind::Multiple {
+            max_targets,
+            allow_duplicates: false,
+        } => Some(max_targets),
+        TargetingKind::Single => Some(1),
+        _ => None,
+    }
+}
+
+/// Whether the option can change this cast of a spell
+fn changes(world: &World, entity: Entity, option: &Metamagic, context: &ActionContext) -> bool {
     let Some(spell) = context
         .spell
         .as_ref()
@@ -271,14 +393,63 @@ fn changes(
     };
     let action = spell.action();
     match option {
-        Metamagic::Empowered => !damage_types(engine_state, entity, action, context).is_empty(),
+        Metamagic::Empowered => !damage_types(world, entity, action, context).is_empty(),
         Metamagic::Extended => lasts_a_minute(action),
         // "a casting time of an action": the spell's own cost, before any option changed it
         Metamagic::Quickened => action.resource_cost().contains_key(&action_resource()),
         Metamagic::Subtle => true,
-        Metamagic::Transmuted(to) => damage_types(engine_state, entity, action, context)
+        Metamagic::Transmuted(to) => damage_types(world, entity, action, context)
             .iter()
             .any(|t| TRANSMUTED_TYPES.contains(t) && t != to),
+        Metamagic::Careful | Metamagic::Heightened => has_condition(action, true),
+        Metamagic::Seeking => has_condition(action, false),
+        Metamagic::Distant => has_range(&action.targeting()(world, entity, context)),
+        Metamagic::Twinned => {
+            let now = max_targets(&action.targeting()(world, entity, context));
+            let up = raised(world, entity, action, context)
+                .as_ref()
+                .and_then(max_targets);
+            matches!((now, up), (Some(now), Some(up)) if up > now)
+        }
+    }
+}
+
+/// Whether the option changes this cast: bound to it once it began, chosen for it before
+fn applies(world: &World, entity: Entity, option: &Metamagic, context: &ActionContext) -> bool {
+    let Some(spell) = &context.spell else {
+        return false;
+    };
+    if let Ok(cast) = world.get::<&MetamagicCast>(entity)
+        && cast.spell == spell.id
+    {
+        return cast.options.contains(option);
+    }
+    chosen_in(world, entity).contains(option) && changes(world, entity, option, context)
+}
+
+/// Twinned Spell's targets and Distant Spell's range, wherever a spell's targeting is read
+/// (`systems::actions::targeting_context`)
+pub fn targeting(
+    world: &World,
+    entity: Entity,
+    action: &Action,
+    context: &ActionContext,
+    targeting: &mut TargetingContext,
+) {
+    if context.spell.is_none() {
+        return;
+    }
+    if applies(world, entity, &Metamagic::Twinned, context)
+        && let Some(up) = raised(world, entity, action, context)
+    {
+        targeting.kind = up.kind;
+    }
+    if applies(world, entity, &Metamagic::Distant, context) && has_range(targeting) {
+        targeting.range = if targeting.range.max().get::<foot>() < TOUCH_FEET + 0.01 {
+            TargetingRange::new::<foot>(DISTANT_TOUCH_FEET)
+        } else {
+            targeting.range.times(2)
+        };
     }
 }
 
@@ -299,7 +470,7 @@ pub fn resource_cost(
     }
     let mut points = 0;
     for option in &options {
-        if !changes(engine_state, entity, option, context) {
+        if !option.paid_at_cast() || !changes(&engine_state.world, entity, option, context) {
             continue;
         }
         points += option.cost();
@@ -375,7 +546,7 @@ pub fn begin_cast(engine_state: &mut EngineState, action: &ActionData) {
 
     let options: Vec<Metamagic> = chosen(engine_state, actor)
         .into_iter()
-        .filter(|option| changes(engine_state, actor, option, &action.context))
+        .filter(|option| changes(&engine_state.world, actor, option, &action.context))
         .collect();
     if options.is_empty() {
         return;
@@ -389,7 +560,7 @@ pub fn begin_cast(engine_state: &mut EngineState, action: &ActionData) {
     let _ = engine_state.world.insert_one(
         actor,
         MetamagicCast {
-            instance: action.instance_id.clone(),
+            instance: action.instance_id,
             spell: spell.id.clone(),
             options,
         },
@@ -402,6 +573,17 @@ pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
     let Ok(cast) = engine_state.world.remove_one::<MetamagicCast>(entity) else {
         return;
     };
+    if cast.options.contains(&Metamagic::Heightened) {
+        heighten(engine_state, entity, &cast.spell);
+    }
+    // The creatures named for this cast are named for it alone
+    for option in &cast.options {
+        if let Some(mark) = option.mark() {
+            for (target, id) in marked_by(engine_state, entity, &mark) {
+                systems::effects::remove_effect(engine_state, target, &id);
+            }
+        }
+    }
     let concentrating = systems::helpers::get_component::<Spellbook>(&engine_state.world, entity)
         .concentration_tracker()
         .is_concentrating();
@@ -416,6 +598,60 @@ pub fn after_action(engine_state: &mut EngineState, entity: Entity) {
             &ModifierSource::Effect(Metamagic::Extended.effect()),
             None,
         );
+    }
+}
+
+/// The creatures `caster`'s option marked, with the instances of the marks
+fn marked_by(
+    engine_state: &EngineState,
+    caster: Entity,
+    mark: &EffectId,
+) -> Vec<(Entity, EffectInstanceId)> {
+    let mut marked = Vec::new();
+    for (entity, effects) in engine_state
+        .world
+        .query::<(Entity, &EffectManager)>()
+        .iter()
+    {
+        for (id, instance) in effects.iter() {
+            if instance.effect_id == *mark && instance.applier(&engine_state.world) == Some(caster)
+            {
+                marked.push((entity, *id));
+            }
+        }
+    }
+    marked
+}
+
+/// Heightened Spell, once the cast is over: what the spell laid on each creature it named keeps
+/// the Disadvantage on the saves against it
+fn heighten(engine_state: &mut EngineState, caster: Entity, spell: &SpellId) {
+    let Some(source) =
+        SpellsRegistry::get(spell).map(|spell| ModifierSource::Action(spell.action().id().clone()))
+    else {
+        return;
+    };
+    let Some(mark) = Metamagic::Heightened.mark() else {
+        return;
+    };
+    for (target, _) in marked_by(engine_state, caster, &mark) {
+        let laid: Vec<EffectInstanceId> = systems::effects::effects(&engine_state.world, target)
+            .iter()
+            .filter(|(_, instance)| {
+                instance.source == source && instance.applier(&engine_state.world) == Some(caster)
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        if laid.is_empty() {
+            continue;
+        }
+        if let Ok(mut against) = engine_state.world.get::<&mut HeightenedAgainst>(target) {
+            against.0.extend(laid);
+            continue;
+        }
+        let _ = engine_state
+            .world
+            .insert_one(target, HeightenedAgainst(laid));
     }
 }
 
@@ -527,4 +763,121 @@ pub fn effect_lifetime(engine_state: &EngineState, applier: Entity, lifetime: &m
         *duration = TimeDuration::from_seconds((duration.as_seconds() * 2.0).min(EXTENDED_UP_TO));
         *remaining = *duration;
     }
+}
+
+/// The creature that marked `entity` for an option it cast with this spell
+fn marked_for(
+    engine_state: &EngineState,
+    entity: Entity,
+    option: &Metamagic,
+    spell: &SpellId,
+) -> bool {
+    let Some(mark) = option.mark() else {
+        return false;
+    };
+    systems::effects::effects(&engine_state.world, entity)
+        .iter()
+        .filter(|(_, instance)| instance.effect_id == mark)
+        .filter_map(|(_, instance)| instance.applier(&engine_state.world))
+        .any(|caster| {
+            cast(engine_state, caster)
+                .is_some_and(|cast| cast.spell == *spell && cast.options.contains(option))
+        })
+}
+
+/// Careful and Heightened Spell on a creature's saving throw against the spell: one it names
+/// succeeds without a roll, or rolls with Disadvantage (`systems::d20`)
+pub fn apply_to_save(engine_state: &EngineState, entity: Entity, check: &mut D20Check) {
+    if !matches!(check.kind(), D20CheckKind::SavingThrow(_)) {
+        return;
+    }
+    let Some(action) = check.action().cloned() else {
+        return;
+    };
+    let spell: SpellId = action.into();
+    if SpellsRegistry::get(&spell).is_none() {
+        return;
+    }
+    if marked_for(engine_state, entity, &Metamagic::Careful, &spell) {
+        check.set_forced_outcome(
+            ModifierSource::Effect(Metamagic::Careful.feature()),
+            D20CheckOutcome::Success,
+        );
+        return;
+    }
+    let heightened = marked_for(engine_state, entity, &Metamagic::Heightened, &spell)
+        || engine_state
+            .world
+            .get::<&HeightenedAgainst>(entity)
+            .is_ok_and(|against| {
+                let effects = systems::effects::effects(&engine_state.world, entity);
+                against.0.iter().any(|id| {
+                    effects
+                        .get(id)
+                        .is_some_and(|instance| check.guards().contains(&instance.effect_id))
+                })
+            });
+    if heightened {
+        check.advantage_tracker_mut().add(
+            AdvantageType::Disadvantage,
+            ModifierSource::Effect(Metamagic::Heightened.feature()),
+        );
+    }
+}
+
+/// Careful Spell: a creature it names takes no damage where a successful save would halve it
+/// (`components::actions::execution`)
+pub fn careful_spares(engine_state: &EngineState, action: &ActionData, target: Entity) -> bool {
+    let Some(cast) = bound(engine_state, action) else {
+        return false;
+    };
+    cast.options.contains(&Metamagic::Careful)
+        && marked_for(engine_state, target, &Metamagic::Careful, &cast.spell)
+}
+
+/// Seeking Spell, once a spell's attack roll misses: the Sorcery Point is spent and the d20 is
+/// rolled again, and the new roll stands. Once in a casting (`systems::d20`)
+pub fn seek(
+    engine_state: &mut EngineState,
+    attacker: Entity,
+    result: &mut D20CheckResult,
+    armor_class: i32,
+) {
+    if result.is_success_vs(armor_class) {
+        return;
+    }
+    let Some(spell) = result.check.action().cloned().map(SpellId::from) else {
+        return;
+    };
+    let seeking = cast(engine_state, attacker)
+        .is_some_and(|cast| cast.spell == spell && cast.options.contains(&Metamagic::Seeking));
+    if !seeking {
+        return;
+    }
+    let mut cost = ResourceAmountMap::new();
+    cost.insert(
+        sorcery_points(),
+        ResourceAmount::Flat(Metamagic::Seeking.cost()),
+    );
+    if systems::resources::spend(&mut engine_state.world, attacker, &cost).is_err() {
+        return;
+    }
+    if let Ok(mut cast) = engine_state.world.get::<&mut MetamagicCast>(attacker) {
+        cast.options.retain(|option| *option != Metamagic::Seeking);
+    }
+    let mut new = result.reroll();
+    systems::effects::effects(&engine_state.world, attacker).post_d20_check(
+        engine_state,
+        attacker,
+        &mut new,
+    );
+    // The die thrown before stays on the record
+    new.rerolled = result
+        .rerolled
+        .iter()
+        .chain(result.rolls.iter())
+        .copied()
+        .chain(new.rerolled.iter().copied())
+        .collect();
+    *result = new;
 }

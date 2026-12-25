@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.metamagic.distant_spell",
+    "description": "When you cast a spell that has a range of at least 5 feet, you can spend 1 Sorcery Point to double the spell's range. Or when you cast a spell that has a range of Touch, you can spend 1 Sorcery Point to make the spell's range 30 feet.",
+    "_comment": "A Metamagic option (SRD 5.2.1, Sorcerer level 2), written as a feat with no kind so that only the Sorcerer's Metamagic choice offers it. It gives the action that chooses Distant Spell for the next spell; core's systems/metamagic.rs makes the rule.",
+    "effects": [
+        "nat20_core::effect.sorcerer.metamagic.distant_spell"
+    ]
+}

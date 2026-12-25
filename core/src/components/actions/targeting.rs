@@ -907,6 +907,14 @@ impl TargetingRange {
         Length::new::<meter>(mm as f32 / 1000.0)
     }
 
+    /// The range `factor` times as far, e.g. Distant Spell's double
+    pub fn times(&self, factor: u32) -> Self {
+        TargetingRange {
+            normal: self.normal * factor,
+            max: self.max * factor,
+        }
+    }
+
     pub fn is_melee(&self) -> bool {
         // TODO: Not the most elegant way to check for melee range
         self.max <= MELEE_RANGE_REACH.max

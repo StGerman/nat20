@@ -192,6 +192,7 @@ fn check_no_event_escaping(
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
     systems::sleep::apply_to_check(engine_state, entity, &mut check);
+    systems::metamagic::apply_to_save(engine_state, entity, &mut check);
     if let Some(grappler) = escaping {
         systems::grapple::apply_to_escape_check(engine_state, entity, grappler, &mut check);
     }
@@ -317,6 +318,12 @@ pub fn check_attack(
     );
 
     let armor_class = systems::loadout::armor_class(engine_state, target);
+    systems::metamagic::seek(
+        engine_state,
+        attacker,
+        &mut result,
+        crate::components::modifier::FlatModifiable::total(&armor_class),
+    );
 
     Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, attacker),

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.twinned_spell.next_spell",
+    "kind": "buff",
+    "description": "Your next spell this turn that would take one more creature at a higher level costs 1 Sorcery Point more and takes one more creature.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds its points to the spell it can change and changes that cast."
+}

@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.careful_spell.protected",
+    "kind": "buff",
+    "description": "A Sorcerer's Careful Spell protects you from the next spell they cast this turn: you succeed on its saving throw, and take no damage a success would halve.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this mark, laid by the Sorcerer's option, on a save against the spell the option is cast with."
+}

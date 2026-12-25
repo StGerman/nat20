@@ -1,0 +1,40 @@
+{
+    "id": "nat20_core::action.sorcerer.metamagic.twinned_spell",
+    "description": "When you cast a spell, such as Charm Person, that can be cast with a higher-level spell slot to target an additional creature, you can spend 1 Sorcery Point to increase the spell's effective level by 1.",
+    "summary": "Your next spell this turn that would take one more creature at a higher level costs 1 more Sorcery Point and takes one more creature.",
+    "_comment": "Chosen before the cast and paid at it: the action costs nothing and lays its option on the Sorcerer until the end of the turn, and the next spell it can change costs its Sorcery Points more and takes it (systems/metamagic.rs). A spell it can't change costs nothing more. The spell's level is raised by one for its targets only.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.sorcerer.metamagic.twinned_spell.next_spell",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

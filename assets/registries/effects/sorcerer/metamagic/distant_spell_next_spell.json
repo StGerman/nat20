@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.distant_spell.next_spell",
+    "kind": "buff",
+    "description": "Your next spell this turn with a range costs 1 Sorcery Point more and reaches twice as far, or 30 feet if cast by touch.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this effect, adds its points to the spell it can change and changes that cast."
+}

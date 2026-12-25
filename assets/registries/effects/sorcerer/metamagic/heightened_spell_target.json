@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.sorcerer.metamagic.heightened_spell.target",
+    "kind": "debuff",
+    "description": "A Sorcerer's Heightened Spell turns their next spell this turn against you: you have Disadvantage on your saves against it.",
+    "_comment": "No rule here: core's systems/metamagic.rs reads this mark, laid by the Sorcerer's option, on a save against the spell the option is cast with."
+}

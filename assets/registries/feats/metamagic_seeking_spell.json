@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.metamagic.seeking_spell",
+    "description": "If you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll the d20, and you must use the new roll. You can use Seeking Spell even if you've already used a different Metamagic option during the casting of the spell.",
+    "_comment": "A Metamagic option (SRD 5.2.1, Sorcerer level 2), written as a feat with no kind so that only the Sorcerer's Metamagic choice offers it. It gives the action that chooses Seeking Spell for the next spell; core's systems/metamagic.rs makes the rule.",
+    "effects": [
+        "nat20_core::effect.sorcerer.metamagic.seeking_spell"
+    ]
+}

@@ -133,6 +133,18 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
                 },
             ) as Arc<VariableFunction>,
         );
+        // "(minimum of one)", e.g. `charisma.modifier_min_1` for Careful Spell's creatures
+        map.insert(
+            format!("{}.modifier_min_1", ability.to_string().to_lowercase()),
+            Arc::new(
+                move |world: &World, entity: Entity, _context: &ActionContext| {
+                    systems::helpers::get_component::<AbilityScoreMap>(world, entity)
+                        .ability_modifier(&ability)
+                        .total()
+                        .max(1)
+                },
+            ) as Arc<VariableFunction>,
+        );
     }
 
     map
