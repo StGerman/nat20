@@ -1,0 +1,11 @@
+{
+    "source": "Lantern (standard)",
+    "carried": {
+        "Lantern (standard)": "item.lantern, 5 SP, 1 lb",
+        "A lantern can burn for 6 hours on a pint flask of oil": "action.item.light_lantern burns one item.oil (`uses_up`) and lights for 6 hours",
+        "Casts bright light in a 15-foot radius and dim light for an additional 30 feet": "effect.light.lantern, `bright_feet: 15`, `dim_feet: 30`"
+    },
+    "dropped": {
+        "(no time to light stated)": "a Bonus Action, as every lantern core holds"
+    }
+}

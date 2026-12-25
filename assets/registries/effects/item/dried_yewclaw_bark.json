@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.dried_yewclaw_bark",
+    "kind": "buff",
+    "description": "Dried Yewclaw Bark: add 1d4 to Intelligence saving throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Dried Yewclaw Bark. A second one eaten restarts the hour; it doesn't stack.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "saving_throw": "intelligence +1d4"
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Paint pot.",
+    "id": "nat20_core::item.paint_pot",
+    "name": "Paint Pot",
+    "description": "A small clay pot of one colour of paint, enough for about 50 square feet.",
+    "weight": "4 oz",
+    "value": "1 GP",
+    "rarity": "common"
+}

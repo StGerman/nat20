@@ -1,0 +1,468 @@
+{
+    "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Equipment chapter (a5e_srd_5.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
+    "_comment": "Names, costs and weights only, read from the chapter's tables by hand for nat20-table DAT-12's batch A (ITM-16). `id` is core's item. Spellbook is in the batch but SRD 5.2.1 has it too, so it is core's SRD item.spellbook and no row here.",
+    "gear": [
+        {
+            "name": "Adderwort roots",
+            "table": "Medicinals",
+            "cost": "10 GP",
+            "weight": "0 lb",
+            "id": "adderwort_roots"
+        },
+        {
+            "name": "Dried yewclaw bark",
+            "table": "Medicinals",
+            "cost": "5 GP",
+            "weight": "0 lb",
+            "id": "dried_yewclaw_bark"
+        },
+        {
+            "name": "Fairy cap",
+            "table": "Medicinals",
+            "cost": "5 GP",
+            "weight": "0 lb",
+            "id": "fairy_cap"
+        },
+        {
+            "name": "Ironwood acorn",
+            "table": "Medicinals",
+            "cost": "5 GP",
+            "weight": "0 lb",
+            "id": "ironwood_acorn"
+        },
+        {
+            "name": "Pressed spiderbulb",
+            "table": "Medicinals",
+            "cost": "10 GP",
+            "weight": "0 lb",
+            "id": "pressed_spiderbulb"
+        },
+        {
+            "name": "Sycamore petal poultice",
+            "table": "Medicinals",
+            "cost": "10 GP",
+            "weight": "0 lb",
+            "id": "sycamore_petal_poultice"
+        },
+        {
+            "name": "Lantern (standard)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 SP",
+            "weight": "1 lb",
+            "id": "lantern"
+        },
+        {
+            "name": "Casaba",
+            "table": "Musical Instruments",
+            "cost": "2 GP",
+            "weight": "8 oz",
+            "id": "casaba"
+        },
+        {
+            "name": "Castanet",
+            "table": "Musical Instruments",
+            "cost": "2 GP",
+            "weight": "8 oz",
+            "id": "castanet"
+        },
+        {
+            "name": "Harp",
+            "table": "Musical Instruments",
+            "cost": "35 GP",
+            "weight": "25 lb",
+            "id": "harp"
+        },
+        {
+            "name": "Maraca",
+            "table": "Musical Instruments",
+            "cost": "1 GP",
+            "weight": "8 oz",
+            "id": "maraca"
+        },
+        {
+            "name": "Ocarina",
+            "table": "Musical Instruments",
+            "cost": "3 GP",
+            "weight": "1 lb",
+            "id": "ocarina"
+        },
+        {
+            "name": "Trombone",
+            "table": "Musical Instruments",
+            "cost": "15 GP",
+            "weight": "4 lb",
+            "id": "trombone"
+        },
+        {
+            "name": "Violin",
+            "table": "Musical Instruments",
+            "cost": "25 GP",
+            "weight": "1 lb",
+            "id": "violin"
+        },
+        {
+            "name": "Censer",
+            "table": "Spellcasting Foci",
+            "cost": "15 GP",
+            "weight": "2 lb",
+            "id": "holy_symbol_censer"
+        },
+        {
+            "name": "Totem",
+            "table": "Spellcasting Foci",
+            "cost": "1 GP",
+            "weight": "0 lb",
+            "id": "druidic_focus_totem"
+        },
+        {
+            "name": "Grimoire",
+            "table": "Spellcasting Foci",
+            "cost": "25 GP",
+            "weight": "5 lb",
+            "id": "arcane_focus_grimoire"
+        },
+        {
+            "name": "Wonder",
+            "table": "Spellcasting Foci",
+            "cost": "30 GP",
+            "weight": "0 lb",
+            "id": "wonder"
+        },
+        {
+            "name": "Focus Tattoo",
+            "table": "Spellcasting Foci",
+            "cost": "75 GP",
+            "weight": "0 lb",
+            "id": "focus_tattoo"
+        },
+        {
+            "name": "Bandage",
+            "table": "Medicinals",
+            "cost": "1 SP",
+            "weight": "0 lb",
+            "id": "bandage"
+        },
+        {
+            "name": "Jar of leeches (5 uses)",
+            "table": "Medicinals",
+            "cost": "25 GP",
+            "weight": "1 lb",
+            "id": "jar_of_leeches"
+        },
+        {
+            "name": "Laudanum",
+            "table": "Medicinals",
+            "cost": "35 GP",
+            "weight": "4 oz",
+            "id": "laudanum"
+        },
+        {
+            "name": "Lavender paste (5 uses)",
+            "table": "Medicinals",
+            "cost": "10 GP",
+            "weight": "8 oz",
+            "id": "lavender_paste"
+        },
+        {
+            "name": "Cold weather gear",
+            "table": "Survival Gear",
+            "cost": "15 GP",
+            "weight": "12 lb",
+            "id": "cold_weather_gear"
+        },
+        {
+            "name": "Marshland gear",
+            "table": "Survival Gear",
+            "cost": "10 GP",
+            "weight": "6 lb",
+            "id": "marshland_gear"
+        },
+        {
+            "name": "Mosquito netting",
+            "table": "Survival Gear",
+            "cost": "2 GP",
+            "weight": "8 oz",
+            "id": "mosquito_netting"
+        },
+        {
+            "name": "Compass",
+            "table": "Survival Gear",
+            "cost": "60 GP",
+            "weight": "8 oz",
+            "id": "compass"
+        },
+        {
+            "name": "Fishing trap",
+            "table": "Survival Gear",
+            "cost": "5 GP",
+            "weight": "10 lb",
+            "id": "fishing_trap"
+        },
+        {
+            "name": "Hunting snare",
+            "table": "Survival Gear",
+            "cost": "5 GP",
+            "weight": "5 lb",
+            "id": "hunting_snare"
+        },
+        {
+            "name": "Prosthetic (arm/hand)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "125 GP",
+            "weight": "4 lb",
+            "id": "prosthetic_arm"
+        },
+        {
+            "name": "Prosthetic (leg/foot)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "75 GP",
+            "weight": "8 lb",
+            "id": "prosthetic_leg"
+        },
+        {
+            "name": "Wheelchair",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "100 GP",
+            "weight": "25 lb",
+            "id": "wheelchair"
+        },
+        {
+            "name": "Saddlebags",
+            "table": "Mounts and Vehicles",
+            "cost": "4 GP",
+            "weight": "8 lb",
+            "id": "saddlebags"
+        },
+        {
+            "name": "Eyepatch",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 SP",
+            "weight": "0 lb",
+            "id": "eyepatch"
+        },
+        {
+            "name": "Paint pot",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 GP",
+            "weight": "4 oz",
+            "id": "paint_pot"
+        },
+        {
+            "name": "Rope, silk (50 feet)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "10 GP",
+            "weight": "5 lb",
+            "id": "silk_rope"
+        },
+        {
+            "name": "Sewing kit",
+            "table": "Miscellaneous Tools",
+            "cost": "2 GP",
+            "weight": "1 lb",
+            "id": "sewing_kit"
+        },
+        {
+            "name": "Travel Enclosure (Tiny)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "10 GP",
+            "weight": "2 lb",
+            "id": "travel_enclosure_tiny"
+        },
+        {
+            "name": "Travel Enclosure (Small)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "35 GP",
+            "weight": "15 lb",
+            "id": "travel_enclosure_small"
+        },
+        {
+            "name": "Hammer",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 GP",
+            "weight": "3 lb",
+            "id": "hammer"
+        },
+        {
+            "name": "Sledgehammer",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 GP",
+            "weight": "10 lb",
+            "id": "sledgehammer"
+        },
+        {
+            "name": "Pick, miner's",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 GP",
+            "weight": "10 lb",
+            "id": "miners_pick"
+        },
+        {
+            "name": "Piton",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 CP",
+            "weight": "4 oz",
+            "id": "piton"
+        },
+        {
+            "name": "Clothes (common)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 SP",
+            "weight": "3 lb",
+            "id": "common_clothes"
+        },
+        {
+            "name": "Vestments",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 GP",
+            "weight": "4 lb",
+            "id": "vestments"
+        },
+        {
+            "name": "Fishing Tackle",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 GP",
+            "weight": "4 lb",
+            "id": "fishing_tackle"
+        },
+        {
+            "name": "Abacus",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 GP",
+            "weight": "2 lb",
+            "id": "abacus"
+        },
+        {
+            "name": "Chalk (1 piece)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 CP",
+            "weight": "0 lb",
+            "id": "chalk"
+        },
+        {
+            "name": "Hourglass",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "25 GP",
+            "weight": "1 lb",
+            "id": "hourglass"
+        },
+        {
+            "name": "Incense (block)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 GP",
+            "weight": "8 oz",
+            "id": "incense"
+        },
+        {
+            "name": "Merchant's scale",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 GP",
+            "weight": "3 lb",
+            "id": "merchants_scale"
+        },
+        {
+            "name": "Mess tin",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 SP",
+            "weight": "1 lb",
+            "id": "mess_tin"
+        },
+        {
+            "name": "Sand bag",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "2 CP",
+            "weight": "1 lb",
+            "id": "sand_bag"
+        },
+        {
+            "name": "Sealing wax",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 SP",
+            "weight": "0 lb",
+            "id": "sealing_wax"
+        },
+        {
+            "name": "Signet Ring",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 GP",
+            "weight": "0 lb",
+            "id": "signet_ring"
+        },
+        {
+            "name": "Soap",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 CP",
+            "weight": "0 lb",
+            "id": "soap"
+        },
+        {
+            "name": "Whetstone",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "1 CP",
+            "weight": "1 lb",
+            "id": "whetstone"
+        },
+        {
+            "name": "Cage (Medium)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "5 GP",
+            "weight": "25 lb",
+            "id": "cage_medium"
+        },
+        {
+            "name": "Cage (Large)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "20 GP",
+            "weight": "100 lb",
+            "id": "cage_large"
+        },
+        {
+            "name": "Cage (Huge)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "120 GP",
+            "weight": "500 lb",
+            "id": "cage_huge"
+        },
+        {
+            "name": "Curare (vial)",
+            "table": "Simple Poisons",
+            "cost": "100 GP",
+            "weight": "0 lb",
+            "id": "curare"
+        },
+        {
+            "name": "Poison, advanced (vial)",
+            "table": "Simple Poisons",
+            "cost": "50 GP",
+            "weight": "0 lb",
+            "id": "advanced_poison"
+        },
+        {
+            "name": "Poison, potent (vial)",
+            "table": "Simple Poisons",
+            "cost": "100 GP",
+            "weight": "0 lb",
+            "id": "potent_poison"
+        },
+        {
+            "name": "Flash bomb",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "50 GP",
+            "weight": "3 lb",
+            "id": "flash_bomb"
+        },
+        {
+            "name": "Tanglefoot bag",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "50 GP",
+            "weight": "3 lb",
+            "id": "tanglefoot_bag"
+        },
+        {
+            "name": "Unstable arcanum (vial)",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "120 GP",
+            "weight": "0 lb",
+            "id": "unstable_arcanum"
+        }
+    ]
+}

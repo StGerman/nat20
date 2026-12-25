@@ -1,0 +1,9 @@
+{
+    "source": "Saddlebags",
+    "carried": {
+        "Saddlebags": "item.saddlebags, 4 GP, 8 lb"
+    },
+    "dropped": {
+        "Saddlebags allow you to carry bulky items": "core has no bulky items"
+    }
+}

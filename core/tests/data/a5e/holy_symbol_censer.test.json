@@ -1,0 +1,8 @@
+{
+    "source": "Censer",
+    "carried": {
+        "Censer": "item.holy_symbol_censer, 15 GP, 2 lb",
+        "Reliquaries, censers, amulets, emblems, or tattoos are often used as spellcasting foci by clerics and heralds": "a Holy Symbol (`holy_symbol_` id), as the SRD's Amulet, Emblem and Reliquary"
+    },
+    "dropped": {}
+}

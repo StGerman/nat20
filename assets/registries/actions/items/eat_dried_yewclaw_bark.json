@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.eat_dried_yewclaw_bark",
+    "description": "As a Bonus Action, you eat Dried Yewclaw Bark: for 1 hour you add 1d4 to your Intelligence saving throws.",
+    "summary": "Eat it: +1d4 on Intelligence saving throws for 1 hour.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Dried Yewclaw Bark. Eating it is a Bonus Action, as the 2024 Antitoxin's drink.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.dried_yewclaw_bark",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.dried_yewclaw_bark"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

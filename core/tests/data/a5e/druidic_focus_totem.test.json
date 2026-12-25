@@ -1,0 +1,8 @@
+{
+    "source": "Totem",
+    "carried": {
+        "Totem": "item.druidic_focus_totem, 1 GP, 0 lb",
+        "wonders, fetishes, or totems are typically used as spellcasting foci by druids and rangers": "a Druidic Focus (`druidic_focus_` id)"
+    },
+    "dropped": {}
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Spellcasting Foci: Wonder.",
+    "id": "nat20_core::item.wonder",
+    "name": "Wonder",
+    "description": "An unusual Spellcasting Focus: a sacred flower that never wilts, a prismatic crystal skull, a polished burl that whispers in the tongue of trees. Any spellcaster can use it as a Spellcasting Focus.",
+    "weight": "0 lb",
+    "value": "30 GP",
+    "rarity": "common"
+}

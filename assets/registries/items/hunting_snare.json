@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Survival Gear: Hunting snare.",
+    "id": "nat20_core::item.hunting_snare",
+    "name": "Hunting Snare",
+    "description": "Stakes, wire and rope set to catch small game in woods and fields over some hours. What it catches is the Narrator's to tell; a catch feeds as rations do.",
+    "weight": "5 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

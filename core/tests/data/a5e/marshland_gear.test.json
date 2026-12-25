@@ -1,0 +1,10 @@
+{
+    "source": "Marshland gear",
+    "carried": {
+        "Marshland gear": "item.marshland_gear, 10 GP, 6 lb"
+    },
+    "dropped": {
+        "you can move at a normal pace through nonmagical swamps and marshes": "travel pace is the Narrator's",
+        "but you have disadvantage on Dexterity checks and saving throws made on dry or rocky terrain": "left out with the pace it pairs with"
+    }
+}

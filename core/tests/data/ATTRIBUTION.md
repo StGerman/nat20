@@ -44,3 +44,8 @@ same wiki export, under the same licence and attribution as above. No rules text
 `items/<id>.test.json` are our own accounts of which of core's registry entries carries each
 clause of a magic item, and which are left out and why; each names its clause by a short quotation
 of the SRD 5.2.1 under the same licence and attribution.
+
+`a5e-equipment.json` holds the names, costs and weights of the A5E SRD's everyday gear that core
+holds and SRD 5.2.1 lacks, read by hand from the A5ESRD's Equipment chapter (CC-BY-4.0; the
+attribution is in the fork's `NOTICE.md`). No rules text is included. `a5e/<id>.test.json` are our
+own, as the SRD accounts are.

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Tools: Sewing kit.",
+    "id": "nat20_core::item.sewing_kit",
+    "name": "Sewing Kit",
+    "description": "Threads, thimbles, buttons and scissors for mending clothes.",
+    "weight": "1 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

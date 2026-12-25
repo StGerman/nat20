@@ -1,0 +1,9 @@
+{
+    "source": "Travel Enclosure (Tiny)",
+    "carried": {
+        "Travel Enclosure (Tiny)": "item.travel_enclosure_tiny, 10 GP, 2 lb"
+    },
+    "dropped": {
+        "has total cover while inside it and automatically succeeds on saving throws to resist area effects": "core has no creature carried in an item"
+    }
+}

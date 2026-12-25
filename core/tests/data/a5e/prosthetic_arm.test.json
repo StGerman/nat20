@@ -1,0 +1,10 @@
+{
+    "source": "Prosthetic (arm/hand)",
+    "carried": {
+        "Prosthetic (arm/hand)": "item.prosthetic_arm, 125 GP, 4 lb"
+    },
+    "dropped": {
+        "You cannot gain advantage or expertise dice on Sleight of Hand checks made with this prosthetic": "the Narrator tells what the arm can and can't do",
+        "treating it as a hands-free light shield": "A5E's light shield has no 2024 form"
+    }
+}

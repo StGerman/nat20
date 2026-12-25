@@ -1,0 +1,10 @@
+{
+    "source": "Wheelchair",
+    "carried": {
+        "Wheelchair": "item.wheelchair, 100 GP, 25 lb"
+    },
+    "dropped": {
+        "You have a movement speed of 30 feet while mounted on a wheelchair": "core keeps the rider's own Speed",
+        "while moving down slopes, stairs, or other significant declines you can take the Dash action as a bonus action": "core has no slopes"
+    }
+}

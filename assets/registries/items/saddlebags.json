@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Saddlebags.",
+    "id": "nat20_core::item.saddlebags",
+    "name": "Saddlebags",
+    "description": "A pair of bags slung over a mount's back to carry gear.",
+    "weight": "8 lb",
+    "value": "4 GP",
+    "rarity": "common"
+}

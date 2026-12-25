@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Spellcasting Foci: Censer. A Divine Focus is a Holy Symbol in 2024.",
+    "id": "nat20_core::item.holy_symbol_censer",
+    "name": "Censer (Holy Symbol)",
+    "description": "A censer that burns incense in honour of a god or an ideal. A Cleric or Paladin can use it as a Spellcasting Focus.",
+    "weight": "2 lb",
+    "value": "15 GP",
+    "rarity": "common"
+}

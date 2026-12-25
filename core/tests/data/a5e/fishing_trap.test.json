@@ -1,0 +1,9 @@
+{
+    "source": "Fishing trap",
+    "carried": {
+        "Fishing trap": "item.fishing_trap, 5 GP, 10 lb"
+    },
+    "dropped": {
+        "roll a d20 and add a bonus equal to the number of hours the trap has been set. On a 21 or higher, the trap has captured fish or other aquatic animals totaling 1d4 Supply": "the Narrator calls any check and the engine rolls it (Rule 4); Supply is rations"
+    }
+}

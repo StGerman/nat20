@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Survival Gear: Cold weather gear.",
+    "id": "nat20_core::item.cold_weather_gear",
+    "name": "Cold Weather Gear",
+    "description": "Boots, gloves, padding and a face guard against bitter cold, worn over or under armour; putting it on or taking it off takes 5 minutes. What cold it spares you is the Narrator's to tell.",
+    "weight": "12 lb",
+    "value": "15 GP",
+    "rarity": "common"
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Vestments.",
+    "id": "nat20_core::item.vestments",
+    "name": "Vestments",
+    "description": "Robes and stoles a priest wears for rites.",
+    "weight": "4 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

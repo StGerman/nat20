@@ -1,0 +1,10 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Spellcasting Foci: Focus Tattoo.",
+    "id": "nat20_core::item.focus_tattoo",
+    "name": "Focus Tattoo",
+    "description": "A tattoo of a god's sign, eldritch runes or ritual marks, inked over a Long Rest. A spellcaster attuned to it can use it as a Spellcasting Focus, touching it with a free hand to cast.",
+    "weight": "0 lb",
+    "value": "75 GP",
+    "rarity": "common",
+    "attunement": "spellcaster"
+}

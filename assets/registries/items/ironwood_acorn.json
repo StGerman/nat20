@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Ironwood Acorn. The expertise die is 1d4 (nat20-table DAT-12).",
+    "item": {
+        "id": "nat20_core::item.ironwood_acorn",
+        "name": "Ironwood Acorn",
+        "description": "A hard acorn, swallowed whole to steel muscle and sinew. Eaten as a Bonus Action, it adds 1d4 to your Strength saving throws for 1 hour.",
+        "weight": "0 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_ironwood_acorn"
+}

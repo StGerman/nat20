@@ -1,0 +1,7 @@
+{
+    "source": "Whetstone",
+    "carried": {
+        "Whetstone": "item.whetstone, 1 CP, 1 lb"
+    },
+    "dropped": {}
+}

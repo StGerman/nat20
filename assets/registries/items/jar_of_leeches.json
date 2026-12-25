@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Jar of leeches (5 uses).",
+    "id": "nat20_core::item.jar_of_leeches",
+    "name": "Jar of Leeches",
+    "description": "A jar of medicinal leeches, enough for five treatments given during a rest. What they draw out is the Narrator's to tell.",
+    "weight": "1 lb",
+    "value": "25 GP",
+    "rarity": "common"
+}

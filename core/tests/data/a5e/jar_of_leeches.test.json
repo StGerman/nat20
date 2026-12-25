@@ -1,0 +1,10 @@
+{
+    "source": "Jar of leeches (5 uses)",
+    "carried": {
+        "Jar of leeches (5 uses)": "item.jar_of_leeches, 25 GP, 1 lb"
+    },
+    "dropped": {
+        "You can expend one use of this jar during a short rest to administer leeches": "the Narrator tells the treatment: core has no repeated save during a rest",
+        "as an action you can throw this jar up to 20 feet": "an improvised throw, the Narrator's; 2024 has no ongoing damage"
+    }
+}

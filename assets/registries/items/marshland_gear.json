@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Survival Gear: Marshland gear.",
+    "id": "nat20_core::item.marshland_gear",
+    "name": "Marshland Gear",
+    "description": "Boots, gloves and clothes that shed water and muck, worn over light armour; putting it on or taking it off takes 5 minutes. How it keeps you moving in a swamp is the Narrator's to tell.",
+    "weight": "6 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

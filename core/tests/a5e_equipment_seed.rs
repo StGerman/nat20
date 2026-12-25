@@ -1,0 +1,358 @@
+//! The A5E gear seed (`tests/data/a5e-equipment.json`) against the registry:
+//! each everyday item core takes from the A5E System Reference Document
+//! (CC-BY-4.0, see the fork's `NOTICE.md`; nat20-table decision 0152) has its
+//! file, with the A5ESRD's cost and weight and the A5E notice in its
+//! `_comment`, and an account (`tests/data/a5e/<id>.test.json`) of what core
+//! carries and leaves out. A seed row core does not hold yet names the row
+//! that brings it, so the list only shrinks; a file marked A5E with no seed
+//! row fails too.
+//!
+//! The six herbs give 1d4 on one ability's saving throws for an hour (an A5E
+//! expertise die is a 1d4 here, nat20-table DAT-12), and the plain Lantern
+//! burns Oil as the SRD's lanterns do.
+
+extern crate nat20_core;
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::{Path, PathBuf},
+    str::FromStr,
+};
+
+use nat20_core::{
+    components::{
+        ability::Ability,
+        d20::{D20CheckDC, D20CheckKind},
+        dice::{DiceSet, DieSize},
+        id::ItemId,
+        items::{inventory::ItemInstance, money::MonetaryValue, tool::ToolGroup},
+        modifier::{ModifierMap, ModifierSource},
+        saving_throw::SavingThrowKind,
+        time::TimeMode,
+        vision::LightLevel,
+    },
+    registry::registry::ItemsRegistry,
+    systems::{self, vision},
+    test_utils::{
+        fixtures,
+        scenario::{Operator, Scenario},
+    },
+};
+use serde_json::Value;
+
+/// Seed rows core does not hold yet, with the task row that brings them.
+const NOT_YET: &[(&str, &str)] = &[
+    (
+        "curare",
+        "ITM-16, part 2: a coat that asks a save on the hit",
+    ),
+    ("advanced_poison", "ITM-16, part 2"),
+    ("potent_poison", "ITM-16, part 2"),
+    ("flash_bomb", "ITM-16, part 2: a thrown flask"),
+    ("tanglefoot_bag", "ITM-16, part 2"),
+    (
+        "unstable_arcanum",
+        "ITM-16, part 2: a blast at the start of the next turn",
+    ),
+];
+
+/// How an A5E item's `_comment` begins.
+const NOTICE: &str = "A5E System Reference Document (CC-BY-4.0, see NOTICE.md)";
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn read(path: &Path) -> Value {
+    serde_json::from_str(&fs::read_to_string(path).unwrap())
+        .unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+}
+
+fn seed() -> Vec<Value> {
+    read(&root().join("tests/data/a5e-equipment.json"))["gear"]
+        .as_array()
+        .unwrap()
+        .clone()
+}
+
+/// Every item file directly in `items/`, by id (the magic items' folders hold no
+/// everyday gear).
+fn item_files() -> BTreeMap<String, Value> {
+    let mut files = BTreeMap::new();
+    for entry in fs::read_dir(root().join("../assets/registries/items")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "json") {
+            let id = path.file_stem().unwrap().to_str().unwrap().to_string();
+            files.insert(id, read(&path));
+        }
+    }
+    files
+}
+
+fn accounts() -> BTreeMap<String, Value> {
+    let mut accounts = BTreeMap::new();
+    for entry in fs::read_dir(root().join("tests/data/a5e")).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_str().unwrap().to_string();
+        let id = name
+            .strip_suffix(".test.json")
+            .unwrap_or_else(|| panic!("{name}: an account file is named <id>.test.json"))
+            .to_string();
+        accounts.insert(id, read(&path));
+    }
+    accounts
+}
+
+/// The item's own block: a plain item is one, anything else holds one under `item`
+fn block(data: &Value) -> &Value {
+    data.get("item").unwrap_or(data)
+}
+
+fn ounces(weight: &str) -> u64 {
+    let (amount, unit) = weight.split_once(' ').unwrap();
+    let amount: u64 = amount.parse().unwrap();
+    match unit {
+        "lb" => amount * 16,
+        "oz" => amount,
+        other => panic!("weight unit {other}"),
+    }
+}
+
+fn copper(value: &str) -> u64 {
+    MonetaryValue::from_str(value).unwrap().total_in_copper()
+}
+
+fn is_a5e(data: &Value) -> bool {
+    data["_comment"]
+        .as_str()
+        .is_some_and(|c| c.starts_with(NOTICE))
+}
+
+#[test]
+fn a5e_gear_matches_its_seed() {
+    let _ = fixtures::engine::engine_state();
+    let files = item_files();
+    let accounts = accounts();
+    let rows = seed();
+    let ids: BTreeSet<String> = rows
+        .iter()
+        .map(|row| row["id"].as_str().unwrap().to_string())
+        .collect();
+    let mut errors = Vec::new();
+    let mut landed = 0;
+    for (id, task) in NOT_YET {
+        if !ids.contains(*id) {
+            errors.push(format!("{id} ({task}): on NOT_YET, not in the seed"));
+        }
+    }
+    for row in &rows {
+        let name = row["name"].as_str().unwrap();
+        let id = row["id"].as_str().unwrap();
+        let not_yet = NOT_YET.iter().find(|(row_id, _)| *row_id == id);
+        let Some(file) = files.get(id) else {
+            if not_yet.is_none() {
+                errors.push(format!("{name}: no items/{id}.json and no task row"));
+            }
+            continue;
+        };
+        if let Some((_, task)) = not_yet {
+            errors.push(format!(
+                "{name}: items/{id}.json is in, so drop it from NOT_YET ({task})"
+            ));
+        }
+        landed += 1;
+        if !is_a5e(file) {
+            errors.push(format!(
+                "{id}: its _comment does not begin with the A5E notice"
+            ));
+        }
+        let item = block(file);
+        for (field, ours, theirs) in [
+            (
+                "cost",
+                copper(item["value"].as_str().unwrap()),
+                copper(row["cost"].as_str().unwrap()),
+            ),
+            (
+                "weight",
+                ounces(item["weight"].as_str().unwrap()),
+                ounces(row["weight"].as_str().unwrap()),
+            ),
+        ] {
+            if ours != theirs {
+                errors.push(format!(
+                    "{id}: {field} {ours} in core, {theirs} in the A5ESRD"
+                ));
+            }
+        }
+        if ItemsRegistry::get(&ItemId::new("nat20_core", &format!("item.{id}"))).is_none() {
+            errors.push(format!("{id}: not in the items registry"));
+        }
+        match accounts.get(id) {
+            Some(account) if account["source"] == name => {}
+            Some(account) => errors.push(format!("{id}: accounts for {}", account["source"])),
+            None => errors.push(format!("{name}: no account tests/data/a5e/{id}.test.json")),
+        }
+    }
+    for (id, account) in &accounts {
+        if !ids.contains(id) {
+            errors.push(format!("{id}: an account with no seed row"));
+        }
+        for part in ["carried", "dropped"] {
+            for (clause, carrier) in account[part].as_object().unwrap() {
+                if carrier.as_str().is_none_or(str::is_empty) {
+                    errors.push(format!("{id}: {part} \"{clause}\" names nothing"));
+                }
+            }
+        }
+    }
+    for (id, file) in &files {
+        if is_a5e(file) && !ids.contains(id) {
+            errors.push(format!("{id}: marked A5E, with no seed row"));
+        }
+    }
+    assert!(
+        errors.is_empty(),
+        "{} A5E gear errors:\n{}",
+        errors.len(),
+        errors.join("\n")
+    );
+    assert!(landed >= 60, "only {landed} A5E seed rows landed");
+}
+
+#[test]
+fn the_instruments_are_musical_instruments_played_with_charisma() {
+    let _ = fixtures::engine::engine_state();
+    for id in [
+        "casaba", "castanet", "harp", "maraca", "ocarina", "trombone", "violin",
+    ] {
+        let item = ItemsRegistry::get(&ItemId::new("nat20_core", &format!("item.{id}")))
+            .unwrap_or_else(|| panic!("{id} not in the registry"));
+        let ItemInstance::Tool(tool) = item else {
+            panic!("{id} is not a tool");
+        };
+        assert_eq!(tool.group, Some(ToolGroup::MusicalInstrument), "{id}");
+        assert_eq!(tool.ability, Ability::Charisma, "{id}");
+        assert_eq!(tool.utilize.len(), 2, "{id}");
+    }
+}
+
+/// A level 1 `hero` (whose pack holds no Oil, for the Cleric) as "fighter", with one
+/// of `item`, in a fight.
+fn hero_with(hero: &str, item: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", hero)
+        .level(1)
+        .position([0.0, 0.0, 0.0], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    scenario.probe("fighter").give_item(item);
+    scenario
+}
+
+fn count(scenario: &Scenario, item: &str) -> usize {
+    systems::inventory::item_count(
+        &scenario.engine_state.world,
+        scenario.entity("fighter"),
+        &ItemId::from(item),
+    )
+}
+
+fn save(scenario: &mut Scenario, ability: Ability) {
+    scenario
+        .probe("fighter")
+        .d20_check(&D20CheckDC::SavingThrow {
+            saving_throw: SavingThrowKind::Ability(ability),
+            dc: ModifierMap::from(ModifierSource::Custom("Test save".to_string()), 10).evaluate(),
+        });
+}
+
+#[test]
+fn an_herb_eaten_as_a_bonus_action_adds_1d4_to_its_abilitys_saves() {
+    let herbs = [
+        ("adderwort_roots", Ability::Constitution),
+        ("dried_yewclaw_bark", Ability::Intelligence),
+        ("fairy_cap", Ability::Charisma),
+        ("ironwood_acorn", Ability::Strength),
+        ("pressed_spiderbulb", Ability::Dexterity),
+        ("sycamore_petal_poultice", Ability::Wisdom),
+    ];
+    let d4 = DiceSet::new(1, DieSize::D4);
+    for (id, ability) in herbs {
+        let item = format!("item.{id}");
+        let mut scenario = hero_with("hero.fighter", &item);
+        scenario
+            .probe("fighter")
+            .act(format!("action.item.eat_{id}").as_str())
+            .perform();
+        scenario.update(5.0);
+        scenario
+            .probe("fighter")
+            .assert_effect(format!("effect.item.{id}").as_str())
+            .assert_resource("resource.bonus_action", Operator::Equal(0))
+            .assert_resource("resource.action", Operator::Equal(1));
+        assert_eq!(count(&scenario, &item), 0, "{id} is used up");
+
+        let other = if ability == Ability::Wisdom {
+            Ability::Intelligence
+        } else {
+            Ability::Wisdom
+        };
+        save(&mut scenario, ability);
+        save(&mut scenario, other);
+        let source = ModifierSource::Effect(format!("effect.item.{id}").as_str().into());
+        for (save_of, expected) in [(ability, 1), (other, 0)] {
+            scenario
+                .event_filter()
+                .actor("fighter")
+                .d20_modifier(
+                    D20CheckKind::SavingThrow(SavingThrowKind::Ability(save_of)),
+                    source.clone(),
+                    d4,
+                )
+                .assert_event_count(expected);
+        }
+    }
+}
+
+#[test]
+fn the_lantern_burns_a_flask_of_oil_and_lights_15_feet_bright() {
+    // The Cleric's pack holds no Oil
+    let mut scenario = hero_with("hero.cleric", "item.lantern");
+    scenario.engine_state.ambient_light = LightLevel::Darkness;
+    scenario
+        .spawn_monster("near", "monster.goblin_warrior")
+        .position([4.0, 0.0, 0.0], false)
+        .spawn();
+    scenario
+        .spawn_monster("far", "monster.goblin_warrior")
+        .position([7.0, 0.0, 0.0], false)
+        .spawn();
+    scenario
+        .probe("fighter")
+        .assert_action_unavailable("action.item.light_lantern");
+
+    scenario.probe("fighter").give_item("item.oil");
+    scenario
+        .act("fighter", "action.item.light_lantern")
+        .perform();
+    assert_eq!(count(&scenario, "item.lantern"), 1);
+    assert_eq!(count(&scenario, "item.oil"), 0);
+    scenario
+        .probe("fighter")
+        .assert_effect("effect.light.lantern");
+
+    // 4 m is about 13 feet, inside the Bright Light; 7 m is about 23 feet, in the Dim
+    let near = scenario.entity("near");
+    let far = scenario.entity("far");
+    assert_eq!(
+        vision::light_on(&scenario.engine_state, near),
+        LightLevel::Bright
+    );
+    assert_eq!(
+        vision::light_on(&scenario.engine_state, far),
+        LightLevel::Dim
+    );
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Sealing wax.",
+    "id": "nat20_core::item.sealing_wax",
+    "name": "Sealing Wax",
+    "description": "A stick of wax for sealing letters.",
+    "weight": "0 lb",
+    "value": "5 SP",
+    "rarity": "common"
+}

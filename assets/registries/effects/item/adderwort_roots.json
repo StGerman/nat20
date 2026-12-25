@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.adderwort_roots",
+    "kind": "buff",
+    "description": "Adderwort Roots: add 1d4 to Constitution saving throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Adderwort Roots. A second one eaten restarts the hour; it doesn't stack.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "saving_throw": "constitution +1d4"
+        }
+    ]
+}
