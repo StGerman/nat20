@@ -726,6 +726,9 @@ pub enum PhaseTargets {
     Inherited,
     /// The entities inside a shape centered on each chosen target
     Shape(Arc<AreaShapeFunction>),
+    /// The creature friendly to the actor that needs healing most inside a shape
+    /// centered on each chosen target, the actor included (Land's Aid)
+    MostWoundedFriend(Arc<AreaShapeFunction>),
     /// The actor of the action, e.g. to also apply an effect to the actor when
     /// performing an action on a target (see Reckless Attack)
     Actor,

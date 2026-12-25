@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use hecs::{Entity, World};
 use parry3d::na::Point3;
 use tracing::{debug, trace};
@@ -18,6 +20,8 @@ use crate::{
         },
         activity::ActivityState,
         dice::{DiceSet, DieSize},
+        faction::Attitude,
+        health::{hit_points::HitPoints, life_state::LifeState},
         id::{ActionId, ActionVariantId, EntityIdentifier, ResourceId},
         items::{equipment::loadout::Loadout, inventory::Inventory},
         resource::{RechargeRule, ResourceAmountMap},
@@ -949,6 +953,48 @@ pub fn entities_in_shape_at_target(
         &point,
         filters,
     )
+}
+
+/// The creature friendly to the actor, itself included, that needs healing most
+/// inside `shape` at `target`: one at 0 Hit Points before the others, then the one
+/// that has lost the most. Whom the action itself may target doesn't matter here.
+pub fn most_wounded_friend_in_shape_at_target(
+    engine_state: &EngineState,
+    action_data: &ActionData,
+    target: &TargetInstance,
+    shape: &AreaShapeFunction,
+) -> Option<Entity> {
+    let world = &engine_state.world;
+    let actor = action_data.actor.id();
+    let mut targeting_context = targeting_context_data(world, action_data);
+    targeting_context.allowed_entities = vec![
+        EntityFilter::Creatures,
+        EntityFilter::NotLifeStates(HashSet::from([LifeState::Dead])),
+    ];
+    let shape = shape(world, actor, &action_data.context);
+    let point = target_point(engine_state, target);
+    entities_in_area(
+        engine_state,
+        action_data,
+        &targeting_context,
+        &shape,
+        false,
+        &point,
+        &[EntityFilter::Creatures],
+    )
+    .into_iter()
+    .filter(|entity| {
+        *entity == actor
+            || systems::factions::mutual_attitude(world, actor, *entity) == Attitude::Friendly
+    })
+    .filter(|entity| !systems::health::cant_regain_hit_points(world, *entity))
+    .filter_map(|entity| {
+        let hit_points = world.get::<&HitPoints>(entity).ok()?;
+        let lost = hit_points.max().saturating_sub(hit_points.current());
+        (lost > 0).then_some((entity, hit_points.current() == 0, lost))
+    })
+    .max_by_key(|(entity, down, lost)| (*down, *lost, std::cmp::Reverse(entity.id())))
+    .map(|(entity, _, _)| entity)
 }
 
 fn target_point(engine_state: &EngineState, target: &TargetInstance) -> Point3<f32> {

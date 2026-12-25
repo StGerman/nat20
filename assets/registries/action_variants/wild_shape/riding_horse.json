@@ -1,6 +1,10 @@
 {
     "id": "nat20_core::variant.wild_shape.riding_horse",
     "description": "You shape-shift into a Riding Horse.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.riding_horse"
+    },
     "phases": [
         {
             "payload": {

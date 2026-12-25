@@ -11,6 +11,7 @@ use crate::{
         actions::action::{
             ActionAttackKind, ActionConditionResolution, ActionContext, ActionResult,
         },
+        class::ClassAndSubclass,
         d20::{D20Check, D20CheckKey, D20CheckMap},
         damage::{
             AttackSource, DamageMitigationEffect, DamageMitigationResult, DamageResistances,
@@ -40,7 +41,7 @@ use crate::{
             hit_points::{HitPoints, TemporaryHitPoints},
             undead_fortitude::UndeadFortitudeDefinition,
         },
-        id::{ActionId, EffectId, ItemId, ResourceId, ScriptId, SpellId},
+        id::{ActionId, ClassId, EffectId, ItemId, ResourceId, ScriptId, SpellId},
         items::equipment::{armor::ArmorClass, loadout::Loadout, weapon::WeaponItemProficiencyMap},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierMap, ModifierSource},
         resource::{
@@ -863,6 +864,12 @@ pub enum EffectModifier {
     SpellSaveDc {
         spell_save_dc: i32,
     },
+    /// Spells of `always_prepared_for` the creature always has prepared while the
+    /// effect lasts, on that class's list or not (Circle of the Land Spells)
+    AlwaysPrepared {
+        always_prepared: Vec<SpellId>,
+        always_prepared_for: ClassId,
+    },
     Resource {
         resource: ResourceId,
         #[serde(default)]
@@ -1041,6 +1048,30 @@ impl EffectModifier {
                     }
                     EffectPhase::Unapply => {
                         res.remove_effect(modifier.damage_type, &mitigation_effect);
+                    }
+                }
+            }
+
+            EffectModifier::AlwaysPrepared {
+                always_prepared,
+                always_prepared_for,
+            } => {
+                let class = ClassAndSubclass {
+                    class: always_prepared_for.clone(),
+                    subclass: None,
+                };
+                if let Some(state) = systems::helpers::get_component_mut::<Spellbook>(
+                    &mut engine_state.world,
+                    entity,
+                )
+                .class_state_mut(&class)
+                {
+                    let prepared = &mut state.selections.always_prepared;
+                    for spell in always_prepared {
+                        match phase {
+                            EffectPhase::Apply => prepared.insert(spell.clone()),
+                            EffectPhase::Unapply => prepared.remove(spell),
+                        };
                     }
                 }
             }

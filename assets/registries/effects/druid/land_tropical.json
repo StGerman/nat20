@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.druid.circle_of_the_land.tropical",
+    "kind": "buff",
+    "description": "Your land is tropical: you have its Circle Spells prepared.",
+    "_comment": "SRD 5.2.1, Circle of the Land Spells, Druid level 3. Core has no Web yet.",
+    "modifiers": [
+        {
+            "always_prepared": [
+                "nat20_core::spell.acid_splash",
+                "nat20_core::spell.ray_of_sickness"
+            ],
+            "always_prepared_for": "nat20_core::class.druid"
+        }
+    ]
+}

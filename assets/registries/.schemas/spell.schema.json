@@ -630,6 +630,19 @@
                     "required": [
                         "skill_proficiency"
                     ]
+                },
+                {
+                    "description": "The actor must have this feat, e.g. a Beast form a Druid has learned",
+                    "type": "object",
+                    "properties": {
+                        "feat": {
+                            "$ref": "#/definitions/FeatId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "feat"
+                    ]
                 }
             ]
         },
@@ -1731,6 +1744,19 @@
                     "additionalProperties": false,
                     "required": [
                         "shape"
+                    ]
+                },
+                {
+                    "description": "The one creature friendly to the actor, itself included, that needs healing\nmost inside a shape centered on each chosen target (Land's Aid: \"One creature\nof your choice in that area regains 2d6 Hit Points\"). None if no one there has\nlost Hit Points. The action's own `allowed_targets` don't apply to it",
+                    "type": "object",
+                    "properties": {
+                        "most_wounded_friend": {
+                            "$ref": "#/definitions/AreaShapeDefinition"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "most_wounded_friend"
                     ]
                 }
             ]

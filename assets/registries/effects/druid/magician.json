@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.druid.magician",
+    "kind": "buff",
+    "description": "Your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks equal to your Wisdom modifier (minimum bonus of +1).",
+    "on_skill_check": [
+        {
+            "script": "nat20_core::script.effect.druid.magician"
+        }
+    ]
+}

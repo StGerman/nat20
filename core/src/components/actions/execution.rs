@@ -190,6 +190,16 @@ impl PhaseState {
                     &targeting_context.allowed_entities,
                 )
             }
+            PhaseTargets::MostWoundedFriend(shape) => {
+                systems::actions::most_wounded_friend_in_shape_at_target(
+                    engine_state,
+                    action,
+                    &target,
+                    shape.as_ref(),
+                )
+                .into_iter()
+                .collect()
+            }
             PhaseTargets::Actor => vec![action.actor.id()],
         };
 

@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.druid.circle_of_the_land.polar",
+    "kind": "buff",
+    "description": "Your land is polar: you have its Circle Spells prepared.",
+    "_comment": "SRD 5.2.1, Circle of the Land Spells, Druid level 3. Core has no Fog Cloud yet.",
+    "modifiers": [
+        {
+            "always_prepared": [
+                "nat20_core::spell.hold_person",
+                "nat20_core::spell.ray_of_frost"
+            ],
+            "always_prepared_for": "nat20_core::class.druid"
+        }
+    ]
+}

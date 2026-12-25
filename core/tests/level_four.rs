@@ -188,7 +188,7 @@ fn every_class_in_core_reaches_level_4_by_ability_score_improvement() {
 fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
     // A feat without a kind is offered only by its own class's choice; a new one (an upstream
     // sync's, say) would otherwise drop silently out of the level 4 choice
-    const CLASS_OPTIONS: [&str; 28] = [
+    const CLASS_OPTIONS: [&str; 30] = [
         "nat20_core::feat.divine_order.protector",
         "nat20_core::feat.divine_order.thaumaturge",
         "nat20_core::feat.fighting_style.blessed_warrior",
@@ -203,6 +203,8 @@ fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
         "nat20_core::feat.metamagic.subtle_spell",
         "nat20_core::feat.metamagic.transmuted_spell",
         "nat20_core::feat.metamagic.twinned_spell",
+        "nat20_core::feat.primal_order.magician",
+        "nat20_core::feat.primal_order.warden",
         "nat20_core::feat.warlock.invocation.agonizing_blast.chill_touch",
         "nat20_core::feat.warlock.invocation.agonizing_blast.eldritch_blast",
         "nat20_core::feat.warlock.invocation.agonizing_blast.poison_spray",
@@ -222,7 +224,9 @@ fn every_feat_in_the_registry_has_a_kind_or_is_a_class_option() {
         let feat = FeatsRegistry::get(id).unwrap();
         assert_eq!(
             feat.category().is_none(),
-            CLASS_OPTIONS.contains(&id.to_string().as_str()),
+            // Every Beast's form is a feat of its own (`gen_wild_shape_forms.py`)
+            CLASS_OPTIONS.contains(&id.to_string().as_str())
+                || id.to_string().starts_with("nat20_core::feat.wild_shape."),
             "{id}: kind {:?}",
             feat.category()
         );

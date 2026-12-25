@@ -1064,6 +1064,11 @@
                 "feet"
             ]
         },
+        "ClassId": {
+            "description": "Registry id `[namespace::]class.<name>`, e.g. `nat20_core::class.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?class[A-Za-z0-9_.]*$"
+        },
         "CreatureSize": {
             "type": "string",
             "enum": [
@@ -1608,6 +1613,25 @@
                     },
                     "required": [
                         "spell_save_dc"
+                    ]
+                },
+                {
+                    "description": "Spells of `always_prepared_for` the creature always has prepared while the\neffect lasts, on that class's list or not (Circle of the Land Spells)",
+                    "type": "object",
+                    "properties": {
+                        "always_prepared": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SpellId"
+                            }
+                        },
+                        "always_prepared_for": {
+                            "$ref": "#/definitions/ClassId"
+                        }
+                    },
+                    "required": [
+                        "always_prepared",
+                        "always_prepared_for"
                     ]
                 },
                 {
