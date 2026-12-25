@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::action.ranger.hunter.horde_breaker",
+    "description": "Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target and that is within the weapon's range.",
+    "summary": "After an attack with a weapon, the engine attacks the nearest foe within 5 feet of the first target with the same weapon, once a turn, if it is in range.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        "melee_main_hand",
+        "melee_off_hand",
+        "ranged_main_hand",
+        "ranged_off_hand",
+        "thrown_main_hand",
+        "thrown_off_hand"
+    ],
+    "resource_cost": {},
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

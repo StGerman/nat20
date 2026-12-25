@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.ranger.hunter.horde_breaker",
+    "kind": "buff",
+    "description": "Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target and that is within the weapon's range.",
+    "_comment": "No rule here: core's systems/horde_breaker.rs reads this effect and makes the second attack (action.ranger.hunter.horde_breaker) against the hostile creature nearest the Ranger, as the Cleave mastery does."
+}
