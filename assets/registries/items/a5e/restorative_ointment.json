@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Restorative Ointment. Wondrous item, uncommon. The jar's 1d4 + 1 doses are rolled when it is found, and each dose is one item (nat20-table DAT-12), worth the jar's 250 GP over its 3 or 4 doses, 70 GP. Applying it is a Bonus Action, as a 2024 potion is drunk. It ends the Poisoned condition; core has no diseases.",
+    "item": {
+        "id": "nat20_core::item.restorative_ointment",
+        "name": "Restorative Ointment",
+        "description": "A dose of fresh-smelling ointment from a glass jar. Swallowed or rubbed in, it heals 2d8 + 2 Hit Points and draws out any poison.",
+        "weight": "2 oz",
+        "value": "70 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.apply_restorative_ointment"
+}

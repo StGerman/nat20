@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::effect.item.wood_woad_whispers",
+    "kind": "buff",
+    "description": "Wood Woad Amulet: add 1d4 to your next ability check.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wood Woad Amulet. The next ability check spends it, with a skill or without one.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "all +1d4"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "skill",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        },
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "ability",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

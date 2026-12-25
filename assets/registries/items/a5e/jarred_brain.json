@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Jarred Brain. Wondrous item, common. It works while carried. Once in 24 hours is one charge regained in full at dawn. Five expertise dice on Intelligence checks are Advantage on them for the minute (nat20-table DAT-12). Wiring it to a mind for an augury is not in core: no Augury spell.",
+    "item": {
+        "id": "nat20_core::item.jarred_brain",
+        "name": "Jarred Brain",
+        "description": "A humanoid brain floating in a glass and iron jar, electrodes sparking from its lid. Once a day you can shock yourself with them, taking 1d6 Lightning damage, for a minute of sharp insight.",
+        "weight": "5 lb",
+        "value": "75 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.shock_with_jarred_brain"
+    ]
+}

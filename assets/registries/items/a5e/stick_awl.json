@@ -1,0 +1,29 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Stick Awl. Wondrous item, uncommon. A magic Dagger (`base`) whose hit deals 1 Piercing damage and no more (`damage_bonus` 0 on a flat 1). Puncturing an object, which spends the awl, is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.stick_awl",
+        "name": "Stick Awl",
+        "description": "A leatherworker's awl that fights as a magic dagger dealing 1 Piercing damage. Once, at its command word, it bores a deep, thin hole through any substance it strikes, and is spent.",
+        "weight": "1 lb",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.dagger"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse",
+        "Thrown (6.096 / 18.288 m)",
+        "Light"
+    ],
+    "damage": [
+        [
+            "1",
+            "piercing"
+        ]
+    ],
+    "damage_bonus": 0,
+    "mastery": "nick",
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -1,0 +1,25 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Cunning Tools. Wondrous item, uncommon. Thieves' Tools (`base`), so a proficiency with Thieves' Tools counts with them and an Expertise stays one; anyone who uses them is proficient (`proficient`), and the expertise die on every check made with them is a 1d4 (nat20-table DAT-12). That they fold into a rosewood handle, and the die on checks to hide them, is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.cunning_tools",
+        "name": "Cunning Tools",
+        "description": "Thieves' tools of silver that fold down into one smooth rosewood handle. Whoever uses them is proficient with them and adds 1d4 to checks made to pick locks or disarm traps.",
+        "weight": "1 lb",
+        "value": "250 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.thieves_tools"
+    },
+    "ability": "dexterity",
+    "utilize": [
+        {
+            "description": "Pick a lock",
+            "dc": 15
+        },
+        {
+            "description": "disarm a trap",
+            "dc": 15
+        }
+    ],
+    "proficient": true,
+    "check_bonus": "1d4"
+}

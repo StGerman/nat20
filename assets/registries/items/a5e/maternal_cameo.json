@@ -1,0 +1,15 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Maternal Cameo. Wondrous item, common. Worn at the throat (`amulet`). Its expertise die on saves against fear is a 1d4 (nat20-table DAT-12), on saves to avoid or end the Frightened condition (SaveAgainst::Frightened). The face that comes to resemble its wearer's mother, and the spirit called when it breaks, are the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.maternal_cameo",
+        "name": "Maternal Cameo",
+        "description": "A carved cameo on a ribbon. While you wear it, you add 1d4 to saving throws against being frightened, and after a day the face in it begins to look like your mother's.",
+        "weight": "1 oz",
+        "value": "90 GP",
+        "rarity": "common"
+    },
+    "kind": "amulet",
+    "effects": [
+        "nat20_core::effect.item.maternal_cameo"
+    ]
+}

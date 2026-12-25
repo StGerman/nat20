@@ -1,0 +1,10 @@
+{
+    "source": "Tailored Suit of Armor",
+    "carried": {
+        "Armor (padded leather), common (requires attunement; cost 80 gp)": "nat20_core::item.tailored_suit_of_armor: SRD 5.2.1 Padded Armor (`base`) with its AC and Stealth Disadvantage, rarity, attunement and value"
+    },
+    "dropped": {
+        "This suit of padded leather armor is glamored with an illusion that makes it look like a finely tailored suit or dress": "the Narrator's",
+        "A creature that physically interacts with the armor sees through the illusion with a successful DC 10 Investigation check": "the Narrator's to ask for"
+    }
+}

@@ -2289,6 +2289,11 @@
                     "const": "charmed"
                 },
                 {
+                    "description": "Avoiding or ending the Frightened condition (the A5E Maternal Cameo), as\nfor Poisoned",
+                    "type": "string",
+                    "const": "frightened"
+                },
+                {
                     "description": "A magical sleep (Sleep, an Elf's Trance): a save whose failure lays an\neffect that holds `effect.spell.asleep`, or that would end one",
                     "type": "string",
                     "const": "sleep"

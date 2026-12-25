@@ -1,0 +1,11 @@
+{
+    "source": "Maternal Cameo",
+    "carried": {
+        "Wondrous item, common (cost 90 gp)": "nat20_core::item.maternal_cameo: kind `amulet`, rarity and value",
+        "While wearing this cameo, you gain an expertise die on saving throws against fear": "nat20_core::effect.item.maternal_cameo: +1d4 on saves to avoid or end the Frightened condition (SaveAgainst::Frightened)"
+    },
+    "dropped": {
+        "the face carved in relief on the cameo magically transforms to resemble the face of your biological mother": "the Narrator's",
+        "When the cameo is destroyed, the spirit of the person carved in the cameo is summoned": "the Narrator's: the spirit can only speak"
+    }
+}

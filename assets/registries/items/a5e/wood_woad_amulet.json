@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wood Woad Amulet. Wondrous item, common (requires attunement). Worn at the throat (`amulet`) by a creature attuned to it. Its whispers come back at dawn, not dusk (nat20-table DAT-12): one charge regained in full each dawn. The expertise die is a 1d4 on the next ability check in the minute, as Guidance gives one. Crushing it for a second d20 is not in core yet.",
+    "item": {
+        "id": "nat20_core::item.wood_woad_amulet",
+        "name": "Wood Woad Amulet",
+        "description": "A wooden amulet that whispers when held to the ear. Once a day, until the next dawn, you can listen to it and add 1d4 to one ability check you make within the next minute.",
+        "weight": "1 oz",
+        "value": "90 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "amulet",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.listen_to_wood_woad_amulet"
+    ]
+}

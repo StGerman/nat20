@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.item.wand_of_elocution",
+    "kind": "buff",
+    "description": "Wand of Elocution: add 1d4 to Deception, Intimidation, Performance and Persuasion checks.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Wand of Elocution. A second touch restarts the hour.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "deception +1d4"
+        },
+        {
+            "skill": "intimidation +1d4"
+        },
+        {
+            "skill": "performance +1d4"
+        },
+        {
+            "skill": "persuasion +1d4"
+        }
+    ]
+}
