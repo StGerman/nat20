@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::feat.primal_order.warden",
+    "description": "Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.",
+    "_comment": "The Druid's Primal Order option (SRD 5.2.1), written as a feat with no kind so that only the Primal Order choice offers it.",
+    "armor_training": [
+        "medium"
+    ],
+    "weapon_proficiencies": [
+        "martial"
+    ]
+}

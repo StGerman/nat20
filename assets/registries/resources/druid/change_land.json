@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.druid.circle_of_the_land.change_land",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monk.deflect_attacks",
+    "kind": "buff",
+    "description": "When an attack with Bludgeoning, Piercing or Slashing damage hits you, you can use your Reaction to reduce its damage. If you reduce it to 0, you can expend 1 Focus Point to redirect some of its force.",
+    "_comment": "The Reaction is action.monk.deflect_attacks and the redirect action.monk.deflect_attacks_redirect; the hook here gives the redirected damage the type of the attack.",
+    "pre_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.monk.deflect_attacks"
+        }
+    ]
+}

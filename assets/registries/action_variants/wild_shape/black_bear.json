@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::variant.wild_shape.black_bear",
+    "description": "You shape-shift into a Black Bear.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.black_bear"
+    },
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.druid.wild_shape_black_bear",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

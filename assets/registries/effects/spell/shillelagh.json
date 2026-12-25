@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.shillelagh",
+    "kind": "buff",
+    "description": "The Club or Quarterstaff in your hand uses your spellcasting ability when it is higher, its damage die is a d8 or better, and its damage can be Force.",
+    "stacking_policy": "replace",
+    "_comment": "The rules, and the end when the weapon is let go, are core's systems/cantrips.rs."
+}

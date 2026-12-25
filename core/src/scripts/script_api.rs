@@ -33,7 +33,10 @@ use crate::{
         },
         health::hit_points::HitPoints,
         id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
-        items::inventory::ItemInstance,
+        items::{
+            equipment::weapon::{WeaponKind, WeaponProperties},
+            inventory::ItemInstance,
+        },
         level::CharacterLevels,
         modifier::{
             FlatModifierMap, Modifiable, ModifierKind, ModifierKindResult, ModifierMap,
@@ -219,6 +222,15 @@ impl UserData for DamageRoll {
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method_mut("set_damage_type", |_, this, damage_type: String| {
+            let damage_type = serde_plain::from_str(&damage_type)
+                .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
+            for component in &mut this.components {
+                component.damage_type = damage_type;
+            }
+            Ok(())
+        });
+
         methods.add_method_mut(
             "add_damage",
             |_, this, (dice, damage_type, source): (String, String, String)| {
@@ -1014,585 +1026,646 @@ impl UserData for Event {
 
 impl UserData for EngineState {
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
-        methods.add_method(
-            "class_level",
-            |_, this, (entity, class): (ScriptEntity, String)| {
-                let class: ClassId = class.parse().map_err(|e| {
-                    LuaError::RuntimeError(format!("Failed to parse class name: {e}"))
-                })?;
-                Ok(
-                    systems::helpers::get_component::<CharacterLevels>(&this.world, entity.into())
-                        .class_level(&class)
-                        .map(|level| level.level())
-                        .unwrap_or(0),
-                )
-            },
-        );
+        creature_methods(methods);
+        resource_methods(methods);
+        position_methods(methods);
+        turn_methods(methods);
+        gear_methods(methods);
+        effect_methods(methods);
+        harm_methods(methods);
+        scratchpad_methods(methods);
+    }
+}
 
-        // -- Resource queries / mutations --
-        methods.add_method(
-            "can_afford_resource",
-            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
-                let amount = parse_resource_amount(amount)?;
-                Ok(
-                    systems::helpers::get_component::<ResourceMap>(&this.world, entity.into())
-                        .can_afford(&id, &amount),
-                )
-            },
-        );
+/// A creature's resources: what is left, what is spent, given and taken back
+fn resource_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "can_afford_resource",
+        |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            let amount = parse_resource_amount(amount)?;
+            Ok(
+                systems::helpers::get_component::<ResourceMap>(&this.world, entity.into())
+                    .can_afford(&id, &amount),
+            )
+        },
+    );
 
-        methods.add_method_mut(
-            "spend_resource",
-            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
-                let amount = parse_resource_amount(amount)?;
-                Ok(systems::helpers::get_component_mut::<ResourceMap>(
-                    &mut this.world,
-                    entity.into(),
-                )
-                .spend(&id, &amount)
-                .is_ok())
-            },
-        );
-
-        // How many uses of the resource are spent: of one tier (a spell slot level)
-        // when `tier` is given, else of the whole; 0 when the entity has none
-        methods.add_method(
-            "expended_resource",
-            |_, this, (entity, resource_id, tier): (ScriptEntity, String, Option<u8>)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
-                let resources =
-                    systems::helpers::get_component::<ResourceMap>(&this.world, entity.into());
-                let spent = |max: u8, current: u8| max.saturating_sub(current);
-                Ok(match (resources.get(&id), tier) {
-                    (Some(ResourceBudgetKind::Flat(budget)), None) => {
-                        spent(budget.max_uses_total(), budget.current_uses())
-                    }
-                    (Some(ResourceBudgetKind::Tiered(budgets)), Some(tier)) => {
-                        budgets.get(&tier).map_or(0, |budget| {
-                            spent(budget.max_uses_total(), budget.current_uses())
-                        })
-                    }
-                    (Some(ResourceBudgetKind::Tiered(budgets)), None) => budgets
-                        .values()
-                        .map(|budget| spent(budget.max_uses_total(), budget.current_uses()))
-                        .sum(),
-                    _ => 0,
-                })
-            },
-        );
-
-        // Gives back `amount` of the resource, never above its maximum; false when
-        // the entity has no such resource or tier
-        methods.add_method_mut(
-            "restore_resource",
-            |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
-                let amount = parse_resource_amount(amount)?;
-                Ok(systems::helpers::get_component_mut::<ResourceMap>(
-                    &mut this.world,
-                    entity.into(),
-                )
-                .restore(&id, &amount)
-                .is_ok())
-            },
-        );
-
-        methods.add_method_mut(
-            "remove_resource",
-            |_, this, (entity, resource_id): (ScriptEntity, String)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
+    methods.add_method_mut(
+        "spend_resource",
+        |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            let amount = parse_resource_amount(amount)?;
+            Ok(
                 systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity.into())
-                    .remove(&id);
-                Ok(())
-            },
-        );
+                    .spend(&id, &amount)
+                    .is_ok(),
+            )
+        },
+    );
 
-        methods.add_method_mut(
-            "add_resource",
-            |_, this, (entity, resource_id, amount, source): (ScriptEntity, String, Value, String)| {
-                let id = parse_id::<ResourceId>(&resource_id)?;
-                let amount = parse_resource_amount(amount)?;
-                let source = parse_source(&source)?;
-                let budget = ResourceBudgetKind::from_amount(&amount, source.clone());
-                let entity = entity.into();
-                systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity)
-                    .add(
-                        id,
-                        budget,
-                        &ResourceMergePolicy {
-                            current_uses: ResourceMergeOperation::Add,
-                            max_uses: ResourceMergeOperation::Add,
-                        },
-                    )
-                    .expect(&format!(
-                        "Failed to add resource {} to entity {:?} from source {}",
-                        resource_id, entity, source,
-                    ));
-                Ok(())
-            },
-        );
+    // How many uses of the resource are spent: of one tier (a spell slot level)
+    // when `tier` is given, else of the whole; 0 when the entity has none
+    methods.add_method(
+        "expended_resource",
+        |_, this, (entity, resource_id, tier): (ScriptEntity, String, Option<u8>)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            let resources =
+                systems::helpers::get_component::<ResourceMap>(&this.world, entity.into());
+            let spent = |max: u8, current: u8| max.saturating_sub(current);
+            Ok(match (resources.get(&id), tier) {
+                (Some(ResourceBudgetKind::Flat(budget)), None) => {
+                    spent(budget.max_uses_total(), budget.current_uses())
+                }
+                (Some(ResourceBudgetKind::Tiered(budgets)), Some(tier)) => {
+                    budgets.get(&tier).map_or(0, |budget| {
+                        spent(budget.max_uses_total(), budget.current_uses())
+                    })
+                }
+                (Some(ResourceBudgetKind::Tiered(budgets)), None) => budgets
+                    .values()
+                    .map(|budget| spent(budget.max_uses_total(), budget.current_uses()))
+                    .sum(),
+                _ => 0,
+            })
+        },
+    );
 
-        // -- HP --
-        methods.add_method("hp_current", |_, this, entity: ScriptEntity| {
-            let hp = systems::helpers::get_component::<HitPoints>(&this.world, entity.into());
-            Ok(hp.current() as i64)
-        });
-        methods.add_method("hp_max", |_, this, entity: ScriptEntity| {
-            let hp = systems::helpers::get_component::<HitPoints>(&this.world, entity.into());
-            Ok(hp.max() as i64)
-        });
-        // Bloodied: half its Hit Points or fewer remaining
-        methods.add_method("bloodied", |_, this, entity: ScriptEntity| {
-            Ok(crate::components::health::bloodied::is_bloodied(
+    // Gives back `amount` of the resource, never above its maximum; false when
+    // the entity has no such resource or tier
+    methods.add_method_mut(
+        "restore_resource",
+        |_, this, (entity, resource_id, amount): (ScriptEntity, String, Value)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            let amount = parse_resource_amount(amount)?;
+            Ok(
+                systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity.into())
+                    .restore(&id, &amount)
+                    .is_ok(),
+            )
+        },
+    );
+
+    methods.add_method_mut(
+        "remove_resource",
+        |_, this, (entity, resource_id): (ScriptEntity, String)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity.into())
+                .remove(&id);
+            Ok(())
+        },
+    );
+
+    methods.add_method_mut(
+        "add_resource",
+        |_, this, (entity, resource_id, amount, source): (ScriptEntity, String, Value, String)| {
+            let id = parse_id::<ResourceId>(&resource_id)?;
+            let amount = parse_resource_amount(amount)?;
+            let source = parse_source(&source)?;
+            let budget = ResourceBudgetKind::from_amount(&amount, source.clone());
+            let entity = entity.into();
+            systems::helpers::get_component_mut::<ResourceMap>(&mut this.world, entity)
+                .add(
+                    id,
+                    budget,
+                    &ResourceMergePolicy {
+                        current_uses: ResourceMergeOperation::Add,
+                        max_uses: ResourceMergeOperation::Add,
+                    },
+                )
+                .expect(&format!(
+                    "Failed to add resource {} to entity {:?} from source {}",
+                    resource_id, entity, source,
+                ));
+            Ok(())
+        },
+    );
+}
+
+/// What a creature is: its class levels, abilities, Hit Points, size and type
+fn creature_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "class_level",
+        |_, this, (entity, class): (ScriptEntity, String)| {
+            let class: ClassId = class
+                .parse()
+                .map_err(|e| LuaError::RuntimeError(format!("Failed to parse class name: {e}")))?;
+            Ok(
+                systems::helpers::get_component::<CharacterLevels>(&this.world, entity.into())
+                    .class_level(&class)
+                    .map(|level| level.level())
+                    .unwrap_or(0),
+            )
+        },
+    );
+
+    methods.add_method(
+        "ability_modifier",
+        |_, this, (entity, name): (ScriptEntity, String)| {
+            let ability = name
+                .parse()
+                .map_err(|e| LuaError::RuntimeError(format!("Invalid ability name: {e}")))?;
+            let scores =
+                systems::helpers::get_component::<AbilityScoreMap>(&this.world, entity.into());
+            Ok(scores.ability_modifier(&ability))
+        },
+    );
+
+    methods.add_method("hp_current", |_, this, entity: ScriptEntity| {
+        let hp = systems::helpers::get_component::<HitPoints>(&this.world, entity.into());
+        Ok(hp.current() as i64)
+    });
+    methods.add_method("hp_max", |_, this, entity: ScriptEntity| {
+        let hp = systems::helpers::get_component::<HitPoints>(&this.world, entity.into());
+        Ok(hp.max() as i64)
+    });
+    // Bloodied: half its Hit Points or fewer remaining
+    methods.add_method("bloodied", |_, this, entity: ScriptEntity| {
+        Ok(crate::components::health::bloodied::is_bloodied(
+            &this.world,
+            entity.into(),
+        ))
+    });
+
+    methods.add_method("size", |_, this, entity: ScriptEntity| {
+        let size = systems::helpers::get_component::<CreatureSize>(&this.world, entity.into());
+        serde_plain::to_string(&*size)
+            .map_err(|e| LuaError::RuntimeError(format!("Failed to serialize size: {e}")))
+    });
+
+    methods.add_method("creature_type", |_, this, entity: ScriptEntity| {
+        let Ok(creature_type) = this.world.get::<&CreatureType>(entity.into()) else {
+            return Ok(None);
+        };
+        serde_plain::to_string(&*creature_type)
+            .map(Some)
+            .map_err(|e| LuaError::RuntimeError(format!("Failed to serialize creature type: {e}")))
+    });
+}
+
+/// Where creatures stand, how they move, who sees whom and what they are to each other
+fn position_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "distance_ft",
+        |_, this, (entity, other): (ScriptEntity, ScriptEntity)| {
+            Ok(systems::geometry::distance_between_entities(
                 &this.world,
                 entity.into(),
-            ))
-        });
-
-        // -- Geometry and size --
-        methods.add_method(
-            "distance_ft",
-            |_, this, (entity, other): (ScriptEntity, ScriptEntity)| {
-                Ok(systems::geometry::distance_between_entities(
-                    &this.world,
-                    entity.into(),
-                    other.into(),
-                )
-                .map(|distance| distance.get::<foot>()))
-            },
-        );
-        methods.add_method(
-            "creatures_within",
-            |_, this, (entity, feet): (ScriptEntity, f32)| {
-                let entity: Entity = entity.into();
-                let range = Length::new::<foot>(feet);
-                let mut creatures = this
-                    .world
-                    .query::<(Entity, &CreatureSize)>()
-                    .iter()
-                    .map(|(other, _)| other)
-                    .filter(|other| *other != entity)
-                    .filter(|other| {
-                        systems::geometry::distance_between_entities(&this.world, entity, *other)
-                            .is_some_and(|distance| distance <= range)
-                    })
-                    .collect::<Vec<_>>();
-                // Same order on every run, so scripts stay deterministic under a seed
-                creatures.sort_by_key(|creature| creature.to_bits());
-                Ok(creatures
-                    .into_iter()
-                    .map(ScriptEntity::from)
-                    .collect::<Vec<_>>())
-            },
-        );
-        methods.add_method("size", |_, this, entity: ScriptEntity| {
-            let size = systems::helpers::get_component::<CreatureSize>(&this.world, entity.into());
-            serde_plain::to_string(&*size)
-                .map_err(|e| LuaError::RuntimeError(format!("Failed to serialize size: {e}")))
-        });
-
-        methods.add_method("creature_type", |_, this, entity: ScriptEntity| {
-            let Ok(creature_type) = this.world.get::<&CreatureType>(entity.into()) else {
-                return Ok(None);
-            };
-            serde_plain::to_string(&*creature_type)
-                .map(Some)
-                .map_err(|e| {
-                    LuaError::RuntimeError(format!("Failed to serialize creature type: {e}"))
+                other.into(),
+            )
+            .map(|distance| distance.get::<foot>()))
+        },
+    );
+    methods.add_method(
+        "creatures_within",
+        |_, this, (entity, feet): (ScriptEntity, f32)| {
+            let entity: Entity = entity.into();
+            let range = Length::new::<foot>(feet);
+            let mut creatures = this
+                .world
+                .query::<(Entity, &CreatureSize)>()
+                .iter()
+                .map(|(other, _)| other)
+                .filter(|other| *other != entity)
+                .filter(|other| {
+                    systems::geometry::distance_between_entities(&this.world, entity, *other)
+                        .is_some_and(|distance| distance <= range)
                 })
-        });
+                .collect::<Vec<_>>();
+            // Same order on every run, so scripts stay deterministic under a seed
+            creatures.sort_by_key(|creature| creature.to_bits());
+            Ok(creatures
+                .into_iter()
+                .map(ScriptEntity::from)
+                .collect::<Vec<_>>())
+        },
+    );
 
-        // -- Events --
-        // The action an event came from, e.g. the attack behind a damage roll
-        methods.add_method("event_action", |_, this, event: AnyUserData| {
-            event.borrow_scoped(|event: &Event| {
-                event
-                    .parent
-                    .and_then(|parent| this.event_log.get(&parent))
-                    .and_then(|parent| match &parent.kind {
-                        EventKind::ActionRequested { action } => Some(action.clone()),
-                        _ => None,
-                    })
-            })
-        });
+    methods.add_method("speed_ft", |_, this, entity: ScriptEntity| {
+        Ok(systems::movement::speed(this, entity.into())
+            .total_speed()
+            .get::<foot>())
+    });
+    methods.add_method_mut(
+        "spend_movement",
+        |_, this, (entity, feet): (ScriptEntity, f32)| {
+            systems::helpers::get_component_mut::<Speed>(&mut this.world, entity.into())
+                .record_movement(Length::new::<foot>(feet));
+            Ok(())
+        },
+    );
 
-        // -- Movement --
-        methods.add_method("speed_ft", |_, this, entity: ScriptEntity| {
-            Ok(systems::movement::speed(this, entity.into())
-                .total_speed()
-                .get::<foot>())
-        });
-        methods.add_method_mut(
-            "spend_movement",
-            |_, this, (entity, feet): (ScriptEntity, f32)| {
-                systems::helpers::get_component_mut::<Speed>(&mut this.world, entity.into())
-                    .record_movement(Length::new::<foot>(feet));
-                Ok(())
-            },
-        );
+    // -- Factions --
+    methods.add_method(
+        "attitude",
+        |_, this, (entity, other): (ScriptEntity, ScriptEntity)| {
+            let attitude =
+                systems::factions::attitude_from_to(&this.world, entity.into(), other.into());
+            serde_plain::to_string(&attitude)
+                .map_err(|e| LuaError::RuntimeError(format!("Failed to serialize attitude: {e}")))
+        },
+    );
 
-        // -- Factions --
-        methods.add_method(
-            "attitude",
-            |_, this, (entity, other): (ScriptEntity, ScriptEntity)| {
-                let attitude =
-                    systems::factions::attitude_from_to(&this.world, entity.into(), other.into());
-                serde_plain::to_string(&attitude).map_err(|e| {
-                    LuaError::RuntimeError(format!("Failed to serialize attitude: {e}"))
+    methods.add_method("has_moved", |_, this, entity: ScriptEntity| {
+        Ok(systems::movement::speed(this, entity.into())
+            .moved_this_turn()
+            .get::<foot>()
+            > 0.0)
+    });
+
+    methods.add_method_mut(
+        "swap_positions",
+        |_, this, (a, b): (ScriptEntity, ScriptEntity)| {
+            systems::geometry::swap_positions(&mut this.world, a.into(), b.into());
+            Ok(())
+        },
+    );
+
+    methods.add_method(
+        "can_see",
+        |_, this, (viewer, target): (ScriptEntity, ScriptEntity)| {
+            Ok(systems::vision::can_see(this, viewer.into(), target.into()))
+        },
+    );
+}
+
+/// Fights and turns, and the event a script is asked about
+fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    // The action an event came from, e.g. the attack behind a damage roll
+    methods.add_method("event_action", |_, this, event: AnyUserData| {
+        event.borrow_scoped(|event: &Event| {
+            event
+                .parent
+                .and_then(|parent| this.event_log.get(&parent))
+                .and_then(|parent| match &parent.kind {
+                    EventKind::ActionRequested { action } => Some(action.clone()),
+                    _ => None,
                 })
-            },
-        );
+        })
+    });
 
-        // -- Ability modifier --
-        methods.add_method(
-            "ability_modifier",
-            |_, this, (entity, name): (ScriptEntity, String)| {
-                let ability = name
-                    .parse()
-                    .map_err(|e| LuaError::RuntimeError(format!("Invalid ability name: {e}")))?;
-                let scores =
-                    systems::helpers::get_component::<AbilityScoreMap>(&this.world, entity.into());
-                Ok(scores.ability_modifier(&ability))
-            },
-        );
+    // In a fight: the creature is a combatant of an encounter
+    methods.add_method("in_combat", |_, this, entity: ScriptEntity| {
+        Ok(systems::combat::is_in_combat(this, entity.into()))
+    });
 
-        // -- Loadout --
-        methods.add_method("armor_type", |_, this, entity: ScriptEntity| {
+    methods.add_method("first_turn_of_fight", |_, this, entity: ScriptEntity| {
+        let entity = entity.into();
+        Ok(this
+            .encounter_for_entity(entity)
+            .is_some_and(|encounter| encounter.is_first_turn_of(entity)))
+    });
+
+    methods.add_method("is_turn_of", |_, this, entity: ScriptEntity| {
+        Ok(this.is_turn_of(entity.into()))
+    });
+
+    methods.add_method(
+        "use_once_per_turn",
+        |_, this, (entity, key): (ScriptEntity, String)| {
+            Ok(this.use_once_per_turn(entity.into(), &key))
+        },
+    );
+}
+
+/// What a creature holds and wears, and the attacks it makes with it
+fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method("armor_type", |_, this, entity: ScriptEntity| {
+        let loadout = systems::loadout::loadout(&this.world, entity.into());
+        Ok(match loadout.armor() {
+            Some(armor) => armor.armor_type.to_string(),
+            None => "None".to_string(),
+        })
+    });
+    methods.add_method(
+        "preview_attack_roll",
+        |_,
+         this,
+         (entity, target, context, action_id): (
+            ScriptEntity,
+            ScriptEntity,
+            ActionContext,
+            Option<String>,
+        )| {
+            let (entity, target) = (entity.into(), target.into());
+
+            let (_, mut check) = systems::loadout::loadout(&this.world, entity).attack_roll(
+                &this.world,
+                entity,
+                target,
+                &context,
+            );
+
+            if let Some(action_id) = action_id {
+                check.set_action(parse_id(&action_id)?);
+            }
+
+            systems::d20::preview_attack_roll(this, entity, target, &mut check);
+
+            Ok(check)
+        },
+    );
+    methods.add_method(
+        "wielding_with_both_hands",
+        |_, this, (entity, weapon_kind): (ScriptEntity, String)| {
+            let kind = serde_plain::from_str(&weapon_kind.to_lowercase())
+                .map_err(|e| LuaError::RuntimeError(format!("Failed to parse WeaponKind: {e}")))?;
             let loadout = systems::loadout::loadout(&this.world, entity.into());
-            Ok(match loadout.armor() {
-                Some(armor) => armor.armor_type.to_string(),
-                None => "None".to_string(),
+            Ok(loadout.is_wielding_weapon_with_both_hands(&kind))
+        },
+    );
+
+    methods.add_method_mut(
+        "pick_up",
+        |_, this, (entity, world_item): (ScriptEntity, ScriptEntity)| {
+            Ok(
+                systems::inventory::pick_up(this, entity.into(), world_item.into())
+                    .ok()
+                    .map(|item| item.to_string()),
+            )
+        },
+    );
+
+    // Pact of the Blade: a bond with a weapon conjured into the main hand, or, with no
+    // item, with the magic weapon held there
+    methods.add_method_mut(
+        "bond_pact_weapon",
+        |_, this, (entity, item): (ScriptEntity, Option<String>)| {
+            let item = item.map(|item| parse_id::<ItemId>(&item)).transpose()?;
+            systems::invocations::bond(this, entity.into(), item);
+            Ok(())
+        },
+    );
+
+    methods.add_method("pact_weapon_bondable", |_, this, entity: ScriptEntity| {
+        Ok(systems::invocations::bondable_weapon(&this.world, entity.into()).is_some())
+    });
+
+    methods.add_method("martial_arts", |_, this, entity: ScriptEntity| {
+        Ok(systems::martial_arts::active(&this.world, entity.into()))
+    });
+
+    methods.add_method("has_shield", |_, this, entity: ScriptEntity| {
+        Ok(systems::loadout::loadout(&this.world, entity.into())
+            .shield()
+            .is_some())
+    });
+
+    methods.add_method("holds_club_or_staff", |_, this, entity: ScriptEntity| {
+        Ok(systems::cantrips::holds_club_or_staff(
+            &this.world,
+            entity.into(),
+        ))
+    });
+
+    methods.add_method(
+        "attacks_with_finesse_or_ranged_weapon",
+        |_, this, (entity, context): (ScriptEntity, ActionContext)| {
+            let loadout = systems::loadout::loadout(&this.world, entity.into());
+            Ok(context
+                .equipped_slot()
+                .and_then(|slot| loadout.weapon_in_hand(slot))
+                .is_some_and(|weapon| {
+                    *weapon.kind() == WeaponKind::Ranged
+                        || weapon.has_property(&WeaponProperties::Finesse)
+                }))
+        },
+    );
+}
+
+/// Effects put on a creature, looked for, lengthened and taken off
+fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method_mut(
+        "apply_effect",
+        |_,
+         this,
+         (applier, target, effect_id, source_effect, context): (
+            ScriptEntity,
+            ScriptEntity,
+            String,
+            String,
+            Value,
+        )| {
+            apply_effect_impl(
+                this,
+                applier,
+                target,
+                parse_id::<EffectId>(&effect_id)?,
+                None,
+                parse_id::<EffectId>(&source_effect)?,
+                get_type_from_value(context)?,
+                ActionConditionResolution::Unconditional,
+            );
+            Ok(())
+        },
+    );
+
+    methods.add_method_mut(
+        "apply_effect_for_turns",
+        |_,
+         this,
+         (applier, target, effect_id, turns, source_effect, context, resolution): (
+            ScriptEntity,
+            ScriptEntity,
+            String,
+            i64,
+            String,
+            Value,
+            Value,
+        )| {
+            if turns <= 0 {
+                return Err(LuaError::RuntimeError(
+                    "turns must be greater than 0".into(),
+                ));
+            }
+            let resolution = get_type_from_value(resolution)?;
+            apply_effect_impl(
+                this,
+                applier,
+                target,
+                parse_id::<EffectId>(&effect_id)?,
+                Some(turns as u32),
+                parse_id::<EffectId>(&source_effect)?,
+                get_type_from_value(context)?,
+                resolution.unwrap_or(ActionConditionResolution::Unconditional),
+            );
+            Ok(())
+        },
+    );
+
+    methods.add_method(
+        "has_effect",
+        |_, this, (target, effect_id): (ScriptEntity, String)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            Ok(systems::effects::has_effect(this, target.into(), &id))
+        },
+    );
+
+    methods.add_method_mut(
+        "remove_effect",
+        |_, this, (target, effect_id): (ScriptEntity, String)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            systems::effects::remove_effects_by_id(this, target.into(), &id);
+            Ok(())
+        },
+    );
+
+    methods.add_method(
+        "effect_remaining_duration",
+        |_, this, (target, effect_id): (ScriptEntity, String)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            Ok(systems::effects::effect_remaining_duration(
+                this,
+                target.into(),
+                &id,
+            ))
+        },
+    );
+
+    methods.add_method_mut(
+        "extend_effect_duration",
+        |_, this, (target, effect_id, turns): (ScriptEntity, String, i64)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            systems::effects::extend_effect_duration(
+                this,
+                target.into(),
+                &id,
+                &TimeDuration::from_turns(turns as u32),
+            );
+            Ok(())
+        },
+    );
+}
+
+/// Damage, healing and saving throws
+fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    // Damage no attack or saving throw brings, rolled by the engine: "1",
+    // "1d6" or "1d4 + 1" of a damage type (the A5E Box of Bees' sting)
+    methods.add_method_mut(
+        "take_damage",
+        |_, this, (target, amount, damage_type, source): (ScriptEntity, String, String, String)| {
+            let damage_type = serde_plain::from_str(&damage_type)
+                .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
+            systems::health::take_damage_of(
+                this,
+                target.into(),
+                parse_modifier(&amount)?,
+                damage_type,
+                &parse_source(&source)?,
+            );
+            Ok(())
+        },
+    );
+
+    methods.add_method_mut(
+        "heal",
+        |_, this, (target, amount): (ScriptEntity, Table)| {
+            let target: Entity = target.into();
+
+            let healing_map = parse_modifier_map(amount, target.into(), true)?;
+
+            let healing = healing_map.evaluate();
+
+            let prevented = systems::health::cant_regain_hit_points(&this.world, target);
+            let new_life_state =
+                systems::health::heal(&mut this.world, target, healing.total() as u32);
+
+            let event = Event::action_result_event(
+                EntityIdentifier::from_world(&this.world, target),
+                ActionResultComponent::Healing(HealingResult {
+                    healing,
+                    new_life_state,
+                    prevented,
+                }),
+            );
+
+            this.process_event(event);
+
+            Ok(())
+        },
+    );
+
+    methods.add_method_mut(
+        "saving_throw",
+        |lua, this, (entity, kind, dc, callback): (ScriptEntity, String, Table, Function)| {
+            let saving_throw = SavingThrowKind::from_str(&kind).map_err(|e| {
+                LuaError::RuntimeError(format!("Invalid saving throw kind '{kind}': {e}"))
+            })?;
+            let dc_map = parse_modifier_map(dc, entity.into(), true)?;
+
+            let dc = D20CheckDC::SavingThrow {
+                saving_throw,
+                dc: dc_map.evaluate(),
+            };
+
+            let event = systems::d20::check(this, entity.into(), &dc);
+            let EventKind::D20CheckPerformed { result, .. } = &event.kind else {
+                unreachable!("systems::d20::check always produces a D20CheckPerformed");
+            };
+            let result = result.clone();
+            let success = result.is_success(&dc);
+
+            // Logged first so the event log reads save-then-consequences
+            this.process_event(event);
+
+            lua.scope(|scope| {
+                let engine_state = scope.create_userdata_ref_mut(this)?;
+                callback.call::<()>((engine_state, success, result.clone()))
             })
-        });
-        methods.add_method(
-            "preview_attack_roll",
-            |_,
-             this,
-             (entity, target, context, action_id): (
-                ScriptEntity,
-                ScriptEntity,
-                ActionContext,
-                Option<String>,
-            )| {
-                let (entity, target) = (entity.into(), target.into());
+        },
+    );
+}
 
-                let (_, mut check) = systems::loadout::loadout(&this.world, entity).attack_roll(
-                    &this.world,
-                    entity,
-                    target,
-                    &context,
-                );
+/// What a script notes down on a creature between its calls
+fn scratchpad_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "scratchpad_get",
+        |lua, this, (entity, key): (ScriptEntity, String)| {
+            let scratchpad =
+                systems::helpers::get_component::<Scratchpad>(&this.world, entity.into());
+            match scratchpad.get_scratch_value(&key) {
+                Some(ScratchValue::Bool(value)) => value.into_lua(lua),
+                Some(ScratchValue::I32(value)) => value.into_lua(lua),
+                Some(ScratchValue::F32(value)) => value.into_lua(lua),
+                Some(ScratchValue::String(value)) => value.clone().into_lua(lua),
+                None => Ok(Value::Nil),
+            }
+        },
+    );
 
-                if let Some(action_id) = action_id {
-                    check.set_action(parse_id(&action_id)?);
+    methods.add_method_mut(
+        "scratchpad_set",
+        |_, this, (entity, key, value): (ScriptEntity, String, Value)| {
+            let scratchpad =
+                systems::helpers::get_component_mut::<Scratchpad>(&mut this.world, entity.into());
+
+            match value {
+                Value::Boolean(value) => scratchpad.insert::<bool>(key.clone(), value.into()),
+                Value::Integer(value) => scratchpad.insert::<i32>(key.clone(), value as i32),
+                Value::Number(value) => scratchpad.insert::<f32>(key.clone(), value as f32),
+                Value::String(value) => {
+                    scratchpad.insert::<String>(key.clone(), value.to_str()?.to_string())
                 }
-
-                systems::d20::preview_attack_roll(this, entity, target, &mut check);
-
-                Ok(check)
-            },
-        );
-        methods.add_method(
-            "wielding_with_both_hands",
-            |_, this, (entity, weapon_kind): (ScriptEntity, String)| {
-                let kind = serde_plain::from_str(&weapon_kind.to_lowercase()).map_err(|e| {
-                    LuaError::RuntimeError(format!("Failed to parse WeaponKind: {e}"))
-                })?;
-                let loadout = systems::loadout::loadout(&this.world, entity.into());
-                Ok(loadout.is_wielding_weapon_with_both_hands(&kind))
-            },
-        );
-
-        // -- Effects --
-        methods.add_method_mut(
-            "apply_effect",
-            |_,
-             this,
-             (applier, target, effect_id, source_effect, context): (
-                ScriptEntity,
-                ScriptEntity,
-                String,
-                String,
-                Value,
-            )| {
-                apply_effect_impl(
-                    this,
-                    applier,
-                    target,
-                    parse_id::<EffectId>(&effect_id)?,
-                    None,
-                    parse_id::<EffectId>(&source_effect)?,
-                    get_type_from_value(context)?,
-                    ActionConditionResolution::Unconditional,
-                );
-                Ok(())
-            },
-        );
-
-        methods.add_method_mut(
-            "apply_effect_for_turns",
-            |_,
-             this,
-             (applier, target, effect_id, turns, source_effect, context, resolution): (
-                ScriptEntity,
-                ScriptEntity,
-                String,
-                i64,
-                String,
-                Value,
-                Value,
-            )| {
-                if turns <= 0 {
-                    return Err(LuaError::RuntimeError(
-                        "turns must be greater than 0".into(),
-                    ));
+                other => {
+                    return Err(LuaError::RuntimeError(format!(
+                        "Unsupported scratchpad value type: {}",
+                        other.type_name()
+                    )));
                 }
-                let resolution = get_type_from_value(resolution)?;
-                apply_effect_impl(
-                    this,
-                    applier,
-                    target,
-                    parse_id::<EffectId>(&effect_id)?,
-                    Some(turns as u32),
-                    parse_id::<EffectId>(&source_effect)?,
-                    get_type_from_value(context)?,
-                    resolution.unwrap_or(ActionConditionResolution::Unconditional),
-                );
-                Ok(())
-            },
-        );
+            }
 
-        // In a fight: the creature is a combatant of an encounter
-        methods.add_method("in_combat", |_, this, entity: ScriptEntity| {
-            Ok(systems::combat::is_in_combat(this, entity.into()))
-        });
+            Ok(())
+        },
+    );
 
-        methods.add_method(
-            "has_effect",
-            |_, this, (target, effect_id): (ScriptEntity, String)| {
-                let id = parse_id::<EffectId>(&effect_id)?;
-                Ok(systems::effects::has_effect(this, target.into(), &id))
-            },
-        );
-
-        // -- Items --
-        methods.add_method_mut(
-            "pick_up",
-            |_, this, (entity, world_item): (ScriptEntity, ScriptEntity)| {
-                Ok(
-                    systems::inventory::pick_up(this, entity.into(), world_item.into())
-                        .ok()
-                        .map(|item| item.to_string()),
-                )
-            },
-        );
-
-        // Pact of the Blade: a bond with a weapon conjured into the main hand, or, with no
-        // item, with the magic weapon held there
-        methods.add_method_mut(
-            "bond_pact_weapon",
-            |_, this, (entity, item): (ScriptEntity, Option<String>)| {
-                let item = item.map(|item| parse_id::<ItemId>(&item)).transpose()?;
-                systems::invocations::bond(this, entity.into(), item);
-                Ok(())
-            },
-        );
-
-        methods.add_method("pact_weapon_bondable", |_, this, entity: ScriptEntity| {
-            Ok(systems::invocations::bondable_weapon(&this.world, entity.into()).is_some())
-        });
-
-        methods.add_method_mut(
-            "swap_positions",
-            |_, this, (a, b): (ScriptEntity, ScriptEntity)| {
-                systems::geometry::swap_positions(&mut this.world, a.into(), b.into());
-                Ok(())
-            },
-        );
-
-        methods.add_method_mut(
-            "remove_effect",
-            |_, this, (target, effect_id): (ScriptEntity, String)| {
-                let id = parse_id::<EffectId>(&effect_id)?;
-                systems::effects::remove_effects_by_id(this, target.into(), &id);
-                Ok(())
-            },
-        );
-
-        methods.add_method(
-            "effect_remaining_duration",
-            |_, this, (target, effect_id): (ScriptEntity, String)| {
-                let id = parse_id::<EffectId>(&effect_id)?;
-                Ok(systems::effects::effect_remaining_duration(
-                    this,
-                    target.into(),
-                    &id,
-                ))
-            },
-        );
-
-        methods.add_method_mut(
-            "extend_effect_duration",
-            |_, this, (target, effect_id, turns): (ScriptEntity, String, i64)| {
-                let id = parse_id::<EffectId>(&effect_id)?;
-                systems::effects::extend_effect_duration(
-                    this,
-                    target.into(),
-                    &id,
-                    &TimeDuration::from_turns(turns as u32),
-                );
-                Ok(())
-            },
-        );
-
-        // Damage no attack or saving throw brings, rolled by the engine: "1",
-        // "1d6" or "1d4 + 1" of a damage type (the A5E Box of Bees' sting)
-        methods.add_method_mut(
-            "take_damage",
-            |_, this, (target, amount, damage_type, source): (ScriptEntity, String, String, String)| {
-                let damage_type = serde_plain::from_str(&damage_type)
-                    .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
-                systems::health::take_damage_of(
-                    this,
-                    target.into(),
-                    parse_modifier(&amount)?,
-                    damage_type,
-                    &parse_source(&source)?,
-                );
-                Ok(())
-            },
-        );
-
-        methods.add_method_mut(
-            "heal",
-            |_, this, (target, amount): (ScriptEntity, Table)| {
-                let target: Entity = target.into();
-
-                let healing_map = parse_modifier_map(amount, target.into(), true)?;
-
-                let healing = healing_map.evaluate();
-
-                let prevented = systems::health::cant_regain_hit_points(&this.world, target);
-                let new_life_state =
-                    systems::health::heal(&mut this.world, target, healing.total() as u32);
-
-                let event = Event::action_result_event(
-                    EntityIdentifier::from_world(&this.world, target),
-                    ActionResultComponent::Healing(HealingResult {
-                        healing,
-                        new_life_state,
-                        prevented,
-                    }),
-                );
-
-                this.process_event(event);
-
-                Ok(())
-            },
-        );
-
-        methods.add_method_mut(
-            "saving_throw",
-            |lua, this, (entity, kind, dc, callback): (ScriptEntity, String, Table, Function)| {
-                let saving_throw = SavingThrowKind::from_str(&kind).map_err(|e| {
-                    LuaError::RuntimeError(format!("Invalid saving throw kind '{kind}': {e}"))
-                })?;
-                let dc_map = parse_modifier_map(dc, entity.into(), true)?;
-
-                let dc = D20CheckDC::SavingThrow {
-                    saving_throw,
-                    dc: dc_map.evaluate(),
-                };
-
-                let event = systems::d20::check(this, entity.into(), &dc);
-                let EventKind::D20CheckPerformed { result, .. } = &event.kind else {
-                    unreachable!("systems::d20::check always produces a D20CheckPerformed");
-                };
-                let result = result.clone();
-                let success = result.is_success(&dc);
-
-                // Logged first so the event log reads save-then-consequences
-                this.process_event(event);
-
-                lua.scope(|scope| {
-                    let engine_state = scope.create_userdata_ref_mut(this)?;
-                    callback.call::<()>((engine_state, success, result.clone()))
-                })
-            },
-        );
-
-        methods.add_method(
-            "can_see",
-            |_, this, (viewer, target): (ScriptEntity, ScriptEntity)| {
-                Ok(systems::vision::can_see(this, viewer.into(), target.into()))
-            },
-        );
-
-        methods.add_method("is_turn_of", |_, this, entity: ScriptEntity| {
-            Ok(this.is_turn_of(entity.into()))
-        });
-
-        methods.add_method(
-            "use_once_per_turn",
-            |_, this, (entity, key): (ScriptEntity, String)| {
-                Ok(this.use_once_per_turn(entity.into(), &key))
-            },
-        );
-
-        // -- Scratchpad --
-        methods.add_method(
-            "scratchpad_get",
-            |lua, this, (entity, key): (ScriptEntity, String)| {
-                let scratchpad =
-                    systems::helpers::get_component::<Scratchpad>(&this.world, entity.into());
-                match scratchpad.get_scratch_value(&key) {
-                    Some(ScratchValue::Bool(value)) => value.into_lua(lua),
-                    Some(ScratchValue::I32(value)) => value.into_lua(lua),
-                    Some(ScratchValue::F32(value)) => value.into_lua(lua),
-                    Some(ScratchValue::String(value)) => value.clone().into_lua(lua),
-                    None => Ok(Value::Nil),
-                }
-            },
-        );
-
-        methods.add_method_mut(
-            "scratchpad_set",
-            |_, this, (entity, key, value): (ScriptEntity, String, Value)| {
-                let scratchpad = systems::helpers::get_component_mut::<Scratchpad>(
-                    &mut this.world,
-                    entity.into(),
-                );
-
-                match value {
-                    Value::Boolean(value) => scratchpad.insert::<bool>(key.clone(), value.into()),
-                    Value::Integer(value) => scratchpad.insert::<i32>(key.clone(), value as i32),
-                    Value::Number(value) => scratchpad.insert::<f32>(key.clone(), value as f32),
-                    Value::String(value) => {
-                        scratchpad.insert::<String>(key.clone(), value.to_str()?.to_string())
-                    }
-                    other => {
-                        return Err(LuaError::RuntimeError(format!(
-                            "Unsupported scratchpad value type: {}",
-                            other.type_name()
-                        )));
-                    }
-                }
-
-                Ok(())
-            },
-        );
-
-        methods.add_method_mut(
-            "scratchpad_clear",
-            |_, this, (entity, key): (ScriptEntity, String)| {
-                systems::helpers::get_component_mut::<Scratchpad>(&mut this.world, entity.into())
-                    .remove(&key);
-                Ok(())
-            },
-        );
-    }
+    methods.add_method_mut(
+        "scratchpad_clear",
+        |_, this, (entity, key): (ScriptEntity, String)| {
+            systems::helpers::get_component_mut::<Scratchpad>(&mut this.world, entity.into())
+                .remove(&key);
+            Ok(())
+        },
+    );
 }
 
 fn get_type_from_value<T: UserData + Clone + 'static>(value: Value) -> LuaResult<Option<T>> {
@@ -1674,6 +1747,11 @@ impl UserData for ResourceAmountMap {
                 .map(|resource| !resource.is_empty())
                 .unwrap_or(false))
         });
+        methods.add_method_mut("remove_resource", |_, this, resource: String| {
+            this.remove(&parse_id::<ResourceId>(&resource)?);
+            Ok(())
+        });
+
         methods.add_method_mut(
             "replace_resource",
             |_, this, (from, to, new_amount): (String, String, String)| {

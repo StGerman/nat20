@@ -2,6 +2,7 @@ use hecs::{Entity, Ref, World};
 
 use crate::{
     components::{
+        ability::{Ability, AbilityScoreMap},
         actions::{
             action::{ActionAttackKind, ActionContext},
             targeting::TargetingRange,
@@ -12,9 +13,10 @@ use crate::{
             armor::ArmorClass,
             loadout::{Loadout, TryEquipError},
             slots::EquipmentSlot,
-            weapon::MELEE_RANGE_DEFAULT,
+            weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponProficiencyMap},
         },
-        modifier::ModifierSource,
+        modifier::{ModifierMap, ModifierSource},
+        proficiency::Proficiency,
     },
     engine::{
         engine_state::EngineState,
@@ -155,4 +157,40 @@ pub fn attack_targeting_range(
         }
         ActionAttackKind::Unarmed => MELEE_RANGE_DEFAULT.clone(),
     }
+}
+
+/// `ability` in place of the Strength or Dexterity in an attack's `modifiers`, when its modifier
+/// is the higher: Charisma with a Warlock's pact weapon, Dexterity with a Monk's Martial Arts
+pub fn use_ability_if_higher(
+    world: &World,
+    entity: Entity,
+    ability: Ability,
+    modifiers: &mut ModifierMap,
+) {
+    let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
+    let used = [Ability::Strength, Ability::Dexterity]
+        .into_iter()
+        .find(|used| modifiers.get(&ModifierSource::Ability(*used)).is_some());
+    let Some(used) = used else {
+        return;
+    };
+    let modifier = scores.ability_modifier(&ability).total();
+    if modifier > scores.ability_modifier(&used).total() {
+        modifiers.remove_modifier(&ModifierSource::Ability(used));
+        modifiers.add_modifier(ModifierSource::Ability(ability), modifier);
+    }
+}
+
+/// The creature's proficiency with `weapon`: by its category, or by name, a magic weapon by the
+/// one it is made from
+pub fn weapon_proficiency(world: &World, entity: Entity, weapon: &Weapon) -> Option<Proficiency> {
+    systems::helpers::get_component::<WeaponProficiencyMap>(world, entity)
+        .proficiency(weapon.category())
+        .or_else(|| {
+            let named = world.get::<&WeaponItemProficiencyMap>(entity).ok()?;
+            named
+                .categories()
+                .find(|named_weapon| weapon.is_a(named_weapon))
+                .and_then(|named_weapon| named.proficiency(named_weapon))
+        })
 }

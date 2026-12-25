@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monk.martial_arts",
+    "kind": "buff",
+    "description": "While you are unarmed or wielding only Monk weapons (Simple Melee weapons and Martial Melee weapons with the Light property) and you aren't wearing armor or wielding a Shield, you can make an Unarmed Strike as a Bonus Action, roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons, and use your Dexterity modifier instead of your Strength modifier for their attack and damage rolls.",
+    "_comment": "The rule is systems/martial_arts.rs, which reads this effect by its id. The better die and the better modifier are used."
+}

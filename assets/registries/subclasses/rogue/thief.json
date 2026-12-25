@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::subclass.rogue.thief",
+    "_comment": "SRD 5.2.1 Thief, level 3 (Fast Hands). Not built: Second-Story Work, which waits for climbing and jumping, and every feature from level 9.",
+    "base": {
+        "effects_by_level": {
+            "3": [
+                "nat20_core::effect.rogue.thief.fast_hands"
+            ]
+        }
+    }
+}

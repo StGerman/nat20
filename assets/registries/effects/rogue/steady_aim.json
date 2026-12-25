@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.rogue.steady_aim",
+    "kind": "buff",
+    "description": "You have Advantage on your next attack roll this turn.",
+    "modifiers": [
+        {
+            "attack_roll_modifier": "advantage"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "attack_roll",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

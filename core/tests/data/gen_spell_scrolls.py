@@ -33,6 +33,7 @@ NOT_A_SPELL = {
     "nat20_core::spell.fiendish_vigor",
     "nat20_core::spell.hex_reapply",
     "nat20_core::spell.hunters_mark_move",
+    "nat20_core::spell.produce_flame_hurl",
 }
 
 # Level: (cost, save DC, attack bonus, rarity), from the SRD's Spell Scroll

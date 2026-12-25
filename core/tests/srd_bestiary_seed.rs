@@ -18,7 +18,9 @@ use std::{
 };
 
 use nat20_core::{
-    components::id::MonsterId, registry::registry::MonstersRegistry, test_utils::fixtures,
+    components::id::MonsterId,
+    registry::{registry::MonstersRegistry, serialize::monster::MonsterDefinition},
+    test_utils::fixtures,
 };
 use serde_json::Value;
 
@@ -324,6 +326,143 @@ fn modifiers_follow_their_scores() {
     }
 }
 
+/// The ids a block reaches: its gear, effects and actions, and the conditions it
+/// is immune to.
+fn reachable(definition: &MonsterDefinition) -> Vec<String> {
+    definition
+        .gear
+        .iter()
+        .map(ToString::to_string)
+        .chain(definition.effects.iter().map(ToString::to_string))
+        .chain(definition.actions.iter().map(ToString::to_string))
+        // A condition immunity is carried by the block's own list (ENG-56).
+        .chain(
+            definition
+                .condition_immunities
+                .iter()
+                .map(|word| format!("condition_immunities.{word}")),
+        )
+        .collect()
+}
+
+/// Every name of a seed row that needs an account: its entries, and every other
+/// speed, sense, damage modifier and condition immunity (B4).
+fn names(row: &Value) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for section in [
+        "traits",
+        "actions",
+        "bonus_actions",
+        "reactions",
+        "legendary_actions",
+    ] {
+        for entry in row[section].as_array().unwrap() {
+            names.push(entry.as_str().unwrap().to_string());
+        }
+    }
+    for speed in row["other_speeds"].as_object().unwrap().keys() {
+        names.push(format!("{} Speed", title(speed)));
+    }
+    for sense in row["senses"].as_object().unwrap().keys() {
+        names.push(title(sense));
+    }
+    for (field, label) in [
+        ("damage_resistances", "Resistance"),
+        ("damage_immunities", "Immunity"),
+        ("damage_vulnerabilities", "Vulnerability"),
+        ("condition_immunities", "Immunity"),
+    ] {
+        for word in row[field].as_array().unwrap() {
+            names.push(format!("{label}: {}", title(word.as_str().unwrap())));
+        }
+    }
+    names
+}
+
+/// B3: every entry name is carried by an id the block reaches, or dropped.
+fn entries_are_carried(
+    block: &str,
+    account: &Account,
+    names: &[String],
+    reachable: &[String],
+    failures: &mut Vec<String>,
+) {
+    for name in names {
+        match (account.entries.get(name), account.dropped.get(name)) {
+            (Some(_), Some(_)) => failures.push(format!("{block}: {name} is carried and dropped")),
+            (None, None) => {
+                failures.push(format!("{block}: {name} is neither carried nor dropped"))
+            }
+            (Some(carrier), None) => {
+                if !reachable.contains(carrier) {
+                    failures.push(format!(
+                        "{block}: {name}'s carrier {carrier} is not in the block's gear, effects or actions"
+                    ));
+                }
+            }
+            (None, Some(destination)) => {
+                if !BOXES.contains(&destination.as_str()) {
+                    failures.push(format!(
+                        "{block}: {name} is dropped to {destination}, not a box"
+                    ));
+                }
+            }
+        }
+    }
+}
+
+/// A qualified omission: a clause of a carried entry, left out to a box.
+fn omissions_are_qualified(
+    block: &str,
+    account: &Account,
+    names: &[String],
+    failures: &mut Vec<String>,
+) {
+    for (key, destination) in &account.dropped {
+        let Some((entry, clause)) = key.split_once(QUALIFIER) else {
+            continue;
+        };
+        if clause.trim().is_empty() {
+            failures.push(format!("{block}: {key} names no clause"));
+        }
+        if !names.iter().any(|name| name == entry) {
+            failures.push(format!(
+                "{block}: {key}'s entry {entry} is not in seed row {}",
+                account.source
+            ));
+        } else if !account.entries.contains_key(entry) {
+            failures.push(format!(
+                "{block}: {key} qualifies {entry}, which the block does not carry"
+            ));
+        }
+        if !BOXES.contains(&destination.as_str()) {
+            failures.push(format!(
+                "{block}: {key} is dropped to {destination}, not a box"
+            ));
+        }
+    }
+}
+
+/// B7: every seed row is landed or held with a reason.
+fn rows_are_landed_or_held(
+    rows: &HashMap<String, Value>,
+    accounts: &BTreeMap<String, Account>,
+    failures: &mut Vec<String>,
+) {
+    for (id, row) in rows {
+        let landed = accounts.values().any(|account| &account.source == id);
+        match row.get("held").and_then(Value::as_str) {
+            Some(reason) if reason.trim().is_empty() => {
+                failures.push(format!("{id}: held with no reason"))
+            }
+            Some(_) if landed => failures.push(format!("{id}: landed and held")),
+            Some(_) => {}
+            None if landed => {}
+            None => failures.push(format!("{id}: neither landed nor held")),
+        }
+    }
+}
+
 #[test]
 fn every_block_is_accounted_for() {
     // Loads the registry.
@@ -367,99 +506,10 @@ fn every_block_is_accounted_for() {
             failures.push(format!("{block}: its seed row {} is held", account.source));
         }
         let definition = MonstersRegistry::get(id).unwrap();
-        let reachable: Vec<String> = definition
-            .gear
-            .iter()
-            .map(ToString::to_string)
-            .chain(definition.effects.iter().map(ToString::to_string))
-            .chain(definition.actions.iter().map(ToString::to_string))
-            // A condition immunity is carried by the block's own list (ENG-56).
-            .chain(
-                definition
-                    .condition_immunities
-                    .iter()
-                    .map(|word| format!("condition_immunities.{word}")),
-            )
-            .collect();
-
-        // B3: every entry name is carried by an id the block reaches, or dropped.
-        let mut names: Vec<String> = Vec::new();
-        for section in [
-            "traits",
-            "actions",
-            "bonus_actions",
-            "reactions",
-            "legendary_actions",
-        ] {
-            for entry in row[section].as_array().unwrap() {
-                names.push(entry.as_str().unwrap().to_string());
-            }
-        }
-        // B4: every other speed, sense, damage modifier and condition immunity.
-        for speed in row["other_speeds"].as_object().unwrap().keys() {
-            names.push(format!("{} Speed", title(speed)));
-        }
-        for sense in row["senses"].as_object().unwrap().keys() {
-            names.push(title(sense));
-        }
-        for (field, label) in [
-            ("damage_resistances", "Resistance"),
-            ("damage_immunities", "Immunity"),
-            ("damage_vulnerabilities", "Vulnerability"),
-            ("condition_immunities", "Immunity"),
-        ] {
-            for word in row[field].as_array().unwrap() {
-                names.push(format!("{label}: {}", title(word.as_str().unwrap())));
-            }
-        }
-        for name in &names {
-            match (account.entries.get(name), account.dropped.get(name)) {
-                (Some(_), Some(_)) => {
-                    failures.push(format!("{block}: {name} is carried and dropped"))
-                }
-                (None, None) => {
-                    failures.push(format!("{block}: {name} is neither carried nor dropped"))
-                }
-                (Some(carrier), None) => {
-                    if !reachable.contains(carrier) {
-                        failures.push(format!(
-                            "{block}: {name}'s carrier {carrier} is not in the block's gear, effects or actions"
-                        ));
-                    }
-                }
-                (None, Some(destination)) => {
-                    if !BOXES.contains(&destination.as_str()) {
-                        failures.push(format!(
-                            "{block}: {name} is dropped to {destination}, not a box"
-                        ));
-                    }
-                }
-            }
-        }
-        // A qualified omission: a clause of a carried entry, left out to a box.
-        for (key, destination) in &account.dropped {
-            let Some((entry, clause)) = key.split_once(QUALIFIER) else {
-                continue;
-            };
-            if clause.trim().is_empty() {
-                failures.push(format!("{block}: {key} names no clause"));
-            }
-            if !names.iter().any(|name| name == entry) {
-                failures.push(format!(
-                    "{block}: {key}'s entry {entry} is not in seed row {}",
-                    account.source
-                ));
-            } else if !account.entries.contains_key(entry) {
-                failures.push(format!(
-                    "{block}: {key} qualifies {entry}, which the block does not carry"
-                ));
-            }
-            if !BOXES.contains(&destination.as_str()) {
-                failures.push(format!(
-                    "{block}: {key} is dropped to {destination}, not a box"
-                ));
-            }
-        }
+        let reachable = reachable(definition);
+        let names = names(row);
+        entries_are_carried(block, account, &names, &reachable, &mut failures);
+        omissions_are_qualified(block, account, &names, &mut failures);
         for name in account.entries.keys().chain(
             account
                 .dropped
@@ -480,18 +530,6 @@ fn every_block_is_accounted_for() {
         }
     }
 
-    // B7: every seed row is landed or held with a reason.
-    for (id, row) in &rows {
-        let landed = accounts.values().any(|account| &account.source == id);
-        match row.get("held").and_then(Value::as_str) {
-            Some(reason) if reason.trim().is_empty() => {
-                failures.push(format!("{id}: held with no reason"))
-            }
-            Some(_) if landed => failures.push(format!("{id}: landed and held")),
-            Some(_) => {}
-            None if landed => {}
-            None => failures.push(format!("{id}: neither landed nor held")),
-        }
-    }
+    rows_are_landed_or_held(&rows, &accounts, &mut failures);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

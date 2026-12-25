@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::spell.sorcerous_burst",
+    "description": "You cast sorcerous energy at one creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d8 damage of a type you choose: Acid, Cold, Fire, Lightning, Poison, Psychic, or Thunder. If you roll an 8 on a d8 for this spell, you can roll another d8, and add it to the damage. When you cast this spell, the maximum number of these d8s you can add to the spell's damage equals your spellcasting ability modifier. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+    "summary": "A ranged spell attack with damage of the type you choose. Each 8 on a die adds another die, up to your spellcasting ability modifier.",
+    "_comment": "The dice an 8 adds are core's systems/cantrips.rs.",
+    "base_level": 0,
+    "school": "evocation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.sorcerous_burst.acid",
+                "nat20_core::variant.sorcerous_burst.cold",
+                "nat20_core::variant.sorcerous_burst.fire",
+                "nat20_core::variant.sorcerous_burst.lightning",
+                "nat20_core::variant.sorcerous_burst.poison",
+                "nat20_core::variant.sorcerous_burst.psychic",
+                "nat20_core::variant.sorcerous_burst.thunder"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "120 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

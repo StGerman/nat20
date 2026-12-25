@@ -1,0 +1,36 @@
+{
+    "id": "nat20_core::action.monk.uncanny_metabolism",
+    "description": "When you roll Initiative, you can regain all expended Focus Points. When you do so, roll your Martial Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled. Once you use this feature, you can't use it again until you finish a Long Rest.",
+    "summary": "At the start of a fight, on your first turn: regain all spent Focus Points, and 1d6 + your Monk level in Hit Points. Once until a Long Rest.",
+    "_comment": "\"When you roll Initiative\" is offered on the Monk's first turn of the fight, for no action: the start of a fight asks nobody anything. The die is the Martial Arts die of levels 1 to 4.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "1d6 + class.monk.level"
+                            },
+                            {
+                                "script": "nat20_core::script.action.monk.uncanny_metabolism"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "usability": {
+        "script": "nat20_core::script.action.monk.uncanny_metabolism"
+    },
+    "resource_cost": {
+        "nat20_core::resource.monk.uncanny_metabolism": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

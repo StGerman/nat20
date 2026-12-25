@@ -17,6 +17,9 @@ pub struct Encounter {
     round: usize,
     turn_index: usize,
     initiative_order: Vec<(Entity, D20CheckResult)>,
+    /// Who has ended a turn in this fight
+    #[serde(default)]
+    acted: HashSet<Entity>,
 }
 
 impl Encounter {
@@ -31,6 +34,7 @@ impl Encounter {
             round: 1,
             turn_index: 0,
             initiative_order,
+            acted: HashSet::new(),
         }
     }
 
@@ -76,8 +80,14 @@ impl Encounter {
         self.round
     }
 
+    /// Whether `entity` is taking its first turn since it rolled Initiative for this fight
+    pub fn is_first_turn_of(&self, entity: Entity) -> bool {
+        self.current_entity() == entity && !self.acted.contains(&entity)
+    }
+
     /// Returns true if this was the last turn of the round
     pub(crate) fn advance_turn(&mut self) -> bool {
+        self.acted.insert(self.current_entity());
         self.turn_index = (self.turn_index + 1) % self.participants.len();
         let new_round = self.turn_index == 0;
         if new_round {
@@ -110,6 +120,7 @@ impl Encounter {
     pub(crate) fn remove_participant(&mut self, entity: Entity) {
         let current_entity = self.current_entity();
         self.participants.remove(&entity);
+        self.acted.remove(&entity);
         self.initiative_order.retain(|(e, _)| *e != entity);
         self.turn_index = self
             .initiative_order

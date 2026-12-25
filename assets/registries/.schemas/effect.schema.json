@@ -55,6 +55,10 @@
                 }
             ]
         },
+        "bars_invisible_benefit": {
+            "description": "The creature can't benefit from the Invisible condition (Starry Wisp, Faerie\nFire); see [`crate::systems::vision::invisible_to`]",
+            "type": "boolean"
+        },
         "cant_regain_hit_points": {
             "description": "While the effect lasts the creature can't regain Hit Points (the Mummy's\ncurse: \"While cursed, the target can't regain Hit Points\"; the Bearded\nDevil's Beard: \"Until this poison ends, the target can't regain Hit\nPoints\"): healing restores nothing and is logged as 0",
             "type": "boolean"
@@ -1064,6 +1068,11 @@
                 "feet"
             ]
         },
+        "ClassId": {
+            "description": "Registry id `[namespace::]class.<name>`, e.g. `nat20_core::class.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?class[A-Za-z0-9_.]*$"
+        },
         "CreatureSize": {
             "type": "string",
             "enum": [
@@ -1608,6 +1617,25 @@
                     },
                     "required": [
                         "spell_save_dc"
+                    ]
+                },
+                {
+                    "description": "Spells of `always_prepared_for` the creature always has prepared while the\neffect lasts, on that class's list or not (Circle of the Land Spells)",
+                    "type": "object",
+                    "properties": {
+                        "always_prepared": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SpellId"
+                            }
+                        },
+                        "always_prepared_for": {
+                            "$ref": "#/definitions/ClassId"
+                        }
+                    },
+                    "required": [
+                        "always_prepared",
+                        "always_prepared_for"
                     ]
                 },
                 {

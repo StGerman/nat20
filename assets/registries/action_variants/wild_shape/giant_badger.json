@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::variant.wild_shape.giant_badger",
+    "description": "You shape-shift into a Giant Badger.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.giant_badger"
+    },
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.druid.wild_shape_giant_badger",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

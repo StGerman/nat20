@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::spell.elementalism",
+    "description": "You exert control over the elements, creating one of the following effects within range. Beckon Air: you create a breeze strong enough to ripple cloth, stir dust, rustle leaves, and close open doors and shutters, all in a 5-foot Cube; those held open aren't affected. Beckon Earth: you create a thin shroud of dust or sand that covers surfaces in a 5-foot-square area, or you cause a single word to appear in your handwriting in a patch of dirt or sand. Beckon Fire: you create a thin cloud of harmless embers and colored, scented smoke in a 5-foot Cube; the embers can light candles, torches, or lamps in that area, and the scent lingers for 1 minute. Beckon Water: you create a spray of cool mist that lightly dampens creatures and objects in a 5-foot Cube, or 1 cup of clean water in an open container or on a surface, which evaporates in 1 minute. Sculpt Element: you cause dirt, sand, fire, smoke, mist, or water that can fit in a 1-foot Cube to assume a crude shape for 1 hour.",
+    "summary": "A small act of the elements within 30 feet: a breeze, a word in the dust, harmless embers that light a candle, a cup of water, a crude shape of smoke or sand.",
+    "_comment": "Narrated: the engine records the cast, whoever tells the story says what it did. Lighting a Torch this way does not light the engine's Torch item.",
+    "base_level": 0,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

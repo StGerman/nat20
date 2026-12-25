@@ -7,8 +7,8 @@ Usage (standard library only, isolated mode), from the fork's root:
 A Cantrip Wand (A5E System Reference Document, CC-BY-4.0, see NOTICE.md;
 Enchanted Items) holds one cantrip, which its holder can cast as if they knew
 it, as long as it is on their spell list, and is known by its cantrip's name.
-Core holds one wand for each cantrip in `assets/registries/spells/`: a plain
-item whose one `spells` entry casts the cantrip at will (no charges) for a
+Core holds one wand for each cantrip in `assets/registries/spells/`, except a
+step of another cantrip (`NOT_A_CANTRIP`): a plain item whose one `spells` entry casts the cantrip at will (no charges) for a
 creature with the cantrip on a class's spell list. A wand works while held: core
 has no hand for it, so it works carried. It costs the A5ESRD's 500 GP; its
 weight, 1 lb, is ours. Using it as a spellcasting focus is not in core.
@@ -23,6 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SPELLS = ROOT / "assets/registries/spells"
 OUT = ROOT / "assets/registries/items/a5e"
+
+# Spell files that are a step of another cantrip, not one a wand can hold
+NOT_A_CANTRIP = {"nat20_core::spell.produce_flame_hurl"}
 
 COMMENT = (
     "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: "
@@ -66,7 +69,7 @@ def main():
         old.unlink()
     for path in sorted(SPELLS.glob("*.json")):
         spell = json.loads(path.read_text())
-        if spell.get("base_level") != 0:
+        if spell.get("base_level") != 0 or spell["id"] in NOT_A_CANTRIP:
             continue
         key, data = wand(spell)
         (OUT / f"cantrip_wand_{key}.json").write_text(

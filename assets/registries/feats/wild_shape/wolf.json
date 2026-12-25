@@ -1,0 +1,9 @@
+{
+    "id": "nat20_core::feat.wild_shape.wolf",
+    "description": "You know the form of a Wolf for your Wild Shape.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "prerequisite": {
+        "class": "nat20_core::class.druid",
+        "class_level": 2
+    }
+}

@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::spell.produce_flame_hurl",
+    "description": "Until Produce Flame ends, you can take a Magic action to hurl fire at a creature or an object within 60 feet of you. Make a ranged spell attack. On a hit, the target takes 1d8 Fire damage. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+    "summary": "Hurl fire from the flame in your hand: a ranged spell attack that deals fire damage. The flame stays.",
+    "_comment": "Not the SRD's own spell: the second part of Produce Flame, offered by effect.spell.produce_flame while the flame burns, as Hex's move is (spell.hex_reapply).",
+    "base_level": 0,
+    "school": "conjuration",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "spell_attack_roll"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + (character_level + 1) / 6)d8;fire"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

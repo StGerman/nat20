@@ -1,0 +1,81 @@
+{
+    "id": "nat20_core::action.druid.circle_of_the_land.lands_aid",
+    "description": "As a Magic action, you can expend a use of your Wild Shape and choose a point within 60 feet of yourself. Vitality-giving flowers and life-draining thorns appear for a moment in a 10-foot-radius Sphere centered on that point. Each creature of your choice in the Sphere must make a Constitution saving throw against your spell save DC, taking 2d6 Necrotic damage on a failed save or half as much damage on a successful one. One creature of your choice in that area regains 2d6 Hit Points.",
+    "summary": "A use of Wild Shape: in a 10-foot sphere within 60 feet, foes make a Constitution save or take necrotic damage, half on a success, and the friend there who needs it most regains Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Circle of the Land, Druid level 3. \"Of your choice\" is every creature in the sphere that is not friendly to the Druid, and the friend there that needs healing most, herself included. Not built: the dice of Druid levels 10 and 14.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(wisdom);constitution"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "2d6;necrotic",
+                                "damage_on_failure": "half"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": {
+                        "most_wounded_friend": {
+                            "sphere": {
+                                "radius": "10 feet"
+                            }
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "2d6"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "sphere": {
+                        "radius": "10 feet"
+                    }
+                },
+                "fixed_on_actor": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "attitudes": [
+                    "friendly"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1,
+        "nat20_core::resource.druid.wild_shape": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

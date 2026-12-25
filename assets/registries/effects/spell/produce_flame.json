@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.produce_flame",
+    "kind": "buff",
+    "description": "A flame burns in your hand: Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. You can take an action to hurl fire at a creature within 60 feet.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 20,
+                "dim_feet": 20
+            }
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::spell.produce_flame_hurl",
+            "level": 0
+        }
+    ]
+}

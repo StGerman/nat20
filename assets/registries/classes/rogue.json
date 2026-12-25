@@ -1,0 +1,147 @@
+{
+    "id": "nat20_core::class.rogue",
+    "_comment": "SRD 5.2.1 Rogue, levels 1 to 4, with the Thief (Expertise, Sneak Attack, Thieves' Cant, Weapon Mastery, Cunning Action, Steady Aim, Ability Score Improvement). Not built: Cunning Action's Hide (nat20-table's tasks/hide-and-stealth) and every feature from level 5. The Martial weapons with the Finesse or Light property come from effect.rogue.weapon_training.",
+    "hit_die": "d8",
+    "hp_per_level": 5,
+    "default_abilities": {
+        "scores": {
+            "strength": 12,
+            "dexterity": 15,
+            "constitution": 13,
+            "intelligence": 14,
+            "wisdom": 10,
+            "charisma": 8
+        },
+        "plus_2_bonus": "dexterity",
+        "plus_1_bonus": "constitution"
+    },
+    "saving_throw_proficiencies": [
+        "dexterity",
+        "intelligence"
+    ],
+    "subclass_level": 3,
+    "subclasses": [
+        "nat20_core::subclass.rogue.thief"
+    ],
+    "feat_levels": [
+        4,
+        8,
+        10,
+        12,
+        16,
+        19
+    ],
+    "skill_proficiencies": [
+        "acrobatics",
+        "athletics",
+        "deception",
+        "insight",
+        "intimidation",
+        "investigation",
+        "perception",
+        "persuasion",
+        "sleight_of_hand",
+        "stealth"
+    ],
+    "skill_prompts": 4,
+    "armor_proficiencies": [
+        "light"
+    ],
+    "weapon_proficiencies": [
+        "simple"
+    ],
+    "tool_proficiencies": [
+        "nat20_core::item.thieves_tools"
+    ],
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.rogue.weapon_training",
+            "nat20_core::effect.rogue.sneak_attack",
+            "nat20_core::effect.rogue.thieves_cant"
+        ]
+    },
+    "resources_by_level": {
+        "1": [
+            {
+                "id": "nat20_core::resource.weapon_mastery",
+                "budget": "2"
+            }
+        ]
+    },
+    "prompts_by_level": {
+        "1": [
+            {
+                "skill_proficiency": {
+                    "skills": [],
+                    "choices": 2,
+                    "source": "nat20_core::class.rogue",
+                    "expertise": true
+                }
+            },
+            {
+                "choice": {
+                    "id": "choice.starting_equipment.rogue",
+                    "label": "Rogue Starting Equipment",
+                    "options": [
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.shortsword"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.shortbow"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.arrows"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.quiver"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.thieves_tools"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.burglars_pack"
+                                    ]
+                                ],
+                                "money": "8 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [],
+                                "money": "100 GP"
+                            }
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            }
+        ]
+    },
+    "actions_by_level": {
+        "2": [
+            "nat20_core::action.rogue.cunning_action_dash",
+            "nat20_core::action.rogue.cunning_action_disengage"
+        ],
+        "3": [
+            "nat20_core::action.rogue.steady_aim"
+        ]
+    }
+}

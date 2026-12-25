@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::action.monk.open_hand_technique",
+    "description": "Whenever you hit a creature with an attack granted by your Flurry of Blows, you can impose one of the following effects on that target: Addle, Push or Topple.",
+    "summary": "A strike of your Flurry of Blows, at its cost, that also addles, pushes or topples the creature it hits.",
+    "_comment": "The effect is chosen with the strike, before it is rolled; a miss imposes nothing. Shares its two strikes with action.monk.flurry_of_blows (effects/monk/monks_focus.lua).",
+    "kind": {
+        "variant": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "attack_context"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "attack_context"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ],
+            "variants": [
+                "nat20_core::variant.open_hand_technique.addle",
+                "nat20_core::variant.open_hand_technique.push",
+                "nat20_core::variant.open_hand_technique.topple"
+            ]
+        }
+    },
+    "targeting": "attack_context",
+    "contexts": [
+        "unarmed"
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.monk.focus_point": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::variant.wild_shape.frog",
+    "description": "You shape-shift into a Frog.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "usability": {
+        "feat": "nat20_core::feat.wild_shape.frog"
+    },
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.druid.wild_shape_frog",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 hour"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

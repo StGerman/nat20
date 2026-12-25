@@ -162,170 +162,13 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
     for (block, row) in blocks {
         let expected = &seed[*row];
         let monster = spawn(&mut engine_state, block);
-        let proficiency_bonus =
-            systems::helpers::get_component::<ChallengeRating>(&engine_state.world, monster)
-                .proficiency_bonus();
+        attacks_match(&engine_state, monster, block, expected);
 
-        for attack in expected["attacks"].as_array().unwrap() {
-            let entry = attack["entry"].as_str().unwrap();
-            let kind = attack["kind"].as_str().unwrap();
-            let (slot, context) = weapon_slot(&engine_state, monster, kind, entry);
-
-            let world = &engine_state.world;
-            let (_, check) = systems::loadout::loadout(world, monster)
-                .attack_roll(world, monster, monster, &context);
-            let bonus = check.roll().total_modifier()
-                + check
-                    .proficiency()
-                    .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
-            assert_eq!(
-                i64::from(bonus),
-                attack["bonus"].as_i64().unwrap(),
-                "{block} {entry} attack bonus"
-            );
-
-            let derived: Vec<(i32, i32, Value)> =
-                systems::loadout::weapon_damage_roll(world, monster, &slot)
-                    .min_max_rolls()
-                    .into_iter()
-                    .map(|(min, max, damage_type)| {
-                        (min, max, serde_json::to_value(damage_type).unwrap())
-                    })
-                    .collect();
-            let stated: Vec<(i32, i32, Value)> = attack["damage"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|part| {
-                    let (min, max) = range(part["dice"].as_str().unwrap());
-                    (min, max, part["type"].clone())
-                })
-                .collect();
-            assert_eq!(derived, stated, "{block} {entry} damage");
-            // Conditional extra damage (the Boar's Gore after a charge: "an extra
-            // 3 (1d6) Piercing damage") is the damage of a rider on that weapon
-            let extra: Vec<(i32, i32, Value)> = rider_extra_damage(&engine_state, monster, entry)
-                .into_iter()
-                .map(|(dice, damage_type)| {
-                    let (min, max) = range(&dice);
-                    (min, max, damage_type)
-                })
-                .collect();
-            let stated_extra: Vec<(i32, i32, Value)> = attack
-                .get("extra_damage")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .map(|part| {
-                    let (min, max) = range(part["dice"].as_str().unwrap());
-                    (min, max, part["type"].clone())
-                })
-                .collect();
-            assert_eq!(extra, stated_extra, "{block} {entry} extra damage");
-        }
-
-        // Each save the seed states is a rider on the attack it names, or the
-        // saving throw of the action the account file names for it, with the same
-        // ability and DC; a rider the seed doesn't state fails too.
         let entries = account_entries(block);
-        let mut riders = attack_riders(&engine_state, monster);
-        for save in expected["saves"].as_array().unwrap() {
-            let entry = save["entry"].as_str().unwrap();
-            // A save at a DC plus the damage taken (Undead Fortitude) is the
-            // `undead_fortitude` of the effect the account file names for it
-            if save["plus_damage_taken"] == Value::Bool(true) {
-                let (ability, dc) = fortitude_save(&entries, block, entry);
-                assert_eq!(ability, save["ability"], "{block} {entry} save ability");
-                assert_eq!(
-                    i64::from(dc),
-                    save["dc"].as_i64().unwrap(),
-                    "{block} {entry} save DC before the damage taken"
-                );
-                continue;
-            }
-            let (ability, dc) = match riders.iter().position(|(weapon, _, _)| weapon == entry) {
-                Some(at) => {
-                    let (_, ability, dc) = riders.remove(at);
-                    (ability, dc)
-                }
-                None => {
-                    let save_action = action_save(&engine_state, monster, &entries, block, entry);
-                    if let Some(damage) = save.get("damage") {
-                        let stated: Vec<(i32, i32, Value)> = damage
-                            .as_array()
-                            .unwrap()
-                            .iter()
-                            .map(|part| {
-                                let (min, max) = range(part["dice"].as_str().unwrap());
-                                (min, max, part["type"].clone())
-                            })
-                            .collect();
-                        assert_eq!(save_action.damage, stated, "{block} {entry} save damage");
-                        assert_eq!(
-                            Value::from(save_action.half_on_success),
-                            save["half_on_success"],
-                            "{block} {entry} half damage on a success"
-                        );
-                    }
-                    (save_action.ability, save_action.dc)
-                }
-            };
-            assert_eq!(ability, save["ability"], "{block} {entry} save ability");
-            assert_eq!(
-                i64::from(dc),
-                save["dc"].as_i64().unwrap(),
-                "{block} {entry} save DC"
-            );
-        }
-        assert!(
-            riders.is_empty(),
-            "{block}: riders not in the seed: {riders:?}"
-        );
+        saves_match(&engine_state, monster, block, &entries, expected);
+        escape_dcs_match(&engine_state, monster, block, &entries, expected);
+        check_dcs_match(&engine_state, monster, block, expected);
 
-        // Each escape DC the seed states is the grapple of the rider on the
-        // attack it names or of the action the account file names; a grapple
-        // the seed doesn't state fails too.
-        let mut grapples = rider_grapples(&engine_state, monster);
-        for escape in expected["escape_dcs"].as_array().unwrap() {
-            let entry = escape["entry"].as_str().unwrap();
-            let dc = match grapples.iter().position(|(weapon, _)| weapon == entry) {
-                Some(at) => grapples.remove(at).1,
-                None => action_escape_dc(&entries, block, entry),
-            };
-            assert_eq!(
-                i64::from(dc),
-                escape["dc"].as_i64().unwrap(),
-                "{block} {entry} escape DC"
-            );
-        }
-        assert!(
-            grapples.is_empty(),
-            "{block}: grapples not in the seed: {grapples:?}"
-        );
-
-        // Each check DC the seed states ends what the rider on the attack it names
-        // lays: a default action (one every creature has) whose skill check ends
-        // that effect, with the same skill, ability and DC (the Bearded Devil's
-        // stanch of the infernal wound).
-        for check in expected["check_dcs"].as_array().unwrap() {
-            let entry = check["entry"].as_str().unwrap();
-            let (skill, dc) = rider_effect_check(&engine_state, monster, block, entry);
-            assert_eq!(
-                Value::from(skill.to_string().to_lowercase()),
-                check["skill"],
-                "{block} {entry} check skill"
-            );
-            assert_eq!(
-                Value::from(skill.ability().to_string().to_lowercase()),
-                check["ability"],
-                "{block} {entry} check ability"
-            );
-            assert_eq!(
-                i64::from(dc),
-                check["dc"].as_i64().unwrap(),
-                "{block} {entry} check DC"
-            );
-        }
         // No spell save DC is compared yet: a block's spellcasting entries are
         // dropped (the Sea Hag's Coven Magic, the Doppelganger's Read Thoughts),
         // so none may be accounted as landed.
@@ -336,6 +179,181 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
                 "{block} {entry}: spell_save_dcs needs a comparison"
             );
         }
+    }
+}
+
+/// The damage parts of a seed row, each as its lowest, its highest and its type.
+fn damage_parts(parts: &Value) -> Vec<(i32, i32, Value)> {
+    parts
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|part| {
+            let (min, max) = range(part["dice"].as_str().unwrap());
+            (min, max, part["type"].clone())
+        })
+        .collect()
+}
+
+/// Each attack's bonus, damage and conditional extra damage.
+fn attacks_match(engine_state: &EngineState, monster: Entity, block: &str, expected: &Value) {
+    let proficiency_bonus =
+        systems::helpers::get_component::<ChallengeRating>(&engine_state.world, monster)
+            .proficiency_bonus();
+
+    for attack in expected["attacks"].as_array().unwrap() {
+        let entry = attack["entry"].as_str().unwrap();
+        let kind = attack["kind"].as_str().unwrap();
+        let (slot, context) = weapon_slot(engine_state, monster, kind, entry);
+
+        let world = &engine_state.world;
+        let (_, check) = systems::loadout::loadout(world, monster)
+            .attack_roll(world, monster, monster, &context);
+        let bonus = check.roll().total_modifier()
+            + check
+                .proficiency()
+                .map_or(0, |p| i32::from(p.bonus(proficiency_bonus)));
+        assert_eq!(
+            i64::from(bonus),
+            attack["bonus"].as_i64().unwrap(),
+            "{block} {entry} attack bonus"
+        );
+
+        let derived: Vec<(i32, i32, Value)> =
+            systems::loadout::weapon_damage_roll(world, monster, &slot)
+                .min_max_rolls()
+                .into_iter()
+                .map(|(min, max, damage_type)| {
+                    (min, max, serde_json::to_value(damage_type).unwrap())
+                })
+                .collect();
+        let stated: Vec<(i32, i32, Value)> = damage_parts(&attack["damage"]);
+        assert_eq!(derived, stated, "{block} {entry} damage");
+        // Conditional extra damage (the Boar's Gore after a charge: "an extra
+        // 3 (1d6) Piercing damage") is the damage of a rider on that weapon
+        let extra: Vec<(i32, i32, Value)> = rider_extra_damage(engine_state, monster, entry)
+            .into_iter()
+            .map(|(dice, damage_type)| {
+                let (min, max) = range(&dice);
+                (min, max, damage_type)
+            })
+            .collect();
+        let stated_extra: Vec<(i32, i32, Value)> = attack
+            .get("extra_damage")
+            .map_or_else(Vec::new, damage_parts);
+        assert_eq!(extra, stated_extra, "{block} {entry} extra damage");
+    }
+}
+
+/// Each save the seed states is a rider on the attack it names, or the
+/// saving throw of the action the account file names for it, with the same
+/// ability and DC; a rider the seed doesn't state fails too.
+fn saves_match(
+    engine_state: &EngineState,
+    monster: Entity,
+    block: &str,
+    entries: &HashMap<String, String>,
+    expected: &Value,
+) {
+    let mut riders = attack_riders(engine_state, monster);
+    for save in expected["saves"].as_array().unwrap() {
+        let entry = save["entry"].as_str().unwrap();
+        // A save at a DC plus the damage taken (Undead Fortitude) is the
+        // `undead_fortitude` of the effect the account file names for it
+        if save["plus_damage_taken"] == Value::Bool(true) {
+            let (ability, dc) = fortitude_save(entries, block, entry);
+            assert_eq!(ability, save["ability"], "{block} {entry} save ability");
+            assert_eq!(
+                i64::from(dc),
+                save["dc"].as_i64().unwrap(),
+                "{block} {entry} save DC before the damage taken"
+            );
+            continue;
+        }
+        let (ability, dc) = match riders.iter().position(|(weapon, _, _)| weapon == entry) {
+            Some(at) => {
+                let (_, ability, dc) = riders.remove(at);
+                (ability, dc)
+            }
+            None => {
+                let save_action = action_save(engine_state, monster, entries, block, entry);
+                if let Some(damage) = save.get("damage") {
+                    let stated: Vec<(i32, i32, Value)> = damage_parts(damage);
+                    assert_eq!(save_action.damage, stated, "{block} {entry} save damage");
+                    assert_eq!(
+                        Value::from(save_action.half_on_success),
+                        save["half_on_success"],
+                        "{block} {entry} half damage on a success"
+                    );
+                }
+                (save_action.ability, save_action.dc)
+            }
+        };
+        assert_eq!(ability, save["ability"], "{block} {entry} save ability");
+        assert_eq!(
+            i64::from(dc),
+            save["dc"].as_i64().unwrap(),
+            "{block} {entry} save DC"
+        );
+    }
+    assert!(
+        riders.is_empty(),
+        "{block}: riders not in the seed: {riders:?}"
+    );
+}
+
+/// Each escape DC the seed states is the grapple of the rider on the
+/// attack it names or of the action the account file names; a grapple
+/// the seed doesn't state fails too.
+fn escape_dcs_match(
+    engine_state: &EngineState,
+    monster: Entity,
+    block: &str,
+    entries: &HashMap<String, String>,
+    expected: &Value,
+) {
+    let mut grapples = rider_grapples(engine_state, monster);
+    for escape in expected["escape_dcs"].as_array().unwrap() {
+        let entry = escape["entry"].as_str().unwrap();
+        let dc = match grapples.iter().position(|(weapon, _)| weapon == entry) {
+            Some(at) => grapples.remove(at).1,
+            None => action_escape_dc(entries, block, entry),
+        };
+        assert_eq!(
+            i64::from(dc),
+            escape["dc"].as_i64().unwrap(),
+            "{block} {entry} escape DC"
+        );
+    }
+    assert!(
+        grapples.is_empty(),
+        "{block}: grapples not in the seed: {grapples:?}"
+    );
+}
+
+/// Each check DC the seed states ends what the rider on the attack it names
+/// lays: a default action (one every creature has) whose skill check ends
+/// that effect, with the same skill, ability and DC (the Bearded Devil's
+/// stanch of the infernal wound).
+fn check_dcs_match(engine_state: &EngineState, monster: Entity, block: &str, expected: &Value) {
+    for check in expected["check_dcs"].as_array().unwrap() {
+        let entry = check["entry"].as_str().unwrap();
+        let (skill, dc) = rider_effect_check(engine_state, monster, block, entry);
+        assert_eq!(
+            Value::from(skill.to_string().to_lowercase()),
+            check["skill"],
+            "{block} {entry} check skill"
+        );
+        assert_eq!(
+            Value::from(skill.ability().to_string().to_lowercase()),
+            check["ability"],
+            "{block} {entry} check ability"
+        );
+        assert_eq!(
+            i64::from(dc),
+            check["dc"].as_i64().unwrap(),
+            "{block} {entry} check DC"
+        );
     }
 }
 

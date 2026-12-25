@@ -216,6 +216,110 @@ fn rows(seed: &Value) -> Vec<(String, String, Value, &'static str)> {
     rows
 }
 
+fn check_weapon(errors: &mut Vec<String>, row: &Value, id: &str, data: &Value) {
+    for field in ["category", "kind"] {
+        if data[field] != row[field] {
+            errors.push(format!("{id}: {field} {}, SRD {}", data[field], row[field]));
+        }
+    }
+    let damage = &data["damage"][0];
+    if damage != &row["damage"] {
+        errors.push(format!("{id}: damage {damage}, SRD {}", row["damage"]));
+    }
+    let ours: BTreeSet<String> = data["properties"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| in_feet(p.as_str().unwrap()))
+        .collect();
+    if ours != seed_properties(row) {
+        errors.push(format!(
+            "{id}: properties {ours:?}, SRD {:?}",
+            seed_properties(row)
+        ));
+    }
+}
+
+fn check_armor(errors: &mut Vec<String>, row: &Value, id: &str, data: &Value) {
+    if data["armor_class"] != row["armor_class"] || data["armor_type"] != row["category"] {
+        errors.push(format!("{id}: Armor Class or category differs"));
+    }
+    let dexterity = match &data["dexterity_bonus"] {
+        Value::String(unlimited) => unlimited.clone(),
+        limited => match limited["limited"].as_u64().unwrap() {
+            0 => "none".to_string(),
+            max => max.to_string(),
+        },
+    };
+    if dexterity != row["dexterity"].to_string().trim_matches('"') {
+        errors.push(format!(
+            "{id}: Dexterity {dexterity}, SRD {}",
+            row["dexterity"]
+        ));
+    }
+    let stealth = data["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|effect| effect == "nat20_core::effect.item.armor_stealth_disadvantage");
+    if Some(stealth) != row["stealth_disadvantage"].as_bool() {
+        errors.push(format!("{id}: Stealth Disadvantage differs"));
+    }
+    // The Strength column (Chain Mail's Str 13) has no field in core
+    // yet: heavy armour never slows a weak wearer. The seed keeps it.
+}
+
+fn check_pack(errors: &mut Vec<String>, row: &Value, id: &str, item: &ItemInstance) {
+    let ItemInstance::Pack(pack) = item else {
+        panic!("{id} is no pack");
+    };
+    let ours: Vec<(u8, String)> = pack
+        .contents
+        .iter()
+        .map(|(count, item)| (*count, item.to_string()))
+        .collect();
+    let srd: Vec<(u8, String)> = row["contents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|pair| {
+            (
+                pair[0].as_u64().unwrap() as u8,
+                format!("nat20_core::item.{}", item_id(pair[1].as_str().unwrap())),
+            )
+        })
+        .collect();
+    if ours != srd {
+        errors.push(format!("{id}: contents {ours:?}, SRD {srd:?}"));
+    }
+}
+
+fn check_tool(errors: &mut Vec<String>, row: &Value, id: &str, data: &Value, item: &ItemInstance) {
+    let ItemInstance::Tool(tool) = item else {
+        panic!("{id} is no tool");
+    };
+    if tool.ability.to_string().to_lowercase() != row["ability"].as_str().unwrap() {
+        errors.push(format!(
+            "{id}: ability {}, SRD {}",
+            tool.ability, row["ability"]
+        ));
+    }
+    let dcs: Vec<u64> = tool.utilize.iter().map(|u| u.dc as u64).collect();
+    let srd: Vec<u64> = row["utilize"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|u| u["dc"].as_u64().unwrap())
+        .collect();
+    if dcs != srd {
+        errors.push(format!("{id}: Utilize DCs {dcs:?}, SRD {srd:?}"));
+    }
+    let group = serde_json::to_value(row["group"].clone()).unwrap();
+    if data.get("group").cloned().unwrap_or(Value::Null) != group {
+        errors.push(format!("{id}: group differs"));
+    }
+}
+
 #[test]
 fn equipment_matches_the_srd() {
     let _ = fixtures::engine::engine_state();
@@ -267,27 +371,7 @@ fn equipment_matches_the_srd() {
         match kind {
             "weapon" => {
                 assert!(matches!(item, ItemInstance::Weapon(_)), "{id} is no weapon");
-                for field in ["category", "kind"] {
-                    if data[field] != row[field] {
-                        errors.push(format!("{id}: {field} {}, SRD {}", data[field], row[field]));
-                    }
-                }
-                let damage = &data["damage"][0];
-                if damage != &row["damage"] {
-                    errors.push(format!("{id}: damage {damage}, SRD {}", row["damage"]));
-                }
-                let ours: BTreeSet<String> = data["properties"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|p| in_feet(p.as_str().unwrap()))
-                    .collect();
-                if ours != seed_properties(&row) {
-                    errors.push(format!(
-                        "{id}: properties {ours:?}, SRD {:?}",
-                        seed_properties(&row)
-                    ));
-                }
+                check_weapon(&mut errors, &row, &id, &data);
             }
             "armor" if row["category"] == "shield" => {
                 assert!(matches!(item, ItemInstance::Shield(_)), "{id} is no shield");
@@ -297,83 +381,10 @@ fn equipment_matches_the_srd() {
             }
             "armor" => {
                 assert!(matches!(item, ItemInstance::Armor(_)), "{id} is no armour");
-                if data["armor_class"] != row["armor_class"]
-                    || data["armor_type"] != row["category"]
-                {
-                    errors.push(format!("{id}: Armor Class or category differs"));
-                }
-                let dexterity = match &data["dexterity_bonus"] {
-                    Value::String(unlimited) => unlimited.clone(),
-                    limited => match limited["limited"].as_u64().unwrap() {
-                        0 => "none".to_string(),
-                        max => max.to_string(),
-                    },
-                };
-                if dexterity != row["dexterity"].to_string().trim_matches('"') {
-                    errors.push(format!(
-                        "{id}: Dexterity {dexterity}, SRD {}",
-                        row["dexterity"]
-                    ));
-                }
-                let stealth =
-                    data["effects"].as_array().unwrap().iter().any(|effect| {
-                        effect == "nat20_core::effect.item.armor_stealth_disadvantage"
-                    });
-                if Some(stealth) != row["stealth_disadvantage"].as_bool() {
-                    errors.push(format!("{id}: Stealth Disadvantage differs"));
-                }
-                // The Strength column (Chain Mail's Str 13) has no field in core
-                // yet: heavy armour never slows a weak wearer. The seed keeps it.
+                check_armor(&mut errors, &row, &id, &data);
             }
-            "pack" => {
-                let ItemInstance::Pack(pack) = item else {
-                    panic!("{id} is no pack");
-                };
-                let ours: Vec<(u8, String)> = pack
-                    .contents
-                    .iter()
-                    .map(|(count, item)| (*count, item.to_string()))
-                    .collect();
-                let srd: Vec<(u8, String)> = row["contents"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|pair| {
-                        (
-                            pair[0].as_u64().unwrap() as u8,
-                            format!("nat20_core::item.{}", item_id(pair[1].as_str().unwrap())),
-                        )
-                    })
-                    .collect();
-                if ours != srd {
-                    errors.push(format!("{id}: contents {ours:?}, SRD {srd:?}"));
-                }
-            }
-            "tool" => {
-                let ItemInstance::Tool(tool) = item else {
-                    panic!("{id} is no tool");
-                };
-                if tool.ability.to_string().to_lowercase() != row["ability"].as_str().unwrap() {
-                    errors.push(format!(
-                        "{id}: ability {}, SRD {}",
-                        tool.ability, row["ability"]
-                    ));
-                }
-                let dcs: Vec<u64> = tool.utilize.iter().map(|u| u.dc as u64).collect();
-                let srd: Vec<u64> = row["utilize"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|u| u["dc"].as_u64().unwrap())
-                    .collect();
-                if dcs != srd {
-                    errors.push(format!("{id}: Utilize DCs {dcs:?}, SRD {srd:?}"));
-                }
-                let group = serde_json::to_value(row["group"].clone()).unwrap();
-                if data.get("group").cloned().unwrap_or(Value::Null) != group {
-                    errors.push(format!("{id}: group differs"));
-                }
-            }
+            "pack" => check_pack(&mut errors, &row, &id, item),
+            "tool" => check_tool(&mut errors, &row, &id, &data, item),
             _ => {}
         }
     }

@@ -384,6 +384,145 @@ pub(crate) fn finalize_death(
     }
 }
 
+/// What damage did to a creature's Hit Points
+struct HitPointLoss {
+    damage_taken: u32,
+    killed_by_damage: bool,
+    new_life_state: Option<LifeState>,
+    removed_temp_hp_source: Option<ModifierSource>,
+}
+
+/// Takes the damage from the creature's Hit Points; at 0 it fails Death Saving Throws instead.
+/// `None` for a creature with no Hit Points to lose
+fn apply_damage(
+    world: &mut World,
+    target: Entity,
+    mitigation_result: &DamageMitigationResult,
+    crit: bool,
+) -> Option<HitPointLoss> {
+    let (hit_points, life_state) = world
+        .query_one_mut::<(&mut HitPoints, &mut LifeState)>(target)
+        .ok()?;
+    // Track any changes to the life state of the target
+    let mut new_life_state = None;
+    // Check if the target is already at 0 HP. Damage that mitigation brings
+    // down to zero is no damage, so it costs no Death Saving Throw
+    let hp_before_damage = hit_points.current();
+    if hit_points.current() == 0 && mitigation_result.total > 0 {
+        match life_state {
+            LifeState::Stable => {
+                // "If the creature takes damage, it stops being Stable and starts making
+                // Death Saving Throws again", and damage at 0 HP is a failure (two on a
+                // Critical Hit)
+                let failures = if crit { 2 } else { 1 };
+                let mut death_saving_throws = DeathSavingThrows::new();
+                death_saving_throws.record_failure(failures);
+                new_life_state = Some(LifeState::Unconscious(death_saving_throws));
+            }
+
+            LifeState::Unconscious(death_saving_throws) => {
+                if crit {
+                    death_saving_throws.record_failure(2);
+                } else {
+                    death_saving_throws.record_failure(1);
+                }
+
+                let next_state = death_saving_throws.next_state();
+                if !matches!(next_state, LifeState::Unconscious(_)) {
+                    // If the next state is not still unconscious, we need to update it
+                    new_life_state = Some(next_state);
+                }
+            }
+
+            _ => {
+                // Other valid states where HP would be zero are some form of
+                // dead, so no-op
+                // TODO: Validate that this is the case?
+            }
+        }
+    }
+
+    let damage_taken = mitigation_result.total.max(0) as u32;
+
+    let removed_temp_hp_source = hit_points.damage(damage_taken);
+    debug!(
+        "Entity {:?} took {} damage (HP: {} -> {})",
+        target,
+        damage_taken,
+        hp_before_damage,
+        hit_points.current()
+    );
+
+    Some(HitPointLoss {
+        damage_taken,
+        killed_by_damage: hp_before_damage > 0 && hit_points.current() == 0,
+        new_life_state,
+        removed_temp_hp_source,
+    })
+}
+
+fn run_pre_death_hooks(engine_state: &mut EngineState, target: Entity, killer: Option<Entity>) {
+    let pre_death_hooks: Vec<_> = systems::effects::effects(&engine_state.world, target)
+        .collect_hooks_with_applier(&engine_state.world, |effect| effect.pre_death.as_ref());
+    for (hook, applier) in pre_death_hooks {
+        hook(engine_state, target, killer, applier);
+    }
+}
+
+/// The Concentration a damaged creature must save to keep, and a dead one loses
+fn keep_concentration(
+    engine_state: &mut EngineState,
+    target: Entity,
+    damage_taken: u32,
+    died: bool,
+) {
+    let is_concentrating = {
+        let spellbook = systems::helpers::get_component::<Spellbook>(&engine_state.world, target);
+        spellbook.concentration_tracker().is_concentrating()
+    };
+
+    if !is_concentrating {
+        return;
+    }
+
+    debug!(
+        "Entity {:?} is concentrating; checking for concentration break due to damage",
+        target
+    );
+
+    if died {
+        debug!("Entity {:?} is dead; breaking concentration", target);
+        systems::spells::break_concentration(engine_state, target);
+    } else {
+        let saving_throw_event = systems::d20::check(
+            engine_state,
+            target,
+            &D20CheckDC::SavingThrow {
+                saving_throw: SavingThrowKind::Concentration,
+                dc: ModifierMap::from(
+                    ModifierSource::Base,
+                    max(
+                        CONCENTRATION_SAVING_THROW_DC_DEFAULT,
+                        damage_taken as i32 / 2,
+                    ),
+                )
+                .evaluate(),
+            },
+        );
+        let callback = EventCallback::new({
+            move |engine_state, event, _| {
+                if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind
+                    && !result.is_success(dc)
+                {
+                    systems::spells::break_concentration(engine_state, target);
+                }
+                CallbackResult::None
+            }
+        });
+        engine_state.process_event_with_response_callback(saving_throw_event, callback);
+    }
+}
+
 pub fn damage(
     engine_state: &mut EngineState,
     target: Entity,
@@ -427,70 +566,20 @@ pub fn damage(
         &mut mitigation_result,
     );
 
-    let (damage_taken, killed_by_damage, mut new_life_state, removed_temp_hp_source) =
-        if let Ok((hit_points, life_state)) = engine_state
-            .world
-            .query_one_mut::<(&mut HitPoints, &mut LifeState)>(target)
-        {
-            // Track any changes to the life state of the target
-            let mut new_life_state = None;
-            // Check if the target is already at 0 HP. Damage that mitigation brings
-            // down to zero is no damage, so it costs no Death Saving Throw
-            let hp_before_damage = hit_points.current();
-            if hit_points.current() == 0 && mitigation_result.total > 0 {
-                match life_state {
-                    LifeState::Stable => {
-                        // "If the creature takes damage, it stops being Stable and starts making
-                        // Death Saving Throws again", and damage at 0 HP is a failure (two on a
-                        // Critical Hit)
-                        let failures = if damage_roll_result.crit { 2 } else { 1 };
-                        let mut death_saving_throws = DeathSavingThrows::new();
-                        death_saving_throws.record_failure(failures);
-                        new_life_state = Some(LifeState::Unconscious(death_saving_throws));
-                    }
-
-                    LifeState::Unconscious(death_saving_throws) => {
-                        if damage_roll_result.crit {
-                            death_saving_throws.record_failure(2);
-                        } else {
-                            death_saving_throws.record_failure(1);
-                        }
-
-                        let next_state = death_saving_throws.next_state();
-                        if !matches!(next_state, LifeState::Unconscious(_)) {
-                            // If the next state is not still unconscious, we need to update it
-                            new_life_state = Some(next_state);
-                        }
-                    }
-
-                    _ => {
-                        // Other valid states where HP would be zero are some form of
-                        // dead, so no-op
-                        // TODO: Validate that this is the case?
-                    }
-                }
-            }
-
-            let damage_taken = mitigation_result.total.max(0) as u32;
-
-            let removed_temp_hp = hit_points.damage(damage_taken);
-            debug!(
-                "Entity {:?} took {} damage (HP: {} -> {})",
-                target,
-                damage_taken,
-                hp_before_damage,
-                hit_points.current()
-            );
-
-            (
-                damage_taken,
-                hp_before_damage > 0 && hit_points.current() == 0,
-                new_life_state,
-                removed_temp_hp,
-            )
-        } else {
-            return (None, None);
-        };
+    let Some(HitPointLoss {
+        damage_taken,
+        killed_by_damage,
+        mut new_life_state,
+        removed_temp_hp_source,
+    }) = apply_damage(
+        &mut engine_state.world,
+        target,
+        &mitigation_result,
+        damage_roll_result.crit,
+    )
+    else {
+        return (None, None);
+    };
 
     let killer = action.map(|action| action.actor.id());
 
@@ -504,11 +593,7 @@ pub fn damage(
             damage_roll_result.crit,
         );
 
-        let pre_death_hooks: Vec<_> = systems::effects::effects(&engine_state.world, target)
-            .collect_hooks_with_applier(&engine_state.world, |effect| effect.pre_death.as_ref());
-        for (hook, applier) in pre_death_hooks {
-            hook(engine_state, target, killer, applier);
-        }
+        run_pre_death_hooks(engine_state, target, killer);
     }
 
     // Dark One's Blessing: a creature that stays at 0 Hit Points blesses the Fiend's Warlocks
@@ -558,49 +643,7 @@ pub fn damage(
         }
     }
 
-    let is_concentrating = {
-        let spellbook = systems::helpers::get_component::<Spellbook>(&engine_state.world, target);
-        spellbook.concentration_tracker().is_concentrating()
-    };
-
-    if is_concentrating {
-        debug!(
-            "Entity {:?} is concentrating; checking for concentration break due to damage",
-            target
-        );
-
-        if died {
-            debug!("Entity {:?} is dead; breaking concentration", target);
-            systems::spells::break_concentration(engine_state, target);
-        } else {
-            let saving_throw_event = systems::d20::check(
-                engine_state,
-                target,
-                &D20CheckDC::SavingThrow {
-                    saving_throw: SavingThrowKind::Concentration,
-                    dc: ModifierMap::from(
-                        ModifierSource::Base,
-                        max(
-                            CONCENTRATION_SAVING_THROW_DC_DEFAULT,
-                            damage_taken as i32 / 2,
-                        ),
-                    )
-                    .evaluate(),
-                },
-            );
-            let callback = EventCallback::new({
-                move |engine_state, event, _| {
-                    if let EventKind::D20CheckResolved { result, dc, .. } = &event.kind
-                        && !result.is_success(dc)
-                    {
-                        systems::spells::break_concentration(engine_state, target);
-                    }
-                    CallbackResult::None
-                }
-            });
-            engine_state.process_event_with_response_callback(saving_throw_event, callback);
-        }
-    }
+    keep_concentration(engine_state, target, damage_taken, died);
 
     // A grappler at 0 Hit Points lets go
     systems::grapple::end_broken_grapples(engine_state);

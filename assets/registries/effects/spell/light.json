@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.spell.light",
+    "kind": "buff",
+    "description": "Something you carry sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 20,
+                "dim_feet": 20
+            }
+        }
+    ]
+}

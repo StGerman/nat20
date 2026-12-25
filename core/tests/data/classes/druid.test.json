@@ -1,0 +1,26 @@
+{
+    "source": "druid",
+    "columns": {
+        "Wild Shape": {
+            "resource": "nat20_core::resource.druid.wild_shape"
+        }
+    },
+    "entries": {
+        "Spellcasting": "spellcasting",
+        "Druidic": "nat20_core::effect.druid.druidic",
+        "Primal Order": "choice.primal_order",
+        "Wild Shape": "nat20_core::action.druid.wild_shape",
+        "Druid Subclass": "nat20_core::subclass.druid.circle_of_the_land",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Circle of the Land Spells": "choice.druid.land",
+        "Land's Aid": "nat20_core::action.druid.circle_of_the_land.lands_aid"
+    },
+    "told": {},
+    "dropped": {
+        "Wild Companion": "summons",
+        "Wild Shape / Replacing a known form on a Long Rest": "long-tail",
+        "Wild Shape / Dropping equipment or wearing it in the form": "long-tail",
+        "Circle of the Land Spells / Blur": "new-trades",
+        "Circle of the Land Spells / Fog Cloud and Web": "wings"
+    }
+}

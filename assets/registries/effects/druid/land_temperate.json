@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.druid.circle_of_the_land.temperate",
+    "kind": "buff",
+    "description": "Your land is temperate: you have its Circle Spells prepared.",
+    "_comment": "SRD 5.2.1, Circle of the Land Spells, Druid level 3.",
+    "modifiers": [
+        {
+            "always_prepared": [
+                "nat20_core::spell.misty_step",
+                "nat20_core::spell.shocking_grasp",
+                "nat20_core::spell.sleep"
+            ],
+            "always_prepared_for": "nat20_core::class.druid"
+        }
+    ]
+}

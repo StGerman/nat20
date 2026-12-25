@@ -1,0 +1,58 @@
+{
+    "id": "nat20_core::subclass.druid.circle_of_the_land",
+    "_comment": "SRD 5.2.1 Circle of the Land, level 3 (Circle of the Land Spells, Land's Aid). Changing the land on a Long Rest: the `take_<land>` actions, out of a fight, once between Long Rests.",
+    "base": {
+        "prompts_by_level": {
+            "3": [
+                {
+                    "choice": {
+                        "id": "choice.druid.land",
+                        "label": "Land",
+                        "options": [
+                            {
+                                "effect": "nat20_core::effect.druid.circle_of_the_land.arid"
+                            },
+                            {
+                                "effect": "nat20_core::effect.druid.circle_of_the_land.polar"
+                            },
+                            {
+                                "effect": "nat20_core::effect.druid.circle_of_the_land.temperate"
+                            },
+                            {
+                                "effect": "nat20_core::effect.druid.circle_of_the_land.tropical"
+                            }
+                        ],
+                        "picks": 1,
+                        "allow_duplicates": false
+                    }
+                }
+            ]
+        },
+        "actions_by_level": {
+            "3": [
+                "nat20_core::action.druid.circle_of_the_land.lands_aid",
+                "nat20_core::action.druid.circle_of_the_land.take_arid",
+                "nat20_core::action.druid.circle_of_the_land.take_polar",
+                "nat20_core::action.druid.circle_of_the_land.take_temperate",
+                "nat20_core::action.druid.circle_of_the_land.take_tropical"
+            ]
+        },
+        "resources_by_level": {
+            "3": [
+                [
+                    "nat20_core::resource.druid.circle_of_the_land.change_land",
+                    {
+                        "current_uses": 1,
+                        "max_uses": {
+                            "nat20_core::subclass.druid.circle_of_the_land": 1
+                        }
+                    },
+                    {
+                        "current_uses": "add",
+                        "max_uses": "add"
+                    }
+                ]
+            ]
+        }
+    }
+}

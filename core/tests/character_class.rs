@@ -23,6 +23,85 @@ mod tests {
         test_utils::fixtures,
     };
 
+    fn fighter_to_level_3() -> Vec<LevelUpDecision> {
+        vec![
+            // Level 1
+            // TODO: Everyone is dragonborn for now
+            LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
+                "nat20_core",
+                "species.dragonborn",
+            ))),
+            LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
+                "nat20_core",
+                "subspecies.dragonborn.white",
+            ))),
+            LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
+                "nat20_core",
+                "background.soldier",
+            ))),
+            LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+                "nat20_core",
+                "class.fighter",
+            ))),
+            LevelUpDecision::AbilityScores(
+                ClassesRegistry::get(&ClassId::new("nat20_core", "class.fighter"))
+                    .unwrap()
+                    .default_abilities
+                    .clone(),
+            ),
+            LevelUpDecision::single_choice_with_id(
+                "choice.fighting_style",
+                ChoiceItem::Feat(FeatId::new(
+                    "nat20_core",
+                    "feat.fighting_style.great_weapon_fighting",
+                )),
+            ),
+            LevelUpDecision::SkillProficiency(HashSet::from([
+                Skill::Acrobatics,
+                Skill::Perception,
+            ])),
+            LevelUpDecision::single_choice_with_id(
+                "choice.starting_equipment.fighter",
+                ChoiceItem::Equipment {
+                    items: vec![
+                        (1, ItemId::new("nat20_core", "item.chain_mail")),
+                        (1, ItemId::new("nat20_core", "item.greatsword")),
+                        (1, ItemId::new("nat20_core", "item.flail")),
+                        (8, ItemId::new("nat20_core", "item.javelin")),
+                        (10, ItemId::new("nat20_core", "item.torch")),
+                        (2, ItemId::new("nat20_core", "item.oil")),
+                    ],
+                    money: "4 GP".to_string(),
+                },
+            ),
+            LevelUpDecision::single_choice_with_id(
+                "choice.tool_proficiency.soldier",
+                ChoiceItem::ToolProficiency(ItemId::new("nat20_core", "item.gaming_set_dice")),
+            ),
+            LevelUpDecision::single_choice_with_id(
+                "choice.starting_equipment.soldier",
+                ChoiceItem::Equipment {
+                    items: Vec::new(),
+                    money: "50 GP".to_string(),
+                },
+            ),
+            // Level 2
+            LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+                "nat20_core",
+                "class.fighter",
+            ))),
+            // Level 3
+            LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
+                "nat20_core",
+                "class.fighter",
+            ))),
+            LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
+                "nat20_core",
+                "subclass.fighter.champion",
+            ))),
+        ]
+    }
+
     #[test]
     fn character_level_up_fighter() {
         let mut engine_state = fixtures::engine::engine_state();
@@ -33,82 +112,7 @@ mod tests {
             &mut engine_state,
             character,
             3,
-            &vec![
-                // Level 1
-                // TODO: Everyone is dragonborn for now
-                LevelUpDecision::single_choice(ChoiceItem::Species(SpeciesId::new(
-                    "nat20_core",
-                    "species.dragonborn",
-                ))),
-                LevelUpDecision::single_choice(ChoiceItem::Subspecies(SubspeciesId::new(
-                    "nat20_core",
-                    "subspecies.dragonborn.white",
-                ))),
-                LevelUpDecision::single_choice(ChoiceItem::Background(BackgroundId::new(
-                    "nat20_core",
-                    "background.soldier",
-                ))),
-                LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                    "nat20_core",
-                    "class.fighter",
-                ))),
-                LevelUpDecision::AbilityScores(
-                    ClassesRegistry::get(&ClassId::new("nat20_core", "class.fighter"))
-                        .unwrap()
-                        .default_abilities
-                        .clone(),
-                ),
-                LevelUpDecision::single_choice_with_id(
-                    "choice.fighting_style",
-                    ChoiceItem::Feat(FeatId::new(
-                        "nat20_core",
-                        "feat.fighting_style.great_weapon_fighting",
-                    )),
-                ),
-                LevelUpDecision::SkillProficiency(HashSet::from([
-                    Skill::Acrobatics,
-                    Skill::Perception,
-                ])),
-                LevelUpDecision::single_choice_with_id(
-                    "choice.starting_equipment.fighter",
-                    ChoiceItem::Equipment {
-                        items: vec![
-                            (1, ItemId::new("nat20_core", "item.chain_mail")),
-                            (1, ItemId::new("nat20_core", "item.greatsword")),
-                            (1, ItemId::new("nat20_core", "item.flail")),
-                            (8, ItemId::new("nat20_core", "item.javelin")),
-                            (10, ItemId::new("nat20_core", "item.torch")),
-                            (2, ItemId::new("nat20_core", "item.oil")),
-                        ],
-                        money: "4 GP".to_string(),
-                    },
-                ),
-                LevelUpDecision::single_choice_with_id(
-                    "choice.tool_proficiency.soldier",
-                    ChoiceItem::ToolProficiency(ItemId::new("nat20_core", "item.gaming_set_dice")),
-                ),
-                LevelUpDecision::single_choice_with_id(
-                    "choice.starting_equipment.soldier",
-                    ChoiceItem::Equipment {
-                        items: Vec::new(),
-                        money: "50 GP".to_string(),
-                    },
-                ),
-                // Level 2
-                LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                    "nat20_core",
-                    "class.fighter",
-                ))),
-                // Level 3
-                LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
-                    "nat20_core",
-                    "class.fighter",
-                ))),
-                LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
-                    "nat20_core",
-                    "subclass.fighter.champion",
-                ))),
-            ],
+            &fighter_to_level_3(),
         )
         .unwrap();
 

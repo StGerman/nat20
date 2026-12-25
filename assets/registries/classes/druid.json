@@ -1,0 +1,492 @@
+{
+    "id": "nat20_core::class.druid",
+    "_comment": "SRD 5.2.1 Druid, levels 1 to 4, with the Circle of the Land (Spellcasting, Druidic, Primal Order, Wild Shape, Ability Score Improvement). Not built yet: Wild Companion, replacing a known form on a Long Rest, and every feature from level 5. The spell list holds only the Druid spells core has. The Known Forms choices are written by core/tests/data/gen_wild_shape_forms.py.",
+    "hit_die": "d8",
+    "hp_per_level": 5,
+    "default_abilities": {
+        "scores": {
+            "strength": 8,
+            "dexterity": 12,
+            "constitution": 14,
+            "intelligence": 13,
+            "wisdom": 15,
+            "charisma": 10
+        },
+        "plus_2_bonus": "wisdom",
+        "plus_1_bonus": "constitution"
+    },
+    "saving_throw_proficiencies": [
+        "intelligence",
+        "wisdom"
+    ],
+    "subclass_level": 3,
+    "subclasses": [
+        "nat20_core::subclass.druid.circle_of_the_land"
+    ],
+    "feat_levels": [
+        4,
+        8,
+        12,
+        16,
+        19
+    ],
+    "skill_proficiencies": [
+        "animal_handling",
+        "arcana",
+        "insight",
+        "medicine",
+        "nature",
+        "perception",
+        "religion",
+        "survival"
+    ],
+    "skill_prompts": 2,
+    "armor_proficiencies": [
+        "light",
+        "shield"
+    ],
+    "weapon_proficiencies": [
+        "simple"
+    ],
+    "tool_proficiencies": [
+        "nat20_core::item.herbalism_kit"
+    ],
+    "spellcasting": {
+        "progression": "full",
+        "spellcasting_ability": "wisdom",
+        "spellcasting_resource": "nat20_core::resource.spell_slot",
+        "access_model": "entire_class_list",
+        "readiness_model": "prepared",
+        "cantrips_per_level": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 4,
+            "11": 4,
+            "12": 4,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 4,
+            "17": 4,
+            "18": 4,
+            "19": 4,
+            "20": 4
+        },
+        "prepared_spells_per_level": {
+            "1": 4,
+            "2": 5,
+            "3": 6,
+            "4": 7,
+            "5": 9,
+            "6": 10,
+            "7": 11,
+            "8": 12,
+            "9": 14,
+            "10": 15,
+            "11": 16,
+            "12": 16,
+            "13": 17,
+            "14": 17,
+            "15": 18,
+            "16": 18,
+            "17": 19,
+            "18": 20,
+            "19": 21,
+            "20": 22
+        },
+        "spell_replacement_model": "long_rest",
+        "spell_list": [
+            "nat20_core::spell.aid",
+            "nat20_core::spell.cure_wounds",
+            "nat20_core::spell.detect_magic",
+            "nat20_core::spell.detect_poison_and_disease",
+            "nat20_core::spell.druidcraft",
+            "nat20_core::spell.elementalism",
+            "nat20_core::spell.faerie_fire",
+            "nat20_core::spell.guidance",
+            "nat20_core::spell.healing_word",
+            "nat20_core::spell.hold_person",
+            "nat20_core::spell.ice_knife",
+            "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.longstrider",
+            "nat20_core::spell.mending",
+            "nat20_core::spell.message",
+            "nat20_core::spell.pass_without_trace",
+            "nat20_core::spell.poison_spray",
+            "nat20_core::spell.produce_flame",
+            "nat20_core::spell.resistance",
+            "nat20_core::spell.shillelagh",
+            "nat20_core::spell.spare_the_dying",
+            "nat20_core::spell.speak_with_animals",
+            "nat20_core::spell.starry_wisp",
+            "nat20_core::spell.thunderwave"
+        ]
+    },
+    "spells_by_level": {
+        "1": [
+            "nat20_core::spell.speak_with_animals"
+        ]
+    },
+    "effects_by_level": {
+        "1": [
+            "nat20_core::effect.druid.druidic"
+        ],
+        "2": [
+            "nat20_core::effect.druid.beast_shapes"
+        ]
+    },
+    "resources_by_level": {
+        "2": [
+            {
+                "id": "nat20_core::resource.druid.wild_shape",
+                "budget": "2"
+            }
+        ],
+        "6": [
+            {
+                "id": "nat20_core::resource.druid.wild_shape",
+                "budget": "3"
+            }
+        ],
+        "17": [
+            {
+                "id": "nat20_core::resource.druid.wild_shape",
+                "budget": "4"
+            }
+        ]
+    },
+    "prompts_by_level": {
+        "1": [
+            {
+                "choice": {
+                    "id": "choice.primal_order",
+                    "label": "Primal Order",
+                    "options": [
+                        {
+                            "feat": "nat20_core::feat.primal_order.magician"
+                        },
+                        {
+                            "feat": "nat20_core::feat.primal_order.warden"
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            },
+            {
+                "choice": {
+                    "id": "choice.starting_equipment.druid",
+                    "label": "Druid Starting Equipment",
+                    "options": [
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.shield"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.sickle"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.druidic_focus_wooden_staff"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.explorers_pack"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.herbalism_kit"
+                                    ]
+                                ],
+                                "money": "9 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [],
+                                "money": "50 GP"
+                            }
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            }
+        ],
+        "2": [
+            {
+                "choice": {
+                    "id": "choice.druid.known_forms",
+                    "label": "Known Forms",
+                    "options": [
+                        {
+                            "feat": "nat20_core::feat.wild_shape.rat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.riding_horse"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.spider"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.wolf"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.baboon"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.badger"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.boar"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.camel"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.cat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.constrictor_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.crab"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.deer"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.draft_horse"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.elk"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.frog"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_badger"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_centipede"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_crab"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_fire_beetle"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_frog"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_lizard"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_rat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_venomous_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_weasel"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_wolf_spider"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.goat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.hyena"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.jackal"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.lizard"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.mastiff"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.mule"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.panther"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.pony"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.scorpion"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.venomous_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.weasel"
+                        }
+                    ],
+                    "picks": 4,
+                    "allow_duplicates": false
+                }
+            }
+        ],
+        "4": [
+            {
+                "choice": {
+                    "id": "choice.druid.known_forms.level_4",
+                    "label": "Known Forms",
+                    "options": [
+                        {
+                            "feat": "nat20_core::feat.wild_shape.rat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.riding_horse"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.spider"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.wolf"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.ape"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.baboon"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.badger"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.black_bear"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.boar"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.camel"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.cat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.constrictor_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.crab"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.crocodile"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.deer"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.draft_horse"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.elk"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.frog"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_badger"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_centipede"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_crab"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_fire_beetle"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_frog"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_goat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_lizard"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_rat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_venomous_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_weasel"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.giant_wolf_spider"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.goat"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.hyena"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.jackal"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.lizard"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.mastiff"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.mule"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.panther"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.pony"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.scorpion"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.venomous_snake"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.warhorse"
+                        },
+                        {
+                            "feat": "nat20_core::feat.wild_shape.weasel"
+                        }
+                    ],
+                    "picks": 2,
+                    "allow_duplicates": false
+                }
+            }
+        ]
+    },
+    "actions_by_level": {
+        "2": [
+            "nat20_core::action.druid.wild_shape"
+        ]
+    }
+}

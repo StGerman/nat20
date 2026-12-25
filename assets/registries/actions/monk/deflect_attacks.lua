@@ -1,10 +1,11 @@
 -- Deflect Attacks (SRD 5.2.1, Monk level 3): "When an attack roll hits you and
 -- its damage includes Bludgeoning, Piercing, or Slashing damage, you can take a
 -- Reaction to reduce the attack's total damage against you. The reduction equals
--- 1d10 plus your Dexterity modifier and Monk level." The redirect for a Focus
--- Point comes with the Monk.
+-- 1d10 plus your Dexterity modifier and Monk level." The type of the damage is
+-- kept for the redirect (effects/monk/deflect_attacks.lua).
 
 local SOURCE = "nat20_core::action.monk.deflect_attacks"
+local REDIRECTED_TYPE = "nat20_core::monk.deflected_damage_type"
 local DEFLECTED = { bludgeoning = true, piercing = true, slashing = true }
 
 ---@param engine_state EngineState
@@ -46,6 +47,12 @@ local function reaction_body(engine_state, reaction, event)
         + engine_state:class_level(reaction.actor, "nat20_core::class.monk")
     event:with_damage_roll(function(damage_roll)
         damage_roll:reduce("1d10", bonus, SOURCE)
+        for _, component in ipairs(damage_roll.components) do
+            if DEFLECTED[component.damage_type] then
+                engine_state:scratchpad_set(reaction.actor, REDIRECTED_TYPE, component.damage_type)
+                return
+            end
+        end
     end)
 end
 

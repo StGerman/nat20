@@ -1,0 +1,20 @@
+{
+    "source": "bard",
+    "columns": {
+        "Bardic Die": {
+            "effect": "nat20_core::effect.bard.bardic_inspiration"
+        }
+    },
+    "entries": {
+        "Bardic Inspiration": "nat20_core::action.bard.bardic_inspiration",
+        "Spellcasting": "spellcasting",
+        "Expertise": "nat20_core::class.bard",
+        "Jack of All Trades": "nat20_core::effect.bard.jack_of_all_trades",
+        "Bard Subclass": "nat20_core::subclass.bard.college_of_lore",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Bonus Proficiencies": "nat20_core::subclass.bard.college_of_lore",
+        "Cutting Words": "nat20_core::action.bard.cutting_words"
+    },
+    "told": {},
+    "dropped": {}
+}

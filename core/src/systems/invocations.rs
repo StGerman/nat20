@@ -22,10 +22,7 @@ use crate::{
             targeting::{TargetInstance, TargetingContext},
         },
         d20::D20Check,
-        damage::{
-            DamageComponent, DamageModifiable, DamageResistances, DamageRoll, DamageType,
-            MitigationOperation,
-        },
+        damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
         id::{ClassId, EffectId, ItemId, SpellId},
         items::{
             equipment::{
@@ -282,22 +279,6 @@ fn with_pact_weapon(world: &World, entity: Entity, context: &ActionContext) -> b
         })
 }
 
-/// Charisma in place of the roll's Strength or Dexterity, when its modifier is the higher
-fn charisma_instead(world: &World, entity: Entity, modifiers: &mut ModifierMap) {
-    let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
-    let charisma = scores.ability_modifier(&Ability::Charisma).total();
-    for ability in [Ability::Strength, Ability::Dexterity] {
-        let source = ModifierSource::Ability(ability);
-        if modifiers.get(&source).is_some() {
-            if charisma > scores.ability_modifier(&ability).total() {
-                modifiers.remove_modifier(&source);
-                modifiers.add_modifier(ModifierSource::Ability(Ability::Charisma), charisma);
-            }
-            return;
-        }
-    }
-}
-
 /// The bond's proficiency and Charisma, on an attack roll with the bonded weapon
 pub fn pact_weapon_attack_roll(
     world: &World,
@@ -312,7 +293,12 @@ pub fn pact_weapon_attack_roll(
         ProficiencyLevel::Proficient,
         blade_source(),
     ));
-    charisma_instead(world, entity, attack_roll.modifiers_mut());
+    systems::loadout::use_ability_if_higher(
+        world,
+        entity,
+        Ability::Charisma,
+        attack_roll.modifiers_mut(),
+    );
 }
 
 /// Charisma on the damage roll of the bonded weapon
@@ -326,24 +312,12 @@ pub fn pact_weapon_damage_roll(
         return;
     }
     if let Some(component) = damage_roll.components.first_mut() {
-        charisma_instead(world, entity, component.modifiers_mut());
-    }
-}
-
-/// How much a creature minds a damage type, lower is worse for it
-fn minded(world: &World, target: Entity, damage_type: DamageType) -> u8 {
-    let Ok(resistances) = world.get::<&DamageResistances>(target) else {
-        return 1;
-    };
-    match resistances
-        .effective_resistance(damage_type)
-        .map(|effect| effect.operation)
-    {
-        Some(MitigationOperation::Vulnerability) => 0,
-        None => 1,
-        Some(MitigationOperation::FlatReduction(_) | MitigationOperation::DiceReduction(_)) => 2,
-        Some(MitigationOperation::Resistance) => 3,
-        Some(MitigationOperation::Immunity) => 4,
+        systems::loadout::use_ability_if_higher(
+            world,
+            entity,
+            Ability::Charisma,
+            component.modifiers_mut(),
+        );
     }
 }
 
@@ -360,16 +334,14 @@ fn pact_weapon_damage_type(engine_state: &EngineState, roll: &mut DamageRoll, ac
     let Some(component) = roll.components.first_mut() else {
         return;
     };
-    let world = &engine_state.world;
-    let own = component.damage_type;
-    let best = [
-        own,
-        DamageType::Necrotic,
-        DamageType::Psychic,
-        DamageType::Radiant,
-    ]
-    .into_iter()
-    .min_by_key(|damage_type| minded(world, target, *damage_type))
-    .unwrap_or(own);
-    component.damage_type = best;
+    component.damage_type = systems::damage::most_minded(
+        &engine_state.world,
+        target,
+        component.damage_type,
+        &[
+            DamageType::Necrotic,
+            DamageType::Psychic,
+            DamageType::Radiant,
+        ],
+    );
 }

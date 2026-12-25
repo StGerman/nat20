@@ -97,102 +97,140 @@ impl TargetingContext {
         }
 
         for target in targets {
-            // Check allowed targets
-            match target {
-                TargetInstance::Entity { entity, .. } => {
-                    if let Err(violated_filters) =
-                        self.allowed_target(engine_state, entity.id(), Some(actor))
-                    {
-                        return Err(TargetingError::InvalidTarget {
-                            target: target.clone(),
-                            violated_filters: violated_filters
-                                .into_iter()
-                                .map(Into::into)
-                                .collect(),
-                        });
-                    }
-                }
-
-                TargetInstance::Point(point) => {
-                    if let TargetingKind::Area {
-                        shape,
-                        fixed_on_actor,
-                        filters,
-                    } = &self.kind
-                        && !filters.is_empty()
-                    {
-                        let shape_transform =
-                            shape.parry3d_shape(&engine_state.world, actor, *fixed_on_actor, point);
-                        let violated_filters: Vec<TargetFilter> = filters
-                            .iter()
-                            .filter(|filter| {
-                                !filter.matches(
-                                    &engine_state.world,
-                                    &engine_state.geometry,
-                                    &shape_transform,
-                                )
-                            })
-                            .cloned()
-                            .map(Into::into)
-                            .collect();
-
-                        if !violated_filters.is_empty() {
-                            return Err(TargetingError::InvalidTarget {
-                                target: target.clone(),
-                                violated_filters,
-                            });
-                        }
-                    }
-                }
-            }
+            self.validate_allowed(engine_state, actor, target)?;
 
             if !skip_checks.contains(&TargetingCheck::Range) && self.kind.check_range() {
-                let distance = match target {
-                    TargetInstance::Entity { entity, .. } => {
-                        systems::geometry::distance_between_entities(
-                            &engine_state.world,
-                            actor,
-                            entity.id(),
-                        )
-                        .unwrap()
-                    }
-
-                    TargetInstance::Point(point) => {
-                        let actor_position =
-                            systems::geometry::get_foot_position(&engine_state.world, actor)
-                                .unwrap();
-                        Length::new::<meter>((point - actor_position).norm())
-                    }
-                };
-
-                if !self.range.in_range(distance) {
-                    return Err(TargetingError::OutOfRange {
-                        target: target.clone(),
-                        distance,
-                        max_range: self.range.max(),
-                    });
-                }
+                self.validate_range(engine_state, actor, target)?;
             }
 
             if !skip_checks.contains(&TargetingCheck::LineOfSight)
                 && self.kind.check_line_of_sight()
             {
-                let line_of_sight_result = systems::geometry::line_of_sight_entity_target(
-                    &engine_state.world,
-                    &engine_state.geometry,
-                    actor,
-                    target,
-                    &self.line_of_sight,
-                );
+                self.validate_line_of_sight(engine_state, actor, target)?;
+            }
+        }
 
-                if !line_of_sight_result.has_line_of_sight {
-                    return Err(TargetingError::NoLineOfSight {
+        self.validate_target_count(engine_state, actor, targets)
+    }
+
+    /// Whether the target, or everything an area aimed at a point must hold, is one
+    /// this targeting allows
+    fn validate_allowed(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        target: &TargetInstance,
+    ) -> Result<(), TargetingError> {
+        match target {
+            TargetInstance::Entity { entity, .. } => {
+                if let Err(violated_filters) =
+                    self.allowed_target(engine_state, entity.id(), Some(actor))
+                {
+                    return Err(TargetingError::InvalidTarget {
                         target: target.clone(),
+                        violated_filters: violated_filters.into_iter().map(Into::into).collect(),
                     });
+                }
+            }
+
+            TargetInstance::Point(point) => {
+                if let TargetingKind::Area {
+                    shape,
+                    fixed_on_actor,
+                    filters,
+                } = &self.kind
+                    && !filters.is_empty()
+                {
+                    let shape_transform =
+                        shape.parry3d_shape(&engine_state.world, actor, *fixed_on_actor, point);
+                    let violated_filters: Vec<TargetFilter> = filters
+                        .iter()
+                        .filter(|filter| {
+                            !filter.matches(
+                                &engine_state.world,
+                                &engine_state.geometry,
+                                &shape_transform,
+                            )
+                        })
+                        .cloned()
+                        .map(Into::into)
+                        .collect();
+
+                    if !violated_filters.is_empty() {
+                        return Err(TargetingError::InvalidTarget {
+                            target: target.clone(),
+                            violated_filters,
+                        });
+                    }
                 }
             }
         }
 
+        Ok(())
+    }
+
+    fn validate_range(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        target: &TargetInstance,
+    ) -> Result<(), TargetingError> {
+        let distance = match target {
+            TargetInstance::Entity { entity, .. } => systems::geometry::distance_between_entities(
+                &engine_state.world,
+                actor,
+                entity.id(),
+            )
+            .unwrap(),
+
+            TargetInstance::Point(point) => {
+                let actor_position =
+                    systems::geometry::get_foot_position(&engine_state.world, actor).unwrap();
+                Length::new::<meter>((point - actor_position).norm())
+            }
+        };
+
+        if !self.range.in_range(distance) {
+            return Err(TargetingError::OutOfRange {
+                target: target.clone(),
+                distance,
+                max_range: self.range.max(),
+            });
+        }
+
+        Ok(())
+    }
+
+    fn validate_line_of_sight(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        target: &TargetInstance,
+    ) -> Result<(), TargetingError> {
+        let line_of_sight_result = systems::geometry::line_of_sight_entity_target(
+            &engine_state.world,
+            &engine_state.geometry,
+            actor,
+            target,
+            &self.line_of_sight,
+        );
+
+        if !line_of_sight_result.has_line_of_sight {
+            return Err(TargetingError::NoLineOfSight {
+                target: target.clone(),
+            });
+        }
+
+        Ok(())
+    }
+
+    /// How many targets there may be, and whether they may repeat
+    fn validate_target_count(
+        &self,
+        engine_state: &EngineState,
+        actor: Entity,
+        targets: &[TargetInstance],
+    ) -> Result<(), TargetingError> {
         match self.kind {
             TargetingKind::SelfTarget => {
                 if targets.len() > 1 {

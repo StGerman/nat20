@@ -23,7 +23,33 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.light",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.fighting_style.blessed_warrior"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.resistance",
                             {
                                 "Granted": {
                                     "source": {

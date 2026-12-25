@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.repelling_blast.true_strike",
+    "description": "Choose one of your known Warlock cantrips that requires an attack roll. When you hit a Large or smaller creature with that cantrip, you can push the creature up to 10 feet straight away from you. (Chosen for True Strike.)",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind for each eligible cantrip on core's Warlock list, so that only the Warlock's Invocations choice offers it and the invocation can be taken again for another cantrip. Core's systems/invocations.rs makes the rule.",
+    "prerequisite": {
+        "all": [
+            {
+                "class": "nat20_core::class.warlock",
+                "class_level": 2
+            },
+            {
+                "cantrip": "nat20_core::spell.true_strike",
+                "of_class": "nat20_core::class.warlock"
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.warlock.invocation.repelling_blast.true_strike"
+    ]
+}

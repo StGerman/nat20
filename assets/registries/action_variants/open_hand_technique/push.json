@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::variant.open_hand_technique.push",
+    "description": "The target must succeed on a Strength saving throw or be pushed up to 15 feet away from you.",
+    "phases": [
+        {
+            "requires": "success",
+            "condition": {
+                "saving_throw": "ability_save_dc(wisdom);strength"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "displacement": {
+                            "push": {
+                                "distance": "15 feet"
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::action.monk.patient_defense_dodge",
+    "description": "You can expend 1 Focus Point to take both the Disengage and the Dodge actions as a Bonus Action.",
+    "summary": "Disengage and Dodge together, for a Bonus Action and 1 Focus Point: no opportunity attacks this turn, and until your next one attacks against you have Disadvantage.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.disengage",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.dodge",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.monk.focus_point": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

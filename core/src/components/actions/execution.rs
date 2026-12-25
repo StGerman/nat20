@@ -11,9 +11,9 @@ use crate::{
             action::{
                 ActionCondition, ActionConditionKind, ActionConditionResolution, ActionPayload,
                 ActionPayloadComponent, ActionPhaseSpec, ActionResult, ActionResultComponent,
-                DamageOnFailure, DamageResult, EffectResult, EffectResultKind, HealingResult,
-                LifeStateResult, NarratedResult, PayloadDelivery, PhaseOutcomes, PhaseRequirement,
-                PhaseTargets,
+                DamageFunction, DamageOnFailure, DamageResult, EffectResult, EffectResultKind,
+                HealingResult, LifeStateResult, NarratedResult, PayloadDelivery, PhaseOutcomes,
+                PhaseRequirement, PhaseTargets,
             },
             reaction::{ReactionBody, ReactionResult},
             targeting::TargetInstance,
@@ -189,6 +189,16 @@ impl PhaseState {
                     shape.as_ref(),
                     &targeting_context.allowed_entities,
                 )
+            }
+            PhaseTargets::MostWoundedFriend(shape) => {
+                systems::actions::most_wounded_friend_in_shape_at_target(
+                    engine_state,
+                    action,
+                    &target,
+                    shape.as_ref(),
+                )
+                .into_iter()
+                .collect()
             }
             PhaseTargets::Actor => vec![action.actor.id()],
         };
@@ -687,20 +697,7 @@ impl StepComponent {
         }
 
         if matches!(self.payload_result, Awaitable::Requested) {
-            return match systems::helpers::get_component_mut::<ExecutionMailbox>(
-                &mut engine_state.world,
-                action.actor.id(),
-            )
-            .take()
-            {
-                Some(ResumePayload::DamageRoll(damage_result)) => {
-                    self.payload_result =
-                        Awaitable::Ready(PayloadResult::Damage(Some(damage_result)));
-                    true
-                }
-                Some(other) => panic!("Expected damage roll in mail, got {:?}", other),
-                None => false,
-            };
+            return self.take_mailed_damage(engine_state, action.actor.id());
         }
 
         match &self.payload {
@@ -721,114 +718,15 @@ impl StepComponent {
                     self.payload_result = Awaitable::Ready(PayloadResult::DropToZero);
                     return true;
                 }
-                // An effect can give an action without damage on failure half damage
-                // instead (e.g. Potent Cantrip)
-                let damage_on_failure = damage_on_failure.clone().or_else(|| {
-                    (!resolution.is_success()
-                        && systems::effects::effects(&engine_state.world, action.actor.id())
-                            .half_damage_on_failure(engine_state, action.actor.id(), action))
-                    .then_some(DamageOnFailure::Half)
-                });
-                let damage_on_failure = damage_on_failure.as_ref();
-                // Careful Spell: no damage where the save it made would halve it
-                if !resolution.is_success()
-                    && matches!(damage_on_failure, Some(DamageOnFailure::Half))
-                    && !resolution.is_attack_roll()
-                    && systems::metamagic::careful_spares(engine_state, action, target)
-                {
-                    self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
-                    return true;
-                }
-                let damage_fn = if resolution.is_success() {
-                    debug!("Condition resolved successfully, using standard damage function");
-                    Some(damage.clone())
-                } else if let Some(damage_on_failure) = damage_on_failure {
-                    debug!("Condition resolved unsuccessfully, using damage on failure function");
-                    match damage_on_failure {
-                        // If we're using half damage on failure, we still need to roll
-                        // the original damage and then halve it after
-                        DamageOnFailure::Half => Some(damage.clone()),
-                        DamageOnFailure::Custom(func) => Some(func.clone()),
-                    }
-                } else {
-                    debug!(
-                        "Condition resolved unsuccessfully, but no applicable damage on failure, so no damage will be applied"
-                    );
-                    None
-                };
-
-                let Some(damage_fn) = damage_fn else {
-                    self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
-                    return true;
-                };
-
-                let mut damage_roll = systems::damage::damage_roll_fn(
-                    damage_fn.as_ref(),
+                let (damage, damage_on_failure) = (damage.clone(), damage_on_failure.clone());
+                self.resolve_damage(
                     engine_state,
                     action,
+                    target,
                     resolution,
-                );
-
-                if let Some(DamageOnFailure::Half) = damage_on_failure
-                    && !resolution.is_success()
-                {
-                    let failure_label = if resolution.is_attack_roll() {
-                        "Attack Miss".to_string()
-                    } else {
-                        "Successful Save".to_string()
-                    };
-
-                    for component in damage_roll.components.iter_mut() {
-                        let total = component.result.total();
-                        component.result.add_modifier_result(
-                            ModifierSource::Custom(failure_label.clone()),
-                            ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
-                        );
-                    }
-                    damage_roll.recalculate_total();
-                }
-
-                let damage_event = Event::new(EventKind::DamageRollPerformed {
-                    actor: action.actor.clone(),
-                    result: damage_roll,
-                })
-                .with_parent(engine_state.event_log.action_event_id(&action.instance_id));
-
-                let actor = action.actor.id();
-                let callback =
-                    EventCallback::new(move |engine_state, event, _| match &event.kind {
-                        EventKind::DamageRollResolved { result, .. } => {
-                            systems::helpers::get_component_mut::<ExecutionMailbox>(
-                                &mut engine_state.world,
-                                actor,
-                            )
-                            .replace(ResumePayload::DamageRoll(result.clone()));
-
-                            CallbackResult::None
-                        }
-                        _ => panic!(
-                            "Expected DamageRollResolved event in callback, got {:?}",
-                            event.kind
-                        ),
-                    });
-
-                self.payload_result = Awaitable::Requested;
-                engine_state.process_event_with_response_callback(damage_event, callback);
-
-                match systems::helpers::get_component_mut::<ExecutionMailbox>(
-                    &mut engine_state.world,
-                    actor,
+                    damage,
+                    damage_on_failure,
                 )
-                .take()
-                {
-                    Some(ResumePayload::DamageRoll(damage_result)) => {
-                        self.payload_result =
-                            Awaitable::Ready(PayloadResult::Damage(Some(damage_result)));
-                        true
-                    }
-                    Some(other) => panic!("Expected damage roll in mail, got {:?}", other),
-                    None => false,
-                }
             }
 
             ActionPayloadComponent::Healing(healing) => {
@@ -883,6 +781,131 @@ impl StepComponent {
                     Awaitable::Ready(PayloadResult::Script(resolution.is_success()));
                 true
             }
+        }
+    }
+
+    /// Rolls the damage and sends it on its event round-trip. Returns false while
+    /// the answer has not come back
+    fn resolve_damage(
+        &mut self,
+        engine_state: &mut EngineState,
+        action: &ActionData,
+        target: Entity,
+        resolution: &ActionConditionResolution,
+        damage: Arc<DamageFunction>,
+        damage_on_failure: Option<DamageOnFailure>,
+    ) -> bool {
+        // An effect can give an action without damage on failure half damage
+        // instead (e.g. Potent Cantrip)
+        let damage_on_failure = damage_on_failure.or_else(|| {
+            (!resolution.is_success()
+                && systems::effects::effects(&engine_state.world, action.actor.id())
+                    .half_damage_on_failure(engine_state, action.actor.id(), action))
+            .then_some(DamageOnFailure::Half)
+        });
+        let damage_on_failure = damage_on_failure.as_ref();
+        // Careful Spell: no damage where the save it made would halve it
+        if !resolution.is_success()
+            && matches!(damage_on_failure, Some(DamageOnFailure::Half))
+            && !resolution.is_attack_roll()
+            && systems::metamagic::careful_spares(engine_state, action, target)
+        {
+            self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
+            return true;
+        }
+        let damage_fn = if resolution.is_success() {
+            debug!("Condition resolved successfully, using standard damage function");
+            Some(damage)
+        } else if let Some(damage_on_failure) = damage_on_failure {
+            debug!("Condition resolved unsuccessfully, using damage on failure function");
+            match damage_on_failure {
+                // If we're using half damage on failure, we still need to roll
+                // the original damage and then halve it after
+                DamageOnFailure::Half => Some(damage),
+                DamageOnFailure::Custom(func) => Some(func.clone()),
+            }
+        } else {
+            debug!(
+                "Condition resolved unsuccessfully, but no applicable damage on failure, so no damage will be applied"
+            );
+            None
+        };
+
+        let Some(damage_fn) = damage_fn else {
+            self.payload_result = Awaitable::Ready(PayloadResult::Damage(None));
+            return true;
+        };
+
+        let mut damage_roll =
+            systems::damage::damage_roll_fn(damage_fn.as_ref(), engine_state, action, resolution);
+
+        if let Some(DamageOnFailure::Half) = damage_on_failure
+            && !resolution.is_success()
+        {
+            Self::halve(&mut damage_roll, resolution);
+        }
+
+        let damage_event = Event::new(EventKind::DamageRollPerformed {
+            actor: action.actor.clone(),
+            result: damage_roll,
+        })
+        .with_parent(engine_state.event_log.action_event_id(&action.instance_id));
+
+        let actor = action.actor.id();
+        let callback = EventCallback::new(move |engine_state, event, _| match &event.kind {
+            EventKind::DamageRollResolved { result, .. } => {
+                systems::helpers::get_component_mut::<ExecutionMailbox>(
+                    &mut engine_state.world,
+                    actor,
+                )
+                .replace(ResumePayload::DamageRoll(result.clone()));
+
+                CallbackResult::None
+            }
+            _ => panic!(
+                "Expected DamageRollResolved event in callback, got {:?}",
+                event.kind
+            ),
+        });
+
+        self.payload_result = Awaitable::Requested;
+        engine_state.process_event_with_response_callback(damage_event, callback);
+
+        self.take_mailed_damage(engine_state, actor)
+    }
+
+    /// Half the damage, for an attack that missed or a save that succeeded
+    fn halve(damage_roll: &mut DamageRollResult, resolution: &ActionConditionResolution) {
+        let failure_label = if resolution.is_attack_roll() {
+            "Attack Miss".to_string()
+        } else {
+            "Successful Save".to_string()
+        };
+
+        for component in damage_roll.components.iter_mut() {
+            let total = component.result.total();
+            component.result.add_modifier_result(
+                ModifierSource::Custom(failure_label.clone()),
+                ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
+            );
+        }
+        damage_roll.recalculate_total();
+    }
+
+    /// Takes the damage roll the event round-trip left for the actor, if it is there
+    fn take_mailed_damage(&mut self, engine_state: &mut EngineState, actor: Entity) -> bool {
+        match systems::helpers::get_component_mut::<ExecutionMailbox>(
+            &mut engine_state.world,
+            actor,
+        )
+        .take()
+        {
+            Some(ResumePayload::DamageRoll(damage_result)) => {
+                self.payload_result = Awaitable::Ready(PayloadResult::Damage(Some(damage_result)));
+                true
+            }
+            Some(other) => panic!("Expected damage roll in mail, got {:?}", other),
+            None => false,
         }
     }
 

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.rogue.steady_aim_still",
+    "kind": "debuff",
+    "description": "Your Speed is 0 until the end of this turn.",
+    "modifiers": [
+        {
+            "speed": "x0"
+        }
+    ]
+}

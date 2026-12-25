@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.druid.wild_shape_giant_weasel",
+    "kind": "buff",
+    "description": "You are in the form of a Giant Weasel: your game statistics are the Giant Weasel's, but you keep your creature type, Hit Points, Hit Point Dice, Intelligence, Wisdom and Charisma, class features, languages and feats.",
+    "_comment": "Written by core/tests/data/gen_wild_shape_forms.py from the monster registry.",
+    "form": "nat20_core::monster.giant_weasel",
+    "children": [
+        "nat20_core::effect.druid.wild_shape"
+    ],
+    "requires_children": true
+}

@@ -26,6 +26,11 @@ local DamageRoll = {}
 ---@param source string       -- e.g. "nat20_core::action.spell.hex"
 function DamageRoll:add_damage(dice, damage_type, source) end
 
+--- Makes all of the roll's damage one type (Deflect Attacks: "The damage is the same type dealt
+--- by the attack").
+---@param damage_type string  -- e.g. "piercing"
+function DamageRoll:set_damage_type(damage_type) end
+
 ---@class DamageComponentResult
 ---@field damage_type string
 ---@field result ModifierResult
@@ -145,6 +150,10 @@ function ResourceAmountMap:costs_resource(resource_id) end
 ---@param to string
 ---@param new_amount string|integer
 function ResourceAmountMap:replace_resource(from, to, new_amount) end
+
+--- Takes a resource off the cost.
+---@param resource_id string
+function ResourceAmountMap:remove_resource(resource_id) end
 
 ---@class ActionCondition
 local ActionCondition = {}
@@ -604,6 +613,38 @@ function EngineState:bond_pact_weapon(entity, item_id) end
 ---@param entity ScriptEntity
 ---@return boolean
 function EngineState:pact_weapon_bondable(entity) end
+
+--- Whether the entity gains the benefits of the Monk's Martial Arts as it is equipped now:
+--- unarmed or wielding only Monk weapons, and no armor or Shield.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:martial_arts(entity) end
+
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:has_shield(entity) end
+
+--- Whether the entity holds a Club or a Quarterstaff, magic ones included (Shillelagh).
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:holds_club_or_staff(entity) end
+
+--- Whether the entity has spent any movement this turn.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:has_moved(entity) end
+
+--- Whether the attack of `context` is made with a weapon in the entity's hand that is a Ranged
+--- weapon or has the Finesse property (Sneak Attack).
+---@param entity ScriptEntity
+---@param context ActionContext
+---@return boolean
+function EngineState:attacks_with_finesse_or_ranged_weapon(entity, context) end
+
+--- Whether the entity is taking its first turn since it rolled Initiative for this fight.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:first_turn_of_fight(entity) end
 
 ---@param entity ScriptEntity
 ---@param effect_id string

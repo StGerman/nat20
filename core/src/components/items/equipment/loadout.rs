@@ -22,10 +22,7 @@ use crate::{
                     Armor, ArmorClass, ArmorDexterityBonus, ArmorTrainingMap, ArmorType, Shield,
                 },
                 slots::{EquipmentSlot, SlotProvider},
-                weapon::{
-                    MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponKind,
-                    WeaponProficiencyMap, WeaponProperties,
-                },
+                weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponKind, WeaponProperties},
             },
             inventory::ItemInstance,
         },
@@ -364,7 +361,7 @@ impl Loadout {
             .as_ref()
             .expect("Action context must contain attack metadata");
 
-        match attack.kind {
+        let mut roll = match attack.kind {
             ActionAttackKind::MeleeWeapon
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
@@ -377,10 +374,15 @@ impl Loadout {
                 );
                 // A Warlock's pact weapon: Charisma
                 systems::invocations::pact_weapon_damage_roll(world, entity, context, &mut roll);
+                // Shillelagh's die and ability, True Strike's ability
+                systems::cantrips::weapon_damage_roll(world, entity, context, &mut roll);
                 roll
             }
             ActionAttackKind::Unarmed => self.unarmed_damage_roll(world, entity),
-        }
+        };
+        // A Monk's Martial Arts: the die, and Dexterity
+        systems::martial_arts::damage_roll(world, entity, context, &mut roll);
+        roll
     }
 
     /// The weapon a weapon attack context is performed with
@@ -447,16 +449,7 @@ impl AttackRollProvider for Loadout {
             | ActionAttackKind::RangedWeapon
             | ActionAttackKind::ThrownWeapon => {
                 let weapon = self.context_weapon(context);
-                let proficiency =
-                    systems::helpers::get_component::<WeaponProficiencyMap>(world, actor)
-                        .proficiency(weapon.category())
-                        .or_else(|| {
-                            let named = world.get::<&WeaponItemProficiencyMap>(actor).ok()?;
-                            named
-                                .categories()
-                                .find(|named_weapon| weapon.is_a(named_weapon))
-                                .and_then(|named_weapon| named.proficiency(named_weapon))
-                        });
+                let proficiency = systems::loadout::weapon_proficiency(world, actor, weapon);
                 let mut attack_roll = weapon.attack_roll(
                     &systems::helpers::get_component::<AbilityScoreMap>(world, actor),
                     proficiency.as_ref(),
@@ -468,6 +461,7 @@ impl AttackRollProvider for Loadout {
                     context,
                     &mut attack_roll,
                 );
+                systems::cantrips::attack_roll(world, actor, context, &mut attack_roll);
 
                 let range = match attack_context.kind {
                     ActionAttackKind::ThrownWeapon => weapon
@@ -515,6 +509,8 @@ impl AttackRollProvider for Loadout {
                 }
 
                 attack_roll.merge_from(self.attack_rolls.get(weapon.kind()));
+                // A Monk's Martial Arts: Dexterity
+                systems::martial_arts::attack_roll(world, actor, context, &mut attack_roll);
 
                 (AttackSource::Weapon(*weapon.kind()), attack_roll)
             }
@@ -536,6 +532,7 @@ impl AttackRollProvider for Loadout {
                     strength_modifier,
                 );
                 attack_roll.merge_from(self.attack_rolls.get(&WeaponKind::Unarmed));
+                systems::martial_arts::attack_roll(world, actor, context, &mut attack_roll);
 
                 (AttackSource::Weapon(WeaponKind::Unarmed), attack_roll)
             }

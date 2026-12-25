@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monk.monks_focus",
+    "kind": "buff",
+    "description": "You can expend Focus Points to fuel Flurry of Blows, Patient Defense and Step of the Wind. You regain all of them when you finish a Short or Long Rest.",
+    "_comment": "Flurry of Blows is two uses of one action, as Extra Attack's attacks are: the first pays the Bonus Action and the Focus Point and leaves a charge that pays the second.",
+    "on_action": [
+        {
+            "script": "nat20_core::script.effect.monk.monks_focus"
+        }
+    ],
+    "on_resource_cost": [
+        {
+            "script": "nat20_core::script.effect.monk.monks_focus"
+        }
+    ],
+    "on_turn_start": [
+        {
+            "script": "nat20_core::script.effect.monk.monks_focus"
+        }
+    ]
+}

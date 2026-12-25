@@ -1,8 +1,7 @@
 {
     "id": "nat20_core::spell.chill_touch",
     "description": "Channeling the chill of the grave, make a melee spell attack against a target within reach. On a hit, the target takes 1d10 Necrotic damage, and it can't regain Hit Points until the end of your next turn. Cantrip Upgrade: the damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
-    "summary": "A melee spell attack with the chill of the grave: a hit deals necrotic damage.",
-    "_comment": "The target not regaining Hit Points until the end of your next turn is not implemented.",
+    "summary": "A melee spell attack with the chill of the grave: a hit deals necrotic damage, and the target can't regain Hit Points until your next turn ends.",
     "base_level": 0,
     "school": "necromancy",
     "flags": [
@@ -20,6 +19,20 @@
                         "components": [
                             {
                                 "damage": "(1 + (character_level + 1) / 6)d10;necrotic"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.chill_touch",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 2
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         ],
                         "delivery": "immediate"

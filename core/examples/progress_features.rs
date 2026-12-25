@@ -74,6 +74,213 @@ struct Fix {
     new: String,
 }
 
+impl Row {
+    fn label(&self) -> String {
+        match &self.level {
+            Some(level) => format!("{} / {} (level {})", self.heading, self.feature, level),
+            None => format!("{} / {}", self.heading, self.feature),
+        }
+    }
+}
+
+/// How many rows, links and anchors are in which state.
+#[derive(Default)]
+struct Counts {
+    up_to_date: usize,
+    incomplete: usize,
+    unimplemented: usize,
+    untested: usize,
+    broken_links: usize,
+    stale_anchors: usize,
+}
+
+/// What a row links, against the files and tests its feature name matches.
+struct Audit<'a> {
+    snake: String,
+    matched_files: Vec<&'a RegistryFile>,
+    missing_files: Vec<&'a RegistryFile>,
+    matched_tests: Vec<&'a TestFunction>,
+    test_files: Vec<&'a str>,
+    missing_test_files: Vec<&'a str>,
+    /// Links whose target does not exist.
+    dangling: Vec<&'a Link>,
+    stale: Vec<StaleAnchor<'a>>,
+    /// Linked files the feature name does not match.
+    unmatched: Vec<&'a str>,
+}
+
+impl<'a> Audit<'a> {
+    fn new(
+        row: &'a Row,
+        registry_files: &'a [RegistryFile],
+        test_functions: &'a [TestFunction],
+        docs_dir: &Path,
+    ) -> Self {
+        let snake = snake_case(&row.feature);
+        let matched_files: Vec<&RegistryFile> = registry_files
+            .iter()
+            .filter(|file| stem_matches(&file.stem, &snake))
+            .collect();
+        let matched_tests: Vec<&TestFunction> = test_functions
+            .iter()
+            .filter(|test| stem_matches(&test.name, &snake))
+            .collect();
+
+        // Link targets carry a `#L42` anchor once tests are linked per function,
+        // but the row is only ever compared at file granularity.
+        let linked: BTreeSet<&str> = row
+            .links
+            .iter()
+            .map(|link| link_path(&link.target))
+            .collect();
+
+        let missing_files: Vec<&RegistryFile> = matched_files
+            .iter()
+            .filter(|file| !linked.contains(registry_link(file).as_str()))
+            .copied()
+            .collect();
+
+        let test_files: Vec<&str> = unique_test_files(&matched_tests);
+        let missing_test_files: Vec<&str> = test_files
+            .iter()
+            .filter(|relative| !linked.contains(repo_link(relative).as_str()))
+            .copied()
+            .collect();
+
+        let expected: BTreeSet<String> = matched_files
+            .iter()
+            .map(|file| registry_link(file))
+            .chain(test_files.iter().map(|relative| repo_link(relative)))
+            .collect();
+        let dangling: Vec<&Link> = row
+            .links
+            .iter()
+            .filter(|link| !docs_dir.join(link_path(&link.target)).exists())
+            .collect();
+
+        let stale: Vec<StaleAnchor> = row
+            .links
+            .iter()
+            .filter_map(|link| stale_anchor(link, test_functions))
+            .collect();
+
+        // A link that doesn't resolve is already reported as broken, no need to
+        // also point out that it doesn't match the feature name.
+        let unmatched: Vec<&str> = linked
+            .iter()
+            .filter(|path| {
+                !expected.contains(**path)
+                    && !dangling
+                        .iter()
+                        .any(|link| link_path(&link.target) == **path)
+            })
+            .copied()
+            .collect();
+
+        Self {
+            snake,
+            matched_files,
+            missing_files,
+            matched_tests,
+            test_files,
+            missing_test_files,
+            dangling,
+            stale,
+            unmatched,
+        }
+    }
+
+    fn implementation_lines(&self, show_all: bool, counts: &mut Counts) -> Vec<String> {
+        if self.matched_files.is_empty() {
+            counts.unimplemented += 1;
+            let line = format!("  implementation: no registry files match `{}`", self.snake);
+            return show_all.then_some(line).into_iter().collect();
+        }
+        if self.missing_files.is_empty() {
+            counts.up_to_date += 1;
+            let line = format!(
+                "  implementation: up to date ({} files)",
+                self.matched_files.len()
+            );
+            return show_all.then_some(line).into_iter().collect();
+        }
+
+        counts.incomplete += 1;
+        let mut lines = vec![format!(
+            "  implementation: {} file(s) not linked:",
+            self.missing_files.len()
+        )];
+        lines.extend(
+            self.missing_files
+                .iter()
+                .map(|file| format!("    + {}", file.relative)),
+        );
+        lines.push("  paste into Implementation:".to_string());
+        lines.push(format!("    {}", implementation_cell(&self.matched_files)));
+        lines
+    }
+
+    fn test_lines(
+        &self,
+        unresolved: &[&StaleAnchor],
+        show_all: bool,
+        counts: &mut Counts,
+    ) -> Vec<String> {
+        if self.matched_tests.is_empty() {
+            // Only worth flagging once something is actually implemented.
+            if self.matched_files.is_empty() {
+                return Vec::new();
+            }
+            counts.untested += 1;
+            return vec![format!("  tests: none match `{}`", self.snake)];
+        }
+        if self.missing_test_files.is_empty() && unresolved.is_empty() {
+            let line = format!(
+                "  tests: up to date ({} in {} file(s))",
+                self.matched_tests.len(),
+                self.test_files.len()
+            );
+            return show_all.then_some(line).into_iter().collect();
+        }
+
+        let mut lines = vec![format!(
+            "  tests: {} matching, {} file(s) not linked, {} stale anchor(s):",
+            self.matched_tests.len(),
+            self.missing_test_files.len(),
+            unresolved.len()
+        )];
+        lines.extend(
+            self.matched_tests
+                .iter()
+                .map(|test| format!("    + {}::{}", test.relative, test.name)),
+        );
+        lines.extend(
+            unresolved
+                .iter()
+                .map(|anchor| format!("    ! {}", anchor.description)),
+        );
+        lines.push("  paste into Test:".to_string());
+        lines.push(format!("    {}", test_cell(&self.matched_tests)));
+        lines
+    }
+
+    /// The anchors fixed, the links that lead nowhere and the ones that don't match.
+    fn link_lines(&self, fixed: &[&StaleAnchor]) -> Vec<String> {
+        let fixed = fixed
+            .iter()
+            .map(|anchor| format!("  ~ anchor fixed: {}", anchor.description));
+        let dangling = self
+            .dangling
+            .iter()
+            .map(|link| format!("  ! link target does not exist: {}", link.target));
+        let unmatched = self
+            .unmatched
+            .iter()
+            .map(|path| format!("  ? linked but not matched by `{}`: {}", self.snake, path));
+        fixed.chain(dangling).chain(unmatched).collect()
+    }
+}
+
 fn main() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let docs_dir = repo_root.join("docs");
@@ -98,12 +305,7 @@ fn main() {
         test_functions.len()
     );
 
-    let mut up_to_date = 0;
-    let mut incomplete = 0;
-    let mut unimplemented = 0;
-    let mut untested = 0;
-    let mut broken_links = 0;
-    let mut stale_anchors = 0;
+    let mut counts = Counts::default();
     let mut fixes: Vec<Fix> = Vec::new();
 
     for row in parse_rows(&markdown) {
@@ -114,57 +316,14 @@ fn main() {
             }
         }
 
-        let snake = snake_case(&row.feature);
-        let matched_files: Vec<&RegistryFile> = registry_files
-            .iter()
-            .filter(|file| stem_matches(&file.stem, &snake))
-            .collect();
-        let matched_tests: Vec<&TestFunction> = test_functions
-            .iter()
-            .filter(|test| stem_matches(&test.name, &snake))
-            .collect();
-
-        // Link targets carry a `#L42` anchor once tests are linked per function,
-        // but the row is only ever compared at file granularity.
-        let linked: BTreeSet<&str> = row
-            .links
-            .iter()
-            .map(|link| link_path(&link.target))
-            .collect();
-
-        let missing_files: Vec<&&RegistryFile> = matched_files
-            .iter()
-            .filter(|file| !linked.contains(registry_link(file).as_str()))
-            .collect();
-
-        let test_files: Vec<&str> = unique_test_files(&matched_tests);
-        let missing_test_files: Vec<&&str> = test_files
-            .iter()
-            .filter(|relative| !linked.contains(repo_link(relative).as_str()))
-            .collect();
-
-        let expected: BTreeSet<String> = matched_files
-            .iter()
-            .map(|file| registry_link(file))
-            .chain(test_files.iter().map(|relative| repo_link(relative)))
-            .collect();
-        let dangling: Vec<&Link> = row
-            .links
-            .iter()
-            .filter(|link| !docs_dir.join(link_path(&link.target)).exists())
-            .collect();
-        broken_links += dangling.len();
-
-        let stale: Vec<StaleAnchor> = row
-            .links
-            .iter()
-            .filter_map(|link| stale_anchor(link, &test_functions))
-            .collect();
-        stale_anchors += stale.len();
+        let audit = Audit::new(&row, &registry_files, &test_functions, &docs_dir);
+        counts.broken_links += audit.dangling.len();
+        counts.stale_anchors += audit.stale.len();
 
         // A test that only moved is rewritten in place; one that was renamed or
         // deleted still needs a human to decide what the row should point at.
-        let (fixed, unresolved): (Vec<&StaleAnchor>, Vec<&StaleAnchor>) = stale
+        let (fixed, unresolved): (Vec<&StaleAnchor>, Vec<&StaleAnchor>) = audit
+            .stale
             .iter()
             .partition(|anchor| !check_only && anchor.fixed_target.is_some());
         for anchor in &fixed {
@@ -176,108 +335,11 @@ fn main() {
             });
         }
 
-        // A link that doesn't resolve is already reported as broken, no need to
-        // also point out that it doesn't match the feature name.
-        let unmatched: Vec<&&str> = linked
-            .iter()
-            .filter(|path| {
-                !expected.contains(**path)
-                    && !dangling
-                        .iter()
-                        .any(|link| link_path(&link.target) == **path)
-            })
-            .collect();
-
-        let label = match &row.level {
-            Some(level) => format!("{} / {} (level {})", row.heading, row.feature, level),
-            None => format!("{} / {}", row.heading, row.feature),
-        };
-        let mut printed = false;
-        let mut header = |printed: &mut bool| {
-            if !*printed {
-                println!("{}", label);
-                *printed = true;
-            }
-        };
-
-        if matched_files.is_empty() {
-            unimplemented += 1;
-            if show_all {
-                header(&mut printed);
-                println!("  implementation: no registry files match `{}`", snake);
-            }
-        } else if missing_files.is_empty() {
-            up_to_date += 1;
-            if show_all {
-                header(&mut printed);
-                println!(
-                    "  implementation: up to date ({} files)",
-                    matched_files.len()
-                );
-            }
-        } else {
-            incomplete += 1;
-            header(&mut printed);
-            println!(
-                "  implementation: {} file(s) not linked:",
-                missing_files.len()
-            );
-            for file in &missing_files {
-                println!("    + {}", file.relative);
-            }
-            println!("  paste into Implementation:");
-            println!("    {}", implementation_cell(&matched_files));
-        }
-
-        if matched_tests.is_empty() {
-            // Only worth flagging once something is actually implemented.
-            if !matched_files.is_empty() {
-                untested += 1;
-                header(&mut printed);
-                println!("  tests: none match `{}`", snake);
-            }
-        } else if missing_test_files.is_empty() && unresolved.is_empty() {
-            if show_all {
-                header(&mut printed);
-                println!(
-                    "  tests: up to date ({} in {} file(s))",
-                    matched_tests.len(),
-                    test_files.len()
-                );
-            }
-        } else {
-            header(&mut printed);
-            println!(
-                "  tests: {} matching, {} file(s) not linked, {} stale anchor(s):",
-                matched_tests.len(),
-                missing_test_files.len(),
-                unresolved.len()
-            );
-            for test in &matched_tests {
-                println!("    + {}::{}", test.relative, test.name);
-            }
-            for anchor in &unresolved {
-                println!("    ! {}", anchor.description);
-            }
-            println!("  paste into Test:");
-            println!("    {}", test_cell(&matched_tests));
-        }
-
-        for anchor in &fixed {
-            header(&mut printed);
-            println!("  ~ anchor fixed: {}", anchor.description);
-        }
-        for link in &dangling {
-            header(&mut printed);
-            println!("  ! link target does not exist: {}", link.target);
-        }
-        for path in &unmatched {
-            header(&mut printed);
-            println!("  ? linked but not matched by `{}`: {}", snake, path);
-        }
-
-        if printed {
-            println!();
+        let mut lines = audit.implementation_lines(show_all, &mut counts);
+        lines.extend(audit.test_lines(&unresolved, show_all, &mut counts));
+        lines.extend(audit.link_lines(&fixed));
+        if !lines.is_empty() {
+            println!("{}\n{}\n", row.label(), lines.join("\n"));
         }
     }
 
@@ -296,18 +358,18 @@ fn main() {
 
     println!(
         "{} up to date, {} incomplete, {} without registry files, {} untested, {} broken link(s), {} stale anchor(s), {} fixed",
-        up_to_date,
-        incomplete,
-        unimplemented,
-        untested,
-        broken_links,
-        stale_anchors,
+        counts.up_to_date,
+        counts.incomplete,
+        counts.unimplemented,
+        counts.untested,
+        counts.broken_links,
+        counts.stale_anchors,
         fixes.len()
     );
     if !show_all {
         println!("(pass --all to also list the rows that are already complete)");
     }
-    if check_only && stale_anchors > 0 {
+    if check_only && counts.stale_anchors > 0 {
         println!("(drop --check to rewrite the anchors that point at a test that only moved)");
     }
 }

@@ -1,0 +1,32 @@
+{
+    "source": "monk",
+    "columns": {
+        "Martial Arts": {
+            "effect": "nat20_core::effect.monk.martial_arts"
+        },
+        "Focus Points": {
+            "resource": "nat20_core::resource.monk.focus_point"
+        },
+        "Unarmored Movement": {
+            "effect": "nat20_core::effect.monk.unarmored_movement"
+        }
+    },
+    "entries": {
+        "Martial Arts": "nat20_core::effect.monk.martial_arts",
+        "Unarmored Defense": "nat20_core::effect.monk.unarmored_defense",
+        "Monk's Focus": "nat20_core::effect.monk.monks_focus",
+        "Unarmored Movement": "nat20_core::effect.monk.unarmored_movement",
+        "Uncanny Metabolism": "nat20_core::action.monk.uncanny_metabolism",
+        "Deflect Attacks": "nat20_core::action.monk.deflect_attacks",
+        "Monk Subclass": "nat20_core::subclass.monk.warrior_of_the_open_hand",
+        "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Open Hand Technique": "nat20_core::action.monk.open_hand_technique"
+    },
+    "told": {},
+    "dropped": {
+        "Martial Arts / Dexterity for the Grapple and Shove options": "long-tail",
+        "Monk's Focus / Step of the Wind's doubled jump": "climb-and-jump",
+        "Deflect Attacks / Redirecting at another creature than the attacker": "long-tail",
+        "Slow Fall": "climb-and-jump"
+    }
+}

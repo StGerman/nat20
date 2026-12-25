@@ -1,0 +1,458 @@
+{
+    "id": "nat20_core::class.bard",
+    "_comment": "SRD 5.2.1 Bard, levels 1 to 4, with the College of Lore (Bardic Inspiration, Spellcasting, Expertise, Jack of All Trades, Ability Score Improvement). Not built yet: every feature from level 5. The spell list holds only the Bard spells core has.",
+    "hit_die": "d8",
+    "hp_per_level": 5,
+    "default_abilities": {
+        "scores": {
+            "strength": 8,
+            "dexterity": 14,
+            "constitution": 12,
+            "intelligence": 13,
+            "wisdom": 10,
+            "charisma": 15
+        },
+        "plus_2_bonus": "charisma",
+        "plus_1_bonus": "dexterity"
+    },
+    "saving_throw_proficiencies": [
+        "dexterity",
+        "charisma"
+    ],
+    "subclass_level": 3,
+    "subclasses": [
+        "nat20_core::subclass.bard.college_of_lore"
+    ],
+    "feat_levels": [
+        4,
+        8,
+        12,
+        16,
+        19
+    ],
+    "skill_proficiencies": [
+        "acrobatics",
+        "animal_handling",
+        "arcana",
+        "athletics",
+        "deception",
+        "history",
+        "insight",
+        "intimidation",
+        "investigation",
+        "medicine",
+        "nature",
+        "perception",
+        "performance",
+        "persuasion",
+        "religion",
+        "sleight_of_hand",
+        "stealth",
+        "survival"
+    ],
+    "skill_prompts": 3,
+    "armor_proficiencies": [
+        "light"
+    ],
+    "weapon_proficiencies": [
+        "simple"
+    ],
+    "spellcasting": {
+        "progression": "full",
+        "spellcasting_ability": "charisma",
+        "spellcasting_resource": "nat20_core::resource.spell_slot",
+        "access_model": "learned",
+        "readiness_model": "known",
+        "cantrips_per_level": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 4,
+            "11": 4,
+            "12": 4,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 4,
+            "17": 4,
+            "18": 4,
+            "19": 4,
+            "20": 4
+        },
+        "prepared_spells_per_level": {
+            "1": 4,
+            "2": 5,
+            "3": 6,
+            "4": 7,
+            "5": 9,
+            "6": 10,
+            "7": 11,
+            "8": 12,
+            "9": 14,
+            "10": 15,
+            "11": 16,
+            "12": 16,
+            "13": 17,
+            "14": 17,
+            "15": 18,
+            "16": 18,
+            "17": 19,
+            "18": 20,
+            "19": 21,
+            "20": 22
+        },
+        "spell_replacement_model": "level_up",
+        "spell_list": [
+            "nat20_core::spell.aid",
+            "nat20_core::spell.blindness_deafness",
+            "nat20_core::spell.command",
+            "nat20_core::spell.cure_wounds",
+            "nat20_core::spell.dancing_lights",
+            "nat20_core::spell.detect_magic",
+            "nat20_core::spell.faerie_fire",
+            "nat20_core::spell.healing_word",
+            "nat20_core::spell.hold_person",
+            "nat20_core::spell.invisibility",
+            "nat20_core::spell.lesser_restoration",
+            "nat20_core::spell.light",
+            "nat20_core::spell.longstrider",
+            "nat20_core::spell.mage_hand",
+            "nat20_core::spell.mending",
+            "nat20_core::spell.message",
+            "nat20_core::spell.minor_illusion",
+            "nat20_core::spell.prestidigitation",
+            "nat20_core::spell.see_invisibility",
+            "nat20_core::spell.sleep",
+            "nat20_core::spell.speak_with_animals",
+            "nat20_core::spell.starry_wisp",
+            "nat20_core::spell.thunderwave",
+            "nat20_core::spell.true_strike",
+            "nat20_core::spell.unseen_servant",
+            "nat20_core::spell.vicious_mockery"
+        ]
+    },
+    "effects_by_level": {
+        "2": [
+            "nat20_core::effect.bard.jack_of_all_trades"
+        ]
+    },
+    "resources_by_level": {
+        "1": [
+            {
+                "id": "nat20_core::resource.bard.bardic_inspiration",
+                "budget": "1"
+            }
+        ]
+    },
+    "prompts_by_level": {
+        "1": [
+            {
+                "choice": {
+                    "id": "choice.tool_proficiency.bard",
+                    "label": "Bard Musical Instruments",
+                    "options": [
+                        {
+                            "tool_proficiency": "nat20_core::item.bagpipes"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.drum"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.dulcimer"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.flute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.horn"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.lute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.lyre"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.pan_flute"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.shawm"
+                        },
+                        {
+                            "tool_proficiency": "nat20_core::item.viol"
+                        }
+                    ],
+                    "picks": 3,
+                    "allow_duplicates": false
+                }
+            },
+            {
+                "choice": {
+                    "id": "choice.starting_equipment.bard",
+                    "label": "Bard Starting Equipment",
+                    "options": [
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.bagpipes"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.drum"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.dulcimer"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.flute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.horn"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.lyre"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.pan_flute"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.shawm"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [
+                                    [
+                                        1,
+                                        "nat20_core::item.leather_armor"
+                                    ],
+                                    [
+                                        2,
+                                        "nat20_core::item.dagger"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.viol"
+                                    ],
+                                    [
+                                        1,
+                                        "nat20_core::item.entertainers_pack"
+                                    ]
+                                ],
+                                "money": "19 GP"
+                            }
+                        },
+                        {
+                            "equipment": {
+                                "items": [],
+                                "money": "90 GP"
+                            }
+                        }
+                    ],
+                    "picks": 1,
+                    "allow_duplicates": false
+                }
+            }
+        ],
+        "2": [
+            {
+                "skill_proficiency": {
+                    "skills": [],
+                    "choices": 2,
+                    "source": "nat20_core::class.bard",
+                    "expertise": true
+                }
+            }
+        ]
+    },
+    "actions_by_level": {
+        "1": [
+            "nat20_core::action.bard.bardic_inspiration"
+        ]
+    }
+}

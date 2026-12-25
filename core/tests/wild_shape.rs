@@ -13,7 +13,7 @@ use nat20_core::{
         ability::{Ability, AbilityScoreMap},
         damage::DamageType,
         health::hit_points::HitPoints,
-        id::{ActionId, ItemId, ResourceId},
+        id::{ActionId, FeatId, ItemId, ResourceId},
         items::equipment::slots::EquipmentSlot,
         modifier::{FlatModifiable, ModifierSource},
         resource::{
@@ -112,6 +112,12 @@ fn druid() -> Scenario {
             &ResourceMergePolicy::add_all(),
         )
         .unwrap();
+    // The forms these tests take, as a Druid's Known Forms would teach them
+    systems::helpers::get_component_mut::<Vec<FeatId>>(&mut scenario.engine_state.world, entity)
+        .extend(
+            ["wolf", "rat", "spider", "riding_horse"]
+                .map(|beast| FeatId::new("nat20_core", format!("feat.wild_shape.{beast}"))),
+        );
     scenario
 }
 

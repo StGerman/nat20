@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use hecs::{Entity, World};
 use parry3d::na::Point3;
 use tracing::{debug, trace};
@@ -18,6 +20,8 @@ use crate::{
         },
         activity::ActivityState,
         dice::{DiceSet, DieSize},
+        faction::Attitude,
+        health::{hit_points::HitPoints, life_state::LifeState},
         id::{ActionId, ActionVariantId, EntityIdentifier, ResourceId},
         items::{equipment::loadout::Loadout, inventory::Inventory},
         resource::{RechargeRule, ResourceAmountMap},
@@ -312,47 +316,11 @@ pub fn action_usable(
         ));
     }
 
-    if !action.contexts.is_empty() && !action.contexts.contains(action_context) {
+    if !systems::cantrips::is_context_of(action, action_context) {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if let Some((item, cost)) =
-        systems::item_spells::charges_spent(action_context, action.item_charges)
-        && !systems::charges::can_spend(engine_state, &item, cost)
-    {
-        return Err(ActionUsabilityError::NotEnoughCharges {
-            left: systems::charges::left(engine_state, &item).unwrap_or(0),
-            item,
-        });
-    }
-
-    if let Some(item) = action_context.carried_item()
-        && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
-            || systems::inventory::item_count(
-                &engine_state.world,
-                actor,
-                &systems::inventory::spent_item(item),
-            ) == 0)
-    {
-        return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-    }
-
-    // A worn item's action needs the item in one of the creature's slots
-    if let Some(item) = action_context.worn_item() {
-        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
-        if !<crate::components::items::equipment::slots::EquipmentSlot as strum::IntoEnumIterator>::iter()
-            .any(|slot| loadout.item_in_slot(&slot) == Some(item))
-        {
-            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-        }
-    }
-
-    if action_context.attack.is_some() {
-        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
-        if !loadout.is_valid_context(action_context) {
-            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
-        }
-    }
+    items_usable(engine_state, actor, action, action_context)?;
 
     if let Some(spell) = SpellsRegistry::get(&action_id.into()) {
         if spell.has_flag(SpellFlag::Concentration)
@@ -392,6 +360,54 @@ pub fn action_usable(
         return Err(ActionUsabilityError::UsabilityFunctionError(reason));
     }
 
+    Ok(())
+}
+
+/// Whether the items the action is used with are there: its charges, the thing carried, worn or
+/// held
+fn items_usable(
+    engine_state: &EngineState,
+    actor: Entity,
+    action: &Action,
+    action_context: &ActionContext,
+) -> Result<(), ActionUsabilityError> {
+    if let Some((item, cost)) =
+        systems::item_spells::charges_spent(action_context, action.item_charges)
+        && !systems::charges::can_spend(engine_state, &item, cost)
+    {
+        return Err(ActionUsabilityError::NotEnoughCharges {
+            left: systems::charges::left(engine_state, &item).unwrap_or(0),
+            item,
+        });
+    }
+
+    if let Some(item) = action_context.carried_item()
+        && (systems::inventory::item_count(&engine_state.world, actor, item) == 0
+            || systems::inventory::item_count(
+                &engine_state.world,
+                actor,
+                &systems::inventory::spent_item(item),
+            ) == 0)
+    {
+        return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+    }
+
+    // A worn item's action needs the item in one of the creature's slots
+    if let Some(item) = action_context.worn_item() {
+        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
+        if !<crate::components::items::equipment::slots::EquipmentSlot as strum::IntoEnumIterator>::iter()
+            .any(|slot| loadout.item_in_slot(&slot) == Some(item))
+        {
+            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+        }
+    }
+
+    if action_context.attack.is_some() {
+        let loadout = systems::helpers::get_component::<Loadout>(&engine_state.world, actor);
+        if !loadout.is_valid_context(action_context) {
+            return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+        }
+    }
     Ok(())
 }
 
@@ -469,6 +485,32 @@ fn variant_usable(
     }
 }
 
+/// Why the action can't be aimed at the creature `entity`, whatever its range
+fn refused_target(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    context: &ActionContext,
+    resource_cost: &ResourceAmountMap,
+    entity: Entity,
+) -> Option<String> {
+    systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
+        // A swallowed creature has Total Cover from everything outside its swallower
+        .or_else(|| {
+            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
+        })
+        // A rider's follow-up attack is made only against the creature it hit
+        .or_else(|| {
+            crate::components::effects::attack_rider::refused_follow_up_target(
+                engine_state,
+                actor,
+                context,
+                resource_cost,
+                entity,
+            )
+        })
+}
+
 pub fn action_usable_on_targets(
     engine_state: &EngineState,
     actor: Entity,
@@ -523,21 +565,10 @@ pub fn action_usable_on_targets(
         })
         .collect();
     for entity in targeted {
-        if let Some(reason) =
-            systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
-        {
-            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-        }
-        // A swallowed creature has Total Cover from everything outside its swallower
-        if let Some(reason) =
-            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
-        {
-            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-        }
-        // A rider's follow-up attack is made only against the creature it hit
-        if let Some(reason) = crate::components::effects::attack_rider::refused_follow_up_target(
+        if let Some(reason) = refused_target(
             engine_state,
             actor,
+            action_id,
             context,
             resource_cost,
             entity,
@@ -949,6 +980,48 @@ pub fn entities_in_shape_at_target(
         &point,
         filters,
     )
+}
+
+/// The creature friendly to the actor, itself included, that needs healing most
+/// inside `shape` at `target`: one at 0 Hit Points before the others, then the one
+/// that has lost the most. Whom the action itself may target doesn't matter here.
+pub fn most_wounded_friend_in_shape_at_target(
+    engine_state: &EngineState,
+    action_data: &ActionData,
+    target: &TargetInstance,
+    shape: &AreaShapeFunction,
+) -> Option<Entity> {
+    let world = &engine_state.world;
+    let actor = action_data.actor.id();
+    let mut targeting_context = targeting_context_data(world, action_data);
+    targeting_context.allowed_entities = vec![
+        EntityFilter::Creatures,
+        EntityFilter::NotLifeStates(HashSet::from([LifeState::Dead])),
+    ];
+    let shape = shape(world, actor, &action_data.context);
+    let point = target_point(engine_state, target);
+    entities_in_area(
+        engine_state,
+        action_data,
+        &targeting_context,
+        &shape,
+        false,
+        &point,
+        &[EntityFilter::Creatures],
+    )
+    .into_iter()
+    .filter(|entity| {
+        *entity == actor
+            || systems::factions::mutual_attitude(world, actor, *entity) == Attitude::Friendly
+    })
+    .filter(|entity| !systems::health::cant_regain_hit_points(world, *entity))
+    .filter_map(|entity| {
+        let hit_points = world.get::<&HitPoints>(entity).ok()?;
+        let lost = hit_points.max().saturating_sub(hit_points.current());
+        (lost > 0).then_some((entity, hit_points.current() == 0, lost))
+    })
+    .max_by_key(|(entity, down, lost)| (*down, *lost, std::cmp::Reverse(entity.id())))
+    .map(|(entity, _, _)| entity)
 }
 
 fn target_point(engine_state: &EngineState, target: &TargetInstance) -> Point3<f32> {

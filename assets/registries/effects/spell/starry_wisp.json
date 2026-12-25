@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.spell.starry_wisp",
+    "kind": "debuff",
+    "description": "You emit Dim Light in a 10-foot radius, and you can't benefit from the Invisible condition.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 0,
+                "dim_feet": 10
+            }
+        }
+    ],
+    "bars_invisible_benefit": true
+}
