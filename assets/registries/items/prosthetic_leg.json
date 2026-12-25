@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Prosthetic (leg/foot).",
+    "id": "nat20_core::item.prosthetic_leg",
+    "name": "Prosthetic Leg",
+    "description": "A made leg or foot, usually of metal, fitted to the one who lost theirs; some hide a Tiny thing inside.",
+    "weight": "8 lb",
+    "value": "75 GP",
+    "rarity": "common"
+}

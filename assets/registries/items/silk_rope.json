@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Rope, silk (50 feet).",
+    "id": "nat20_core::item.silk_rope",
+    "name": "Silk Rope",
+    "description": "Fifty feet of silk rope, lighter and finer than hemp; it is tied and burst as Rope is.",
+    "weight": "5 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

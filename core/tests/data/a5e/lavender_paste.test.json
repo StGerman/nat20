@@ -1,0 +1,9 @@
+{
+    "source": "Lavender paste (5 uses)",
+    "carried": {
+        "Lavender paste (5 uses)": "item.lavender_paste, 10 GP, 8 oz"
+    },
+    "dropped": {
+        "granting immunity to insect-based hazards in swampy terrain": "core has no terrain hazards; the Narrator tells it"
+    }
+}

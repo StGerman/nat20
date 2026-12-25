@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.fairy_cap",
+    "kind": "buff",
+    "description": "Fairy Cap: add 1d4 to Charisma saving throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Fairy Cap. A second one eaten restarts the hour; it doesn't stack.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "saving_throw": "charisma +1d4"
+        }
+    ]
+}

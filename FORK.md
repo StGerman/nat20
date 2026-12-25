@@ -61,3 +61,5 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 Code: MIT, as upstream (see [`LICENSE`](LICENSE)); our changes are under the same licence.
 Rules content: SRD 5.2.1 under CC-BY-4.0; the attribution in the README's
 [Legal (SRD)](README.md#legal-srd) section covers our additions too.
+Gear taken from the A5E System Reference Document (CC-BY-4.0) carries its attribution in
+[`NOTICE.md`](NOTICE.md).

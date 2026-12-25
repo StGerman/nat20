@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.sycamore_petal_poultice",
+    "kind": "buff",
+    "description": "Sycamore Petal Poultice: add 1d4 to Wisdom saving throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Sycamore Petal Poultice. A second one eaten restarts the hour; it doesn't stack.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "saving_throw": "wisdom +1d4"
+        }
+    ]
+}

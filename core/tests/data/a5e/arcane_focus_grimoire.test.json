@@ -1,0 +1,8 @@
+{
+    "source": "Grimoire",
+    "carried": {
+        "Grimoire": "item.arcane_focus_grimoire, 25 GP, 5 lb",
+        "These large and imposing tomes can function both as a spellbook and as a spellcasting focus": "an Arcane Focus (`arcane_focus_` id); what a Spellbook holds is in the description, since core keeps a Wizard's spells on the Wizard"
+    },
+    "dropped": {}
+}

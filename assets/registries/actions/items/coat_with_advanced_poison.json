@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.coat_with_advanced_poison",
+    "description": "As a Bonus Action, you coat a weapon or up to three pieces of ammunition with Advanced Poison: the next creature it hits with Piercing or Slashing damage within 1 minute makes a DC 13 Constitution saving throw or takes 2d6 Poison damage and has the Poisoned condition until the end of your next turn.",
+    "summary": "Coat a weapon with it: the next hit that cuts or pierces within a minute may deal an extra 2d6 Poison damage and leave the creature Poisoned until the end of your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Simple Poisons: Poison, advanced (vial). A Bonus Action, as the 2024 Basic Poison (A5E: an action).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.advanced_poison",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 minute"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.advanced_poison"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

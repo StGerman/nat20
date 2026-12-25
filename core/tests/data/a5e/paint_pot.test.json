@@ -1,0 +1,9 @@
+{
+    "source": "Paint pot",
+    "carried": {
+        "Paint pot": "item.paint_pot, 1 GP, 4 oz"
+    },
+    "dropped": {
+        "As an action, you can throw the paint pot up to 20 feet, shattering it": "an improvised throw, the Narrator's"
+    }
+}

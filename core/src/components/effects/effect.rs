@@ -178,6 +178,10 @@ pub struct Effect {
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
 
+    /// The Beast stat block whose form the creature takes while the effect lasts
+    /// (Wild Shape; [`crate::components::effects::form`])
+    pub form: Option<crate::components::id::MonsterId>,
+
     /// A creature that hits the effect's creature in melee sticks to it, Grappled
     /// ([`crate::components::effects::adhesive`])
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
@@ -249,6 +253,7 @@ impl Effect {
             turn_start_aura: None,
             initiative_aura: None,
             size: None,
+            form: None,
             adhesive: None,
             condition_immunities: Vec::new(),
             second_failure: None,

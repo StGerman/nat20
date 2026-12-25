@@ -1,0 +1,9 @@
+{
+    "source": "Laudanum",
+    "carried": {
+        "Laudanum": "item.laudanum, 35 GP, 4 oz"
+    },
+    "dropped": {
+        "you recover a level of strife": "2024 has no strife"
+    }
+}

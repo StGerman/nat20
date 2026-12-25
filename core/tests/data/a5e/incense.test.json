@@ -1,0 +1,7 @@
+{
+    "source": "Incense (block)",
+    "carried": {
+        "Incense (block)": "item.incense, 5 GP, 8 oz"
+    },
+    "dropped": {}
+}

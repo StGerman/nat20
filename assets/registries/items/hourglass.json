@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Hourglass.",
+    "id": "nat20_core::item.hourglass",
+    "name": "Hourglass",
+    "description": "A glass that runs its sand through in an hour.",
+    "weight": "1 lb",
+    "value": "25 GP",
+    "rarity": "common"
+}

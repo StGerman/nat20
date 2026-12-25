@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Spellcasting Foci: Totem. A Nature Focus is a Druidic Focus in 2024.",
+    "id": "nat20_core::item.druidic_focus_totem",
+    "name": "Totem (Druidic Focus)",
+    "description": "A small totem of fur, feather, bone or sacred wood. A Druid or Ranger can use it as a Spellcasting Focus.",
+    "weight": "0 lb",
+    "value": "1 GP",
+    "rarity": "common"
+}

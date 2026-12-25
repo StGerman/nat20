@@ -1,0 +1,10 @@
+{
+    "source": "Cold weather gear",
+    "carried": {
+        "Cold weather gear": "item.cold_weather_gear, 15 GP, 12 lb"
+    },
+    "dropped": {
+        "you automatically succeed on saving throws against effects caused by an environment of extreme cold": "core has no extreme-cold saves; the Narrator tells it",
+        "but you have disadvantage on saving throws against effects from environments of extreme heat and spells or effects that deal fire damage": "left out with the cold it pairs with"
+    }
+}

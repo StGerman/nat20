@@ -1,0 +1,9 @@
+{
+    "source": "Sewing kit",
+    "carried": {
+        "Sewing kit": "item.sewing_kit, 2 GP, 1 lb"
+    },
+    "dropped": {
+        "The DC of a sewing kit check is determined by the material being worked": "A5E crafting has no 2024 form; mending is the Narrator's"
+    }
+}

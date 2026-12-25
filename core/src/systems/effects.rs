@@ -136,6 +136,9 @@ pub fn add_effect_template(
         systems::grapple::end_broken_grapples(engine_state);
         // A swallowed creature isn't Grappled by its swallower
         crate::components::effects::swallow::settle(engine_state);
+        // An Incapacitated creature leaves its Beast's form, and a form taken
+        // over another ends the earlier one
+        crate::components::effects::form::settle(engine_state);
         // Unconscious lays Prone, which stays when it ends
         systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
     }

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Sand bag.",
+    "id": "nat20_core::item.sand_bag",
+    "name": "Sand Bag",
+    "description": "A small bag of sand.",
+    "weight": "1 lb",
+    "value": "2 CP",
+    "rarity": "common"
+}

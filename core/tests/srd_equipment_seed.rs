@@ -411,6 +411,14 @@ fn every_equipment_item_has_a_seed_row() {
         }
         let id = path.file_stem().unwrap().to_str().unwrap().to_string();
         let data: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        // Gear taken from the A5E SRD has its own seed, which `a5e_equipment_seed.rs`
+        // checks
+        if data["_comment"]
+            .as_str()
+            .is_some_and(|comment| comment.starts_with("A5E System Reference Document"))
+        {
+            continue;
+        }
         let block = item_block(&data);
         // Equipment is common and found in the SRD's Equipment chapter; a monster's
         // attack or a magic item is checked by its own seed

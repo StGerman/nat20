@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Clothes (common).",
+    "id": "nat20_core::item.common_clothes",
+    "name": "Common Clothes",
+    "description": "Plain, sturdy everyday clothes.",
+    "weight": "3 lb",
+    "value": "5 SP",
+    "rarity": "common"
+}

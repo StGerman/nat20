@@ -1,0 +1,10 @@
+{
+    "source": "Violin",
+    "carried": {
+        "Violin": "item.violin, 25 GP, 1 lb",
+        "TABLE: MUSICAL INSTRUMENTS": "a tool of the `musical_instrument` group, so a hero proficient in Musical Instruments of its kind plays it; Charisma, and the SRD 5.2.1 instruments' Utilize DCs"
+    },
+    "dropped": {
+        "(A5E's performance outcomes table)": "SRD 5.2.1's Utilize DCs stand in for it"
+    }
+}

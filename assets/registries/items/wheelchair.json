@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Wheelchair.",
+    "id": "nat20_core::item.wheelchair",
+    "name": "Wheelchair",
+    "description": "A sturdy wheeled chair its rider drives without the legs. It climbs stairs and ramps slowly and runs fast downhill; how it fares on rough ground is the Narrator's to tell.",
+    "weight": "25 lb",
+    "value": "100 GP",
+    "rarity": "common"
+}

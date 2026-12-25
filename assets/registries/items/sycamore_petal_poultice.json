@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Sycamore Petal Poultice. The expertise die is 1d4 (nat20-table DAT-12).",
+    "item": {
+        "id": "nat20_core::item.sycamore_petal_poultice",
+        "name": "Sycamore Petal Poultice",
+        "description": "Pulped sycamore petals, eaten to sharpen the senses. Eaten as a Bonus Action, it adds 1d4 to your Wisdom saving throws for 1 hour.",
+        "weight": "0 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_sycamore_petal_poultice"
+}

@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Signet Ring.",
+    "id": "nat20_core::item.signet_ring",
+    "name": "Signet Ring",
+    "description": "A ring carved with its owner's seal, pressed into wax.",
+    "weight": "0 lb",
+    "value": "5 GP",
+    "rarity": "common"
+}

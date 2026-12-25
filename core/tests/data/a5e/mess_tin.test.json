@@ -1,0 +1,7 @@
+{
+    "source": "Mess tin",
+    "carried": {
+        "Mess tin": "item.mess_tin, 2 SP, 1 lb"
+    },
+    "dropped": {}
+}

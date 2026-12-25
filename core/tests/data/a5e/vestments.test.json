@@ -1,0 +1,7 @@
+{
+    "source": "Vestments",
+    "carried": {
+        "Vestments": "item.vestments, 1 GP, 4 lb"
+    },
+    "dropped": {}
+}

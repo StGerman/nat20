@@ -1,0 +1,14 @@
+{
+    "source": "Tanglefoot bag",
+    "carried": {
+        "Tanglefoot bag": "item.tanglefoot_bag, 50 GP, 3 lb",
+        "You can use an action to throw this bag": "action.item.throw_tanglefoot_bag, the Action, used up",
+        "it makes a DC 13 Strength check or becomes grappled": "`13;strength` saving throw, effect.item.tangled with Restrained",
+        "At the start of each of its turns, the target repeats the check, ending the effect on itself on a success": "`repeat_apply_condition` at the start of the target's turns",
+        "The sap can also be destroyed (AC 13, 6 hit points)": "effect.item.tangled's `web`, attacked with action.attack_web"
+    },
+    "dropped": {
+        "making a ranged improvised weapon attack": "a save alone, as 2024's thrown flasks",
+        "becomes grappled": "2024's Grappled needs a grappler, so the sap Restrains, as a Web does; the check is a saving throw"
+    }
+}

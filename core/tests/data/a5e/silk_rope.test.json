@@ -1,0 +1,9 @@
+{
+    "source": "Rope, silk (50 feet)",
+    "carried": {
+        "Rope, silk (50 feet)": "item.silk_rope, 10 GP, 5 lb"
+    },
+    "dropped": {
+        "can be burst with a DC 17 Strength check": "it bursts as the SRD 5.2.1 Rope does"
+    }
+}

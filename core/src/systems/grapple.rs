@@ -203,7 +203,7 @@ fn grapple_sources(
     if let Some(weapon) = weapon {
         for instance in systems::effects::effects(world, actor).values() {
             if let Some(rider) = &instance.effect().attack_rider
-                && rider.weapon == weapon
+                && rider.weapon.as_ref() == Some(&weapon)
                 && let Some(grapple) = &rider.grapple
             {
                 sources.push((

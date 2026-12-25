@@ -1,0 +1,7 @@
+{
+    "source": "Fishing Tackle",
+    "carried": {
+        "Fishing Tackle": "item.fishing_tackle, 1 GP, 4 lb"
+    },
+    "dropped": {}
+}

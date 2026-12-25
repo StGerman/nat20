@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Sledgehammer.",
+    "id": "nat20_core::item.sledgehammer",
+    "name": "Sledgehammer",
+    "description": "A heavy two-handed hammer for breaking stone and driving stakes.",
+    "weight": "10 lb",
+    "value": "2 GP",
+    "rarity": "common"
+}

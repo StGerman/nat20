@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Piton.",
+    "id": "nat20_core::item.piton",
+    "name": "Piton",
+    "description": "An iron spike driven into rock to hold a rope.",
+    "weight": "4 oz",
+    "value": "5 CP",
+    "rarity": "common"
+}

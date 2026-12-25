@@ -1,0 +1,12 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Medicinals: Pressed Spiderbulb. The expertise die is 1d4 (nat20-table DAT-12).",
+    "item": {
+        "id": "nat20_core::item.pressed_spiderbulb",
+        "name": "Pressed Spiderbulb",
+        "description": "A dried, pressed flower that quickens the reflexes. Eaten as a Bonus Action, it adds 1d4 to your Dexterity saving throws for 1 hour.",
+        "weight": "0 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_pressed_spiderbulb"
+}

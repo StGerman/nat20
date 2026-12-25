@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Soap.",
+    "id": "nat20_core::item.soap",
+    "name": "Soap",
+    "description": "A cake of soap.",
+    "weight": "0 lb",
+    "value": "1 CP",
+    "rarity": "common"
+}
