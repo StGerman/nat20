@@ -15,10 +15,10 @@ use crate::{
         ability::{Ability, AbilityScore, AbilityScoreDistribution, AbilityScoreMap},
         class::ClassAndSubclass,
         health::hit_points::HitPoints,
-        id::{ActionId, ClassId, EffectId, ResourceId, SpellId, SubclassId},
+        id::{ActionId, ClassId, EffectId, FeatId, ItemId, ResourceId, SpellId, SubclassId},
         items::money::MonetaryValue,
         level::CharacterLevels,
-        level_up::{ChoiceItem, LevelUpPrompt},
+        level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         modifier::{FlatModifiable, KeyedFlatModifiable, ModifierSource},
         proficiency::{Proficiency, ProficiencyLevel},
         resource::{ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
@@ -262,220 +262,11 @@ fn resolve_level_up_prompt(
     prompt: LevelUpPrompt,
     decision: LevelUpDecision,
 ) -> Result<Vec<LevelUpPrompt>, LevelUpPromptError> {
-    let mut prompts = Vec::new();
-
-    match (&prompt, &decision) {
-        (LevelUpPrompt::Choice(spec), LevelUpDecision::Choice { id, selected }) => {
-            if &spec.id != id {
-                return Err(LevelUpPromptError::PrompDecisionMismatch { prompt, decision });
-            }
-
-            if selected.len() as u8 != spec.picks {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt: prompt.clone(),
-                    decision: decision.clone(),
-                    message: Some(format!(
-                        "Invalid number of choices selected: expected {}, got {}",
-                        spec.picks,
-                        selected.len()
-                    )),
-                });
-            }
-
-            let mut seen = HashMap::new();
-            for item in selected {
-                if !spec.options.contains(item) {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt,
-                        decision: decision.clone(),
-                        message: Some(format!(
-                            "Choice item {:?} does not exist in the options",
-                            item
-                        )),
-                    });
-                }
-                let count = seen.entry(item).or_insert(0);
-                *count += 1;
-                if !spec.allow_duplicates && *count > 1 {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt,
-                        decision: decision.clone(),
-                        message: Some(format!(
-                            "Duplicate choice item {:?} selected but duplicates are not allowed",
-                            item
-                        )),
-                    });
-                }
-            }
-
-            for item in selected {
-                match item {
-                    ChoiceItem::Effect(effect_id) => {
-                        systems::effects::add_permanent_effect(
-                            engine_state,
-                            entity,
-                            effect_id.clone(),
-                            // TODO: Determine proper source
-                            &ModifierSource::Base,
-                            None,
-                        );
-                    }
-                    ChoiceItem::Feat(feat_id) => {
-                        let result = systems::feats::add_feat(engine_state, entity, feat_id);
-                        if let Ok(new_prompts) = result {
-                            prompts.extend(new_prompts);
-                        } else {
-                            return Err(LevelUpPromptError::InvalidDecision {
-                                prompt,
-                                decision,
-                                message: None,
-                            });
-                        }
-                    }
-                    ChoiceItem::Action(action_id) => {
-                        systems::actions::add_action(&mut engine_state.world, entity, action_id);
-                    }
-                    ChoiceItem::Background(background_id) => {
-                        // A Human may already have the background's feat from Versatile
-                        if let Some(background) = BackgroundsRegistry::get(background_id)
-                            && let Err(error) = systems::feats::can_acquire_feat(
-                                &engine_state.world,
-                                entity,
-                                &background.feat,
-                            )
-                        {
-                            return Err(LevelUpPromptError::InvalidDecision {
-                                prompt,
-                                decision: decision.clone(),
-                                message: Some(format!(
-                                    "Background {background_id} grants a feat this creature can't take: {error:?}"
-                                )),
-                            });
-                        }
-                        prompts.extend(systems::backgrounds::set_background(
-                            engine_state,
-                            entity,
-                            background_id,
-                        ));
-                    }
-                    ChoiceItem::Class(class_id) => {
-                        // Special prompt when creating a new character
-                        if systems::helpers::get_component::<CharacterLevels>(
-                            &engine_state.world,
-                            entity,
-                        )
-                        .total_level()
-                            == 0
-                        {
-                            prompts.push(LevelUpPrompt::ability_scores());
-                        }
-
-                        prompts.extend(
-                            systems::class::increment_class_level(engine_state, entity, class_id)
-                                .map_err(LevelUpPromptError::ClassLevelUpError)?,
-                        );
-
-                        // Level 1's species traits come when the species is set
-                        let level = systems::helpers::get_component::<CharacterLevels>(
-                            &engine_state.world,
-                            entity,
-                        )
-                        .total_level();
-                        if level > 1 {
-                            systems::species::apply_species_level(engine_state, entity, level);
-                        }
-                    }
-                    ChoiceItem::Subclass(subclass_id) => {
-                        // The subclass's own prompts at this level (the Hunter's Prey)
-                        prompts.extend(
-                            systems::class::set_subclass(engine_state, entity, subclass_id)
-                                .map_err(LevelUpPromptError::SetSubclassError)?,
-                        );
-                    }
-                    ChoiceItem::Species(species_id) => {
-                        prompts.extend(systems::species::set_species(
-                            engine_state,
-                            entity,
-                            species_id,
-                        ));
-                    }
-                    ChoiceItem::Subspecies(subspecies_id) => {
-                        systems::species::set_subspecies(engine_state, entity, subspecies_id);
-                    }
-                    ChoiceItem::ToolProficiency(tool) => {
-                        systems::tools::set_proficient(
-                            &mut engine_state.world,
-                            entity,
-                            tool.clone(),
-                            ModifierSource::Custom(spec.id.clone()),
-                        );
-                    }
-                    ChoiceItem::Equipment { items, money } => {
-                        for (count, item_id) in items {
-                            // TODO: Not the most elegant solution
-                            for _ in 0..*count {
-                                let loadout =
-                                    systems::loadout::loadout_mut(&mut engine_state.world, entity);
-
-                                if loadout.can_equip(item_id) {
-                                    match systems::loadout::equip(engine_state, entity, item_id) {
-                                        Ok(unequipped) => {
-                                            for item in unequipped {
-                                                systems::inventory::add_item(
-                                                    &mut engine_state.world,
-                                                    entity,
-                                                    item,
-                                                );
-                                            }
-                                            continue;
-                                        }
-                                        _ => {}
-                                    }
-                                }
-
-                                // Failed to equip the item, so we add it back to the inventory
-                                systems::inventory::add_item(
-                                    &mut engine_state.world,
-                                    entity,
-                                    item_id.clone(),
-                                );
-                            }
-                        }
-                        if !money.is_empty() {
-                            let money = MonetaryValue::from_str(money).unwrap();
-                            systems::inventory::add_money(&mut engine_state.world, entity, money);
-                        }
-                    }
-                    ChoiceItem::Spell(spell_id, source) => {
-                        if let Ok((spellbook, resources)) =
-                            engine_state
-                                .world
-                                .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
-                        {
-                            match spellbook.add_spell(spell_id, source, resources) {
-                                Ok(_) => {}
-                                Err(e) => {
-                                    let error_message = format!(
-                                        "Failed to add spell {} to spellbook: {:?}",
-                                        spell_id, e
-                                    );
-                                    error!("{}", error_message);
-                                    return Err(LevelUpPromptError::InvalidDecision {
-                                        prompt,
-                                        decision: decision.clone(),
-                                        message: Some(error_message),
-                                    });
-                                }
-                            }
-                        } else {
-                            panic!(
-                                "Failed to get spellbook and resources for entity {:?}",
-                                entity
-                            );
-                        }
-                    }
-                }
-            }
+    let resolved = match (&prompt, &decision) {
+        (LevelUpPrompt::Choice(spec), LevelUpDecision::Choice { id, selected })
+            if &spec.id == id =>
+        {
+            resolve_choice(engine_state, entity, spec, selected)
         }
 
         (
@@ -496,94 +287,26 @@ fn resolve_level_up_prompt(
             } else {
                 (skills.clone(), ProficiencyLevel::Proficient)
             };
-            if selected_skills.len() != *choices as usize {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt,
-                    decision,
-                    message: None,
-                });
-            }
-
-            for skill in selected_skills {
-                if !skills.contains(skill) {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt,
-                        decision,
-                        message: None,
-                    });
-                }
-                let known = systems::helpers::get_component_mut::<SkillSet>(
-                    &mut engine_state.world,
-                    entity,
-                );
-                // A skill chosen again keeps its Expertise
-                if level == ProficiencyLevel::Proficient
-                    && known
-                        .get(skill)
-                        .proficiency()
-                        .is_some_and(|held| *held.level() == ProficiencyLevel::Expertise)
-                {
-                    continue;
-                }
-                known.set_proficiency(skill, Proficiency::new(level, source.clone()));
-            }
+            train_skills(
+                engine_state,
+                entity,
+                (selected_skills, *choices),
+                &skills,
+                level,
+                source,
+            )
         }
 
         (
             LevelUpPrompt::AbilityScores(score_point_cost, num_points),
             LevelUpDecision::AbilityScores(distribution),
-        ) => {
-            if distribution.scores.len() != Ability::iter().count() {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt,
-                    decision,
-                    message: None,
-                });
-            }
-
-            if distribution
-                .scores
-                .values()
-                .any(|&score| !score_point_cost.contains_key(&score))
-            {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt,
-                    decision,
-                    message: None,
-                });
-            }
-
-            let total_cost = distribution
-                .scores
-                .values()
-                .map(|score| *score_point_cost.get(score).expect("Invalid ability score"))
-                .sum::<u8>();
-            if total_cost != *num_points {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt,
-                    decision,
-                    message: None,
-                });
-            }
-
-            let ability_score_set = systems::helpers::get_component_mut::<AbilityScoreMap>(
-                &mut engine_state.world,
-                entity,
-            );
-            for (ability, score) in &distribution.scores {
-                let mut final_score = *score as i32;
-                if *ability == distribution.plus_2_bonus {
-                    final_score += 2;
-                } else if *ability == distribution.plus_1_bonus {
-                    final_score += 1;
-                }
-                ability_score_set.set(*ability, AbilityScore::new(*ability, final_score));
-            }
-
-            // The level was gained before the scores were set, so its Hit Points
-            // don't have the Constitution modifier yet
-            systems::health::update_hit_points(&mut engine_state.world, entity);
-        }
+        ) => set_ability_scores(
+            engine_state,
+            entity,
+            score_point_cost,
+            *num_points,
+            distribution,
+        ),
 
         (
             LevelUpPrompt::AbilityScoreImprovement {
@@ -593,52 +316,14 @@ fn resolve_level_up_prompt(
                 max_score,
             },
             LevelUpDecision::AbilityScoreImprovement(decision_points),
-        ) => {
-            if decision_points.values().sum::<u8>() != *budget {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt,
-                    decision,
-                    message: None,
-                });
-            }
-
-            let ability_score_set = systems::helpers::get_component_mut::<AbilityScoreMap>(
-                &mut engine_state.world,
-                entity,
-            );
-
-            for (ability, bonus) in decision_points {
-                if !abilities.contains(ability) {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt,
-                        decision,
-                        message: None,
-                    });
-                }
-                let current_score = ability_score_set.get(ability).total() as u8;
-                if current_score + bonus > *max_score {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt,
-                        decision,
-                        message: None,
-                    });
-                }
-
-                // TODO: Not sure what the best way to apply the points is
-                ability_score_set.add_modifier(
-                    ability,
-                    // Since some feats are repeatable, we can't use the same source
-                    // every time, so we'll have to make it unique
-                    ModifierSource::FeatRepeatable(feat.clone(), Uuid::new_v4()),
-                    *bonus as i32,
-                );
-            }
-
-            // A higher Constitution raises the Hit Points of every level gained
-            systems::health::update_hit_points(&mut engine_state.world, entity);
-            // A higher Charisma gives a Bard one more Bardic Inspiration
-            systems::resources::recount_by_ability(&mut engine_state.world, entity, None);
-        }
+        ) => improve_ability_scores(
+            engine_state,
+            entity,
+            feat,
+            abilities,
+            (*budget, *max_score),
+            decision_points,
+        ),
 
         (
             LevelUpPrompt::ReplaceSpells {
@@ -651,76 +336,13 @@ fn resolve_level_up_prompt(
             },
         ) => {
             if spell_replacements.len() > *num_replacements as usize {
-                return Err(LevelUpPromptError::InvalidDecision {
-                    prompt: prompt.clone(),
-                    decision: decision.clone(),
-                    message: Some(format!(
-                        "Expected {} spell replacements, but got {}",
-                        num_replacements,
-                        spell_replacements.len()
-                    )),
-                });
-            }
-
-            for (old_spell, new_spell) in spell_replacements {
-                if !spells.contains(old_spell) {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt: prompt.clone(),
-                        decision: decision.clone(),
-                        message: Some(format!(
-                            "Unexpected spell to replace: {}. Expected one of: {:#?}",
-                            old_spell, spells
-                        )),
-                    });
-                }
-
-                if !spells.contains(new_spell) {
-                    return Err(LevelUpPromptError::InvalidDecision {
-                        prompt: prompt.clone(),
-                        decision: decision.clone(),
-                        message: Some(format!(
-                            "Unexpected spell to add: {}. Expected one of: {:#?}",
-                            old_spell, spells
-                        )),
-                    });
-                }
-
-                if let Ok((spellbook, resources)) = engine_state
-                    .world
-                    .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
-                {
-                    match spellbook.remove_spell(old_spell, source) {
-                        Ok(_) => {}
-                        Err(e) => {
-                            return Err(LevelUpPromptError::InvalidDecision {
-                                prompt: prompt.clone(),
-                                decision: decision.clone(),
-                                message: Some(format!(
-                                    "Failed to remove spell {}: {:?}",
-                                    old_spell, e
-                                )),
-                            });
-                        }
-                    }
-                    match spellbook.add_spell(new_spell, source, resources) {
-                        Ok(_) => {}
-                        Err(e) => {
-                            return Err(LevelUpPromptError::InvalidDecision {
-                                prompt: prompt.clone(),
-                                decision: decision.clone(),
-                                message: Some(format!(
-                                    "Failed to add spell {}: {:?}",
-                                    new_spell, e
-                                )),
-                            });
-                        }
-                    }
-                } else {
-                    panic!(
-                        "Failed to get spellbook and resources for entity {:?}",
-                        entity
-                    );
-                }
+                Err(Refused::Decision(Some(format!(
+                    "Expected {} spell replacements, but got {}",
+                    num_replacements,
+                    spell_replacements.len()
+                ))))
+            } else {
+                replace_spells(engine_state, entity, spells, source, spell_replacements)
             }
         }
 
@@ -737,9 +359,414 @@ fn resolve_level_up_prompt(
 
             return Err(LevelUpPromptError::PrompDecisionMismatch { prompt, decision });
         }
+    };
+
+    resolved.map_err(|refused| match refused {
+        Refused::Decision(message) => LevelUpPromptError::InvalidDecision {
+            prompt,
+            decision,
+            message,
+        },
+        Refused::Error(error) => error,
+    })
+}
+
+/// Why a decision is refused, before it is told which prompt and decision
+enum Refused {
+    /// The decision is no answer to the prompt, with what is wrong with it
+    Decision(Option<String>),
+    /// Something the decision asked for failed
+    Error(LevelUpPromptError),
+}
+
+impl From<LevelUpPromptError> for Refused {
+    fn from(error: LevelUpPromptError) -> Self {
+        Refused::Error(error)
+    }
+}
+
+fn resolve_choice(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spec: &ChoiceSpec,
+    selected: &[ChoiceItem],
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    if selected.len() as u8 != spec.picks {
+        return Err(Refused::Decision(Some(format!(
+            "Invalid number of choices selected: expected {}, got {}",
+            spec.picks,
+            selected.len()
+        ))));
     }
 
+    let mut seen = HashMap::new();
+    for item in selected {
+        if !spec.options.contains(item) {
+            return Err(Refused::Decision(Some(format!(
+                "Choice item {:?} does not exist in the options",
+                item
+            ))));
+        }
+        let count = seen.entry(item).or_insert(0);
+        *count += 1;
+        if !spec.allow_duplicates && *count > 1 {
+            return Err(Refused::Decision(Some(format!(
+                "Duplicate choice item {:?} selected but duplicates are not allowed",
+                item
+            ))));
+        }
+    }
+
+    let mut prompts = Vec::new();
+    for item in selected {
+        prompts.extend(take_choice(engine_state, entity, spec, item)?);
+    }
     Ok(prompts)
+}
+
+/// Gives the creature one chosen item, and returns what that asks next
+fn take_choice(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spec: &ChoiceSpec,
+    item: &ChoiceItem,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    let mut prompts = Vec::new();
+    match item {
+        ChoiceItem::Effect(effect_id) => {
+            systems::effects::add_permanent_effect(
+                engine_state,
+                entity,
+                effect_id.clone(),
+                // TODO: Determine proper source
+                &ModifierSource::Base,
+                None,
+            );
+        }
+        ChoiceItem::Feat(feat_id) => {
+            let result = systems::feats::add_feat(engine_state, entity, feat_id);
+            if let Ok(new_prompts) = result {
+                prompts.extend(new_prompts);
+            } else {
+                return Err(Refused::Decision(None));
+            }
+        }
+        ChoiceItem::Action(action_id) => {
+            systems::actions::add_action(&mut engine_state.world, entity, action_id);
+        }
+        ChoiceItem::Background(background_id) => {
+            // A Human may already have the background's feat from Versatile
+            if let Some(background) = BackgroundsRegistry::get(background_id)
+                && let Err(error) =
+                    systems::feats::can_acquire_feat(&engine_state.world, entity, &background.feat)
+            {
+                return Err(Refused::Decision(Some(format!(
+                    "Background {background_id} grants a feat this creature can't take: {error:?}"
+                ))));
+            }
+            prompts.extend(systems::backgrounds::set_background(
+                engine_state,
+                entity,
+                background_id,
+            ));
+        }
+        ChoiceItem::Class(class_id) => {
+            prompts.extend(take_class_level(engine_state, entity, class_id)?);
+        }
+        ChoiceItem::Subclass(subclass_id) => {
+            // The subclass's own prompts at this level (the Hunter's Prey)
+            prompts.extend(
+                systems::class::set_subclass(engine_state, entity, subclass_id)
+                    .map_err(LevelUpPromptError::SetSubclassError)?,
+            );
+        }
+        ChoiceItem::Species(species_id) => {
+            prompts.extend(systems::species::set_species(
+                engine_state,
+                entity,
+                species_id,
+            ));
+        }
+        ChoiceItem::Subspecies(subspecies_id) => {
+            systems::species::set_subspecies(engine_state, entity, subspecies_id);
+        }
+        ChoiceItem::ToolProficiency(tool) => {
+            systems::tools::set_proficient(
+                &mut engine_state.world,
+                entity,
+                tool.clone(),
+                ModifierSource::Custom(spec.id.clone()),
+            );
+        }
+        ChoiceItem::Equipment { items, money } => {
+            take_equipment(engine_state, entity, items, money);
+        }
+        ChoiceItem::Spell(spell_id, source) => {
+            learn_spell(engine_state, entity, spell_id, source)?;
+        }
+    }
+    Ok(prompts)
+}
+
+fn take_class_level(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    class_id: &ClassId,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    let mut prompts = Vec::new();
+    // Special prompt when creating a new character
+    if systems::helpers::get_component::<CharacterLevels>(&engine_state.world, entity).total_level()
+        == 0
+    {
+        prompts.push(LevelUpPrompt::ability_scores());
+    }
+
+    prompts.extend(
+        systems::class::increment_class_level(engine_state, entity, class_id)
+            .map_err(LevelUpPromptError::ClassLevelUpError)?,
+    );
+
+    // Level 1's species traits come when the species is set
+    let level = systems::helpers::get_component::<CharacterLevels>(&engine_state.world, entity)
+        .total_level();
+    if level > 1 {
+        systems::species::apply_species_level(engine_state, entity, level);
+    }
+    Ok(prompts)
+}
+
+fn take_equipment(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    items: &[(u8, ItemId)],
+    money: &str,
+) {
+    for (count, item_id) in items {
+        // TODO: Not the most elegant solution
+        for _ in 0..*count {
+            let loadout = systems::loadout::loadout_mut(&mut engine_state.world, entity);
+
+            if loadout.can_equip(item_id) {
+                match systems::loadout::equip(engine_state, entity, item_id) {
+                    Ok(unequipped) => {
+                        for item in unequipped {
+                            systems::inventory::add_item(&mut engine_state.world, entity, item);
+                        }
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+
+            // Failed to equip the item, so we add it back to the inventory
+            systems::inventory::add_item(&mut engine_state.world, entity, item_id.clone());
+        }
+    }
+    if !money.is_empty() {
+        let money = MonetaryValue::from_str(money).unwrap();
+        systems::inventory::add_money(&mut engine_state.world, entity, money);
+    }
+}
+
+fn learn_spell(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spell_id: &SpellId,
+    source: &SpellSource,
+) -> Result<(), Refused> {
+    if let Ok((spellbook, resources)) = engine_state
+        .world
+        .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
+    {
+        match spellbook.add_spell(spell_id, source, resources) {
+            Ok(_) => {}
+            Err(e) => {
+                let error_message =
+                    format!("Failed to add spell {} to spellbook: {:?}", spell_id, e);
+                error!("{}", error_message);
+                return Err(Refused::Decision(Some(error_message)));
+            }
+        }
+    } else {
+        panic!(
+            "Failed to get spellbook and resources for entity {:?}",
+            entity
+        );
+    }
+    Ok(())
+}
+
+fn train_skills(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    (selected_skills, choices): (&HashSet<Skill>, u8),
+    skills: &HashSet<Skill>,
+    level: ProficiencyLevel,
+    source: &ModifierSource,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    if selected_skills.len() != choices as usize {
+        return Err(Refused::Decision(None));
+    }
+
+    for skill in selected_skills {
+        if !skills.contains(skill) {
+            return Err(Refused::Decision(None));
+        }
+        let known =
+            systems::helpers::get_component_mut::<SkillSet>(&mut engine_state.world, entity);
+        // A skill chosen again keeps its Expertise
+        if level == ProficiencyLevel::Proficient
+            && known
+                .get(skill)
+                .proficiency()
+                .is_some_and(|held| *held.level() == ProficiencyLevel::Expertise)
+        {
+            continue;
+        }
+        known.set_proficiency(skill, Proficiency::new(level, source.clone()));
+    }
+    Ok(Vec::new())
+}
+
+fn set_ability_scores(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    score_point_cost: &HashMap<u8, u8>,
+    num_points: u8,
+    distribution: &AbilityScoreDistribution,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    if distribution.scores.len() != Ability::iter().count() {
+        return Err(Refused::Decision(None));
+    }
+
+    if distribution
+        .scores
+        .values()
+        .any(|&score| !score_point_cost.contains_key(&score))
+    {
+        return Err(Refused::Decision(None));
+    }
+
+    let total_cost = distribution
+        .scores
+        .values()
+        .map(|score| *score_point_cost.get(score).expect("Invalid ability score"))
+        .sum::<u8>();
+    if total_cost != num_points {
+        return Err(Refused::Decision(None));
+    }
+
+    let ability_score_set =
+        systems::helpers::get_component_mut::<AbilityScoreMap>(&mut engine_state.world, entity);
+    for (ability, score) in &distribution.scores {
+        let mut final_score = *score as i32;
+        if *ability == distribution.plus_2_bonus {
+            final_score += 2;
+        } else if *ability == distribution.plus_1_bonus {
+            final_score += 1;
+        }
+        ability_score_set.set(*ability, AbilityScore::new(*ability, final_score));
+    }
+
+    // The level was gained before the scores were set, so its Hit Points
+    // don't have the Constitution modifier yet
+    systems::health::update_hit_points(&mut engine_state.world, entity);
+    Ok(Vec::new())
+}
+
+fn improve_ability_scores(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    feat: &FeatId,
+    abilities: &HashSet<Ability>,
+    (budget, max_score): (u8, u8),
+    decision_points: &HashMap<Ability, u8>,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    if decision_points.values().sum::<u8>() != budget {
+        return Err(Refused::Decision(None));
+    }
+
+    let ability_score_set =
+        systems::helpers::get_component_mut::<AbilityScoreMap>(&mut engine_state.world, entity);
+
+    for (ability, bonus) in decision_points {
+        if !abilities.contains(ability) {
+            return Err(Refused::Decision(None));
+        }
+        let current_score = ability_score_set.get(ability).total() as u8;
+        if current_score + bonus > max_score {
+            return Err(Refused::Decision(None));
+        }
+
+        // TODO: Not sure what the best way to apply the points is
+        ability_score_set.add_modifier(
+            ability,
+            // Since some feats are repeatable, we can't use the same source
+            // every time, so we'll have to make it unique
+            ModifierSource::FeatRepeatable(feat.clone(), Uuid::new_v4()),
+            *bonus as i32,
+        );
+    }
+
+    // A higher Constitution raises the Hit Points of every level gained
+    systems::health::update_hit_points(&mut engine_state.world, entity);
+    // A higher Charisma gives a Bard one more Bardic Inspiration
+    systems::resources::recount_by_ability(&mut engine_state.world, entity, None);
+    Ok(Vec::new())
+}
+
+fn replace_spells(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spells: &[SpellId],
+    source: &SpellSource,
+    spell_replacements: &[(SpellId, SpellId)],
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    for (old_spell, new_spell) in spell_replacements {
+        if !spells.contains(old_spell) {
+            return Err(Refused::Decision(Some(format!(
+                "Unexpected spell to replace: {}. Expected one of: {:#?}",
+                old_spell, spells
+            ))));
+        }
+
+        if !spells.contains(new_spell) {
+            return Err(Refused::Decision(Some(format!(
+                "Unexpected spell to add: {}. Expected one of: {:#?}",
+                old_spell, spells
+            ))));
+        }
+
+        if let Ok((spellbook, resources)) = engine_state
+            .world
+            .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
+        {
+            match spellbook.remove_spell(old_spell, source) {
+                Ok(_) => {}
+                Err(e) => {
+                    return Err(Refused::Decision(Some(format!(
+                        "Failed to remove spell {}: {:?}",
+                        old_spell, e
+                    ))));
+                }
+            }
+            match spellbook.add_spell(new_spell, source, resources) {
+                Ok(_) => {}
+                Err(e) => {
+                    return Err(Refused::Decision(Some(format!(
+                        "Failed to add spell {}: {:?}",
+                        new_spell, e
+                    ))));
+                }
+            }
+        } else {
+            panic!(
+                "Failed to get spellbook and resources for entity {:?}",
+                entity
+            );
+        }
+    }
+    Ok(Vec::new())
 }
 
 #[derive(Debug, Clone)]
