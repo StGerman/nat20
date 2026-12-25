@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::effect.condition.unconscious",
+    "kind": "debuff",
+    "description": "Unconscious: you have the Incapacitated and Prone conditions, and you drop whatever you're holding. When this condition ends, you remain Prone. Your Speed is 0. Attack rolls against you have Advantage. You automatically fail Strength and Dexterity saving throws. Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you. You're unaware of your surroundings.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Conditions > Unconscious. Incapacitated is its child. Prone is laid on its own beside it (systems::unconscious), so it stays when this ends. A creature at 0 Hit Points has it while it is Unconscious or Stable (systems::unconscious::sync). Dropping what it holds and being unaware are words only.",
+    "children": [
+        "nat20_core::effect.condition.incapacitated"
+    ],
+    "modifiers": [
+        {
+            "speed": "x0"
+        },
+        {
+            "saving_throw": "strength failure"
+        },
+        {
+            "saving_throw": "dexterity failure"
+        }
+    ],
+    "on_attacked": [
+        {
+            "modifier": "advantage"
+        },
+        {
+            "modifier": "critical_on_hit",
+            "distance": "5 feet"
+        }
+    ]
+}

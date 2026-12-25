@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.spell.sleep_unconscious",
+    "kind": "debuff",
+    "description": "Asleep from Sleep: the creature has the Unconscious condition for the duration. It wakes if it takes damage, or if someone within 5 feet of it takes an action to shake it awake.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sleep, on a second failed save. When it ends the creature stays Prone.",
+    "children": [
+        "nat20_core::effect.condition.unconscious",
+        "nat20_core::effect.spell.asleep"
+    ]
+}

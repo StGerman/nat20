@@ -1,8 +1,7 @@
 {
     "id": "nat20_core::spell.lesser_restoration",
     "description": "You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned.",
-    "summary": "Touch a creature and end its Paralyzed or Poisoned condition.",
-    "_comment": "Blinded and Deafened have no condition effects in core yet, so they have no variants.",
+    "summary": "Touch a creature and end its Blinded, Deafened, Paralyzed or Poisoned condition.",
     "base_level": 2,
     "school": "abjuration",
     "flags": [
@@ -12,6 +11,8 @@
     "kind": {
         "variant": {
             "variants": [
+                "nat20_core::variant.lesser_restoration.blinded",
+                "nat20_core::variant.lesser_restoration.deafened",
                 "nat20_core::variant.lesser_restoration.paralyzed",
                 "nat20_core::variant.lesser_restoration.poisoned"
             ]

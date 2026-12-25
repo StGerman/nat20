@@ -78,6 +78,10 @@ pub enum D20Modifier {
     /// dice (Adamantine Armor's "any Critical Hit against you becomes a normal
     /// hit")
     NoCritical,
+    /// An attack roll that hits is a Critical Hit, and one that misses still
+    /// misses (Unconscious and Paralyzed: "Any attack roll that hits you is a
+    /// Critical Hit if the attacker is within 5 feet of you")
+    CriticalOnHit,
 }
 
 impl Display for D20Modifier {
@@ -100,6 +104,7 @@ impl Display for D20Modifier {
             D20Modifier::Proficiency(ProficiencyLevel::Half) => write!(f, "half_proficiency"),
             D20Modifier::Proficiency(ProficiencyLevel::Proficient) => write!(f, "proficiency"),
             D20Modifier::NoCritical => write!(f, "no_critical"),
+            D20Modifier::CriticalOnHit => write!(f, "critical_on_hit"),
         }
     }
 }
@@ -130,8 +135,8 @@ impl_string_schema!(
     "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty \
          (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, \
          `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check \
-         (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit \
-         (`no_critical`).",
+         (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit \
+         (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
     "examples": ["advantage", "+2", "+1d4", "crit(-1)"]
 );
 
@@ -155,6 +160,7 @@ impl D20Modifier {
                 check.add_granted_proficiency(Proficiency::new(*level, source))
             }
             D20Modifier::NoCritical => check.add_no_critical(source),
+            D20Modifier::CriticalOnHit => check.add_critical_on_hit(source),
         }
     }
 
@@ -168,6 +174,7 @@ impl D20Modifier {
             D20Modifier::CritThreshold(_) => check.remove_crit_threshold_reduction(source),
             D20Modifier::Proficiency(_) => check.clear_proficiency_from(source),
             D20Modifier::NoCritical => check.remove_no_critical(source),
+            D20Modifier::CriticalOnHit => check.remove_critical_on_hit(source),
         }
     }
 }
@@ -511,6 +518,7 @@ fn parse_d20_modifier(modifier_str: &str, full_input: &str) -> Result<D20Modifie
         "expertise" => Ok(D20Modifier::Proficiency(ProficiencyLevel::Expertise)),
         "half_proficiency" => Ok(D20Modifier::Proficiency(ProficiencyLevel::Half)),
         "no_critical" => Ok(D20Modifier::NoCritical),
+        "critical_on_hit" => Ok(D20Modifier::CriticalOnHit),
         _ if modifier_str.contains('d') => modifier_str
             .trim_start_matches('+')
             .trim()

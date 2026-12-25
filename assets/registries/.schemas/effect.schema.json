@@ -876,7 +876,7 @@
                     "type": "object",
                     "properties": {
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -954,7 +954,7 @@
                             "default": null
                         },
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -1492,7 +1492,7 @@
                     "type": "object",
                     "properties": {
                         "attack_roll_modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
                             "type": "string",
                             "examples": [
                                 "advantage",
@@ -1905,7 +1905,7 @@
             "type": "object",
             "properties": {
                 "modifier": {
-                    "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                    "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
                     "type": "string",
                     "examples": [
                         "advantage",
@@ -2229,6 +2229,11 @@
                     "description": "Avoiding or ending the Charmed condition (Fey Ancestry), as for Poisoned",
                     "type": "string",
                     "const": "charmed"
+                },
+                {
+                    "description": "A magical sleep (Sleep, an Elf's Trance): a save whose failure lays an\neffect that holds `effect.spell.asleep`, or that would end one",
+                    "type": "string",
+                    "const": "sleep"
                 }
             ]
         },
@@ -2290,7 +2295,7 @@
                             ]
                         },
                         "modifier": {
-                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`) or a Critical Hit made a normal hit (`no_critical`).",
+                            "description": "A d20 roll modifier: `advantage`, `disadvantage`, a flat bonus/penalty (`+2`, `-1`), dice added to the roll (`+1d4`), a forced outcome (`success`, `failure`, `critical_success`, `critical_failure`), a lowered crit threshold (`crit(-N)`), proficiency in the check (`proficiency`, `expertise`, `half_proficiency`), a Critical Hit made a normal hit (`no_critical`) or a hit made a Critical Hit (`critical_on_hit`).",
                             "type": "string",
                             "examples": [
                                 "advantage",

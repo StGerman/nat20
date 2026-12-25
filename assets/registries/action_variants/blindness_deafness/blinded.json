@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::variant.blindness_deafness.blinded",
+    "description": "The target has the Blinded condition for the duration, unless it succeeds on a Constitution saving throw.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;constitution"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.blindness",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            },
+                            "end_condition": {
+                                "event_filter": {
+                                    "turn_boundary": {
+                                        "entity": "target",
+                                        "boundary": "end"
+                                    }
+                                },
+                                "on_trigger": "repeat_apply_condition"
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

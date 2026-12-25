@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.sleep",
+    "kind": "debuff",
+    "description": "Drowsy from Sleep: the creature has the Incapacitated condition until the end of its next turn, when it repeats the save. If it fails again, it has the Unconscious condition for the duration.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sleep. The repeat save is the end condition the spell lays (repeat_apply_condition at the end of the target's turn): a success ends the spell on it, a failure is the second failure and lays effect.spell.sleep_unconscious in its place, for what is left of the spell's duration and under the same concentration.",
+    "children": [
+        "nat20_core::effect.condition.incapacitated",
+        "nat20_core::effect.spell.asleep"
+    ],
+    "second_failure": "nat20_core::effect.spell.sleep_unconscious"
+}

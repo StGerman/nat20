@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.condition.deafened",
+    "kind": "debuff",
+    "description": "Deafened: you can't hear and automatically fail any ability check that requires hearing.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Conditions > Deafened. It has no engine reader: a check doesn't say whether it requires hearing, so the failure is left to the narrator. It exists so a spell can lay it, Lesser Restoration can end it, and a condition immunity can name it.",
+    "modifiers": []
+}

@@ -191,6 +191,7 @@ fn check_no_event_escaping(
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
+    systems::sleep::apply_to_check(engine_state, entity, &mut check);
     if let Some(grappler) = escaping {
         systems::grapple::apply_to_escape_check(engine_state, entity, grappler, &mut check);
     }

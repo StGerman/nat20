@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.shake_awake",
+    "description": "Shake a creature within 5 feet of you out of a magical sleep, such as the Sleep spell's.",
+    "summary": "Shake awake a creature beside you that magic has put to sleep.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sleep: \"The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell's effect.\" Every creature has it (rules.json default_actions); only a creature in a magical sleep (effect.spell.asleep) is a target.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.asleep"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.spell.asleep"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

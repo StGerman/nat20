@@ -392,6 +392,9 @@ impl EngineState {
         systems::frightened::end_orphaned(self);
         // And a Charmed condition whose charmer is
         systems::charmed::end_orphaned(self);
+        // A creature at 0 Hit Points has the Unconscious condition, and one up
+        // again no longer has it
+        systems::unconscious::settle(self);
 
         // Reaction window
         if let Some(actor) = event.actor()

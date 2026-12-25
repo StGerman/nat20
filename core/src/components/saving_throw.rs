@@ -35,6 +35,9 @@ pub enum SaveAgainst {
     Poisoned,
     /// Avoiding or ending the Charmed condition (Fey Ancestry), as for Poisoned
     Charmed,
+    /// A magical sleep (Sleep, an Elf's Trance): a save whose failure lays an
+    /// effect that holds `effect.spell.asleep`, or that would end one
+    Sleep,
 }
 
 impl SaveAgainst {
@@ -46,6 +49,7 @@ impl SaveAgainst {
                 .is_some_and(|action| SpellsRegistry::get(&SpellId::from(action)).is_some()),
             SaveAgainst::Poisoned => guards_condition(check, "effect.condition.poisoned"),
             SaveAgainst::Charmed => guards_condition(check, "effect.condition.charmed"),
+            SaveAgainst::Sleep => guards_condition(check, "effect.spell.asleep"),
         }
     }
 }

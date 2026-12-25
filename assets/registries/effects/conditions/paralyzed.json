@@ -21,7 +21,7 @@
             "modifier": "advantage"
         },
         {
-            "modifier": "critical_success",
+            "modifier": "critical_on_hit",
             "distance": "5 feet"
         }
     ]
