@@ -1,0 +1,86 @@
+{
+    "id": "nat20_core::feat.divine_order.thaumaturge",
+    "description": "You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).",
+    "_comment": "The Cleric's Divine Order option (SRD 5.2.1), written as a feat with no kind so that only the Divine Order choice offers it. The cantrip is offered from every Cleric cantrip core has (class_cleric.rs keeps the list whole); Wisdom is its ability, as a Cleric spell's.",
+    "effects": [
+        "nat20_core::effect.cleric.thaumaturge"
+    ],
+    "prompts": [
+        {
+            "choice": {
+                "id": "choice.divine_order.thaumaturge.cantrip",
+                "label": "Thaumaturge: one more Cleric cantrip",
+                "options": [
+                    {
+                        "spell": [
+                            "nat20_core::spell.guidance",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.mending",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.sacred_flame",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.spare_the_dying",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
+                            "nat20_core::spell.thaumaturgy",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.divine_order.thaumaturge"
+                                    },
+                                    "level": 0
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "picks": 1,
+                "allow_duplicates": false
+            }
+        }
+    ],
+    "spellcasting_ability": "wisdom"
+}

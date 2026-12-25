@@ -118,6 +118,11 @@ pub struct SpellcastingRules {
     pub cantrips_per_level: HashMap<u8, usize>,
     pub prepared_spells_per_level: HashMap<u8, usize>,
     pub spell_replacement_model: SpellReplacementModel,
+    /// A spell with the Ritual tag the class has learned can be cast as a Ritual without
+    /// being prepared (the Wizard's Ritual Adept: "if that spell has the Ritual tag and the
+    /// spell is in your spellbook. You needn't have the spell prepared")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rituals_unprepared: bool,
     /// The universe of spells this class can ever touch.
     pub spell_list: HashSet<SpellId>,
 }
@@ -171,6 +176,7 @@ impl Class {
                 choices: skill_prompts,
                 source: ModifierSource::Class(id.clone()),
                 expertise: false,
+                among: HashSet::new(),
             });
 
         // Add subclass prompt

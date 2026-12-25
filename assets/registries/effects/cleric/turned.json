@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.cleric.turned",
+    "kind": "debuff",
+    "description": "Turned: the Undead has the Frightened and Incapacitated conditions, and tries to move as far from the Cleric who turned it as it can. It ends if the creature takes any damage, or if the Cleric dies.",
+    "_comment": "Laid by action.cleric.turn_undead, the Cleric its applier (so the source of its fear). systems::turn_undead ends it on damage and at the Cleric's death.",
+    "children": [
+        "nat20_core::effect.condition.frightened",
+        "nat20_core::effect.condition.incapacitated"
+    ]
+}

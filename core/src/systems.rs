@@ -42,5 +42,6 @@ pub mod spells;
 pub mod swarm;
 pub mod time;
 pub mod tools;
+pub mod turn_undead;
 pub mod unconscious;
 pub mod vision;

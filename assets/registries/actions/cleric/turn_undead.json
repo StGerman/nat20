@@ -1,0 +1,82 @@
+{
+    "id": "nat20_core::action.cleric.turn_undead",
+    "description": "As a Magic action, you present your Holy Symbol and censure Undead creatures. Each Undead of your choice within 30 feet of you must make a Wisdom saving throw. If the creature fails its save, it has the Frightened and Incapacitated conditions for 1 minute. For that duration, it tries to move as far from you as it can on its turns. This effect ends early on the creature if it takes any damage, if you have the Incapacitated condition, or if you die.",
+    "summary": "Channel Divinity: each hostile Undead within 30 feet makes a Wisdom saving throw or is Frightened and Incapacitated for a minute, fleeing from you. Damage to it ends the effect.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Cleric, Channel Divinity. \"Of your choice\" is every Undead in reach that is not friendly to the Cleric. The DC is her spell save DC: 8 + Wisdom + Proficiency Bonus. Damage ends the turning on the creature that takes it, and her death ends it on every creature she turned (systems::turn_undead). Not built: the end when she is Incapacitated; the flight from her is the turned creature's to play, told.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(wisdom);wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.cleric.turned",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "30 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "creature_types": [
+                    "undead"
+                ]
+            },
+            {
+                "attitudes": [
+                    "friendly"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1,
+        "nat20_core::resource.cleric.channel_divinity": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

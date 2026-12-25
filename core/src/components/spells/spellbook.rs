@@ -788,6 +788,41 @@ impl Spellbook {
         castable
     }
 
+    /// The Rituals a class that casts them unprepared (the Wizard's Ritual Adept) has learned
+    /// and not prepared: the castable ones already get their Ritual casting
+    fn unprepared_rituals(
+        &self,
+        resources: &ResourceMap,
+        castable: &HashSet<(SpellId, SpellSource)>,
+    ) -> Vec<(SpellId, SpellSource)> {
+        let mut rituals = Vec::new();
+        for class_and_subclass in self.class_states.keys() {
+            let unprepared = ClassesRegistry::get(&class_and_subclass.class)
+                .and_then(|class| {
+                    class
+                        .spellcasting_rules(&class_and_subclass.subclass)
+                        .map(|rules| rules.rituals_unprepared)
+                })
+                .unwrap_or(false);
+            if !unprepared {
+                continue;
+            }
+            let Ok(known) = self.known_spells_for_class(class_and_subclass, resources) else {
+                continue;
+            };
+            let source = SpellSource::Class(class_and_subclass.clone());
+            for spell_id in known {
+                let is_ritual =
+                    SpellsRegistry::get(&spell_id).is_some_and(|spell| spell.is_ritual());
+                if is_ritual && !castable.contains(&(spell_id.clone(), source.clone())) {
+                    rituals.push((spell_id, source.clone()));
+                }
+            }
+        }
+        rituals.sort_by_key(|(spell_id, _)| spell_id.to_string());
+        rituals
+    }
+
     /// The spell slots of every class that casts, e.g. a Warlock's Pact Magic
     fn spellcasting_resources(&self) -> BTreeSet<ResourceId> {
         self.class_states
@@ -1069,6 +1104,20 @@ impl ActionProvider for Spellbook {
         // 1) Build a set of all castable spells (class + granted).
         let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
         let castable_spell_ids = self.all_castable_spells(&resources);
+
+        // Ritual Adept: a learned Ritual the class lets her cast unprepared, out of a fight
+        if !in_a_fight(world, entity) {
+            for (spell_id, source) in self.unprepared_rituals(&resources, &castable_spell_ids) {
+                let spell = SpellsRegistry::get(&spell_id)
+                    .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
+                systems::actions::add_action_to_map(
+                    &mut actions,
+                    spell.action().id(),
+                    &ActionContext::ritual(spell_id.clone(), source, spell.base_level()),
+                    spell.action().resource_cost(),
+                );
+            }
+        }
 
         // 2) Emit actions for each spell.
         for (spell_id, source) in castable_spell_ids.iter() {

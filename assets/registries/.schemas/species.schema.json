@@ -564,6 +564,14 @@
                         "skill_proficiency": {
                             "type": "object",
                             "properties": {
+                                "among": {
+                                    "description": "Expertise only among these skills, when not empty (the Wizard's Scholar: Arcana,\nHistory, Investigation, Medicine, Nature or Religion)",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/Skill"
+                                    },
+                                    "uniqueItems": true
+                                },
                                 "choices": {
                                     "type": "integer",
                                     "format": "uint8",
