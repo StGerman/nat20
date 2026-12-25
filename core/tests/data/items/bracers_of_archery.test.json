@@ -1,0 +1,9 @@
+{
+    "source": "Bracers of Archery",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.bracers_of_archery: `carried` (core has no slot for bracers, Things design W1), rarity and `attunement: any`",
+        "While wearing these bracers, you have proficiency with the Longbow and Shortbow": "nat20_core::effect.item.bracers_of_archery `weapon_proficiency` (WeaponItemProficiencyMap), a magic bow counting as its base",
+        "and you gain a +2 bonus to damage rolls made with such weapons": "its `pre_damage_roll` `weapons` + `damage_bonus: 2`, on the weapon's own damage"
+    },
+    "dropped": {}
+}
