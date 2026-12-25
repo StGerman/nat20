@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Gloves of Missile Snaring. Wondrous Item, Uncommon (Requires Attunement). Worn in the gloves slot by a creature attuned to them; their effect offers the reaction (action.item.snare_missile). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.gloves_of_missile_snaring",
+        "name": "Gloves of Missile Snaring",
+        "description": "Supple gloves that seem to grow tight when something flies at you: while you wear them and are attuned to them, you can snatch at an arrow or a thrown blade as it strikes and take much of its force.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any"
+    },
+    "kind": "gloves",
+    "effects": [
+        "nat20_core::effect.item.gloves_of_missile_snaring"
+    ]
+}
