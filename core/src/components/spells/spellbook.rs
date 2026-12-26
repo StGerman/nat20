@@ -1152,6 +1152,17 @@ fn add_slot_casts(
     }
 }
 
+/// The castable spells in the same order every time, a grant's cast before a class's: a caster
+/// who has both picks a cast by its place in the list, so the place must hold still
+fn in_order(castable: &HashSet<(SpellId, SpellSource)>) -> Vec<&(SpellId, SpellSource)> {
+    let mut castable: Vec<_> = castable.iter().collect();
+    castable.sort_by_cached_key(|(spell_id, source)| {
+        let of_a_class = matches!(source, SpellSource::Class(_));
+        (spell_id.to_string(), of_a_class, format!("{source:?}"))
+    });
+    castable
+}
+
 /// The contexts of a spell cast at one level with no slot: a cantrip, or a spell whose
 /// action fixes its own. `None` for a spell cast with a slot or as a granted one
 fn contexts_without_slots(
@@ -1263,7 +1274,7 @@ impl ActionProvider for Spellbook {
         self.add_unprepared_rituals(world, entity, &resources, &castable_spell_ids, &mut actions);
 
         // 2) Emit actions for each spell.
-        for (spell_id, source) in castable_spell_ids.iter() {
+        for (spell_id, source) in in_order(&castable_spell_ids) {
             let spell = SpellsRegistry::get(spell_id)
                 .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
 
