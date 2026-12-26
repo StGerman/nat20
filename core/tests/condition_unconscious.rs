@@ -608,3 +608,28 @@ fn a_creature_that_can_neither_act_nor_walk_has_its_turn_skipped() {
         assert!(!has_turn, "{condition}");
     }
 }
+
+/// What spends neither the action nor the Bonus Action is an action all the same: Action Surge is
+/// not there for a Stunned Fighter to waste.
+#[test]
+fn an_incapacitated_creature_has_no_free_action_either() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .level(2)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .spawn();
+    let offered = |scenario: &Scenario| {
+        let fighter = scenario.entity("fighter");
+        systems::actions::available_actions(&scenario.engine_state, fighter)
+            .keys()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+    };
+    let surge = "nat20_core::action.fighter.action_surge".to_string();
+    assert!(offered(&scenario).contains(&surge));
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.condition.stunned");
+    assert_eq!(offered(&scenario), Vec::<String>::new());
+}

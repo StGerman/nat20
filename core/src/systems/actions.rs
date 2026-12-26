@@ -357,7 +357,8 @@ pub fn action_usable(
     Ok(())
 }
 
-/// Why something the creature is under refuses it the action: what swallowed it, what compels it,
+/// Why something the creature is under refuses it the action: what swallowed it, Incapacitated,
+/// what compels it,
 /// a Metamagic option it chose, or an effect of its own
 fn refused_by_a_rule(
     engine_state: &EngineState,
@@ -367,6 +368,7 @@ fn refused_by_a_rule(
     resource_cost: &ResourceAmountMap,
 ) -> Option<String> {
     crate::components::effects::swallow::barred(engine_state, actor, action_id, action_context)
+        .or_else(|| incapacitated(engine_state, actor, action_id))
         .or_else(|| {
             systems::compelled::refuses_action(
                 engine_state,
@@ -385,6 +387,21 @@ fn refused_by_a_rule(
                 action_context,
             )
         })
+}
+
+/// SRD 5.2.1, Incapacitated: "You can't take any action, Bonus Action, or Reaction." Its effect
+/// disables the three resources; this is for what spends none of them, such as Action Surge or
+/// Font of Magic. Answering what compels a creature is no action it takes.
+fn incapacitated(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+) -> Option<String> {
+    let incapacitated =
+        crate::components::id::EffectId::new("nat20_core", "effect.condition.incapacitated");
+    (systems::effects::has_effect(engine_state, actor, &incapacitated)
+        && !systems::compelled::is_answer(action_id))
+    .then(|| "an Incapacitated creature can't take any action".to_string())
 }
 
 /// Whether the items the action is used with are there: its charges, the thing carried, worn or
