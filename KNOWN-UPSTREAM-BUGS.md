@@ -58,6 +58,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | Tactical Mind spends a Reaction; SRD 5.2.1 names none ("you can expend a use of your Second Wind"), so a Fighter who used it can't make an Opportunity Attack that round | `actions/fighter/tactical_mind.json`, `resource_cost` | Seen (`class_fighter::fighter_tactical_mind`) | Fixed in the after-the-roll pull request (ENG-81) |
 | Burning Hands deals 4d6 from a level 1 slot; SRD 5.2.1: 3d6 and 1d6 more for each slot level above 1 | `spells/burning_hands.json`, `damage` | Seen (`srd_trades_seed::core_spells_match_the_spell_seed`, `spell_new_level_1`) | Fixed in this row's PR |
 | A spell a caster has twice (a class's, and a grant's with its own uses) lists its casts in a random order, new at each asking: the spellbook walks a `HashSet`. A client that picks a cast by its place in the list can spend the slot where it chose the free cast | `components/spells/spellbook.rs`, `Spellbook::actions` | Seen (`class_ranger::favored_enemys_cast_always_stands_before_the_slots`) | Fixed in this row's PR |
+| No spell can be replaced at a level-up: the prompt takes a new spell only from the ones the caster already knows, and a swap refused at its second half has already lost the old spell. Clerics, Druids, Bards, Sorcerers and Warlocks were never asked about a cantrip | `systems/level_up.rs`, the `ReplaceSpells` decision; `systems/spells.rs`, `update_spellbook` | Seen (`spell_swap::a_bard_swaps_a_spell_and_a_cantrip`) | Fixed in this row's PR |
 
 ## Keeping it current
 

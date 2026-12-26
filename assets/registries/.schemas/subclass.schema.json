@@ -663,11 +663,27 @@
                     ]
                 },
                 {
+                    "description": "The spells a new level lets the creature swap: up to `replacements` levelled spells and\nup to `cantrips` cantrips, each for another of its kind. A level-up session fills `spells`\nand `options` with what the creature knows and lacks each time the prompt is asked",
                     "type": "object",
                     "properties": {
                         "replace_spells": {
                             "type": "object",
                             "properties": {
+                                "cantrips": {
+                                    "type": "integer",
+                                    "format": "uint8",
+                                    "default": 0,
+                                    "maximum": 255,
+                                    "minimum": 0
+                                },
+                                "options": {
+                                    "description": "What may be taken instead",
+                                    "type": "array",
+                                    "default": [],
+                                    "items": {
+                                        "$ref": "#/definitions/SpellId"
+                                    }
+                                },
                                 "replacements": {
                                     "type": "integer",
                                     "format": "uint8",
@@ -678,6 +694,7 @@
                                     "$ref": "#/definitions/SpellSource"
                                 },
                                 "spells": {
+                                    "description": "What may be given up",
                                     "type": "array",
                                     "items": {
                                         "$ref": "#/definitions/SpellId"
@@ -896,6 +913,17 @@
             "properties": {
                 "access_model": {
                     "$ref": "#/definitions/SpellAccessModel"
+                },
+                "cantrip_replacement_model": {
+                    "description": "When one cantrip can be replaced with another of the class's; absent for a class whose\nSpellcasting gives no cantrips (Paladin, Ranger)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/SpellReplacementModel"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 },
                 "cantrips_per_level": {
                     "type": "object",

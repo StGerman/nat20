@@ -102,6 +102,7 @@
             "20": 22
         },
         "spell_replacement_model": "long_rest",
+        "cantrip_replacement_model": "level_up",
         "spell_list": [
             "nat20_core::spell.aid",
             "nat20_core::spell.animal_friendship",

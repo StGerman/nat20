@@ -26,7 +26,7 @@ use crate::{
         spells::spellbook::{SpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
-    registry::registry::{BackgroundsRegistry, ClassesRegistry},
+    registry::registry::{BackgroundsRegistry, ClassesRegistry, SpellsRegistry},
     systems::{
         self,
         class::{ClassLevelUpError, SetSubclassError},
@@ -236,6 +236,22 @@ impl LevelUpSession {
                         *skills = lacked;
                     }
                 }
+                // A spell picked at this level can't be picked again, and may be given up
+                LevelUpPrompt::ReplaceSpells {
+                    spells,
+                    options,
+                    source: SpellSource::Class(class),
+                    replacements,
+                    cantrips,
+                } => {
+                    (*spells, *options) = systems::spells::spell_swaps(
+                        &engine_state.world,
+                        self.character,
+                        class,
+                        *replacements,
+                        *cantrips,
+                    );
+                }
                 _ => {}
             }
         }
@@ -328,23 +344,14 @@ fn resolve_level_up_prompt(
         (
             LevelUpPrompt::ReplaceSpells {
                 spells,
+                options,
                 source,
-                replacements: num_replacements,
+                replacements,
+                cantrips,
             },
-            LevelUpDecision::ReplaceSpells {
-                spells: spell_replacements,
-            },
-        ) => {
-            if spell_replacements.len() > *num_replacements as usize {
-                Err(Refused::Decision(Some(format!(
-                    "Expected {} spell replacements, but got {}",
-                    num_replacements,
-                    spell_replacements.len()
-                ))))
-            } else {
-                replace_spells(engine_state, entity, spells, source, spell_replacements)
-            }
-        }
+            LevelUpDecision::ReplaceSpells { spells: swaps },
+        ) => check_swaps(swaps, (spells, options), (*replacements, *cantrips))
+            .and_then(|()| replace_spells(engine_state, entity, source, swaps)),
 
         _ => {
             // If the prompt and decision are called the same, and we made it here,
@@ -715,56 +722,55 @@ fn improve_ability_scores(
     Ok(Vec::new())
 }
 
+/// Whether the prompt allows `swaps` (old spell, new spell), all of them, before any is made:
+/// each gives up one of `spells` for one of `options` of its kind, none twice, and no more than
+/// `replacements` levelled spells and `cantrips` cantrips change
+fn check_swaps(
+    swaps: &[(SpellId, SpellId)],
+    (spells, options): (&[SpellId], &[SpellId]),
+    (replacements, cantrips): (u8, u8),
+) -> Result<(), Refused> {
+    let refuse = |why: String| Err(Refused::Decision(Some(why)));
+    let is_cantrip = |id: &SpellId| SpellsRegistry::get(id).is_some_and(|s| s.is_cantrip());
+    let mut seen = HashSet::new();
+    for (old, new) in swaps {
+        if !spells.contains(old) {
+            return refuse(format!("Unexpected spell to replace: {old}"));
+        }
+        if !options.contains(new) {
+            return refuse(format!("Unexpected spell to add: {new}"));
+        }
+        if is_cantrip(old) != is_cantrip(new) {
+            return refuse(format!(
+                "A cantrip is replaced with a cantrip only: {old} with {new}"
+            ));
+        }
+        if !seen.insert(old) || !seen.insert(new) {
+            return refuse(format!("One spell in two replacements: {old} with {new}"));
+        }
+    }
+    let changed = swaps.iter().filter(|(old, _)| is_cantrip(old)).count();
+    if changed > cantrips as usize || swaps.len() - changed > replacements as usize {
+        return refuse(format!(
+            "Expected up to {replacements} spell and {cantrips} cantrip replacements, but got {} \
+             and {changed}",
+            swaps.len() - changed
+        ));
+    }
+    Ok(())
+}
+
 fn replace_spells(
     engine_state: &mut EngineState,
     entity: Entity,
-    spells: &[SpellId],
     source: &SpellSource,
-    spell_replacements: &[(SpellId, SpellId)],
+    swaps: &[(SpellId, SpellId)],
 ) -> Result<Vec<LevelUpPrompt>, Refused> {
-    for (old_spell, new_spell) in spell_replacements {
-        if !spells.contains(old_spell) {
-            return Err(Refused::Decision(Some(format!(
-                "Unexpected spell to replace: {}. Expected one of: {:#?}",
-                old_spell, spells
-            ))));
-        }
-
-        if !spells.contains(new_spell) {
-            return Err(Refused::Decision(Some(format!(
-                "Unexpected spell to add: {}. Expected one of: {:#?}",
-                old_spell, spells
-            ))));
-        }
-
-        if let Ok((spellbook, resources)) = engine_state
-            .world
-            .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
-        {
-            match spellbook.remove_spell(old_spell, source) {
-                Ok(_) => {}
-                Err(e) => {
-                    return Err(Refused::Decision(Some(format!(
-                        "Failed to remove spell {}: {:?}",
-                        old_spell, e
-                    ))));
-                }
-            }
-            match spellbook.add_spell(new_spell, source, resources) {
-                Ok(_) => {}
-                Err(e) => {
-                    return Err(Refused::Decision(Some(format!(
-                        "Failed to add spell {}: {:?}",
-                        new_spell, e
-                    ))));
-                }
-            }
-        } else {
-            panic!(
-                "Failed to get spellbook and resources for entity {:?}",
-                entity
-            );
-        }
+    for (old, new) in swaps {
+        systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity)
+            .remove_spell(old, source)
+            .map_err(|e| Refused::Decision(Some(format!("Failed to remove spell {old}: {e:?}"))))?;
+        learn_spell(engine_state, entity, new, source)?;
     }
     Ok(Vec::new())
 }

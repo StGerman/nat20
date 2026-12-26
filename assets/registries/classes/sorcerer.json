@@ -94,6 +94,7 @@
             "20": 22
         },
         "spell_replacement_model": "level_up",
+        "cantrip_replacement_model": "level_up",
         "spell_list": [
             "nat20_core::spell.acid_splash",
             "nat20_core::spell.alter_self",
