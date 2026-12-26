@@ -47,7 +47,6 @@ HELD = {
     "Wind Fan": "Wings (zones)",
     "Broom of Flying": "Wings (flight)",
     "Winged Boots": "Wings (flight)",
-    "Helm of Telepathy": "the Godmother (forced action)",
     "Potion of Growth": "size change",
     "Deck of Illusions": "illusion",
     "Robe of Useful Items": "create item",

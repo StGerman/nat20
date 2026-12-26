@@ -22,6 +22,10 @@ pub struct ItemSpell {
     /// The item's charges a cast spends (`systems::charges`)
     #[serde(default, skip_serializing_if = "is_zero")]
     pub charges: u32,
+    /// Once cast from the item, the spell can't be cast from it again until the
+    /// next dawn, whatever else the item still casts (the Helm of Telepathy)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub once_a_day: bool,
     /// The spell save DC the item states ("save DC 13"), else the user's
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub save_dc: Option<i32>,

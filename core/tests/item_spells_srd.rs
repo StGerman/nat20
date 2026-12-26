@@ -1,7 +1,7 @@
 //! The Uncommon items of the SRD 5.2.1 that cast an enchantment, a divination or an
 //! illusion (Magic Items; nat20-table ITM-14): Eyes of Charming, Hat of Disguise,
-//! Helm of Comprehending Languages, Medallion of Thoughts and Potion of Animal
-//! Friendship. Each casts through `systems::item_spells`; what is tested here is what
+//! Helm of Comprehending Languages, Helm of Telepathy, Medallion of Thoughts and
+//! Potion of Animal Friendship. Each casts through `systems::item_spells`; what is tested here is what
 //! the item adds: its levels, charges and DC, and when its spell ends.
 
 use nat20_core::{
@@ -23,6 +23,7 @@ const EYES: &str = "item.eyes_of_charming";
 const HAT: &str = "item.hat_of_disguise";
 const HELM: &str = "item.helm_of_comprehending_languages";
 const MEDALLION: &str = "item.medallion_of_thoughts";
+const TELEPATHY: &str = "item.helm_of_telepathy";
 const POTION: &str = "item.potion_of_animal_friendship";
 const WISDOM: D20CheckKind = D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom));
 
@@ -203,6 +204,45 @@ fn the_medallions_deeper_probe_is_saved_against_at_dc_13() {
         .actor("bandit")
         .d20_dc(WISDOM, 13)
         .assert_event_count(1);
+}
+
+#[test]
+fn the_helm_of_telepathy_casts_each_of_its_spells_once_until_dawn() {
+    const THOUGHTS: &str = "spell.detect_thoughts";
+    const SUGGESTION: &str = "spell.suggestion";
+    let mut scenario = table(&[("bandit", "monster.bandit")]);
+    scenario.probe("fighter").equip(TELEPATHY);
+    assert!(
+        levels(&scenario, SUGGESTION, TELEPATHY).is_empty(),
+        "not attuned"
+    );
+    attune(&mut scenario, TELEPATHY);
+    let usable = |scenario: &Scenario, spell: &str| {
+        systems::actions::available_actions(&scenario.engine_state, scenario.entity("fighter"))
+            .get(&action(spell))
+            .is_some_and(|ways| ways.iter().any(|(context, _)| is_from(context, TELEPATHY)))
+    };
+
+    cast(&mut scenario, SUGGESTION, TELEPATHY, 2, &["bandit"]);
+    scenario
+        .event_filter()
+        .actor("bandit")
+        .d20_dc(WISDOM, 13)
+        .assert_event_count(1);
+    scenario.probe("fighter").end_turn();
+    assert!(!usable(&scenario, SUGGESTION), "cast today");
+    assert!(usable(&scenario, THOUGHTS), "the other spell is its own");
+
+    // A saved game remembers what was cast
+    let saved = serde_json::to_string(&scenario.engine_state.item_charges).unwrap();
+    scenario.engine_state.item_charges = serde_json::from_str(&saved).unwrap();
+    cast(&mut scenario, THOUGHTS, TELEPATHY, 2, &[]);
+    scenario.probe("fighter").end_turn();
+    assert!(!usable(&scenario, SUGGESTION) && !usable(&scenario, THOUGHTS));
+
+    systems::charges::regain_at_dawn(&mut scenario.engine_state);
+    assert!(usable(&scenario, SUGGESTION) && usable(&scenario, THOUGHTS));
+    assert!(scenario.engine_state.item_charges.spent_items().is_empty());
 }
 
 #[test]
