@@ -1,12 +1,17 @@
 use hecs::{Entity, World};
+use strum::IntoEnumIterator;
+use uuid::Uuid;
 
 use crate::{
     components::{
         class::Class,
+        feat::{FeatGiven, FeatsGiven},
         id::{ClassId, FeatId},
         items::equipment::{armor::ArmorTrainingMap, weapon::WeaponProficiencyMap},
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         modifier::ModifierSource,
+        skill::{Skill, SkillSet},
+        spells::spellbook::{GrantedSpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
     registry::registry::FeatsRegistry,
@@ -85,17 +90,17 @@ pub fn feat_changes_at_a_level(
     choices.sort();
     choices
         .into_iter()
-        .filter_map(|choice| feat_change(world, entity, &earlier_choices(class, choice, level)))
+        .filter_map(|choice| feat_change(world, entity, class, choice, level))
         .collect()
 }
 
-/// Every time `class` asked `choice` below `level`
-fn earlier_choices<'a>(class: &'a Class, choice: &str, level: u8) -> Vec<&'a ChoiceSpec> {
+/// Every time `class` asks `choice` up to `level`, with the level it does
+fn asked<'a>(class: &'a Class, choice: &str, level: u8) -> Vec<(u8, &'a ChoiceSpec)> {
     let mut asked: Vec<(u8, &ChoiceSpec)> = class
         .base
         .prompts_by_level
         .iter()
-        .filter(|(at, _)| **at < level)
+        .filter(|(at, _)| **at <= level)
         .flat_map(|(at, prompts)| prompts.iter().map(|prompt| (*at, prompt)))
         .filter_map(|(at, prompt)| match prompt {
             LevelUpPrompt::Choice(spec) if spec.id == choice => Some((at, spec)),
@@ -103,63 +108,120 @@ fn earlier_choices<'a>(class: &'a Class, choice: &str, level: u8) -> Vec<&'a Cho
         })
         .collect();
     asked.sort_by_key(|(at, _)| *at);
-    asked.into_iter().map(|(_, spec)| spec).collect()
+    asked
 }
 
-/// The change of one feat picked in `asked`, if there is one to give up and one to take
-fn feat_change(world: &World, entity: Entity, asked: &[&ChoiceSpec]) -> Option<LevelUpPrompt> {
-    let spec = asked.last()?;
-    let offered: Vec<FeatId> = spec
-        .options
+/// The feats `class` offers by `level` for `choice`, by its latest list
+fn offered(class: &Class, choice: &str, level: u8) -> Vec<FeatId> {
+    let latest = asked(class, choice, level);
+    let options = latest.last().map_or(&[][..], |(_, spec)| &spec.options);
+    options
         .iter()
         .filter_map(|item| match item {
             ChoiceItem::Feat(feat) => Some(feat.clone()),
             _ => None,
         })
+        .collect()
+}
+
+/// What a feat of `choice` can be changed for now: those the class offers by `level` that the
+/// creature can take
+pub fn feat_change_options(
+    world: &World,
+    entity: Entity,
+    class: &Class,
+    choice: &str,
+    level: u8,
+) -> Vec<FeatId> {
+    let mut options = offered(class, choice, level);
+    options.retain(|feat| can_acquire_feat(world, entity, feat).is_ok());
+    options
+}
+
+/// The change of one feat picked in `choice` before `level`, if there is one to give up and one
+/// to take
+fn feat_change(
+    world: &World,
+    entity: Entity,
+    class: &Class,
+    choice: &str,
+    level: u8,
+) -> Option<LevelUpPrompt> {
+    let earlier: Vec<&ChoiceSpec> = asked(class, choice, level)
+        .into_iter()
+        .filter(|(at, _)| *at < level)
+        .map(|(_, spec)| spec)
         .collect();
-    let picks: usize = asked.iter().map(|spec| spec.picks as usize).sum();
-    let held: Vec<FeatId> = feats(world, entity)
+    let label = earlier.last()?.label.clone();
+    let picks: usize = earlier.iter().map(|spec| spec.picks as usize).sum();
+    let offered = offered(class, choice, level);
+    let mut held: Vec<FeatId> = Vec::new();
+    for feat in feats(world, entity)
         .iter()
         .filter(|feat| offered.contains(feat))
         .take(picks)
-        .cloned()
-        .collect();
-    let options: Vec<FeatId> = offered
-        .into_iter()
-        .filter(|feat| can_acquire_feat(world, entity, feat).is_ok())
-        .collect();
+    {
+        // Lessons of the First Ones may be held twice
+        if !held.contains(feat) {
+            held.push(feat.clone());
+        }
+    }
+    held.retain(|feat| !another_needs(world, entity, feat));
+    let options = feat_change_options(world, entity, class, choice, level);
     (!held.is_empty() && !options.is_empty()).then(|| LevelUpPrompt::ReplaceFeat {
-        choice: spec.id.clone(),
-        label: spec.label.clone(),
+        choice: choice.to_string(),
+        label,
         feats: held,
         options,
     })
 }
 
-/// Takes `old` from the creature, with its effects, training and proficiencies, and gives it
-/// `new` in its place. What a prompt of `old` gave stays, so no such feat is changeable
+/// Whether the creature has a feat it would no longer qualify for without `feat`: "You can't
+/// replace an invocation if it's a prerequisite for another invocation that you have"
+fn another_needs(world: &World, entity: Entity, feat: &FeatId) -> bool {
+    let others: Vec<FeatId> = feats(world, entity)
+        .iter()
+        .filter(|held| *held != feat)
+        .cloned()
+        .collect();
+    let lost = |id: &FeatId| {
+        FeatsRegistry::get(id).is_some_and(|other| !other.meets_prerequisite(world, entity))
+    };
+    let lost_already = others.iter().filter(|id| lost(id)).count();
+    without(world, entity, feat, || {
+        others.iter().filter(|id| lost(id)).count() > lost_already
+    })
+}
+
+/// What `asks` answers while the creature is without one `feat`
+fn without<T>(world: &World, entity: Entity, feat: &FeatId, asks: impl FnOnce() -> T) -> T {
+    let list = || world.get::<&mut Vec<FeatId>>(entity);
+    let place = last_place(&feats(world, entity), feat);
+    if let (Some(place), Ok(mut held)) = (place, list()) {
+        held.remove(place);
+    }
+    let answer = asks();
+    if let (Some(place), Ok(mut held)) = (place, list()) {
+        held.insert(place, feat.clone());
+    }
+    answer
+}
+
+/// Where `feat` stands in `feats`, the last time it was taken
+fn last_place(feats: &[FeatId], feat: &FeatId) -> Option<usize> {
+    feats.iter().rposition(|held| held == feat)
+}
+
+/// Takes `old` from the creature with all it gave, and gives it `new` in its place
 pub fn replace_feat(
     engine_state: &mut EngineState,
     entity: Entity,
     old: &FeatId,
     new: &FeatId,
 ) -> Result<Vec<LevelUpPrompt>, FeatError> {
-    can_acquire_feat(&engine_state.world, entity, new)?;
-    let place = feats(&engine_state.world, entity)
-        .iter()
-        .position(|feat| feat == old)
-        .ok_or_else(|| FeatError::NotHeld {
-            feat_id: old.clone(),
-            entity,
-        })?;
-
-    let source = ModifierSource::Feat(old.clone());
-    systems::effects::remove_effects_by_source(engine_state, entity, &source);
-    let world = &mut engine_state.world;
-    systems::helpers::get_component_mut::<ArmorTrainingMap>(world, entity).remove_source(&source);
-    systems::helpers::get_component_mut::<WeaponProficiencyMap>(world, entity)
-        .remove_source(&source);
-    feats_mut(world, entity).remove(place);
+    let world = &engine_state.world;
+    without(world, entity, old, || can_acquire_feat(world, entity, new))?;
+    let place = remove_feat(engine_state, entity, old)?;
 
     let prompts = add_feat(engine_state, entity, new)?;
     // The order tells which feats the class's choice gave
@@ -167,6 +229,93 @@ pub fn replace_feat(
     if let Some(taken) = held.pop() {
         held.insert(place, taken);
     }
+    Ok(prompts)
+}
+
+/// Takes `feat` from the creature, the last one taken if it has more: its effects, training and
+/// proficiencies, the spells chosen for it, and the feat its choice gave. Returns the place it
+/// had in the list
+fn remove_feat(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    feat: &FeatId,
+) -> Result<usize, FeatError> {
+    let place = last_place(&feats(&engine_state.world, entity), feat).ok_or_else(|| {
+        FeatError::NotHeld {
+            feat_id: feat.clone(),
+            entity,
+        }
+    })?;
+
+    let source = ModifierSource::Feat(feat.clone());
+    systems::effects::remove_effects_by_source(engine_state, entity, &source);
+    systems::invocations::end_bond_without_the_pact(engine_state, entity);
+    let world = &mut engine_state.world;
+    systems::helpers::get_component_mut::<ArmorTrainingMap>(world, entity).remove_source(&source);
+    systems::helpers::get_component_mut::<WeaponProficiencyMap>(world, entity)
+        .remove_source(&source);
+    systems::helpers::get_component_mut::<Spellbook>(world, entity)
+        .granted_spells_mut()
+        .remove(&GrantedSpellSource::Feat(feat.clone()));
+    feats_mut(world, entity).remove(place);
+
+    if let Some(given) = forget_given_by(world, entity, feat) {
+        let skills = systems::helpers::get_component_mut::<SkillSet>(world, entity);
+        for skill in Skill::iter() {
+            skills.get_mut(&skill).clear_proficiency_from(&given.skills);
+        }
+        remove_feat(engine_state, entity, &given.feat)?;
+    }
+    Ok(place)
+}
+
+/// The last feat the choice of `by` gave, no longer kept as given
+fn forget_given_by(world: &mut World, entity: Entity, by: &FeatId) -> Option<FeatGiven> {
+    let mut given = world.get::<&mut FeatsGiven>(entity).ok()?;
+    let place = given.0.iter().rposition(|given| given.by == *by)?;
+    Some(given.0.remove(place))
+}
+
+/// Gives the creature the feat it chose in `choice`. If a feat it holds asked that choice, the
+/// new one goes when that one does, and so do the skills chosen for it
+pub fn take_chosen_feat(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    choice: &str,
+    feat: &FeatId,
+) -> Result<Vec<LevelUpPrompt>, FeatError> {
+    let asks = |id: &&FeatId| {
+        let prompts = FeatsRegistry::get(id).map_or(&[][..], |held| held.prompts());
+        prompts
+            .iter()
+            .any(|prompt| matches!(prompt, LevelUpPrompt::Choice(spec) if spec.id == choice))
+    };
+    let by = feats(&engine_state.world, entity)
+        .iter()
+        .find(asks)
+        .cloned();
+    let mut prompts = add_feat(engine_state, entity, feat)?;
+    let Some(by) = by else {
+        return Ok(prompts);
+    };
+
+    let skills = ModifierSource::FeatRepeatable(feat.clone(), Uuid::new_v4());
+    for prompt in &mut prompts {
+        if let LevelUpPrompt::SkillProficiency { source, .. } = prompt {
+            *source = skills.clone();
+        }
+    }
+    let given = FeatGiven {
+        by,
+        feat: feat.clone(),
+        skills,
+    };
+    let world = &mut engine_state.world;
+    if let Ok(mut kept) = world.get::<&mut FeatsGiven>(entity) {
+        kept.0.push(given);
+        return Ok(prompts);
+    }
+    let _ = world.insert_one(entity, FeatsGiven(vec![given]));
     Ok(prompts)
 }
 

@@ -247,6 +247,9 @@
             }
         ]
     },
+    "changeable_choices": [
+        "choice.warlock.eldritch_invocations"
+    ],
     "prompts_by_level": {
         "1": [
             {

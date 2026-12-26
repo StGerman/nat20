@@ -13,6 +13,7 @@ use crate::{
         id::{ClassId, EffectId, FeatId, IdProvider, SpellId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level_up::{ChoiceItem, LevelUpPrompt},
+        modifier::ModifierSource,
         resource::ResourceAmountMap,
     },
     registry::serialize::feat::FeatDefinition,
@@ -44,6 +45,20 @@ pub enum SpellChange {
     NewLevel,
     /// At a new level in this class (Druidic Warrior: "whenever you gain a Ranger level")
     ClassLevel(ClassId),
+}
+
+/// The feats a creature took by another feat's choice (Lessons of the First Ones' Origin feat),
+/// in the order taken: they go when that feat does
+#[derive(Debug, Clone, Default)]
+pub struct FeatsGiven(pub Vec<FeatGiven>);
+
+#[derive(Debug, Clone)]
+pub struct FeatGiven {
+    /// The feat whose choice it was
+    pub by: FeatId,
+    pub feat: FeatId,
+    /// What the skills chosen for it are proficient by, its own at each taking
+    pub skills: ModifierSource,
 }
 
 #[derive(Clone, Deserialize)]

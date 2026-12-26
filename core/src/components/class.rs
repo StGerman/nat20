@@ -150,7 +150,8 @@ pub struct Class {
 
     /// The class's choices of feats of which one can be changed at each later level of the
     /// class, by their ids: the Fighter's Fighting Style ("Whenever you gain a Fighter level,
-    /// you can replace the feat you chose"), the Sorcerer's Metamagic
+    /// you can replace the feat you chose"), the Sorcerer's Metamagic, the Warlock's
+    /// Eldritch Invocations
     pub changeable_choices: HashSet<String>,
 
     pub base: ClassBase,

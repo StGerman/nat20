@@ -946,7 +946,7 @@ pub mod creatures {
         }
 
         pub fn warlock(levels: u8) -> CharacterTemplate {
-            CharacterTemplate {
+            let template = CharacterTemplate {
                 name: Name::new("Bobby Warlock"),
                 levels,
                 level_up_decisions: vec![
@@ -1011,7 +1011,8 @@ pub mod creatures {
                     keep_initiate_spells(),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                 ],
-            }
+            };
+            keeping("choice.warlock.eldritch_invocations", 1, template)
         }
     }
 }

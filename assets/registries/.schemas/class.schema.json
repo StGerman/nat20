@@ -23,7 +23,7 @@
             "uniqueItems": true
         },
         "changeable_choices": {
-            "description": "The class's choices of feats, by id, of which one can be changed for another at each\nlater level of the class, e.g. the Fighter's Fighting Style. Only for feats without\nprompts of their own: what such a prompt gave would stay",
+            "description": "The class's choices of feats, by id, of which one can be changed for another at each\nlater level of the class, e.g. the Fighter's Fighting Style. A feat's own prompts may ask\nonly for spells it grants, skills, and feats of that kind: they go when it does",
             "type": "array",
             "default": [],
             "items": {
