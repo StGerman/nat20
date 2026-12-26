@@ -47,8 +47,8 @@ pub struct ClassDefinition {
     #[serde(default)]
     pub tool_proficiencies: HashSet<ItemId>,
     /// The class's choices of feats, by id, of which one can be changed for another at each
-    /// later level of the class, e.g. the Fighter's Fighting Style. Only for feats without
-    /// prompts of their own: what such a prompt gave would stay
+    /// later level of the class, e.g. the Fighter's Fighting Style. A feat's own prompts may ask
+    /// only for spells it grants, skills, and feats of that kind: they go when it does
     #[serde(default)]
     pub changeable_choices: HashSet<String>,
 }

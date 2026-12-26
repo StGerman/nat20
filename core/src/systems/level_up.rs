@@ -206,12 +206,18 @@ impl LevelUpSession {
 
         self.pending_prompts.sort_by_key(|p| p.priority());
 
-        // A choice offers only the feats the creature can take now: their prerequisites
-        // met, and none it holds unless it repeats (an Eldritch Invocation of level 2 is
-        // not offered at level 1, nor one chosen at a lower level)
+        self.offer_what_can_be_taken(&engine_state.world);
+        self.offer_what_is_known(&engine_state.world);
+
+        Ok(())
+    }
+
+    /// A choice offers only the feats the creature can take now: their prerequisites
+    /// met, and none it holds unless it repeats (an Eldritch Invocation of level 2 is
+    /// not offered at level 1, nor one chosen at a lower level)
+    fn offer_what_can_be_taken(&mut self, world: &World) {
         for prompt in self.pending_prompts.iter_mut() {
             if let LevelUpPrompt::Choice(spec) = prompt {
-                let world = &engine_state.world;
                 let character = self.character;
                 spec.options.retain(|item| match item {
                     ChoiceItem::Feat(feat_id) => {
@@ -221,12 +227,19 @@ impl LevelUpSession {
                 });
             }
         }
+    }
 
-        // An Expertise prompt offers the skills the creature is proficient in now,
-        // which the decisions before it may have changed; a subclass's skill prompt
-        // offers those it is not, so that no pick is lost on a skill it has. A class's
-        // first skills may still repeat its background's, as saved heroes do.
-        let current = expertise_skills(&engine_state.world, self.character);
+    /// An Expertise prompt offers the skills the creature is proficient in now,
+    /// which the decisions before it may have changed; a subclass's skill prompt
+    /// offers those it is not, so that no pick is lost on a skill it has. A class's
+    /// first skills may still repeat its background's, as saved heroes do.
+    fn offer_what_is_known(&mut self, world: &World) {
+        let current = expertise_skills(world, self.character);
+        let class = self.chosen_class();
+        let class = class.as_ref().and_then(ClassesRegistry::get).map(|class| {
+            let level = systems::class::class_level(world, self.character, &class.id);
+            (class, level)
+        });
         for prompt in self.pending_prompts.iter_mut() {
             match prompt {
                 LevelUpPrompt::SkillProficiency {
@@ -241,7 +254,7 @@ impl LevelUpSession {
                     source: ModifierSource::Subclass(_),
                     ..
                 } => {
-                    let lacked = skills_lacked(&engine_state.world, self.character, skills);
+                    let lacked = skills_lacked(world, self.character, skills);
                     if lacked.len() >= *choices as usize {
                         *skills = lacked;
                     }
@@ -256,7 +269,7 @@ impl LevelUpSession {
                     ..
                 } => {
                     (*spells, *options) = systems::spells::spell_swaps(
-                        &engine_state.world,
+                        world,
                         self.character,
                         class,
                         *replacements,
@@ -273,22 +286,27 @@ impl LevelUpSession {
                         },
                     ..
                 } => {
-                    (*spells, *options) = systems::spells::feat_spell_swaps(
-                        &engine_state.world,
-                        self.character,
-                        feat,
-                    );
+                    (*spells, *options) =
+                        systems::spells::feat_spell_swaps(world, self.character, feat);
                 }
-                // A feat taken at this level can't be taken again in another's place
-                LevelUpPrompt::ReplaceFeat { options, .. } => options.retain(|feat| {
-                    systems::feats::can_acquire_feat(&engine_state.world, self.character, feat)
-                        .is_ok()
-                }),
+                // A feat taken at this level can't be taken again in another's place, and a
+                // cantrip learned at it opens the feats that need one
+                LevelUpPrompt::ReplaceFeat {
+                    choice, options, ..
+                } => {
+                    if let Some((class, level)) = class {
+                        *options = systems::feats::feat_change_options(
+                            world,
+                            self.character,
+                            class,
+                            choice,
+                            level,
+                        );
+                    }
+                }
                 _ => {}
             }
         }
-
-        Ok(())
     }
 
     pub fn chosen_class(&self) -> Option<ClassId> {
@@ -492,7 +510,7 @@ fn take_choice(
             );
         }
         ChoiceItem::Feat(feat_id) => {
-            let result = systems::feats::add_feat(engine_state, entity, feat_id);
+            let result = systems::feats::take_chosen_feat(engine_state, entity, &spec.id, feat_id);
             if let Ok(new_prompts) = result {
                 prompts.extend(new_prompts);
             } else {
@@ -676,7 +694,13 @@ fn train_skills(
         {
             continue;
         }
-        known.set_proficiency(skill, Proficiency::new(level, source.clone()));
+        let proficiency = Proficiency::new(level, source.clone());
+        // One that may be taken back leaves the skill's own beside it
+        if matches!(source, ModifierSource::FeatRepeatable(..)) {
+            known.get_mut(skill).add_granted_proficiency(proficiency);
+            continue;
+        }
+        known.set_proficiency(skill, proficiency);
     }
     Ok(Vec::new())
 }

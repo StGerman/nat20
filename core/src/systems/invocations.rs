@@ -234,6 +234,16 @@ pub fn end_bond(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
+/// Ends the bond of a creature that has given up Pact of the Blade
+pub fn end_bond_without_the_pact(engine_state: &mut EngineState, entity: Entity) {
+    let ModifierSource::Effect(pact) = blade_source() else {
+        return;
+    };
+    if !systems::effects::has_effect(engine_state, entity, &pact) {
+        end_bond(engine_state, entity);
+    }
+}
+
 /// Pact of the Blade's Bonus Action: a new bond with `item` conjured into her main hand, or with
 /// the magic weapon she holds when `item` is none
 pub fn bond(engine_state: &mut EngineState, entity: Entity, item: Option<ItemId>) {
