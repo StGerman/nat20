@@ -191,6 +191,22 @@ fn favored_enemy_casts_hunters_mark_twice_without_a_slot() {
         .assert_resource_tiered(SLOT, 1, Operator::Equal(2));
 }
 
+/// The free cast and the slot's are told apart by their place among the action's
+/// contexts, so the free one is first however often they are asked for
+#[test]
+fn favored_enemys_cast_always_stands_before_the_slots() {
+    let scenario = hunt(1);
+    let ranger = scenario.entity("ranger");
+    for _ in 0..40 {
+        let actions = systems::actions::available_actions(&scenario.engine_state, ranger);
+        let casts: Vec<bool> = actions[&"action.hunters_mark".into()]
+            .iter()
+            .map(|(_, cost)| free(cost))
+            .collect();
+        assert_eq!(casts, [true, false]);
+    }
+}
+
 #[test]
 fn favored_enemy_uses_return_on_a_long_rest() {
     let mut scenario = Scenario::new();
