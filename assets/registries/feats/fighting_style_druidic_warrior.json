@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::feat.fighting_style.druidic_warrior",
     "description": "You learn two Druid cantrips of your choice. The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip.",
-    "_comment": "The Ranger's option instead of a Fighting Style feat (SRD 5.2.1), written as a feat with no kind so that only the Ranger's Fighting Style choice offers it. The list holds the Druid cantrips core has. Not modelled: replacing a cantrip at a Ranger level.",
+    "_comment": "The Ranger's option instead of a Fighting Style feat (SRD 5.2.1), written as a feat with no kind so that only the Ranger's Fighting Style choice offers it. The list holds the Druid cantrips core has.",
     "prompts": [
         {
             "choice": {
@@ -157,5 +157,8 @@
             }
         }
     ],
-    "spellcasting_ability": "wisdom"
+    "spellcasting_ability": "wisdom",
+    "spell_change": {
+        "class_level": "nat20_core::class.ranger"
+    }
 }

@@ -149,6 +149,11 @@ pub mod creatures {
             )
         }
 
+        /// Magic Initiate's Spell Change at a new level, passed over
+        fn keep_initiate_spells() -> LevelUpDecision {
+            LevelUpDecision::ReplaceSpells { spells: Vec::new() }
+        }
+
         /// Magic Initiate's level 1 spell from `list`
         pub fn magic_initiate_level_1(list: &str, spell: &str) -> LevelUpDecision {
             LevelUpDecision::single_choice_with_id(
@@ -369,21 +374,25 @@ pub mod creatures {
                     ),
                     // Level 2
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     class_spells("choice.spells", "class.wizard", &["spell.shield"]),
                     // Scholar
                     train([Skill::Investigation]),
                     // Level 3
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     pick_subclass("subclass.wizard.evoker"),
                     class_spells("choice.spells", "class.wizard", &["spell.scorching_ray"]),
                     // Level 4
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     pick_feat("feat.ability_score_improvement"),
                     raise([(Ability::Intelligence, 2)]),
                     class_spells("choice.cantrips", "class.wizard", &["spell.ray_of_frost"]),
                     class_spells("choice.spells", "class.wizard", &["spell.false_life"]),
                     // Level 5
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     class_spells(
                         "choice.spells",
                         "class.wizard",
@@ -391,9 +400,11 @@ pub mod creatures {
                     ),
                     // Level 6
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     class_spells("choice.spells", "class.wizard", &["spell.lightning_bolt"]),
                     // Level 7
                     pick_class("class.wizard"),
+                    keep_initiate_spells(),
                     class_spells("choice.spells", "class.wizard", &["spell.thunderwave"]),
                 ],
             }
@@ -446,15 +457,18 @@ pub mod creatures {
                     ),
                     // Level 2
                     pick_class("class.cleric"),
+                    keep_initiate_spells(),
                     class_spells("choice.spells", "class.cleric", &["spell.shield_of_faith"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3
                     pick_class("class.cleric"),
+                    keep_initiate_spells(),
                     pick_subclass("subclass.cleric.life_domain"),
                     class_spells("choice.spells", "class.cleric", &["spell.hold_person"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
                     pick_class("class.cleric"),
+                    keep_initiate_spells(),
                     class_spells("choice.cantrips", "class.cleric", &["spell.mending"]),
                     class_spells("choice.spells", "class.cleric", &["spell.command"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
@@ -499,6 +513,7 @@ pub mod creatures {
                     ),
                     // Level 2
                     pick_class("class.paladin"),
+                    keep_initiate_spells(),
                     LevelUpDecision::single_choice_with_id(
                         "choice.fighting_style",
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.defense")),
@@ -938,16 +953,19 @@ pub mod creatures {
                     invocations(["eldritch_mind"]),
                     // Level 2
                     pick_class("class.warlock"),
+                    keep_initiate_spells(),
                     class_spells("choice.spells", "class.warlock", &["spell.hex"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     invocations(["devils_sight", "fiendish_vigor"]),
                     // Level 3
                     pick_class("class.warlock"),
+                    keep_initiate_spells(),
                     pick_subclass("subclass.warlock.fiend_patron"),
                     class_spells("choice.spells", "class.warlock", &["spell.hold_person"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
                     pick_class("class.warlock"),
+                    keep_initiate_spells(),
                     pick_feat("feat.ability_score_improvement"),
                     raise([(Ability::Charisma, 2)]),
                     class_spells("choice.spells", "class.warlock", &["spell.misty_step"]),
@@ -959,6 +977,7 @@ pub mod creatures {
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 5
                     pick_class("class.warlock"),
+                    keep_initiate_spells(),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                 ],
             }

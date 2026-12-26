@@ -20,7 +20,7 @@ use crate::{
         modifier::ModifierSource,
         resource::ResourceMap,
         skill::Skill,
-        spells::spellbook::{SpellSource, Spellbook},
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     registry::registry::{
         BackgroundsRegistry, ClassesRegistry, FeatsRegistry, SpeciesRegistry, SpellsRegistry,
@@ -205,6 +205,10 @@ pub enum LevelUpPrompt {
         replacements: u8,
         #[serde(default)]
         cantrips: u8,
+        /// One swap in all, of either kind (Magic Initiate: "you can replace one of the spells
+        /// you chose for this feat")
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        one_in_all: bool,
     },
 }
 
@@ -386,6 +390,23 @@ impl LevelUpPrompt {
             source: SpellSource::Class(class_and_subclass.clone()),
             replacements,
             cantrips,
+            one_in_all: false,
+        }
+    }
+
+    /// The swap of one spell a feat granted for another it offers
+    pub fn feat_spell_replacement(world: &World, entity: Entity, feat: &FeatId) -> Self {
+        let (spells, options) = systems::spells::feat_spell_swaps(world, entity, feat);
+        LevelUpPrompt::ReplaceSpells {
+            spells,
+            options,
+            source: SpellSource::Granted {
+                source: GrantedSpellSource::Feat(feat.clone()),
+                level: 0,
+            },
+            replacements: 1,
+            cantrips: 1,
+            one_in_all: true,
         }
     }
 }

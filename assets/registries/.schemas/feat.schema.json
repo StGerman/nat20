@@ -91,6 +91,17 @@
             "type": "boolean",
             "default": false
         },
+        "spell_change": {
+            "description": "When the holder may replace one of the spells they chose for this feat with another it\noffers, a cantrip for a cantrip: `new_level` (Magic Initiate), or a new level in one class,\ne.g. `{\"class_level\": \"nat20_core::class.ranger\"}` (Druidic Warrior)",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SpellChange"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "spellcasting_ability": {
             "description": "The ability the spells this feat grants are cast with, e.g. Wisdom for the\nRanger's Druidic Warrior. Leave it out for the highest of Intelligence, Wisdom\nand Charisma",
             "type": [
@@ -723,6 +734,10 @@
                                     "maximum": 255,
                                     "minimum": 0
                                 },
+                                "one_in_all": {
+                                    "description": "One swap in all, of either kind (Magic Initiate: \"you can replace one of the spells\nyou chose for this feat\")",
+                                    "type": "boolean"
+                                },
                                 "options": {
                                     "description": "What may be taken instead",
                                     "type": "array",
@@ -790,6 +805,29 @@
             "description": "Registry id `[namespace::]species.<name>`, e.g. `nat20_core::species.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?species[A-Za-z0-9_.]*$"
+        },
+        "SpellChange": {
+            "description": "When a feat's holder may replace one of the spells they chose for it with another it offers.",
+            "oneOf": [
+                {
+                    "description": "At any new level (Magic Initiate)",
+                    "type": "string",
+                    "const": "new_level"
+                },
+                {
+                    "description": "At a new level in this class (Druidic Warrior: \"whenever you gain a Ranger level\")",
+                    "type": "object",
+                    "properties": {
+                        "class_level": {
+                            "$ref": "#/definitions/ClassId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "class_level"
+                    ]
+                }
+            ]
         },
         "SpellId": {
             "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",

@@ -10,9 +10,9 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         ability::Ability,
-        id::{EffectId, FeatId, IdProvider},
+        id::{ClassId, EffectId, FeatId, IdProvider, SpellId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
-        level_up::LevelUpPrompt,
+        level_up::{ChoiceItem, LevelUpPrompt},
         resource::ResourceAmountMap,
     },
     registry::serialize::feat::FeatDefinition,
@@ -34,6 +34,16 @@ pub enum FeatCategory {
     Origin,
     /// Open at level 4 only to a creature with the Fighting Style feature
     FightingStyle,
+}
+
+/// When a feat's holder may replace one of the spells they chose for it with another it offers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SpellChange {
+    /// At any new level (Magic Initiate)
+    NewLevel,
+    /// At a new level in this class (Druidic Warrior: "whenever you gain a Ranger level")
+    ClassLevel(ClassId),
 }
 
 #[derive(Clone, Deserialize)]
@@ -62,6 +72,8 @@ pub struct Feat {
     /// Whether a levelled spell this feat grants can also be cast with spell slots
     granted_spells_use_slots: bool,
     granted_spells_only_with_slots: bool,
+    /// When one of the spells chosen for the feat may be replaced
+    spell_change: Option<SpellChange>,
     /// The ability the spells this feat grants are cast with; without one they use the
     /// highest of Intelligence, Wisdom and Charisma
     spellcasting_ability: Option<Ability>,
@@ -89,6 +101,7 @@ impl Feat {
             granted_spell_costs: BTreeMap::new(),
             granted_spells_use_slots: false,
             granted_spells_only_with_slots: false,
+            spell_change: None,
             spellcasting_ability: None,
         }
     }
@@ -148,6 +161,33 @@ impl Feat {
     pub fn with_spellcasting_ability(mut self, spellcasting_ability: Option<Ability>) -> Self {
         self.spellcasting_ability = spellcasting_ability;
         self
+    }
+
+    /// Lets one of the spells chosen for the feat be replaced at a new level.
+    pub fn with_spell_change(mut self, spell_change: Option<SpellChange>) -> Self {
+        self.spell_change = spell_change;
+        self
+    }
+
+    /// Whether a new level in `class` lets the holder replace one of the feat's spells
+    pub fn changes_a_spell_at_a_level_of(&self, class: &ClassId) -> bool {
+        match &self.spell_change {
+            Some(SpellChange::NewLevel) => true,
+            Some(SpellChange::ClassLevel(of)) => of == class,
+            None => false,
+        }
+    }
+
+    /// The spells the feat's own choices offer
+    pub fn offered_spells(&self) -> impl Iterator<Item = &SpellId> {
+        let options = self.prompts.iter().flat_map(|prompt| match prompt {
+            LevelUpPrompt::Choice(spec) => spec.options.as_slice(),
+            _ => &[],
+        });
+        options.filter_map(|option| match option {
+            ChoiceItem::Spell(spell, _) => Some(spell),
+            _ => None,
+        })
     }
 
     /// The ability the spells the feat grants are cast with, if the feat names one

@@ -20,5 +20,7 @@
         "Weapon Mastery": "nat20_core::resource.weapon_mastery"
     },
     "told": {},
-    "dropped": {}
+    "dropped": {
+        "Fighting Style / another style at a Fighter level": "new-trades"
+    }
 }

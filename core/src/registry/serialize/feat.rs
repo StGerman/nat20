@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         ability::Ability,
-        feat::{Feat, FeatCategory, FeatPrerequisite},
+        feat::{Feat, FeatCategory, FeatPrerequisite, SpellChange},
         id::{ClassId, EffectId, FeatId, SpellId},
         items::equipment::{armor::ArmorType, weapon::WeaponCategory},
         level::CharacterLevels,
@@ -126,6 +126,11 @@ pub struct FeatDefinition {
     /// Warlock's Book of Shadows (Pact of the Tome). Implies `granted_spells_use_slots`
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub granted_spells_only_with_slots: bool,
+    /// When the holder may replace one of the spells they chose for this feat with another it
+    /// offers, a cantrip for a cantrip: `new_level` (Magic Initiate), or a new level in one class,
+    /// e.g. `{"class_level": "nat20_core::class.ranger"}` (Druidic Warrior)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spell_change: Option<SpellChange>,
     /// The ability the spells this feat grants are cast with, e.g. Wisdom for the
     /// Ranger's Druidic Warrior. Leave it out for the highest of Intelligence, Wisdom
     /// and Charisma
@@ -161,6 +166,7 @@ impl TryFrom<FeatDefinition> for Feat {
         .with_granted_spell_costs(value.granted_spell_costs)
         .with_granted_spells_use_slots(value.granted_spells_use_slots)
         .with_granted_spells_only_with_slots(value.granted_spells_only_with_slots)
+        .with_spell_change(value.spell_change)
         .with_spellcasting_ability(value.spellcasting_ability))
     }
 }

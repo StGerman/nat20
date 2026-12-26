@@ -1,16 +1,18 @@
 //! What a new level lets a spellcaster swap (SRD 5.2.1, "Changing Your Prepared
 //! Spells" and "Cantrips"): one spell and one cantrip for a Bard, a Sorcerer and a
-//! Warlock, one cantrip for a Cleric and a Druid.
+//! Warlock, one cantrip for a Cleric and a Druid; and one spell of a feat that says so
+//! (Magic Initiate's Spell Change, Druidic Warrior, Blessed Warrior).
 
 extern crate nat20_core;
 
 use nat20_core::{
     components::{
-        id::{ClassId, SpellId},
+        id::{ClassId, FeatId, SpellId},
         level_up::{ChoiceItem, LevelUpPrompt},
         resource::ResourceMap,
-        spells::spellbook::Spellbook,
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
+    registry::registry::SpellsRegistry,
     systems::{
         self,
         level_up::{LevelUpDecision, LevelUpPromptError, LevelUpSession},
@@ -63,18 +65,33 @@ fn swap(pairs: &[(&str, &str)]) -> LevelUpDecision {
     }
 }
 
-/// What the session's swap gives up and takes, and how many spells and cantrips it allows
+/// What the session's swap of a class's spells gives up and takes, and how many spells and
+/// cantrips it allows
 fn offered(session: &LevelUpSession) -> Option<(Vec<SpellId>, Vec<SpellId>, u8, u8)> {
+    offered_by(session, |source| matches!(source, SpellSource::Class(_)))
+}
+
+/// The same for the swap from the source `by` names
+fn offered_by(
+    session: &LevelUpSession,
+    by: impl Fn(&SpellSource) -> bool,
+) -> Option<(Vec<SpellId>, Vec<SpellId>, u8, u8)> {
     session.pending_prompts().iter().find_map(|p| match p {
         LevelUpPrompt::ReplaceSpells {
             spells,
             options,
+            source,
             replacements,
             cantrips,
             ..
-        } => Some((spells.clone(), options.clone(), *replacements, *cantrips)),
+        } if by(source) => Some((spells.clone(), options.clone(), *replacements, *cantrips)),
         _ => None,
     })
+}
+
+fn is_of_the_feat(feat: &str, source: &SpellSource) -> bool {
+    let feat = GrantedSpellSource::Feat(FeatId::new("nat20_core", format!("feat.{feat}")));
+    matches!(source, SpellSource::Granted { source, .. } if *source == feat)
 }
 
 fn can_cast(scenario: &Scenario, id: &str) -> bool {
@@ -181,4 +198,94 @@ fn a_wrong_swap_changes_nothing(#[case] pairs: &[(&str, &str)]) {
     }
     // The swap can still be made, or passed over
     advance(&mut scenario, &mut session, &swap(&[])).unwrap();
+}
+
+/// A hero of `class` at `level` who holds `feat` with these spells chosen for it: cantrips, and
+/// one of level 1 where the feat gives one
+fn hero_with_feat(class: &str, level: u8, feat: &str, spells: &[&str]) -> Scenario {
+    let mut scenario = hero(class, level);
+    let hero = scenario.entity("hero");
+    let feat = FeatId::new("nat20_core", format!("feat.{feat}"));
+    systems::feats::add_feat(&mut scenario.engine_state, hero, &feat).unwrap();
+    let world = &mut scenario.engine_state.world;
+    for id in spells {
+        let level = SpellsRegistry::get(&spell(id)).unwrap().base_level();
+        let source = SpellSource::Granted {
+            source: GrantedSpellSource::Feat(feat.clone()),
+            level,
+        };
+        let resources =
+            ResourceMap::clone(&systems::helpers::get_component::<ResourceMap>(world, hero));
+        systems::helpers::get_component_mut::<Spellbook>(world, hero)
+            .add_spell(&spell(id), &source, &resources)
+            .unwrap();
+    }
+    scenario
+}
+
+#[rstest]
+#[case::druidic_warrior("ranger", "fighting_style.druidic_warrior", &["guidance", "mending"], true)]
+#[case::blessed_warrior("paladin", "fighting_style.blessed_warrior", &["guidance", "mending"], true)]
+// Only a Ranger's level changes a Druidic Warrior's cantrip
+#[case::another_class("fighter", "fighting_style.druidic_warrior", &["guidance", "mending"], false)]
+#[case::magic_initiate("fighter", "magic_initiate.wizard", &["light", "mending", "shield"], true)]
+fn a_feat_changes_a_spell_at_the_levels_it_names(
+    #[case] class: &str,
+    #[case] feat: &str,
+    #[case] spells: &[&str],
+    #[case] swaps: bool,
+) {
+    let mut scenario = hero_with_feat(class, 2, feat, spells);
+    let session = next_level(&mut scenario, class);
+    let asked = offered_by(&session, |source| is_of_the_feat(feat, source));
+    assert_eq!(asked.is_some(), swaps);
+}
+
+#[test]
+fn magic_initiate_changes_one_of_its_spells_for_one_of_its_level() {
+    let known = ["light", "mending", "shield"];
+    let open = || {
+        let mut scenario = hero_with_feat("fighter", 2, "magic_initiate.wizard", &known);
+        let session = next_level(&mut scenario, "fighter");
+        (scenario, session)
+    };
+    let (mut scenario, mut session) = open();
+    let of_the_feat = |source: &SpellSource| is_of_the_feat("magic_initiate.wizard", source);
+    let (spells, options, ..) = offered_by(&session, of_the_feat).expect("a swap");
+    assert_eq!(spells, known.map(spell));
+    assert!(options.contains(&spell("sleep")) && options.contains(&spell("fire_bolt")));
+    assert!(!options.contains(&spell("shield")) && !options.contains(&spell("bless")));
+
+    // One in all, of its own kind
+    for wrong in [
+        &[("light", "fire_bolt"), ("shield", "sleep")][..],
+        &[("light", "sleep")],
+        &[("shield", "bless")],
+    ] {
+        let refused = advance(&mut scenario, &mut session, &swap(wrong));
+        assert!(
+            matches!(refused, Err(LevelUpPromptError::InvalidDecision { .. })),
+            "{refused:?}"
+        );
+    }
+    advance(&mut scenario, &mut session, &swap(&[("shield", "sleep")])).unwrap();
+    assert!(can_cast(&scenario, "sleep") && !can_cast(&scenario, "shield"));
+
+    // The spell that comes in is cast at the level of the one it replaces
+    let (mut scenario, mut session) = open();
+    advance(
+        &mut scenario,
+        &mut session,
+        &swap(&[("light", "fire_bolt")]),
+    )
+    .unwrap();
+    let hero = scenario.entity("hero");
+    let feat = GrantedSpellSource::Feat("feat.magic_initiate.wizard".into());
+    let book =
+        systems::helpers::get_component::<Spellbook>(&scenario.engine_state.world, hero).clone();
+    let held = &book.granted_spell_set(&feat).unwrap().spells;
+    let level = |id| held.get(&spell(id)).copied();
+    assert_eq!(level("fire_bolt"), Some(0));
+    assert_eq!(level("shield"), Some(1));
+    assert_eq!(level("light"), None);
 }
