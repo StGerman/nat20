@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::spell.counterspell",
     "description": "You attempt to interrupt a creature in the process of casting a spell. The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn’t expended.",
+    "summary": "Break a spell as a creature casts it, unless it makes a Constitution save: the spell does nothing and what it took to cast is wasted, though a spell slot is kept.",
     "base_level": 3,
     "school": "abjuration",
     "flags": [

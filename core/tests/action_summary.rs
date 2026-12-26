@@ -4,8 +4,8 @@
 extern crate nat20_core;
 
 use nat20_core::{
-    components::id::{ActionId, ClassId, SpellId},
-    registry::registry::{ActionsRegistry, ClassesRegistry, SpellsRegistry},
+    components::id::{ActionId, SpellId},
+    registry::registry::{ActionsRegistry, SpellsRegistry},
 };
 
 #[test]
@@ -109,18 +109,13 @@ fn summaries_stay_short_and_carry_no_dc_or_odds() {
     }
 }
 
-/// A level-up offers a spell by its summary, so every spell up to 2nd level on the Cleric and
-/// Wizard lists has one: the spells a level 3 pregen picks from.
+/// A sheet and a level-up name a spell by its summary, so every spell in the registry has one.
 #[test]
-fn every_spell_a_level_three_caster_picks_has_a_summary() {
-    for class in ["class.cleric", "class.wizard"] {
-        let class = ClassesRegistry::get(&ClassId::new("nat20_core", class)).unwrap();
-        let rules = class.base().spellcasting.as_ref().unwrap();
-        for id in &rules.spell_list {
-            let spell = SpellsRegistry::get(id).unwrap_or_else(|| panic!("{id}"));
-            if spell.base_level() <= 2 {
-                assert!(spell.action().summary.is_some(), "{id} has no summary");
-            }
-        }
-    }
+fn every_spell_has_a_summary() {
+    let mut without: Vec<String> = SpellsRegistry::keys()
+        .filter(|id| SpellsRegistry::get(id).is_some_and(|s| s.action().summary.is_none()))
+        .map(|id| id.to_string())
+        .collect();
+    without.sort();
+    assert!(without.is_empty(), "no summary: {without:?}");
 }
