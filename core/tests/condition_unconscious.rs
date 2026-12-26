@@ -15,6 +15,7 @@ extern crate nat20_core;
 use nat20_core::{
     components::{
         ability::Ability,
+        activity::Activity,
         d20::{D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageType},
         health::life_state::LifeState,
@@ -552,4 +553,58 @@ fn deafened_is_a_condition_immunity_can_name() {
         .unwrap();
     scenario.probe("goblin").apply_effect(DEAFENED);
     scenario.probe("goblin").assert_no_effect(DEAFENED);
+}
+
+// --- A turn without an action (ENG-95) ---
+
+/// The Fighter's turn comes round with `condition` on them. Whether they have one, and the fight.
+fn turn_with(condition: &str) -> (bool, Scenario) {
+    let mut scenario = yard();
+    scenario
+        .encounter()
+        .initiative_order(vec!["goblin", "fighter"])
+        .build();
+    scenario.probe("fighter").apply_effect(condition);
+    scenario.probe("goblin").end_turn();
+    let fighter = scenario.entity("fighter");
+    let encounter = scenario.engine_state.encounter_for_entity(fighter);
+    let has_turn = encounter.expect("the fight goes on").current_entity() == fighter;
+    (has_turn, scenario)
+}
+
+/// SRD 5.2.1, Incapacitated: "You can't take any action, Bonus Action, or Reaction." It says
+/// nothing of the Speed, and neither does Stunned.
+#[test]
+fn a_creature_that_cannot_act_may_still_walk() {
+    for condition in ["effect.condition.stunned", INCAPACITATED] {
+        let (has_turn, mut scenario) = turn_with(condition);
+        assert!(has_turn, "{condition}");
+        let from = scenario.probe("fighter").position();
+        let goal = [from.x - 3.0, 0.0, from.z];
+        let fighter = scenario.entity("fighter");
+        // The goblin beside them strikes as they leave, and that is no trouble here
+        scenario
+            .engine_state
+            .submit_activity(Activity::Move {
+                entity: fighter,
+                goal: goal.into(),
+            })
+            .expect("a walk");
+        assert!(
+            systems::resources::can_act(&scenario.engine_state.world, fighter).is_err(),
+            "{condition}"
+        );
+    }
+}
+
+#[test]
+fn a_creature_that_can_neither_act_nor_walk_has_its_turn_skipped() {
+    for condition in [
+        "effect.condition.paralyzed",
+        "effect.condition.petrified",
+        UNCONSCIOUS,
+    ] {
+        let (has_turn, _) = turn_with(condition);
+        assert!(!has_turn, "{condition}");
+    }
 }

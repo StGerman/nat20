@@ -799,9 +799,10 @@ fn hideous_laughter_holds_its_target_down_until_a_save() {
         .probe("foe")
         .assert_effect("effect.condition.prone")
         .assert_effect("effect.condition.incapacitated");
-    // A Prone creature stands up as its turn starts: this one can't. As it can't act, core
-    // passes its turn over, both ends of it
+    // A Prone creature stands up as its turn starts: this one can't. It may crawl, and saves
+    // again as its turn ends
     scenario.probe("caster").end_turn();
+    scenario.probe("foe").end_turn();
     scenario
         .probe("foe")
         .assert_effect("effect.condition.prone")
