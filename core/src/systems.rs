@@ -45,6 +45,7 @@ pub mod movement;
 pub mod protection;
 pub mod resources;
 pub mod scripts;
+pub mod shove;
 pub mod sleep;
 pub mod smites;
 pub mod species;

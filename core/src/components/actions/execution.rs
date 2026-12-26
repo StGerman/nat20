@@ -1319,7 +1319,10 @@ impl StepComponent {
                     &mut engine_state.world,
                     target,
                 )
-                .set_displaced(trajectory.clone());
+                .set_displaced(
+                    trajectory.clone(),
+                    matches!(displacement, Displacement::Pull { .. }),
+                );
 
                 Some(displacement)
             }

@@ -337,7 +337,7 @@ pub fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData)
         template.instantiate(engine_state, action, target)
     {
         systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)
-            .set_displaced(trajectory);
+            .set_displaced(trajectory, false);
     }
 }
 
