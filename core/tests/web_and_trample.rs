@@ -14,6 +14,7 @@ use nat20_core::{
     components::{
         ability::Ability,
         actions::action::{ActionContext, ActionResultComponent},
+        activity::ActivityState,
         d20::{D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageRoll, DamageType},
         effects::condition_immunity::ConditionImmunities,
@@ -302,6 +303,41 @@ fn reel_pulls_a_creature_its_strand_holds_up_to_25_feet_straight_toward_it() {
             0
         );
     }
+}
+
+#[test]
+fn reel_stops_the_creature_beside_whoever_stands_between() {
+    let mut scenario = block_and_heroes("ettercap", 30.0);
+    // Two feet off the line: the ettercap sees past, the fighter doesn't get past
+    hero(&mut scenario, "wizard", "hero.wizard", 15.0, 2.0);
+    web(&mut scenario, WEB_STRAND, D20CheckOutcome::Failure);
+    scenario
+        .act("attacker", REEL)
+        .target_entity("fighter")
+        .auto_update(false)
+        .perform();
+    let fighter = scenario.entity("fighter");
+    let mut pulled = false;
+    for _ in 0..60 {
+        scenario.engine_state.update(0.1);
+        let activity = scenario
+            .engine_state
+            .world
+            .get::<&ActivityState>(fighter)
+            .unwrap();
+        pulled |= matches!(&*activity, ActivityState::Displaced { pulled: true, .. });
+    }
+    assert!(pulled, "a pull says it is one");
+    let gap = systems::geometry::distance_between_entities(
+        &scenario.engine_state.world,
+        fighter,
+        scenario.entity("wizard"),
+    )
+    .unwrap()
+    .get::<foot>();
+    let position = scenario.probe("fighter").position();
+    assert!(gap > 0.0 && gap < 0.5, "beside the wizard: {gap}");
+    assert!(position.x > feet(15.0), "on its own side: {position:?}");
 }
 
 #[test]

@@ -810,7 +810,7 @@ impl AttackRiderDefinition {
                     &mut engine_state.world,
                     target,
                 )
-                .set_displaced(trajectory);
+                .set_displaced(trajectory, false);
             }
         }
 
