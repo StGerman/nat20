@@ -428,6 +428,12 @@ pub fn grovel_action() -> ActionId {
     ActionId::new("nat20_core", "action.compelled.grovel")
 }
 
+/// Whether `action` is how a creature answers what compels it: a save or an obedience, and no
+/// action it takes
+pub fn is_answer(action: &ActionId) -> bool {
+    [resist_action(), drop_action(), grovel_action()].contains(action)
+}
+
 fn prone() -> EffectId {
     EffectId::new("nat20_core", "effect.condition.prone")
 }
