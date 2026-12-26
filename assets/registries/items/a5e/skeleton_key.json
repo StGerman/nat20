@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Skeleton Key. Wondrous item, uncommon. It works while carried. The key covered in blood casts Knock and is gone (`used_up`). The cut for 2d4 that sends it to pick a lock on its own is not offered yet: its check, with a +10 bonus of its own, is no creature's, and core has none such.",
+    "item": {
+        "id": "nat20_core::item.skeleton_key",
+        "name": "Skeleton Key",
+        "description": "A key shaped like a tiny skeleton with a knife. Smear it with blood and it gets up, walks to the nearest lock within 10 feet and opens it with a loud knock, then dissolves into red mist.",
+        "weight": "1 oz",
+        "value": "145 GP",
+        "rarity": "uncommon",
+        "spells": [
+            {
+                "spell": "nat20_core::spell.knock",
+                "level": 2,
+                "used_up": true
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": []
+}

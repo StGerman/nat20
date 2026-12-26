@@ -1,0 +1,25 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Contract of Indentured Service. Wondrous item, common (requires attunement). It works while carried. Once until a Long Rest is one charge regained at dawn. Unseen Servant is narrated in core. Tearing the contract up for a friendly specter waits on Summons and is not offered until then.",
+    "item": {
+        "id": "nat20_core::item.contract_of_indentured_service",
+        "name": "Contract of Indentured Service",
+        "description": "A signed contract whose debtor died owing. Once a day its holder can speak the command word, and the unseen spirit fetches and carries for an hour.",
+        "weight": "1 oz",
+        "value": "150 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.unseen_servant",
+                "level": 1,
+                "charges": 1
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": []
+}

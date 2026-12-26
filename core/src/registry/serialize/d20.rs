@@ -26,9 +26,13 @@ use crate::{
 impl_string_schema!(
     AttackRollDefinition,
     "AttackRollDefinition",
-    "description": "How the attack roll is made.",
+    "description": "How the attack roll is made: `attack_context` as the used attack context \
+         says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell \
+         attack no spell makes, with the actor's highest of Intelligence, Wisdom and \
+         Charisma (the A5E Friendly Joybuzzer's shock).",
     "enum": [
         "attack_context",
+        "mental_spell_attack_roll",
         "spell_attack_roll"
     ]
 );
@@ -87,6 +91,12 @@ impl FromStr for AttackRollDefinition {
                         target,
                         action_context,
                     )
+                }
+            }) as Arc<AttackRollFunction>,
+            "mental_spell_attack_roll" => Arc::new({
+                |world: &World, entity: Entity, _: Entity, _: &ActionContext| {
+                    systems::helpers::get_component::<Spellbook>(world, entity)
+                        .mental_attack_roll(world, entity)
                 }
             }) as Arc<AttackRollFunction>,
             _ => {

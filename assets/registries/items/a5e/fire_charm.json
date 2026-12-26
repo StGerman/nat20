@@ -1,0 +1,29 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Fire Charm. Wondrous item (charm), uncommon. It works while carried. Breaking it is casting its spell: Lesser Restoration, or Scorching Ray at level 3 with +7 to hit, and the charm is gone (`used_up`). Protection from Energy is a level 3 spell core does not have, so that way of breaking it is not offered. The efreeti its breaking wakes is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.fire_charm",
+        "name": "Fire Charm",
+        "description": "A coin dug from under old lava. It lights or snuffs a candle flame at a word. Break it, and its fire either cleanses someone you touch or flies as four scorching rays. Something far away notices when it breaks.",
+        "weight": "1 oz",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "spells": [
+            {
+                "spell": "nat20_core::spell.lesser_restoration",
+                "level": 2,
+                "used_up": true
+            },
+            {
+                "spell": "nat20_core::spell.scorching_ray",
+                "level": 3,
+                "attack_bonus": 7,
+                "used_up": true
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.light_with_fire_charm"
+    ]
+}

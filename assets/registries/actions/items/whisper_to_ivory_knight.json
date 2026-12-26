@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.whisper_to_ivory_knight",
+    "description": "You whisper in the ear of the ivory knight. The creature that holds the other knight, if it is within 120 feet, hears the whisper, and it alone; it can answer in a whisper that only you hear.",
+    "summary": "Whisper in the knight's ear: whoever holds the other knight within 120 feet hears you, and can whisper back.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Ivory Knights. Narrated (nat20-table's Things design, rule N1): the engine records the use, and whoever tells the story says what it does. It works as Message does and costs nothing but the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.ivory_knights"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

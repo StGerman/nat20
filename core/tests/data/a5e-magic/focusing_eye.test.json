@@ -1,0 +1,16 @@
+{
+    "source": "Focusing Eye",
+    "carried": {
+        "Wondrous item (patron token), uncommon (cost 150 gp)": "nat20_core::item.focusing_eye: kind `carried`, rarity and value",
+        "The eye has 3 charges and regains 1 charge each dusk": "charges: max 3, 1 regained at dawn",
+        "You can use an action to expend 2 charges and cast detect thoughts": "`spells`: nat20_core::spell.detect_thoughts at level 2 for 2 charges",
+        "When you expend the eye's last charge, it permanently affixes to your forehead but otherwise becomes a normal opal": "`destroyed_with_last_charge`: the magic item is gone, the opal is told"
+    },
+    "dropped": {
+        "you can affix it to your forehead where it remains in place until you use another action to remove it": "core has no slot for it: it works while carried",
+        "While you wear the eye, you gain an expertise die on Insight checks you make while speaking telepathically with another creature": "not in core: its checks don't know how two creatures speak",
+        "on any creature with whom you have communicated telepathically during the last 24 hours, regardless of your distance from the creature": "not in core: it casts the spell as it is",
+        "you can expend 3 charges to cast clairvoyance centered on the creature's current location": "not offered: Clairvoyance is a level 3 spell core does not have (long tail)",
+        "(patron token)": "A5E's, not kept"
+    }
+}

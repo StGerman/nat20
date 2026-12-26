@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.item.friendly_joybuzzer_shock",
+    "kind": "buff",
+    "description": "The shock of a Friendly Joybuzzer: its one attack has Advantage, and each of its damage dice counts as its highest.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Friendly Joybuzzer. It changes only action.item.shock_with_friendly_joybuzzer, whose first phase lays it.",
+    "on_attack_roll": [
+        {
+            "script": "nat20_core::script.effect.item.friendly_joybuzzer_shock"
+        }
+    ],
+    "post_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.item.friendly_joybuzzer_shock"
+        }
+    ]
+}
