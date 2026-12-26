@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::feat.fighting_style.blessed_warrior",
     "description": "You learn two Cleric cantrips of your choice. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
-    "_comment": "The Paladin's option instead of a Fighting Style feat (SRD 5.2.1), written as a feat with no kind so that only the Paladin's Fighting Style choice offers it. The list holds the Cleric cantrips core has. Not modelled: replacing a cantrip at a Paladin level.",
+    "_comment": "The Paladin's option instead of a Fighting Style feat (SRD 5.2.1), written as a feat with no kind so that only the Paladin's Fighting Style choice offers it. The list holds the Cleric cantrips core has.",
     "prompts": [
         {
             "choice": {
@@ -105,5 +105,8 @@
             }
         }
     ],
-    "spellcasting_ability": "charisma"
+    "spellcasting_ability": "charisma",
+    "spell_change": {
+        "class_level": "nat20_core::class.paladin"
+    }
 }

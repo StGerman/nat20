@@ -340,14 +340,17 @@ fn only_a_class_with_the_fighting_style_feature_is_offered_the_styles_it_lacks()
 #[test]
 fn a_cleric_who_prepared_a_domain_spell_at_level_3_reaches_level_4() {
     let mut template = fixtures::creatures::heroes::cleric(3);
-    let last = template.level_up_decisions.len() - 1;
     let cleric = nat20_core::components::id::ClassId::new("nat20_core", "class.cleric");
-    template.level_up_decisions[last] = LevelUpDecision::spells(
-        "choice.spells",
-        &cleric,
-        &None,
-        vec![SpellId::new("nat20_core", "spell.aid")],
-    );
+    let prepares = |spell: &str| {
+        let spell = SpellId::new("nat20_core", format!("spell.{spell}"));
+        LevelUpDecision::spells("choice.spells", &cleric, &None, vec![spell])
+    };
+    let at_level_3 = template
+        .level_up_decisions
+        .iter_mut()
+        .find(|decision| **decision == prepares("hold_person"))
+        .expect("the fixture's spell of level 3");
+    *at_level_3 = prepares("aid");
     let mut engine_state = fixtures::engine::engine_state();
     let hero = template
         .spawn(&mut engine_state, None)

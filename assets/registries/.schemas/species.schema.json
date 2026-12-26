@@ -634,6 +634,10 @@
                                     "maximum": 255,
                                     "minimum": 0
                                 },
+                                "one_in_all": {
+                                    "description": "One swap in all, of either kind (Magic Initiate: \"you can replace one of the spells\nyou chose for this feat\")",
+                                    "type": "boolean"
+                                },
                                 "options": {
                                     "description": "What may be taken instead",
                                     "type": "array",

@@ -23,7 +23,7 @@ use crate::{
         proficiency::{Proficiency, ProficiencyLevel},
         resource::{ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
         skill::{Skill, SkillSet},
-        spells::spellbook::{SpellSource, Spellbook},
+        spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
     registry::registry::{BackgroundsRegistry, ClassesRegistry, SpellsRegistry},
@@ -243,6 +243,7 @@ impl LevelUpSession {
                     source: SpellSource::Class(class),
                     replacements,
                     cantrips,
+                    ..
                 } => {
                     (*spells, *options) = systems::spells::spell_swaps(
                         &engine_state.world,
@@ -250,6 +251,22 @@ impl LevelUpSession {
                         class,
                         *replacements,
                         *cantrips,
+                    );
+                }
+                LevelUpPrompt::ReplaceSpells {
+                    spells,
+                    options,
+                    source:
+                        SpellSource::Granted {
+                            source: GrantedSpellSource::Feat(feat),
+                            ..
+                        },
+                    ..
+                } => {
+                    (*spells, *options) = systems::spells::feat_spell_swaps(
+                        &engine_state.world,
+                        self.character,
+                        feat,
                     );
                 }
                 _ => {}
@@ -348,9 +365,11 @@ fn resolve_level_up_prompt(
                 source,
                 replacements,
                 cantrips,
+                one_in_all,
             },
             LevelUpDecision::ReplaceSpells { spells: swaps },
         ) => check_swaps(swaps, (spells, options), (*replacements, *cantrips))
+            .and_then(|()| check_one_in_all(swaps, *one_in_all))
             .and_then(|()| replace_spells(engine_state, entity, source, swaps)),
 
         _ => {
@@ -538,6 +557,11 @@ fn take_class_level(
         .total_level();
     if level > 1 {
         systems::species::apply_species_level(engine_state, entity, level);
+        prompts.extend(systems::feats::spell_changes_at_a_level(
+            &engine_state.world,
+            entity,
+            class_id,
+        ));
     }
     Ok(prompts)
 }
@@ -760,6 +784,17 @@ fn check_swaps(
     Ok(())
 }
 
+/// Whether a swap that allows one in all makes no more
+fn check_one_in_all(swaps: &[(SpellId, SpellId)], one_in_all: bool) -> Result<(), Refused> {
+    if one_in_all && swaps.len() > 1 {
+        return Err(Refused::Decision(Some(format!(
+            "Expected up to 1 replacement, but got {}",
+            swaps.len()
+        ))));
+    }
+    Ok(())
+}
+
 fn replace_spells(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -767,12 +802,31 @@ fn replace_spells(
     swaps: &[(SpellId, SpellId)],
 ) -> Result<Vec<LevelUpPrompt>, Refused> {
     for (old, new) in swaps {
-        systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity)
+        let spellbook =
+            systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity);
+        let source = &at_the_level_of(spellbook, old, source);
+        spellbook
             .remove_spell(old, source)
             .map_err(|e| Refused::Decision(Some(format!("Failed to remove spell {old}: {e:?}"))))?;
         learn_spell(engine_state, entity, new, source)?;
     }
     Ok(Vec::new())
+}
+
+/// The source of the spell that takes `old`'s place: a granted spell is cast at the level `old`
+/// was granted at, 0 for a cantrip and 1 for Magic Initiate's spell
+fn at_the_level_of(spellbook: &Spellbook, old: &SpellId, source: &SpellSource) -> SpellSource {
+    match source {
+        SpellSource::Granted { source, level } => {
+            let held = spellbook.granted_spell_set(source);
+            let level = held.and_then(|set| set.spells.get(old)).unwrap_or(level);
+            SpellSource::Granted {
+                source: source.clone(),
+                level: *level,
+            }
+        }
+        SpellSource::Class(_) => source.clone(),
+    }
 }
 
 #[derive(Debug, Clone)]

@@ -2,7 +2,7 @@ use hecs::{Entity, World};
 
 use crate::{
     components::{
-        id::FeatId,
+        id::{ClassId, FeatId},
         items::equipment::{armor::ArmorTrainingMap, weapon::WeaponProficiencyMap},
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -50,6 +50,23 @@ pub fn can_acquire_feat(world: &World, entity: Entity, feat_id: &FeatId) -> Resu
     }
 
     Ok(())
+}
+
+/// The swaps a new level in `class` brings by the feats the creature holds already: one spell of
+/// each feat that lets its holder change one (Magic Initiate at any level, Druidic Warrior at a
+/// Ranger's). A feat taken at this level has just had its spells chosen
+pub fn spell_changes_at_a_level(
+    world: &World,
+    entity: Entity,
+    class: &ClassId,
+) -> Vec<LevelUpPrompt> {
+    feats(world, entity)
+        .iter()
+        .filter(|id| {
+            FeatsRegistry::get(id).is_some_and(|feat| feat.changes_a_spell_at_a_level_of(class))
+        })
+        .map(|id| LevelUpPrompt::feat_spell_replacement(world, entity, id))
+        .collect()
 }
 
 pub fn add_feat(

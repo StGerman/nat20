@@ -1,4 +1,8 @@
-use std::{cmp::max, collections::HashMap, sync::LazyLock};
+use std::{
+    cmp::max,
+    collections::{HashMap, HashSet},
+    sync::LazyLock,
+};
 
 use hecs::{Entity, World};
 use tracing::{debug, error};
@@ -12,7 +16,7 @@ use crate::{
             SpellcastingRules,
         },
         effects::effect_manager::EffectManager,
-        id::{ClassId, EffectId, EntityIdentifier, ResourceId, SpellId},
+        id::{ClassId, EffectId, EntityIdentifier, FeatId, ResourceId, SpellId},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
         modifier::ModifierSource,
@@ -33,7 +37,7 @@ use crate::{
         engine_state::EngineState,
         event::{Event, EventKind},
     },
-    registry::registry::{ClassesRegistry, SpellsRegistry},
+    registry::registry::{ClassesRegistry, FeatsRegistry, SpellsRegistry},
     systems,
 };
 
@@ -274,6 +278,38 @@ pub fn spell_swaps(
         })
         .filter(may_change)
         .filter(within_reach)
+        .cloned()
+        .collect();
+    spells.sort_by_key(ToString::to_string);
+    options.sort_by_key(ToString::to_string);
+    (spells, options)
+}
+
+/// What a swap of a feat's spell can give up and what it can take: the spells the creature holds
+/// from the feat, and those the feat offers which it can't cast already. Both sorted by id
+pub fn feat_spell_swaps(
+    world: &World,
+    entity: Entity,
+    feat_id: &FeatId,
+) -> (Vec<SpellId>, Vec<SpellId>) {
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
+    let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
+    let source = GrantedSpellSource::Feat(feat_id.clone());
+    let (Some(held), Some(feat)) = (
+        spellbook.granted_spell_set(&source),
+        FeatsRegistry::get(feat_id),
+    ) else {
+        return (Vec::new(), Vec::new());
+    };
+    let castable: HashSet<SpellId> = spellbook
+        .all_castable_spells(&resources)
+        .into_iter()
+        .map(|(spell, _)| spell)
+        .collect();
+    let mut spells: Vec<SpellId> = held.spells.keys().cloned().collect();
+    let mut options: Vec<SpellId> = feat
+        .offered_spells()
+        .filter(|spell| !castable.contains(*spell))
         .cloned()
         .collect();
     spells.sort_by_key(ToString::to_string);
