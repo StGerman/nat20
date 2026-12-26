@@ -1,0 +1,16 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment: Hook hand. Worn on the arm it replaces a hand of (`gloves`). Its strike is effect.item.hook_hand (systems::alter_self).",
+    "item": {
+        "id": "nat20_core::item.hook_hand",
+        "name": "Hook Hand",
+        "description": "An iron hook for whoever has lost a hand. It strikes as a weapon and picks no pockets.",
+        "weight": "1 lb",
+        "value": "15 GP",
+        "rarity": "common"
+    },
+    "kind": "gloves",
+    "effects": [
+        "nat20_core::effect.item.hook_hand"
+    ],
+    "actions": []
+}

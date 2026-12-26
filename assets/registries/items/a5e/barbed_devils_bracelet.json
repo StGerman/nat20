@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Barbed Devil's Bracelet. Wondrous item (patron token), uncommon (requires attunement): a patron token is an item for a Warlock, so a Warlock attunes to it. Worn on the hand (`gloves`). Its claw is effect.item.barbed_devils_bracelet (systems::alter_self). Casting Produce Flame lowers the wearer's Hit Point maximum by 1d8, which core has no rule for, so the claw's spines are not spent and the cast is not offered.",
+    "item": {
+        "id": "nat20_core::item.barbed_devils_bracelet",
+        "name": "Barbed Devil's Bracelet",
+        "description": "While you wear this bracelet your hand is a claw covered in a dozen wicked spines. It strikes as a weapon, and turns back into a hand when you take the bracelet off.",
+        "weight": "4 oz",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "attunement": {
+            "classes": [
+                "nat20_core::class.warlock"
+            ]
+        }
+    },
+    "kind": "gloves",
+    "effects": [
+        "nat20_core::effect.item.barbed_devils_bracelet"
+    ],
+    "actions": []
+}

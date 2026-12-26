@@ -1,0 +1,13 @@
+{
+    "source": "Barbed Devil's Bracelet",
+    "carried": {
+        "Wondrous item (patron token), uncommon (requires attunement; cost 150 gp)": "nat20_core::item.barbed_devils_bracelet: kind `gloves`, attunement by a Warlock, rarity and value",
+        "Your unarmed attacks with the claw deal 1d6 piercing damage": "nat20_core::effect.item.barbed_devils_bracelet: an Unarmed Strike's die and type (systems::alter_self), with Strength",
+        "Your hand returns to normal if you remove the bracelet": "the effect is the worn item's"
+    },
+    "dropped": {
+        "you gain an expertise die on Sleight of Hand checks made to steal small items": "not in core: its checks don't know what is stolen",
+        "As an action, you can draw upon the claw's magic to cast produce flame. Whenever you use the claw in this way, one of the bracelet's spines disappears and your hit point maximum is reduced by 1d8": "not offered yet: core can't lower a Hit Point maximum by a roll (long tail)",
+        "When the bracelet has no more spines it becomes a mundane item": "as above"
+    }
+}

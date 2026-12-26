@@ -27,7 +27,7 @@ import sys
 
 RARITIES = ("Common", "Uncommon")
 
-# The 23 items that land with another box's rule (Things scope §3)
+# The items that land with another box's rule (Things scope §3)
 HELD = {
     "Boots of Striding and Springing": "jump and climb",
     "Gloves of Swimming and Climbing": "jump and climb",
@@ -47,7 +47,6 @@ HELD = {
     "Wind Fan": "Wings (zones)",
     "Broom of Flying": "Wings (flight)",
     "Winged Boots": "Wings (flight)",
-    "Dust of Disappearance": "Invisible",
     "Helm of Telepathy": "the Godmother (forced action)",
     "Potion of Growth": "size change",
     "Deck of Illusions": "illusion",
