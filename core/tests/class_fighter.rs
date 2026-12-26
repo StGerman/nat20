@@ -7,7 +7,7 @@ use nat20_core::{
         damage::{AttackSource, DamageType},
         dice::{DiceSet, DieSize},
         items::equipment::weapon::WeaponKind,
-        modifier::{ModifierMap, ModifierSource},
+        modifier::{ModifierKindResult, ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         skill::Skill,
         time::TimeMode,
@@ -197,6 +197,48 @@ fn fighter_tactical_shift() {
             ModifierSource::Effect("effect.fighter.tactical_shift_disengage".into()),
             Operator::Equal(0.5),
         );
+}
+
+/// Great Weapon Fighting (SRD 5.2.1): "treat any 1 or 2 on a damage die as a 3", in
+/// the damage dealt and not only in the dice the log shows
+#[test]
+fn great_weapon_fighting_raises_the_damage_with_its_dice() {
+    const MELEE: D20CheckKind = D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
+    for _ in 0..20 {
+        let mut scenario = fighter_scenario(1);
+        scenario
+            .spawn_monster("goblin", "monster.goblin_warrior")
+            .position([1.0, 0.0, 0.0], true)
+            .spawn();
+        scenario
+            .probe("fighter")
+            .equip("item.greatsword")
+            .apply_effect("effect.fighting_style.great_weapon_fighting")
+            .d20_force_outcome(MELEE, D20CheckOutcome::Success)
+            .act("action.melee_attack")
+            .target_entity("goblin")
+            .perform();
+        let result = scenario
+            .engine_state
+            .event_log
+            .events
+            .iter()
+            .find_map(|event| match &event.kind {
+                EventKind::DamageRollResolved { result, .. } => Some(result),
+                _ => None,
+            })
+            .expect("the greatsword's damage");
+        let (mut dice, mut flat) = (Vec::new(), 0);
+        for (_, part) in result.components[0].result.iter() {
+            match part {
+                ModifierKindResult::Dice(roll) => dice.extend_from_slice(roll.rolls()),
+                other => flat += other.total(),
+            }
+        }
+        assert_eq!(dice.len(), 2);
+        assert!(dice.iter().all(|die| *die >= 3), "{dice:?}");
+        assert_eq!(result.total, dice.iter().sum::<u32>() as i32 + flat);
+    }
 }
 
 #[test]

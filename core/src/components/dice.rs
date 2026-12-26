@@ -208,8 +208,13 @@ impl DiceSetResult {
         &self.rolls
     }
 
-    pub fn rolls_mut(&mut self) -> &mut Vec<u32> {
-        &mut self.rolls
+    /// Each die that rolled lower than `minimum` counts as `minimum` (Great Weapon
+    /// Fighting: "treat any 1 or 2 on a damage die as a 3")
+    pub fn raise_rolls(&mut self, minimum: u32) {
+        for roll in &mut self.rolls {
+            *roll = (*roll).max(minimum);
+        }
+        self.total = self.rolls.iter().sum();
     }
 
     pub fn total(&self) -> u32 {
