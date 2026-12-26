@@ -774,6 +774,48 @@
                     "required": [
                         "replace_spells"
                     ]
+                },
+                {
+                    "description": "One feat of a class's earlier choice may be changed for another of that choice (the\nFighter's Fighting Style, the Sorcerer's Metamagic), at a later level of the class",
+                    "type": "object",
+                    "properties": {
+                        "replace_feat": {
+                            "type": "object",
+                            "properties": {
+                                "choice": {
+                                    "description": "The id of the choice the feats were picked in",
+                                    "type": "string"
+                                },
+                                "feats": {
+                                    "description": "What may be given up",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/FeatId"
+                                    }
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "options": {
+                                    "description": "What may be taken instead",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/FeatId"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "choice",
+                                "label",
+                                "feats",
+                                "options"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "replace_feat"
+                    ]
                 }
             ]
         },

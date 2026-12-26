@@ -105,6 +105,10 @@ fn level_up(
             LevelUpPrompt::ReplaceSpells { .. } => {
                 LevelUpDecision::ReplaceSpells { spells: vec![] }
             }
+            LevelUpPrompt::ReplaceFeat { choice, .. } => LevelUpDecision::ReplaceFeat {
+                choice: choice.clone(),
+                feat: None,
+            },
             LevelUpPrompt::AbilityScores(..) => panic!("{class}: ability scores asked at level 4"),
         };
         session

@@ -46,6 +46,11 @@ pub struct ClassDefinition {
     /// Rogue's Thieves' Tools
     #[serde(default)]
     pub tool_proficiencies: HashSet<ItemId>,
+    /// The class's choices of feats, by id, of which one can be changed for another at each
+    /// later level of the class, e.g. the Fighter's Fighting Style. Only for feats without
+    /// prompts of their own: what such a prompt gave would stay
+    #[serde(default)]
+    pub changeable_choices: HashSet<String>,
 }
 
 impl From<ClassDefinition> for Class {
@@ -85,6 +90,7 @@ impl From<ClassDefinition> for Class {
         )
         .with_spells_by_level(def.spells_by_level)
         .with_tool_proficiencies(def.tool_proficiencies)
+        .with_changeable_choices(def.changeable_choices)
     }
 }
 
