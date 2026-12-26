@@ -61,6 +61,7 @@ report; not checked. Paths: `core/src/` for `.rs`, `assets/registries/` for `.lu
 | No spell can be replaced at a level-up: the prompt takes a new spell only from the ones the caster already knows, and a swap refused at its second half has already lost the old spell. Clerics, Druids, Bards, Sorcerers and Warlocks were never asked about a cantrip | `systems/level_up.rs`, the `ReplaceSpells` decision; `systems/spells.rs`, `update_spellbook` | Seen (`spell_swap::a_bard_swaps_a_spell_and_a_cantrip`) | Fixed in this row's PR |
 | Great Weapon Fighting raises the dice the log shows and not the damage: a roll keeps its total beside its dice, and raising a die leaves the old total | `components/dice.rs`, `DiceSetResult::rolls_mut`; `scripts/script_api.rs`, `clamp_damage_dice_min` | Seen (`class_fighter::great_weapon_fighting_raises_the_damage_with_its_dice`) | Fixed in this row's PR |
 | A pushed or pulled creature stops at a wall and at nothing else, so it can land in the space of a creature that stands behind it | `systems/geometry.rs`, `DisplacementTemplate::get_trajectory` | Seen (`shove::a_push_ends_beside_whoever_stands_in_the_way`) | Fixed in this row's PR |
+| A stat block with a cantrip whose dice or beams grow (Eldritch Blast, Chill Touch) panics when its actions are listed: `character_level` reads levels, and a monster has a Challenge Rating instead | `registry/serialize/variables.rs`, `character_level` | Seen (`monster_spellcasting::a_block_s_cantrip_grows_with_its_challenge_rating`) | Fixed in this row's PR |
 
 ## Keeping it current
 

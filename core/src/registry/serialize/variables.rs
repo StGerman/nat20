@@ -81,8 +81,9 @@ pub static PARSER_VARIABLES: LazyLock<VariableMap> = LazyLock::new(|| {
         (
             "character_level".to_string(),
             Arc::new(|world: &World, entity: Entity, _context: &ActionContext| {
-                systems::helpers::get_component::<CharacterLevels>(world, entity).total_level()
-                    as i32
+                // A monster's cantrip grows with its Challenge Rating, as an item's does
+                // (`systems::cantrips`)
+                systems::helpers::level(world, entity).map_or(1, |level| level.total_level() as i32)
             }) as Arc<VariableFunction>,
         ),
         (
