@@ -3,9 +3,9 @@
 //! (CC-BY-4.0, see the fork's `NOTICE.md`; nat20-table decision 0152) has its
 //! file, with the A5ESRD's cost and weight and the A5E notice in its
 //! `_comment`, and an account (`tests/data/a5e/<id>.test.json`) of what core
-//! carries and leaves out. A seed row core does not hold yet names the row
-//! that brings it, so the list only shrinks; a file marked A5E with no seed
-//! row fails too.
+//! carries and leaves out. A seed row core does not hold yet names in `held`
+//! the box or the missing rule it waits on (nat20-table DAT-13); a file marked
+//! A5E with no seed row fails too.
 //!
 //! The six herbs give 1d4 on one ability's saving throws for an hour (an A5E
 //! expertise die is a 1d4 here, nat20-table DAT-12), and the plain Lantern
@@ -44,12 +44,6 @@ use nat20_core::{
     },
 };
 use serde_json::Value;
-
-/// Seed rows core does not hold yet, with the task row that brings them.
-const NOT_YET: &[(&str, &str)] = &[(
-    "unstable_arcanum",
-    "ITM-15: a blast at the start of the next turn",
-)];
 
 /// How an A5E item's `_comment` begins.
 const NOTICE: &str = "A5E System Reference Document (CC-BY-4.0, see NOTICE.md)";
@@ -135,25 +129,18 @@ fn a5e_gear_matches_its_seed() {
         .collect();
     let mut errors = Vec::new();
     let mut landed = 0;
-    for (id, task) in NOT_YET {
-        if !ids.contains(*id) {
-            errors.push(format!("{id} ({task}): on NOT_YET, not in the seed"));
-        }
-    }
     for row in &rows {
         let name = row["name"].as_str().unwrap();
         let id = row["id"].as_str().unwrap();
-        let not_yet = NOT_YET.iter().find(|(row_id, _)| *row_id == id);
+        let held = row.get("held").map(|held| held.as_str().unwrap());
         let Some(file) = files.get(id) else {
-            if not_yet.is_none() {
-                errors.push(format!("{name}: no items/{id}.json and no task row"));
+            if held.is_none_or(str::is_empty) {
+                errors.push(format!("{name}: no items/{id}.json and not `held`"));
             }
             continue;
         };
-        if let Some((_, task)) = not_yet {
-            errors.push(format!(
-                "{name}: items/{id}.json is in, so drop it from NOT_YET ({task})"
-            ));
+        if held.is_some() {
+            errors.push(format!("{name}: in core, so drop its `held`"));
         }
         landed += 1;
         if !is_a5e(file) {

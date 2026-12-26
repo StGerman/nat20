@@ -7,8 +7,8 @@
 //! file in `items/a5e/`, with the A5ESRD's rarity, attunement and cost and the
 //! A5E notice in its `_comment`, and an account
 //! (`tests/data/a5e-magic/<id>.test.json`) of what core carries and leaves out.
-//! A seed row core does not hold yet names the row that brings it, so the list
-//! only shrinks; a file in `items/a5e/` with no seed row fails too.
+//! A seed row core does not hold yet names in `held` the box or the missing rule
+//! it waits on (nat20-table DAT-13); a file in `items/a5e/` with no seed row fails too.
 //!
 //! An A5E expertise die is a 1d4 here (nat20-table DAT-12).
 
@@ -45,9 +45,6 @@ use nat20_core::{
     },
 };
 use serde_json::Value;
-
-/// Seed rows core does not hold yet, with the task row that brings them.
-const NOT_YET: &[(&str, &str)] = &[("perfume_vile", "ITM-15: Wings' zones")];
 
 /// A row whose items are a family: the prefix its members' ids share
 const FAMILIES: &[&str] = &["cantrip_wand"];
@@ -130,24 +127,19 @@ fn a5e_magic_items_match_their_seed() {
         .collect();
     let mut errors = Vec::new();
     let mut claimed = BTreeSet::new();
-    for (id, task) in NOT_YET {
-        if !ids.contains(*id) {
-            errors.push(format!("{id} ({task}): on NOT_YET, not in the seed"));
-        }
-    }
     for row in &rows {
         let name = row["name"].as_str().unwrap();
         let id = row["id"].as_str().unwrap();
         let members = files_of(id, &files);
-        let not_yet = NOT_YET.iter().any(|(row_id, _)| *row_id == id);
+        let held = row.get("held").map(|held| held.as_str().unwrap());
         if members.is_empty() {
-            if !not_yet {
-                errors.push(format!("{name}: no items/a5e/{id}.json and no task row"));
+            if held.is_none_or(str::is_empty) {
+                errors.push(format!("{name}: no items/a5e/{id}.json and not `held`"));
             }
             continue;
         }
-        if not_yet {
-            errors.push(format!("{name}: in core, so take it off NOT_YET"));
+        if held.is_some() {
+            errors.push(format!("{name}: in core, so drop its `held`"));
         }
         if !accounts.contains_key(id) {
             errors.push(format!("{name}: no tests/data/a5e-magic/{id}.test.json"));
