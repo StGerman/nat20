@@ -471,6 +471,26 @@ const INCAPACITATED: &str = "effect.condition.incapacitated";
 /// The chapel, with a zombie 3 metres (about 10 feet) from the Cleric
 fn crypt(save: D20CheckOutcome) -> Scenario {
     let mut scenario = chapel();
+    a_zombie(&mut scenario, save);
+    scenario
+}
+
+/// The Cleric alone with the zombie, in a fight whose first turn is hers
+fn duel_in_the_crypt() -> Scenario {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .level(2)
+        .spawn();
+    a_zombie(&mut scenario, D20CheckOutcome::Failure);
+    scenario
+        .encounter()
+        .initiative_order(vec!["cleric", "zombie"])
+        .build();
+    scenario
+}
+
+fn a_zombie(scenario: &mut Scenario, save: D20CheckOutcome) {
     scenario
         .spawn_monster("zombie", "monster.zombie")
         .position([0.0, 0.0, 3.0], false)
@@ -479,7 +499,6 @@ fn crypt(save: D20CheckOutcome) -> Scenario {
         D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
         save,
     );
-    scenario
 }
 
 fn turn_undead(scenario: &mut Scenario) {
@@ -545,6 +564,61 @@ fn the_clerics_death_ends_the_turning() {
     assert_eq!(life_state(&scenario, "cleric"), LifeState::Dead);
     assert!(!scenario.probe("zombie").has_effect(TURNED));
     assert!(!scenario.probe("zombie").has_effect(FRIGHTENED));
+}
+
+/// "it tries to move as far from you as it can on its turns": its turn isn't skipped, the AI
+/// takes the walk and nothing else, and the fight goes on.
+#[test]
+fn a_turned_undead_flees_from_the_cleric_on_its_turns() {
+    let mut scenario = duel_in_the_crypt();
+    turn_undead(&mut scenario);
+    let apart =
+        |scenario: &Scenario| (scenario.position("cleric") - scenario.position("zombie")).norm();
+    let zombie = scenario.entity("zombie");
+    let its_turn = |scenario: &Scenario| {
+        let encounter = scenario.engine_state.encounter_for_entity(zombie);
+        encounter.expect("the fight goes on").current_entity() == zombie
+    };
+    for turn in 0..2 {
+        let before = apart(&scenario);
+        scenario.probe("cleric").end_turn();
+        assert!(its_turn(&scenario), "turn {turn} is skipped");
+        for _ in 0..400 {
+            if !its_turn(&scenario) {
+                break;
+            }
+            scenario.update(0.05);
+        }
+        assert!(!its_turn(&scenario), "turn {turn} never ends");
+        // A Zombie's Speed is 20 feet
+        let gone = apart(&scenario) - before;
+        assert!((5.5..6.5).contains(&gone), "turn {turn}: {gone} m farther");
+    }
+    scenario
+        .event_filter()
+        .actor("zombie")
+        .action_performed("action.melee_attack")
+        .assert_event_count(0);
+    scenario.probe("zombie").assert_effect(TURNED);
+}
+
+/// With nowhere farther to go, its turn is skipped as any Incapacitated creature's is.
+#[test]
+fn a_turned_undead_that_cannot_walk_has_its_turn_skipped() {
+    let mut scenario = duel_in_the_crypt();
+    turn_undead(&mut scenario);
+    scenario
+        .probe("zombie")
+        .apply_effect("effect.condition.restrained");
+    let before = scenario.probe("zombie").position();
+    scenario.probe("cleric").end_turn();
+    scenario.update(5.0);
+    assert_eq!(scenario.probe("zombie").position(), before);
+    let encounter = scenario
+        .engine_state
+        .encounter_for_entity(scenario.entity("cleric"))
+        .expect("the fight goes on");
+    assert_eq!(encounter.current_entity(), scenario.entity("cleric"));
 }
 
 const THAUMATURGE: &str = "feat.divine_order.thaumaturge";

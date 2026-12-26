@@ -31,6 +31,16 @@ pub fn decide_activity(
         return systems::compelled::decide(engine_state, actor);
     }
 
+    // A turned Undead flees, and does nothing else
+    if matches!(prompt.kind, ActionPromptKind::Action { .. })
+        && systems::effects::has_effect(engine_state, actor, &systems::turn_undead::turned())
+    {
+        return systems::turn_undead::flight_goal(engine_state, actor).map(|goal| Activity::Move {
+            entity: actor,
+            goal,
+        });
+    }
+
     let controller_id =
         systems::helpers::get_component_clone::<AIControllerId>(&engine_state.world, actor);
 

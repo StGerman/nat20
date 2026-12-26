@@ -437,9 +437,11 @@ fn should_skip_turn(engine_state: &mut EngineState, current_entity: Entity) -> b
         *systems::helpers::get_component::<LifeState>(&engine_state.world, current_entity),
         LifeState::Normal
     ) {
-        // What compels it is resisted all the same: the save is no action
+        // What compels it is resisted all the same: the save is no action. Nor is a turned
+        // Undead's flight
         return systems::resources::can_act(&engine_state.world, current_entity).is_err()
-            && systems::compelled::owes_resist(engine_state, current_entity).is_none();
+            && systems::compelled::owes_resist(engine_state, current_entity).is_none()
+            && systems::turn_undead::flight_goal(engine_state, current_entity).is_none();
     }
 
     // Normal / other states => decide if they can act
