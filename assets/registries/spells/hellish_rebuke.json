@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::spell.hellish_rebuke",
     "description": "The creature that damaged you is momentarily surrounded by green flames. It makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much damage on a successful one",
+    "summary": "A creature within 60 feet has just damaged you: green flames answer it. It takes 2d10 Fire damage, or half as much on a successful Dexterity save.",
     "base_level": 1,
     "school": "evocation",
     "flags": [

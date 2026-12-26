@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::spell.hex_reapply",
     "description": "You've killed a target affected by your Hex spell. You can use a bonus action to apply Hex to a new target without expending a spell slot.",
+    "summary": "The creature you cursed with Hex has dropped: lay the same curse on another creature within 90 feet, with no spell slot spent.",
     "base_level": 1,
     "school": "necromancy",
     "flags": [

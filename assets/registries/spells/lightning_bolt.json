@@ -1,6 +1,7 @@
 {
     "id": "nat20_core::spell.lightning_bolt",
     "description": "A stroke of lightning forming a 100-foot-long, 5-foot-wide Line blasts out from you in a direction you choose. Each creature in the Line makes a Dexterity saving throw, taking 8d6 Lightning damage on a failed save or half as much damage on a successful one. Using a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 3",
+    "summary": "Lightning shoots from you in a line 100 feet long and 5 feet wide. Each creature in it takes 8d6 Lightning damage, or half as much on a successful Dexterity save. It hits allies in the line too.",
     "base_level": 3,
     "school": "evocation",
     "flags": [
