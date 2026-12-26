@@ -10,6 +10,8 @@
 //!   deals 1d6 damage of the type in parentheses instead of dealing the normal damage for your
 //!   Unarmed Strike, and you use your spellcasting ability modifier for the attack and damage
 //!   rolls rather than using Strength."
+//!
+//! A hook or a claw a creature wears ([`CLAWS`]) deals its 1d6 the same way, with Strength.
 
 use hecs::{Entity, World};
 
@@ -34,6 +36,13 @@ const FORM: &str = "effect.spell.alter_self.";
 fn is_form(effect: &EffectId) -> bool {
     effect.id().starts_with(FORM)
 }
+
+/// The worn items whose Unarmed Strike deals "1d6 piercing damage" (A5E System Reference
+/// Document, see NOTICE.md), with the creature's own Strength
+const CLAWS: [&str; 2] = [
+    "effect.item.barbed_devils_bracelet",
+    "effect.item.hook_hand",
+];
 
 /// The damage type of a form's natural weapons, if it has any
 fn growth(effect: &EffectId) -> Option<DamageType> {
@@ -83,7 +92,7 @@ pub fn on_added(
     }
 }
 
-/// The damage type of the creature's natural weapons and the modifier it strikes with, for an
+/// The damage type of Alter Self's natural weapons and the modifier they strike with, for an
 /// Unarmed Strike
 fn natural_weapons(
     world: &World,
@@ -111,6 +120,14 @@ fn natural_weapons(
     Some((damage_type, ability, modifier))
 }
 
+/// Whether an Unarmed Strike is made with a hook or a claw the creature wears
+fn has_claw(world: &World, entity: Entity, context: &ActionContext) -> bool {
+    context.is_unarmed_attack()
+        && systems::effects::effects(world, entity)
+            .values()
+            .any(|instance| CLAWS.contains(&instance.effect_id.id()))
+}
+
 /// Strength gives way to the spellcasting ability in a roll
 fn cast_with(modifiers: &mut ModifierMap, ability: Ability, modifier: i32) {
     modifiers.remove_modifier(&ModifierSource::Ability(Ability::Strength));
@@ -126,14 +143,19 @@ pub fn attack_roll(world: &World, entity: Entity, context: &ActionContext, roll:
 
 /// The die, the damage type and the spellcasting ability of an Unarmed Strike's damage roll
 pub fn damage_roll(world: &World, entity: Entity, context: &ActionContext, roll: &mut DamageRoll) {
-    let Some((damage_type, ability, modifier)) = natural_weapons(world, entity, context) else {
-        return;
+    let grown = natural_weapons(world, entity, context);
+    let damage_type = match grown {
+        Some((damage_type, ..)) => damage_type,
+        None if has_claw(world, entity, context) => DamageType::Piercing,
+        None => return,
     };
     if let Some(component) = roll.components.first_mut() {
         component.damage_type = damage_type;
         let modifiers = component.modifiers_mut();
         modifiers.remove_modifier(&ModifierSource::Base);
         modifiers.add_modifier(ModifierSource::Base, DiceSet::new(1, DieSize::D6));
-        cast_with(modifiers, ability, modifier);
+        if let Some((_, ability, modifier)) = grown {
+            cast_with(modifiers, ability, modifier);
+        }
     }
 }

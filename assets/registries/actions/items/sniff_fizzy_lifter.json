@@ -1,0 +1,54 @@
+{
+    "id": "nat20_core::action.item.sniff_fizzy_lifter",
+    "description": "You hold the Fizzy Lifter under the nose of an Unconscious creature within 5 feet that has at least 1 Hit Point, and it wakes immediately.",
+    "summary": "Hold the bottle under the nose of someone out cold beside you: they wake at once, unless they are at 0 Hit Points.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Fizzy Lifter. The A5ESRD names no action: it is a Utilize action, the Action. A creature at 0 Hit Points is Unconscious or Stable by its life state and is no target.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.condition.unconscious"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.fizzy_lifter"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.condition.unconscious"
+            },
+            {
+                "life_states": [
+                    "normal"
+                ]
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

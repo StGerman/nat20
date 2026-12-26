@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Mug of Warming. Wondrous item, common. Its 3 charges regain 1 each dawn; spending the last rolls a d20, and on a 5 or lower the magic item is gone (the mug is an ordinary mug, which is told). That it warms any drink but a magical one is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.mug_of_warming",
+        "name": "Mug of Warming",
+        "description": "Whatever you pour into this mug is piping hot at once and stays so when poured out. Splash it, for one of its three charges, and the drink goes up in flame.",
+        "weight": "8 oz",
+        "value": "50 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.splash_mug_of_warming"
+    ]
+}

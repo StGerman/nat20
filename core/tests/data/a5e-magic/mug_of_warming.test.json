@@ -1,0 +1,14 @@
+{
+    "source": "Mug of Warming",
+    "carried": {
+        "Wondrous item, common (cost 50 gp)": "nat20_core::item.mug_of_warming: kind `carried`, rarity and value",
+        "The mug has 3 charges and regains 1 expended charge at dawn": "charges: max 3, 1 regained at dawn",
+        "You can use an action to expend 1 charge and splash the contents of the mug into a 5-foot square, transforming the liquid into a conflagration of flame": "nat20_core::action.item.splash_mug_of_warming: the Action, 1 charge, a creature within 5 feet, whose space is the square",
+        "Creatures and objects in the area make a DC 10 Dexterity saving throw, taking 1d4 fire damage on a failure": "`saving_throw: 10;dexterity`, 1d4 Fire on a failure",
+        "If you expend the mug's last charge, roll a d20. On a 5 or less, the mug becomes a mundane object": "`last_charge_destroyed_on` 5: the magic item is gone, the ordinary mug is told"
+    },
+    "dropped": {
+        "Any liquid poured into this mug is instantly warmed to a piping hot temperature, remaining hot even when poured out": "narrated: the Narrator tells it",
+        "The mug has no effect on any form of magical liquids poured into it": "narrated: the Narrator tells it"
+    }
+}

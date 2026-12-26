@@ -1,0 +1,14 @@
+{
+    "source": "Fizzy Lifter",
+    "at_will": [
+        "nat20_core::action.item.sniff_fizzy_lifter"
+    ],
+    "carried": {
+        "Potion, common (cost 85 gp)": "nat20_core::item.fizzy_lifter: kind `carried`, rarity and value",
+        "When you are unconscious and have at least 1 hit point, if another creature forces you to sniff this powerful concoction you immediately wake up": "nat20_core::action.item.sniff_fizzy_lifter: the Action, another creature within 5 feet with the Unconscious condition and at least 1 Hit Point; the condition ends"
+    },
+    "dropped": {
+        "when you consume this potion you are targeted by the levitate spell (save DC 14)": "not offered yet: core has no Levitate (Wings)",
+        "comically bloated with bubbles, taking a -2 penalty to Constitution saving throws for the duration": "as above"
+    }
+}

@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::effect.item.barbed_devils_bracelet",
+    "kind": "buff",
+    "description": "Barbed Devil's Bracelet: your Unarmed Strikes deal 1d6 Piercing damage in place of their normal damage."
+}

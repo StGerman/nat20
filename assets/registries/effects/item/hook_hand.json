@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::effect.item.hook_hand",
+    "kind": "buff",
+    "description": "Hook hand: your Unarmed Strikes deal 1d6 Piercing damage in place of their normal damage."
+}

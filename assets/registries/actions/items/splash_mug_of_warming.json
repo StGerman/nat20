@@ -1,0 +1,56 @@
+{
+    "id": "nat20_core::action.item.splash_mug_of_warming",
+    "description": "You expend 1 charge of the Mug of Warming and splash its contents into a 5-foot square within 5 feet of you, where they burst into flame. Each creature there makes a DC 10 Dexterity saving throw or takes 1d4 Fire damage.",
+    "summary": "Spend a charge and splash the mug at a creature beside you: the drink bursts into flame, 1d4 Fire damage unless it dodges.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Mug of Warming. The Action. The 5-foot square is one creature's space beside the user: the A5ESRD gives no range for a splash. That objects there burn is told.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "10;dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d4;fire"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.mug_of_warming"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_charges": 1,
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

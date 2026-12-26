@@ -35,6 +35,13 @@
             "batch": "C"
         },
         {
+            "name": "Barbed Devil's Bracelet",
+            "id": "barbed_devils_bracelet",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP"
+        },
+        {
             "name": "Barrow Bread",
             "id": "barrow_bread",
             "rarity": "common",
@@ -240,6 +247,13 @@
             "rarity": "uncommon",
             "attunement": false,
             "cost": "500 GP"
+        },
+        {
+            "name": "Fizzy Lifter",
+            "id": "fizzy_lifter",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "85 GP"
         },
         {
             "name": "Fizzy Rocks",
@@ -472,6 +486,13 @@
             "attunement": false,
             "cost": "135 GP",
             "batch": "C"
+        },
+        {
+            "name": "Mug of Warming",
+            "id": "mug_of_warming",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "50 GP"
         },
         {
             "name": "Oil of Cosmetic Enhancement",

@@ -1,0 +1,13 @@
+{
+    "source": "Dust of Disappearance",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.dust_of_disappearance: rarity",
+        "There is enough of it for one use": "the item is used up by its action",
+        "When you take a Utilize action to throw the dust into the air, you and each creature and object within a 10-foot Emanation originating from you have the Invisible condition for 2d4 minutes": "nat20_core::action.item.throw_dust_of_disappearance: the Action, a 10-foot Emanation fixed on the thrower (who is in it), the Invisible condition for 5 minutes, the middle of 2d4",
+        "The duration is the same for all subjects": "one fixed duration",
+        "Immediately after an affected creature makes an attack roll, deals damage, or casts a spell, the Invisible condition ends for that creature": "nat20_core::effect.item.dust_of_disappearance: `ends_on_attack_damage_or_spell`"
+    },
+    "dropped": {
+        "and object": "narrated: the Narrator tells it"
+    }
+}

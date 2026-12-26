@@ -1,0 +1,10 @@
+{
+    "source": "Hook hand",
+    "carried": {
+        "Hook hand": "item.hook_hand, 15 GP, 1 lb: kind `gloves`",
+        "A hook is a natural weapon that you can use to make unarmed strikes, dealing piercing damage equal to 1d6 + your Strength modifier": "nat20_core::effect.item.hook_hand: an Unarmed Strike's die and type (systems::alter_self), with Strength"
+    },
+    "dropped": {
+        "You cannot gain advantage or expertise dice on Sleight of Hand checks made with a hook hand": "not in core: a check does not know which hand makes it"
+    }
+}

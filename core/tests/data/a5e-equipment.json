@@ -451,6 +451,13 @@
             "id": "flash_bomb"
         },
         {
+            "name": "Hook hand",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "15 GP",
+            "weight": "1 lb",
+            "id": "hook_hand"
+        },
+        {
             "name": "Tanglefoot bag",
             "table": "Miscellaneous Adventuring Gear",
             "cost": "50 GP",
