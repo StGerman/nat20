@@ -663,18 +663,14 @@ pub fn damage(
     }
     systems::unconscious::sync_one(engine_state, target);
 
-    if let Some(source) = &removed_temp_hp_source {
-        debug!(
-            "Entity {:?} lost temporary hit points from source {:?}",
-            target, source
-        );
-        match source {
-            ModifierSource::Effect(effect_id) => {
-                // TODO: Source should be EffectInstanceId?
-                systems::effects::remove_effects_by_id(engine_state, target, effect_id);
-            }
-            _ => { /* Other sources don't need to be removed? */ }
-        }
+    if let Some(ModifierSource::Effect(effect_id)) = &removed_temp_hp_source {
+        debug!("Entity {target:?} lost temporary hit points from effect {effect_id:?}");
+        // TODO: Source should be EffectInstanceId?
+        // An effect that is a part of another lasts as long as the whole does: a
+        // Beast's form outlives the Temporary Hit Points it came with
+        systems::effects::remove_effects_by_filter(engine_state, target, |instance| {
+            instance.effect_id == *effect_id && instance.parent.is_none()
+        });
     }
 
     keep_concentration(engine_state, target, damage_taken, died);
