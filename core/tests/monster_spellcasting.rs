@@ -12,7 +12,10 @@ use hecs::Entity;
 use nat20_core::{
     components::{
         ability::Ability,
-        actions::action::{ActionContext, ActionMap, AttackRollProvider},
+        actions::{
+            action::{ActionContext, ActionMap, AttackRollProvider},
+            targeting::TargetingKind,
+        },
         d20::{D20CheckKind, D20CheckOutcome},
         damage::DamageType,
         id::{ActionId, MonsterId, ResourceId, SpellId},
@@ -270,6 +273,36 @@ fn a_spell_is_cast_at_its_lowest_level_unless_the_block_names_another() {
     let (context, cost) = &hold_person[0];
     assert_eq!(context.spell.as_ref().unwrap().level, 3);
     assert!(cost.contains_key(&ResourceId::from(HOLD_PERSON_USES)));
+}
+
+/// A cantrip whose dice or beams grow with the caster's level: a creature has no levels, so its
+/// Challenge Rating stands for them, as it does for its Proficiency Bonus.
+#[test]
+fn a_block_s_cantrip_grows_with_its_challenge_rating() {
+    let beams = |rating: ChallengeRating| {
+        let (engine_state, monster) = changed(|block| {
+            block.challenge_rating = rating;
+            spellcasting(block).spells.push(StatBlockSpell {
+                id: SpellId::from("spell.eldritch_blast"),
+                level: None,
+                uses: None,
+            });
+        });
+        let (context, _) = casts(&engine_state, monster, "action.eldritch_blast").remove(0);
+        let targeting = systems::actions::targeting_context(
+            &engine_state.world,
+            monster,
+            &ActionId::from("action.eldritch_blast"),
+            &context,
+        );
+        match targeting.kind {
+            TargetingKind::Multiple { max_targets, .. } => max_targets,
+            kind => panic!("Eldritch Blast aims {kind:?}"),
+        }
+    };
+    assert_eq!(beams(ChallengeRating::Quarter), 1);
+    assert_eq!(beams(ChallengeRating::Full(2)), 1);
+    assert_eq!(beams(ChallengeRating::Full(5)), 2);
 }
 
 #[test]
