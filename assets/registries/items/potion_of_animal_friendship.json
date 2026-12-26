@@ -1,0 +1,17 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Animal Friendship. Potion, Uncommon. Drinking it and casting the spell are one use, the spell's own Action, and the potion is gone with it (`used_up`); the Bonus Action of drinking is not asked for besides. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "id": "nat20_core::item.potion_of_animal_friendship",
+    "name": "Potion of Animal Friendship",
+    "description": "A muddy liquid in which a fish scale, a hummingbird feather, a cat claw or a squirrel hair floats up when it is shaken. Drink it and you cast Animal Friendship on as many as three Beasts (save DC 13).",
+    "weight": "8 oz",
+    "value": "400 GP",
+    "rarity": "uncommon",
+    "spells": [
+        {
+            "spell": "nat20_core::spell.animal_friendship",
+            "level": 3,
+            "save_dc": 13,
+            "used_up": true
+        }
+    ]
+}

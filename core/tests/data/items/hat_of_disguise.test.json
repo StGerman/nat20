@@ -1,0 +1,9 @@
+{
+    "source": "Hat of Disguise",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.hat_of_disguise: kind `headwear`, attunement, rarity uncommon",
+        "While wearing this hat, you can cast the Disguise Self spell": "`spells`: nat20_core::spell.disguise_self at level 1, no charges, offered only while it is worn",
+        "The spell ends if the hat is removed": "the entry's `ends_when_removed` (systems::item_spells::end_with_item)"
+    },
+    "dropped": {}
+}

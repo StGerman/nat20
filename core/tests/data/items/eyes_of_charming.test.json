@@ -1,0 +1,13 @@
+{
+    "source": "Eyes of Charming",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.eyes_of_charming: kind `carried`, attunement, rarity uncommon",
+        "They have 3 charges": "`charges.max: 3`",
+        "While wearing them, you can expend 1 or more charges to cast Charm Person (save DC 13)": "`spells`: nat20_core::spell.charm_person with `save_dc` 13, for a creature attuned to them",
+        "For 1 charge, you cast the level 1 version of the spell. You increase the spell's level by one for each additional charge you expend": "its three entries: level 1 for 1 charge, 2 for 2, 3 for 3",
+        "The lenses regain all expended charges daily at dawn": "`regain_at_dawn: all`"
+    },
+    "dropped": {
+        "These crystal lenses fit over the eyes": "core has no slot for lenses: they work while carried"
+    }
+}

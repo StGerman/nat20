@@ -1,0 +1,10 @@
+{
+    "source": "Medallion of Thoughts",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.medallion_of_thoughts: kind `amulet`, attunement, rarity uncommon",
+        "The medallion has 5 charges": "`charges.max: 5`",
+        "While wearing it, you can expend 1 charge to cast Detect Thoughts (save DC 13) from it": "`spells`: nat20_core::spell.detect_thoughts at level 2 for 1 charge with `save_dc` 13, which its later probe is saved against too",
+        "The medallion regains 1d4 expended charges daily at dawn": "`regain_at_dawn: 1d4`"
+    },
+    "dropped": {}
+}

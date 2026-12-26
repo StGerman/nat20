@@ -1,0 +1,26 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Medallion of Thoughts. Wondrous Item, Uncommon (Requires Attunement). Worn (`amulet`). What is sensed and read is narrated; the deeper probe's Wisdom save is against the medallion's DC, as the step of a spell takes the DC of the cast behind it (systems::spells::cast_behind). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.medallion_of_thoughts",
+        "name": "Medallion of Thoughts",
+        "description": "A medallion with five charges that regains 1d4 of them each dawn. A charge casts Detect Thoughts (save DC 13): you sense the minds around you and read what is uppermost in one of them.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 5,
+            "regain_at_dawn": "1d4"
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.detect_thoughts",
+                "level": 2,
+                "charges": 1,
+                "save_dc": 13
+            }
+        ]
+    },
+    "kind": "amulet",
+    "effects": []
+}

@@ -1,0 +1,8 @@
+{
+    "source": "Helm of Comprehending Languages",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.helm_of_comprehending_languages: kind `headwear`, rarity uncommon",
+        "While wearing this helm, you can cast Comprehend Languages from it": "`spells`: nat20_core::spell.comprehend_languages at level 1, no charges, offered only while it is worn"
+    },
+    "dropped": {}
+}

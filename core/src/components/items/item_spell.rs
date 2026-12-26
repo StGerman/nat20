@@ -36,6 +36,10 @@ pub struct ItemSpell {
     /// The item is gone once the spell is cast ("the scroll crumbles to dust")
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub used_up: bool,
+    /// The spell ends when the item is taken off (the Hat of Disguise: "The spell
+    /// ends if the hat is removed")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_when_removed: bool,
 }
 
 fn is_zero(value: &u32) -> bool {
