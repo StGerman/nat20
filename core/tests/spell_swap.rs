@@ -229,6 +229,7 @@ fn hero_with_feat(class: &str, level: u8, feat: &str, spells: &[&str]) -> Scenar
 // Only a Ranger's level changes a Druidic Warrior's cantrip
 #[case::another_class("fighter", "fighting_style.druidic_warrior", &["guidance", "mending"], false)]
 #[case::magic_initiate("fighter", "magic_initiate.wizard", &["light", "mending", "shield"], true)]
+#[case::magic_initiate_druid("fighter", "magic_initiate.druid", &["druidcraft", "guidance", "healing_word"], true)]
 fn a_feat_changes_a_spell_at_the_levels_it_names(
     #[case] class: &str,
     #[case] feat: &str,

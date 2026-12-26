@@ -24,12 +24,14 @@ use nat20_core::{
         scenario::{Operator, Scenario},
     },
 };
+use rstest::rstest;
 use uom::si::{f32::Length, length::foot};
 
 const SAVAGE_ATTACKER: &str = "nat20_core::feat.savage_attacker";
 const SKILLED: &str = "nat20_core::feat.skilled";
 const ALERT: &str = "nat20_core::feat.alert";
 const MAGIC_INITIATE_CLERIC: &str = "nat20_core::feat.magic_initiate.cleric";
+const MAGIC_INITIATE_DRUID: &str = "nat20_core::feat.magic_initiate.druid";
 const MAGIC_INITIATE_WIZARD: &str = "nat20_core::feat.magic_initiate.wizard";
 
 fn id<T: std::str::FromStr>(id: &str) -> T
@@ -126,6 +128,7 @@ fn human_asks_for_a_skill_and_an_origin_feat() {
         vec![
             ChoiceItem::Feat(id(ALERT)),
             ChoiceItem::Feat(id(MAGIC_INITIATE_CLERIC)),
+            ChoiceItem::Feat(id(MAGIC_INITIATE_DRUID)),
             ChoiceItem::Feat(id(MAGIC_INITIATE_WIZARD)),
             ChoiceItem::Feat(id(SAVAGE_ATTACKER)),
             ChoiceItem::Feat(id(SKILLED)),
@@ -380,37 +383,46 @@ fn alert_adds_the_proficiency_bonus_to_initiative() {
     );
 }
 
-#[test]
-fn magic_initiate_asks_for_two_cantrips_and_a_level_1_spell_from_its_list() {
+#[rstest]
+#[case::cleric("cleric", MAGIC_INITIATE_CLERIC)]
+#[case::druid("druid", MAGIC_INITIATE_DRUID)]
+#[case::wizard("wizard", MAGIC_INITIATE_WIZARD)]
+fn magic_initiate_asks_for_two_cantrips_and_a_level_1_spell_from_its_list(
+    #[case] list: &str,
+    #[case] feat: &str,
+) {
     let mut engine_state = fixtures::engine::engine_state();
     let character =
         nat20_core::entities::common::spawn_bundle(&mut engine_state, Character::default(), None);
 
-    let prompts =
-        systems::feats::add_feat(&mut engine_state, character, &id(MAGIC_INITIATE_CLERIC)).unwrap();
+    let prompts = systems::feats::add_feat(&mut engine_state, character, &id(feat)).unwrap();
 
     assert_eq!(prompts.len(), 2, "{prompts:#?}");
     for (prompt, choice_id, picks, level) in [
-        (&prompts[0], "choice.magic_initiate.cleric.cantrips", 2, 0),
-        (&prompts[1], "choice.magic_initiate.cleric.spell", 1, 1),
+        (&prompts[0], "cantrips", 2, 0),
+        (&prompts[1], "spell", 1, 1),
     ] {
         let LevelUpPrompt::Choice(choice) = prompt else {
             panic!("Expected a choice: {prompt:#?}");
         };
-        assert_eq!(choice.id, choice_id);
+        assert_eq!(
+            choice.id,
+            format!("choice.magic_initiate.{list}.{choice_id}")
+        );
         assert_eq!(choice.picks, picks);
         for option in &choice.options {
             let ChoiceItem::Spell(spell, source) = option else {
                 panic!("Expected a spell: {option:#?}");
             };
-            let cleric = ClassesRegistry::get(&id::<ClassId>("nat20_core::class.cleric")).unwrap();
+            let class: ClassId = id(&format!("nat20_core::class.{list}"));
             assert!(
-                cleric
+                ClassesRegistry::get(&class)
+                    .unwrap()
                     .spellcasting_rules(&None)
                     .unwrap()
                     .spell_list
                     .contains(spell),
-                "{spell} is not on the Cleric list"
+                "{spell} is not on the {list}'s list"
             );
             assert_eq!(
                 SpellsRegistry::get(spell).unwrap().base_level(),
@@ -420,7 +432,7 @@ fn magic_initiate_asks_for_two_cantrips_and_a_level_1_spell_from_its_list() {
             assert_eq!(
                 source,
                 &SpellSource::Granted {
-                    source: GrantedSpellSource::Feat(id(MAGIC_INITIATE_CLERIC)),
+                    source: GrantedSpellSource::Feat(id(feat)),
                     level,
                 }
             );

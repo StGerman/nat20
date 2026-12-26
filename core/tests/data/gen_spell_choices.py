@@ -36,6 +36,10 @@ CHOICES = {
         "choice.magic_initiate.cleric.cantrips": ("cleric", 0, False),
         "choice.magic_initiate.cleric.spell": ("cleric", 1, False),
     },
+    "magic_initiate_druid": {
+        "choice.magic_initiate.druid.cantrips": ("druid", 0, False),
+        "choice.magic_initiate.druid.spell": ("druid", 1, False),
+    },
     "magic_initiate_wizard": {
         "choice.magic_initiate.wizard.cantrips": ("wizard", 0, False),
         "choice.magic_initiate.wizard.spell": ("wizard", 1, False),
