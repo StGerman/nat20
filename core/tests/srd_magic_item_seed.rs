@@ -35,13 +35,7 @@ use nat20_core::{
 use serde_json::Value;
 
 /// Seed rows core does not hold yet, with the task row that brings them.
-const NOT_YET: &[(&str, &str)] = &[
-    ("Eyes of Charming", "ITM-14"),
-    ("Hat of Disguise", "ITM-14"),
-    ("Helm of Comprehending Languages", "ITM-14"),
-    ("Medallion of Thoughts", "ITM-14"),
-    ("Potion of Animal Friendship", "ITM-14"),
-];
+const NOT_YET: &[(&str, &str)] = &[];
 
 /// Seed rows whose core id is not the one their name makes.
 const IDS: &[(&str, &str)] = &[

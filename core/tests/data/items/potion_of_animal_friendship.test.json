@@ -1,0 +1,11 @@
+{
+    "source": "Potion of Animal Friendship",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.potion_of_animal_friendship: rarity uncommon",
+        "When you drink this potion, you can cast the level 3 version of the Animal Friendship spell (save DC 13)": "`spells`: nat20_core::spell.animal_friendship at level 3 with `save_dc` 13, `used_up` with the cast"
+    },
+    "dropped": {
+        "When you drink this potion": "drinking and casting are one use, for the spell's Action",
+        "Agitating this potion's muddy liquid brings little bits into view: a fish scale, a hummingbird feather, a cat claw, or a squirrel hair": "told in its description"
+    }
+}

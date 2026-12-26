@@ -580,6 +580,10 @@
                     "format": "uint32",
                     "minimum": 0
                 },
+                "ends_when_removed": {
+                    "description": "The spell ends when the item is taken off (the Hat of Disguise: \"The spell\nends if the hat is removed\")",
+                    "type": "boolean"
+                },
                 "level": {
                     "description": "The level the spell is cast at; 0 for a cantrip",
                     "type": "integer",

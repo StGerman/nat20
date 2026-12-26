@@ -63,12 +63,7 @@ fn update_equipment_effects(
     unequipped_items: Vec<ItemId>,
 ) -> Result<Vec<ItemId>, TryEquipError> {
     for unequipped_item in &unequipped_items {
-        systems::effects::remove_effects_by_source(
-            engine_state,
-            entity,
-            &ModifierSource::Item(unequipped_item.clone()),
-        );
-        equipment_changed_event(engine_state, entity, unequipped_item.clone(), false);
+        taken_off(engine_state, entity, unequipped_item);
     }
 
     if let Some(equipped_item) = ItemsRegistry::get(&equipped_item_id) {
@@ -95,14 +90,21 @@ pub fn unequip(
 ) -> Option<ItemId> {
     let unequipped_item = loadout_mut(&mut engine_state.world, entity).unequip(slot);
     if let Some(item) = &unequipped_item {
-        systems::effects::remove_effects_by_source(
-            engine_state,
-            entity,
-            &ModifierSource::Item(item.clone()),
-        );
-        equipment_changed_event(engine_state, entity, item.clone(), false);
+        taken_off(engine_state, entity, item);
     }
     unequipped_item
+}
+
+/// What an item leaves behind as it comes out of its slot: its own effects end, and so
+/// does a spell cast from it that lasts only while it is worn
+fn taken_off(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
+    systems::effects::remove_effects_by_source(
+        engine_state,
+        entity,
+        &ModifierSource::Item(item.clone()),
+    );
+    systems::item_spells::end_with_item(engine_state, entity, item);
+    equipment_changed_event(engine_state, entity, item.clone(), false);
 }
 
 fn equipment_changed_event(

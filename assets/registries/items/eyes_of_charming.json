@@ -1,0 +1,38 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Eyes of Charming. Wondrous Item, Uncommon (Requires Attunement). Core has no slot for lenses, so they work while carried (`carried`, Things design W1). Each level of Charm Person is its own way of casting, for 1, 2 or 3 charges, as the Wand of Magic Missiles' are. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.eyes_of_charming",
+        "name": "Eyes of Charming",
+        "description": "Crystal lenses that fit over the eyes, with three charges that all return at dawn. A charge casts Charm Person (save DC 13) on a Humanoid you can see; each further charge lets it reach one more.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "all"
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.charm_person",
+                "level": 1,
+                "charges": 1,
+                "save_dc": 13
+            },
+            {
+                "spell": "nat20_core::spell.charm_person",
+                "level": 2,
+                "charges": 2,
+                "save_dc": 13
+            },
+            {
+                "spell": "nat20_core::spell.charm_person",
+                "level": 3,
+                "charges": 3,
+                "save_dc": 13
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": []
+}

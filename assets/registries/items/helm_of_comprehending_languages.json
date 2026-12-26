@@ -1,0 +1,19 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Helm of Comprehending Languages. Wondrous Item, Uncommon. Worn (`headwear`), at will. Comprehend Languages is narrated in core. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.helm_of_comprehending_languages",
+        "name": "Helm of Comprehending Languages",
+        "description": "While you wear this helm you can cast Comprehend Languages from it as often as you like, and understand what you hear, see signed, or read with a hand on the page.",
+        "weight": "3 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "spells": [
+            {
+                "spell": "nat20_core::spell.comprehend_languages",
+                "level": 1
+            }
+        ]
+    },
+    "kind": "headwear",
+    "effects": []
+}

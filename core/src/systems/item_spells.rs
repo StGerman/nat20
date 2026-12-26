@@ -16,6 +16,8 @@
 //!   A spell of a higher level than the reader can normally cast first takes
 //!   the reading check ([`reading_check`]); on a failure the scroll is gone and
 //!   the spell is not cast.
+//! - A spell the item says ends when it is taken off (the Hat of Disguise) ends
+//!   as it leaves its slot ([`end_with_item`]).
 
 use hecs::{Entity, World};
 use strum::IntoEnumIterator;
@@ -36,6 +38,7 @@ use crate::{
         resource::ResourceMap,
         spells::spellbook::{GrantedSpellSource, SpellSource, Spellbook},
     },
+    engine::engine_state::EngineState,
     registry::registry::{ClassesRegistry, ItemsRegistry, SpellsRegistry},
     systems,
 };
@@ -91,6 +94,25 @@ pub fn used_up(context: &ActionContext) -> Option<ItemId> {
     cast_of(context)
         .filter(|(_, entry)| entry.used_up)
         .map(|(item, _)| item)
+}
+
+/// Ends the spells `entity` cast on itself from `item` that end when the item is
+/// removed (the Hat of Disguise)
+pub fn end_with_item(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
+    let ending: Vec<SpellId> = spells(item)
+        .into_iter()
+        .filter(|entry| entry.ends_when_removed)
+        .map(|entry| entry.spell)
+        .collect();
+    if ending.is_empty() {
+        return;
+    }
+    systems::effects::remove_effects_by_filter(engine_state, entity, |instance| {
+        instance
+            .spell
+            .as_ref()
+            .is_some_and(|spell| item_of(&spell.source) == Some(item) && ending.contains(&spell.id))
+    });
 }
 
 /// The check a creature makes to read a spell from the item, if it must: a Spell
