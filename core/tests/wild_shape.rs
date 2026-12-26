@@ -14,7 +14,7 @@ use nat20_core::{
         damage::DamageType,
         health::hit_points::HitPoints,
         id::{ActionId, FeatId, ItemId, ResourceId},
-        items::equipment::slots::EquipmentSlot,
+        items::{equipment::slots::EquipmentSlot, inventory::Inventory},
         modifier::{FlatModifiable, ModifierSource},
         resource::{
             RechargeRule, ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergePolicy,
@@ -173,6 +173,67 @@ fn what_she_wore_and_carried_merges_into_the_form() {
 
     leave(&mut scenario);
     assert_eq!(sheet(&mut scenario, "druid"), own);
+}
+
+/// The druid's coins, in copper, and how many of `item` she carries
+fn holds(scenario: &Scenario, item: &str) -> (u64, usize) {
+    let world = &scenario.engine_state.world;
+    let inventory = systems::helpers::get_component::<Inventory>(world, scenario.entity("druid"));
+    (
+        inventory.money().total_in_copper(),
+        inventory.count(&ItemId::from(item)),
+    )
+}
+
+/// Coins stay at hand in a form, and what is given to a wolf is the druid's
+/// when she is herself again; the wolf's bite is not
+#[test]
+fn what_she_comes_by_in_a_form_is_hers() {
+    const POTION: &str = "item.potion_of_healing";
+    let mut scenario = druid();
+    let entity = scenario.entity("druid");
+    let give = |scenario: &mut Scenario, coins: &str| {
+        let world = &mut scenario.engine_state.world;
+        systems::helpers::get_component_mut::<Inventory>(world, entity)
+            .add_money(coins.parse().unwrap());
+        systems::inventory::add_item(world, entity, ItemId::from(POTION));
+    };
+    let (coins, potions) = holds(&scenario, POTION);
+    give(&mut scenario, "5 GP");
+    shift(&mut scenario, "wolf");
+    assert_eq!(holds(&scenario, POTION), (coins + 500, 0));
+    give(&mut scenario, "2 GP");
+
+    leave(&mut scenario);
+    assert_eq!(holds(&scenario, POTION), (coins + 700, potions + 2));
+    assert_eq!(holds(&scenario, "item.wolf_bite").1, 0);
+}
+
+/// A magic item that merged into the form does nothing there, and a rest in the
+/// form does not end the attunement to it
+#[test]
+fn an_attunement_outlasts_a_rest_in_a_form() {
+    let stone = ItemId::from("item.stone_of_good_luck");
+    let luck = |scenario: &Scenario| {
+        let world = &scenario.engine_state.world;
+        systems::effects::effects(world, scenario.entity("druid"))
+            .iter()
+            .any(|(_, effect)| effect.source == ModifierSource::Item(stone.clone()))
+    };
+    let mut scenario = druid();
+    let entity = scenario.entity("druid");
+    let engine = &mut scenario.engine_state;
+    systems::inventory::add_item(&mut engine.world, entity, stone.clone());
+    systems::attunement::attune(engine, entity, &stone).unwrap();
+    assert!(luck(&scenario));
+    shift(&mut scenario, "wolf");
+    assert!(!luck(&scenario));
+
+    scenario.probe("druid").rest(RestKind::Short);
+    let world = &scenario.engine_state.world;
+    assert!(systems::attunement::is_attuned(world, entity, &stone));
+    leave(&mut scenario);
+    assert!(luck(&scenario));
 }
 
 #[test]
