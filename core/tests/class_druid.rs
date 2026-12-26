@@ -236,6 +236,28 @@ fn a_form_gives_the_druids_level_in_temporary_hit_points() {
     );
 }
 
+/// The form ends for no loss of its Temporary Hit Points: she is a wolf until
+/// she leaves it, its hours are out, or she is Incapacitated or dead
+#[test]
+fn a_form_outlasts_its_temporary_hit_points() {
+    let mut scenario = grove(3);
+    scenario
+        .probe("druid")
+        .act(WILD_SHAPE)
+        .variant("variant.wild_shape.wolf")
+        .perform();
+    wound(&mut scenario, "druid", 5);
+    scenario.probe("druid").component(
+        |hp: &nat20_core::components::health::hit_points::HitPoints| {
+            assert_eq!(hp.temp().map(|temp| temp.amount()), None);
+            assert_eq!(hp.current(), hp.max() - 2);
+        },
+    );
+    scenario
+        .probe("druid")
+        .assert_effect("effect.druid.wild_shape_wolf");
+}
+
 #[test]
 fn a_form_lasts_half_the_druids_level_in_hours() {
     const HOUR: u32 = 600;
