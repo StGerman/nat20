@@ -405,6 +405,7 @@ impl D20Check {
             raised_from: None,
             selected_roll,
             diverted: None,
+            not_diverted: None,
             outcome,
             crit_threshold,
             modifier_result,
@@ -684,6 +685,10 @@ pub struct D20CheckResult {
     /// (half damage, Graze) touches the target ([`crate::systems::mirror_image`])
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diverted: Option<Vec<u8>>,
+    /// The d6s of an attack roll that could have struck one of Mirror Image's duplicates and
+    /// did not, since none shows a 3 or higher: the hit stands
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_diverted: Option<Vec<u8>>,
     pub outcome: Option<D20CheckOutcome>,
     pub crit_threshold: u8,
     pub modifier_result: ModifierResult,

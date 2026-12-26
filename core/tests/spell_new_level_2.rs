@@ -497,14 +497,13 @@ fn imaged() -> Scenario {
     scenario
 }
 
-/// The foe's attack hits the caster behind their images; the images left, and the d6s
-fn strike_an_image(scenario: &mut Scenario) -> (usize, Option<Vec<u8>>) {
+/// The foe's attack hits the caster behind their images; the images left, the d6s that sent it
+/// into one and the d6s that let it through
+fn strike_an_image(scenario: &mut Scenario) -> (usize, Option<Vec<u8>>, Option<Vec<u8>>) {
     strike(scenario, "foe", "caster", D20CheckOutcome::Success);
     let left = instances(scenario, "caster", &effect("mirror_image"));
-    (
-        left,
-        checks(scenario, "foe", &MELEE_ATTACK)[0].diverted.clone(),
-    )
+    let attack = checks(scenario, "foe", &MELEE_ATTACK)[0].clone();
+    (left, attack.diverted, attack.not_diverted)
 }
 
 #[test]
@@ -516,15 +515,17 @@ fn a_hit_strikes_an_image_when_one_of_its_d6s_shows_3_or_more() {
         assert_eq!(left, 3);
         while left > 0 {
             let full = healed(&mut scenario, "caster");
-            let (now, rolls) = strike_an_image(&mut scenario);
+            let (now, rolls, passed) = strike_an_image(&mut scenario);
             if let Some(rolls) = rolls {
                 assert_eq!(rolls.len(), left, "a d6 for each image");
                 assert!(rolls.iter().any(|die| *die >= 3));
-                assert_eq!(now, left - 1);
+                assert_eq!((now, passed), (left - 1, None));
                 scenario.probe("caster").assert_hp(Operator::Equal(full));
                 struck += 1;
             } else {
-                assert_eq!(now, left);
+                let passed = passed.expect("the dice that let it through");
+                assert_eq!((now, passed.len()), (left, left));
+                assert!(passed.iter().all(|die| *die < 3));
                 scenario.probe("caster").assert_hp(Operator::Less(full));
                 through += 1;
             }
@@ -551,7 +552,7 @@ fn a_blinded_attacker_is_not_fooled_and_a_miss_destroys_no_image() {
     );
     scenario.probe("foe").end_turn();
     scenario.probe("caster").end_turn();
-    assert_eq!(strike_an_image(&mut scenario), (3, None));
+    assert_eq!(strike_an_image(&mut scenario), (3, None, None));
 }
 
 #[test]
