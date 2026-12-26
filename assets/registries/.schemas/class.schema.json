@@ -22,6 +22,15 @@
             },
             "uniqueItems": true
         },
+        "changeable_choices": {
+            "description": "The class's choices of feats, by id, of which one can be changed for another at each\nlater level of the class, e.g. the Fighter's Fighting Style. Only for feats without\nprompts of their own: what such a prompt gave would stay",
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "string"
+            },
+            "uniqueItems": true
+        },
         "default_abilities": {
             "$ref": "#/definitions/AbilityScoreDistribution"
         },
@@ -848,6 +857,48 @@
                     "additionalProperties": false,
                     "required": [
                         "replace_spells"
+                    ]
+                },
+                {
+                    "description": "One feat of a class's earlier choice may be changed for another of that choice (the\nFighter's Fighting Style, the Sorcerer's Metamagic), at a later level of the class",
+                    "type": "object",
+                    "properties": {
+                        "replace_feat": {
+                            "type": "object",
+                            "properties": {
+                                "choice": {
+                                    "description": "The id of the choice the feats were picked in",
+                                    "type": "string"
+                                },
+                                "feats": {
+                                    "description": "What may be given up",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/FeatId"
+                                    }
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "options": {
+                                    "description": "What may be taken instead",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/definitions/FeatId"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "choice",
+                                "label",
+                                "feats",
+                                "options"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "replace_feat"
                     ]
                 }
             ]

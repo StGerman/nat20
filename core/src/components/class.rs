@@ -148,6 +148,11 @@ pub struct Class {
     /// The levels at which the class can pick a new feat.
     pub feat_levels: HashSet<u8>,
 
+    /// The class's choices of feats of which one can be changed at each later level of the
+    /// class, by their ids: the Fighter's Fighting Style ("Whenever you gain a Fighter level,
+    /// you can replace the feat you chose"), the Sorcerer's Metamagic
+    pub changeable_choices: HashSet<String>,
+
     pub base: ClassBase,
 }
 
@@ -212,6 +217,7 @@ impl Class {
             saving_throw_proficiencies,
             subclasses,
             feat_levels,
+            changeable_choices: HashSet::new(),
             base: ClassBase {
                 skill_proficiencies,
                 skill_prompts,
@@ -226,6 +232,12 @@ impl Class {
                 tool_proficiencies: HashSet::new(),
             },
         }
+    }
+
+    /// Sets the choices of feats that a later level of the class can change
+    pub fn with_changeable_choices(mut self, choices: HashSet<String>) -> Self {
+        self.changeable_choices = choices;
+        self
     }
 
     /// Sets the tools the class makes the character proficient with

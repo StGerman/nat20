@@ -121,6 +121,13 @@ pub fn increment_class_level(
         prepare_always(engine_state, entity, subclass.base(), class_id, new_level);
     }
 
+    prompts.extend(systems::feats::feat_changes_at_a_level(
+        &engine_state.world,
+        entity,
+        class,
+        new_level,
+    ));
+
     // Feats need special handling since they can have prerequisites and
     // can (or can't) be repeatable.
     if class.feat_levels.contains(&new_level) {

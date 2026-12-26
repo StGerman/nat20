@@ -210,6 +210,17 @@ pub enum LevelUpPrompt {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         one_in_all: bool,
     },
+    /// One feat of a class's earlier choice may be changed for another of that choice (the
+    /// Fighter's Fighting Style, the Sorcerer's Metamagic), at a later level of the class
+    ReplaceFeat {
+        /// The id of the choice the feats were picked in
+        choice: String,
+        label: String,
+        /// What may be given up
+        feats: Vec<FeatId>,
+        /// What may be taken instead
+        options: Vec<FeatId>,
+    },
 }
 
 impl LevelUpPrompt {
@@ -225,7 +236,7 @@ impl LevelUpPrompt {
                     5
                 }
             }
-            LevelUpPrompt::ReplaceSpells { .. } => 7,
+            LevelUpPrompt::ReplaceSpells { .. } | LevelUpPrompt::ReplaceFeat { .. } => 7,
             LevelUpPrompt::AbilityScoreImprovement { .. } => 8,
         }
     }
@@ -429,6 +440,7 @@ impl Display for LevelUpPrompt {
             LevelUpPrompt::ReplaceSpells { .. } => {
                 write!(f, "Replace Spells")
             }
+            LevelUpPrompt::ReplaceFeat { label, .. } => write!(f, "Replace {label}"),
         }
     }
 }

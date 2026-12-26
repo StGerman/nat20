@@ -46,6 +46,12 @@ pub enum LevelUpDecision {
         // Old spell, new spell
         spells: Vec<(SpellId, SpellId)>,
     },
+    ReplaceFeat {
+        /// The id of the choice the feat was picked in
+        choice: String,
+        /// Old feat, new feat; none keeps what was chosen
+        feat: Option<(FeatId, FeatId)>,
+    },
 }
 
 impl LevelUpDecision {
@@ -59,6 +65,10 @@ impl LevelUpDecision {
             ) => true,
             (LevelUpDecision::SkillProficiency(_), LevelUpPrompt::SkillProficiency { .. }) => true,
             (LevelUpDecision::ReplaceSpells { .. }, LevelUpPrompt::ReplaceSpells { .. }) => true,
+            (
+                LevelUpDecision::ReplaceFeat { choice, .. },
+                LevelUpPrompt::ReplaceFeat { choice: asked, .. },
+            ) => choice == asked,
             _ => false,
         }
     }
@@ -269,6 +279,11 @@ impl LevelUpSession {
                         feat,
                     );
                 }
+                // A feat taken at this level can't be taken again in another's place
+                LevelUpPrompt::ReplaceFeat { options, .. } => options.retain(|feat| {
+                    systems::feats::can_acquire_feat(&engine_state.world, self.character, feat)
+                        .is_ok()
+                }),
                 _ => {}
             }
         }
@@ -371,6 +386,13 @@ fn resolve_level_up_prompt(
         ) => check_swaps(swaps, (spells, options), (*replacements, *cantrips))
             .and_then(|()| check_one_in_all(swaps, *one_in_all))
             .and_then(|()| replace_spells(engine_state, entity, source, swaps)),
+
+        (
+            LevelUpPrompt::ReplaceFeat { feats, options, .. },
+            LevelUpDecision::ReplaceFeat { feat, .. },
+        ) if decision.matches(&prompt) => {
+            replace_feat(engine_state, entity, (feats, options), feat)
+        }
 
         _ => {
             // If the prompt and decision are called the same, and we made it here,
@@ -811,6 +833,30 @@ fn replace_spells(
         learn_spell(engine_state, entity, new, source)?;
     }
     Ok(Vec::new())
+}
+
+/// Changes a feat of an earlier choice for another, or keeps what was chosen
+fn replace_feat(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    (feats, options): (&[FeatId], &[FeatId]),
+    change: &Option<(FeatId, FeatId)>,
+) -> Result<Vec<LevelUpPrompt>, Refused> {
+    let Some((old, new)) = change else {
+        return Ok(Vec::new());
+    };
+    if !feats.contains(old) {
+        return Err(Refused::Decision(Some(format!(
+            "Unexpected feat to replace: {old}"
+        ))));
+    }
+    if !options.contains(new) {
+        return Err(Refused::Decision(Some(format!(
+            "Unexpected feat to take: {new}"
+        ))));
+    }
+    systems::feats::replace_feat(engine_state, entity, old, new)
+        .map_err(|e| Refused::Decision(Some(format!("Failed to replace {old}: {e:?}"))))
 }
 
 /// The source of the spell that takes `old`'s place: a granted spell is cast at the level `old`
