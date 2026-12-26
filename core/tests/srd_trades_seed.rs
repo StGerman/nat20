@@ -671,6 +671,13 @@ const SPELL_CHOICES: &[(&str, Option<&str>, u64, bool)] = &[
         false,
     ),
     (
+        "choice.magic_initiate.druid.cantrips",
+        Some("druid"),
+        0,
+        false,
+    ),
+    ("choice.magic_initiate.druid.spell", Some("druid"), 1, false),
+    (
         "choice.magic_initiate.wizard.cantrips",
         Some("wizard"),
         0,

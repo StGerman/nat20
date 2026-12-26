@@ -20,6 +20,9 @@
                         "feat": "nat20_core::feat.magic_initiate.cleric"
                     },
                     {
+                        "feat": "nat20_core::feat.magic_initiate.druid"
+                    },
+                    {
                         "feat": "nat20_core::feat.magic_initiate.wizard"
                     },
                     {
