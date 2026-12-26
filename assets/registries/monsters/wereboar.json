@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.wereboar",
+    "name": "Wereboar",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wereboar. Medium (the block reads Medium or Small). AC 15 is 10 + Dex 0 + 5 (effect.monster.wereboar_armor_class). Gore +5 and 2d8 + 3 Piercing, Tusk +5 and 2d6 + 3 Piercing, from Strength and PB +2; Javelin +5 and 3d6 + 3 from Strength. Multiattack (two attacks, one of which may be the Gore) is effect.monster.wereboar_multiattack; the Gore's curse is effect.monster.wereboar_gore_curse. It starts in its true humanoid form (effect.monster.wereboar_humanoid_form); Shape-Shift (Bonus Action) is one action for each form. Initiative is proficiency, Perception is proficiency. The Tusk's charge is effect.monster.wereboar_tusk_charge. The Javelin (item.wereboar_javelin) is thrown at any distance, as both melee slots hold its tusks.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 97,
+        "dice": "15d8 + 30"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 8
+    },
+    "skills": {
+        "initiative": "proficient",
+        "perception": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.wereboar_gore",
+        "nat20_core::item.wereboar_tusk",
+        "nat20_core::item.wereboar_javelin"
+    ],
+    "actions": [
+        "nat20_core::action.monster.wereboar_humanoid_form",
+        "nat20_core::action.monster.wereboar_hybrid_form",
+        "nat20_core::action.monster.wereboar_boar_form"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.wereboar_humanoid_form",
+        "nat20_core::effect.monster.wereboar_multiattack",
+        "nat20_core::effect.monster.wereboar_gore_curse",
+        "nat20_core::effect.monster.wereboar_armor_class",
+        "nat20_core::effect.monster.wereboar_tusk_charge"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

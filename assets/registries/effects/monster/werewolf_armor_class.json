@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.werewolf_armor_class",
+    "kind": "buff",
+    "description": "The Werewolf's Armor Class is 15, 3 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Werewolf: AC 15 with no armor in its Gear. The +3 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+3"
+        }
+    ]
+}

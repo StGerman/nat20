@@ -1,0 +1,25 @@
+{
+    "_comment": "Monster weapon: the Wereboar's Javelin (SRD 5.2.1, CC-BY-4.0), \"Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft.\", 3d6 + 3 Piercing. Its Gore and Tusk fill both melee slots, so the Javelin is in the ranged one: at any distance up to 120 ft. it is made as a ranged attack, with no Disadvantage up close (core has none), so only an Opportunity Attack with it is lost. Finesse lets it use Strength 17, higher than Dexterity 10. Only a stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.wereboar_javelin",
+        "name": "Javelin",
+        "description": "One of the wereboar's heavy javelins.",
+        "weight": "2 lb",
+        "value": "5 SP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "finesse",
+        "Range (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "3d6",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

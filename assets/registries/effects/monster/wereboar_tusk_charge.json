@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.wereboar_tusk_charge",
+    "kind": "buff",
+    "description": "If the Tusk hits a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wereboar, Tusk: \"If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.\" A charging attack rider with extra damage and Prone, no saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.wereboar_tusk",
+        "max_size": "medium",
+        "charge": {
+            "feet": 20
+        },
+        "damage": {
+            "dice": "2d6",
+            "damage_type": "piercing"
+        },
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

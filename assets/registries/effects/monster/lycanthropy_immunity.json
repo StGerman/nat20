@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monster.lycanthropy_immunity",
+    "kind": "buff",
+    "description": "Immune to this lycanthrope's curse for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Werewolf, Bite: \"Success: The target is immune to this werewolf's curse for 24 hours.\" Laid by the bite's rider (attack_rider.on_success) with the lycanthrope as its applier; the rider skips a creature that has it from that one. The same for the other lycanthropes. Data only."
+}

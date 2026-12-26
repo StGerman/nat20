@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.monster.weretiger_humanoid_form",
+    "kind": "buff",
+    "description": "The weretiger is in its true, humanoid form: it can't use its Bite and Prowl.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger, Shape-Shift: \"The weretiger shape-shifts into a Large tiger-humanoid hybrid or a Large tiger, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The block spawns in this form. What the block marks \"Tiger or Hybrid Form Only\" is barred while it lasts. It lasts until another form's action ends it.",
+    "bars": {
+        "weapons": [
+            "nat20_core::item.weretiger_bite"
+        ],
+        "actions": [
+            "nat20_core::action.monster.weretiger_prowl"
+        ]
+    },
+    "lasts_until_ended": true
+}

@@ -73,23 +73,26 @@ pub fn weapon_slot(
 ) -> (EquipmentSlot, ActionContext) {
     let slots = match kind {
         // A melee weapon with the Thrown property: compared in its melee form,
-        // whose bonus and damage the thrown form shares.
-        "melee" | "melee_or_ranged" => [EquipmentSlot::MeleeMainHand, EquipmentSlot::MeleeOffHand],
-        "ranged" => [EquipmentSlot::RangedMainHand, EquipmentSlot::RangedOffHand],
+        // whose bonus and damage the thrown form shares. The Wereboar's Javelin is in
+        // a ranged slot: its tusks fill the melee ones.
+        "melee" => &[EquipmentSlot::MeleeMainHand, EquipmentSlot::MeleeOffHand][..],
+        "melee_or_ranged" => EquipmentSlot::weapon_slots(),
+        "ranged" => &[EquipmentSlot::RangedMainHand, EquipmentSlot::RangedOffHand],
         other => panic!("{entry}: attack kind {other} is not compared yet"),
     };
     let loadout = systems::loadout::loadout(&engine_state.world, monster);
-    let slot = slots
-        .into_iter()
+    let slot = *slots
+        .iter()
         .find(|slot| {
             loadout
                 .weapon_in_hand(slot)
                 .is_some_and(|weapon| weapon.item().name == entry)
         })
         .unwrap_or_else(|| panic!("{entry}: no {kind} weapon of that name in hand"));
-    let context = match kind {
-        "melee" | "melee_or_ranged" => ActionContext::melee_weapon(slot),
-        _ => ActionContext::ranged_weapon(slot),
+    let context = if slot.is_melee() {
+        ActionContext::melee_weapon(slot)
+    } else {
+        ActionContext::ranged_weapon(slot)
     };
     (slot, context)
 }

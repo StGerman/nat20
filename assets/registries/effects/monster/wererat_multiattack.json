@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.monster.wererat_multiattack",
+    "kind": "buff",
+    "description": "The wererat makes two attacks, using Scratch or Hand Crossbow in any combination. It can replace one attack with a Bite attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wererat, Multiattack. Two attacks in all (total), at most one of them a Bite; a form bars the attacks it doesn't have.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.wererat_scratch",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.hand_crossbow",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.wererat_bite",
+                "count": 1
+            }
+        ],
+        "total": 2
+    }
+}

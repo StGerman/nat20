@@ -1,6 +1,6 @@
 # Attribution
 
-`srd-5.2.1-monsters.json` holds numbers and entry names from 131 stat blocks in the System Reference
+`srd-5.2.1-monsters.json` holds numbers and entry names from 136 stat blocks in the System Reference
 Document 5.2.1: the monsters of nat20-table's SRD bestiary box and the SRD blocks core tested before
 it.
 

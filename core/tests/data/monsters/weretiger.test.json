@@ -1,0 +1,16 @@
+{
+    "source": "weretiger",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.weretiger_multiattack",
+        "Bite": "nat20_core::item.weretiger_bite",
+        "Scratch": "nat20_core::item.weretiger_scratch",
+        "Longbow": "nat20_core::item.weretiger_longbow",
+        "Shape-Shift": "nat20_core::action.monster.weretiger_hybrid_form",
+        "Tiger Form Speed": "nat20_core::action.monster.weretiger_tiger_form",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Prowl": "nat20_core::action.monster.weretiger_prowl"
+    },
+    "dropped": {
+        "Prowl / Hide": "walls"
+    }
+}

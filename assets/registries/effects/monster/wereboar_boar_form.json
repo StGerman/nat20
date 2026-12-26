@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.wereboar_boar_form",
+    "kind": "buff",
+    "description": "The wereboar is a boar: it can't use its Javelin, and its Speed is 40 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wereboar, Shape-Shift: \"The wereboar shape-shifts into a Medium boar-humanoid hybrid or a Small boar, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The Javelin is \"Humanoid or Hybrid Form Only\"; the Speed of 40 ft. is \"boar form only\", 10 more than its own. It can't speak in this form: the narration's.",
+    "bars": {
+        "weapons": [
+            "nat20_core::item.wereboar_javelin"
+        ]
+    },
+    "size": "small",
+    "modifiers": [
+        {
+            "speed": "10 ft"
+        }
+    ],
+    "lasts_until_ended": true
+}

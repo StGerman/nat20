@@ -63,6 +63,12 @@
 //! types, and may deal damage only on a failed save ("must make a DC 13
 //! Constitution saving throw or take 2d6 poison damage and be poisoned"). A rider
 //! may be spent with the first hit it rides, which ends the effect that holds it.
+//!
+//! A rider may take only some creature types, and lay an effect on a successful
+//! save (the Werewolf's Bite: "If the target is a Humanoid, it is subjected to the
+//! following effect. [...] Success: The target is immune to this werewolf's curse
+//! for 24 hours"): a target that has that effect from this attacker is not
+//! subjected to the rider again.
 
 use std::{str::FromStr, sync::Arc};
 
@@ -85,6 +91,7 @@ use crate::{
         damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
         dice::DiceSet,
         effects::{
+            action_rider::RiderEffect,
             effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
             grapple::GrappleTemplate,
             hooks::{
@@ -135,6 +142,10 @@ pub struct AttackRiderDefinition {
     /// attack
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failed_save_damage: Option<RiderDamage>,
+    /// Only targets of these creature types are subjected to the rider (the
+    /// Werewolf's Bite: "If the target is a Humanoid"); any type when empty
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub only_creature_types: Vec<CreatureType>,
     /// Targets of these creature types are not subjected to the rider (Undead)
     #[serde(default)]
     pub unless_creature_types: Vec<CreatureType>,
@@ -151,6 +162,12 @@ pub struct AttackRiderDefinition {
     /// The DC the stat block states; given exactly when `saving_throw` is
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dc: Option<i32>,
+    /// The effect a successful save lays on the target, the attacker its applier,
+    /// which keeps the rider of this one attacker off the target while it lasts
+    /// (the Werewolf's Bite: "Success: The target is immune to this werewolf's
+    /// curse for 24 hours")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on_success: Option<RiderEffect>,
     /// The effect the rider applies, e.g. `effect.condition.paralyzed`; none for a
     /// rider that only changes the damage (the Goat's Ram)
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -462,6 +479,11 @@ impl AttackRiderDefinition {
             self.label()
         );
         assert!(
+            self.on_success.is_none() || self.saving_throw.is_some(),
+            "{}: on_success needs a saving throw",
+            self.label()
+        );
+        assert!(
             self.effect.is_some()
                 || self.dies_at_zero_hit_points
                 || self.damage.is_some()
@@ -655,7 +677,8 @@ impl AttackRiderDefinition {
         {
             return;
         }
-        if !self.charged(engine_state, actor, target) {
+        if !self.charged(engine_state, actor, target) || self.is_immune(engine_state, actor, target)
+        {
             return;
         }
 
@@ -674,9 +697,15 @@ impl AttackRiderDefinition {
         {
             if let Some(subsequent) = &self.subsequent_failure {
                 let dice = subsequent.hit_point_maximum_decrease;
-                self.failed_save(engine_state, target, source, move |engine_state, _| {
-                    decrease_hit_point_maximum(engine_state, actor, target, &dice);
-                });
+                self.failed_save(
+                    engine_state,
+                    data,
+                    target,
+                    source,
+                    move |engine_state, _| {
+                        decrease_hit_point_maximum(engine_state, actor, target, &dice);
+                    },
+                );
             }
             return;
         }
@@ -691,17 +720,31 @@ impl AttackRiderDefinition {
         // What a failure brings follows the save once it is settled, after any
         // reaction that changes it (Indomitable's reroll)
         let rider = self.clone();
-        let data = data.clone();
+        let hit = data.clone();
         let result = result.clone();
         let rider_source = source.clone();
         self.failed_save(
             engine_state,
+            data,
             target,
             source,
             move |engine_state, resolution| {
-                rider.on_failure(engine_state, &data, &result, &rider_source, resolution);
+                rider.on_failure(engine_state, &hit, &result, &rider_source, resolution);
             },
         );
+    }
+
+    /// Whether an earlier save against this rider of `actor` made `target` immune.
+    fn is_immune(&self, engine_state: &EngineState, actor: Entity, target: Entity) -> bool {
+        let Some(immunity) = &self.on_success else {
+            return false;
+        };
+        let world = &engine_state.world;
+        systems::effects::effects(world, target)
+            .values()
+            .any(|instance| {
+                instance.effect_id == immunity.effect && instance.applier(world) == Some(actor)
+            })
     }
 
     /// Whether `target` already has what this rider lays, so the hit adds nothing.
@@ -789,10 +832,12 @@ impl AttackRiderDefinition {
 
     /// The target's saving throw against the rider's DC, logged, and `then` with
     /// the resolution once the save is settled and failed (after any reaction
-    /// that changes it); at once, unconditionally, when the rider has no save.
+    /// that changes it); at once, unconditionally, when the rider has no save. A
+    /// successful save lays the rider's `on_success`.
     fn failed_save(
         &self,
         engine_state: &mut EngineState,
+        data: &ActionData,
         target: Entity,
         source: &ModifierSource,
         then: impl Fn(&mut EngineState, ActionConditionResolution) + Send + Sync + 'static,
@@ -813,6 +858,8 @@ impl AttackRiderDefinition {
             .map(|(effect, _)| effect.clone())
             .into_iter()
             .collect();
+        let on_success = self.on_success.clone();
+        let (actor, context, source) = (data.actor.id(), data.context.clone(), source.clone());
         systems::d20::check_guarding_then(
             engine_state,
             target,
@@ -820,13 +867,23 @@ impl AttackRiderDefinition {
             None,
             &guards,
             move |engine_state, save, dc| {
+                let resolution = ActionConditionResolution::Conditional {
+                    dc: dc.clone(),
+                    result: save.clone(),
+                };
                 if !save.is_success(dc) {
-                    then(
+                    then(engine_state, resolution);
+                } else if let Some(on_success) = &on_success {
+                    lay_effect(
                         engine_state,
-                        ActionConditionResolution::Conditional {
-                            dc: dc.clone(),
-                            result: save.clone(),
-                        },
+                        actor,
+                        target,
+                        &source,
+                        &context,
+                        &on_success.effect,
+                        on_success.lifetime,
+                        None,
+                        resolution,
                     );
                 }
             },
@@ -887,7 +944,10 @@ impl AttackRiderDefinition {
             // Not a creature
             return true;
         };
-        if self.unless_creature_types.contains(&creature_type) {
+        if self.unless_creature_types.contains(&creature_type)
+            || !(self.only_creature_types.is_empty()
+                || self.only_creature_types.contains(&creature_type))
+        {
             return true;
         }
         if let Some(max_size) = &self.max_size

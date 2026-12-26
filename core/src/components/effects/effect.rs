@@ -172,7 +172,11 @@ pub struct Effect {
 
     /// What the effect's applier can't use while it lasts
     /// ([`crate::components::effects::swallow`])
-    pub bars_applier: Option<crate::components::effects::swallow::BarsApplierDefinition>,
+    pub bars_applier: Option<crate::components::effects::swallow::BarsDefinition>,
+
+    /// What the effect's own creature can't use while it lasts, a form's bars
+    /// ([`crate::components::effects::swallow`])
+    pub bars: Option<crate::components::effects::swallow::BarsDefinition>,
 
     /// The applier takes half the damage dealt to it and this creature the same
     /// ([`crate::components::effects::swallow`])
@@ -277,6 +281,7 @@ impl Effect {
             held_die: None,
             swallow: None,
             bars_applier: None,
+            bars: None,
             shares_applier_damage: false,
             web: None,
             turn_start_aura: None,

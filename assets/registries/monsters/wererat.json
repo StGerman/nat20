@@ -1,0 +1,44 @@
+{
+    "id": "nat20_core::monster.wererat",
+    "name": "Wererat",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wererat. Medium (the block reads Medium or Small). AC 13 is 10 + Dex 3. Bite +5 and 2d4 + 3 Piercing, Scratch +5 and 1d6 + 3 Slashing, from Dexterity (finesse) and PB +2; Hand Crossbow +5 and 1d6 + 3 from Dexterity. Multiattack (two attacks, one of which may be the Bite) is effect.monster.wererat_multiattack; the Bite's curse is effect.monster.wererat_bite_curse. It starts in its true humanoid form (effect.monster.wererat_humanoid_form); Shape-Shift (Bonus Action) is one action for each form. Perception is expertise, Stealth is proficiency. The Climb Speed waits for walls. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 60,
+        "dice": "11d8 + 11"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 16,
+        "constitution": 12,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.wererat_bite",
+        "nat20_core::item.wererat_scratch",
+        "nat20_core::item.hand_crossbow"
+    ],
+    "actions": [
+        "nat20_core::action.monster.wererat_humanoid_form",
+        "nat20_core::action.monster.wererat_hybrid_form",
+        "nat20_core::action.monster.wererat_rat_form"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.wererat_humanoid_form",
+        "nat20_core::effect.monster.wererat_multiattack",
+        "nat20_core::effect.monster.wererat_bite_curse",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

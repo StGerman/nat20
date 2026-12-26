@@ -1,0 +1,25 @@
+{
+    "_comment": "Natural weapon: the Wererat's Bite (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 2d4 + 3 Piercing from Dexterity 16 (finesse) and PB +2; rat or hybrid form only (effect.monster.wererat_humanoid_form bars it), and effect.monster.wererat_bite_curse lays the curse. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.wererat_bite",
+        "name": "Bite",
+        "description": "The wererat's fangs.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "finesse"
+    ],
+    "damage": [
+        [
+            "2d4",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

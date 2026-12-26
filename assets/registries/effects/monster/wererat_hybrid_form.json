@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.wererat_hybrid_form",
+    "kind": "buff",
+    "description": "The wererat is a rat-humanoid hybrid: it can use every one of its attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wererat, Shape-Shift: \"The wererat shape-shifts into a Medium rat-humanoid hybrid or a Small rat, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The hybrid form bars nothing. Its size is the true one, Medium.",
+    "lasts_until_ended": true
+}
