@@ -21,8 +21,12 @@
 //! Dice, Challenge Rating and XP are never read. The form ends when its
 //! creature is Incapacitated or dies, and taking another form ends the one
 //! before ([`settle`]).
+//!
+//! The creature's coins stay at hand in the form. What it is given or picks up
+//! in the form is its own when it is itself again, and what merged is still its
+//! gear for an attunement and for whoever saves it ([`BeastForm::set_aside`]).
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use strum::IntoEnumIterator;
 
 use crate::{
@@ -94,6 +98,22 @@ pub struct BeastForm {
     armor_training: ArmorTrainingMap,
 }
 
+impl BeastForm {
+    /// What merged into the form: the items carried, and each one worn or
+    /// wielded with its slot
+    pub fn set_aside(&self) -> (&[ItemId], &[(EquipmentSlot, ItemId)]) {
+        (self.inventory.items(), &self.equipped)
+    }
+}
+
+/// Whether `item` merged into the form `entity` is in
+pub fn is_set_aside(world: &World, entity: Entity, item: &ItemId) -> bool {
+    world.get::<&BeastForm>(entity).is_ok_and(|form| {
+        let (carried, equipped) = form.set_aside();
+        carried.contains(item) || equipped.iter().any(|(_, worn)| worn == item)
+    })
+}
+
 fn form_source(effect: &EffectId) -> ModifierSource {
     ModifierSource::Effect(effect.clone())
 }
@@ -125,8 +145,10 @@ pub fn take_beast_form(
         }
     }
     let world = &mut engine_state.world;
-    let inventory = world.remove_one::<Inventory>(entity).unwrap_or_default();
-    let _ = world.insert_one(entity, Inventory::default());
+    let mut inventory = world.remove_one::<Inventory>(entity).unwrap_or_default();
+    let mut at_hand = Inventory::default();
+    at_hand.add_money(inventory.take_money());
+    let _ = world.insert_one(entity, at_hand);
 
     let block_scores: AbilityScoreMap = (&block.abilities).into();
     let scores = systems::helpers::get_component_mut::<AbilityScoreMap>(world, entity);
@@ -176,6 +198,8 @@ pub fn take_beast_form(
     let _ = world.insert_one(entity, form);
 
     take_size(engine_state, entity, block.size.clone());
+    // What it carried does nothing now
+    systems::attunement::sync_carried(engine_state, entity);
     // Its attacks, then its traits and senses
     let _ = systems::monsters::equip_gear(engine_state, entity, &block.gear, &source);
     for action in &block.actions {
@@ -190,15 +214,28 @@ pub fn leave_beast_form(engine_state: &mut EngineState, entity: Entity, effect: 
     if beast_form(engine_state, entity).is_none_or(|form| form.effect != *effect) {
         return;
     }
-    let Ok(form) = engine_state.world.remove_one::<BeastForm>(entity) else {
+    let Ok(mut form) = engine_state.world.remove_one::<BeastForm>(entity) else {
         return;
     };
     let source = form_source(effect);
     let block = MonstersRegistry::get(&form.beast).cloned();
 
     systems::effects::remove_effects_by_source(engine_state, entity, &source);
-    for slot in EquipmentSlot::iter() {
-        systems::loadout::unequip(engine_state, entity, &slot);
+    let mut held: Vec<ItemId> = EquipmentSlot::iter()
+        .filter_map(|slot| systems::loadout::unequip(engine_state, entity, &slot))
+        .collect();
+    // Its coins, and what it came by in the form: all but the Beast's own gear
+    if let Ok(mut at_hand) = engine_state.world.get::<&mut Inventory>(entity) {
+        form.inventory.add_money(at_hand.take_money());
+        held.extend(at_hand.items().iter().cloned());
+    }
+    for item in held {
+        if !block
+            .as_ref()
+            .is_some_and(|block| block.gear.contains(&item))
+        {
+            form.inventory.add_item(item);
+        }
     }
     if let Some(block) = &block {
         for action in &block.actions {
@@ -240,6 +277,7 @@ pub fn leave_beast_form(engine_state: &mut EngineState, entity: Entity, effect: 
     for (slot, item) in form.equipped {
         let _ = systems::loadout::equip_in_slot(engine_state, entity, &slot, &item);
     }
+    systems::attunement::sync_carried(engine_state, entity);
 }
 
 /// The form `entity` is in, if any

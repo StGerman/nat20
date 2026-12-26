@@ -24,6 +24,7 @@ use strum::IntoEnumIterator;
 
 use crate::{
     components::{
+        effects::form,
         id::{EntityIdentifier, ItemId},
         items::{
             attunement::{AttunementEnd, AttunementRequirement, Attunements},
@@ -202,7 +203,9 @@ fn end(engine_state: &mut EngineState, entity: Entity, item: &ItemId, reason: At
 /// carries or wears ends (At4)
 pub fn on_rest_end(engine_state: &mut EngineState, entity: Entity) {
     for item in attuned(&engine_state.world, entity) {
-        if !has_item(&engine_state.world, entity, &item) {
+        let world = &engine_state.world;
+        // What merged into a Beast's form is still the creature's own
+        if !has_item(world, entity, &item) && !form::is_set_aside(world, entity, &item) {
             end(engine_state, entity, &item, AttunementEnd::NotCarried);
         }
     }

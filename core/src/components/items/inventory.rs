@@ -263,6 +263,11 @@ impl Inventory {
         }
     }
 
+    /// Empties the purse and gives what was in it
+    pub fn take_money(&mut self) -> MonetaryValue {
+        std::mem::take(&mut self.money)
+    }
+
     /// Adds `amount` to the purse; on [`MonetaryValueError::Overflow`] nothing
     /// is added (see [`MonetaryValue::checked_add_value`])
     pub fn checked_add_money(&mut self, amount: &MonetaryValue) -> Result<(), MonetaryValueError> {
