@@ -111,6 +111,7 @@ impl Event {
             EventKind::RechargeRolled { entity, .. } => Some(entity.id()),
             EventKind::HitPointsLost { entity, .. } => Some(entity.id()),
             EventKind::CompulsionEnded { entity, .. } => Some(entity.id()),
+            EventKind::ConditionImmune { by, .. } => Some(by.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
             EventKind::DamageRollPerformed { actor, .. } => Some(actor.id()),
@@ -222,6 +223,15 @@ pub enum EventKind {
         /// Who laid it, if they are still in the world
         by: Option<EntityIdentifier>,
         reason: CompulsionEnd,
+    },
+    /// An immunity kept a condition off a creature that somebody else tried to lay on it: the
+    /// creature's own, or one an effect on it gives
+    ConditionImmune {
+        entity: EntityIdentifier,
+        /// The condition that did not take hold
+        condition: EffectId,
+        /// Who tried
+        by: EntityIdentifier,
     },
     /// The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it
     /// is spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the

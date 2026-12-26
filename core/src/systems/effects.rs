@@ -26,7 +26,7 @@ use crate::{
     },
     engine::{
         engine_state::EngineState,
-        event::{Event, EventListener, ListenerSource},
+        event::{Event, EventKind, EventListener, ListenerSource},
     },
     registry::registry::EffectsRegistry,
     systems,
@@ -80,6 +80,7 @@ pub fn add_effect_template(
             "Entity {:?} is immune to {:?}; not adding it",
             target, template.effect_id
         );
+        log_immunity(engine_state, applier, target, &template.effect_id);
         return EffectApplicationResult::Immune;
     }
 
@@ -161,8 +162,44 @@ pub fn add_effect_template(
         // Unconscious lays Prone, which stays when it ends
         systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
     }
+    log_immunity(engine_state, applier, target, &template.effect_id);
 
     result
+}
+
+/// Logs the condition an immunity of the living `target` just kept off it, when somebody else
+/// tried to lay it: the effect itself, or the one it brings with it (a spell's Charmed). What a
+/// condition brings with it (Paralyzed's Incapacitated) is that condition's own affair.
+fn log_immunity(engine_state: &mut EngineState, applier: Entity, target: Entity, laid: &EffectId) {
+    let world = &engine_state.world;
+    if applier == target || !systems::health::is_alive(world, target) {
+        return;
+    }
+    let kept_off = |effect: &EffectId| {
+        condition_word(effect).is_some()
+            && (is_immune(world, target, effect)
+                || systems::protection::bars(world, target, applier, effect))
+    };
+    let condition = if condition_word(laid).is_some() {
+        kept_off(laid).then(|| laid.clone())
+    } else {
+        EffectsRegistry::get(laid).and_then(|effect| {
+            effect
+                .children
+                .iter()
+                .find(|child| kept_off(child))
+                .cloned()
+        })
+    };
+    let Some(condition) = condition else {
+        return;
+    };
+    let event = Event::new(EventKind::ConditionImmune {
+        entity: EntityIdentifier::from_world(world, target),
+        condition,
+        by: EntityIdentifier::from_world(world, applier),
+    });
+    engine_state.process_event(event);
 }
 
 /// Registers the end conditions of every effect on `entity`, for an entity whose

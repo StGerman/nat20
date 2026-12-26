@@ -1422,6 +1422,11 @@
                     "const": "compulsion_ended"
                 },
                 {
+                    "description": "An immunity kept a condition off a creature that somebody else tried to lay on it: the\ncreature's own, or one an effect on it gives",
+                    "type": "string",
+                    "const": "condition_immune"
+                },
+                {
                     "description": "The 1d6 a Recharge X–Y action rolls at the start of its owner's turn while it\nis spent (SRD 5.2.1, Parts of a Stat Block, Recharge X–Y). On `min` or more the\naction is back (`recharged`); below it, it stays spent until the next turn.",
                     "type": "string",
                     "const": "recharge_rolled"
