@@ -256,15 +256,10 @@ impl UserData for DamageRollResult {
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method_mut("clamp_damage_dice_min", |_, this, min: i64| {
-            let minimum_roll = min as u32;
             for component in &mut this.components {
                 for (_, modifier) in component.result.iter_mut() {
                     if let ModifierKindResult::Dice(dice_set) = modifier {
-                        for roll in dice_set.rolls_mut() {
-                            if *roll < minimum_roll {
-                                *roll = minimum_roll;
-                            }
-                        }
+                        dice_set.raise_rolls(min as u32);
                     }
                 }
             }

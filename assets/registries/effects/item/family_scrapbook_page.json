@@ -1,0 +1,180 @@
+{
+    "id": "nat20_core::effect.item.family_scrapbook_page",
+    "kind": "buff",
+    "description": "You hold a page torn from the Family Scrapbook: before the end of your next turn you can cast one level 1 spell from it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. Each level 1 spell of core's with a casting time of an Action; one use between them. Cast with the highest of Intelligence, Wisdom and Charisma. a5e_magic_item_seed.rs checks the list.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.item.family_scrapbook_page",
+            "amount": 1
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::spell.animal_friendship",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.bane",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.bless",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.burning_hands",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.charm_person",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.chromatic_orb",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.color_spray",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.command",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.comprehend_languages",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.create_or_destroy_water",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.cure_wounds",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.detect_evil_and_good",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.detect_magic",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.detect_poison_and_disease",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.disguise_self",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.faerie_fire",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.false_life",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.guiding_bolt",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.heroism",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.hideous_laughter",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.ice_knife",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.inflict_wounds",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.longstrider",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.mage_armor",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.magic_missile",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.protection_from_evil_and_good",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.purify_food_and_drink",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.ray_of_sickness",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.silent_image",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.sleep",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.speak_with_animals",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.thunderwave",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
+            "id": "nat20_core::spell.unseen_servant",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Clockwork Calendar. Wondrous item, uncommon. It works while carried. The study check is the Narrator's to call. Smashing it for Haste waits on the Haste spell (New trades) and is not offered until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Clockwork Calendar. Wondrous item, uncommon. It works while carried. The study check is the Narrator's to call. Smashing it for Haste is not offered: Haste is a level 3 spell core does not have (long tail).",
     "item": {
         "id": "nat20_core::item.clockwork_calendar",
         "name": "Clockwork Calendar",

@@ -1,0 +1,12 @@
+{
+    "source": "Perfect Disguise",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 125 gp)": "nat20_core::item.perfect_disguise: kind `headwear`, attunement, rarity and value",
+        "These glasses have 3 charges and regain 1 expended charge at dawn": "charges: max 3, 1 regained at dawn",
+        "While wearing the glasses, you can expend 1 charge to cast disguise self (save DC 14)": "`spells`: nat20_core::spell.disguise_self at level 1 for 1 charge with `save_dc` 14",
+        "If you expend the disguise's last charge, roll a d20. On a result of 5 or less, the glasses are glued to your face (as with sovereign glue) and become a mundane object": "`last_charge_destroyed_on` 5: the magic item is gone, the glasses are told"
+    },
+    "dropped": {
+        "When you cast the spell in this way, you can't mask the glasses themselves": "narrated: the Narrator tells it"
+    }
+}

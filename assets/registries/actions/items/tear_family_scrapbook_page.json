@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.item.tear_family_scrapbook_page",
+    "description": "As a Bonus Action, you find the tale that fits your need in the Family Scrapbook and rip out its page. Before the end of your next turn you can cast one level 1 spell of any class's list from it, if its casting time is an action, without a spell slot. The scrapbook is an ordinary one from then on.",
+    "summary": "Rip out the page that fits: before your next turn ends, cast any one level 1 spell from it. The book's magic is spent.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Family Scrapbook. The spells are effect.item.family_scrapbook_page's.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.family_scrapbook_page",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 2
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.family_scrapbook"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "destroys_item": true,
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

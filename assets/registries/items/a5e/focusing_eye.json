@@ -1,0 +1,25 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Focusing Eye. Wondrous item (patron token), uncommon. It works while carried. It regains its charge at dawn, not dusk (nat20-table DAT-12). With its last charge it is an ordinary opal, so it is gone as an item (`destroyed_with_last_charge`). The expertise die on Insight while speaking telepathically is not in core, whose checks don't know how the two speak; Clairvoyance is a level 3 spell core does not have. A patron token is A5E's and is not kept.",
+    "item": {
+        "id": "nat20_core::item.focusing_eye",
+        "name": "Focusing Eye",
+        "description": "A thumb-sized opal carved as an open eye, worn on the forehead. For two of its three charges it casts Detect Thoughts, and it regains one each dawn. Spend its last and it is only an opal, stuck fast.",
+        "weight": "1 oz",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1",
+            "destroyed_with_last_charge": true
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.detect_thoughts",
+                "level": 2,
+                "charges": 2
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": []
+}

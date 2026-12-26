@@ -5,13 +5,14 @@
     ],
     "carried": {
         "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.friendly_joybuzzer: kind `ring`, attunement, rarity and value",
-        "whenever a creature presses the button (even inadvertently through a handshake) for the next minute it becomes happier and friendlier towards you": "nat20_core::action.item.buzz_friendly_joybuzzer: narrated, the Action, a creature within 5 feet"
+        "whenever a creature presses the button (even inadvertently through a handshake) for the next minute it becomes happier and friendlier towards you": "nat20_core::action.item.buzz_friendly_joybuzzer: narrated, the Action, a creature within 5 feet",
+        "Make a melee spell attack with advantage, using your highest mental ability score as your spellcasting ability score": "nat20_core::action.item.shock_with_friendly_joybuzzer: `mental_spell_attack_roll`, with Advantage from nat20_core::effect.item.friendly_joybuzzer_shock",
+        "while you are shaking hands with a creature you can choose to destroy the friendly joybuzzer": "nat20_core::action.item.shock_with_friendly_joybuzzer: the Action, a creature within 5 feet, `destroys_item`",
+        "On a successful hit, you target the creature as if you had cast shocking grasp, treating each damage die as if you had rolled the maximum amount": "Shocking Grasp's damage and effect; nat20_core::effect.item.friendly_joybuzzer_shock raises each die to 8"
     },
     "dropped": {
         "You have advantage on Sleight of Hand checks made to hide the friendly joybuzzer": "not in core: its checks don't know what is hidden",
         "For the duration, you gain an expertise die on Charisma checks against the creature": "not in core: its checks don't know whom they are made against",
-        "Make a melee spell attack with advantage, using your highest mental ability score as your spellcasting ability score": "waits on Shocking Grasp (New trades)",
-        "while you are shaking hands with a creature you can choose to destroy the friendly joybuzzer": "not offered yet: its only result is Shocking Grasp (New trades)",
         "If the creature sees the joybuzzer being used or recognizes it as a magical item, it immediately realizes that you used magic to influence its mood and may become hostile toward you": "narrated: the Narrator tells it"
     }
 }

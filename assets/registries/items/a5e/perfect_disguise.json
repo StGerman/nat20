@@ -1,0 +1,27 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perfect Disguise. Wondrous item, uncommon (requires attunement). Worn (`headwear`). Disguise Self is narrated in core. On a 5 or less with the last charge the glasses are stuck to the face and mundane, so they are gone as an item.",
+    "item": {
+        "id": "nat20_core::item.perfect_disguise",
+        "name": "Perfect Disguise",
+        "description": "Glasses with a false nose and three charges, one of which returns each dawn. A charge casts Disguise Self (save DC 14), and whatever you turn into is wearing the glasses.",
+        "weight": "1 oz",
+        "value": "125 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1",
+            "last_charge_destroyed_on": 5
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.disguise_self",
+                "level": 1,
+                "charges": 1,
+                "save_dc": 14
+            }
+        ]
+    },
+    "kind": "headwear",
+    "effects": []
+}

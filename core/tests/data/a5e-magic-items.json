@@ -1,6 +1,6 @@
 {
     "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Enchanted Items chapter (a5e_srd_18_enchanted_items.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
-    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17, on core's rules) and batch C (ITM-18, narrated: `batch` \"C\"). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
+    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17, on core's rules), batch C (ITM-18, narrated: `batch` \"C\") and batch D (ITM-19, casting core's newer spells). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
     "items": [
         {
             "name": "Amulet of the Pleasing Bouquet",
@@ -136,6 +136,13 @@
             "batch": "C"
         },
         {
+            "name": "Contract of Indentured Service",
+            "id": "contract_of_indentured_service",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "150 GP"
+        },
+        {
             "name": "Cunning Tools",
             "id": "cunning_tools",
             "rarity": "uncommon",
@@ -228,6 +235,13 @@
             "batch": "C"
         },
         {
+            "name": "Fire Charm",
+            "id": "fire_charm",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP"
+        },
+        {
             "name": "Fizzy Rocks",
             "id": "fizzy_rocks",
             "rarity": "common",
@@ -241,6 +255,13 @@
             "rarity": "common",
             "attunement": false,
             "cost": "90 GP"
+        },
+        {
+            "name": "Focusing Eye",
+            "id": "focusing_eye",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP"
         },
         {
             "name": "Friendly Joybuzzer",
@@ -483,6 +504,13 @@
             "attunement": true,
             "cost": "130 GP",
             "batch": "C"
+        },
+        {
+            "name": "Perfect Disguise",
+            "id": "perfect_disguise",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "125 GP"
         },
         {
             "name": "Perfume Vile",

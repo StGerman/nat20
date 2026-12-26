@@ -1,0 +1,12 @@
+{
+    "source": "Contract of Indentured Service",
+    "carried": {
+        "Wondrous item, common (requires attunement; purchase of the debt for 150 gp)": "nat20_core::item.contract_of_indentured_service: kind `carried`, attunement, rarity and value",
+        "While holding the contract, you can speak the command word as an action to summon the invisible undead spirit, which functions as the spell unseen servant": "`spells`: nat20_core::spell.unseen_servant at level 1 for 1 charge",
+        "You can't do so again until you finish a long rest": "charges: max 1, regained at dawn"
+    },
+    "dropped": {
+        "you can use an action to tear up the contract and release the undead spirit": "not offered yet: its only result is a specter that fights for you (Summons)",
+        "The spirit appears as a friendly specter you can telepathically command (as a bonus action) for as long as you maintain concentration": "as above"
+    }
+}

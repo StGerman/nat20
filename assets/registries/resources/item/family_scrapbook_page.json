@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.item.family_scrapbook_page",
+    "kind": "flat",
+    "recharge": "never"
+}

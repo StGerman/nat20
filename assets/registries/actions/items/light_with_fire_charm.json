@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.item.light_with_fire_charm",
+    "description": "While you wear the Fire Charm, you light or put out a candle-sized flame within 5 feet of you.",
+    "summary": "Light or snuff a flame the size of a candle's, within 5 feet.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Fire Charm. Narrated (nat20-table's Things design, rule N1): the engine records the use, and whoever tells the story says what it does. It costs nothing but the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.fire_charm"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

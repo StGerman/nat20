@@ -1,0 +1,92 @@
+{
+    "id": "nat20_core::action.item.shock_with_friendly_joybuzzer",
+    "description": "While you shake a creature's hand, you destroy the Friendly Joybuzzer and make a melee spell attack with Advantage against it, with the highest of your Intelligence, Wisdom and Charisma as your spellcasting ability. On a hit it takes the damage of Shocking Grasp, each die at its highest, and it can't make Opportunity Attacks until the start of its next turn.",
+    "summary": "Shake a creature's hand and burn the ring out in one shock: a melee spell attack with Advantage for the most Shocking Grasp can deal. The ring is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Friendly Joybuzzer. The first phase lays the effect that gives the attack its Advantage and its highest dice, as the ring itself is gone before the roll. That the two are shaking hands is the Narrator's.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.friendly_joybuzzer_shock",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "condition": {
+                        "attack_roll": "mental_spell_attack_roll"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(1 + (character_level + 1) / 6)d8;lightning"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.shocking_grasp",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.friendly_joybuzzer"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "destroys_item": true,
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
