@@ -437,15 +437,27 @@ fn should_skip_turn(engine_state: &mut EngineState, current_entity: Entity) -> b
         *systems::helpers::get_component::<LifeState>(&engine_state.world, current_entity),
         LifeState::Normal
     ) {
-        // What compels it is resisted all the same: the save is no action. Nor is a turned
-        // Undead's flight
+        // What compels it is resisted all the same: the save is no action. Nor is a walk
         return systems::resources::can_act(&engine_state.world, current_entity).is_err()
             && systems::compelled::owes_resist(engine_state, current_entity).is_none()
-            && systems::turn_undead::flight_goal(engine_state, current_entity).is_none();
+            && !may_walk(engine_state, current_entity);
     }
 
     // Normal / other states => decide if they can act
     true
+}
+
+/// Whether a creature that can't act still has somewhere to go. Incapacitated takes the action, the
+/// Bonus Action and the Reaction and leaves the Speed (SRD 5.2.1, Rules Glossary): a Stunned hero
+/// may stagger off, one Paralyzed, Petrified or Unconscious has a Speed of 0. A turned Undead only
+/// goes away from the Cleric.
+fn may_walk(engine_state: &EngineState, entity: Entity) -> bool {
+    let turned = systems::turn_undead::turned();
+    if systems::effects::has_effect(engine_state, entity, &turned) {
+        return systems::turn_undead::flight_goal(engine_state, entity).is_some();
+    }
+    systems::movement::speed(engine_state, entity).can_move()
+        && !systems::compelled::held_in_place(engine_state, entity)
 }
 
 pub fn remove_participant(
