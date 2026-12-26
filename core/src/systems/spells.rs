@@ -205,6 +205,82 @@ fn raise_spell_caps(
     }
 }
 
+/// How many levelled spells and how many cantrips a creature that reaches `level` in the class
+/// may swap ("Whenever you gain a Bard level, you can replace one spell on your list"): none at
+/// level 1, where it has only just chosen them
+fn swaps_at_a_level(rules: &SpellcastingRules, level: u8) -> (u8, u8) {
+    let at_a_level = |model: Option<&SpellReplacementModel>| {
+        u8::from(level > 1 && model == Some(&SpellReplacementModel::LevelUp))
+    };
+    (
+        at_a_level(Some(&rules.spell_replacement_model)),
+        at_a_level(rules.cantrip_replacement_model.as_ref()),
+    )
+}
+
+/// What a swap can give up and what it can take: the levelled spells (when `replacements` allows
+/// one) and the cantrips (when `cantrips` does) the creature chose for the class, and those of the
+/// class's list it has slots for and neither chose nor always has prepared. Both sorted by id
+pub fn spell_swaps(
+    world: &World,
+    entity: Entity,
+    class_and_subclass: &ClassAndSubclass,
+    replacements: u8,
+    cantrips: u8,
+) -> (Vec<SpellId>, Vec<SpellId>) {
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
+    let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
+    let Some(rules) = ClassesRegistry::get(&class_and_subclass.class)
+        .and_then(|class| class.spellcasting_rules(&class_and_subclass.subclass))
+    else {
+        return (Vec::new(), Vec::new());
+    };
+    let Some(state) = spellbook.class_state(class_and_subclass) else {
+        return (Vec::new(), Vec::new());
+    };
+    let chosen = &state.selections;
+    let levelled = match rules.access_model {
+        SpellAccessModel::Learned => &chosen.learned_spells,
+        SpellAccessModel::EntireClassList => &chosen.prepared_spells,
+    };
+    let may_change = |id: &&SpellId| {
+        SpellsRegistry::get(*id).is_some_and(|spell| {
+            let of_its_kind = if spell.is_cantrip() {
+                cantrips
+            } else {
+                replacements
+            };
+            of_its_kind > 0
+        })
+    };
+    let highest = Spellbook::max_spell_level(&rules.spellcasting_resource, &resources);
+    let within_reach =
+        |id: &&SpellId| SpellsRegistry::get(*id).is_some_and(|s| s.base_level() <= highest);
+
+    let mut spells: Vec<SpellId> = chosen
+        .cantrips
+        .iter()
+        .chain(levelled.iter())
+        .filter(may_change)
+        .cloned()
+        .collect();
+    let mut options: Vec<SpellId> = rules
+        .spell_list
+        .iter()
+        .filter(|id| {
+            !chosen.cantrips.contains(id)
+                && !levelled.contains(id)
+                && !chosen.always_prepared.contains(*id)
+        })
+        .filter(may_change)
+        .filter(within_reach)
+        .cloned()
+        .collect();
+    spells.sort_by_key(ToString::to_string);
+    options.sort_by_key(ToString::to_string);
+    (spells, options)
+}
+
 pub fn update_spellbook(
     world: &mut World,
     entity: Entity,
@@ -216,7 +292,7 @@ pub fn update_spellbook(
     set_spell_slots(world, entity, &class_and_subclass.class);
 
     {
-        let (new_cantrips, new_spells, replacement_model, spellcasting_resource) =
+        let (new_cantrips, new_spells, swaps, spellcasting_resource) =
             if let Some(spellcasting_rules) = ClassesRegistry::get(&class_and_subclass.class)
                 .unwrap()
                 .spellcasting_rules(&class_and_subclass.subclass)
@@ -228,11 +304,11 @@ pub fn update_spellbook(
                 (
                     new_cantrips,
                     new_spells,
-                    Some(spellcasting_rules.spell_replacement_model.clone()),
+                    swaps_at_a_level(spellcasting_rules, level),
                     Some(spellcasting_rules.spellcasting_resource.clone()),
                 )
             } else {
-                (0, 0, None, None)
+                (0, 0, (0, 0), None)
             };
 
         let max_spell_level = if let Some(spellcasting_resource) = spellcasting_resource {
@@ -264,14 +340,13 @@ pub fn update_spellbook(
                 max_spell_level,
             ));
         }
-        if let Some(replacement_model) = replacement_model
-            && matches!(replacement_model, SpellReplacementModel::LevelUp)
-        {
+        if swaps != (0, 0) {
             prompts.push(LevelUpPrompt::spell_replacement(
                 world,
                 entity,
                 &class_and_subclass,
-                1,
+                swaps.0,
+                swaps.1,
             ));
         }
         prompts

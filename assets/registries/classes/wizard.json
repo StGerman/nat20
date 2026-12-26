@@ -95,6 +95,7 @@
             "20": 25
         },
         "spell_replacement_model": "long_rest",
+        "cantrip_replacement_model": "long_rest",
         "spell_list": [
             "nat20_core::spell.acid_arrow",
             "nat20_core::spell.acid_splash",

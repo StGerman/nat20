@@ -192,10 +192,19 @@ pub enum LevelUpPrompt {
         #[serde(default, skip_serializing_if = "HashSet::is_empty")]
         among: HashSet<Skill>,
     },
+    /// The spells a new level lets the creature swap: up to `replacements` levelled spells and
+    /// up to `cantrips` cantrips, each for another of its kind. A level-up session fills `spells`
+    /// and `options` with what the creature knows and lacks each time the prompt is asked
     ReplaceSpells {
+        /// What may be given up
         spells: Vec<SpellId>,
+        /// What may be taken instead
+        #[serde(default)]
+        options: Vec<SpellId>,
         source: SpellSource,
         replacements: u8,
+        #[serde(default)]
+        cantrips: u8,
     },
 }
 
@@ -367,17 +376,16 @@ impl LevelUpPrompt {
         entity: Entity,
         class_and_subclass: &ClassAndSubclass,
         replacements: u8,
+        cantrips: u8,
     ) -> Self {
-        let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
-        let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
-        let known_spells = spellbook
-            .known_spells_for_class(class_and_subclass, &resources)
-            .unwrap();
-
+        let (spells, options) =
+            systems::spells::spell_swaps(world, entity, class_and_subclass, replacements, cantrips);
         LevelUpPrompt::ReplaceSpells {
-            spells: known_spells.into_iter().collect(),
+            spells,
+            options,
             source: SpellSource::Class(class_and_subclass.clone()),
             replacements,
+            cantrips,
         }
     }
 }

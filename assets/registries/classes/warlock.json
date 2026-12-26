@@ -140,6 +140,7 @@
             "20": 15
         },
         "spell_replacement_model": "level_up",
+        "cantrip_replacement_model": "level_up",
         "spell_list": [
             "nat20_core::spell.bane",
             "nat20_core::spell.charm_person",

@@ -447,14 +447,17 @@ pub mod creatures {
                     // Level 2
                     pick_class("class.cleric"),
                     class_spells("choice.spells", "class.cleric", &["spell.shield_of_faith"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3
                     pick_class("class.cleric"),
                     pick_subclass("subclass.cleric.life_domain"),
                     class_spells("choice.spells", "class.cleric", &["spell.hold_person"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
                     pick_class("class.cleric"),
                     class_spells("choice.cantrips", "class.cleric", &["spell.mending"]),
                     class_spells("choice.spells", "class.cleric", &["spell.command"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     pick_feat("feat.ability_score_improvement"),
                     raise([(Ability::Wisdom, 2)]),
                 ],
@@ -616,7 +619,6 @@ pub mod creatures {
                             "spell.thunderwave",
                         ],
                     ),
-                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 2
                     pick_class("class.bard"),
                     train([Skill::Performance, Skill::Persuasion]),
@@ -706,6 +708,7 @@ pub mod creatures {
                         &["rat", "riding_horse", "spider", "wolf"],
                     ),
                     pick("choice.spells", &["spell.ice_knife"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 3
                     pick_class("class.druid"),
                     pick_subclass("subclass.druid.circle_of_the_land"),
@@ -717,6 +720,7 @@ pub mod creatures {
                         )),
                     ),
                     pick("choice.spells", &["spell.hold_person"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 4
                     pick_class("class.druid"),
                     pick_feat("feat.ability_score_improvement"),
@@ -724,6 +728,7 @@ pub mod creatures {
                     forms("choice.druid.known_forms.level_4", &["ape", "black_bear"]),
                     pick("choice.spells", &["spell.pass_without_trace"]),
                     pick("choice.cantrips", &["spell.mending"]),
+                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                 ],
             }
         }
@@ -858,7 +863,6 @@ pub mod creatures {
                         ],
                     ),
                     pick("choice.spells", &["spell.magic_missile", "spell.shield"]),
-                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     // Level 2
                     pick_class("class.sorcerer"),
                     LevelUpDecision::from_choice(
@@ -931,7 +935,6 @@ pub mod creatures {
                         "class.warlock",
                         &["spell.expeditious_retreat", "spell.hellish_rebuke"],
                     ),
-                    LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                     invocations(["eldritch_mind"]),
                     // Level 2
                     pick_class("class.warlock"),

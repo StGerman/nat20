@@ -118,6 +118,10 @@ pub struct SpellcastingRules {
     pub cantrips_per_level: HashMap<u8, usize>,
     pub prepared_spells_per_level: HashMap<u8, usize>,
     pub spell_replacement_model: SpellReplacementModel,
+    /// When one cantrip can be replaced with another of the class's; absent for a class whose
+    /// Spellcasting gives no cantrips (Paladin, Ranger)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cantrip_replacement_model: Option<SpellReplacementModel>,
     /// A spell with the Ritual tag the class has learned can be cast as a Ritual without
     /// being prepared (the Wizard's Ritual Adept: "if that spell has the Ritual tag and the
     /// spell is in your spellbook. You needn't have the spell prepared")
