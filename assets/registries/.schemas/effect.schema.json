@@ -52,11 +52,22 @@
             ],
             "default": null
         },
+        "bars": {
+            "description": "What the creature itself can't use while the effect lasts: the attacks and\nactions a form it shape-shifted into doesn't have (the Werewolf's \"Bite\n(Wolf or Hybrid Form Only)\", barred in its humanoid form)",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/BarsDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "bars_applier": {
             "description": "What the effect's applier can't use while it lasts (the Giant Toad's Bite\nwhile it has a swallowed target, the rug's Smother while it smothers)",
             "anyOf": [
                 {
-                    "$ref": "#/definitions/BarsApplierDefinition"
+                    "$ref": "#/definitions/BarsDefinition"
                 },
                 {
                     "type": "null"
@@ -858,6 +869,24 @@
                         }
                     ]
                 },
+                "on_success": {
+                    "description": "The effect a successful save lays on the target, the attacker its applier,\nwhich keeps the rider of this one attacker off the target while it lasts\n(the Werewolf's Bite: \"Success: The target is immune to this werewolf's\ncurse for 24 hours\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/RiderEffect"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "only_creature_types": {
+                    "description": "Only targets of these creature types are subjected to the rider (the\nWerewolf's Bite: \"If the target is a Humanoid\"); any type when empty",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CreatureType"
+                    }
+                },
                 "push": {
                     "description": "The hit pushes the target this far straight away from the attacker, past\nthe target's size and type limits (the Satyr's Hooves: \"If the target is a\nMedium or smaller creature, the satyr pushes the target up to 10 feet\nstraight away from itself\"); with a saving throw, only on a failure",
                     "anyOf": [
@@ -1071,19 +1100,19 @@
                 }
             ]
         },
-        "BarsApplierDefinition": {
-            "description": "What the effect's applier can't use while the effect lasts.",
+        "BarsDefinition": {
+            "description": "What a creature can't use while an effect lasts: the effect's applier\n(`bars_applier`) or the creature that has it (`bars`).",
             "type": "object",
             "properties": {
                 "actions": {
-                    "description": "Actions the applier can't take (the toad's Swallow, the rug's Smother)",
+                    "description": "Actions it can't take (the toad's Swallow, the rug's Smother)",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/ActionId"
                     }
                 },
                 "weapons": {
-                    "description": "Weapons the applier can't attack with (the Giant Toad's Bite)",
+                    "description": "Weapons it can't attack with (the Giant Toad's Bite)",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/ItemId"

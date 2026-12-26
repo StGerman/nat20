@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.wereboar_humanoid_form",
+    "kind": "buff",
+    "description": "The wereboar is in its true, humanoid form: it can't use its Gore and Tusk.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wereboar, Shape-Shift: \"The wereboar shape-shifts into a Medium boar-humanoid hybrid or a Small boar, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The block spawns in this form. What the block marks \"Boar or Hybrid Form Only\" is barred while it lasts. It lasts until another form's action ends it.",
+    "bars": {
+        "weapons": [
+            "nat20_core::item.wereboar_gore",
+            "nat20_core::item.wereboar_tusk"
+        ]
+    },
+    "lasts_until_ended": true
+}

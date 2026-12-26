@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.weretiger",
+    "name": "Weretiger",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger. Medium (the block reads Medium or Small). AC 12 is 10 + Dex 2. Bite +5 and 2d8 + 3 Piercing, Scratch +5 and 2d6 + 3 Slashing, from Strength and PB +2; Longbow +4 and 2d8 + 2 from Dexterity. Multiattack (two attacks, one of which may be the Bite) is effect.monster.weretiger_multiattack; the Bite's curse is effect.monster.weretiger_bite_curse. It starts in its true humanoid form (effect.monster.weretiger_humanoid_form); Shape-Shift (Bonus Action) is one action for each form. Perception is expertise, Stealth is proficiency. Prowl (Bonus Action) is action.monster.weretiger_prowl, without its Hide. Darkvision 60 ft. is effect.senses.darkvision_60.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 120,
+        "dice": "16d8 + 48"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.weretiger_bite",
+        "nat20_core::item.weretiger_scratch",
+        "nat20_core::item.weretiger_longbow"
+    ],
+    "actions": [
+        "nat20_core::action.monster.weretiger_humanoid_form",
+        "nat20_core::action.monster.weretiger_hybrid_form",
+        "nat20_core::action.monster.weretiger_tiger_form",
+        "nat20_core::action.monster.weretiger_prowl"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.weretiger_humanoid_form",
+        "nat20_core::effect.monster.weretiger_multiattack",
+        "nat20_core::effect.monster.weretiger_bite_curse",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,4 +1,4 @@
-use crate::components::effects::swallow::{BarsApplierDefinition, SwallowDefinition};
+use crate::components::effects::swallow::{BarsDefinition, SwallowDefinition};
 use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -333,7 +333,12 @@ pub struct EffectDefinition {
     /// What the effect's applier can't use while it lasts (the Giant Toad's Bite
     /// while it has a swallowed target, the rug's Smother while it smothers)
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub bars_applier: Option<BarsApplierDefinition>,
+    pub bars_applier: Option<BarsDefinition>,
+    /// What the creature itself can't use while the effect lasts: the attacks and
+    /// actions a form it shape-shifted into doesn't have (the Werewolf's "Bite
+    /// (Wolf or Hybrid Form Only)", barred in its humanoid form)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bars: Option<BarsDefinition>,
     /// While the effect lasts its applier takes half the damage dealt to it
     /// (round down) and this creature takes the same amount (the Animated Rug of
     /// Smothering: "the rug halves the damage it takes (round down), and the
@@ -471,6 +476,7 @@ impl From<EffectDefinition> for Effect {
         effect.held_die = definition.held_die;
         effect.swallow = definition.swallow;
         effect.bars_applier = definition.bars_applier;
+        effect.bars = definition.bars;
         effect.shares_applier_damage = definition.shares_applier_damage;
         effect.web = definition.web;
         effect.condition_immunities = definition.condition_immunities;

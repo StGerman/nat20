@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.monster.weretiger_multiattack",
+    "kind": "buff",
+    "description": "The weretiger makes two attacks, using Scratch or Longbow in any combination. It can replace one attack with a Bite attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger, Multiattack. Two attacks in all (total), at most one of them a Bite; a form bars the attacks it doesn't have.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.weretiger_scratch",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.weretiger_longbow",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.weretiger_bite",
+                "count": 1
+            }
+        ],
+        "total": 2
+    }
+}

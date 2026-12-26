@@ -53,6 +53,8 @@ BOX = [
     "Warrior Veteran", "Weasel", "Wight", "Winter Wolf", "Worg", "Zombie",
     # The Godmother's (nat20-table).
     "Cultist Fanatic",
+    # New trades' (nat20-table): the lycanthropes of tier 1; the Werebear is CR 5.
+    "Wereboar", "Wererat", "Weretiger", "Werewolf",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",
@@ -61,6 +63,11 @@ BOX = [
 # Held by decision, whatever the numbers say.
 # The Basilisk was held here with Petrified until Stas landed it (2026-12-18).
 HELD_BY_DECISION = {}
+
+# Blocks 5e-bits SRD 5.2 doesn't have, cross-checked once by hand against
+# another reading of the same document, Open5e's `srd-2024` (2026-12-26): every
+# number below agreed.
+CHECKED_ELSEWHERE = {"Wereboar", "Wererat", "Weretiger", "Werewolf"}
 
 ABILITIES = {
     "str": "strength", "dex": "dexterity", "con": "constitution",
@@ -105,7 +112,8 @@ def label(text, name):
 
 def distances(text, first_is_walk):
     """`30 ft., Swim 30 ft.` -> walk 30, {swim: 30} and the names that carry a
-    qualifier in parentheses (`Fly 30 ft. (hover)`)."""
+    qualifier in parentheses (`Fly 30 ft. (hover)`). A walking speed of one form
+    (`40 ft. (wolf form only)`) goes by the form's name: {wolf_form: 40}."""
     walk, other, qualified = None, {}, []
     for index, part in enumerate(p.strip() for p in text.split(",")):
         found = re.fullmatch(r"(?:([A-Za-z ]+?) )?(\d+) ft\.(?: \((.*)\))?", part)
@@ -114,6 +122,8 @@ def distances(text, first_is_walk):
         name, feet, note = found.groups()
         if index == 0 and first_is_walk and name is None:
             walk = int(feet)
+        elif name is None and note and note.endswith(" form only"):
+            other[snake(note.removesuffix(" only"))] = int(feet)
         elif name is None:
             raise Unparsed(f"unnamed distance {part!r}")
         else:
@@ -150,6 +160,8 @@ DAMAGE = re.compile(r"(?:(plus|or) )?(\d+)(?: \(([^)]+)\))? (\w+) damage")
 def attacks_and_dcs(bodies):
     attacks, saves, escapes, checks, spell_dcs = [], [], [], [], []
     for name, body in bodies:
+        # The Wereboar's page sets the first words outside the italics
+        body = body.replace("Melee or _Ranged Attack Roll:_", "_Melee or Ranged Attack Roll:_")
         dcs_found = 0
         for found in re.finditer(r"_(Melee|Ranged|Melee or Ranged) Attack Roll:_ ([+−-]\d+)", body):
             hit = re.search(r"_Hit:_ (.*?)(?:\.(?: |$)|\n)", body[found.end():], re.S)
@@ -465,7 +477,7 @@ def main():
             disagreements = cross_check(seed, bits[name])
             if disagreements:
                 reasons.append("export and 5e-bits disagree on " + "; ".join(disagreements) + "; awaits a read of the official page")
-        else:
+        elif name not in CHECKED_ELSEWHERE:
             reasons.append("not in 5e-bits SRD 5.2, so not cross-checked; awaits a read of the official page")
         if reasons:
             seed["held"] = "; ".join(reasons)

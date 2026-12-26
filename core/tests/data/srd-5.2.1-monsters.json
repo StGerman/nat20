@@ -9565,6 +9565,442 @@
             "spell_save_dcs": []
         },
         {
+            "id": "wereboar",
+            "name": "Wereboar",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "4",
+            "experience": 1100,
+            "proficiency_bonus": 2,
+            "armor_class": 15,
+            "initiative": 2,
+            "hit_points": 97,
+            "hit_dice": "15d8 + 30",
+            "speed_ft": 30,
+            "other_speeds": {
+                "boar_form": 40
+            },
+            "abilities": {
+                "strength": 17,
+                "dexterity": 10,
+                "constitution": 15,
+                "intelligence": 10,
+                "wisdom": 11,
+                "charisma": 8
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 2
+            },
+            "passive_perception": 12,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Javelins (6)"
+            ],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Gore",
+                "Javelin",
+                "Tusk"
+            ],
+            "bonus_actions": [
+                "Shape-Shift"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Gore": "Boar or Hybrid Form Only",
+                "Javelin": "Humanoid or Hybrid Form Only",
+                "Tusk": "Boar or Hybrid Form Only"
+            },
+            "attacks": [
+                {
+                    "entry": "Gore",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Javelin",
+                    "kind": "melee_or_ranged",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "3d6 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Tusk",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d6 + 3",
+                            "type": "piercing"
+                        }
+                    ],
+                    "extra_damage": [
+                        {
+                            "dice": "2d6",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Gore",
+                    "ability": "constitution",
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "wererat",
+            "name": "Wererat",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 60,
+            "hit_dice": "11d8 + 11",
+            "speed_ft": 30,
+            "other_speeds": {
+                "climb": 30
+            },
+            "abilities": {
+                "strength": 10,
+                "dexterity": 16,
+                "constitution": 12,
+                "intelligence": 11,
+                "wisdom": 10,
+                "charisma": 8
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 4,
+                "stealth": 5
+            },
+            "passive_perception": 14,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Hand Crossbow"
+            ],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Scratch",
+                "Hand Crossbow"
+            ],
+            "bonus_actions": [
+                "Shape-Shift"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Bite": "Rat or Hybrid Form Only",
+                "Hand Crossbow": "Humanoid or Hybrid Form Only"
+            },
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d4 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Scratch",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 3",
+                            "type": "slashing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Hand Crossbow",
+                    "kind": "ranged",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Bite",
+                    "ability": "constitution",
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "weretiger",
+            "name": "Weretiger",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "4",
+            "experience": 1100,
+            "proficiency_bonus": 2,
+            "armor_class": 12,
+            "initiative": 2,
+            "hit_points": 120,
+            "hit_dice": "16d8 + 48",
+            "speed_ft": 30,
+            "other_speeds": {
+                "tiger_form": 40
+            },
+            "abilities": {
+                "strength": 17,
+                "dexterity": 15,
+                "constitution": 16,
+                "intelligence": 10,
+                "wisdom": 13,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 5,
+                "stealth": 4
+            },
+            "passive_perception": 15,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Longbow"
+            ],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Scratch",
+                "Longbow"
+            ],
+            "bonus_actions": [
+                "Prowl",
+                "Shape-Shift"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Bite": "Tiger or Hybrid Form Only",
+                "Longbow": "Humanoid or Hybrid Form Only",
+                "Prowl": "Tiger or Hybrid Form Only"
+            },
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Scratch",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d6 + 3",
+                            "type": "slashing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Longbow",
+                    "kind": "ranged",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 2",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Bite",
+                    "ability": "constitution",
+                    "dc": 13,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "werewolf",
+            "name": "Werewolf",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "3",
+            "experience": 700,
+            "proficiency_bonus": 2,
+            "armor_class": 15,
+            "initiative": 4,
+            "hit_points": 71,
+            "hit_dice": "11d8 + 22",
+            "speed_ft": 30,
+            "other_speeds": {
+                "wolf_form": 40
+            },
+            "abilities": {
+                "strength": 16,
+                "dexterity": 14,
+                "constitution": 14,
+                "intelligence": 10,
+                "wisdom": 11,
+                "charisma": 10
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 4,
+                "stealth": 4
+            },
+            "passive_perception": 14,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Longbow"
+            ],
+            "traits": [
+                "Pack Tactics"
+            ],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Scratch",
+                "Longbow"
+            ],
+            "bonus_actions": [
+                "Shape-Shift"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Bite": "Wolf or Hybrid Form Only",
+                "Longbow": "Humanoid or Hybrid Form Only"
+            },
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 3",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Scratch",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d6 + 3",
+                            "type": "slashing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Longbow",
+                    "kind": "ranged",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 2",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Bite",
+                    "ability": "constitution",
+                    "dc": 12,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "wight",
             "name": "Wight",
             "size": [

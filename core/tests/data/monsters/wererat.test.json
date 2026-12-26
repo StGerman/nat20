@@ -1,0 +1,14 @@
+{
+    "source": "wererat",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.wererat_multiattack",
+        "Bite": "nat20_core::item.wererat_bite",
+        "Scratch": "nat20_core::item.wererat_scratch",
+        "Hand Crossbow": "nat20_core::item.hand_crossbow",
+        "Shape-Shift": "nat20_core::action.monster.wererat_hybrid_form",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Climb Speed": "walls"
+    }
+}

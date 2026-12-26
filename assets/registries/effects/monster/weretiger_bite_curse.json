@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::effect.monster.weretiger_bite_curse",
+    "kind": "buff",
+    "description": "A Humanoid the Bite hits makes a DC 13 Constitution saving throw. Failure: it is cursed. Success: it is immune to this weretiger's curse for 24 hours.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger, Bite: \"If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 13. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Weretiger under the GM's control and has 10 Hit Points. Success: The target is immune to this weretiger's curse for 24 hours.\" What the curse does, on the creature's own sheet, is effect.monster.lycanthropy (nat20-table decision 0157); a creature cursed already makes no save.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.weretiger_bite",
+        "only_creature_types": [
+            "humanoid"
+        ],
+        "saving_throw": "constitution",
+        "dc": 13,
+        "effect": "nat20_core::effect.monster.lycanthropy",
+        "lifetime": "permanent",
+        "on_success": {
+            "effect": "nat20_core::effect.monster.lycanthropy_immunity",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "24 hours"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "_comment": "Natural weapon: the Weretiger's Bite (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 2d8 + 3 Piercing from Strength 17 and PB +2; tiger or hybrid form only (effect.monster.weretiger_humanoid_form bars it), and effect.monster.weretiger_bite_curse lays the curse. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.weretiger_bite",
+        "name": "Bite",
+        "description": "The weretiger's fangs.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "2d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::action.monster.weretiger_prowl",
+    "description": "The weretiger moves up to its Speed without provoking Opportunity Attacks. At the end of this movement, the weretiger can take the Hide action.",
+    "summary": "The weretiger slips away: extra movement equal to its Speed this turn, and none of its movement provokes opportunity attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger, Prowl (Tiger or Hybrid Form Only), a Bonus Action; the humanoid form bars it. The movement is core's Dash and Disengage effects, so what is left of the turn's own movement provokes nothing either. The Hide at its end is out of scope.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.disengage",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.dash",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "source": "werewolf",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.werewolf_multiattack",
+        "Bite": "nat20_core::item.werewolf_bite",
+        "Scratch": "nat20_core::item.werewolf_scratch",
+        "Longbow": "nat20_core::item.werewolf_longbow",
+        "Shape-Shift": "nat20_core::action.monster.werewolf_hybrid_form",
+        "Wolf Form Speed": "nat20_core::action.monster.werewolf_wolf_form",
+        "Pack Tactics": "nat20_core::effect.monster.pack_tactics",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {}
+}

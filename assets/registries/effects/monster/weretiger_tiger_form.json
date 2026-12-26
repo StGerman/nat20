@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.weretiger_tiger_form",
+    "kind": "buff",
+    "description": "The weretiger is a tiger: it can't use its Longbow, and its Speed is 40 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Weretiger, Shape-Shift: \"The weretiger shape-shifts into a Large tiger-humanoid hybrid or a Large tiger, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The Longbow is \"Humanoid or Hybrid Form Only\"; the Speed of 40 ft. is \"tiger form only\", 10 more than its own. It can't speak in this form: the narration's.",
+    "bars": {
+        "weapons": [
+            "nat20_core::item.weretiger_longbow"
+        ]
+    },
+    "size": "large",
+    "modifiers": [
+        {
+            "speed": "10 ft"
+        }
+    ],
+    "lasts_until_ended": true
+}

@@ -1,0 +1,23 @@
+{
+    "_comment": "Natural weapon: the Weretiger's Scratch (SRD 5.2.1, CC-BY-4.0), +5, reach 5 ft., 2d6 + 3 Slashing from Strength 17 and PB +2. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.weretiger_scratch",
+        "name": "Scratch",
+        "description": "The weretiger's claws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "2d6",
+            "slashing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

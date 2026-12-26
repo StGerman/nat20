@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.monster.wereboar_multiattack",
+    "kind": "buff",
+    "description": "The wereboar makes two attacks, using Javelin or Tusk in any combination. It can replace one attack with a Gore attack.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wereboar, Multiattack. Two attacks in all (total), at most one of them a Gore; a form bars the attacks it doesn't have.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.wereboar_tusk",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.wereboar_javelin",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.wereboar_gore",
+                "count": 1
+            }
+        ],
+        "total": 2
+    }
+}

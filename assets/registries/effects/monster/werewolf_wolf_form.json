@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.monster.werewolf_wolf_form",
+    "kind": "buff",
+    "description": "The werewolf is a wolf: it can't use its Longbow, and its Speed is 40 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Werewolf, Shape-Shift: \"The werewolf shape-shifts into a Large wolf-humanoid hybrid or a Medium wolf, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form.\" The Longbow is \"Humanoid or Hybrid Form Only\"; the Speed of 40 ft. is \"wolf form only\", 10 more than its own. It can't speak in this form: the narration's.",
+    "bars": {
+        "weapons": [
+            "nat20_core::item.werewolf_longbow"
+        ]
+    },
+    "modifiers": [
+        {
+            "speed": "10 ft"
+        }
+    ],
+    "lasts_until_ended": true
+}

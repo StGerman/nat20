@@ -1,0 +1,14 @@
+{
+    "source": "wereboar",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.wereboar_multiattack",
+        "Gore": "nat20_core::item.wereboar_gore",
+        "Tusk": "nat20_core::item.wereboar_tusk",
+        "Javelin": "nat20_core::item.wereboar_javelin",
+        "Shape-Shift": "nat20_core::action.monster.wereboar_hybrid_form",
+        "Boar Form Speed": "nat20_core::action.monster.wereboar_boar_form"
+    },
+    "dropped": {
+        "Javelin / Opportunity Attack": "none"
+    }
+}

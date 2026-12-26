@@ -14,8 +14,10 @@
 //!   The swallowed creature stays where it was swallowed (core does not move a
 //!   held creature with its holder), and on the swallower's death it leaves at
 //!   once, its 5 feet of movement not spent.
-//! - [`BarsApplierDefinition`]: "it can't use Bite while it has a swallowed
-//!   target"; "While grappling the target, the rug can't take this action".
+//! - [`BarsDefinition`]: "it can't use Bite while it has a swallowed target";
+//!   "While grappling the target, the rug can't take this action". The same bars
+//!   on an effect's own creature are a form it shape-shifted into: "Bite (Wolf or
+//!   Hybrid Form Only)" is barred in the humanoid form (the Werewolf).
 //! - `shares_applier_damage`: "the rug halves the damage it takes (round down),
 //!   and the target takes the same amount of damage".
 
@@ -62,13 +64,14 @@ pub struct SwallowDefinition {
     pub disgorges_with: Option<EffectId>,
 }
 
-/// What the effect's applier can't use while the effect lasts.
+/// What a creature can't use while an effect lasts: the effect's applier
+/// (`bars_applier`) or the creature that has it (`bars`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
-pub struct BarsApplierDefinition {
-    /// Weapons the applier can't attack with (the Giant Toad's Bite)
+pub struct BarsDefinition {
+    /// Weapons it can't attack with (the Giant Toad's Bite)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub weapons: Vec<ItemId>,
-    /// Actions the applier can't take (the toad's Swallow, the rug's Smother)
+    /// Actions it can't take (the toad's Swallow, the rug's Smother)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub actions: Vec<ActionId>,
 }
@@ -107,8 +110,8 @@ fn swallower(world: &World, entity: Entity) -> Option<Entity> {
         .and_then(|instance| instance.applier(world))
 }
 
-/// Why `actor` can't take this action: an effect it laid bars the action or the
-/// weapon in the action's slot while it lasts.
+/// Why `actor` can't take this action: an effect it laid, or one of its own (a
+/// form), bars the action or the weapon in the action's slot while it lasts.
 pub fn barred(
     engine_state: &EngineState,
     actor: Entity,
@@ -121,17 +124,17 @@ pub fn barred(
             .item_in_slot(&slot)
             .cloned()
     });
-    for (_, manager) in world.query::<(Entity, &EffectManager)>().iter() {
+    let holds = |bars: &BarsDefinition| {
+        bars.actions.contains(action_id)
+            || weapon.as_ref().is_some_and(|w| bars.weapons.contains(w))
+    };
+    for (creature, manager) in world.query::<(Entity, &EffectManager)>().iter() {
         for instance in manager.values() {
-            let Some(bars) = &instance.effect().bars_applier else {
-                continue;
-            };
-            if instance.applier(world) != Some(actor) {
-                continue;
-            }
-            if bars.actions.contains(action_id)
-                || weapon.as_ref().is_some_and(|w| bars.weapons.contains(w))
-            {
+            let effect = instance.effect();
+            let own = creature == actor && effect.bars.as_ref().is_some_and(holds);
+            let laid = effect.bars_applier.as_ref().is_some_and(holds)
+                && instance.applier(world) == Some(actor);
+            if own || laid {
                 return Some(format!("{} bars it", instance.effect_id));
             }
         }
