@@ -1,6 +1,6 @@
 {
     "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Equipment chapter (a5e_srd_5.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
-    "_comment": "Names, costs and weights only, read from the chapter's tables by hand for nat20-table DAT-12's batch A (ITM-16). `id` is core's item. Spellbook is in the batch but SRD 5.2.1 has it too, so it is core's SRD item.spellbook and no row here.",
+    "_comment": "Names, costs and weights only, read from the chapter's tables by hand for nat20-table DAT-12's batch A (ITM-16). `id` is core's item. Spellbook is in the batch but SRD 5.2.1 has it too, so it is core's SRD item.spellbook and no row here. `held` names the box or the missing rule a row waits on: it has no item file yet (nat20-table DAT-13). Barding costs four times the armour it is cut from and weighs twice as much. The black powder charge is not taken: it is for firearms.",
     "gear": [
         {
             "name": "Adderwort roots",
@@ -469,7 +469,70 @@
             "table": "Miscellaneous Adventuring Gear",
             "cost": "120 GP",
             "weight": "0 lb",
-            "id": "unstable_arcanum"
+            "id": "unstable_arcanum",
+            "held": "a blast at the start of the next turn"
+        },
+        {
+            "name": "Medicinal salve (3 uses)",
+            "table": "Medicinals",
+            "cost": "75 GP",
+            "weight": "8 oz",
+            "id": "medicinal_salve",
+            "held": "a Short Rest's extra Hit Die"
+        },
+        {
+            "name": "Ether (flask)",
+            "table": "Poisons",
+            "cost": "20 GP",
+            "weight": "1 lb",
+            "id": "ether",
+            "held": "an attack while grappling"
+        },
+        {
+            "name": "Smoke bomb",
+            "table": "Miscellaneous Adventuring Gear",
+            "cost": "50 GP",
+            "weight": "3 lb",
+            "id": "smoke_bomb",
+            "held": "Wings (zones)"
+        },
+        {
+            "name": "Explosive arrows (4)",
+            "table": "Ammunition",
+            "cost": "80 GP",
+            "weight": "8 oz",
+            "id": "explosive_arrows",
+            "held": "counted ammunition"
+        },
+        {
+            "name": "Flaming arrows (4)",
+            "table": "Ammunition",
+            "cost": "60 GP",
+            "weight": "8 oz",
+            "id": "flaming_arrows",
+            "held": "counted ammunition"
+        },
+        {
+            "name": "Punching arrows (4)",
+            "table": "Ammunition",
+            "cost": "100 GP",
+            "weight": "1 lb",
+            "id": "punching_arrows",
+            "held": "counted ammunition"
+        },
+        {
+            "name": "Barding",
+            "table": "Mount Gear",
+            "id": "barding",
+            "held": "mounts"
+        },
+        {
+            "name": "Saddle",
+            "table": "Mount Gear",
+            "cost": "10 GP",
+            "weight": "25 lb",
+            "id": "saddle",
+            "held": "mounts"
         }
     ]
 }

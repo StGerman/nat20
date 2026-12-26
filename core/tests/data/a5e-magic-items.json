@@ -1,6 +1,6 @@
 {
     "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Enchanted Items chapter (a5e_srd_18_enchanted_items.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
-    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17, on core's rules), batch C (ITM-18, narrated: `batch` \"C\") and batch D (ITM-19, casting core's newer spells). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's.",
+    "_comment": "Names, rarity, attunement and cost only, read from the chapter by hand for nat20-table DAT-12's batch B (ITM-17, on core's rules), batch C (ITM-18, narrated: `batch` \"C\") and batch D (ITM-19, casting core's newer spells). `id` is core's item, in `assets/registries/items/a5e/`; a family row (Cantrip Wand) names the prefix its members share. A cost given per item (Luminescent Gum, the Ivory Knights) is that one item's. `held` names the box or the missing rule a row waits on: it has no item file yet (nat20-table DAT-13).",
     "items": [
         {
             "name": "Amulet of the Pleasing Bouquet",
@@ -538,7 +538,8 @@
             "id": "perfume_vile",
             "rarity": "uncommon",
             "attunement": false,
-            "cost": "120 GP"
+            "cost": "120 GP",
+            "held": "Wings (zones)"
         },
         {
             "name": "Plague Doctor's Mask",
@@ -826,6 +827,198 @@
             "attunement": false,
             "cost": "45 GP",
             "batch": "C"
+        },
+        {
+            "name": "Aerodite the Autumn Queen's True Name",
+            "id": "aerodite_the_autumn_queens_true_name",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "120 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Air Charm",
+            "id": "air_charm",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "Wings (flight)"
+        },
+        {
+            "name": "Alliance Rings",
+            "id": "alliance_rings",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "125 GP",
+            "held": "damage taken for another"
+        },
+        {
+            "name": "Amber Wings",
+            "id": "amber_wings",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "115 GP",
+            "held": "Wings (flight)"
+        },
+        {
+            "name": "Archaic Creed",
+            "id": "archaic_creed",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "60 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Badge of Seasons",
+            "id": "badge_of_seasons",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "held": "pact weapon"
+        },
+        {
+            "name": "Blackbird Pie",
+            "id": "blackbird_pie",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "held": "Wings (zones)"
+        },
+        {
+            "name": "Box of Party Tricks",
+            "id": "box_of_party_tricks",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "random table"
+        },
+        {
+            "name": "Cage of Folly",
+            "id": "cage_of_folly",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "75 GP",
+            "held": "weekly recharge"
+        },
+        {
+            "name": "Confidante's Journal",
+            "id": "confidantes_journal",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "145 GP",
+            "held": "Heroic Inspiration"
+        },
+        {
+            "name": "Culdarath the Ninth Ring's True Name",
+            "id": "culdarath_the_ninth_rings_true_name",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "70 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Death's Essence Pendant",
+            "id": "deaths_essence_pendant",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Earth Charm",
+            "id": "earth_charm",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "Wings (flight)"
+        },
+        {
+            "name": "Faerie Love Letter",
+            "id": "faerie_love_letter",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Hungry Quasit",
+            "id": "hungry_quasit",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "75 GP",
+            "held": "stored temporary Hit Points"
+        },
+        {
+            "name": "Instrument of Irresistible Symphonies",
+            "id": "instrument_of_irresistible_symphonies",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "weekly recharge"
+        },
+        {
+            "name": "Message Whistle",
+            "id": "message_whistle",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "95 GP",
+            "held": "weekly recharge"
+        },
+        {
+            "name": "Midnight Pearls",
+            "id": "midnight_pearls",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "95 GP",
+            "held": "Wings (zones)"
+        },
+        {
+            "name": "Perdita Ravenwing's True Name",
+            "id": "perdita_ravenwings_true_name",
+            "rarity": "common",
+            "attunement": true,
+            "cost": "90 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Pumpkin Bomb",
+            "id": "pumpkin_bomb",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "570 GP",
+            "held": "Wings (zones)"
+        },
+        {
+            "name": "Seven-Sided Coin",
+            "id": "seven_sided_coin",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "150 GP",
+            "held": "random table"
+        },
+        {
+            "name": "Sinner's Ashes",
+            "id": "sinners_ashes",
+            "rarity": "common",
+            "attunement": false,
+            "cost": "35 GP",
+            "held": "Wings (zones)"
+        },
+        {
+            "name": "That Which Spies From Infinity's True Name",
+            "id": "that_which_spies_from_infinitys_true_name",
+            "rarity": "uncommon",
+            "attunement": true,
+            "cost": "150 GP",
+            "held": "Summons"
+        },
+        {
+            "name": "Water Charm",
+            "id": "water_charm",
+            "rarity": "uncommon",
+            "attunement": false,
+            "cost": "500 GP",
+            "held": "Water"
         }
     ]
 }
