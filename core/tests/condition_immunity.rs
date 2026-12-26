@@ -11,15 +11,20 @@ use std::{fs, path::Path};
 
 use nat20_core::{
     components::{
+        actions::action::ActionConditionResolution,
         d20::{D20CheckKind, D20CheckOutcome},
         damage::AttackSource,
-        effects::condition_immunity::ConditionImmunities,
+        effects::{
+            condition_immunity::ConditionImmunities,
+            effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
+        },
         health::hit_points::HitPoints,
         id::{EffectId, MonsterId},
         items::equipment::weapon::WeaponKind,
         modifier::ModifierSource,
         time::TimeMode,
     },
+    engine::event::EventKind,
     registry::registry::{RegistrySet, registry_root},
     systems,
     test_utils::{fixtures, scenario::Scenario},
@@ -86,6 +91,83 @@ fn add_directly(scenario: &mut Scenario, handle: &str, effect: &str) {
         &ModifierSource::Custom("test".to_string()),
         None,
     );
+}
+
+/// The Wolf lays `effect` on the Fighter
+fn lay(scenario: &mut Scenario, effect: &str) {
+    let (wolf, fighter) = (scenario.entity("wolf"), scenario.entity("fighter"));
+    systems::effects::add_effect_template(
+        &mut scenario.engine_state,
+        wolf,
+        fighter,
+        ModifierSource::Custom("test".to_string()),
+        &EffectInstanceTemplate {
+            effect_id: EffectId::from(effect),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+}
+
+/// The conditions the log says the Fighter's immunity kept off when the Wolf laid them, in order
+fn kept_off(scenario: &Scenario) -> Vec<String> {
+    let mut events: Vec<_> = scenario
+        .event_filter()
+        .filter()
+        .into_iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::ConditionImmune {
+                entity,
+                condition,
+                by,
+            } => {
+                assert_eq!(by.id(), scenario.entity("wolf"));
+                assert_eq!(entity.id(), scenario.entity("fighter"));
+                Some(condition.id().to_string())
+            }
+            _ => None,
+        })
+        .collect();
+    events.reverse();
+    events
+}
+
+#[test]
+fn the_log_says_what_an_immunity_kept_off_and_who_tried() {
+    let mut scenario = scenario();
+    make_immune(&mut scenario, "fighter", &["prone"]);
+    bite(&mut scenario);
+    assert_eq!(kept_off(&scenario), [PRONE]);
+}
+
+#[test]
+fn the_log_names_the_condition_a_spell_brings_and_not_what_that_brings_with_it() {
+    let hold_person = "effect.spell.hold_person";
+    let mut paralyzed = scenario();
+    make_immune(&mut paralyzed, "fighter", &["paralyzed"]);
+    lay(&mut paralyzed, hold_person);
+    assert_eq!(
+        kept_off(&paralyzed),
+        ["effect.condition.paralyzed".to_string()]
+    );
+
+    let mut incapacitated = scenario();
+    make_immune(&mut incapacitated, "fighter", &["incapacitated"]);
+    lay(&mut incapacitated, hold_person);
+    assert!(kept_off(&incapacitated).is_empty());
+}
+
+#[test]
+fn the_log_is_silent_when_nothing_was_kept_off_or_nobody_else_tried() {
+    let mut scenario = scenario();
+    make_immune(&mut scenario, "fighter", &["poisoned"]);
+    bite(&mut scenario);
+    // A creature's own effect on itself is no attempt
+    add_directly(&mut scenario, "fighter", POISONED);
+    assert!(kept_off(&scenario).is_empty());
 }
 
 #[test]

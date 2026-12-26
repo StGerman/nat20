@@ -7,6 +7,7 @@ use nat20_core::{
         ability::{Ability, AbilityScore, AbilityScoreMap},
         d20::{AdvantageAware, D20CheckKind, D20CheckOutcome, RollMode},
         damage::AttackSource,
+        effects::condition_immunity::ConditionImmunities,
         id::{ActionId, ItemId, ResourceId},
         items::{
             equipment::{
@@ -19,6 +20,7 @@ use nat20_core::{
         saving_throw::SavingThrowKind,
         time::TimeMode,
     },
+    engine::event::EventKind,
     registry::registry::ItemsRegistry,
     systems::{self, time::RestKind},
     test_utils::scenario::Scenario,
@@ -246,6 +248,33 @@ fn topple_knocks_a_target_that_fails_its_constitution_save_prone() {
     scenario
         .probe("ogre")
         .assert_no_effect("effect.condition.prone");
+}
+
+#[test]
+fn topple_on_a_creature_immune_to_prone_is_in_the_log() {
+    let mut scenario = hero_with("hero.fighter", 1, "item.quarterstaff");
+    let ogre = scenario.entity("ogre");
+    scenario
+        .engine_state
+        .world
+        .insert_one(
+            ogre,
+            ConditionImmunities(vec!["prone".to_string()].into_iter().collect()),
+        )
+        .unwrap();
+    scenario.probe("ogre").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Constitution)),
+        D20CheckOutcome::Failure,
+    );
+    hit(&mut scenario, D20CheckOutcome::Success);
+    scenario
+        .probe("ogre")
+        .assert_no_effect("effect.condition.prone");
+    let logged = scenario.event_filter().filter().into_iter().any(|event| {
+        matches!(&event.kind, EventKind::ConditionImmune { entity, condition, .. }
+            if entity.id() == ogre && *condition == "effect.condition.prone".into())
+    });
+    assert!(logged);
 }
 
 #[test]
