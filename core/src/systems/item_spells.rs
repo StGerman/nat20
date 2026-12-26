@@ -8,6 +8,9 @@
 //!   carried or worn item.
 //! - The spell is cast at the level the item states, spends no spell slot and
 //!   needs no components, and spends the item's charges the item states (Cs1).
+//! - A spell the item casts once a day ([`ItemSpell::once_a_day`]) is not offered
+//!   again until the next dawn (`systems::charges::regain_at_dawn`); the count
+//!   goes with the item id, as charges do (Ch1).
 //! - Its save DC and attack bonus are the item's when the item states them, else
 //!   the user's: the spellcasting ability modifier of the user's best casting
 //!   class, or +0 without one, plus the Proficiency Bonus (Cs1).
@@ -87,6 +90,14 @@ pub fn charges_spent(
                 .map(|item| (item.clone(), charges))
         }),
     }
+}
+
+/// The item and the spell of an action's cast that the item casts once a day
+/// (the Helm of Telepathy)
+pub fn cast_once_a_day(context: &ActionContext) -> Option<(ItemId, SpellId)> {
+    cast_of(context)
+        .filter(|(_, entry)| entry.once_a_day)
+        .map(|(item, entry)| (item, entry.spell))
 }
 
 /// The item an action's cast uses up (a Spell Scroll)

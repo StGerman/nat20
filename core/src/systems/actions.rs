@@ -224,6 +224,11 @@ pub enum ActionUsabilityError {
         item: crate::components::id::ItemId,
         left: u32,
     },
+    /// The item casts the spell once a day, and has cast it since the last dawn
+    SpellCastToday {
+        item: crate::components::id::ItemId,
+        spell: crate::components::id::SpellId,
+    },
 }
 
 // TODO: Not sure if this is the best way to handle skipping checks. All the call
@@ -398,6 +403,15 @@ fn items_usable(
             left: systems::charges::left(engine_state, &item).unwrap_or(0),
             item,
         });
+    }
+
+    if let Some((item, spell)) = systems::item_spells::cast_once_a_day(action_context)
+        && engine_state
+            .item_charges
+            .cast_today(&item)
+            .any(|cast| *cast == spell)
+    {
+        return Err(ActionUsabilityError::SpellCastToday { item, spell });
     }
 
     if let Some(item) = action_context.carried_item()
@@ -733,6 +747,9 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
         systems::item_spells::charges_spent(&action_data.context, action.item_charges)
     {
         systems::charges::spend(engine_state, action_data.actor.id(), &item, cost);
+    }
+    if let Some((item, spell)) = systems::item_spells::cast_once_a_day(&action_data.context) {
+        engine_state.item_charges.cast(&item, &spell);
     }
     // An action that destroys its item (the A5E Bubble Wand's snap)
     if action.destroys_item

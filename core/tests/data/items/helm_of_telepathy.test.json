@@ -1,0 +1,10 @@
+{
+    "source": "Helm of Telepathy",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.helm_of_telepathy: kind `headwear`, attunement, rarity uncommon",
+        "While wearing this helm, you have telepathy with a range of 30 feet": "told: the item's description; core has no speech",
+        "you can cast Detect Thoughts or Suggestion (save DC 13) from the helm": "`spells`: nat20_core::spell.detect_thoughts and nat20_core::spell.suggestion at level 2 with `save_dc` 13, offered only while it is worn",
+        "Once either spell is cast from the helm, that spell can't be cast from it again until the next dawn": "`once_a_day` on each of the two, kept by item id and spell (`ItemCharges::cast_today`), cleared by `systems::charges::regain_at_dawn`"
+    },
+    "dropped": {}
+}

@@ -7,7 +7,11 @@
 //! Two copies of one item share their count (nat20-table's decision 0154,
 //! option C; instances wait for v2).
 
-use std::{collections::BTreeMap, fmt, str::FromStr};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt,
+    str::FromStr,
+};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -15,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         dice::{DiceSet, DiceSetResult},
-        id::ItemId,
+        id::{ItemId, SpellId},
     },
     registry::serialize::schema::impl_string_schema,
 };
@@ -126,10 +130,14 @@ impl_string_schema!(
     "examples": ["all", "1", "1d3", "1d6 + 1"]
 );
 
-/// The charges spent of each item id, for the whole game
+/// The charges spent of each item id, and the once a day spells cast from it
+/// since the last dawn, for the whole game
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ItemCharges {
     spent: BTreeMap<ItemId, u32>,
+    /// `ItemSpell::once_a_day`
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    cast: BTreeMap<ItemId, BTreeSet<SpellId>>,
 }
 
 impl ItemCharges {
@@ -137,9 +145,35 @@ impl ItemCharges {
         self.spent.get(item).copied().unwrap_or(0)
     }
 
-    /// The item ids with charges spent, in a fixed order
+    /// The once a day spells cast from the item since the last dawn, in a fixed
+    /// order
+    pub fn cast_today(&self, item: &ItemId) -> impl Iterator<Item = &SpellId> {
+        self.cast.get(item).into_iter().flatten()
+    }
+
+    /// The item ids with charges spent or a once a day spell cast, in a fixed
+    /// order
     pub fn spent_items(&self) -> Vec<ItemId> {
-        self.spent.keys().cloned().collect()
+        let items: BTreeSet<&ItemId> = self.spent.keys().chain(self.cast.keys()).collect();
+        items.into_iter().cloned().collect()
+    }
+
+    pub(crate) fn cast(&mut self, item: &ItemId, spell: &SpellId) {
+        self.cast
+            .entry(item.clone())
+            .or_default()
+            .insert(spell.clone());
+    }
+
+    /// Every once a day spell can be cast again
+    pub(crate) fn regain_spells(&mut self) {
+        self.cast.clear();
+    }
+
+    /// The item is as new: no charge spent and no spell cast
+    pub(crate) fn start_afresh(&mut self, item: &ItemId) {
+        self.spent.remove(item);
+        self.cast.remove(item);
     }
 
     pub(crate) fn spend(&mut self, item: &ItemId, amount: u32) {

@@ -592,6 +592,10 @@
                     "maximum": 255,
                     "minimum": 0
                 },
+                "once_a_day": {
+                    "description": "Once cast from the item, the spell can't be cast from it again until the\nnext dawn, whatever else the item still casts (the Helm of Telepathy)",
+                    "type": "boolean"
+                },
                 "save_dc": {
                     "description": "The spell save DC the item states (\"save DC 13\"), else the user's",
                     "type": [

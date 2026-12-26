@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Helm of Telepathy. Wondrous Item, Uncommon (Requires Attunement). Worn (`headwear`). Its telepathy, 30 feet, is told. Each spell is cast from it once until the next dawn (`once_a_day`), apart from the other. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.helm_of_telepathy",
+        "name": "Helm of Telepathy",
+        "description": "While you wear this helm you can speak into the mind of a creature within 30 feet of you. Once a day each, it casts Detect Thoughts and Suggestion (save DC 13).",
+        "weight": "3 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "spells": [
+            {
+                "spell": "nat20_core::spell.detect_thoughts",
+                "level": 2,
+                "once_a_day": true,
+                "save_dc": 13
+            },
+            {
+                "spell": "nat20_core::spell.suggestion",
+                "level": 2,
+                "once_a_day": true,
+                "save_dc": 13
+            }
+        ]
+    },
+    "kind": "headwear",
+    "effects": []
+}
