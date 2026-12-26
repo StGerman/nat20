@@ -30,6 +30,9 @@
         16,
         19
     ],
+    "changeable_choices": [
+        "choice.sorcerer.metamagic"
+    ],
     "skill_proficiencies": [
         "arcana",
         "deception",

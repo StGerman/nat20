@@ -90,11 +90,19 @@ mod tests {
                 "nat20_core",
                 "class.fighter",
             ))),
+            LevelUpDecision::ReplaceFeat {
+                choice: "choice.fighting_style".to_string(),
+                feat: None,
+            },
             // Level 3
             LevelUpDecision::single_choice(ChoiceItem::Class(ClassId::new(
                 "nat20_core",
                 "class.fighter",
             ))),
+            LevelUpDecision::ReplaceFeat {
+                choice: "choice.fighting_style".to_string(),
+                feat: None,
+            },
             LevelUpDecision::single_choice(ChoiceItem::Subclass(SubclassId::new(
                 "nat20_core",
                 "subclass.fighter.champion",

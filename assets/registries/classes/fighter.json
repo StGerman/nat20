@@ -30,6 +30,9 @@
         14,
         16
     ],
+    "changeable_choices": [
+        "choice.fighting_style"
+    ],
     "skill_proficiencies": [
         "acrobatics",
         "animal_handling",

@@ -149,6 +149,35 @@ pub mod creatures {
             )
         }
 
+        /// `template` with `choice` kept as it is at every level of its class after the
+        /// `first`, for a class that asks each time whether to change it
+        fn keeping(
+            choice: &str,
+            first: usize,
+            mut template: CharacterTemplate,
+        ) -> CharacterTemplate {
+            let mut level = 0;
+            template.level_up_decisions = template
+                .level_up_decisions
+                .into_iter()
+                .flat_map(|decision| {
+                    let gains_a_level = matches!(
+                        &decision,
+                        LevelUpDecision::Choice { selected, .. }
+                            if matches!(selected[..], [ChoiceItem::Class(_)])
+                    );
+                    level += usize::from(gains_a_level);
+                    let kept =
+                        (gains_a_level && level > first).then(|| LevelUpDecision::ReplaceFeat {
+                            choice: choice.to_string(),
+                            feat: None,
+                        });
+                    [Some(decision), kept].into_iter().flatten()
+                })
+                .collect();
+            template
+        }
+
         /// Magic Initiate's Spell Change at a new level, passed over
         fn keep_initiate_spells() -> LevelUpDecision {
             LevelUpDecision::ReplaceSpells { spells: Vec::new() }
@@ -241,7 +270,7 @@ pub mod creatures {
         }
 
         pub fn fighter(levels: u8) -> CharacterTemplate {
-            CharacterTemplate {
+            let template = CharacterTemplate {
                 name: Name::new("Johnny Fighter"),
                 levels,
                 level_up_decisions: vec![
@@ -328,7 +357,8 @@ pub mod creatures {
                     // Level 18
                     pick_class("class.fighter"),
                 ],
-            }
+            };
+            keeping("choice.fighting_style", 1, template)
         }
 
         pub fn wizard(levels: u8) -> CharacterTemplate {
@@ -845,7 +875,7 @@ pub mod creatures {
         /// Charisma at level 4. Built for levels 1 to 4.
         pub fn sorcerer(levels: u8) -> CharacterTemplate {
             let pick = |id: &str, ids: &[&str]| class_spells(id, "class.sorcerer", ids);
-            CharacterTemplate {
+            let template = CharacterTemplate {
                 name: Name::new("Sunny Sorcerer"),
                 levels,
                 level_up_decisions: vec![
@@ -911,7 +941,8 @@ pub mod creatures {
                     pick("choice.cantrips", &["spell.ray_of_frost"]),
                     LevelUpDecision::ReplaceSpells { spells: Vec::new() },
                 ],
-            }
+            };
+            keeping("choice.sorcerer.metamagic", 2, template)
         }
 
         pub fn warlock(levels: u8) -> CharacterTemplate {
