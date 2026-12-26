@@ -610,6 +610,8 @@ fn update_acting(engine_state: &mut EngineState, delta_time: f32, entity: Entity
 }
 
 fn update_displaced(engine_state: &mut EngineState, delta_time: f32, entity: Entity) {
+    systems::shove::settle_ends(engine_state);
+
     let (new_position, fall_distance) = {
         let Ok(mut activity) = engine_state.world.get::<&mut ActivityState>(entity) else {
             return;
@@ -617,27 +619,24 @@ fn update_displaced(engine_state: &mut EngineState, delta_time: f32, entity: Ent
         let ActivityState::Displaced {
             trajectory,
             elapsed_time,
+            end: Some(end),
+            ..
         } = &mut *activity
         else {
             return;
         };
 
-        let (max_time, origin_y) = (trajectory.max_time, trajectory.origin.y);
-
         *elapsed_time += delta_time;
-        let new_position = trajectory.position_at_time(elapsed_time.min(max_time));
 
-        if *elapsed_time < max_time {
-            (new_position, None)
+        if *elapsed_time < end.time {
+            (trajectory.position_at_time(*elapsed_time), None)
         } else {
             debug!(
                 "Entity {:?} finished displacement after {:?} seconds",
-                entity, max_time
+                entity, end.time
             );
-            (
-                new_position,
-                Some(Length::new::<meter>(origin_y - new_position.y)),
-            )
+            let fall = Length::new::<meter>(trajectory.origin.y - end.position.y);
+            (end.position, Some(fall))
         }
     };
 

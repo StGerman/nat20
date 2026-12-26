@@ -11,7 +11,7 @@ use crate::{
         event::EventId,
         geometry::WorldPath,
     },
-    systems::{geometry::Parabola, movement::MovementError},
+    systems::{self, geometry::Parabola, movement::MovementError, shove::ShoveEnd},
 };
 
 // TODO: Should these two enums live here?
@@ -77,6 +77,13 @@ pub enum ActivityState {
     Displaced {
         trajectory: Parabola,
         elapsed_time: f32,
+        /// Whether it is drawn toward whoever moves it, and not driven away.
+        #[serde(default)]
+        pulled: bool,
+        /// Where it stops, once [`systems::shove::settle_ends`] has looked at who stands in
+        /// its way.
+        #[serde(default)]
+        end: Option<ShoveEnd>,
     },
 }
 
@@ -136,7 +143,7 @@ impl ActivityState {
         matches!(self, ActivityState::Acting { .. })
     }
 
-    pub fn set_displaced(&mut self, trajectory: Parabola) {
+    pub fn set_displaced(&mut self, trajectory: Parabola, pulled: bool) {
         debug!(
             "Setting entity to be displaced with trajectory {:?}",
             trajectory
@@ -144,6 +151,8 @@ impl ActivityState {
         *self = ActivityState::Displaced {
             trajectory,
             elapsed_time: 0.0,
+            pulled,
+            end: None,
         };
     }
 }
