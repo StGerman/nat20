@@ -1,0 +1,15 @@
+{
+    "source": "Ivory Knights",
+    "at_will": [
+        "nat20_core::action.item.whisper_to_ivory_knight"
+    ],
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp each)": "nat20_core::item.ivory_knights: kind `carried`, attunement, rarity and value",
+        "If you and one other person hold one of the knights, you can use an action to whisper in the ear of the game piece to communicate with the creature holding the other (as the message cantrip)": "nat20_core::action.item.whisper_to_ivory_knight: narrated, the Action"
+    },
+    "dropped": {
+        "If you and the person carrying the other figurine hold your game pieces to your hearts while within 120 feet of each other, you share a remembrance of two outmatched knights rushing into battle": "narrated: the Narrator tells it",
+        "Within the next minute, each of you can use an action once to teleport to any point between your current positions": "not in core: a teleport to a point between two creatures (long tail)",
+        "You each can teleport once, after which the figurines lose their power": "as above"
+    }
+}

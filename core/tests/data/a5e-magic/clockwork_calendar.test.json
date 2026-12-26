@@ -9,7 +9,7 @@
     },
     "dropped": {
         "After 1 hour you can make a DC 16 Investigation or Arcana check": "the Narrator asks for the check",
-        "gaining the benefits of the haste spell until the end of your next turn": "waits on the Haste spell (New trades)",
-        "you can use a bonus action to smash the clockwork calendar and destroy it": "not offered yet: its only result is the Haste spell (New trades)"
+        "gaining the benefits of the haste spell until the end of your next turn": "Haste is a level 3 spell core does not have (long tail)",
+        "you can use a bonus action to smash the clockwork calendar and destroy it": "not offered: its only result is Haste"
     }
 }

@@ -984,6 +984,21 @@ impl Spellbook {
     }
 }
 
+impl Spellbook {
+    /// A spell attack that no spell of the creature's makes, with the highest of its
+    /// Intelligence, Wisdom and Charisma (the A5E Friendly Joybuzzer's shock)
+    pub fn mental_attack_roll(&self, world: &World, entity: Entity) -> (AttackSource, D20Check) {
+        let scores = systems::helpers::get_component::<AbilityScoreMap>(world, entity);
+        let (ability, _) = scores.get_max_score(SPELL_CASTING_ABILITIES);
+        let mut attack_roll = self.attack_roll.clone();
+        attack_roll.add_modifier(
+            ModifierSource::Ability(ability),
+            scores.ability_modifier(&ability).total(),
+        );
+        (AttackSource::Spell, attack_roll)
+    }
+}
+
 impl AttackRollProvider for Spellbook {
     fn attack_roll(
         &self,

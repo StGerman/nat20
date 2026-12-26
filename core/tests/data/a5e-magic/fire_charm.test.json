@@ -1,0 +1,17 @@
+{
+    "source": "Fire Charm",
+    "at_will": [
+        "nat20_core::action.item.light_with_fire_charm"
+    ],
+    "carried": {
+        "Wondrous item (charm), uncommon (cost 500 gp)": "nat20_core::item.fire_charm: kind `carried`, rarity and value",
+        "While wearing this charm you can use an action to light or extinguish a candle-sized flame within 5 feet": "nat20_core::action.item.light_with_fire_charm: narrated, the Action",
+        "you can break the charm to release its power, destroying it to activate one of the following effects": "its `spells`, each `used_up`",
+        "Cleanse: Cast lesser restoration": "nat20_core::spell.lesser_restoration at level 2",
+        "Scorch: Cast scorching ray at 3rd-level (+7 spell attack bonus)": "nat20_core::spell.scorching_ray at level 3 with `attack_bonus` 7"
+    },
+    "dropped": {
+        "Resist: Cast protection from energy (fire only)": "not offered: Protection from Energy is a level 3 spell core does not have (long tail)",
+        "Releasing the charm's power attracts the attention of an efreeti who seeks you out to demand a gift": "narrated: the Narrator tells it"
+    }
+}
