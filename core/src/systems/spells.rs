@@ -253,14 +253,17 @@ fn swaps_after_a_long_rest(rules: &SpellcastingRules, prepared: usize) -> (u8, u
 }
 
 /// The changes of prepared spells a Long Rest just finished allows ("Changing Your Prepared
-/// Spells"), one prompt for each class that has any to make. Whether the creature did finish one
-/// is the caller's to know
+/// Spells"), one prompt for each class that has any to make, sorted by class id. Whether the
+/// creature did finish one is the caller's to know
 pub fn swaps_of_a_long_rest(world: &World, entity: Entity) -> Vec<LevelUpPrompt> {
     let levels = systems::helpers::get_component::<CharacterLevels>(world, entity);
     let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
-    levels
-        .all_classes()
-        .iter()
+    // The classes come from a hash map: a swap is made for the first prompt that has it, so the
+    // order must not change between two replays
+    let mut classes: Vec<_> = levels.all_classes().iter().collect();
+    classes.sort_by_key(|(class, _)| *class);
+    classes
+        .into_iter()
         .filter_map(|(class, progression)| {
             let class = ClassAndSubclass {
                 class: class.clone(),

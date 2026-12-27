@@ -297,6 +297,54 @@ fn a_cleric_changes_two_spells_of_her_list_and_a_ranger_one() {
     advance(&mut scenario, &mut session, &one).unwrap();
 }
 
+/// A level 1 Druid who has taken a level of Cleric, every choice of it the first offered
+fn druid_and_cleric() -> Scenario {
+    let mut scenario = hero("druid", 1);
+    let mut session = next_level(&mut scenario, "cleric");
+    while let Some(prompt) = session.pending_prompts().first().cloned() {
+        let decision = match prompt {
+            LevelUpPrompt::Choice(spec) => LevelUpDecision::from_choice(
+                spec.id,
+                spec.options.into_iter().take(spec.picks.into()).collect(),
+            ),
+            LevelUpPrompt::SkillProficiency {
+                skills, choices, ..
+            } => {
+                LevelUpDecision::SkillProficiency(skills.into_iter().take(choices.into()).collect())
+            }
+            LevelUpPrompt::ReplaceSpells { .. } => swap(&[]),
+            other => panic!("a level of Cleric asks {other:?}"),
+        };
+        advance(&mut scenario, &mut session, &decision).unwrap();
+    }
+    scenario
+}
+
+/// A swap is made for the first prompt that has it, so a replay needs them in one order
+#[test]
+fn two_classes_change_their_spells_in_the_same_order_every_time() {
+    // Core keeps a hero's classes in a hash map, whose order is another for each hero
+    for _ in 0..8 {
+        let scenario = druid_and_cleric();
+        let session = morning(&scenario).expect("a change");
+        let classes: Vec<String> = session
+            .pending_prompts()
+            .iter()
+            .map(|prompt| match prompt {
+                LevelUpPrompt::ReplaceSpells {
+                    source: SpellSource::Class(class),
+                    ..
+                } => class.class.to_string(),
+                other => panic!("a Long Rest asks {other:?}"),
+            })
+            .collect();
+        assert_eq!(
+            classes,
+            ["nat20_core::class.cleric", "nat20_core::class.druid"]
+        );
+    }
+}
+
 /// A hero of `class` at `level` who holds `feat` with these spells chosen for it: cantrips, and
 /// one of level 1 where the feat gives one
 fn hero_with_feat(class: &str, level: u8, feat: &str, spells: &[&str]) -> Scenario {
