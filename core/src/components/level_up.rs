@@ -267,13 +267,10 @@ impl LevelUpPrompt {
 
     /// The Feat choice a class level gives (Ability Score Improvement's levels): every General
     /// and Origin feat the creature may take, and every Fighting Style it lacks when it has the
-    /// Fighting Style feature, i.e. holds a style already. Never a class's option written as a
+    /// Fighting Style feature. Never a class's option written as a
     /// feat, such as Divine Order's Protector. Ability Score Improvement comes first.
     pub fn feats(world: &World, entity: Entity) -> Self {
-        let has_fighting_style = systems::feats::feats(world, entity).iter().any(|id| {
-            FeatsRegistry::get(id).and_then(|feat| feat.category())
-                == Some(FeatCategory::FightingStyle)
-        });
+        let has_fighting_style = systems::feats::has_fighting_style(world, entity);
         let mut feats: Vec<(FeatCategory, FeatId)> = FeatsRegistry::keys()
             .filter_map(|feat_id| {
                 let category = FeatsRegistry::get(feat_id)?.category()?;
