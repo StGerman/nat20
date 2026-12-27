@@ -166,7 +166,7 @@ pub fn set_subclass(
     };
     let level = character_levels.class_level(class_id).unwrap().level();
 
-    let prompts = apply_class_base(
+    let mut prompts = apply_class_base(
         engine_state,
         entity,
         subclass.base(),
@@ -174,6 +174,15 @@ pub fn set_subclass(
         level,
     );
     prepare_always(engine_state, entity, subclass.base(), class_id, level);
+    prompts.extend(systems::spellbook::take_gift(
+        &mut engine_state.world,
+        entity,
+        &ClassAndSubclass {
+            class: class_id.clone(),
+            subclass: Some(subclass_id.clone()),
+        },
+        level,
+    ));
     Ok(prompts)
 }
 

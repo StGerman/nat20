@@ -1,5 +1,4 @@
 use std::{
-    cmp::max,
     collections::{HashMap, HashSet},
     sync::LazyLock,
 };
@@ -115,6 +114,20 @@ pub fn add_spell(
     }
 }
 
+/// Writes a spell into the class's spellbook, without preparing it
+pub fn write_spell(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    spell_id: &SpellId,
+    class_and_subclass: &ClassAndSubclass,
+) -> Result<(), SpellbookError> {
+    let (spellbook, resources) = engine_state
+        .world
+        .query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
+        .map_err(|_| SpellbookError::NotFound)?;
+    spellbook.try_learn_spell(class_and_subclass, spell_id, resources)
+}
+
 pub fn remove_spell(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -160,53 +173,54 @@ fn set_spell_slots(world: &mut World, entity: Entity, class: &ClassId) {
     }
 }
 
+/// How many more spells of each kind a level lets the creature choose
+struct NewSpells {
+    cantrips: usize,
+    /// Levelled spells it learns or prepares
+    spells: usize,
+    /// Levelled spells it writes into its spellbook, if the class has one
+    written: usize,
+}
+
 /// Raises how many of the class's spells the creature may know to those of the level, and returns
-/// how many more cantrips and spells that is
+/// how many more that is
 fn raise_spell_caps(
     spellbook: &mut Spellbook,
     class_and_subclass: &ClassAndSubclass,
     spellcasting_rules: &SpellcastingRules,
     level: u8,
-) -> (usize, usize) {
-    let max_cantrips = spellcasting_rules.cantrips_per_level.get(&level).unwrap();
-    let max_prepared_spells = spellcasting_rules
-        .prepared_spells_per_level
-        .get(&level)
-        .unwrap();
-    let max_learned_spells = if spellcasting_rules.access_model == SpellAccessModel::Learned {
-        max_prepared_spells
-    } else {
-        &0
+) -> NewSpells {
+    let max_cantrips = spellcasting_rules.cantrips_per_level[&level];
+    let max_prepared = spellcasting_rules.prepared_spells_per_level[&level];
+    let has_spellbook = spellcasting_rules.has_spellbook();
+    let max_learned = match spellcasting_rules.access_model {
+        SpellAccessModel::EntireClassList => 0,
+        SpellAccessModel::Learned if has_spellbook => {
+            systems::spellbook::size(class_and_subclass, spellcasting_rules, level)
+        }
+        SpellAccessModel::Learned => max_prepared,
     };
 
-    if spellbook.class_state_mut(class_and_subclass).is_none() {
+    if spellbook.class_state(class_and_subclass).is_none() {
         spellbook.insert_class_state(
             class_and_subclass.clone(),
-            ClassSpellcastingState::new(*max_cantrips, *max_learned_spells, *max_prepared_spells),
+            ClassSpellcastingState::new(0, 0, 0),
         );
-
-        (
-            *max_cantrips,
-            max(*max_prepared_spells, *max_learned_spells),
-        )
-    } else {
-        let class_state = spellbook.class_state_mut(class_and_subclass).unwrap();
-        let new_cantrips = *max_cantrips - class_state.selections.cantrips.max_size();
-        let new_spells = match spellcasting_rules.access_model {
-            SpellAccessModel::EntireClassList => {
-                *max_prepared_spells - class_state.selections.prepared_spells.max_size()
-            }
-            SpellAccessModel::Learned => {
-                *max_learned_spells - class_state.selections.learned_spells.max_size()
-            }
-        };
-        spellbook
-            .class_state_mut(class_and_subclass)
-            .unwrap()
-            .set_caps(*max_cantrips, *max_learned_spells, *max_prepared_spells);
-
-        (new_cantrips, new_spells)
     }
+    let state = spellbook.class_state_mut(class_and_subclass).unwrap();
+    let chosen = &state.selections;
+    let learned = max_learned - chosen.learned_spells.max_size();
+    let prepared = max_prepared - chosen.prepared_spells.max_size();
+    let new = NewSpells {
+        cantrips: max_cantrips - chosen.cantrips.max_size(),
+        spells: match spellcasting_rules.access_model {
+            SpellAccessModel::Learned if !has_spellbook => learned,
+            _ => prepared,
+        },
+        written: if has_spellbook { learned } else { 0 },
+    };
+    state.set_caps(max_cantrips, max_learned, max_prepared);
+    new
 }
 
 /// How many levelled spells and how many cantrips a creature that reaches `level` in the class
@@ -327,66 +341,47 @@ pub fn update_spellbook(
 
     set_spell_slots(world, entity, &class_and_subclass.class);
 
-    {
-        let (new_cantrips, new_spells, swaps, spellcasting_resource) =
-            if let Some(spellcasting_rules) = ClassesRegistry::get(&class_and_subclass.class)
-                .unwrap()
-                .spellcasting_rules(&class_and_subclass.subclass)
-            {
-                let spellbook = systems::helpers::get_component_mut::<Spellbook>(world, entity);
-                let (new_cantrips, new_spells) =
-                    raise_spell_caps(spellbook, &class_and_subclass, spellcasting_rules, level);
+    let Some(spellcasting_rules) = ClassesRegistry::get(&class_and_subclass.class)
+        .unwrap()
+        .spellcasting_rules(&class_and_subclass.subclass)
+    else {
+        return prompts;
+    };
+    let new = raise_spell_caps(
+        systems::helpers::get_component_mut::<Spellbook>(world, entity),
+        &class_and_subclass,
+        spellcasting_rules,
+        level,
+    );
 
-                (
-                    new_cantrips,
-                    new_spells,
-                    swaps_at_a_level(spellcasting_rules, level),
-                    Some(spellcasting_rules.spellcasting_resource.clone()),
-                )
-            } else {
-                (0, 0, (0, 0), None)
-            };
-
-        let max_spell_level = if let Some(spellcasting_resource) = spellcasting_resource {
-            Spellbook::max_spell_level(
-                &spellcasting_resource,
-                &systems::helpers::get_component::<ResourceMap>(world, entity),
-            )
-        } else {
-            0
-        };
-
-        if new_cantrips > 0 {
-            prompts.push(LevelUpPrompt::spells(
-                world,
-                entity,
-                &class_and_subclass,
-                true,
-                new_cantrips as u8,
-                max_spell_level,
-            ));
-        }
-        if new_spells > 0 {
-            prompts.push(LevelUpPrompt::spells(
-                world,
-                entity,
-                &class_and_subclass,
-                false,
-                new_spells as u8,
-                max_spell_level,
-            ));
-        }
-        if swaps != (0, 0) {
-            prompts.push(LevelUpPrompt::spell_replacement(
-                world,
-                entity,
-                &class_and_subclass,
-                swaps.0,
-                swaps.1,
-            ));
-        }
-        prompts
+    let choose = |cantrips: bool, number: usize| {
+        LevelUpPrompt::spells(world, entity, &class_and_subclass, cantrips, number as u8)
+    };
+    if new.cantrips > 0 {
+        prompts.push(choose(true, new.cantrips));
     }
+    if new.written > 0 {
+        // What to prepare is asked once these are in the book (`systems::spellbook`)
+        prompts.push(systems::spellbook::write_prompt(
+            world,
+            entity,
+            &class_and_subclass,
+            new.written as u8,
+        ));
+    } else if new.spells > 0 {
+        prompts.push(choose(false, new.spells));
+    }
+    let swaps = swaps_at_a_level(spellcasting_rules, level);
+    if swaps != (0, 0) {
+        prompts.push(LevelUpPrompt::spell_replacement(
+            world,
+            entity,
+            &class_and_subclass,
+            swaps.0,
+            swaps.1,
+        ));
+    }
+    prompts
 }
 
 pub fn can_concentrate(world: &World, entity: Entity) -> Result<(), ConcentrationError> {

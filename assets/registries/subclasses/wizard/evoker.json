@@ -5,6 +5,12 @@
             "3": [
                 "nat20_core::effect.wizard.evoker.potent_cantrip"
             ]
+        },
+        "spellbook_gift": {
+            "choice": "choice.evocation_savant",
+            "label": "Evocation Savant",
+            "school": "evocation",
+            "spells": 2
         }
     }
 }

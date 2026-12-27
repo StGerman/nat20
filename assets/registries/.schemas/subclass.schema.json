@@ -384,6 +384,17 @@
                     "maximum": 255,
                     "minimum": 0
                 },
+                "spellbook_gift": {
+                    "description": "Spells a subclass writes into the class's spellbook for free when it is taken, beside\nthe class's own `spellbook_per_level` (the Evoker's Evocation Savant)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/SpellbookGift"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "spellcasting": {
                     "description": "Spellcasting progression, defining how many spells slots are available per level, if any.\nThis is usually defined by the class, but certain subclasses might want to override it.\nFor example, a subclass of a Fighter might gain some spellcasting abilities.",
                     "anyOf": [
@@ -761,6 +772,19 @@
                 }
             ]
         },
+        "MagicSchool": {
+            "type": "string",
+            "enum": [
+                "abjuration",
+                "conjuration",
+                "divination",
+                "enchantment",
+                "evocation",
+                "illusion",
+                "necromancy",
+                "transmutation"
+            ]
+        },
         "ResourceBudget": {
             "type": "object",
             "properties": {
@@ -928,6 +952,34 @@
                 }
             ]
         },
+        "SpellbookGift": {
+            "description": "Spells written into a spellbook for free, chosen among one school of the class's list",
+            "type": "object",
+            "properties": {
+                "choice": {
+                    "description": "The id of the choice, e.g. `choice.evocation_savant`",
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "school": {
+                    "$ref": "#/definitions/MagicSchool"
+                },
+                "spells": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "choice",
+                "label",
+                "school",
+                "spells"
+            ]
+        },
         "SpellcastingProgression": {
             "description": "Defines how a class gains spellcasting abilities.",
             "oneOf": [
@@ -1013,6 +1065,18 @@
                 },
                 "spell_replacement_model": {
                     "$ref": "#/definitions/SpellReplacementModel"
+                },
+                "spellbook_per_level": {
+                    "description": "How many levelled spells the class's spellbook holds, for a class that prepares from a\nbook of its own (the Wizard: \"containing six level 1 Wizard spells of your choice\", and\ntwo more at each level). Empty for a class without one",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^\\d+$": {
+                            "type": "integer",
+                            "format": "uint",
+                            "minimum": 0
+                        }
+                    }
                 },
                 "spellcasting_ability": {
                     "description": "An ability, by full name or acronym (`str`, `dex`, ...), case-insensitive.",

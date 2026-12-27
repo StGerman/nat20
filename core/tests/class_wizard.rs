@@ -108,8 +108,7 @@ fn ritual_adept_casts_a_ritual_from_her_book_unprepared() {
             &mut scenario.engine_state.world,
             wizard,
         );
-        // Core's book holds as many spells as she prepares (the SRD's holds six at level 1):
-        // one page more, for a Ritual she has not prepared
+        // One page more, for a Ritual she has not prepared
         let state = spellbook.class_state_mut(&class).expect("a Wizard");
         let (cantrips, learned, prepared) = (
             state.selections.cantrips.max_size(),

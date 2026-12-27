@@ -657,7 +657,14 @@ impl Spellbook {
 
                     match spellcasting_rules.access_model {
                         SpellAccessModel::Learned => {
-                            self.try_learn_spell(class_and_subclass, spell_id, resources)?;
+                            // A spell already in the Wizard's book is only prepared
+                            let written = spellcasting_rules.has_spellbook()
+                                && self.class_state(class_and_subclass).is_some_and(|s| {
+                                    s.selections.learned_spells.contains(spell_id)
+                                });
+                            if !written {
+                                self.try_learn_spell(class_and_subclass, spell_id, resources)?;
+                            }
                         }
                         SpellAccessModel::EntireClassList => {
                             // No action needed; all spells on class list are known.
