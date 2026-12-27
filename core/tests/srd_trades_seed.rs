@@ -52,6 +52,7 @@ const BOXES: &[&str] = &[
     "climb-and-jump",
     "hide-and-stealth",
     "long-tail",
+    "spells-from-scrolls",
     "none",
 ];
 

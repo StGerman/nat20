@@ -12,5 +12,9 @@
         "Scholar": "nat20_core::effect.wizard.scholar"
     },
     "told": {},
-    "dropped": {}
+    "dropped": {
+        "Evocation Savant / One more spell at each new level of spell slots, from level 5": "none",
+        "Spellcasting / Changing prepared spells after a Long Rest": "new-trades",
+        "Spellcasting / Copying a found spell, or the book, into a book": "spells-from-scrolls"
+    }
 }
