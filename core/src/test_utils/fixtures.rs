@@ -362,6 +362,7 @@ pub mod creatures {
         }
 
         pub fn wizard(levels: u8) -> CharacterTemplate {
+            let pick = |choice: &str, ids: &[&str]| class_spells(choice, "class.wizard", ids);
             CharacterTemplate {
                 name: Name::new("Jimmy Wizard"),
                 levels,
@@ -387,14 +388,23 @@ pub mod creatures {
                         ],
                         "8 GP",
                     ),
-                    class_spells(
+                    pick(
                         "choice.cantrips",
-                        "class.wizard",
                         &["spell.fire_bolt", "spell.acid_splash", "spell.poison_spray"],
                     ),
-                    class_spells(
+                    pick(
+                        "choice.spellbook",
+                        &[
+                            "spell.magic_missile",
+                            "spell.expeditious_retreat",
+                            "spell.ice_knife",
+                            "spell.burning_hands",
+                            "spell.shield",
+                            "spell.false_life",
+                        ],
+                    ),
+                    pick(
                         "choice.spells",
-                        "class.wizard",
                         &[
                             "spell.magic_missile",
                             "spell.expeditious_retreat",
@@ -405,37 +415,58 @@ pub mod creatures {
                     // Level 2
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
-                    class_spells("choice.spells", "class.wizard", &["spell.shield"]),
+                    pick(
+                        "choice.spellbook",
+                        &["spell.charm_person", "spell.mage_armor"],
+                    ),
+                    pick("choice.spells", &["spell.shield"]),
                     // Scholar
                     train([Skill::Investigation]),
                     // Level 3
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
                     pick_subclass("subclass.wizard.evoker"),
-                    class_spells("choice.spells", "class.wizard", &["spell.scorching_ray"]),
+                    pick(
+                        "choice.spellbook",
+                        &["spell.scorching_ray", "spell.misty_step"],
+                    ),
+                    pick(
+                        "choice.evocation_savant",
+                        &["spell.shatter", "spell.thunderwave"],
+                    ),
+                    pick("choice.spells", &["spell.scorching_ray"]),
                     // Level 4
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
                     pick_feat("feat.ability_score_improvement"),
                     raise([(Ability::Intelligence, 2)]),
-                    class_spells("choice.cantrips", "class.wizard", &["spell.ray_of_frost"]),
-                    class_spells("choice.spells", "class.wizard", &["spell.false_life"]),
+                    pick("choice.cantrips", &["spell.ray_of_frost"]),
+                    pick(
+                        "choice.spellbook",
+                        &["spell.hold_person", "spell.invisibility"],
+                    ),
+                    pick("choice.spells", &["spell.false_life"]),
                     // Level 5
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
-                    class_spells(
-                        "choice.spells",
-                        "class.wizard",
+                    pick(
+                        "choice.spellbook",
                         &["spell.fireball", "spell.counterspell"],
                     ),
+                    pick("choice.spells", &["spell.fireball", "spell.counterspell"]),
                     // Level 6
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
-                    class_spells("choice.spells", "class.wizard", &["spell.lightning_bolt"]),
+                    pick("choice.spellbook", &["spell.lightning_bolt", "spell.blur"]),
+                    pick("choice.spells", &["spell.lightning_bolt"]),
                     // Level 7
                     pick_class("class.wizard"),
                     keep_initiate_spells(),
-                    class_spells("choice.spells", "class.wizard", &["spell.thunderwave"]),
+                    pick(
+                        "choice.spellbook",
+                        &["spell.mirror_image", "spell.see_invisibility"],
+                    ),
+                    pick("choice.spells", &["spell.thunderwave"]),
                 ],
             }
         }

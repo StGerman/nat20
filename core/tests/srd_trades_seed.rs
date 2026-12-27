@@ -52,6 +52,7 @@ const BOXES: &[&str] = &[
     "climb-and-jump",
     "hide-and-stealth",
     "long-tail",
+    "spells-from-scrolls",
     "none",
 ];
 
@@ -257,11 +258,7 @@ fn level_matches(class: &Class, id: &ClassId, level: u8, level_row: &Value, acco
                 "{what}: cantrips"
             ),
             "Prepared Spells" => assert_eq!(
-                state.map_or(0, |s| s
-                    .selections
-                    .prepared_spells
-                    .max_size()
-                    .max(s.selections.learned_spells.max_size())),
+                state.map_or(0, |s| s.selections.prepared_spells.max_size()),
                 count(cell) as usize,
                 "{what}: prepared spells"
             ),

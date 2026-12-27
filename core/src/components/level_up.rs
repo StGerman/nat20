@@ -319,7 +319,6 @@ impl LevelUpPrompt {
         class_and_subclass: &ClassAndSubclass,
         cantrips: bool,
         number_of_spells: u8,
-        max_spell_level: u8,
     ) -> Self {
         let source = SpellSource::Class(class_and_subclass.clone());
         if let Some(class) = ClassesRegistry::get(&class_and_subclass.class)
@@ -327,24 +326,36 @@ impl LevelUpPrompt {
         {
             let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
             let resources = systems::helpers::get_component::<ResourceMap>(world, entity);
-            // A class that knows its entire list chooses among the cantrips it hasn't
-            // picked and the spells it hasn't prepared
-            let known_spells =
-                if spellcasting_rules.access_model == SpellAccessModel::EntireClassList {
-                    spellbook
-                        .castable_spells_for_class(class_and_subclass, &resources)
-                        .unwrap()
-                } else {
-                    spellbook
-                        .known_spells_for_class(class_and_subclass, &resources)
-                        .unwrap()
-                };
+            let max_spell_level =
+                Spellbook::max_spell_level(&spellcasting_rules.spellcasting_resource, &resources);
+            // A class with a spellbook prepares only what is written in it
+            let in_reach = |spell_id: &SpellId| {
+                cantrips
+                    || !spellcasting_rules.has_spellbook()
+                    || spellbook
+                        .class_state(class_and_subclass)
+                        .is_some_and(|state| state.selections.learned_spells.contains(spell_id))
+            };
+            // A class that knows its entire list, or prepares from a spellbook, chooses among
+            // the cantrips it hasn't picked and the spells it hasn't prepared
+            let known_spells = if spellcasting_rules.access_model
+                == SpellAccessModel::EntireClassList
+                || spellcasting_rules.has_spellbook()
+            {
+                spellbook
+                    .castable_spells_for_class(class_and_subclass, &resources)
+                    .unwrap()
+            } else {
+                spellbook
+                    .known_spells_for_class(class_and_subclass, &resources)
+                    .unwrap()
+            };
 
             let options = spellcasting_rules
                 .spell_list
                 .iter()
                 .filter_map(|spell_id| {
-                    if known_spells.contains(spell_id) {
+                    if known_spells.contains(spell_id) || !in_reach(spell_id) {
                         return None;
                     }
                     let spell = SpellsRegistry::get(spell_id)?;
@@ -365,7 +376,10 @@ impl LevelUpPrompt {
                     "Cantrip Selection".to_string(),
                 )
             } else {
-                ("choice.spells".to_string(), "Spell Selection".to_string())
+                (
+                    systems::spellbook::SPELLS_CHOICE.to_string(),
+                    "Spell Selection".to_string(),
+                )
             };
 
             LevelUpPrompt::Choice(ChoiceSpec {

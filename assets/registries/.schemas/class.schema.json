@@ -1127,6 +1127,18 @@
                 "spell_replacement_model": {
                     "$ref": "#/definitions/SpellReplacementModel"
                 },
+                "spellbook_per_level": {
+                    "description": "How many levelled spells the class's spellbook holds, for a class that prepares from a\nbook of its own (the Wizard: \"containing six level 1 Wizard spells of your choice\", and\ntwo more at each level). Empty for a class without one",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^\\d+$": {
+                            "type": "integer",
+                            "format": "uint",
+                            "minimum": 0
+                        }
+                    }
+                },
                 "spellcasting_ability": {
                     "description": "An ability, by full name or acronym (`str`, `dex`, ...), case-insensitive.",
                     "type": "string",

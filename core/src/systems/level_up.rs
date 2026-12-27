@@ -259,6 +259,9 @@ impl LevelUpSession {
                         *skills = lacked;
                     }
                 }
+                LevelUpPrompt::Choice(spec) => {
+                    systems::spellbook::refresh(world, self.character, spec);
+                }
                 // A spell picked at this level can't be picked again, and may be given up
                 LevelUpPrompt::ReplaceSpells {
                     spells,
@@ -487,6 +490,11 @@ fn resolve_choice(
     for item in selected {
         prompts.extend(take_choice(engine_state, entity, spec, item)?);
     }
+    prompts.extend(systems::spellbook::after_writing(
+        &engine_state.world,
+        entity,
+        spec,
+    ));
     Ok(prompts)
 }
 
@@ -568,7 +576,7 @@ fn take_choice(
             take_equipment(engine_state, entity, items, money);
         }
         ChoiceItem::Spell(spell_id, source) => {
-            learn_spell(engine_state, entity, spell_id, source)?;
+            learn_chosen_spell(engine_state, entity, &spec.id, spell_id, source)?;
         }
     }
     Ok(prompts)
@@ -637,6 +645,24 @@ fn take_equipment(
         let money = MonetaryValue::from_str(money).unwrap();
         systems::inventory::add_money(&mut engine_state.world, entity, money);
     }
+}
+
+/// Learns or prepares a chosen spell; one chosen for a spellbook is written there and no more
+fn learn_chosen_spell(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    choice: &str,
+    spell_id: &SpellId,
+    source: &SpellSource,
+) -> Result<(), Refused> {
+    let Some(class) = systems::spellbook::written_for(choice, spell_id, source) else {
+        return learn_spell(engine_state, entity, spell_id, source);
+    };
+    systems::spells::write_spell(engine_state, entity, spell_id, class).map_err(|e| {
+        Refused::Decision(Some(format!(
+            "Failed to write spell {spell_id} into the spellbook: {e:?}"
+        )))
+    })
 }
 
 fn learn_spell(

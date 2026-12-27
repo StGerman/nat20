@@ -5,6 +5,7 @@
         "Spellcasting": "spellcasting",
         "Wizard Subclass": "nat20_core::subclass.wizard.evoker",
         "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
+        "Evocation Savant": "nat20_core::subclass.wizard.evoker",
         "Potent Cantrip": "nat20_core::effect.wizard.evoker.potent_cantrip",
         "Ritual Adept": "spellcasting",
         "Arcane Recovery": "nat20_core::effect.wizard.arcane_recovery",
@@ -12,7 +13,8 @@
     },
     "told": {},
     "dropped": {
-        "Evocation Savant": "new-trades",
-        "Spellcasting / a book that holds more spells than she prepares": "long-tail"
+        "Evocation Savant / One more spell at each new level of spell slots, from level 5": "none",
+        "Spellcasting / Changing prepared spells after a Long Rest": "new-trades",
+        "Spellcasting / Copying a found spell, or the book, into a book": "spells-from-scrolls"
     }
 }

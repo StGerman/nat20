@@ -16,6 +16,7 @@ use crate::{
         modifier::ModifierSource,
         resource::{ResourceBudgetKind, ResourceMergePolicy},
         skill::Skill,
+        spells::spell::MagicSchool,
     },
     registry::{registry::SubclassesRegistry, serialize::class::ClassDefinition},
 };
@@ -64,6 +65,20 @@ pub struct ClassBase {
     /// spells the class prepares.
     #[serde(default)]
     pub spells_by_level: HashMap<u8, Vec<SpellId>>,
+    /// Spells a subclass writes into the class's spellbook for free when it is taken, beside
+    /// the class's own `spellbook_per_level` (the Evoker's Evocation Savant)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spellbook_gift: Option<SpellbookGift>,
+}
+
+/// Spells written into a spellbook for free, chosen among one school of the class's list
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct SpellbookGift {
+    /// The id of the choice, e.g. `choice.evocation_savant`
+    pub choice: String,
+    pub label: String,
+    pub school: MagicSchool,
+    pub spells: u8,
 }
 
 /// How a class gets access to spells (i.e., what the "known pool" means).
@@ -117,6 +132,11 @@ pub struct SpellcastingRules {
     pub readiness_model: CastingReadinessModel,
     pub cantrips_per_level: HashMap<u8, usize>,
     pub prepared_spells_per_level: HashMap<u8, usize>,
+    /// How many levelled spells the class's spellbook holds, for a class that prepares from a
+    /// book of its own (the Wizard: "containing six level 1 Wizard spells of your choice", and
+    /// two more at each level). Empty for a class without one
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub spellbook_per_level: HashMap<u8, usize>,
     pub spell_replacement_model: SpellReplacementModel,
     /// When one cantrip can be replaced with another of the class's; absent for a class whose
     /// Spellcasting gives no cantrips (Paladin, Ranger)
@@ -129,6 +149,13 @@ pub struct SpellcastingRules {
     pub rituals_unprepared: bool,
     /// The universe of spells this class can ever touch.
     pub spell_list: HashSet<SpellId>,
+}
+
+impl SpellcastingRules {
+    /// Whether the class writes spells into a book and prepares from it
+    pub fn has_spellbook(&self) -> bool {
+        !self.spellbook_per_level.is_empty()
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -230,6 +257,7 @@ impl Class {
                 prompts_by_level,
                 actions_by_level,
                 spells_by_level: HashMap::new(),
+                spellbook_gift: None,
                 tool_proficiencies: HashSet::new(),
             },
         }
