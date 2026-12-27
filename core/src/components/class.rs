@@ -78,6 +78,8 @@ pub struct SpellbookGift {
     pub choice: String,
     pub label: String,
     pub school: MagicSchool,
+    /// The highest level of spell it may be, whatever slots the creature has
+    pub max_level: u8,
     pub spells: u8,
 }
 
