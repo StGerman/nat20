@@ -11,7 +11,7 @@ use crate::{
         resource::ResourceMap,
         spells::{
             spell::MagicSchool,
-            spellbook::{SpellSource, Spellbook},
+            spellbook::{SpellSource, Spellbook, SpellbookError},
         },
     },
     registry::registry::{ClassesRegistry, SpellsRegistry},
@@ -126,6 +126,20 @@ pub fn take_gift(
         picks: gift.spells,
         allow_duplicates: false,
     }))
+}
+
+/// Takes the spell out of what the class chose. One with a book only stops preparing it: the
+/// spell stays written
+pub fn give_up(
+    spellbook: &mut Spellbook,
+    spell: &SpellId,
+    source: &SpellSource,
+) -> Result<(), SpellbookError> {
+    let levelled = SpellsRegistry::get(spell).is_some_and(|spell| !spell.is_cantrip());
+    match book_of(source) {
+        Some((class, _)) if levelled => spellbook.unprepare_spell(class, spell),
+        _ => spellbook.remove_spell(spell, source),
+    }
 }
 
 /// The class whose book `spell` is written into when it is taken in the choice, and no more: a

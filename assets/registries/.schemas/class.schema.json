@@ -1153,6 +1153,16 @@
                 },
                 "spellcasting_resource": {
                     "$ref": "#/definitions/ResourceId"
+                },
+                "spells_replaced_per_long_rest": {
+                    "description": "How many prepared spells a Long Rest lets the creature replace, for a class that changes\nthem then: one for a Paladin and a Ranger. Absent: any of them",
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
                 }
             },
             "required": [

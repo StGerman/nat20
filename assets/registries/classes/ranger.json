@@ -101,6 +101,7 @@
             "20": 15
         },
         "spell_replacement_model": "long_rest",
+        "spells_replaced_per_long_rest": 1,
         "spell_list": [
             "nat20_core::spell.aid",
             "nat20_core::spell.alarm",

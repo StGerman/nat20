@@ -236,9 +236,54 @@ fn swaps_at_a_level(rules: &SpellcastingRules, level: u8) -> (u8, u8) {
     )
 }
 
+/// How many levelled spells and how many cantrips a creature may swap after a Long Rest: any of
+/// the spells it has prepared, or as many as the class says, and one cantrip (the Wizard:
+/// "Whenever you finish a Long Rest, you can replace one of your cantrips")
+fn swaps_after_a_long_rest(rules: &SpellcastingRules, prepared: usize) -> (u8, u8) {
+    let at_a_rest = |model: Option<&SpellReplacementModel>, number: u8| {
+        u8::from(model == Some(&SpellReplacementModel::LongRest)) * number
+    };
+    let spells = rules
+        .spells_replaced_per_long_rest
+        .unwrap_or(prepared as u8);
+    (
+        at_a_rest(Some(&rules.spell_replacement_model), spells),
+        at_a_rest(rules.cantrip_replacement_model.as_ref(), 1),
+    )
+}
+
+/// The changes of prepared spells a Long Rest just finished allows ("Changing Your Prepared
+/// Spells"), one prompt for each class that has any to make. Whether the creature did finish one
+/// is the caller's to know
+pub fn swaps_of_a_long_rest(world: &World, entity: Entity) -> Vec<LevelUpPrompt> {
+    let levels = systems::helpers::get_component::<CharacterLevels>(world, entity);
+    let spellbook = systems::helpers::get_component::<Spellbook>(world, entity);
+    levels
+        .all_classes()
+        .iter()
+        .filter_map(|(class, progression)| {
+            let class = ClassAndSubclass {
+                class: class.clone(),
+                subclass: progression.subclass().cloned(),
+            };
+            let rules = ClassesRegistry::get(&class.class)?.spellcasting_rules(&class.subclass)?;
+            let prepared = &spellbook.class_state(&class)?.selections.prepared_spells;
+            let (spells, cantrips) = swaps_after_a_long_rest(rules, prepared.len());
+            let prompt = LevelUpPrompt::spell_replacement(world, entity, &class, spells, cantrips);
+            let can_change = matches!(
+                &prompt,
+                LevelUpPrompt::ReplaceSpells { spells, options, .. }
+                    if !spells.is_empty() && !options.is_empty()
+            );
+            can_change.then_some(prompt)
+        })
+        .collect()
+}
+
 /// What a swap can give up and what it can take: the levelled spells (when `replacements` allows
 /// one) and the cantrips (when `cantrips` does) the creature chose for the class, and those of the
-/// class's list it has slots for and neither chose nor always has prepared. Both sorted by id
+/// class's list it has slots for and neither chose nor always has prepared. A class with a
+/// spellbook gives up what it has prepared and takes from the book. Both sorted by id
 pub fn spell_swaps(
     world: &World,
     entity: Entity,
@@ -258,6 +303,7 @@ pub fn spell_swaps(
     };
     let chosen = &state.selections;
     let levelled = match rules.access_model {
+        _ if rules.has_spellbook() => &chosen.prepared_spells,
         SpellAccessModel::Learned => &chosen.learned_spells,
         SpellAccessModel::EntireClassList => &chosen.prepared_spells,
     };
@@ -292,6 +338,10 @@ pub fn spell_swaps(
         })
         .filter(may_change)
         .filter(within_reach)
+        .filter(|id| {
+            let cantrip = SpellsRegistry::get(*id).is_some_and(|spell| spell.is_cantrip());
+            cantrip || !rules.has_spellbook() || chosen.learned_spells.contains(id)
+        })
         .cloned()
         .collect();
     spells.sort_by_key(ToString::to_string);

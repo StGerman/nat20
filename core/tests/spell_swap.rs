@@ -1,7 +1,8 @@
 //! What a new level lets a spellcaster swap (SRD 5.2.1, "Changing Your Prepared
 //! Spells" and "Cantrips"): one spell and one cantrip for a Bard, a Sorcerer and a
 //! Warlock, one cantrip for a Cleric and a Druid; and one spell of a feat that says so
-//! (Magic Initiate's Spell Change, Druidic Warrior, Blessed Warrior).
+//! (Magic Initiate's Spell Change, Druidic Warrior, Blessed Warrior). And what a Long Rest lets
+//! a Cleric, a Druid, a Paladin, a Ranger and a Wizard change.
 
 extern crate nat20_core;
 
@@ -198,6 +199,102 @@ fn a_wrong_swap_changes_nothing(#[case] pairs: &[(&str, &str)]) {
     }
     // The swap can still be made, or passed over
     advance(&mut scenario, &mut session, &swap(&[])).unwrap();
+}
+
+/// The change of prepared spells after a Long Rest, opened
+fn morning(scenario: &Scenario) -> Option<LevelUpSession> {
+    let hero = scenario.entity("hero");
+    LevelUpSession::after_a_long_rest(&scenario.engine_state.world, hero)
+}
+
+/// How many spells and cantrips a Long Rest lets each class change: all it has prepared, or one
+/// for a Paladin and a Ranger, and one cantrip for a Wizard
+#[rstest]
+#[case("wizard", 2, Some((5, 1)))]
+#[case("cleric", 2, Some((5, 0)))]
+#[case("druid", 2, Some((5, 0)))]
+#[case("paladin", 1, Some((1, 0)))]
+#[case("ranger", 1, Some((1, 0)))]
+// These change one at a new level, or have none
+#[case("bard", 2, None)]
+#[case("sorcerer", 2, None)]
+#[case("warlock", 2, None)]
+#[case("fighter", 2, None)]
+fn a_long_rest_changes_what_the_class_says(
+    #[case] class: &str,
+    #[case] level: u8,
+    #[case] swaps: Option<(u8, u8)>,
+) {
+    let session = morning(&hero(class, level));
+    let allowed = session
+        .and_then(|session| offered(&session))
+        .map(|(_, _, spells, cantrips)| (spells, cantrips));
+    assert_eq!(allowed, swaps);
+}
+
+#[test]
+fn a_wizard_prepares_other_spells_of_her_book_and_loses_none() {
+    let mut scenario = hero("wizard", 2);
+    let mut session = morning(&scenario).expect("a change");
+    let (spells, options, ..) = offered(&session).expect("a swap");
+    // What is ready, against what is written and not ready; and the cantrips of her list
+    assert!(spells.contains(&spell("shield")) && !spells.contains(&spell("false_life")));
+    assert!(options.contains(&spell("false_life")) && options.contains(&spell("light")));
+    assert!(!options.contains(&spell("sleep")), "not in her book");
+
+    let change = swap(&[
+        ("shield", "false_life"),
+        ("ice_knife", "charm_person"),
+        ("fire_bolt", "light"),
+    ]);
+    advance(&mut scenario, &mut session, &change).unwrap();
+    assert!(session.is_complete());
+    for (id, ready) in [
+        ("shield", false),
+        ("ice_knife", false),
+        ("fire_bolt", false),
+        ("false_life", true),
+        ("charm_person", true),
+        ("light", true),
+        ("magic_missile", true),
+    ] {
+        assert_eq!(can_cast(&scenario, id), ready, "{id}");
+    }
+
+    // The next morning she can take them back
+    let mut session = morning(&scenario).expect("a change");
+    let back = swap(&[("charm_person", "shield")]);
+    advance(&mut scenario, &mut session, &back).unwrap();
+    assert!(can_cast(&scenario, "shield"));
+}
+
+#[test]
+fn a_cleric_changes_two_spells_of_her_list_and_a_ranger_one() {
+    let mut scenario = hero("cleric", 1);
+    let mut session = morning(&scenario).expect("a change");
+    let two = swap(&[("bless", "bane"), ("guiding_bolt", "command")]);
+    advance(&mut scenario, &mut session, &two).unwrap();
+    assert!(can_cast(&scenario, "bane") && !can_cast(&scenario, "bless"));
+
+    let mut scenario = hero("ranger", 1);
+    let mut session = morning(&scenario).expect("a change");
+    let (spells, options, ..) = offered(&session).expect("a swap");
+    // Hunter's Mark is always prepared: never hers to give up, nor to take
+    assert!(!spells.contains(&spell("hunters_mark")) && !options.contains(&spell("hunters_mark")));
+    let pairs: Vec<(SpellId, SpellId)> = spells.into_iter().zip(options).take(2).collect();
+    assert_eq!(pairs.len(), 2);
+    let both = LevelUpDecision::ReplaceSpells {
+        spells: pairs.clone(),
+    };
+    let refused = advance(&mut scenario, &mut session, &both);
+    assert!(
+        matches!(refused, Err(LevelUpPromptError::InvalidDecision { .. })),
+        "{refused:?}"
+    );
+    let one = LevelUpDecision::ReplaceSpells {
+        spells: pairs[..1].to_vec(),
+    };
+    advance(&mut scenario, &mut session, &one).unwrap();
 }
 
 /// A hero of `class` at `level` who holds `feat` with these spells chosen for it: cantrips, and

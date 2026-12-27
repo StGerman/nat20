@@ -154,6 +154,17 @@ impl LevelUpSession {
         }
     }
 
+    /// The change of prepared spells a creature may make once it has finished a Long Rest, asked
+    /// and answered as a level's swaps are; `None` when its classes give it none to make
+    pub fn after_a_long_rest(world: &World, character: Entity) -> Option<Self> {
+        let pending_prompts = systems::spells::swaps_of_a_long_rest(world, character);
+        (!pending_prompts.is_empty()).then(|| LevelUpSession {
+            character,
+            pending_prompts,
+            decisions: Vec::new(),
+        })
+    }
+
     pub fn pending_prompts(&self) -> &Vec<LevelUpPrompt> {
         &self.pending_prompts
     }
@@ -877,8 +888,7 @@ fn replace_spells(
         let spellbook =
             systems::helpers::get_component_mut::<Spellbook>(&mut engine_state.world, entity);
         let source = &at_the_level_of(spellbook, old, source);
-        spellbook
-            .remove_spell(old, source)
+        systems::spellbook::give_up(spellbook, old, source)
             .map_err(|e| Refused::Decision(Some(format!("Failed to remove spell {old}: {e:?}"))))?;
         learn_spell(engine_state, entity, new, source)?;
     }
