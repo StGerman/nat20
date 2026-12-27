@@ -963,6 +963,13 @@
                 "label": {
                     "type": "string"
                 },
+                "max_level": {
+                    "description": "The highest level of spell it may be, whatever slots the creature has",
+                    "type": "integer",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0
+                },
                 "school": {
                     "$ref": "#/definitions/MagicSchool"
                 },
@@ -977,6 +984,7 @@
                 "choice",
                 "label",
                 "school",
+                "max_level",
                 "spells"
             ]
         },
