@@ -9,8 +9,13 @@ use std::collections::HashSet;
 use nat20_core::{
     components::{
         class::ClassAndSubclass,
-        id::{ClassId, SpellId, SubclassId},
+        id::{ClassId, ResourceId, SpellId, SubclassId},
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
+        modifier::ModifierSource,
+        resource::{
+            ResourceAmount, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
+            ResourceMergePolicy,
+        },
         spells::{spell::MagicSchool, spellbook::Spellbook},
     },
     registry::registry::SpellsRegistry,
@@ -141,6 +146,36 @@ fn a_level_writes_two_spells_and_then_prepares_one_from_the_book() {
     );
     choose(&mut scenario, &mut session, READY, &["sleep"]).unwrap();
     assert!(written_and_ready(&scenario).1.contains(&spell("sleep")));
+}
+
+/// Two levels of Cleric beside them give a level 3 Wizard slots of level 3, and still nothing
+/// above level 2 for free
+#[test]
+fn evocation_savant_gives_nothing_above_level_2_whatever_slots_she_has() {
+    let mut scenario = wizard(2);
+    let entity = scenario.entity("wizard");
+    let third = ResourceAmount::Tiered { tier: 3, amount: 2 };
+    systems::helpers::get_component_mut::<ResourceMap>(&mut scenario.engine_state.world, entity)
+        .add(
+            ResourceId::new("nat20_core", "resource.spell_slot"),
+            ResourceBudgetKind::from_amount(&third, ModifierSource::Base),
+            &ResourceMergePolicy {
+                current_uses: ResourceMergeOperation::Replace,
+                max_uses: ResourceMergeOperation::Replace,
+            },
+        )
+        .unwrap();
+    let mut session = next_level(&mut scenario);
+    let evoker = SubclassId::from("subclass.wizard.evoker");
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &LevelUpDecision::single_choice(ChoiceItem::Subclass(evoker)),
+        )
+        .unwrap();
+    assert!(options(&session, BOOK).contains(&spell("fireball")));
+    let offered = options(&session, SAVANT);
+    assert!(offered.contains(&spell("shatter")) && !offered.contains(&spell("fireball")));
 }
 
 #[test]

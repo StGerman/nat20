@@ -9,10 +9,7 @@ use crate::{
         id::SpellId,
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         resource::ResourceMap,
-        spells::{
-            spell::MagicSchool,
-            spellbook::{SpellSource, Spellbook},
-        },
+        spells::spellbook::{SpellSource, Spellbook, SpellbookError},
     },
     registry::registry::{ClassesRegistry, SpellsRegistry},
     systems,
@@ -52,13 +49,13 @@ pub fn size(class: &ClassAndSubclass, rules: &SpellcastingRules, level: u8) -> u
     own.unwrap_or(0) + gift
 }
 
-/// The spells of the class's list, of the school if one is named, that the creature has slots
-/// for and hasn't written yet
+/// The spells of the class's list that the creature has slots for and hasn't written yet; for a
+/// gift, only those of its school and no higher than it allows
 fn unwritten(
     world: &World,
     entity: Entity,
     class: &ClassAndSubclass,
-    school: Option<MagicSchool>,
+    gift: Option<&SpellbookGift>,
 ) -> Vec<ChoiceItem> {
     let Some(rules) = rules_of(class) else {
         return Vec::new();
@@ -77,7 +74,9 @@ fn unwritten(
             SpellsRegistry::get(*id).is_some_and(|spell| {
                 !spell.is_cantrip()
                     && spell.base_level() <= highest
-                    && school.is_none_or(|school| spell.school() == school)
+                    && gift.is_none_or(|gift| {
+                        spell.school() == gift.school && spell.base_level() <= gift.max_level
+                    })
             })
         })
         .collect();
@@ -122,10 +121,24 @@ pub fn take_gift(
     Some(LevelUpPrompt::Choice(ChoiceSpec {
         id: gift.choice.clone(),
         label: gift.label.clone(),
-        options: unwritten(world, entity, class, Some(gift.school)),
+        options: unwritten(world, entity, class, Some(gift)),
         picks: gift.spells,
         allow_duplicates: false,
     }))
+}
+
+/// Takes the spell out of what the class chose. One with a book only stops preparing it: the
+/// spell stays written
+pub fn give_up(
+    spellbook: &mut Spellbook,
+    spell: &SpellId,
+    source: &SpellSource,
+) -> Result<(), SpellbookError> {
+    let levelled = SpellsRegistry::get(spell).is_some_and(|spell| !spell.is_cantrip());
+    match book_of(source) {
+        Some((class, _)) if levelled => spellbook.unprepare_spell(class, spell),
+        _ => spellbook.remove_spell(spell, source),
+    }
 }
 
 /// The class whose book `spell` is written into when it is taken in the choice, and no more: a

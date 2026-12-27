@@ -78,6 +78,8 @@ pub struct SpellbookGift {
     pub choice: String,
     pub label: String,
     pub school: MagicSchool,
+    /// The highest level of spell it may be, whatever slots the creature has
+    pub max_level: u8,
     pub spells: u8,
 }
 
@@ -138,6 +140,10 @@ pub struct SpellcastingRules {
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub spellbook_per_level: HashMap<u8, usize>,
     pub spell_replacement_model: SpellReplacementModel,
+    /// How many prepared spells a Long Rest lets the creature replace, for a class that changes
+    /// them then: one for a Paladin and a Ranger. Absent: any of them
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spells_replaced_per_long_rest: Option<u8>,
     /// When one cantrip can be replaced with another of the class's; absent for a class whose
     /// Spellcasting gives no cantrips (Paladin, Ranger)
     #[serde(default, skip_serializing_if = "Option::is_none")]

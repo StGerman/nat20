@@ -10,6 +10,7 @@
             "choice": "choice.evocation_savant",
             "label": "Evocation Savant",
             "school": "evocation",
+            "max_level": 2,
             "spells": 2
         }
     }
