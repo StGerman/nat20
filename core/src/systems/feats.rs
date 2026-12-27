@@ -5,16 +5,17 @@ use uuid::Uuid;
 use crate::{
     components::{
         class::Class,
-        feat::{FeatGiven, FeatsGiven},
+        feat::{FeatCategory, FeatGiven, FeatsGiven},
         id::{ClassId, FeatId},
         items::equipment::{armor::ArmorTrainingMap, weapon::WeaponProficiencyMap},
+        level::CharacterLevels,
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         modifier::ModifierSource,
         skill::{Skill, SkillSet},
         spells::spellbook::{GrantedSpellSource, Spellbook},
     },
     engine::engine_state::EngineState,
-    registry::registry::FeatsRegistry,
+    registry::registry::{ClassesRegistry, FeatsRegistry},
     systems,
 };
 
@@ -32,6 +33,28 @@ pub fn feats(world: &World, entity: Entity) -> hecs::Ref<'_, Vec<FeatId>> {
 
 pub fn feats_mut(world: &mut World, entity: Entity) -> &mut Vec<FeatId> {
     systems::helpers::get_component_mut::<Vec<FeatId>>(world, entity)
+}
+
+/// Whether a class of the creature's has given it the Fighting Style feature: a choice that
+/// offers styles, at a level it has reached. What it took there may be no style (the Ranger's
+/// Druidic Warrior)
+pub fn has_fighting_style(world: &World, entity: Entity) -> bool {
+    let offers_a_style = |prompt: &LevelUpPrompt| {
+        matches!(prompt, LevelUpPrompt::Choice(spec) if spec.options.iter().any(|item| {
+            matches!(item, ChoiceItem::Feat(id) if FeatsRegistry::get(id)
+                .is_some_and(|feat| feat.category() == Some(FeatCategory::FightingStyle)))
+        }))
+    };
+    let levels = systems::helpers::get_component::<CharacterLevels>(world, entity);
+    levels.all_classes().iter().any(|(id, progression)| {
+        ClassesRegistry::get(id).is_some_and(|class| {
+            let prompts = &class.base().prompts_by_level;
+            prompts
+                .iter()
+                .filter(|(level, _)| **level <= progression.level())
+                .any(|(_, asked)| asked.iter().any(offers_a_style))
+        })
+    })
 }
 
 pub fn can_acquire_feat(world: &World, entity: Entity, feat_id: &FeatId) -> Result<(), FeatError> {

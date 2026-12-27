@@ -339,6 +339,27 @@ fn only_a_class_with_the_fighting_style_feature_is_offered_the_styles_it_lacks()
     }
 }
 
+/// The feature lets a Ranger take a style at level 4, whatever its choice gave at level 2:
+/// Druidic Warrior is no style itself.
+#[test]
+fn a_ranger_with_druidic_warrior_is_offered_every_style_at_level_4() {
+    let mut scenario = level_three("hero.ranger");
+    let ranger = scenario.entity("hero");
+    systems::feats::replace_feat(
+        &mut scenario.engine_state,
+        ranger,
+        &FeatId::new("nat20_core", "feat.fighting_style.archery"),
+        &FeatId::new("nat20_core", "feat.fighting_style.druidic_warrior"),
+    )
+    .unwrap();
+    let raise = HashMap::from([(Ability::Constitution, 2)]);
+    let offered = feat_ids(&level_hero(&mut scenario, "class.ranger", &raise).unwrap());
+    for style in ["archery", "defense", "two_weapon_fighting"] {
+        let style = format!("feat.fighting_style.{style}");
+        assert!(offered.contains(&style), "{style} not in {offered:?}");
+    }
+}
+
 /// ENG-51: a Cleric who prepared Aid at level 3, the level the Life Domain grants it, still
 /// levels to 4.
 #[test]
