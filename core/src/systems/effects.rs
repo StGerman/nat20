@@ -150,6 +150,8 @@ pub fn add_effect_template(
         // An Incapacitated creature leaves its Beast's form, and a form taken
         // over another ends the earlier one
         crate::components::effects::form::settle(engine_state);
+        // An Incapacitated Paladin loses Divine Sense
+        systems::channel_divinity::end_sense(engine_state);
         // A spell that ends when it is cast again
         if EffectsRegistry::get(&template.effect_id)
             .is_some_and(|effect| effect.ends_when_cast_again)

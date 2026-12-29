@@ -68,7 +68,7 @@ const FIXTURE_LEVELS: &[(&str, u8)] = &[
     ("druid", 4),
     ("fighter", 4),
     ("monk", 4),
-    ("paladin", 2),
+    ("paladin", 4),
     ("ranger", 4),
     ("rogue", 4),
     ("sorcerer", 4),

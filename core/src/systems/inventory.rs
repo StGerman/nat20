@@ -56,6 +56,9 @@ pub fn take(
     entity: Entity,
     location: &ItemLocation,
 ) -> Result<Vec<ItemId>, TakeItemError> {
+    if let ItemLocation::Equipped(slot) = location {
+        systems::channel_divinity::leaves_the_hand(engine_state, entity, slot);
+    }
     let items = take_items(engine_state, entity, location)?;
     put_out_lights(engine_state, entity, &items);
     systems::attunement::sync_carried(engine_state, entity);

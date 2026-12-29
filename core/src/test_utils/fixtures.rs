@@ -540,7 +540,8 @@ pub mod creatures {
         }
 
         /// A Paladin with the Defense style who prepares Bless, Command and, at level 2,
-        /// Cure Wounds. Built for levels 1 and 2.
+        /// Cure Wounds, swears the Oath of Devotion at level 3, then prepares Heroism and Divine
+        /// Favor, and raises Charisma at level 4. Built for levels 1 to 4.
         pub fn paladin(levels: u8) -> CharacterTemplate {
             CharacterTemplate {
                 name: Name::new("Billy Paladin"),
@@ -580,6 +581,17 @@ pub mod creatures {
                         ChoiceItem::Feat(FeatId::new("nat20_core", "feat.fighting_style.defense")),
                     ),
                     class_spells("choice.spells", "class.paladin", &["spell.cure_wounds"]),
+                    // Level 3
+                    pick_class("class.paladin"),
+                    keep_initiate_spells(),
+                    pick_subclass("subclass.paladin.oath_of_devotion"),
+                    class_spells("choice.spells", "class.paladin", &["spell.heroism"]),
+                    // Level 4
+                    pick_class("class.paladin"),
+                    keep_initiate_spells(),
+                    pick_feat("feat.ability_score_improvement"),
+                    raise([(Ability::Charisma, 2)]),
+                    class_spells("choice.spells", "class.paladin", &["spell.divine_favor"]),
                 ],
             }
         }

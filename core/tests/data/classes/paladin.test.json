@@ -2,7 +2,7 @@
     "source": "paladin",
     "columns": {
         "Channel Divinity": {
-            "dropped": "new-trades"
+            "resource": "nat20_core::resource.paladin.channel_divinity"
         }
     },
     "entries": {
@@ -11,13 +11,14 @@
         "Fighting Style": "choice.fighting_style",
         "Paladin's Smite": "nat20_core::effect.paladin.paladins_smite",
         "Ability Score Improvement": "nat20_core::feat.ability_score_improvement",
-        "Weapon Mastery": "nat20_core::resource.weapon_mastery"
+        "Weapon Mastery": "nat20_core::resource.weapon_mastery",
+        "Channel Divinity": "nat20_core::action.paladin.divine_sense",
+        "Paladin Subclass": "nat20_core::subclass.paladin.oath_of_devotion",
+        "Oath of Devotion Spells": "nat20_core::subclass.paladin.oath_of_devotion",
+        "Sacred Weapon": "nat20_core::action.paladin.devotion.sacred_weapon"
     },
     "told": {},
     "dropped": {
-        "Channel Divinity": "new-trades",
-        "Paladin Subclass": "new-trades",
-        "Oath of Devotion Spells": "new-trades",
-        "Sacred Weapon": "new-trades"
+        "Channel Divinity / Consecrated places": "none"
     }
 }

@@ -1026,6 +1026,7 @@ impl UserData for EngineState {
         position_methods(methods);
         turn_methods(methods);
         gear_methods(methods);
+        channel_divinity_methods(methods);
         effect_methods(methods);
         harm_methods(methods);
         scratchpad_methods(methods);
@@ -1321,6 +1322,13 @@ fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             Ok(this.use_once_per_turn(entity.into(), &key))
         },
     );
+}
+
+/// What a Paladin's Channel Divinity asks
+fn channel_divinity_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method("sacred_weapon_refusal", |_, this, entity: ScriptEntity| {
+        Ok(systems::channel_divinity::refusal(this, entity.into()))
+    });
 }
 
 /// What a creature holds and wears, and the attacks it makes with it

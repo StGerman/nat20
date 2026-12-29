@@ -2,23 +2,35 @@ extern crate nat20_core;
 
 use nat20_core::{
     components::{
+        ability::{Ability, AbilityScore, AbilityScoreMap},
         actions::action::ActionConditionResolution,
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageRollResult, DamageType},
         dice::{DiceSet, DieSize},
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
-        items::equipment::weapon::WeaponKind,
-        modifier::{ModifierKindResult, ModifierSource},
+        id::{ItemId, SpellId},
+        items::{
+            equipment::{slots::EquipmentSlot, weapon::WeaponKind},
+            inventory::{InventoryItemIdentifier, ItemIdFilter},
+        },
+        modifier::{Modifiable, ModifierKind, ModifierKindResult, ModifierSource},
+        spells::spellbook::{GrantedSpellSource, SpellSource},
         time::{TimeDuration, TurnBoundary},
+        vision::LightSources,
     },
     engine::{action_prompt::ActionPromptKind, event::EventKind},
-    systems::{self, time::RestKind},
+    systems::{self, inventory::ItemLocation, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
 use rstest::rstest;
 
 const LAY_ON_HANDS: &str = "resource.paladin.lay_on_hands";
 const PALADINS_SMITE: &str = "resource.paladin.paladins_smite";
+const CHANNEL_DIVINITY: &str = "resource.paladin.channel_divinity";
+const DIVINE_SENSE: &str = "effect.paladin.divine_sense";
+const SACRED_WEAPON: &str = "effect.paladin.devotion.sacred_weapon";
+const IMBUE: &str = "action.paladin.devotion.sacred_weapon";
+const MAIN: EquipmentSlot = EquipmentSlot::MeleeMainHand;
 const SLOT: &str = "resource.spell_slot";
 
 fn spawn_paladin(scenario: &mut Scenario, level: u8) {
@@ -468,4 +480,318 @@ fn a_thrown_melee_weapon_can_smite() {
         .target_entity("monster")
         .perform();
     assert_eq!(smites_offered(&scenario), [0, 1]);
+}
+
+// -- Level 3: Channel Divinity and the Oath of Devotion --
+
+fn imbue(scenario: &mut Scenario) {
+    scenario.act("paladin", IMBUE).perform();
+}
+
+/// What Sacred Weapon adds to the Paladin's attack roll on `target`
+fn sacred_bonus(scenario: &mut Scenario, target: &str, slot: EquipmentSlot) -> Option<i32> {
+    scenario
+        .probe("paladin")
+        .preview_attack_roll(target, "action.melee_attack", slot)
+        .modifiers()
+        .get(&ModifierSource::Effect(SACRED_WEAPON.into()))
+        .map(|bonus| match bonus {
+            ModifierKind::Flat(value) => *value,
+            other => panic!("Sacred Weapon adds a number, not {other:?}"),
+        })
+}
+
+fn in_pack(item: &str) -> InventoryItemIdentifier {
+    InventoryItemIdentifier::Id {
+        id: ItemId::from(item),
+        filter: ItemIdFilter::First,
+    }
+}
+
+#[test]
+fn a_level_3_paladin_channels_divinity_and_has_his_oaths_spells() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    scenario
+        .probe("paladin")
+        .assert_resource(LAY_ON_HANDS, Operator::Equal(15))
+        .assert_resource_tiered(SLOT, 1, Operator::Equal(3))
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(2))
+        .assert_action_available("action.paladin.divine_sense")
+        .assert_action_available(IMBUE)
+        // Always prepared, beside the four spells he chose
+        .assert_action_available("action.protection_from_evil_and_good")
+        .assert_action_available("action.shield_of_faith");
+}
+
+#[test]
+fn channel_divinity_regains_one_use_on_a_short_rest_and_all_on_a_long_one() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    imbue(&mut scenario);
+    imbue(&mut scenario);
+    scenario
+        .probe("paladin")
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(0))
+        .assert_action_unavailable("action.paladin.divine_sense")
+        .assert_action_unavailable(IMBUE)
+        .rest(RestKind::Short)
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(1))
+        .rest(RestKind::Long)
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(2));
+}
+
+#[test]
+fn divine_sense_takes_a_bonus_action_and_lasts_10_minutes() {
+    let mut scenario = fight(3, "monster.ogre_zombie");
+    scenario
+        .act("paladin", "action.paladin.divine_sense")
+        .perform();
+    scenario
+        .probe("paladin")
+        .assert_effect(DIVINE_SENSE)
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(1))
+        .assert_resource("resource.bonus_action", Operator::Equal(0))
+        .assert_resource("resource.action", Operator::Equal(1));
+    assert_eq!(
+        scenario
+            .probe("paladin")
+            .effect_remaining_turns(DIVINE_SENSE),
+        Some(100)
+    );
+}
+
+#[rstest]
+#[case("effect.condition.incapacitated")]
+#[case("effect.condition.stunned")]
+fn divine_sense_ends_on_an_incapacitated_paladin(#[case] condition: &str) {
+    let mut scenario = fight(3, "monster.ogre_zombie");
+    scenario
+        .act("paladin", "action.paladin.divine_sense")
+        .perform();
+    scenario.probe("paladin").apply_effect(condition);
+    scenario.probe("paladin").assert_no_effect(DIVINE_SENSE);
+}
+
+#[test]
+fn sacred_weapon_adds_charisma_to_the_swords_attack_rolls_for_10_minutes() {
+    let mut scenario = fight(3, "monster.knight");
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), None);
+    imbue(&mut scenario);
+    scenario
+        .probe("paladin")
+        .assert_resource(CHANNEL_DIVINITY, Operator::Equal(1))
+        // Part of the Attack action: nothing of its own
+        .assert_resource("resource.action", Operator::Equal(1))
+        .assert_resource("resource.bonus_action", Operator::Equal(1));
+    // Charisma 15
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), Some(2));
+    assert_eq!(
+        scenario
+            .probe("paladin")
+            .effect_remaining_turns(SACRED_WEAPON),
+        Some(100)
+    );
+}
+
+#[test]
+fn sacred_weapon_adds_at_least_1() {
+    let mut scenario = fight(3, "monster.knight");
+    let paladin = scenario.entity("paladin");
+    systems::helpers::get_component_mut::<AbilityScoreMap>(
+        &mut scenario.engine_state.world,
+        paladin,
+    )
+    .set(Ability::Charisma, AbilityScore::new(Ability::Charisma, 6));
+    imbue(&mut scenario);
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), Some(1));
+}
+
+#[test]
+fn sacred_weapon_deals_radiant_to_a_target_that_minds_it_more() {
+    let mut scenario = fight(3, "monster.knight");
+    imbue(&mut scenario);
+    attack(&mut scenario, D20CheckOutcome::Success);
+    scenario.react("paladin").option_none().perform();
+    assert_eq!(
+        last_damage_roll(&scenario).components[0].damage_type,
+        DamageType::Slashing
+    );
+
+    let mut scenario = fight(3, "monster.knight");
+    // Resistance to Bludgeoning, Piercing and Slashing damage
+    scenario
+        .probe("monster")
+        .apply_effect("effect.barbarian.rage");
+    imbue(&mut scenario);
+    attack(&mut scenario, D20CheckOutcome::Success);
+    scenario.react("paladin").option_none().perform();
+    assert_eq!(
+        last_damage_roll(&scenario).components[0].damage_type,
+        DamageType::Radiant
+    );
+}
+
+#[test]
+fn the_action_is_owed_to_an_attack_once_the_weapon_is_imbued() {
+    let mut scenario = fight(3, "monster.knight");
+    scenario
+        .probe("paladin")
+        .assert_action_available("action.bless")
+        .assert_action_available("action.dodge");
+    imbue(&mut scenario);
+    scenario
+        .probe("paladin")
+        .assert_action_unavailable("action.bless")
+        .assert_action_unavailable("action.dodge")
+        .assert_action_available("action.melee_attack");
+    attack(&mut scenario, D20CheckOutcome::Failure);
+    scenario
+        .probe("paladin")
+        .assert_no_resource("resource.attack_action.owed")
+        // No attack is left to imbue it for
+        .assert_action_unavailable(IMBUE)
+        .end_turn();
+    scenario.probe("fighter").end_turn();
+    scenario.probe("monster").end_turn();
+    scenario
+        .probe("paladin")
+        .assert_effect(SACRED_WEAPON)
+        .assert_action_available("action.bless");
+}
+
+#[test]
+fn the_action_is_free_again_next_turn_when_no_attack_came() {
+    let mut scenario = fight(3, "monster.knight");
+    imbue(&mut scenario);
+    for handle in ["paladin", "fighter", "monster"] {
+        scenario.probe(handle).end_turn();
+    }
+    scenario
+        .probe("paladin")
+        .assert_no_resource("resource.attack_action.owed")
+        .assert_action_available("action.bless");
+}
+
+#[test]
+fn sacred_weapon_wants_a_melee_weapon_in_hand() {
+    let mut scenario = fight(3, "monster.knight");
+    scenario
+        .probe("paladin")
+        .unequip(&MAIN)
+        .assert_action_unavailable(IMBUE)
+        .equip("item.longbow")
+        .assert_action_unavailable(IMBUE)
+        .equip("item.mace")
+        .assert_action_available(IMBUE);
+}
+
+#[test]
+fn only_the_imbued_weapon_is_sacred_and_only_while_it_is_carried() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    scenario
+        .spawn_monster("monster", "monster.knight")
+        .position([1.0, 0.0, 0.0], false)
+        .spawn();
+    scenario.probe("paladin").give_item("item.mace");
+    imbue(&mut scenario);
+
+    // Put away for a mace, which isn't sacred; drawn again, it still is
+    scenario
+        .probe("paladin")
+        .equip_from_inventory(in_pack("item.mace"))
+        .assert_equipped(&MAIN, Some("item.mace"))
+        .assert_effect(SACRED_WEAPON);
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), None);
+    scenario
+        .probe("paladin")
+        .equip_from_inventory(in_pack("item.longsword"));
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), Some(2));
+
+    scenario
+        .probe("paladin")
+        .drop_item(ItemLocation::Equipped(MAIN), "sword")
+        .assert_no_effect(SACRED_WEAPON);
+}
+
+#[test]
+fn a_spare_of_the_kind_does_not_keep_a_dropped_weapon_sacred() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    scenario.probe("paladin").give_item("item.longsword");
+    imbue(&mut scenario);
+    // The spare may go: the sacred one is in his hand
+    scenario
+        .probe("paladin")
+        .drop_item(ItemLocation::Inventory(in_pack("item.longsword")), "spare")
+        .assert_effect(SACRED_WEAPON)
+        .give_item("item.longsword")
+        .drop_item(ItemLocation::Equipped(MAIN), "sword")
+        .assert_no_effect(SACRED_WEAPON)
+        .equip_from_inventory(in_pack("item.longsword"))
+        .assert_no_effect(SACRED_WEAPON);
+}
+
+/// Putting the weapon away ends Magic Weapon on it, and that end is an event of its own while the
+/// weapon is neither in the hand nor yet in the pack
+#[test]
+fn a_sacred_weapon_put_away_stays_sacred_when_a_spell_on_it_ends() {
+    let magic = "effect.spell.magic_weapon.melee";
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    let paladin = scenario.entity("paladin");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        paladin,
+        &SpellId::new("nat20_core", "spell.magic_weapon"),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Species("nat20_core::species.human".parse().unwrap()),
+            level: 2,
+        },
+    )
+    .unwrap();
+    imbue(&mut scenario);
+    scenario
+        .probe("paladin")
+        .act("action.magic_weapon")
+        .variant("variant.magic_weapon.melee")
+        .target_entity("paladin")
+        .perform();
+    scenario
+        .probe("paladin")
+        .assert_effect(magic)
+        .assert_effect(SACRED_WEAPON)
+        .unequip_to_inventory(&MAIN)
+        .assert_no_effect(magic)
+        .assert_effect(SACRED_WEAPON);
+}
+
+#[test]
+fn a_sacred_weapon_sheds_light() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    let source = ModifierSource::Effect(SACRED_WEAPON.into());
+    let lit = |scenario: &Scenario| {
+        scenario
+            .engine_state
+            .world
+            .get::<&LightSources>(scenario.entity("paladin"))
+            .is_ok_and(|lights| lights.contains(&source))
+    };
+    assert!(!lit(&scenario));
+    imbue(&mut scenario);
+    assert!(lit(&scenario));
+}
+
+#[test]
+fn a_level_4_paladin_raises_charisma() {
+    let mut scenario = fight(4, "monster.knight");
+    imbue(&mut scenario);
+    // Charisma 15, then 17
+    assert_eq!(sacred_bonus(&mut scenario, "monster", MAIN), Some(3));
+    scenario
+        .probe("paladin")
+        .assert_resource(LAY_ON_HANDS, Operator::Equal(20))
+        .assert_action_available("action.divine_favor");
 }
