@@ -203,6 +203,12 @@
         "id": {
             "$ref": "#/definitions/EffectId"
         },
+        "illusion_within_feet": {
+            "description": "How far from its caster a told spell's sound or image can be put (Minor\nIllusion: \"You create a sound or an image of an object within range\"; 30\nfeet, Silent Image 60). The engine keeps no place for it; whoever tells\nwhere it is holds the place to this",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+        },
         "initiative_aura": {
             "description": "What the creature and its allies within `range_feet` have on their\nInitiative rolls while the creature is awake (the Weapon of Warning:\n`{\"range_feet\": 30, \"modifier\": \"advantage\"}`)",
             "anyOf": [
