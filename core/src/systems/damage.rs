@@ -36,6 +36,7 @@ pub fn damage_roll(
     systems::metamagic::pre_damage_roll(engine_state, &mut damage_roll, action);
     systems::invocations::pre_damage_roll(engine_state, &mut damage_roll, action);
     systems::cantrips::pre_damage_roll(engine_state, &mut damage_roll, action);
+    systems::channel_divinity::pre_damage_roll(engine_state, &mut damage_roll, action);
 
     let mut result = damage_roll.roll(resolution.is_crit());
 

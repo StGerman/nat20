@@ -113,6 +113,7 @@ pub fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
             systems::loadout::loadout(&engine_state.world, entity).item_in_slot(slot) == Some(item)
         });
         if let Some(slot) = slot {
+            systems::channel_divinity::leaves_the_hand(engine_state, entity, &slot);
             systems::loadout::unequip(engine_state, entity, &slot);
         }
     }

@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::action.paladin.divine_sense",
+    "description": "As a Bonus Action, you can open your awareness to detect Celestials, Fiends, and Undead. For the next 10 minutes or until you have the Incapacitated condition, you know the location of any creature of those types within 60 feet of yourself, and you know its creature type.",
+    "summary": "Channel Divinity: for 10 minutes you know where every Celestial, Fiend and Undead within 60 feet of you is, and which of the three it is.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Paladin, Channel Divinity. Not built: \"you also detect the presence of any place or object that has been consecrated or desecrated\", which core has no record of.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.paladin.divine_sense",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "10 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.paladin.channel_divinity": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -643,6 +643,11 @@ function EngineState:martial_arts(entity) end
 ---@return boolean
 function EngineState:has_shield(entity) end
 
+--- Why the entity can't imbue a weapon with Sacred Weapon now; nil when it can.
+---@param entity ScriptEntity
+---@return string|nil
+function EngineState:sacred_weapon_refusal(entity) end
+
 --- Whether the entity holds a Club or a Quarterstaff, magic ones included (Shillelagh).
 ---@param entity ScriptEntity
 ---@return boolean

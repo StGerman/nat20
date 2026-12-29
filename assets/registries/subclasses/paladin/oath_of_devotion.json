@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::subclass.paladin.oath_of_devotion",
+    "_comment": "SRD 5.2.1 Oath of Devotion, level 3. The oath's spells of level 5 and later, and its later features, are not built yet.",
+    "base": {
+        "actions_by_level": {
+            "3": [
+                "nat20_core::action.paladin.devotion.sacred_weapon"
+            ]
+        },
+        "spells_by_level": {
+            "3": [
+                "nat20_core::spell.protection_from_evil_and_good",
+                "nat20_core::spell.shield_of_faith"
+            ]
+        }
+    }
+}

@@ -154,7 +154,8 @@ fn metal_armor(loadout: &Loadout) -> Option<ItemId> {
 
 /// What `effect_id` is laid on when it is laid on `holder`: the caster names a melee or a
 /// ranged weapon for Magic Weapon, a weapon or armor for Heat Metal, and gets the other when
-/// `holder` has no such one. `None` for any other effect
+/// `holder` has no such one, and a Paladin's Sacred Weapon imbues the Melee weapon in hand. `None`
+/// for any other effect
 pub fn object(world: &World, holder: Entity, effect_id: &EffectId) -> Option<ItemId> {
     let loadout = world.get::<&Loadout>(holder).ok()?;
     let metal_weapon = || weapon(&loadout, |_| true, is_metal);
@@ -167,7 +168,7 @@ pub fn object(world: &World, holder: Entity, effect_id: &EffectId) -> Option<Ite
     } else if *effect_id == effect("heat_metal.armor") {
         metal_armor(&loadout).or_else(metal_weapon)
     } else {
-        None
+        systems::channel_divinity::imbued(&loadout, effect_id)
     }
 }
 
@@ -182,7 +183,7 @@ pub fn holds_nonmagical_weapon(world: &World, entity: Entity) -> bool {
 }
 
 /// The slot the creature has `item` in
-fn slot_of(world: &World, entity: Entity, item: &ItemId) -> Option<EquipmentSlot> {
+pub(crate) fn slot_of(world: &World, entity: Entity, item: &ItemId) -> Option<EquipmentSlot> {
     let loadout = world.get::<&Loadout>(entity).ok()?;
     WEAPON_SLOTS
         .into_iter()
@@ -202,8 +203,10 @@ pub fn on_event(engine_state: &mut EngineState, event: &Event) {
     };
     let entity = entity.id();
     if slot_of(&engine_state.world, entity, item).is_none() {
+        // Sacred Weapon ends when its weapon is no longer carried (systems::channel_divinity)
         systems::effects::remove_effects_by_filter(engine_state, entity, |instance| {
             instance.item.as_ref() == Some(item)
+                && !systems::channel_divinity::outlasts_the_hand(&instance.effect_id)
         });
     }
 }

@@ -1,0 +1,15 @@
+{
+    "id": "nat20_core::effect.paladin.devotion.sacred_weapon",
+    "kind": "buff",
+    "description": "A Melee weapon of yours is imbued with positive energy: you add your Charisma modifier (at least +1) to attack rolls with it, its hits deal its own damage type or Radiant, and it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. This ends if you no longer carry the weapon.",
+    "_comment": "The bonus, the damage type and the end are core's systems/channel_divinity.rs.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 20,
+                "dim_feet": 20
+            }
+        }
+    ]
+}
