@@ -820,6 +820,10 @@ pub enum EffectEndVerb {
     /// Re-roll the applying action's condition and remove the effect on a
     /// success (e.g. Hold Person's repeat save)
     RepeatApplyCondition,
+    /// Remove the effect instance and lay this effect in its place, permanent and by
+    /// the same applier; nothing is laid on the dead (the oil that catches: Oiled
+    /// becomes Burning)
+    Become(EffectId),
 }
 
 impl EffectEndVerb {
@@ -827,6 +831,7 @@ impl EffectEndVerb {
         match self {
             EffectEndVerb::Remove => remove_effect_callback(),
             EffectEndVerb::RepeatApplyCondition => repeat_apply_condition_callback(),
+            EffectEndVerb::Become(effect) => become_effect_callback(effect.clone()),
         }
     }
 }
@@ -837,6 +842,15 @@ fn remove_effect_callback() -> EventCallback {
             return CallbackResult::None;
         };
         systems::effects::remove_effect(engine_state, *entity, id);
+        CallbackResult::None
+    })
+}
+
+fn become_effect_callback(effect: EffectId) -> EventCallback {
+    EventCallback::new(move |engine_state, _event, source| {
+        if let ListenerSource::EffectInstance { id, entity } = source {
+            systems::effects::replace_with(engine_state, *entity, id, &effect);
+        }
         CallbackResult::None
     })
 }

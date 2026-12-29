@@ -1,5 +1,6 @@
 -- Oil (SRD 5.2.1, Adventuring Gear): a creature covered in oil takes an extra
--- 5 Fire damage the first time it takes Fire damage, and the oil burns off.
+-- 5 Fire damage the first time it takes Fire damage, and the oil burns off. Then the
+-- creature burns: our rule, "oil catches".
 
 local OILED = "nat20_core::effect.item.oiled"
 
@@ -19,7 +20,9 @@ local function pre_damage_mitigation_hook(engine_state, victim, effect, damage_r
     end
 end
 
---- The oil burns off with the first Fire damage the creature takes
+--- The oil burns off with the first Fire damage the creature takes, whatever dealt it,
+--- and the creature starts burning: "oil catches", our rule over the SRD (oiled.json).
+--- A creature immune to Fire takes none, so its oil stays.
 ---@type EventFilterFn
 local function event_filter(event, applier, target)
     local result = event:as_action_result()
@@ -27,8 +30,8 @@ local function event_filter(event, applier, target)
         return false
     end
     for _, damage in ipairs(result:damage()) do
-        local roll = damage:damage_roll()
-        if roll and has_fire(roll) then
+        local taken = damage:damage_taken()
+        if taken and taken:taken_of("fire") > 0 then
             return true
         end
     end
