@@ -1,8 +1,16 @@
 {
-    "id": "nat20_core::item.waterskin",
-    "name": "Waterskin",
-    "description": "A leather skin that holds up to 4 pints of water. Its weight is with the water in it.",
-    "weight": "5 lb",
-    "value": "2 SP",
-    "rarity": "common"
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear. Works while carried (`carried`): it douses a burning creature (action.item.put_out_fire) and is not used up. How much water is left is not tracked.",
+    "item": {
+        "id": "nat20_core::item.waterskin",
+        "name": "Waterskin",
+        "description": "A leather skin that holds up to 4 pints of water. Its weight is with the water in it.",
+        "weight": "5 lb",
+        "value": "2 SP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.put_out_fire"
+    ]
 }

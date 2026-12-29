@@ -1,0 +1,58 @@
+{
+    "id": "nat20_core::action.item.put_out_fire",
+    "description": "As an action, you put out the fire on yourself or on a creature within 5 feet of you with water or a blanket. The fire goes out if it is doused, submerged, or suffocated.",
+    "summary": "Put out the fire on you or on someone within 5 feet. Nobody has to drop to the ground.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rules Glossary, Burning: \"The fire also goes out if it is doused, submerged, or suffocated.\" The SRD names no action for it: ours is the Utilize action, sure, with a Waterskin, a Bucket or a Blanket carried, and nothing is used up (nat20-table decision 0174). Only a burning creature (effect.burning) can be its target, the actor itself included.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.burning"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.waterskin"
+        },
+        {
+            "item": "nat20_core::item.bucket"
+        },
+        {
+            "item": "nat20_core::item.blanket"
+        }
+    ],
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.burning"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
