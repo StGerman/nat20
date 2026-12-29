@@ -305,3 +305,52 @@ fn a_move_its_movement_cuts_short_inside_a_creatures_space_ends_on_the_last_free
         "{stop} is past the fighter's movement"
     );
 }
+
+#[test]
+fn a_walk_into_reach_cut_short_in_a_creatures_space_does_not_reach_its_goal() {
+    // The fighter's 30 feet (9.144 m) run out inside the cleric's space, still
+    // short of the goblin's reach. The walk ends on a free spot before the
+    // cleric, and that spot is not the goal: a strike from there is out of range.
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_hero("fighter", "hero.fighter")
+        .position([0.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_hero("cleric", "hero.cleric")
+        .position([9.1, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .spawn_monster("goblin", "monster.goblin_warrior")
+        .position([12.0, 0.0, 0.0], true)
+        .spawn();
+    scenario
+        .encounter()
+        .initiative_order(vec!["fighter", "goblin", "cleric"])
+        .build();
+    let fighter = scenario.entity("fighter");
+    let target = TargetInstance::entity(scenario.entity_identifier("goblin"));
+
+    let walk = systems::movement::path_in_range_of_target(
+        &mut scenario.engine_state,
+        fighter,
+        &target,
+        Length::new::<meter>(RANGE),
+        true,
+        LineOfSight::ignore(),
+        true,
+    )
+    .expect("a path towards the goblin")
+    .path_result;
+
+    let end = *walk.taken_path.end().expect("the fighter moves");
+    assert!(
+        systems::movement::is_free_spot(&scenario.engine_state, fighter, &end),
+        "{end} is in the cleric's space"
+    );
+    assert!(
+        (end - Point3::new(12.0, 0.0, 0.0)).norm() > RANGE,
+        "{end} is in reach, so the walk was never cut short"
+    );
+    assert!(!walk.reaches_goal(), "{end} is not in the goblin's reach");
+}
