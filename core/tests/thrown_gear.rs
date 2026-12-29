@@ -172,9 +172,28 @@ fn oil_makes_the_next_fire_damage_5_more_and_burns_off() {
 
     let lost = before - scenario.probe("target").hp();
     assert!((6..=9).contains(&lost), "1d4 + 5 from the oil, lost {lost}");
+    // The flask sets it burning and the oil catches: one fire, not two
     scenario
         .probe("target")
-        .assert_no_effect("effect.item.oiled");
+        .assert_no_effect("effect.item.oiled")
+        .assert_effect_instances("effect.burning", 1);
+}
+
+#[test]
+fn oil_on_a_creature_that_burns_catches_from_its_own_fire_and_adds_no_second_one() {
+    let mut scenario = thrower_and("monster.zombie", "item.oil");
+    scenario
+        .probe("target")
+        .apply_effect("effect.burning")
+        .apply_effect("effect.item.oiled");
+    let before = scenario.probe("target").hp();
+    scenario.probe("target").end_turn();
+    let lost = before - scenario.probe("target").hp();
+    assert!((6..=9).contains(&lost), "1d4 + 5 from the oil, lost {lost}");
+    scenario
+        .probe("target")
+        .assert_no_effect("effect.item.oiled")
+        .assert_effect_instances("effect.burning", 1);
 }
 
 /// Our rule over the SRD, "oil catches": a torch's 1 Fire damage is enough
