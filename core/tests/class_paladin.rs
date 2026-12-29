@@ -715,6 +715,24 @@ fn only_the_imbued_weapon_is_sacred_and_only_while_it_is_carried() {
 }
 
 #[test]
+fn a_spare_of_the_kind_does_not_keep_a_dropped_weapon_sacred() {
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    scenario.probe("paladin").give_item("item.longsword");
+    imbue(&mut scenario);
+    // The spare may go: the sacred one is in his hand
+    scenario
+        .probe("paladin")
+        .drop_item(ItemLocation::Inventory(in_pack("item.longsword")), "spare")
+        .assert_effect(SACRED_WEAPON)
+        .give_item("item.longsword")
+        .drop_item(ItemLocation::Equipped(MAIN), "sword")
+        .assert_no_effect(SACRED_WEAPON)
+        .equip_from_inventory(in_pack("item.longsword"))
+        .assert_no_effect(SACRED_WEAPON);
+}
+
+#[test]
 fn a_sacred_weapon_sheds_light() {
     let mut scenario = Scenario::new();
     spawn_paladin(&mut scenario, 3);

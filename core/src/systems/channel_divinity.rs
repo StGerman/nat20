@@ -174,6 +174,18 @@ pub fn end_uncarried(engine_state: &mut EngineState) {
     });
 }
 
+/// Before what is in `slot` leaves the creature (dropped or taken, not put away): the effect goes
+/// with the weapon it lies on, also when the creature carries another of the kind. Core knows an
+/// item by its kind alone, so of two in the pack the one drawn is the imbued one.
+pub fn leaves_the_hand(engine_state: &mut EngineState, holder: Entity, slot: &EquipmentSlot) {
+    end_where(engine_state, &sacred_weapon(), |world, entity, laid| {
+        entity == holder
+            && laid.item.as_ref().is_some_and(|item| {
+                systems::enchanted_items::slot_of(world, entity, item).as_ref() == Some(slot)
+            })
+    });
+}
+
 /// After any event. An item that has just left its slot is on its way to the pack, so a change
 /// of equipment doesn't yet say what is carried.
 pub fn on_event(engine_state: &mut EngineState, event: &Event) {
