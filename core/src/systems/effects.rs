@@ -778,6 +778,56 @@ pub fn end_timed_by(engine_state: &mut EngineState, applier: Entity, effect_id: 
     }
 }
 
+/// Ends an effect instance and lays `effect` in its place, permanent and by the same
+/// applier (oil that catches); see
+/// [`crate::components::effects::effect::EffectEndVerb::Become`]
+pub fn replace_with(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    instance_id: &EffectInstanceId,
+    effect: &EffectId,
+) {
+    let removed = remove_effect(engine_state, entity, instance_id);
+    let Some(ended) = removed
+        .iter()
+        .find(|instance| instance.instance_id == *instance_id)
+    else {
+        return;
+    };
+    let dead = engine_state
+        .world
+        .get::<&LifeState>(entity)
+        .is_ok_and(|life_state| *life_state == LifeState::Dead);
+    if dead {
+        return;
+    }
+    let applier = ended.applier(&engine_state.world).unwrap_or(entity);
+    let result = add_effect_template(
+        engine_state,
+        applier,
+        entity,
+        ModifierSource::Effect(ended.effect_id.clone()),
+        &EffectInstanceTemplate {
+            effect_id: effect.clone(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+    if matches!(result, EffectApplicationResult::Added(_)) {
+        engine_state.process_event(Event::action_result_event(
+            EntityIdentifier::from_world(&engine_state.world, entity),
+            ActionResultComponent::Effect(EffectResult {
+                resolution: ActionConditionResolution::Unconditional,
+                effects: effect_id_and_children(effect),
+                result: EffectResultKind::Applied,
+            }),
+        ));
+    }
+}
+
 pub fn remove_effect(
     engine_state: &mut EngineState,
     entity: Entity,

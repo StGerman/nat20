@@ -65,6 +65,10 @@ local DamageMitigationResult = {}
 ---@param source string
 function DamageMitigationResult:add_immunity(source) end
 
+---@param damage_type string
+---@return integer
+function DamageMitigationResult:taken_of(damage_type) end
+
 ---@class DamageResult
 local DamageResult = {}
 ---@return DamageRollResult?

@@ -7,6 +7,9 @@ use nat20_core::{
     components::{
         ability::Ability,
         d20::{D20CheckKind, D20CheckOutcome},
+        damage::{AttackSource, DamageType},
+        items::equipment::weapon::WeaponKind,
+        modifier::{ModifierKind, ModifierSource},
         saving_throw::SavingThrowKind,
     },
     systems,
@@ -15,6 +18,8 @@ use nat20_core::{
 
 const DEXTERITY_SAVE: D20CheckKind =
     D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Dexterity));
+
+const MELEE: D20CheckKind = D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee));
 
 /// A fighter carrying `flask`, and `monster` 3 meters away
 fn thrower_and(monster: &str, flask: &str) -> Scenario {
@@ -170,6 +175,82 @@ fn oil_makes_the_next_fire_damage_5_more_and_burns_off() {
     scenario
         .probe("target")
         .assert_no_effect("effect.item.oiled");
+}
+
+/// Our rule over the SRD, "oil catches": a torch's 1 Fire damage is enough
+#[test]
+fn an_oiled_creature_struck_with_a_torch_takes_6_and_starts_burning() {
+    let mut scenario = thrower_and("monster.zombie", "item.oil");
+    throw(
+        &mut scenario,
+        "action.item.throw_oil",
+        D20CheckOutcome::Failure,
+    );
+    scenario
+        .probe("target")
+        .teleport([1.5, 0.0, 0.0])
+        .assert_no_effect("effect.burning");
+
+    scenario.probe("fighter").end_turn();
+    scenario.act("fighter", "action.item.light_torch").perform();
+    let before = scenario.probe("target").hp();
+    scenario
+        .probe("fighter")
+        .d20_force_outcome(MELEE, D20CheckOutcome::Success);
+    scenario
+        .act("fighter", "action.item.strike_with_torch")
+        .target_entity("target")
+        .perform();
+    scenario.update(2.0);
+
+    assert_eq!(before - scenario.probe("target").hp(), 6);
+    scenario
+        .probe("target")
+        .assert_no_effect("effect.item.oiled")
+        .assert_effect("effect.burning");
+
+    // The fire goes on at the start of its own turn
+    let before = scenario.probe("target").hp();
+    scenario.probe("target").end_turn();
+    let lost = before - scenario.probe("target").hp();
+    assert!((1..=4).contains(&lost), "{lost}");
+}
+
+/// 1 damage of the type, reported as any effect's own damage is
+fn hurt(scenario: &mut Scenario, damage_type: DamageType) {
+    let target = scenario.entity("target");
+    systems::health::take_damage_of(
+        &mut scenario.engine_state,
+        target,
+        ModifierKind::Flat(1),
+        damage_type,
+        &ModifierSource::Custom("Test damage".to_string()),
+    );
+}
+
+#[test]
+fn oil_does_not_catch_from_other_damage_nor_on_a_creature_fire_cannot_hurt() {
+    for (monster, damage_type) in [
+        ("monster.zombie", DamageType::Slashing),
+        ("monster.magmin", DamageType::Fire),
+    ] {
+        let mut scenario = thrower_and(monster, "item.oil");
+        scenario.probe("target").apply_effect("effect.item.oiled");
+        hurt(&mut scenario, damage_type);
+        scenario
+            .probe("target")
+            .assert_effect("effect.item.oiled")
+            .assert_no_effect("effect.burning");
+    }
+
+    // An effect's own fire catches as an action's does
+    let mut scenario = thrower_and("monster.zombie", "item.oil");
+    scenario.probe("target").apply_effect("effect.item.oiled");
+    hurt(&mut scenario, DamageType::Fire);
+    scenario
+        .probe("target")
+        .assert_no_effect("effect.item.oiled")
+        .assert_effect("effect.burning");
 }
 
 #[test]

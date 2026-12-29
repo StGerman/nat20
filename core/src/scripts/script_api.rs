@@ -23,7 +23,7 @@ use crate::{
         d20::{AdvantageAware, D20Check, D20CheckDC, D20CheckKind, D20CheckResult, RollMode},
         damage::{
             AttackSource, DamageComponent, DamageComponentResult, DamageMitigationEffect,
-            DamageMitigationResult, DamageModifiable, DamageRoll, DamageRollResult,
+            DamageMitigationResult, DamageModifiable, DamageRoll, DamageRollResult, DamageType,
             MitigationOperation,
         },
         dice::DiceSet,
@@ -315,6 +315,17 @@ impl UserData for DamageMitigationResult {
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        // How much damage of this type was left after resistances and immunities
+        methods.add_method("taken_of", |_, this, damage_type: String| {
+            let damage_type: DamageType = serde_plain::from_str(&damage_type)
+                .map_err(|e| LuaError::RuntimeError(format!("Invalid damage type: {e}")))?;
+            Ok(this
+                .components
+                .iter()
+                .filter(|component| component.damage_type == damage_type)
+                .map(|component| component.after_mods)
+                .sum::<i32>())
+        });
         methods.add_method_mut("add_immunity", |_, this, source: String| {
             let source = parse_source(&source)?;
             for component in &mut this.components {

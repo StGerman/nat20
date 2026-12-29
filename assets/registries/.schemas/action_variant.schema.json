@@ -680,6 +680,19 @@
                     "description": "Re-roll the applying action's condition and remove the effect on a\nsuccess (e.g. Hold Person's repeat save)",
                     "type": "string",
                     "const": "repeat_apply_condition"
+                },
+                {
+                    "description": "Remove the effect instance and lay this effect in its place, permanent and by\nthe same applier; nothing is laid on the dead (the oil that catches: Oiled\nbecomes Burning)",
+                    "type": "object",
+                    "properties": {
+                        "become": {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "become"
+                    ]
                 }
             ]
         },
