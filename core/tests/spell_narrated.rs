@@ -10,11 +10,11 @@ use nat20_core::{
             ActionResult, ActionResultComponent, NarratedResult, PayloadDelivery,
         },
         health::{hit_points::HitPoints, life_state::LifeStateChange},
-        id::{ResourceId, SpeciesId, SpellId},
+        id::{EffectId, ResourceId, SpeciesId, SpellId},
         spells::spellbook::{GrantedSpellSource, SpellSource},
     },
     engine::event::EventKind,
-    registry::registry::SpellsRegistry,
+    registry::registry::{EffectsRegistry, SpellsRegistry},
     systems,
     test_utils::scenario::{Operator, Scenario},
 };
@@ -406,4 +406,39 @@ fn detect_magic_ends_with_concentration() {
     let entity = scenario.entity("caster");
     systems::spells::break_concentration(&mut scenario.engine_state, entity);
     scenario.probe("caster").assert_no_effect(SENSING);
+}
+
+/// How far from its caster an illusion can be put is a number on the effect the
+/// spell leaves, the same as in the SRD's row for the spell
+#[rstest]
+#[case("minor_illusion", 30)]
+#[case("silent_image", 60)]
+fn an_illusion_says_how_far_from_its_caster_it_can_be(#[case] spell: &str, #[case] feet: u32) {
+    let effect = EffectsRegistry::get(&id::<EffectId>(&format!(
+        "nat20_core::effect.spell.{spell}"
+    )))
+    .unwrap();
+    assert_eq!(effect.illusion_within_feet, feet);
+    let seed: serde_json::Value =
+        serde_json::from_str(include_str!("data/srd-5.2.1-spells.json")).unwrap();
+    let row = seed["spells"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == spell)
+        .unwrap();
+    assert_eq!(row["range"], format!("{feet} feet"));
+}
+
+/// "The illusion ends if you cast this spell again": two casts leave one effect
+#[test]
+fn a_second_minor_illusion_ends_the_first() {
+    let mut scenario = caster();
+    let effects = effect_count(&scenario, "caster");
+    cast(&mut scenario, "minor_illusion", 0, None);
+    // Her next turn gives the action back
+    let entity = scenario.entity("caster");
+    systems::time::on_turn_start(&mut scenario.engine_state, entity);
+    cast(&mut scenario, "minor_illusion", 0, None);
+    assert_eq!(effect_count(&scenario, "caster"), effects + 1);
 }

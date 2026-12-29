@@ -317,6 +317,12 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::light_seen`]
     #[serde(default, skip_serializing_if = "is_zero_feet")]
     pub sees_in_darkness_feet: u32,
+    /// How far from its caster a told spell's sound or image can be put (Minor
+    /// Illusion: "You create a sound or an image of an object within range"; 30
+    /// feet, Silent Image 60). The engine keeps no place for it; whoever tells
+    /// where it is holds the place to this
+    #[serde(default, skip_serializing_if = "is_zero_feet")]
+    pub illusion_within_feet: u32,
     /// A die the creature holds, given by another, to add to one failed D20 Test of
     /// its own (Bardic Inspiration: "Once within the next hour when the creature
     /// fails a D20 Test, the creature can roll the Bardic Inspiration die and add
@@ -473,6 +479,7 @@ impl From<EffectDefinition> for Effect {
         effect.armor_class_at_least = definition.armor_class_at_least;
         effect.ends_when_cast_again = definition.ends_when_cast_again;
         effect.sees_in_darkness_feet = definition.sees_in_darkness_feet;
+        effect.illusion_within_feet = definition.illusion_within_feet;
         effect.held_die = definition.held_die;
         effect.swallow = definition.swallow;
         effect.bars_applier = definition.bars_applier;

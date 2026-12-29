@@ -161,6 +161,10 @@ pub struct Effect {
     /// The creature sees normally in Dim Light and Darkness within this many feet of
     /// itself, 0 for no such sight (Devil's Sight; [`crate::systems::vision::light_seen`])
     pub sees_in_darkness_feet: u32,
+    /// The effect is a told spell's whose sound or image is put within this many feet of
+    /// its caster, 0 for none (Minor Illusion, Silent Image). No rule here reads it: whoever
+    /// says where the illusion is holds the place to it
+    pub illusion_within_feet: u32,
 
     /// A die the creature holds, given by another, to add to one failed D20 Test of
     /// its own; the effect ends when it is rolled ([`crate::systems::held_die`])
@@ -278,6 +282,7 @@ impl Effect {
             armor_class_at_least: None,
             ends_when_cast_again: false,
             sees_in_darkness_feet: 0,
+            illusion_within_feet: 0,
             held_die: None,
             swallow: None,
             bars_applier: None,
