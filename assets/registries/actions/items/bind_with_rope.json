@@ -1,0 +1,73 @@
+{
+    "id": "nat20_core::action.item.bind_with_rope",
+    "description": "As an action, you bind an unwilling creature within 5 feet of you with a Rope if it has the Grappled, Incapacitated, or Restrained condition and you succeed on a DC 10 Dexterity (Sleight of Hand) check. Until it is untied or frees itself, it has the Restrained condition.",
+    "summary": "Tie an enemy who cannot resist with your rope. It takes a steady hand.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Rope: a knot is a Utilize action and a DC 10 Dexterity (Sleight of Hand) check, and an unwilling creature can be bound only while it is Grappled, Incapacitated or Restrained. The Rope stays with the one who bound it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "sleight_of_hand",
+                            "dc": 10
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.bound_with_rope",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.rope"
+        },
+        {
+            "item": "nat20_core::item.silk_rope"
+        }
+    ],
+    "target_usability": {
+        "script": "nat20_core::script.action.item.bind_unwilling"
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "attitudes": [
+                    "hostile"
+                ]
+            },
+            {
+                "condition": "nat20_core::effect.item.bound",
+                "invert": true
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

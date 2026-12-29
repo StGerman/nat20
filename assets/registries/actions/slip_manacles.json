@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.slip_manacles",
+    "description": "As an action, you slip out of the manacles with a successful DC 20 Dexterity (Sleight of Hand) check.",
+    "summary": "Try to slip out of the manacles with a Dexterity (Sleight of Hand) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Manacles: escaping takes an action and a DC 20 Dexterity (Sleight of Hand) check. Granted by effect.item.bound_with_manacles.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "sleight_of_hand",
+                            "dc": 20
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.bound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.bound_with_manacles"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

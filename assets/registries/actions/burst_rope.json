@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.burst_rope",
+    "description": "As an action, you burst the rope with a successful DC 20 Strength (Athletics) check.",
+    "summary": "Try to burst the rope with a Strength (Athletics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Rope: bursting it takes a DC 20 Strength (Athletics) check. Granted by effect.item.bound_with_rope.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "athletics",
+                            "dc": 20
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.bound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.bound_with_rope"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

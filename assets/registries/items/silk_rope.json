@@ -1,9 +1,17 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Rope, silk (50 feet).",
-    "id": "nat20_core::item.silk_rope",
-    "name": "Silk Rope",
-    "description": "Fifty feet of silk rope, lighter and finer than hemp; it is tied and burst as Rope is.",
-    "weight": "5 lb",
-    "value": "10 GP",
-    "rarity": "common"
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Miscellaneous Adventuring Gear: Rope, silk (50 feet). Works while carried (`carried`): it binds a creature (action.item.tie_up_with_rope, action.item.bind_with_rope).",
+    "item": {
+        "id": "nat20_core::item.silk_rope",
+        "name": "Silk Rope",
+        "description": "Fifty feet of silk rope, lighter and finer than hemp; it is tied and burst as Rope is.",
+        "weight": "5 lb",
+        "value": "10 GP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.tie_up_with_rope",
+        "nat20_core::action.item.bind_with_rope"
+    ]
 }

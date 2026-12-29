@@ -1,0 +1,68 @@
+{
+    "id": "nat20_core::action.item.tie_up_with_rope",
+    "description": "As an action, you bind a creature within 5 feet of you that is not your enemy with a Rope. Until it is untied or frees itself, it has the Restrained condition.",
+    "summary": "Tie someone who has given up with your rope.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Rope. OURS (nat20-table decision 0174, rule C1): a creature that is not an enemy, one that gave up, does not resist, so it takes no roll. The Utilize action; the thing stays with the one who tied it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.bound_with_rope",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.rope"
+        },
+        {
+            "item": "nat20_core::item.silk_rope"
+        }
+    ],
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "attitudes": [
+                    "hostile"
+                ],
+                "invert": true
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "condition": "nat20_core::effect.item.bound",
+                "invert": true
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

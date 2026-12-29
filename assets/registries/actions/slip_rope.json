@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.slip_rope",
+    "description": "As an action, you slip out of the rope with a successful DC 15 Dexterity (Acrobatics) check.",
+    "summary": "Try to slip out of the rope with a Dexterity (Acrobatics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Rope: escaping it takes an action and a DC 15 Dexterity (Acrobatics) check. Granted by effect.item.bound_with_rope.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "acrobatics",
+                            "dc": 15
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.bound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.bound_with_rope"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

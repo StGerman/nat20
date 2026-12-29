@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::action.untie",
+    "description": "As an action, you untie a bound creature within 5 feet of you.",
+    "summary": "Untie someone who is tied up beside you.",
+    "_comment": "OURS (nat20-table decision 0174, rule C2): the SRD gives a bound creature's own way out only. Every creature has it (rules.json default_actions); its target is another creature that is bound (effect.item.bound), by a Rope or by Manacles, whose key is not tracked.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.bound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.bound"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
