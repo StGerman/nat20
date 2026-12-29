@@ -4,10 +4,13 @@
 
 use nat20_core::{
     components::{
-        d20::{D20CheckKind, D20CheckOutcome},
+        actions::targeting::TargetInstance,
+        d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
+        items::equipment::slots::EquipmentSlot,
+        modifier::ModifierSource,
         skill::Skill,
     },
-    systems,
+    systems::{self, actions::ActionUsabilityError},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -94,6 +97,26 @@ fn an_enemy_that_can_resist_is_not_bound() {
     assert!(fighter.usable_on(BIND, goblin).is_err());
 }
 
+/// Aiming at a point of the enemy's body is aiming at the enemy
+#[test]
+fn an_enemy_nobody_holds_is_not_bound_through_a_point_either() {
+    let mut scenario = fighter_and_goblin("item.rope", HOSTILE);
+    let mut chest = scenario.probe("goblin").position();
+    chest.y += 0.5;
+    let point = TargetInstance::Point(chest);
+    // The target is refused before the aim is judged (its own body hides the point)
+    let refused = |scenario: &mut Scenario, action: &str| {
+        matches!(
+            scenario.probe("fighter").usable_on(action, point.clone()),
+            Err(ActionUsabilityError::UsabilityFunctionError(_))
+        )
+    };
+    assert!(refused(&mut scenario, BIND));
+
+    scenario.probe("goblin").apply_effect(RESTRAINED);
+    assert!(!refused(&mut scenario, BIND));
+}
+
 #[test]
 fn a_held_enemy_is_bound_on_a_sleight_of_hand_check() {
     for condition in [
@@ -146,9 +169,25 @@ fn the_bound_slips_or_bursts_the_rope_and_does_not_untie_itself() {
     }
 }
 
+/// What the manacles bring to the goblin's attack roll
+fn manacled_attack(scenario: &mut Scenario) -> Option<AdvantageType> {
+    scenario
+        .probe("goblin")
+        .preview_attack_roll(
+            "fighter",
+            "action.melee_attack",
+            EquipmentSlot::MeleeMainHand,
+        )
+        .advantage_tracker()
+        .summary()
+        .get(&ModifierSource::Effect(WITH_MANACLES.into()))
+        .copied()
+}
+
 #[test]
 fn manacles_hold_the_hands_and_not_the_legs() {
     let mut scenario = fighter_and_goblin("item.manacles", NEUTRAL);
+    assert_eq!(manacled_attack(&mut scenario), None);
     act(
         &mut scenario,
         "fighter",
@@ -162,6 +201,10 @@ fn manacles_hold_the_hands_and_not_the_legs() {
         .assert_no_effect(RESTRAINED)
         .assert_has_action("action.slip_manacles")
         .assert_has_action("action.burst_manacles");
+    assert_eq!(
+        manacled_attack(&mut scenario),
+        Some(AdvantageType::Disadvantage)
+    );
 
     // One knot at a time
     scenario.probe("fighter").end_turn();
@@ -174,6 +217,7 @@ fn manacles_hold_the_hands_and_not_the_legs() {
     );
     act(&mut scenario, "cleric", UNTIE, "goblin");
     scenario.probe("goblin").assert_no_effect(WITH_MANACLES);
+    assert_eq!(manacled_attack(&mut scenario), None);
 }
 
 #[test]

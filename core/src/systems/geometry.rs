@@ -87,19 +87,8 @@ pub fn get_eye_position_at_point(
     Some(Point3::new(point.x, point.y + eye_height, point.z))
 }
 
-pub fn get_entity_at_point(world: &World, point: Point3<f32>) -> Option<Entity> {
-    for (entity, _) in world.query::<(Entity, &Pose)>().iter() {
-        if let Some(shape) = get_shape(world, entity)
-            && shape.contains_point(&point)
-        {
-            return Some(entity);
-        }
-    }
-    None
-}
-
 /// Every entity whose shape holds the point (a creature and the item dropped at its feet
-/// both do), in the order [`get_entity_at_point`] would find them
+/// both do)
 pub fn entities_at_point(world: &World, point: Point3<f32>) -> Vec<Entity> {
     world
         .query::<(Entity, &Pose)>()

@@ -589,21 +589,6 @@ pub fn action_usable_on_targets(
         skip_checks,
     )?;
 
-    if let Some(action) = get_action(action_id)
-        && let Some(target_usability) = &action.target_usability
-    {
-        for target in targets {
-            let TargetInstance::Entity { entity, .. } = target else {
-                continue;
-            };
-            if let Some(reason) =
-                target_usability(engine_state, actor, entity.id(), action_id, context)
-            {
-                return Err(ActionUsabilityError::UsabilityFunctionError(reason));
-            }
-        }
-    }
-
     let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
 
     // The creatures targeted: a point aimed by a single- or multiple-target
@@ -617,12 +602,19 @@ pub fn action_usable_on_targets(
         .filter_map(|target| match target {
             TargetInstance::Entity { entity, .. } => Some(entity.id()),
             TargetInstance::Point(point) if resolves_points => {
-                systems::geometry::get_entity_at_point(&engine_state.world, *point)
+                aimed_at(engine_state, &targeting_context, actor, *point)
             }
             TargetInstance::Point(_) => None,
         })
         .collect();
+    let target_usability = get_action(action_id).and_then(|action| action.target_usability.clone());
     for entity in targeted {
+        if let Some(reason) = target_usability
+            .as_ref()
+            .and_then(|usable| usable(engine_state, actor, entity, action_id, context))
+        {
+            return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+        }
         if let Some(reason) = refused_target(
             engine_state,
             actor,
@@ -931,6 +923,24 @@ pub fn resume_waiting_executions(engine_state: &mut EngineState, scope: EventSco
     }
 }
 
+/// The target at a point is the first thing there the action may target: an attack aimed
+/// at a dropped item finds no creature, and an item dropped at a creature's feet hides
+/// neither the creature from an attack nor itself from a pick-up
+fn aimed_at(
+    engine_state: &EngineState,
+    targeting_context: &TargetingContext,
+    actor: Entity,
+    point: Point3<f32>,
+) -> Option<Entity> {
+    systems::geometry::entities_at_point(&engine_state.world, point)
+        .into_iter()
+        .find(|entity| {
+            targeting_context
+                .allowed_target(engine_state, *entity, Some(actor))
+                .is_ok()
+        })
+}
+
 pub fn get_targeted_entities(
     engine_state: &EngineState,
     action_data: &ActionData,
@@ -951,27 +961,12 @@ pub fn get_targeted_entities(
             for target in &targets {
                 match target {
                     TargetInstance::Entity { entity, .. } => entities.push(entity.id()),
-                    // The target at a point is the first thing there the action may target:
-                    // an attack aimed at a dropped item finds no creature, and an item dropped
-                    // at a creature's feet hides neither the creature from an attack nor
-                    // itself from a pick-up
-                    TargetInstance::Point(point) => {
-                        if let Some(entity) =
-                            systems::geometry::entities_at_point(&engine_state.world, *point)
-                                .into_iter()
-                                .find(|entity| {
-                                    targeting_context
-                                        .allowed_target(
-                                            engine_state,
-                                            *entity,
-                                            Some(action_data.actor.id()),
-                                        )
-                                        .is_ok()
-                                })
-                        {
-                            entities.push(entity);
-                        }
-                    }
+                    TargetInstance::Point(point) => entities.extend(aimed_at(
+                        engine_state,
+                        &targeting_context,
+                        action_data.actor.id(),
+                        *point,
+                    )),
                 }
             }
         }
