@@ -247,11 +247,13 @@ fn apply_item_effects(engine_state: &mut EngineState, entity: Entity, item: &Ite
 
 /// Brings the effects of the slotless magic items the creature carries in line
 /// with its pack: each works while carried and, if it requires attunement, while
-/// the creature is attuned to it (W1, At1)
+/// the creature is attuned to it (W1, At1). An effect laid on a weapon that has to be carried
+/// ends here too, once the weapon is gone (Sacred Weapon)
 pub fn sync_carried(engine_state: &mut EngineState, entity: Entity) {
     if engine_state.world.get::<&Inventory>(entity).is_err() {
         return;
     }
+    systems::channel_divinity::end_uncarried(engine_state);
     let carried: Vec<ItemId> = engine_state
         .world
         .get::<&Inventory>(entity)

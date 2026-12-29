@@ -1,0 +1,44 @@
+{
+    "id": "nat20_core::action.paladin.devotion.sacred_weapon",
+    "description": "When you take the Attack action, you can expend one use of your Channel Divinity to imbue one Melee weapon that you are holding with positive energy. For 10 minutes or until you use this feature again, you add your Charisma modifier to attack rolls you make with that weapon (minimum bonus of +1), and each time you hit with it, you cause it to deal its normal damage type or Radiant damage. The weapon also emits Bright Light in a 20-foot radius and Dim Light 20 feet beyond that. This effect also ends if you aren't carrying the weapon.",
+    "summary": "Channel Divinity, just before you attack with your Action: for 10 minutes the Melee weapon in your hand adds your Charisma modifier to its attack rolls, can deal Radiant damage, and shines.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Oath of Devotion, level 3. It takes no action of its own; in a fight the Action is then owed to an attack. The rules are systems::channel_divinity. Not built: ending it early at will.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.paladin.devotion.sacred_weapon",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "10 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "usability": {
+        "script": "nat20_core::script.action.paladin.sacred_weapon"
+    },
+    "resource_cost": {
+        "nat20_core::resource.paladin.channel_divinity": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

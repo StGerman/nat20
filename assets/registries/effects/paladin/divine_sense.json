@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.paladin.divine_sense",
+    "kind": "buff",
+    "description": "You know the location of any Celestial, Fiend or Undead within 60 feet of yourself, and its creature type. This ends if you have the Incapacitated condition.",
+    "_comment": "No rule here: what the Paladin senses is read from this effect, the creatures' types and their distance. The end is systems::channel_divinity.",
+    "stacking_policy": "replace"
+}
