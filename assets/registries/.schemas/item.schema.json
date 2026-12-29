@@ -202,6 +202,14 @@
                 "item": {
                     "$ref": "#/definitions/ItemDefinition"
                 },
+                "once_used": {
+                    "description": "What the item can do only once its action has been taken, e.g. a Torch strikes\nonly while it burns. Carrying the item lists these actions too, each refused by\nits own usability until then; the effect of the item's action grants them on",
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/definitions/ActionId"
+                    }
+                },
                 "uses_up": {
                     "description": "The item the action uses up in place of this one, e.g. a Lamp burns a flask of\nOil and stays. The action can't be taken without one",
                     "anyOf": [

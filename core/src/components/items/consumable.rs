@@ -16,6 +16,11 @@ pub struct ConsumableItem {
     /// Oil and stays. The action can't be taken without one
     #[serde(default)]
     pub uses_up: Option<ItemId>,
+    /// What the item can do only once its action has been taken, e.g. a Torch strikes
+    /// only while it burns. Carrying the item lists these actions too, each refused by
+    /// its own usability until then; the effect of the item's action grants them on
+    #[serde(default)]
+    pub once_used: Vec<ActionId>,
 }
 
 impl ConsumableItem {

@@ -195,7 +195,15 @@ fn merge_action_maps(destination: &mut ActionMap, source: ActionMap) {
     for (action_id, contexts) in source {
         destination
             .entry(action_id)
-            .and_modify(|existing| existing.extend(contexts.clone()))
+            .and_modify(|existing| {
+                // Granted twice (a lit Torch's strike, with another Torch carried), it
+                // is still one way to take the action
+                for entry in &contexts {
+                    if !existing.contains(entry) {
+                        existing.push(entry.clone());
+                    }
+                }
+            })
             .or_insert(contexts);
     }
 }

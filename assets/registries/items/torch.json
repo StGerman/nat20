@@ -2,10 +2,13 @@
     "item": {
         "id": "nat20_core::item.torch",
         "name": "Torch",
-        "description": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
+        "description": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.",
         "weight": "1 lb",
         "value": "1 CP",
         "rarity": "common"
     },
-    "action": "nat20_core::action.item.light_torch"
+    "action": "nat20_core::action.item.light_torch",
+    "once_used": [
+        "nat20_core::action.item.strike_with_torch"
+    ]
 }

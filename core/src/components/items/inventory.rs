@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         actions::action::{ActionMap, ActionProvider},
-        id::{EffectId, IdProvider, ItemId},
+        id::{ActionId, EffectId, IdProvider, ItemId},
         items::{
             consumable::ConsumableItem,
             equipment::{
@@ -281,6 +281,17 @@ impl Inventory {
     }
 }
 
+/// Lists an action the carrier takes with nothing used up (see
+/// [`ConsumableItem::once_used`])
+fn add_actions_without_item(action_map: &mut ActionMap, action_id: &ActionId) {
+    let Some(action) = systems::actions::get_action(action_id) else {
+        return;
+    };
+    for context in &action.contexts {
+        systems::actions::add_action_to_map(action_map, action_id, context, &action.resource_cost);
+    }
+}
+
 /// Each consumable carried grants its action, once per distinct item, in the
 /// action's context for that item. Using the last one removes the action.
 impl ActionProvider for Inventory {
@@ -303,6 +314,12 @@ impl ActionProvider for Inventory {
                 }
                 _ => continue,
             };
+            // They spend nothing carried, so no item is in their context
+            if let Some(ItemInstance::Consumable(consumable)) = ItemsRegistry::get(item_id) {
+                for action_id in &consumable.once_used {
+                    add_actions_without_item(&mut action_map, action_id);
+                }
+            }
             for action_id in &action_ids {
                 let Some(action) = systems::actions::get_action(action_id) else {
                     continue;
