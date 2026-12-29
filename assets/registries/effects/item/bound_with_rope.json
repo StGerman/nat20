@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.item.bound_with_rope",
+    "kind": "debuff",
+    "description": "Bound with a rope: the creature has the Restrained condition until someone within 5 feet unties it, or it slips the rope with a DC 15 Dexterity (Acrobatics) check or bursts it with a DC 20 Strength (Athletics) check, each an action.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Rope: a creature whose legs are bound has the Restrained condition until it escapes. Core always binds the legs too.",
+    "requires_children": true,
+    "children": [
+        "nat20_core::effect.condition.restrained",
+        "nat20_core::effect.item.bound"
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.slip_rope"
+        },
+        {
+            "id": "nat20_core::action.burst_rope"
+        }
+    ],
+    "lasts_until_ended": true
+}

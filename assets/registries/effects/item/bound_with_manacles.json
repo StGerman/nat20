@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::effect.item.bound_with_manacles",
+    "kind": "debuff",
+    "description": "Bound with manacles: the creature has Disadvantage on attack rolls until someone within 5 feet frees it, or it slips them with a DC 20 Dexterity (Sleight of Hand) check or bursts them with a DC 25 Strength (Athletics) check, each an action.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Manacles. Fixing them to a chain or hook, which adds Restrained, and picking their lock are told.",
+    "requires_children": true,
+    "children": [
+        "nat20_core::effect.item.bound"
+    ],
+    "modifiers": [
+        {
+            "attack_roll_modifier": "disadvantage"
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.slip_manacles"
+        },
+        {
+            "id": "nat20_core::action.burst_manacles"
+        }
+    ],
+    "lasts_until_ended": true
+}

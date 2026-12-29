@@ -1,0 +1,76 @@
+{
+    "id": "nat20_core::action.item.bind_with_manacles",
+    "description": "As an action, you bind an unwilling creature within 5 feet of you with Manacles if it has the Grappled, Incapacitated, or Restrained condition and you succeed on a DC 13 Dexterity (Sleight of Hand) check. Until it is untied or frees itself, it has Disadvantage on attack rolls.",
+    "summary": "Tie an enemy who cannot resist with your manacles. It takes a steady hand.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Manacles: an unwilling Small or Medium creature within 5 feet that is Grappled, Incapacitated or Restrained, on a DC 13 Dexterity (Sleight of Hand) check. The thing stays with the one who bound it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "sleight_of_hand",
+                            "dc": 13
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.bound_with_manacles",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.manacles"
+        }
+    ],
+    "target_usability": {
+        "script": "nat20_core::script.action.item.bind_unwilling"
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "attitudes": [
+                    "hostile"
+                ]
+            },
+            {
+                "condition": "nat20_core::effect.item.bound",
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "small",
+                    "medium"
+                ]
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

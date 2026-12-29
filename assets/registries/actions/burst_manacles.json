@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.burst_manacles",
+    "description": "As an action, you burst the manacles with a successful DC 25 Strength (Athletics) check.",
+    "summary": "Try to burst the manacles with a Strength (Athletics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear, Manacles: bursting them takes an action and a DC 25 Strength (Athletics) check. Granted by effect.item.bound_with_manacles.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "athletics",
+                            "dc": 25
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.item.bound"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.item.bound_with_manacles"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
