@@ -538,7 +538,8 @@ fn graze(engine_state: &mut EngineState, actor: Entity, target: Entity, action: 
         damage_type,
     )
     .roll(false);
+    // Part of a melee attack, so whoever means to spare the target does
     let (taken, new_life_state) =
-        systems::health::damage(engine_state, target, &mut roll, None, None);
+        systems::health::damage_of_blow(engine_state, target, &mut roll, None, None, Some(actor));
     systems::health::announce_damage(engine_state, target, roll, taken, new_life_state);
 }

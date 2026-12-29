@@ -558,6 +558,27 @@ pub fn damage(
     action: Option<&ActionData>,
     resolution: Option<&ActionConditionResolution>,
 ) -> (Option<DamageMitigationResult>, Option<LifeState>) {
+    let striker = systems::knock_out::striker(&engine_state.world, action, resolution);
+    damage_of_blow(
+        engine_state,
+        target,
+        damage_roll_result,
+        action,
+        resolution,
+        striker,
+    )
+}
+
+/// [`damage`], where `striker` is the creature whose melee attack deals it, if one does:
+/// it may leave the target alive ([`systems::knock_out`])
+pub(crate) fn damage_of_blow(
+    engine_state: &mut EngineState,
+    target: Entity,
+    damage_roll_result: &mut DamageRollResult,
+    action: Option<&ActionData>,
+    resolution: Option<&ActionConditionResolution>,
+    striker: Option<Entity>,
+) -> (Option<DamageMitigationResult>, Option<LifeState>) {
     // What Rampage asks of the damage it follows: "a creature that is already
     // Bloodied"
     crate::components::health::bloodied::record_before_damage(&mut engine_state.world, target);
@@ -616,6 +637,13 @@ pub fn damage(
     };
 
     let killer = action.map(|action| action.actor.id());
+
+    // Knocked out instead, by a striker who means to spare it: nothing that follows
+    // from falling to 0 Hit Points happens
+    if killed_by_damage && let Some(striker) = striker {
+        systems::knock_out::on_reduced_to_zero(engine_state, target, striker);
+    }
+    let killed_by_damage = killed_by_damage && !is_alive(&engine_state.world, target);
 
     if killed_by_damage {
         // Undead Fortitude: a save that leaves the creature at 1 Hit Point

@@ -34,6 +34,7 @@ pub mod inventory;
 pub mod invisible;
 pub mod invocations;
 pub mod item_spells;
+pub mod knock_out;
 pub mod level_up;
 pub mod light;
 pub mod loadout;
