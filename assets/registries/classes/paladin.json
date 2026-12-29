@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::class.paladin",
-    "_comment": "SRD 5.2.1 Paladin, levels 1 and 2 (Lay On Hands, Spellcasting, Fighting Style, Paladin's Smite). Weapon Mastery, the Blessed Warrior option of Fighting Style, Channel Divinity, the subclass and every later feature are not built yet. The spell list holds only the Paladin spells core has.",
+    "_comment": "SRD 5.2.1 Paladin, levels 1 to 4 (Lay On Hands, Spellcasting, Weapon Mastery, Fighting Style, Paladin's Smite, Channel Divinity with Divine Sense, the Oath of Devotion, Ability Score Improvement). Every feature from level 5 on is not built yet. The spell list holds only the Paladin spells core has.",
     "hit_die": "d10",
     "hp_per_level": 6,
     "default_abilities": {
@@ -20,7 +20,9 @@
         "charisma"
     ],
     "subclass_level": 3,
-    "subclasses": [],
+    "subclasses": [
+        "nat20_core::subclass.paladin.oath_of_devotion"
+    ],
     "feat_levels": [
         4,
         8,
@@ -158,6 +160,10 @@
             {
                 "id": "nat20_core::resource.paladin.lay_on_hands",
                 "budget": "15"
+            },
+            {
+                "id": "nat20_core::resource.paladin.channel_divinity",
+                "budget": "2"
             }
         ],
         "4": [
@@ -206,6 +212,10 @@
             {
                 "id": "nat20_core::resource.paladin.lay_on_hands",
                 "budget": "55"
+            },
+            {
+                "id": "nat20_core::resource.paladin.channel_divinity",
+                "budget": "3"
             }
         ],
         "12": [
@@ -340,6 +350,9 @@
     "actions_by_level": {
         "1": [
             "nat20_core::action.paladin.lay_on_hands"
+        ],
+        "3": [
+            "nat20_core::action.paladin.divine_sense"
         ]
     },
     "spells_by_level": {

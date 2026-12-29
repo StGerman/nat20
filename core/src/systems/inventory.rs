@@ -58,6 +58,7 @@ pub fn take(
 ) -> Result<Vec<ItemId>, TakeItemError> {
     let items = take_items(engine_state, entity, location)?;
     put_out_lights(engine_state, entity, &items);
+    systems::channel_divinity::end_uncarried(engine_state);
     systems::attunement::sync_carried(engine_state, entity);
     Ok(items)
 }

@@ -468,6 +468,7 @@ impl AttackRollProvider for Loadout {
                 );
                 systems::cantrips::attack_roll(world, actor, context, &mut attack_roll);
                 systems::enchanted_items::attack_roll(world, actor, context, &mut attack_roll);
+                systems::channel_divinity::attack_roll(world, actor, context, &mut attack_roll);
 
                 let range = match attack_context.kind {
                     ActionAttackKind::ThrownWeapon => weapon

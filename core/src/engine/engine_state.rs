@@ -402,6 +402,8 @@ impl EngineState {
         systems::cantrips::on_event(self, &event);
         // Magic Weapon ends with its weapon let go, and so does the metal's heat
         systems::enchanted_items::on_event(self, &event);
+        // Divine Sense ends on an Incapacitated Paladin, Sacred Weapon with its weapon gone
+        systems::channel_divinity::on_event(self, &event);
         // A grapple ends once its grappler can't hold on (Incapacitated, at 0 Hit
         // Points, dead, gone) or is out of its range, whatever event did that
         systems::grapple::end_broken_grapples(self);

@@ -307,7 +307,7 @@ pub fn action_usable(
         return Err(ActionUsabilityError::NotEnoughResources(missing_resources));
     }
 
-    // A weapon drawn for an attack to come has given that attack the Action
+    // A weapon drawn or imbued for an attack to come has given that attack the Action
     if !skip_checks.contains(&ActionUsabilityCheck::Resources)
         && systems::weapon_change::action_is_owed(
             &engine_state.world,
@@ -317,7 +317,8 @@ pub fn action_usable(
         )
     {
         return Err(ActionUsabilityError::UsabilityFunctionError(
-            "the Action is taken by the attack a weapon was drawn or stowed for".to_string(),
+            "the Action is taken by the attack a weapon was drawn, stowed or imbued for"
+                .to_string(),
         ));
     }
 
@@ -822,6 +823,8 @@ fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &A
     systems::light::after_attack(engine_state, action_data);
     // An attack of the Attack action lets its maker draw or stow one weapon
     systems::weapon_change::after_attack(engine_state, action_data);
+    // A weapon made sacred owes the Action to an attack
+    systems::channel_divinity::begin(engine_state, action_data);
     // An attack with a weapon readies Horde Breaker's second attack
     systems::horde_breaker::after_attack(engine_state, action_data);
     // A spell takes the Metamagic options chosen for it

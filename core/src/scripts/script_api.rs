@@ -1420,6 +1420,10 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             .is_some())
     });
 
+    methods.add_method("sacred_weapon_refusal", |_, this, entity: ScriptEntity| {
+        Ok(systems::channel_divinity::refusal(this, entity.into()))
+    });
+
     methods.add_method("holds_club_or_staff", |_, this, entity: ScriptEntity| {
         Ok(systems::cantrips::holds_club_or_staff(
             &this.world,

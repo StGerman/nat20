@@ -25,12 +25,12 @@ use nat20_core::{
     test_utils::{fixtures, scenario::Scenario},
 };
 
-/// The fixtures that stand at level 3 today, with their class. The Paladin has no subclass in
-/// core yet, so it waits for level 3 (ENG-76).
-const HEROES: [(&str, &str); 5] = [
+/// Fixtures that stand at level 3, with their class
+const HEROES: [(&str, &str); 6] = [
     ("hero.barbarian", "class.barbarian"),
     ("hero.cleric", "class.cleric"),
     ("hero.fighter", "class.fighter"),
+    ("hero.paladin", "class.paladin"),
     ("hero.wizard", "class.wizard"),
     ("hero.warlock", "class.warlock"),
 ];
@@ -333,7 +333,8 @@ fn only_a_class_with_the_fighting_style_feature_is_offered_the_styles_it_lacks()
             .unwrap(),
         );
         for (id, name) in &styles {
-            let expected = class == "class.fighter" && !held.contains(id);
+            let has_the_feature = matches!(class, "class.fighter" | "class.paladin");
+            let expected = has_the_feature && !held.contains(id);
             assert_eq!(offered.contains(name), expected, "{class}: {name}");
         }
     }

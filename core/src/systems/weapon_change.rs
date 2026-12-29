@@ -35,6 +35,12 @@ fn owed() -> ResourceId {
     ResourceId::new("nat20_core", "resource.weapon_change.owed")
 }
 
+/// An attack still to come that something else done as part of the Attack action is owed to: a
+/// Paladin's Sacred Weapon
+fn owed_attack() -> ResourceId {
+    ResourceId::new("nat20_core", "resource.attack_action.owed")
+}
+
 fn action_resource() -> ResourceId {
     ResourceId::new("nat20_core", "resource.action")
 }
@@ -65,10 +71,21 @@ fn is_attack_of_the_attack_action(context: &ActionContext, cost: &ResourceAmount
 /// turn, or one it can still make
 pub fn available(world: &World, entity: Entity) -> bool {
     is_hero(world, entity)
-        && (has(world, entity, &earned())
-            || !is_owed(world, entity)
-                && (has(world, entity, &action_resource())
-                    || has(world, entity, &extra_attack_resource())))
+        && (has(world, entity, &earned()) || !is_owed(world, entity) && can_attack(world, entity))
+}
+
+/// Whether the creature has an attack of the Attack action left: its Action, or one of Extra
+/// Attack's
+pub fn can_attack(world: &World, entity: Entity) -> bool {
+    has(world, entity, &action_resource()) || has(world, entity, &extra_attack_resource())
+}
+
+/// The creature did something else that comes with the Attack action before its attack: until the
+/// attack is made, the Action goes to nothing else
+pub fn owe_attack(world: &mut World, entity: Entity) {
+    if !has(world, entity, &owed_attack()) {
+        add(world, entity, owed_attack());
+    }
 }
 
 /// Whether an attack already made has left a change, so that making one owes nothing
@@ -96,8 +113,7 @@ pub fn take(world: &mut World, entity: Entity) -> bool {
     true
 }
 
-/// Whether `cost` spends the Action on something other than the attack a change made before it
-/// is owed to
+/// Whether `cost` spends the Action on something other than the attack it is owed to
 pub fn action_is_owed(
     world: &World,
     entity: Entity,
@@ -106,7 +122,7 @@ pub fn action_is_owed(
 ) -> bool {
     cost.contains_key(&action_resource())
         && !is_attack_of_the_attack_action(context, cost)
-        && is_owed(world, entity)
+        && (is_owed(world, entity) || has(world, entity, &owed_attack()))
 }
 
 /// After a hero's attack of the Attack action: the change owed to it is paid, or it leaves one
@@ -118,6 +134,7 @@ pub fn after_attack(engine_state: &mut EngineState, action: &ActionData) {
     {
         return;
     }
+    systems::helpers::get_component_mut::<ResourceMap>(world, actor).remove(&owed_attack());
     if is_owed(world, actor) {
         systems::helpers::get_component_mut::<ResourceMap>(world, actor).remove(&owed());
     } else {
@@ -130,6 +147,7 @@ pub fn lapse(world: &mut World, entity: Entity) {
     let resources = systems::helpers::get_component_mut::<ResourceMap>(world, entity);
     resources.remove(&earned());
     resources.remove(&owed());
+    resources.remove(&owed_attack());
 }
 
 fn add(world: &mut World, entity: Entity, resource: ResourceId) {
