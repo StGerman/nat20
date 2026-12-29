@@ -780,7 +780,9 @@ pub fn end_timed_by(engine_state: &mut EngineState, applier: Entity, effect_id: 
 
 /// Ends an effect instance and lays `effect` in its place, permanent and by the same
 /// applier (oil that catches); see
-/// [`crate::components::effects::effect::EffectEndVerb::Become`]
+/// [`crate::components::effects::effect::EffectEndVerb::Become`]. A creature that has
+/// `effect` already keeps the one it has: what set the oil alight may have set the
+/// creature alight too, and one fire burns once
 pub fn replace_with(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -799,6 +801,9 @@ pub fn replace_with(
         .get::<&LifeState>(entity)
         .is_ok_and(|life_state| *life_state == LifeState::Dead);
     if dead {
+        return;
+    }
+    if has_effect(engine_state, entity, effect) {
         return;
     }
     let applier = ended.applier(&engine_state.world).unwrap_or(entity);
