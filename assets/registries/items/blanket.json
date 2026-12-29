@@ -1,8 +1,16 @@
 {
-    "id": "nat20_core::item.blanket",
-    "name": "Blanket",
-    "description": "A wool blanket.",
-    "weight": "3 lb",
-    "value": "5 SP",
-    "rarity": "common"
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Adventuring Gear. Works while carried (`carried`): it suffocates a burning creature (action.item.put_out_fire) and is not used up.",
+    "item": {
+        "id": "nat20_core::item.blanket",
+        "name": "Blanket",
+        "description": "A wool blanket.",
+        "weight": "3 lb",
+        "value": "5 SP",
+        "rarity": "common"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.put_out_fire"
+    ]
 }
