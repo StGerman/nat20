@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.help.first_aid",
+    "description": "As an action, you give first aid to a knocked out creature within 5 feet of you, which requires a successful DC 10 Wisdom (Medicine) check. On a success the creature is no longer Unconscious.",
+    "summary": "Bring round someone knocked out within 5 feet with a Wisdom (Medicine) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Damage and Healing, Knocking Out a Creature. Only a creature a sparing blow knocked out (effect.condition.knocked_out) can be its target; one at 0 Hit Points is stabilized instead.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "medicine",
+                            "dc": 10
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.condition.knocked_out"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.condition.knocked_out"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
