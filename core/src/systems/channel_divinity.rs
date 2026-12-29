@@ -29,11 +29,7 @@ use crate::{
         items::equipment::{loadout::Loadout, slots::EquipmentSlot},
         modifier::{Modifiable, ModifierSource},
     },
-    engine::{
-        action_prompt::ActionData,
-        engine_state::EngineState,
-        event::{Event, EventKind},
-    },
+    engine::{action_prompt::ActionData, engine_state::EngineState},
     systems,
 };
 
@@ -165,7 +161,9 @@ pub fn end_sense(engine_state: &mut EngineState) {
     });
 }
 
-/// Sacred Weapon ends on a creature that no longer carries the weapon
+/// Sacred Weapon ends on a creature that no longer carries the weapon. Asked once a transfer is
+/// complete (`systems::attunement::sync_carried`), never on an event: a weapon being put away is
+/// for a while neither in its slot nor in the pack.
 pub fn end_uncarried(engine_state: &mut EngineState) {
     end_where(engine_state, &sacred_weapon(), |world, entity, laid| {
         laid.item
@@ -184,13 +182,4 @@ pub fn leaves_the_hand(engine_state: &mut EngineState, holder: Entity, slot: &Eq
                 systems::enchanted_items::slot_of(world, entity, item).as_ref() == Some(slot)
             })
     });
-}
-
-/// After any event. An item that has just left its slot is on its way to the pack, so a change
-/// of equipment doesn't yet say what is carried.
-pub fn on_event(engine_state: &mut EngineState, event: &Event) {
-    end_sense(engine_state);
-    if !matches!(event.kind, EventKind::EquipmentChanged { .. }) {
-        end_uncarried(engine_state);
-    }
 }

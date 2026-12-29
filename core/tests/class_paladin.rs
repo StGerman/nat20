@@ -8,12 +8,13 @@ use nat20_core::{
         damage::{AttackSource, DamageRollResult, DamageType},
         dice::{DiceSet, DieSize},
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
-        id::ItemId,
+        id::{ItemId, SpellId},
         items::{
             equipment::{slots::EquipmentSlot, weapon::WeaponKind},
             inventory::{InventoryItemIdentifier, ItemIdFilter},
         },
         modifier::{Modifiable, ModifierKind, ModifierKindResult, ModifierSource},
+        spells::spellbook::{GrantedSpellSource, SpellSource},
         time::{TimeDuration, TurnBoundary},
         vision::LightSources,
     },
@@ -730,6 +731,40 @@ fn a_spare_of_the_kind_does_not_keep_a_dropped_weapon_sacred() {
         .assert_no_effect(SACRED_WEAPON)
         .equip_from_inventory(in_pack("item.longsword"))
         .assert_no_effect(SACRED_WEAPON);
+}
+
+/// Putting the weapon away ends Magic Weapon on it, and that end is an event of its own while the
+/// weapon is neither in the hand nor yet in the pack
+#[test]
+fn a_sacred_weapon_put_away_stays_sacred_when_a_spell_on_it_ends() {
+    let magic = "effect.spell.magic_weapon.melee";
+    let mut scenario = Scenario::new();
+    spawn_paladin(&mut scenario, 3);
+    let paladin = scenario.entity("paladin");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        paladin,
+        &SpellId::new("nat20_core", "spell.magic_weapon"),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Species("nat20_core::species.human".parse().unwrap()),
+            level: 2,
+        },
+    )
+    .unwrap();
+    imbue(&mut scenario);
+    scenario
+        .probe("paladin")
+        .act("action.magic_weapon")
+        .variant("variant.magic_weapon.melee")
+        .target_entity("paladin")
+        .perform();
+    scenario
+        .probe("paladin")
+        .assert_effect(magic)
+        .assert_effect(SACRED_WEAPON)
+        .unequip_to_inventory(&MAIN)
+        .assert_no_effect(magic)
+        .assert_effect(SACRED_WEAPON);
 }
 
 #[test]
