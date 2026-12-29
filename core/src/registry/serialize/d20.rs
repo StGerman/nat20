@@ -83,6 +83,11 @@ impl FromStr for AttackRollDefinition {
                     )
                 }
             }) as Arc<AttackRollFunction>,
+            "simple_melee_attack_roll" => Arc::new({
+                |world: &World, entity: Entity, _: Entity, _: &ActionContext| {
+                    systems::loadout::loadout(world, entity).simple_melee_attack_roll(world, entity)
+                }
+            }) as Arc<AttackRollFunction>,
             "spell_attack_roll" => Arc::new({
                 |world: &World, entity: Entity, target: Entity, action_context: &ActionContext| {
                     systems::helpers::get_component::<Spellbook>(world, entity).attack_roll(

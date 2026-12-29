@@ -10,6 +10,7 @@ local ITEM = "nat20_core::action.item."
 local NOT_AN_OBJECT_USED = {
     ["nat20_core::action.item.free_from_net"] = true,
     ["nat20_core::action.item.javelin_of_lightning_bolt"] = true,
+    ["nat20_core::action.item.strike_with_torch"] = true,
     ["nat20_core::action.item.throw_acid"] = true,
     ["nat20_core::action.item.throw_alchemists_fire"] = true,
     ["nat20_core::action.item.throw_flash_bomb"] = true,

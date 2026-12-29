@@ -2,7 +2,12 @@
     "id": "nat20_core::effect.light.torch",
     "kind": "buff",
     "stacking_policy": "replace",
-    "description": "A lit Torch: Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
+    "description": "A lit Torch: Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. You can strike with it.",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.strike_with_torch"
+        }
+    ],
     "modifiers": [
         {
             "light": {

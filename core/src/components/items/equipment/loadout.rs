@@ -22,7 +22,10 @@ use crate::{
                     Armor, ArmorClass, ArmorDexterityBonus, ArmorTrainingMap, ArmorType, Shield,
                 },
                 slots::{EquipmentSlot, SlotProvider},
-                weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponKind, WeaponProperties},
+                weapon::{
+                    MELEE_RANGE_DEFAULT, Weapon, WeaponCategory, WeaponKind, WeaponProficiencyMap,
+                    WeaponProperties,
+                },
             },
             inventory::ItemInstance,
         },
@@ -433,6 +436,28 @@ impl Loadout {
 impl Default for Loadout {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl Loadout {
+    /// The attack roll of a thing that strikes as a Simple Melee weapon without being
+    /// one in a hand slot (a lit Torch): Strength, the proficiency with Simple weapons
+    /// and what the creature adds to its melee attacks
+    pub fn simple_melee_attack_roll(
+        &self,
+        world: &World,
+        actor: Entity,
+    ) -> (AttackSource, D20Check) {
+        let source = AttackSource::Weapon(WeaponKind::Melee);
+        let proficiency = systems::helpers::get_component::<WeaponProficiencyMap>(world, actor)
+            .proficiency(&WeaponCategory::Simple);
+        let mut attack_roll = D20Check::new(D20CheckKind::AttackRoll(source.clone()), proficiency);
+        let strength = systems::helpers::get_component::<AbilityScoreMap>(world, actor)
+            .ability_modifier(&Ability::Strength)
+            .total();
+        attack_roll.add_modifier(ModifierSource::Ability(Ability::Strength), strength);
+        attack_roll.merge_from(self.attack_rolls.get(&WeaponKind::Melee));
+        (source, attack_roll)
     }
 }
 
