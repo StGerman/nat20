@@ -191,12 +191,16 @@ impl LevelUpSession {
                 continue;
             }
 
+            let max_before = systems::health::max_hit_points(&engine_state.world, self.character);
             let next_prompts = resolve_level_up_prompt(
                 engine_state,
                 self.character,
                 prompt.clone(),
                 decision.clone(),
             )?;
+            // The Hit Points a level gives are the character's at once, whatever raised the
+            // maximum: the level, a higher Constitution, a feat
+            systems::health::gain_with_max(&mut engine_state.world, self.character, max_before);
             new_prompts.extend(next_prompts);
             resolved_prompt = Some(prompt.clone());
             break;
