@@ -238,6 +238,7 @@ fn weapon_damage(rolls: Vec<u32>) -> DamageRollResult {
         }],
         total: 0,
         crit: false,
+        reductions: Vec::new(),
     };
     result.recalculate_total();
     result

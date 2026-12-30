@@ -46,6 +46,7 @@ fn hit(scenario: &mut Scenario, crit: bool) -> LifeState {
         }],
         total: 3,
         crit,
+        reductions: Vec::new(),
     };
     let fighter = scenario.entity("fighter");
     systems::health::damage(&mut scenario.engine_state, fighter, &mut damage, None, None);

@@ -96,6 +96,7 @@ fn deal(scenario: &mut Scenario, parts: &[(i32, DamageType)], crit: bool) {
             .collect(),
         total: parts.iter().map(|(amount, _)| amount).sum(),
         crit,
+        reductions: Vec::new(),
     };
     let target = scenario.entity("undead");
     let _ = systems::health::damage(&mut scenario.engine_state, target, &mut damage, None, None);

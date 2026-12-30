@@ -852,6 +852,7 @@ impl ScenarioProbe<'_> {
             }],
             total: amount as i32,
             crit: false,
+            reductions: Vec::new(),
         };
 
         let entity = self.entity();
