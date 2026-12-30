@@ -6,7 +6,7 @@
 //!
 //! The choice is the attacker's: [`spare`] says beforehand which creatures it means to
 //! leave alive, and it holds until it is taken back. The creature that is knocked out
-//! holds `effect.condition.knocked_out`, with Unconscious its child, for an hour. Its
+//! holds `effect.knocked_out`, with Unconscious its child, for an hour. Its
 //! life state stays `Normal`, as it is above 0 Hit Points.
 //!
 //! A creature immune to Unconscious can't be knocked out: the blow falls as any other.
@@ -37,7 +37,7 @@ struct Spared(HashSet<Entity>);
 
 /// The mark of a creature knocked out by a melee attack
 pub fn knocked_out() -> EffectId {
-    EffectId::new("nat20_core", "effect.condition.knocked_out")
+    EffectId::new("nat20_core", "effect.knocked_out")
 }
 
 /// Whether the creature lies knocked out, at 1 Hit Point

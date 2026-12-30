@@ -14,7 +14,7 @@ use nat20_core::{
     test_utils::scenario::{Operator, Scenario},
 };
 
-const KNOCKED_OUT: &str = "effect.condition.knocked_out";
+const KNOCKED_OUT: &str = "effect.knocked_out";
 const UNCONSCIOUS: &str = "effect.condition.unconscious";
 const PRONE: &str = "effect.condition.prone";
 const FIRST_AID: &str = "action.help.first_aid";
