@@ -281,8 +281,7 @@ impl UserData for DamageRollResult {
                     .parse()
                     .map_err(|e| LuaError::RuntimeError(format!("Invalid dice '{dice}': {e:?}")))?;
                 let source = parse_source(&source)?;
-                let amount = dice.roll().total() as i64 + bonus;
-                Ok(this.reduce(amount as i32, source))
+                Ok(this.reduce(dice.roll(), bonus as i32, source))
             },
         );
 

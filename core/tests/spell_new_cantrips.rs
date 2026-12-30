@@ -6,12 +6,12 @@ use nat20_core::{
         ability::{Ability, AbilityScoreMap},
         actions::action::ActionContext,
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
-        damage::{AttackSource, DamageRollResult, DamageType},
+        damage::{AttackSource, DamageRoll, DamageRollResult, DamageType},
         dice::{DiceSet, DieSize},
         id::{ActionId, EffectId, SpeciesId, SpellId},
         items::equipment::{slots::EquipmentSlot, weapon::WeaponKind},
         level::CharacterLevels,
-        modifier::{Modifiable, ModifierKindResult, ModifierSource},
+        modifier::{Modifiable, ModifierKindResult, ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
         time::TimeMode,
@@ -393,6 +393,45 @@ fn resistance_takes_a_d4_off_the_chosen_damage_once_a_turn() {
     let acid = lost(DamageType::Acid);
     assert!((2..=5).contains(&acid), "{acid}");
     assert_eq!(lost(DamageType::Acid), 6, "once a turn");
+}
+
+/// The d4 can be read off the damage roll afterwards, so a log can show it
+#[test]
+fn resistance_leaves_its_d4_on_the_damage_roll() {
+    let mut scenario = cast("hero.wizard", 4, "resistance", 9.0);
+    let caster = scenario.target("caster");
+    scenario
+        .probe("caster")
+        .act("action.resistance")
+        .variant("variant.resistance.acid")
+        .target(caster)
+        .perform();
+    // The splashes must not break the spell
+    scenario.probe("caster").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Concentration),
+        D20CheckOutcome::Success,
+    );
+    let target = scenario.entity("caster");
+    let mut splash = |damage_type| {
+        let mut roll =
+            DamageRoll::new(ModifierMap::from(ModifierSource::Base, 2), damage_type).roll(false);
+        let _ = systems::health::damage(&mut scenario.engine_state, target, &mut roll, None, None);
+        roll
+    };
+    assert!(splash(DamageType::Cold).reductions.is_empty());
+    let acid = splash(DamageType::Acid);
+    let [resistance] = &acid.reductions[..] else {
+        panic!("{:?}", acid.reductions);
+    };
+    assert_eq!(
+        resistance.source,
+        ModifierSource::Effect(EffectId::from("effect.spell.resistance.acid"))
+    );
+    assert_eq!(resistance.roll.dice().to_string(), "1d4");
+    assert_eq!(resistance.bonus, 0);
+    let rolled = resistance.roll.total() as i32;
+    assert_eq!(resistance.taken, rolled.min(2), "only 2 to take");
+    assert_eq!(acid.total, 2 - resistance.taken);
 }
 
 // -- Sorcerous Burst --

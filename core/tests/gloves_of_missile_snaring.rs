@@ -133,4 +133,13 @@ fn a_snare_takes_1d10_plus_dexterity_off_the_shot() {
     assert!(taken <= 10 + dexterity);
     assert!(taken == before || taken >= 1 + dexterity);
     assert_eq!(roll.total, before - taken);
+    // The die is kept, whatever the shot had left to take
+    let [snare] = &roll.reductions[..] else {
+        panic!("{:?}", roll.reductions);
+    };
+    assert_eq!(snare.source, source);
+    assert_eq!(snare.roll.dice().to_string(), "1d10");
+    assert_eq!(snare.bonus, dexterity);
+    assert_eq!(snare.taken, taken);
+    assert_eq!(taken, before.min(snare.roll.total() as i32 + dexterity));
 }

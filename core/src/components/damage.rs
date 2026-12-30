@@ -8,7 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::components::{
-    dice::DiceSet,
+    dice::{DiceSet, DiceSetResult},
     items::equipment::weapon::WeaponKind,
     modifier::{
         Modifiable, ModifierKind, ModifierKindResult, ModifierMap, ModifierResult, ModifierSource,
@@ -122,6 +122,7 @@ impl DamageRoll {
             components: results,
             total,
             crit,
+            reductions: Vec::new(),
         }
     }
 
@@ -177,26 +178,51 @@ pub struct DamageRollResult {
     pub components: Vec<DamageComponentResult>,
     pub total: i32,
     pub crit: bool,
+    /// The dice rolled to take some of the damage off, in the order they were
+    /// rolled. What they took is on the components already
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reductions: Vec<DamageReduction>,
+}
+
+/// One roll that took damage off ("reduce the damage taken by 1d4"), kept so a
+/// log can show the dice
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DamageReduction {
+    pub source: ModifierSource,
+    pub roll: DiceSetResult,
+    /// Added to the dice (the Dexterity modifier of the Gloves of Missile Snaring)
+    pub bonus: i32,
+    /// How much came off: less than the roll when there was less damage left
+    pub taken: i32,
 }
 
 impl DamageRollResult {
-    /// Takes `amount` off the damage, from the first component on, none below
-    /// 0, each part taken recorded on its component as a negative amount from
+    /// Takes `roll` plus `bonus` off the damage, from the first component on, none
+    /// below 0, each part taken recorded on its component as a negative amount from
     /// `source` (the Gloves of Missile Snaring: "reduce the damage by 1d10 plus
-    /// your Dexterity modifier"). Returns how much was taken off
-    pub fn reduce(&mut self, amount: i32, source: ModifierSource) -> i32 {
-        let mut left = amount.max(0);
+    /// your Dexterity modifier"), and the roll in `reductions`. Returns how much
+    /// was taken off
+    pub fn reduce(&mut self, roll: DiceSetResult, bonus: i32, source: ModifierSource) -> i32 {
+        let amount = (roll.total() as i32 + bonus).max(0);
+        let mut left = amount;
         for component in &mut self.components {
-            let taken = left.min(component.result.total().max(0));
-            if taken > 0 {
+            let part = left.min(component.result.total().max(0));
+            if part > 0 {
                 component
                     .result
-                    .add_modifier_result(source.clone(), ModifierKindResult::Flat(-taken));
-                left -= taken;
+                    .add_modifier_result(source.clone(), ModifierKindResult::Flat(-part));
+                left -= part;
             }
         }
         self.recalculate_total();
-        amount.max(0) - left
+        let taken = amount - left;
+        self.reductions.push(DamageReduction {
+            source,
+            roll,
+            bonus,
+            taken,
+        });
+        taken
     }
 
     pub fn recalculate_total(&mut self) {
@@ -259,6 +285,7 @@ impl Default for DamageRollResult {
             components: vec![DamageComponentResult::default()],
             total: 0,
             crit: false,
+            reductions: Vec::new(),
         }
     }
 }
@@ -868,6 +895,7 @@ mod tests {
             ],
             total: 11,
             crit: false,
+            reductions: Vec::new(),
         }
     }
 }
