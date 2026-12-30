@@ -726,6 +726,26 @@ pub fn is_alive(world: &World, entity: Entity) -> bool {
     }
 }
 
+/// The Hit Point maximum, bonuses and decreases included; 0 for an entity with no Hit Points
+pub fn max_hit_points(world: &World, entity: Entity) -> u32 {
+    world
+        .get::<&HitPoints>(entity)
+        .map_or(0, |hit_points| hit_points.max())
+}
+
+/// Raises the current Hit Points by what the maximum gained since it was `max_before`, as
+/// gaining a level does. SRD 5.2.1 names the maximum alone ("add the total to your Hit Point
+/// maximum"); left there, a character at full Hit Points gains a level and stands hurt by what
+/// the level gave. A creature at 0 Hit Points stays down, and a maximum that fell gives nothing.
+pub fn gain_with_max(world: &mut World, entity: Entity, max_before: u32) {
+    if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
+        let gained = hit_points.max().saturating_sub(max_before);
+        if gained > 0 && hit_points.current() > 0 {
+            hit_points.heal(gained);
+        }
+    }
+}
+
 pub fn update_hit_points(world: &mut World, entity: Entity) {
     if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity)
         && let Ok(class_levels) = world.get::<&CharacterLevels>(entity)
