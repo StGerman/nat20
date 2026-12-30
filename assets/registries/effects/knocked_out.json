@@ -1,5 +1,5 @@
 {
-    "id": "nat20_core::effect.condition.knocked_out",
+    "id": "nat20_core::effect.knocked_out",
     "kind": "debuff",
     "description": "Knocked out: the creature is at 1 Hit Point and has the Unconscious condition for 1 hour. It comes to early if it regains any Hit Points, or if someone within 5 feet of it gives it first aid.",
     "_comment": "SRD 5.2.1 (CC-BY-4.0), Damage and Healing, Knocking Out a Creature. Laid by a melee attack whose attacker means to spare the creature (systems::knock_out). When it ends the creature stays Prone.",
