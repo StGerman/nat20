@@ -701,7 +701,10 @@ pub(crate) fn damage_of_blow(
         });
     }
 
-    keep_concentration(engine_state, target, damage_taken, died);
+    // "Whenever you take damage": a blow that dealt none asks for no save
+    if damage_taken > 0 || died {
+        keep_concentration(engine_state, target, damage_taken, died);
+    }
 
     // A grappler at 0 Hit Points lets go
     systems::grapple::end_broken_grapples(engine_state);

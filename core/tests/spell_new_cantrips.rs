@@ -434,6 +434,30 @@ fn resistance_leaves_its_d4_on_the_damage_roll() {
     assert_eq!(acid.total, 2 - resistance.taken);
 }
 
+/// "Whenever you take damage, you must succeed on a Constitution saving throw": a blow
+/// that dealt none asks for none
+#[test]
+fn a_blow_that_deals_no_damage_asks_for_no_concentration_save() {
+    let mut scenario = cast("hero.wizard", 4, "resistance", 9.0);
+    let caster = scenario.target("caster");
+    scenario
+        .probe("caster")
+        .act("action.resistance")
+        .variant("variant.resistance.acid")
+        .target(caster)
+        .perform();
+    scenario
+        .probe("caster")
+        .d20_force_outcome(
+            D20CheckKind::SavingThrow(SavingThrowKind::Concentration),
+            D20CheckOutcome::Failure,
+        )
+        .damage(1, DamageType::Acid)
+        .assert_effect("effect.spell.resistance.acid")
+        .damage(1, DamageType::Cold)
+        .assert_no_effect("effect.spell.resistance.acid");
+}
+
 // -- Sorcerous Burst --
 
 #[test]
