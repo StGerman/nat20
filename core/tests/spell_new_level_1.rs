@@ -253,22 +253,19 @@ fn lay(scenario: &mut Scenario, applier: Entity, target: Entity, condition: &Eff
 
 // -- Charm Person, Animal Friendship --
 
-#[test]
-fn charm_person_has_a_save_with_advantage_only_in_a_fight() {
+/// Charm Monster (level 4) is Charm Person for any creature
+#[rstest]
+#[case("charm_person", 1)]
+#[case("charm_monster", 4)]
+fn charm_person_has_a_save_with_advantage_only_in_a_fight(#[case] charm: &str, #[case] level: u8) {
     for fighting in [false, true] {
         let mut scenario = if fighting {
-            fight("charm_person", 1, 3.0)
+            fight(charm, level, 3.0)
         } else {
-            meet("charm_person", 1, 3.0)
+            meet(charm, level, 3.0)
         };
         let failed = D20CheckOutcome::Failure;
-        cast_against(
-            &mut scenario,
-            "charm_person",
-            Ability::Wisdom,
-            failed,
-            "foe",
-        );
+        cast_against(&mut scenario, charm, Ability::Wisdom, failed, "foe");
         scenario
             .probe("foe")
             .assert_effect("effect.condition.charmed");
@@ -277,18 +274,23 @@ fn charm_person_has_a_save_with_advantage_only_in_a_fight() {
             .actor("foe")
             .d20_advantage(
                 save(Ability::Wisdom),
-                ModifierSource::Action("action.charm_person".into()),
+                ModifierSource::Action(format!("action.{charm}").as_str().into()),
                 AdvantageType::Advantage,
             )
             .assert_event_count(usize::from(fighting));
     }
 }
 
-#[test]
-fn charm_person_ends_when_the_casters_side_hurts_the_charmed() {
-    let charm = |scenario: &mut Scenario| {
+#[rstest]
+#[case("charm_person", 1)]
+#[case("charm_monster", 4)]
+fn charm_person_ends_when_the_casters_side_hurts_the_charmed(
+    #[case] charm: &str,
+    #[case] level: u8,
+) {
+    let cast = |scenario: &mut Scenario| {
         let failed = D20CheckOutcome::Failure;
-        cast_against(scenario, "charm_person", Ability::Wisdom, failed, "foe");
+        cast_against(scenario, charm, Ability::Wisdom, failed, "foe");
     };
     let three = |scenario: &mut Scenario| {
         let beside = [1.5, 0.0, 1.5];
@@ -299,20 +301,20 @@ fn charm_person_ends_when_the_casters_side_hurts_the_charmed() {
     };
     let hit = D20CheckOutcome::Success;
 
-    let mut scenario = meet("charm_person", 1, 1.5);
+    let mut scenario = meet(charm, level, 1.5);
     three(&mut scenario);
-    charm(&mut scenario);
+    cast(&mut scenario);
     scenario.probe("caster").end_turn();
     strike(&mut scenario, "friend", "foe", hit);
     scenario
         .probe("foe")
-        .assert_no_effect(effect("charm_person"))
+        .assert_no_effect(effect(charm))
         .assert_no_effect("effect.condition.charmed");
 
     // Neither a miss nor a wound from anywhere else ends it
-    let mut scenario = meet("charm_person", 1, 1.5);
+    let mut scenario = meet(charm, level, 1.5);
     three(&mut scenario);
-    charm(&mut scenario);
+    cast(&mut scenario);
     scenario.probe("caster").end_turn();
     strike(&mut scenario, "friend", "foe", D20CheckOutcome::Failure);
     scenario
@@ -322,9 +324,10 @@ fn charm_person_ends_when_the_casters_side_hurts_the_charmed() {
 }
 
 #[test]
-fn charm_person_is_for_humanoids_and_animal_friendship_for_beasts() {
+fn charm_person_is_for_humanoids_animal_friendship_for_beasts_and_charm_monster_for_both() {
     let mut scenario = meet("charm_person", 1, 3.0);
     know(&mut scenario, "caster", "animal_friendship", 1);
+    know(&mut scenario, "caster", "charm_monster", 4);
     scenario
         .spawn_monster("wolf", "monster.wolf")
         .faction(GOBLINS)
@@ -341,6 +344,7 @@ fn charm_person_is_for_humanoids_and_animal_friendship_for_beasts() {
     };
     assert!(usable("charm_person", "foe"));
     assert!(!usable("charm_person", "wolf"));
+    assert!(usable("charm_monster", "foe") && usable("charm_monster", "wolf"));
     assert!(usable("animal_friendship", "wolf"));
     assert!(!usable("animal_friendship", "foe"));
     let failed = D20CheckOutcome::Failure;
@@ -349,6 +353,40 @@ fn charm_person_is_for_humanoids_and_animal_friendship_for_beasts() {
     scenario
         .probe("wolf")
         .assert_effect("effect.condition.charmed");
+}
+
+/// Ray of Sickness is an attack roll: a miss does nothing at all, and a hit's Poisoned lasts
+/// "until the end of your next turn"
+#[test]
+fn ray_of_sickness_poisons_until_the_end_of_the_casters_next_turn_and_misses_for_nothing() {
+    for (level, outcome, least) in [
+        (1, D20CheckOutcome::Failure, 0),
+        (1, D20CheckOutcome::Success, 2),
+        (3, D20CheckOutcome::Success, 4),
+    ] {
+        let mut scenario = fight("ray_of_sickness", level, 6.0);
+        scenario
+            .probe("caster")
+            .d20_force_outcome(SPELL_ATTACK, outcome);
+        act(&mut scenario, "ray_of_sickness", "foe");
+        let probe = scenario.probe("foe");
+        let lost = probe.max_hp() - probe.hp();
+        let poisoned = probe.has_effect("effect.condition.poisoned");
+        if outcome == D20CheckOutcome::Failure {
+            assert!(lost == 0 && !poisoned, "a miss took {lost}");
+            continue;
+        }
+        assert!(lost >= least && poisoned);
+        scenario.probe("caster").end_turn();
+        round(&mut scenario);
+        scenario
+            .probe("foe")
+            .assert_effect("effect.condition.poisoned");
+        scenario.probe("caster").end_turn();
+        scenario
+            .probe("foe")
+            .assert_no_effect("effect.condition.poisoned");
+    }
 }
 
 // -- Bane, Color Spray, Inflict Wounds, Burning Hands --

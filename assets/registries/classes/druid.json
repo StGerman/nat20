@@ -109,6 +109,7 @@
             "nat20_core::spell.animal_messenger",
             "nat20_core::spell.augury",
             "nat20_core::spell.barkskin",
+            "nat20_core::spell.charm_monster",
             "nat20_core::spell.charm_person",
             "nat20_core::spell.continual_flame",
             "nat20_core::spell.create_or_destroy_water",

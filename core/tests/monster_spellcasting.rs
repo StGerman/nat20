@@ -282,11 +282,8 @@ fn a_block_s_cantrip_grows_with_its_challenge_rating() {
     let beams = |rating: ChallengeRating| {
         let (engine_state, monster) = changed(|block| {
             block.challenge_rating = rating;
-            spellcasting(block).spells.push(StatBlockSpell {
-                id: SpellId::from("spell.eldritch_blast"),
-                level: None,
-                uses: None,
-            });
+            let eldritch_blast = StatBlockSpell::new(SpellId::from("spell.eldritch_blast"));
+            spellcasting(block).spells.push(eldritch_blast);
         });
         let (context, _) = casts(&engine_state, monster, "action.eldritch_blast").remove(0);
         let targeting = systems::actions::targeting_context(
@@ -309,12 +306,11 @@ fn a_block_s_cantrip_grows_with_its_challenge_rating() {
 fn a_ritual_is_no_way_around_the_uses_a_day() {
     let (engine_state, monster) = changed(|block| {
         spellcasting(block).spells.push(StatBlockSpell {
-            id: SpellId::from("spell.detect_magic"),
-            level: None,
             uses: Some(StatBlockSpellUses {
                 resource: ResourceId::from(HOLD_PERSON_USES),
                 per_day: 1,
             }),
+            ..StatBlockSpell::new(SpellId::from("spell.detect_magic"))
         });
     });
     let detect_magic = casts(&engine_state, monster, "action.detect_magic");
@@ -336,9 +332,8 @@ fn spells_that_name_one_resource_share_its_uses() {
     let (engine_state, monster) = changed(|block| {
         spellcasting(block).spells = ["spell.bless", "spell.healing_word"]
             .map(|spell| StatBlockSpell {
-                id: SpellId::from(spell),
-                level: None,
                 uses: Some(uses.clone()),
+                ..StatBlockSpell::new(SpellId::from(spell))
             })
             .to_vec();
     });

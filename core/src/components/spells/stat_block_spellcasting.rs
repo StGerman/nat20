@@ -6,6 +6,10 @@
 //!   version"), with no spell slot.
 //! - It is cast at will, or X times a day: each cast spends a use, and a Long Rest
 //!   brings them back.
+//! - The block may change the spell's own terms: cast as a Bonus Action (the
+//!   Priest's Divine Aid), with a duration of its own ("24-hour duration"), on the
+//!   caster only ("self only"), or ending when the creature casts it again (the
+//!   Dryad's Charm Monster).
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -14,6 +18,7 @@ use crate::{
     components::{
         ability::Ability,
         id::{ResourceId, SpellId},
+        time::TimeDuration,
     },
     registry::registry::SpellsRegistry,
 };
@@ -34,6 +39,18 @@ pub struct StatBlockSpell {
     /// How often it is cast; at will when left out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uses: Option<StatBlockSpellUses>,
+    /// Whether the creature casts it as a Bonus Action, whatever its casting time.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bonus_action: bool,
+    /// How long its effects last ("24-hour duration"); the spell's own when left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration: Option<TimeDuration>,
+    /// Whether the creature casts it on itself alone ("self only").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub self_only: bool,
+    /// Whether the spell ends early when the creature casts it again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_when_cast_again: bool,
 }
 
 /// "X/Day". Spells that share their uses name the same resource.
@@ -45,6 +62,19 @@ pub struct StatBlockSpellUses {
 }
 
 impl StatBlockSpell {
+    /// The spell on its own terms: at will and at its lowest level
+    pub fn new(id: SpellId) -> Self {
+        Self {
+            id,
+            level: None,
+            uses: None,
+            bonus_action: false,
+            duration: None,
+            self_only: false,
+            ends_when_cast_again: false,
+        }
+    }
+
     pub fn cast_level(&self) -> u8 {
         self.level.unwrap_or_else(|| {
             SpellsRegistry::get(&self.id)
@@ -55,12 +85,10 @@ impl StatBlockSpell {
 }
 
 impl StatBlockSpellcasting {
-    /// What a cast of `spell` at `level` spends a use of; `None` at will
-    pub fn uses(&self, spell: &SpellId, level: u8) -> Option<ResourceId> {
+    /// The block's entry for a cast of `spell` at `level`
+    pub fn entry(&self, spell: &SpellId, level: u8) -> Option<&StatBlockSpell> {
         self.spells
             .iter()
             .find(|entry| entry.id == *spell && entry.cast_level() == level)
-            .and_then(|entry| entry.uses.as_ref())
-            .map(|uses| uses.resource.clone())
     }
 }

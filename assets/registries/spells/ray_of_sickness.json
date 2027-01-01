@@ -18,8 +18,7 @@
                     "payload": {
                         "components": [
                             {
-                                "damage": "(2 + (spell_level - 1))d8;poison",
-                                "damage_on_failure": "half"
+                                "damage": "(2 + (spell_level - 1))d8;poison"
                             },
                             {
                                 "effect": {
@@ -27,9 +26,9 @@
                                     "lifetime": {
                                         "turn_boundary": {
                                             "entity": "applier",
-                                            "boundary": "start",
+                                            "boundary": "end",
                                             "duration": {
-                                                "turns": 1
+                                                "turns": 2
                                             }
                                         }
                                     }

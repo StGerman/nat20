@@ -9,12 +9,15 @@ use tracing::{debug, error};
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::action::ActionSpellContext,
+        actions::{
+            action::{ActionContext, ActionSpellContext},
+            targeting::{TargetingContext, TargetingKind},
+        },
         class::{
             ClassAndSubclass, SpellAccessModel, SpellReplacementModel, SpellcastingProgression,
             SpellcastingRules,
         },
-        effects::effect_manager::EffectManager,
+        effects::{effect::EffectLifetime, effect_manager::EffectManager},
         id::{ClassId, EffectId, EntityIdentifier, FeatId, ResourceId, SpellId},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
@@ -29,6 +32,7 @@ use crate::{
             spellbook::{
                 ClassSpellcastingState, GrantedSpellSource, SpellSource, Spellbook, SpellbookError,
             },
+            stat_block_spellcasting::StatBlockSpell,
         },
     },
     engine::{
@@ -592,4 +596,66 @@ pub fn effect_spell_ability(world: &World, entity: Entity, effect: &EffectId) ->
         return None;
     };
     known_spell_ability(world, entity, &SpellId::from(&action))
+}
+
+/// What the caster's stat block says of the spell it casts in `context`; `None` for any other cast
+fn stat_block_entry(
+    world: &World,
+    caster: Entity,
+    context: &ActionContext,
+) -> Option<StatBlockSpell> {
+    let spell = context.spell.as_ref()?;
+    world
+        .get::<&Spellbook>(caster)
+        .ok()?
+        .stat_block_entry(&spell.id, &spell.source)
+        .cloned()
+}
+
+/// "(self only)": the creature is the one target of its cast
+pub fn stat_block_targeting(
+    world: &World,
+    caster: Entity,
+    context: &ActionContext,
+    targeting: &mut TargetingContext,
+) {
+    if stat_block_entry(world, caster, context).is_some_and(|entry| entry.self_only) {
+        targeting.kind = TargetingKind::SelfTarget;
+    }
+}
+
+/// "(24-hour duration)": how long what the cast lays lasts
+pub fn stat_block_lifetime(
+    world: &World,
+    caster: Entity,
+    context: Option<&ActionContext>,
+    lifetime: &mut EffectLifetime,
+) {
+    let stated = context
+        .and_then(|context| stat_block_entry(world, caster, context))
+        .and_then(|entry| entry.duration);
+    if let (
+        Some(stated),
+        EffectLifetime::TurnBoundary {
+            duration,
+            remaining,
+            ..
+        },
+    ) = (stated, lifetime)
+    {
+        *duration = stated;
+        *remaining = stated;
+    }
+}
+
+/// "The spell ends early if the dryad casts the spell again": as the cast begins, whoever it is
+/// aimed at and whether they make their save
+pub fn end_stat_block_cast(engine_state: &mut EngineState, cast: &ActionData) {
+    let caster = cast.actor.id();
+    let ends = stat_block_entry(&engine_state.world, caster, &cast.context)
+        .is_some_and(|entry| entry.ends_when_cast_again);
+    if ends {
+        let source = ModifierSource::Action(cast.action_id.clone());
+        systems::effects::end_earlier_casts(engine_state, caster, &source, |_, _| true);
+    }
 }

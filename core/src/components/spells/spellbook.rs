@@ -38,8 +38,9 @@ use crate::{
         resource::{ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap},
         saving_throw::SavingThrowKind,
         spells::{
-            concentration::ConcentrationTracker, spell::Spell,
-            stat_block_spellcasting::StatBlockSpellcasting,
+            concentration::ConcentrationTracker,
+            spell::Spell,
+            stat_block_spellcasting::{StatBlockSpell, StatBlockSpellcasting},
         },
     },
     registry::registry::{ClassesRegistry, EffectsRegistry, FeatsRegistry, SpellsRegistry},
@@ -379,6 +380,22 @@ impl Spellbook {
 
     pub fn stat_block(&self) -> Option<&StatBlockSpellcasting> {
         self.stat_block.as_ref()
+    }
+
+    /// The stat block's own terms for a cast of `spell`; `None` when `source` isn't the block
+    pub fn stat_block_entry(
+        &self,
+        spell: &SpellId,
+        source: &SpellSource,
+    ) -> Option<&StatBlockSpell> {
+        let SpellSource::Granted {
+            source: GrantedSpellSource::StatBlock,
+            level,
+        } = source
+        else {
+            return None;
+        };
+        self.stat_block.as_ref()?.entry(spell, *level)
     }
 
     pub fn stat_block_mut(&mut self) -> Option<&mut StatBlockSpellcasting> {
@@ -1214,15 +1231,14 @@ fn contexts_without_slots(
 }
 
 /// The cast of a spell a feat, an effect, a stat block or the like grants, at the granted
-/// level and for the price the grant sets. `stat_block_uses` is what a stat block's spell
-/// spends a use of
+/// level and for the price the grant sets. `entry` is a stat block's own terms for it
 fn add_granted_cast(
     actions: &mut ActionMap,
     spell: &Spell,
     source: &SpellSource,
     granted_source: &GrantedSpellSource,
     level: u8,
-    stat_block_uses: Option<ResourceId>,
+    entry: Option<&StatBlockSpell>,
 ) {
     let spell_id = spell.id();
     let context = ActionContext::spell(spell_id.clone(), source.clone(), level);
@@ -1236,9 +1252,16 @@ fn add_granted_cast(
     }
     let uses = match granted_source {
         GrantedSpellSource::Effect(effect_id) => granted_spell_uses(effect_id, spell_id),
-        GrantedSpellSource::StatBlock => stat_block_uses,
+        GrantedSpellSource::StatBlock => entry
+            .and_then(|entry| entry.uses.as_ref())
+            .map(|uses| uses.resource.clone()),
         _ => None,
     };
+    if entry.is_some_and(|entry| entry.bonus_action) {
+        let bonus_action = ResourceId::new("nat20_core", "resource.bonus_action");
+        resource_cost.remove(&ResourceId::new("nat20_core", "resource.action"));
+        resource_cost.insert(bonus_action, ResourceAmount::Flat(1));
+    }
     if let Some(uses) = uses {
         let mut cost = ResourceAmountMap::new();
         cost.insert(uses, ResourceAmount::Flat(1));
@@ -1336,17 +1359,13 @@ impl ActionProvider for Spellbook {
                     source: granted_source,
                     level,
                 } => {
-                    let stat_block_uses = self
-                        .stat_block
-                        .as_ref()
-                        .and_then(|block| block.uses(spell_id, *level));
                     add_granted_cast(
                         &mut actions,
                         spell,
                         source,
                         granted_source,
                         *level,
-                        stat_block_uses,
+                        self.stat_block_entry(spell_id, source),
                     );
 
                     // "You can also cast the spell using any spell slots you have":

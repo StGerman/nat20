@@ -129,6 +129,7 @@
             "nat20_core::spell.blindness_deafness",
             "nat20_core::spell.blur",
             "nat20_core::spell.burning_hands",
+            "nat20_core::spell.charm_monster",
             "nat20_core::spell.charm_person",
             "nat20_core::spell.chill_touch",
             "nat20_core::spell.chromatic_orb",
