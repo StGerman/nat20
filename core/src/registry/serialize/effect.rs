@@ -238,6 +238,12 @@ pub struct EffectDefinition {
     /// restores Hit Points to the target")
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ends_on_spell_healing: bool,
+    /// The effect is an injury that lasts as long as the hurt does: it ends once the
+    /// creature is back at its Hit Point maximum, whatever healed it (a broken leg
+    /// mended by a spell, Lay On Hands or a potion). Only a creature below its
+    /// maximum can have it
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ends_at_full_hit_points: bool,
     /// The effect holds only with its children: a creature immune to one of them
     /// (by its condition immunities) gets none of it, and the end of a child
     /// ends the effect (the Bearded Devil's Beard: "Until this poison ends, the
@@ -466,6 +472,7 @@ impl From<EffectDefinition> for Effect {
         effect.cant_regain_hit_points = definition.cant_regain_hit_points;
         effect.holds_hit_point_maximum = definition.holds_hit_point_maximum;
         effect.ends_on_spell_healing = definition.ends_on_spell_healing;
+        effect.ends_at_full_hit_points = definition.ends_at_full_hit_points;
         effect.requires_children = definition.requires_children;
         effect.requires = definition.requires;
         effect.death_action = definition.death_action;

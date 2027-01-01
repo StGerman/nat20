@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.injury.broken_leg",
+    "kind": "debuff",
+    "description": "A broken leg: the creature's Speed is halved. The bone is whole again once the creature is healed to its Hit Point maximum.",
+    "_comment": "Ours, not SRD: the SRD has no lasting injuries, and nothing in the rules lays this one. A caller gives it to a creature that is already below its Hit Point maximum.",
+    "modifiers": [
+        {
+            "speed": "x0.5"
+        }
+    ],
+    "ends_at_full_hit_points": true
+}

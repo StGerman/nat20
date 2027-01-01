@@ -151,6 +151,10 @@
                 "$ref": "#/definitions/EffectEndCondition"
             }
         },
+        "ends_at_full_hit_points": {
+            "description": "The effect is an injury that lasts as long as the hurt does: it ends once the\ncreature is back at its Hit Point maximum, whatever healed it (a broken leg\nmended by a spell, Lay On Hands or a potion). Only a creature below its\nmaximum can have it",
+            "type": "boolean"
+        },
         "ends_on_attack_damage_or_spell": {
             "description": "The effect ends on its creature immediately after it makes an attack\nroll, deals damage or casts a spell (Invisibility); see\n[`crate::systems::invisible`]",
             "type": "boolean"

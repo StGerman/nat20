@@ -31,6 +31,7 @@ pub mod health;
 pub mod held_die;
 pub mod helpers;
 pub mod horde_breaker;
+pub mod injury;
 pub mod inventory;
 pub mod invisible;
 pub mod invocations;

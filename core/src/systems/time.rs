@@ -416,4 +416,6 @@ pub fn on_rest_end(
             hook(engine_state, entity, kind);
         }
     }
+    // The rest may have healed somebody whole, and healing that wakes nobody logs no event
+    systems::injury::settle(engine_state);
 }

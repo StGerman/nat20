@@ -419,6 +419,8 @@ impl EngineState {
         systems::unconscious::settle(self);
         // One knocked out comes to with any Hit Points it regains
         systems::knock_out::settle(self);
+        // An injury ends on a creature healed to its Hit Point maximum
+        systems::injury::settle(self);
         // A Beast's form ends on a creature Incapacitated (Unconscious included) or
         // dead, and an earlier form ends when another is taken
         crate::components::effects::form::settle(self);

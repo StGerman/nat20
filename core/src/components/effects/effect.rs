@@ -119,6 +119,10 @@ pub struct Effect {
     /// restores Hit Points to the target")
     pub ends_on_spell_healing: bool,
 
+    /// The effect is an injury: it ends once the creature is back at its Hit Point
+    /// maximum ([`crate::systems::injury`])
+    pub ends_at_full_hit_points: bool,
+
     /// The effect holds only with its children: a creature immune to one of them
     /// gets none of it, and the end of a child ends it (the Bearded Devil's Beard
     /// poison: no Poisoned, no hold on healing)
@@ -271,6 +275,7 @@ impl Effect {
             cant_regain_hit_points: false,
             holds_hit_point_maximum: false,
             ends_on_spell_healing: false,
+            ends_at_full_hit_points: false,
             requires_children: false,
             requires: Vec::new(),
             death_action: None,
