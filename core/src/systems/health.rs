@@ -903,6 +903,7 @@ pub fn spend_hit_point_die(
         entity,
         result.total().max(1) as u32,
     );
+    systems::injury::settle(engine_state);
 
     Ok(result)
 }

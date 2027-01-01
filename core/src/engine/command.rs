@@ -479,6 +479,7 @@ impl DebugCommand {
 
             DebugCommand::Heal { entity, amount } => {
                 systems::health::heal(&mut engine_state.world, entity, amount);
+                systems::injury::settle(engine_state);
                 Ok(CommandOutcome::Applied)
             }
 

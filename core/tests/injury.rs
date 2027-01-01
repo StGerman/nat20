@@ -5,6 +5,7 @@ use nat20_core::{
     components::{
         actions::action::{ActionConditionResolution, ActionResultComponent, EffectResultKind},
         damage::DamageType,
+        dice::DieSize,
         effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         modifier::ModifierSource,
     },
@@ -16,6 +17,25 @@ use nat20_core::{
 use uom::si::length::foot;
 
 const BROKEN_LEG: &str = "effect.injury.broken_leg";
+
+fn break_leg(scenario: &mut Scenario, name: &str) {
+    let entity = scenario.entity(name);
+    systems::effects::add_effect_template(
+        &mut scenario.engine_state,
+        entity,
+        entity,
+        ModifierSource::Custom("Injury".to_string()),
+        &EffectInstanceTemplate {
+            effect_id: BROKEN_LEG.into(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+    scenario.update(0.0);
+}
 
 /// A paladin beside a commoner (4 Hit Points) at 2 of them with a broken leg
 fn green() -> Scenario {
@@ -29,22 +49,7 @@ fn green() -> Scenario {
         .position([1.2, 0.0, 0.0], true)
         .spawn();
     scenario.probe("miller").damage(2, DamageType::Force);
-    let miller = scenario.entity("miller");
-    systems::effects::add_effect_template(
-        &mut scenario.engine_state,
-        miller,
-        miller,
-        ModifierSource::Custom("Injury".to_string()),
-        &EffectInstanceTemplate {
-            effect_id: BROKEN_LEG.into(),
-            lifetime: EffectLifetimeTemplate::Permanent,
-            end_condition: None,
-            grapple: None,
-        },
-        None,
-        ActionConditionResolution::Unconditional,
-    );
-    scenario.update(0.0);
+    break_leg(&mut scenario, "miller");
     scenario
         .probe("miller")
         .assert_hp(Operator::Equal(2))
@@ -84,6 +89,19 @@ fn a_long_rest_mends_it() {
         .rest(RestKind::Long)
         .assert_hp(Operator::Equal(4))
         .assert_no_effect(BROKEN_LEG);
+}
+
+#[test]
+fn a_hit_point_die_mends_it() {
+    let mut scenario = green();
+    scenario.probe("paladin").damage(1, DamageType::Force);
+    break_leg(&mut scenario, "paladin");
+    scenario.probe("paladin").assert_effect(BROKEN_LEG);
+    let paladin = scenario.entity("paladin");
+    let engine = &mut scenario.engine_state;
+    systems::time::start_rest(engine, vec![paladin], &RestKind::Short).unwrap();
+    systems::health::spend_hit_point_die(engine, paladin, DieSize::D10).unwrap();
+    scenario.probe("paladin").assert_no_effect(BROKEN_LEG);
 }
 
 #[test]

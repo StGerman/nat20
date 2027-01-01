@@ -11,7 +11,8 @@ use crate::{
     systems,
 };
 
-/// A creature back at its Hit Point maximum has no injuries left.
+/// A creature back at its Hit Point maximum has no injuries left. Called after every
+/// event, and by each way of healing that logs none (the end of a rest, a Hit Point Die).
 pub fn settle(engine_state: &mut EngineState) {
     let whole: Vec<Entity> = engine_state
         .world
