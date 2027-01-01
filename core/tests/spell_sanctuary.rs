@@ -369,6 +369,16 @@ fn of_two_wards_the_save_is_against_the_stronger() {
     assert!(wisdom(&scenario, "cleric") > wisdom(&scenario, "squire"));
 }
 
+/// The ward lasts its minute, whoever laid it gone from the world or not
+#[test]
+fn the_ward_outlasts_its_caster() {
+    let mut scenario = warded(1.0, D20CheckOutcome::Success);
+    let wisdom = wisdom(&scenario, "cleric");
+    scenario.despawn("cleric");
+    strike(&mut scenario, "foe", "ward");
+    assert_eq!(saves(&scenario), vec![8 + 2 + wisdom]);
+}
+
 /// An Opportunity Attack answers what one creature did, so it has nobody else to turn to: it is
 /// lost, and the walk it waited on goes on
 #[test]
