@@ -232,7 +232,12 @@ fn the_lamia_s_touch_curses_whoever_fails_the_save() {
     // The lamia is the charmer: the fighter can't attack it
     let lamia = scenario.target("monster");
     assert!(scenario.probe("fighter").usable_on(MELEE, lamia).is_err());
-    // The conditions go with the curse
+    // The curse outlasts the lamia, and the conditions go with the curse
+    scenario.probe("monster").kill();
+    scenario
+        .probe("fighter")
+        .assert_effect(CHARMED)
+        .assert_effect(POISONED);
     let fighter = scenario.entity("fighter");
     systems::effects::remove_effects_by_id(&mut scenario.engine_state, fighter, &CURSE.into());
     scenario
