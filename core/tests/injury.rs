@@ -3,12 +3,13 @@
 
 use nat20_core::{
     components::{
-        actions::action::ActionConditionResolution,
+        actions::action::{ActionConditionResolution, ActionResultComponent, EffectResultKind},
         damage::DamageType,
         effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         modifier::ModifierSource,
     },
-    systems,
+    engine::event::{Event, EventKind},
+    systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -76,6 +77,16 @@ fn a_broken_leg_halves_the_speed_until_the_creature_is_whole() {
 }
 
 #[test]
+fn a_long_rest_mends_it() {
+    let mut scenario = green();
+    scenario
+        .probe("miller")
+        .rest(RestKind::Long)
+        .assert_hp(Operator::Equal(4))
+        .assert_no_effect(BROKEN_LEG);
+}
+
+#[test]
 fn healed_in_part_it_is_still_broken() {
     let mut scenario = green();
     heal(&mut scenario, 1);
@@ -95,6 +106,16 @@ fn lay_on_hands_mends_a_broken_leg() {
         .target_entity("miller")
         .perform();
     scenario.update(1.0);
+    let removed = |event: &Event| match &event.kind {
+        EventKind::ActionResult { result, .. } => result.components.iter().any(|component| {
+            matches!(component, ActionResultComponent::Effect(effect)
+                if effect.result == EffectResultKind::Removed
+                    && effect.effects.contains(&BROKEN_LEG.into()))
+        }),
+        _ => false,
+    };
+    let log = &scenario.engine_state.event_log.events;
+    assert_eq!(log.iter().filter(|event| removed(event)).count(), 1);
     scenario
         .probe("miller")
         .assert_hp(Operator::Equal(4))
