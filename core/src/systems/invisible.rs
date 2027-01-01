@@ -15,7 +15,7 @@ use hecs::Entity;
 
 use crate::{
     components::{
-        actions::{action::ActionResultComponent, targeting::TargetInstance},
+        actions::action::ActionResultComponent,
         d20::D20CheckDC,
         effects::{effect::EffectInstanceId, effect_manager::EffectManager},
         id::{ActionId, SpellId},
@@ -80,10 +80,8 @@ fn aimed_at(engine_state: &EngineState, result: &Event, entity: Entity) -> bool 
         .action_behind(result)
         .is_none_or(|action| {
             action.targets.is_empty()
-                || action.targets.iter().any(|target| match target {
-                    TargetInstance::Entity { entity: aimed, .. } => aimed.id() == entity,
-                    TargetInstance::Point(_) => false,
-                })
+                || systems::actions::get_targeted_entities(engine_state, action, None)
+                    .contains(&entity)
         })
 }
 
