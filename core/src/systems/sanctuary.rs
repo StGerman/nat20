@@ -132,28 +132,26 @@ fn is_warded_against(engine_state: &EngineState, data: &ActionData) -> bool {
         )
 }
 
-/// The DC of the save against `entity`'s ward: the spell save DC of whoever laid it, for the
-/// casting that did. The highest counts where several cover it ("the most potent effect",
-/// Spellcasting > Combining Spell Effects). `None` when none does, or its caster is gone from
-/// the world
+/// The save a ward `caster` lays asks for: the caster's spell save DC, for the casting that lays
+/// it. It stays what it was, whatever becomes of the caster. `None` for any other effect
+pub(crate) fn ward(
+    engine_state: &EngineState,
+    caster: Entity,
+    effect: &EffectId,
+    context: Option<&ActionContext>,
+) -> Option<D20CheckDC> {
+    (*effect == warded()).then(|| {
+        let context = context.cloned().unwrap_or_else(ActionContext::empty);
+        systems::smites::spell_save_dc(engine_state, caster, &context, Ability::Wisdom)
+    })
+}
+
+/// The DC of the save against `entity`'s ward. The highest counts where several cover it ("the
+/// most potent effect", Spellcasting > Combining Spell Effects). `None` when none does
 fn save_dc(engine_state: &EngineState, entity: Entity) -> Option<D20CheckDC> {
-    let warded = warded();
-    let world = &engine_state.world;
-    systems::effects::effects(world, entity)
+    systems::effects::effects(&engine_state.world, entity)
         .values()
-        .filter(|instance| instance.effect_id == warded)
-        .filter_map(|instance| {
-            let context = ActionContext {
-                spell: instance.spell.clone(),
-                ..ActionContext::empty()
-            };
-            Some(systems::smites::spell_save_dc(
-                engine_state,
-                instance.applier(world)?,
-                &context,
-                Ability::Wisdom,
-            ))
-        })
+        .filter_map(|instance| instance.ward.clone())
         .max_by_key(D20CheckDC::total)
 }
 
