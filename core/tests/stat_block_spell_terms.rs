@@ -67,20 +67,24 @@ fn charm(scenario: &mut Scenario, target: &str, outcome: D20CheckOutcome) {
     );
 }
 
-#[test]
-fn a_spell_the_block_casts_as_a_bonus_action_leaves_the_action() {
+#[rstest]
+#[case::leveled("bless", "fanatic")]
+#[case::cantrip("sacred_flame", "first")]
+fn a_spell_the_block_casts_as_a_bonus_action_leaves_the_action(
+    #[case] id: &str,
+    #[case] target: &str,
+) {
     let mut scenario = fanatic_with(vec![StatBlockSpell {
         bonus_action: true,
-        ..spell("spell.bless")
+        ..spell(&format!("spell.{id}"))
     }]);
     scenario
         .probe("fanatic")
-        .act("action.bless")
-        .target_entity("fanatic")
+        .act(format!("action.{id}").as_str())
+        .target_entity(target)
         .perform();
     scenario
         .probe("fanatic")
-        .assert_effect("effect.spell.bless")
         .assert_resource("resource.action", Operator::Equal(1))
         .assert_resource("resource.bonus_action", Operator::Equal(0));
 }

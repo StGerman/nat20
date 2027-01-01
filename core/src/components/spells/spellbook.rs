@@ -1230,6 +1230,15 @@ fn contexts_without_slots(
     spell.is_cantrip().then(|| vec![cast()])
 }
 
+/// A spell whose stat block casts it as a Bonus Action costs one in place of its action
+fn take_bonus_action(resource_cost: &mut ResourceAmountMap, entry: Option<&StatBlockSpell>) {
+    if entry.is_some_and(|entry| entry.bonus_action) {
+        let bonus_action = ResourceId::new("nat20_core", "resource.bonus_action");
+        resource_cost.remove(&ResourceId::new("nat20_core", "resource.action"));
+        resource_cost.insert(bonus_action, ResourceAmount::Flat(1));
+    }
+}
+
 /// The cast of a spell a feat, an effect, a stat block or the like grants, at the granted
 /// level and for the price the grant sets. `entry` is a stat block's own terms for it
 fn add_granted_cast(
@@ -1257,11 +1266,7 @@ fn add_granted_cast(
             .map(|uses| uses.resource.clone()),
         _ => None,
     };
-    if entry.is_some_and(|entry| entry.bonus_action) {
-        let bonus_action = ResourceId::new("nat20_core", "resource.bonus_action");
-        resource_cost.remove(&ResourceId::new("nat20_core", "resource.action"));
-        resource_cost.insert(bonus_action, ResourceAmount::Flat(1));
-    }
+    take_bonus_action(&mut resource_cost, entry);
     if let Some(uses) = uses {
         let mut cost = ResourceAmountMap::new();
         cost.insert(uses, ResourceAmount::Flat(1));
@@ -1324,12 +1329,14 @@ impl ActionProvider for Spellbook {
                 .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
 
             if let Some(contexts) = contexts_without_slots(world, entity, spell, source) {
+                let mut resource_cost = spell.action().resource_cost().clone();
+                take_bonus_action(&mut resource_cost, self.stat_block_entry(spell_id, source));
                 for context in &contexts {
                     systems::actions::add_action_to_map(
                         &mut actions,
                         spell.action().id(),
                         context,
-                        spell.action().resource_cost(),
+                        &resource_cost,
                     );
                 }
                 continue;
