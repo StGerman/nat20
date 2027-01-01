@@ -85,8 +85,9 @@ fn aimed_at(engine_state: &EngineState, result: &Event, entity: Entity) -> bool 
         })
 }
 
-/// The instances on `entity` that end on its act, leaving out one the spell it
-/// cast on itself laid (the casting of Invisibility on oneself doesn't end it)
+/// The instances on `entity` that end on its act, leaving out the last one the spell
+/// it cast on itself laid: this casting's own (the casting of Invisibility on oneself
+/// doesn't end it, but ends the one from a casting before)
 fn ending(
     engine_state: &EngineState,
     entity: Entity,
@@ -95,12 +96,16 @@ fn ending(
     let Ok(manager) = engine_state.world.get::<&EffectManager>(entity) else {
         return Vec::new();
     };
-    manager
+    let mut ending: Vec<_> = manager
         .iter()
         .filter(|(_, instance)| instance.effect().ends_on_attack_damage_or_spell)
-        .filter(|(_, instance)| {
-            spell.is_none_or(|spell| instance.source != ModifierSource::Action(spell.clone()))
-        })
-        .map(|(id, _)| *id)
-        .collect()
+        .collect();
+    if let Some(spell) = spell {
+        let source = ModifierSource::Action(spell.clone());
+        let laid = ending
+            .iter()
+            .rposition(|(_, instance)| instance.source == source);
+        laid.map(|at| ending.remove(at));
+    }
+    ending.into_iter().map(|(id, _)| *id).collect()
 }
