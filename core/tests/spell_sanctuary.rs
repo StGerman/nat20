@@ -3,7 +3,7 @@
 
 use nat20_core::{
     components::{
-        ability::Ability,
+        ability::{Ability, AbilityScoreMap},
         activity::{ActivityState, ActivityStateTag},
         d20::{D20CheckDC, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageType},
@@ -136,6 +136,15 @@ fn saves(scenario: &Scenario) -> Vec<i32> {
         .collect()
 }
 
+fn wisdom(scenario: &Scenario, handle: &str) -> i32 {
+    systems::helpers::get_component::<AbilityScoreMap>(
+        &scenario.engine_state.world,
+        scenario.entity(handle),
+    )
+    .ability_modifier(&Ability::Wisdom)
+    .total()
+}
+
 /// Each creature's Hit Points lost
 fn hurt(scenario: &mut Scenario, handle: &str) -> u32 {
     let probe = scenario.probe(handle);
@@ -162,15 +171,7 @@ fn a_failed_save_turns_the_attack_to_the_nearest_other_foe() {
     assert_eq!(hurt(&mut scenario, "ward"), 0);
     assert!(hurt(&mut scenario, "squire") > 0);
     // 8 + the cleric's Proficiency Bonus and Wisdom modifier
-    let cleric = scenario.entity("cleric");
-    let wisdom =
-        systems::helpers::get_component::<nat20_core::components::ability::AbilityScoreMap>(
-            &scenario.engine_state.world,
-            cleric,
-        )
-        .ability_modifier(&Ability::Wisdom)
-        .total();
-    assert_eq!(saves(&scenario), vec![8 + 2 + wisdom]);
+    assert_eq!(saves(&scenario), vec![8 + 2 + wisdom(&scenario, "cleric")]);
     scenario.probe("ward").assert_effect(WARD);
 }
 
@@ -323,6 +324,37 @@ fn the_ward_ends_when_its_creature_casts_a_spell() {
     sanctuary(&mut scenario, "ward");
     scenario.probe("cleric").assert_no_effect(WARD);
     scenario.probe("ward").assert_effect(WARD);
+}
+
+/// A cast at the point where one stands is a cast on oneself
+#[test]
+fn a_ward_laid_at_one_s_own_feet_stays() {
+    let mut scenario = fight(1.0);
+    let feet = scenario.position("cleric");
+    scenario
+        .probe("cleric")
+        .act("action.sanctuary")
+        .target_point(feet)
+        .perform();
+    scenario.probe("cleric").assert_effect(WARD);
+}
+
+/// "the most potent effect" of two castings applies (Spellcasting > Combining Spell Effects),
+/// though the weaker came first
+#[test]
+fn of_two_wards_the_save_is_against_the_stronger() {
+    let mut scenario = fight(1.0);
+    know(&mut scenario, "squire", "sanctuary", 1);
+    scenario.probe("squire").teleport([-1.0, 0.0, 4.0]);
+    for handle in ["cleric", "foe", "ward"] {
+        scenario.probe(handle).end_turn();
+    }
+    cast(&mut scenario, "squire", "sanctuary", &["ward"]);
+    scenario.probe("squire").end_turn();
+    let mut scenario = ward(scenario, D20CheckOutcome::Success);
+    strike(&mut scenario, "foe", "ward");
+    assert_eq!(saves(&scenario), vec![8 + 2 + wisdom(&scenario, "cleric")]);
+    assert!(wisdom(&scenario, "cleric") > wisdom(&scenario, "squire"));
 }
 
 /// An Opportunity Attack answers what one creature did, so it has nobody else to turn to: it is
