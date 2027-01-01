@@ -1,0 +1,17 @@
+{
+    "source": "lamia",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.lamia_multiattack",
+        "Claw": "nat20_core::item.lamia_claw",
+        "Corrupting Touch": "nat20_core::action.monster.lamia_corrupting_touch",
+        "Spellcasting": "spellcasting",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Leap": "long-tail",
+        "Spellcasting / Geas": "long-tail",
+        "Spellcasting / Major Image": "long-tail",
+        "Spellcasting / Scrying": "long-tail",
+        "Spellcasting / Disguised as a Large or Medium Biped": "none"
+    }
+}

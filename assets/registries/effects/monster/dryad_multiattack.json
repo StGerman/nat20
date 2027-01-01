@@ -1,0 +1,25 @@
+{
+    "id": "nat20_core::effect.monster.dryad_multiattack",
+    "kind": "buff",
+    "description": "The dryad makes one Vine Lash or Thorn Burst attack, and it can use Spellcasting to cast Charm Monster.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dryad, Multiattack. One attack in all (total), with either weapon, and Charm Monster besides it, in either order.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.dryad_vine_lash",
+                "count": 1
+            },
+            {
+                "weapon": "nat20_core::item.dryad_thorn_burst",
+                "count": 1
+            }
+        ],
+        "total": 1,
+        "actions": [
+            {
+                "action": "nat20_core::action.charm_monster",
+                "count": 1
+            }
+        ]
+    }
+}

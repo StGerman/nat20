@@ -1,0 +1,26 @@
+{
+    "_comment": "Ranged attack of the Druid's stat block (SRD 5.2.1, CC-BY-4.0): Ranged Attack Roll +5, range 90 ft., 3d6 Radiant damage. The +5 is Wisdom 16 with PB +2, and the dice take no modifier, so the item carries the stated attack_bonus. There is one range, so the normal and the long one are the same. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.druid_verdant_wisp",
+        "name": "Verdant Wisp",
+        "description": "A wisp of green light.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "not_held": true,
+    "properties": [
+        "Range (27.432 / 27.432 m)"
+    ],
+    "damage": [
+        [
+            "3d6",
+            "radiant"
+        ]
+    ],
+    "attack_bonus": 5,
+    "extra_weapon_actions": [],
+    "effects": []
+}

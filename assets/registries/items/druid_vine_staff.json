@@ -1,0 +1,28 @@
+{
+    "_comment": "Monster weapon: the Druid's Vine Staff (SRD 5.2.1, CC-BY-4.0), Melee Attack Roll +5, reach 5 ft., 1d8 + 3 Bludgeoning plus 1d4 Poison damage. The +5 and the + 3 are Wisdom 16 with PB +2, not Strength, so the item carries them as stated. Only a stat block equips it.",
+    "item": {
+        "id": "nat20_core::item.druid_vine_staff",
+        "name": "Vine Staff",
+        "description": "A staff wound about with living, thorny vines.",
+        "weight": "4 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "bludgeoning"
+        ],
+        [
+            "1d4",
+            "poison"
+        ]
+    ],
+    "attack_bonus": 5,
+    "damage_bonus": 3,
+    "extra_weapon_actions": [],
+    "effects": []
+}

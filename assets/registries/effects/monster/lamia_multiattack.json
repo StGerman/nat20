@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monster.lamia_multiattack",
+    "kind": "buff",
+    "description": "The lamia makes two Claw attacks. It can replace one attack with a use of Corrupting Touch.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Lamia, Multiattack. Corrupting Touch once, in place of one of the two Claws.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.lamia_claw",
+                "count": 2
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.lamia_corrupting_touch",
+                "count": 1,
+                "replaces_attack": true
+            }
+        ]
+    }
+}

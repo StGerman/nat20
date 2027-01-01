@@ -1,0 +1,10 @@
+{
+    "source": "priest-acolyte",
+    "entries": {
+        "Mace": "nat20_core::item.priest_acolyte_mace",
+        "Radiant Flame": "nat20_core::item.priest_acolyte_radiant_flame",
+        "Spellcasting": "spellcasting",
+        "Divine Aid": "spellcasting"
+    },
+    "dropped": {}
+}

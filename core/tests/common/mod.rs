@@ -173,7 +173,7 @@ pub fn attacks_match_the_srd(blocks: &[(&str, &str)]) {
         let entries = account_entries(block);
         saves_match(&engine_state, monster, block, &entries, expected);
         escape_dcs_match(&engine_state, monster, block, &entries, expected);
-        check_dcs_match(&engine_state, monster, block, expected);
+        check_dcs_match(&engine_state, monster, block, &entries, expected);
 
         // A dropped entry (the Sea Hag's Coven Magic, the Doppelganger's Read
         // Thoughts) has no DC to compare
@@ -371,10 +371,20 @@ fn escape_dcs_match(
 /// Each check DC the seed states ends what the rider on the attack it names
 /// lays: a default action (one every creature has) whose skill check ends
 /// that effect, with the same skill, ability and DC (the Bearded Devil's
-/// stanch of the infernal wound).
-fn check_dcs_match(engine_state: &EngineState, monster: Entity, block: &str, expected: &Value) {
+/// stanch of the infernal wound). A dropped entry (the Green Hag's Mimicry) has
+/// no check to compare.
+fn check_dcs_match(
+    engine_state: &EngineState,
+    monster: Entity,
+    block: &str,
+    entries: &HashMap<String, String>,
+    expected: &Value,
+) {
     for check in expected["check_dcs"].as_array().unwrap() {
         let entry = check["entry"].as_str().unwrap();
+        if !entries.contains_key(entry) {
+            continue;
+        }
         let (skill, dc) = rider_effect_check(engine_state, monster, block, entry);
         assert_eq!(
             Value::from(skill.to_string().to_lowercase()),

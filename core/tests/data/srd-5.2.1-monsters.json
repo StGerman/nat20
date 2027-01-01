@@ -2908,6 +2908,183 @@
             "spell_save_dcs": []
         },
         {
+            "id": "druid",
+            "name": "Druid",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "humanoid",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 1,
+            "hit_points": 44,
+            "hit_dice": "8d8 + 8",
+            "speed_ft": 30,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 10,
+                "dexterity": 12,
+                "constitution": 13,
+                "intelligence": 12,
+                "wisdom": 16,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "medicine": 5,
+                "nature": 3,
+                "perception": 5
+            },
+            "passive_perception": 15,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Studded Leather Armor"
+            ],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Vine Staff",
+                "Verdant Wisp",
+                "Spellcasting"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Vine Staff",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 3",
+                            "type": "bludgeoning"
+                        },
+                        {
+                            "dice": "1d4",
+                            "type": "poison"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Verdant Wisp",
+                    "kind": "ranged",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "3d6",
+                            "type": "radiant"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [
+                {
+                    "entry": "Spellcasting",
+                    "dc": 13
+                }
+            ]
+        },
+        {
+            "id": "dryad",
+            "name": "Dryad",
+            "size": [
+                "medium"
+            ],
+            "creature_type": "fey",
+            "challenge_rating": "1",
+            "experience": 200,
+            "proficiency_bonus": 2,
+            "armor_class": 16,
+            "initiative": 1,
+            "hit_points": 22,
+            "hit_dice": "5d8",
+            "speed_ft": 30,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 10,
+                "dexterity": 12,
+                "constitution": 11,
+                "intelligence": 14,
+                "wisdom": 15,
+                "charisma": 18
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 4,
+                "stealth": 5
+            },
+            "passive_perception": 14,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Magic Resistance",
+                "Speak with Beasts and Plants"
+            ],
+            "actions": [
+                "Multiattack",
+                "Vine Lash",
+                "Thorn Burst",
+                "Spellcasting"
+            ],
+            "bonus_actions": [
+                "Tree Stride"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Vine Lash",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 4",
+                            "type": "slashing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Thorn Burst",
+                    "kind": "ranged",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 4",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [
+                {
+                    "entry": "Spellcasting",
+                    "dc": 14
+                }
+            ]
+        },
+        {
             "id": "elephant",
             "name": "Elephant",
             "size": [
@@ -5104,6 +5281,100 @@
             "spell_save_dcs": []
         },
         {
+            "id": "green-hag",
+            "name": "Green Hag",
+            "size": [
+                "medium"
+            ],
+            "creature_type": "fey",
+            "challenge_rating": "3",
+            "experience": 700,
+            "proficiency_bonus": 2,
+            "armor_class": 17,
+            "initiative": 1,
+            "hit_points": 82,
+            "hit_dice": "11d8 + 33",
+            "speed_ft": 30,
+            "other_speeds": {
+                "swim": 30
+            },
+            "abilities": {
+                "strength": 18,
+                "dexterity": 12,
+                "constitution": 16,
+                "intelligence": 13,
+                "wisdom": 14,
+                "charisma": 14
+            },
+            "saving_throws": {},
+            "skills": {
+                "arcana": 5,
+                "deception": 4,
+                "perception": 4,
+                "stealth": 3
+            },
+            "passive_perception": 14,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Amphibious",
+                "Coven Magic",
+                "Mimicry"
+            ],
+            "actions": [
+                "Multiattack",
+                "Claw",
+                "Spellcasting"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Claw",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 4",
+                            "type": "slashing"
+                        },
+                        {
+                            "dice": "1d6",
+                            "type": "poison"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [
+                {
+                    "entry": "Mimicry",
+                    "ability": "wisdom",
+                    "skill": "insight",
+                    "dc": 14
+                }
+            ],
+            "spell_save_dcs": [
+                {
+                    "entry": "Coven Magic",
+                    "dc": 11
+                },
+                {
+                    "entry": "Spellcasting",
+                    "dc": 12
+                }
+            ]
+        },
+        {
             "id": "grick",
             "name": "Grick",
             "size": [
@@ -5930,6 +6201,98 @@
             "escape_dcs": [],
             "check_dcs": [],
             "spell_save_dcs": []
+        },
+        {
+            "id": "lamia",
+            "name": "Lamia",
+            "size": [
+                "large"
+            ],
+            "creature_type": "fiend",
+            "challenge_rating": "4",
+            "experience": 1100,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 1,
+            "hit_points": 97,
+            "hit_dice": "13d10 + 26",
+            "speed_ft": 40,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 16,
+                "dexterity": 13,
+                "constitution": 15,
+                "intelligence": 14,
+                "wisdom": 15,
+                "charisma": 16
+            },
+            "saving_throws": {},
+            "skills": {
+                "deception": 7,
+                "insight": 4,
+                "stealth": 5
+            },
+            "passive_perception": 12,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Claw",
+                "Corrupting Touch",
+                "Spellcasting"
+            ],
+            "bonus_actions": [
+                "Leap"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Claw",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 3",
+                            "type": "slashing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "psychic"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Corrupting Touch",
+                    "ability": "wisdom",
+                    "dc": 13,
+                    "damage": [
+                        {
+                            "dice": "3d8",
+                            "type": "psychic"
+                        }
+                    ],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [
+                {
+                    "entry": "Spellcasting",
+                    "dc": 13
+                }
+            ]
         },
         {
             "id": "lemure",
@@ -7346,6 +7709,189 @@
                         {
                             "dice": "1d4 + 2",
                             "type": "bludgeoning"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "priest",
+            "name": "Priest",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "humanoid",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 0,
+            "hit_points": 38,
+            "hit_dice": "7d8 + 7",
+            "speed_ft": 30,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 16,
+                "dexterity": 10,
+                "constitution": 12,
+                "intelligence": 13,
+                "wisdom": 16,
+                "charisma": 13
+            },
+            "saving_throws": {},
+            "skills": {
+                "medicine": 7,
+                "perception": 5,
+                "religion": 5
+            },
+            "passive_perception": 15,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Chain Shirt",
+                "Holy Symbol",
+                "Mace"
+            ],
+            "traits": [],
+            "actions": [
+                "Multiattack",
+                "Mace",
+                "Radiant Flame",
+                "Spellcasting"
+            ],
+            "bonus_actions": [
+                "Divine Aid"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Divine Aid": "3/Day"
+            },
+            "attacks": [
+                {
+                    "entry": "Mace",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 3",
+                            "type": "bludgeoning"
+                        },
+                        {
+                            "dice": "2d4",
+                            "type": "radiant"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Radiant Flame",
+                    "kind": "ranged",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "2d10",
+                            "type": "radiant"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [
+                {
+                    "entry": "Spellcasting",
+                    "dc": 13
+                }
+            ]
+        },
+        {
+            "id": "priest-acolyte",
+            "name": "Priest Acolyte",
+            "size": [
+                "medium",
+                "small"
+            ],
+            "creature_type": "humanoid",
+            "challenge_rating": "1/4",
+            "experience": 50,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 0,
+            "hit_points": 11,
+            "hit_dice": "2d8 + 2",
+            "speed_ft": 30,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 14,
+                "dexterity": 10,
+                "constitution": 12,
+                "intelligence": 10,
+                "wisdom": 14,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "medicine": 4,
+                "religion": 2
+            },
+            "passive_perception": 12,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [
+                "Chain Shirt",
+                "Holy Symbol",
+                "Mace"
+            ],
+            "traits": [],
+            "actions": [
+                "Mace",
+                "Radiant Flame",
+                "Spellcasting"
+            ],
+            "bonus_actions": [
+                "Divine Aid"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Divine Aid": "1/Day"
+            },
+            "attacks": [
+                {
+                    "entry": "Mace",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 2",
+                            "type": "bludgeoning"
+                        },
+                        {
+                            "dice": "1d4",
+                            "type": "radiant"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Radiant Flame",
+                    "kind": "ranged",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "2d6",
+                            "type": "radiant"
                         }
                     ]
                 }

@@ -1,0 +1,27 @@
+{
+    "_comment": "Ranged attack of the Dryad's stat block (SRD 5.2.1, CC-BY-4.0): Ranged Attack Roll +6, range 60 ft., 1d6 + 4 Piercing damage. The +6 and the + 4 are Charisma 18 with PB +2, so the item carries them as stated. There is one range, so the normal and the long one are the same. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.dryad_thorn_burst",
+        "name": "Thorn Burst",
+        "description": "A burst of thorns.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "not_held": true,
+    "properties": [
+        "Range (18.288 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "attack_bonus": 6,
+    "damage_bonus": 4,
+    "extra_weapon_actions": [],
+    "effects": []
+}

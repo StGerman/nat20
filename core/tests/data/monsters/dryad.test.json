@@ -1,0 +1,17 @@
+{
+    "source": "dryad",
+    "entries": {
+        "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
+        "Multiattack": "nat20_core::effect.monster.dryad_multiattack",
+        "Vine Lash": "nat20_core::item.dryad_vine_lash",
+        "Thorn Burst": "nat20_core::item.dryad_thorn_burst",
+        "Spellcasting": "spellcasting",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Speak with Beasts and Plants": "none",
+        "Tree Stride": "long-tail",
+        "Magic Resistance / Non-spell Magical Effects": "long-tail",
+        "Spellcasting / Entangle": "wings"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "source": "druid",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Vine Staff": "nat20_core::item.druid_vine_staff",
+        "Verdant Wisp": "nat20_core::item.druid_verdant_wisp",
+        "Spellcasting": "spellcasting"
+    },
+    "dropped": {
+        "Spellcasting / Entangle": "wings",
+        "Spellcasting / Moonbeam": "wings"
+    }
+}
