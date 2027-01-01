@@ -125,6 +125,7 @@
             "nat20_core::spell.detect_magic",
             "nat20_core::spell.detect_thoughts",
             "nat20_core::spell.disguise_self",
+            "nat20_core::spell.dissonant_whispers",
             "nat20_core::spell.enhance_ability",
             "nat20_core::spell.enthrall",
             "nat20_core::spell.faerie_fire",

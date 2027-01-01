@@ -1596,6 +1596,13 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             Ok(())
         },
     );
+    methods.add_method_mut(
+        "dissonant_whispers",
+        |_, this, (cast, target): (ActionData, ScriptEntity)| {
+            systems::dissonant_whispers::flee(this, cast.actor.id(), target.into());
+            Ok(())
+        },
+    );
     methods.add_method_mut("short_rest_benefits", |_, this, entity: ScriptEntity| {
         systems::time::on_rest_end(this, &[entity.into()], &RestKind::Short, None);
         Ok(())
