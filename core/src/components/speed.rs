@@ -222,10 +222,18 @@ impl EffectiveSpeed {
             self.0.multipliers.values().product()
         };
 
-        let extra = self.0.extra_speeds.values().sum::<u32>() as f32
-            + self.0.extra_movement.values().sum::<f32>();
+        Length::new::<meter>(base_speed * total_multiplier * (1.0 + self.extra_share()))
+    }
 
-        Length::new::<meter>(base_speed * total_multiplier * (1.0 + extra))
+    /// What of the total is extra movement: a Dash's, which is for the turn it was taken on
+    pub fn extra_movement(&self) -> Length {
+        let extra = self.extra_share();
+        self.total_speed() * (extra / (1.0 + extra))
+    }
+
+    fn extra_share(&self) -> f32 {
+        self.0.extra_speeds.values().sum::<u32>() as f32
+            + self.0.extra_movement.values().sum::<f32>()
     }
 
     pub fn remaining_movement(&self) -> Length {

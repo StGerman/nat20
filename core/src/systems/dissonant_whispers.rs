@@ -14,6 +14,7 @@ use crate::{
         activity::ActivityState,
         id::ResourceId,
         resource::{ResourceAmount, ResourceAmountMap},
+        speed::Speed,
     },
     engine::engine_state::EngineState,
     systems,
@@ -32,7 +33,11 @@ pub fn flee(engine_state: &mut EngineState, caster: Entity, target: Entity) {
     if systems::resources::spend(&mut engine_state.world, target, &reaction).is_err() {
         return;
     }
+    // Its Speed anew, without the extra movement of a Dash, which was for the turn it took it on
     systems::movement::recharge_movement(&mut engine_state.world, target);
+    let extra = systems::movement::speed(engine_state, target).extra_movement();
+    systems::helpers::get_component_mut::<Speed>(&mut engine_state.world, target)
+        .record_movement(extra);
     let Some(goal) = systems::compelled::farthest_walk(
         engine_state,
         target,
