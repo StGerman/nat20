@@ -75,19 +75,15 @@ fn end(engine_state: &mut EngineState, actor: Entity, spell: Option<&ActionId>) 
 
 /// Whether the action behind this result was aimed at `entity`, among others or alone
 fn aimed_at(engine_state: &EngineState, result: &Event, entity: Entity) -> bool {
-    result
-        .parent
-        .as_ref()
-        .and_then(|parent| engine_state.event_log.get(parent))
-        .is_none_or(|parent| match &parent.kind {
-            EventKind::ActionRequested { action } => {
-                action.targets.is_empty()
-                    || action.targets.iter().any(|target| match target {
-                        TargetInstance::Entity { entity: aimed, .. } => aimed.id() == entity,
-                        TargetInstance::Point(_) => false,
-                    })
-            }
-            _ => true,
+    engine_state
+        .event_log
+        .action_behind(result)
+        .is_none_or(|action| {
+            action.targets.is_empty()
+                || action.targets.iter().any(|target| match target {
+                    TargetInstance::Entity { entity: aimed, .. } => aimed.id() == entity,
+                    TargetInstance::Point(_) => false,
+                })
         })
 }
 

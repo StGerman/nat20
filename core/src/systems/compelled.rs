@@ -86,7 +86,10 @@ use crate::{
         geometry::WorldPath,
     },
     registry::registry::ResourcesRegistry,
-    systems::{self, frightened, movement::PathResult},
+    systems::{
+        self, frightened,
+        movement::{MovementError, PathResult},
+    },
 };
 
 /// How near the creature comes to whoever told it to approach
@@ -659,7 +662,7 @@ fn goes_away(path: &WorldPath, start: &Point3<f32>, source: &Point3<f32>) -> boo
 pub fn approach_goal(engine_state: &EngineState, entity: Entity) -> Option<Point3<f32>> {
     let source = approached(engine_state, entity)?;
     let goal = systems::geometry::get_foot_position(&engine_state.world, source)?;
-    walk_to(engine_state, entity, &goal).map(|_| goal)
+    walk_to(engine_state, entity, &goal, systems::movement::walk).map(|_| goal)
 }
 
 /// Where a driven creature told to flee gets farthest with the movement it has left
@@ -668,15 +671,16 @@ pub fn flight_goal(engine_state: &EngineState, entity: Entity) -> Option<Point3<
     if compelled.definition.movement != CompelledMovement::AwayFromSource {
         return None;
     }
-    farthest_walk(engine_state, entity, compelled.by?)
+    farthest_walk(engine_state, entity, compelled.by?, systems::movement::walk)
 }
 
-/// Where a walk gets the creature farthest from `source` with the movement it has left, of those
-/// it isn't refused; `None` when none takes it farther than it stands
+/// Where a `walk` gets the creature farthest from `source` with the movement it has left, of
+/// those it isn't refused; `None` when none takes it farther than it stands
 pub(crate) fn farthest_walk(
     engine_state: &EngineState,
     entity: Entity,
     source: Entity,
+    walk: Walk,
 ) -> Option<Point3<f32>> {
     let world = &engine_state.world;
     let start = systems::geometry::get_foot_position(world, entity)?;
@@ -688,14 +692,23 @@ pub(crate) fn farthest_walk(
     (0..FLIGHT_DIRECTIONS)
         .map(|step| std::f32::consts::TAU * step as f32 / FLIGHT_DIRECTIONS as f32)
         .map(|angle| start + Vector3::new(angle.cos(), 0.0, angle.sin()) * reach)
-        .filter_map(|goal| walk_to(engine_state, entity, &goal))
+        .filter_map(|goal| walk_to(engine_state, entity, &goal, walk))
         .filter(|end| from(end) > from(&start) + LEAST_STEP)
         .max_by(|a, b| from(a).total_cmp(&from(b)))
 }
 
-/// Where a walk to `goal` would take the driven creature, if it isn't refused
-fn walk_to(engine_state: &EngineState, entity: Entity, goal: &Point3<f32>) -> Option<Point3<f32>> {
-    let path = systems::movement::walk(engine_state, entity, goal).ok()?;
+/// The walk a creature makes to a point: [`systems::movement::walk`] or
+/// [`systems::movement::forced_walk`]
+type Walk = fn(&EngineState, Entity, &Point3<f32>) -> Result<PathResult, MovementError>;
+
+/// Where a walk to `goal` would take the creature, if it isn't refused
+fn walk_to(
+    engine_state: &EngineState,
+    entity: Entity,
+    goal: &Point3<f32>,
+    walk: Walk,
+) -> Option<Point3<f32>> {
+    let path = walk(engine_state, entity, goal).ok()?;
     let length = path.taken_path.length.get::<meter>();
     (length >= LEAST_STEP).then(|| path.taken_path.end().copied())?
 }

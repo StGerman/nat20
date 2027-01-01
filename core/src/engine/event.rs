@@ -394,6 +394,10 @@ pub struct EventLog {
     /// TODO: Not sure if this is the best solution.
     pub reactors: HashMap<EventId, HashSet<Entity>>,
     pub action_events: HashMap<ActionExecutionInstanceId, EventId>,
+    /// The actions that went on at other targets than they were requested at, by their request:
+    /// what Sanctuary turned aside
+    #[serde(default)]
+    turned_aside: HashMap<EventId, ActionData>,
 }
 
 impl EventLog {
@@ -403,6 +407,7 @@ impl EventLog {
             indices: HashMap::new(),
             reactors: HashMap::new(),
             action_events: HashMap::new(),
+            turned_aside: HashMap::new(),
         }
     }
 
@@ -482,6 +487,26 @@ impl EventLog {
         action_instance_id: &ActionExecutionInstanceId,
     ) -> Option<&EventId> {
         self.action_events.get(action_instance_id)
+    }
+
+    /// Records that a requested action goes on as `action`, aimed elsewhere. The request stays
+    /// in the log as it was made
+    pub(crate) fn turn_aside(&mut self, action: &ActionData) {
+        if let Some(request) = self.action_events.get(&action.instance_id) {
+            self.turned_aside.insert(*request, action.clone());
+        }
+    }
+
+    /// The action `event` came from, at the targets it was performed on
+    pub fn action_behind(&self, event: &Event) -> Option<&ActionData> {
+        let request = event.parent.as_ref()?;
+        if let Some(action) = self.turned_aside.get(request) {
+            return Some(action);
+        }
+        match &self.get(request)?.kind {
+            EventKind::ActionRequested { action } => Some(action),
+            _ => None,
+        }
     }
 }
 
