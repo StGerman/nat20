@@ -143,6 +143,7 @@
         "cantrip_replacement_model": "level_up",
         "spell_list": [
             "nat20_core::spell.bane",
+            "nat20_core::spell.charm_monster",
             "nat20_core::spell.charm_person",
             "nat20_core::spell.chill_touch",
             "nat20_core::spell.comprehend_languages",

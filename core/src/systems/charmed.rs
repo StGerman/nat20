@@ -13,7 +13,7 @@
 //! the charmer in without targeting it, and the charmer's Advantage on social
 //! checks, which are not told apart from other checks.
 //!
-//! Charm Person and Animal Friendship lay it too, and end when the caster's side
+//! Charm Person, Charm Monster and Animal Friendship lay it too, and end when the caster's side
 //! damages the creature ([`on_damage`]).
 
 use hecs::{Entity, World};
@@ -99,9 +99,11 @@ pub fn end_orphaned(engine_state: &mut EngineState) {
     systems::effects::end_orphaned(engine_state, &charmed());
 }
 
-/// The effects of Charm Person, Animal Friendship and Suggestion, each Charmed underneath
-const FRIENDSHIPS: [&str; 3] = [
+/// The effects of Charm Person, Charm Monster, Animal Friendship and Suggestion, each Charmed
+/// underneath
+const FRIENDSHIPS: [&str; 4] = [
     "effect.spell.charm_person",
+    "effect.spell.charm_monster",
     "effect.spell.animal_friendship",
     "effect.spell.suggestion",
 ];
@@ -112,7 +114,7 @@ fn is_friendship(effect: &EffectId) -> bool {
         .any(|name| *effect == EffectId::new("nat20_core", *name))
 }
 
-/// Charm Person, Animal Friendship and Suggestion end when "you or your allies damage it": the
+/// Charm Person, Charm Monster, Animal Friendship and Suggestion end when "you or your allies damage it": the
 /// damage `attacker` has just dealt `entity`
 pub fn on_damage(engine_state: &mut EngineState, entity: Entity, attacker: Option<Entity>) {
     let Some(attacker) = attacker else {
@@ -137,17 +139,21 @@ fn on_the_side_of(world: &World, other: Entity, creature: Entity) -> bool {
         || systems::factions::mutual_attitude(world, other, creature) == Attitude::Friendly
 }
 
-/// Charm Person and Dominate Person: the target makes its save "with Advantage if you or your
-/// allies are fighting it". What gives it the Advantage
+/// Charm Person, Charm Monster and Dominate Person: the target makes its save "with Advantage if
+/// you or your allies are fighting it". What gives it the Advantage
 pub fn wary_of(
     engine_state: &EngineState,
     caster: Entity,
     target: Entity,
     action: &ActionId,
 ) -> Option<ModifierSource> {
-    ["action.charm_person", "action.dominate_person"]
-        .into_iter()
-        .find_map(|spell| fought_by(engine_state, caster, target, action, spell))
+    [
+        "action.charm_person",
+        "action.charm_monster",
+        "action.dominate_person",
+    ]
+    .into_iter()
+    .find_map(|spell| fought_by(engine_state, caster, target, action, spell))
 }
 
 /// Enthrall: "Any creature you or your companions are fighting automatically succeeds on this

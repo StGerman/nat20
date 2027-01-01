@@ -848,6 +848,8 @@ pub(crate) fn begin_action(engine_state: &mut EngineState, action_data: &ActionD
     systems::channel_divinity::begin(engine_state, action_data);
     // An attack with a weapon readies Horde Breaker's second attack
     systems::horde_breaker::after_attack(engine_state, action_data);
+    // A spell its caster's stat block ends when it is cast again
+    systems::spells::end_stat_block_cast(engine_state, action_data);
     // A spell takes the Metamagic options chosen for it
     systems::metamagic::begin_cast(engine_state, action_data);
 
@@ -1221,6 +1223,7 @@ pub fn targeting_context(
     let mut targeting = action.targeting()(world, entity, context);
     systems::metamagic::targeting(world, entity, action, context, &mut targeting);
     systems::invocations::targeting(world, entity, context, &mut targeting);
+    systems::spells::stat_block_targeting(world, entity, context, &mut targeting);
     targeting
 }
 

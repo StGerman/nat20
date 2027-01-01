@@ -116,6 +116,7 @@
             "nat20_core::spell.bane",
             "nat20_core::spell.blindness_deafness",
             "nat20_core::spell.calm_emotions",
+            "nat20_core::spell.charm_monster",
             "nat20_core::spell.charm_person",
             "nat20_core::spell.color_spray",
             "nat20_core::spell.command",

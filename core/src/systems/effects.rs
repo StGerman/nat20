@@ -122,6 +122,13 @@ pub fn add_effect_template(
             );
             // Extended Spell doubles a lasting effect of the spell it changes
             systems::metamagic::effect_lifetime(engine_state, applier, &mut instance.lifetime);
+            // A stat block may give its spell a duration of its own
+            systems::spells::stat_block_lifetime(
+                &engine_state.world,
+                applier,
+                context,
+                &mut instance.lifetime,
+            );
         }
     }
 
@@ -158,7 +165,9 @@ pub fn add_effect_template(
         if EffectsRegistry::get(&template.effect_id)
             .is_some_and(|effect| effect.ends_when_cast_again)
         {
-            end_earlier_casts(engine_state, applier, &source, &parent_id);
+            end_earlier_casts(engine_state, applier, &source, |id, instance| {
+                *id != parent_id && instance.effect().ends_when_cast_again
+            });
         }
         systems::warding_bond::on_added(engine_state, target, &template.effect_id);
         // Alter Self's new form takes the old one's place
@@ -699,21 +708,21 @@ pub fn raise_armor_class(world: &World, entity: Entity, armor_class: &mut ArmorC
     }
 }
 
-/// "The spell ends early if you cast it again": what `applier` laid earlier with `source`
-fn end_earlier_casts(
+/// "The spell ends early if you cast it again": what `applier` laid earlier with `source`, of
+/// what `ends` picks
+pub(crate) fn end_earlier_casts(
     engine_state: &mut EngineState,
     applier: Entity,
     source: &ModifierSource,
-    latest: &EffectInstanceId,
+    ends: impl Fn(&EffectInstanceId, &EffectInstance) -> bool,
 ) {
     let world = &engine_state.world;
     let mut earlier = Vec::new();
     for (entity, manager) in world.query::<(Entity, &EffectManager)>().iter() {
         for (id, instance) in manager.iter() {
-            if id != latest
-                && instance.source == *source
-                && instance.effect().ends_when_cast_again
+            if instance.source == *source
                 && instance.applier(world) == Some(applier)
+                && ends(id, instance)
             {
                 earlier.push((entity, *id));
             }
