@@ -133,26 +133,28 @@ fn is_warded_against(engine_state: &EngineState, data: &ActionData) -> bool {
 }
 
 /// The DC of the save against `entity`'s ward: the spell save DC of whoever laid it, for the
-/// casting that did. `None` when no ward covers it, or its caster is gone from the world
+/// casting that did. The highest counts where several cover it ("the most potent effect",
+/// Spellcasting > Combining Spell Effects). `None` when none does, or its caster is gone from
+/// the world
 fn save_dc(engine_state: &EngineState, entity: Entity) -> Option<D20CheckDC> {
     let warded = warded();
     let world = &engine_state.world;
-    let (caster, context) = systems::effects::effects(world, entity)
+    systems::effects::effects(world, entity)
         .values()
         .filter(|instance| instance.effect_id == warded)
-        .find_map(|instance| {
+        .filter_map(|instance| {
             let context = ActionContext {
                 spell: instance.spell.clone(),
                 ..ActionContext::empty()
             };
-            instance.applier(world).map(|caster| (caster, context))
-        })?;
-    Some(systems::smites::spell_save_dc(
-        engine_state,
-        caster,
-        &context,
-        Ability::Wisdom,
-    ))
+            Some(systems::smites::spell_save_dc(
+                engine_state,
+                instance.applier(world)?,
+                &context,
+                Ability::Wisdom,
+            ))
+        })
+        .max_by_key(D20CheckDC::total)
 }
 
 /// The action with whatever it aimed at `holder` aimed at a new target, or without it; `None`
