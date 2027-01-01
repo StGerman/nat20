@@ -4,8 +4,11 @@
 use nat20_core::{
     components::{
         ability::Ability,
+        actions::action::ActionConditionResolution,
         d20::{D20CheckKind, D20CheckOutcome},
+        effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         id::{SpeciesId, SpellId},
+        modifier::ModifierSource,
         saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
         time::TimeMode,
@@ -102,6 +105,32 @@ fn a_failed_save_costs_the_reaction_and_sends_the_creature_as_far_as_it_can_go()
     let foe = scenario.entity("foe");
     let left = systems::movement::speed(&scenario.engine_state, foe).remaining_movement();
     assert!(left.get::<meter>() < 0.3);
+}
+
+/// "You can't willingly move closer to the source of fear" (Conditions > Frightened): this flight
+/// isn't willing
+#[test]
+fn fear_of_another_creature_on_the_way_does_not_hold_the_flight_back() {
+    let mut scenario = whispers(D20CheckOutcome::Failure);
+    scenario.probe("fighter").teleport([15.0, 0.0, 0.0]);
+    let (fighter, foe) = (scenario.entity("fighter"), scenario.entity("foe"));
+    systems::effects::add_effect_template(
+        &mut scenario.engine_state,
+        fighter,
+        foe,
+        ModifierSource::Base,
+        &EffectInstanceTemplate {
+            effect_id: "effect.condition.frightened".into(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        },
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+    cast(&mut scenario);
+    let at = scenario.position("foe");
+    assert!((at.x - 12.0).abs() < 0.3 && at.z.abs() < 0.3, "{at:?}");
 }
 
 #[test]

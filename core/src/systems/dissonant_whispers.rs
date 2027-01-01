@@ -5,7 +5,7 @@
 //! The creature walks with its whole Speed, whatever it walked on its own turn, to the point a
 //! walk takes it farthest from the caster ([`systems::compelled::farthest_walk`]). The walk is
 //! its own movement, paid with its Reaction, so it provokes Opportunity Attacks as any other
-//! does. The engine knows no dangerous ground, so it has no safer route to choose by.
+//! does; it isn't willing, so no fear of another creature on the way bends or stops it. The engine knows no dangerous ground, so it has no safer route to choose by.
 
 use hecs::Entity;
 
@@ -33,10 +33,15 @@ pub fn flee(engine_state: &mut EngineState, caster: Entity, target: Entity) {
         return;
     }
     systems::movement::recharge_movement(&mut engine_state.world, target);
-    let Some(goal) = systems::compelled::farthest_walk(engine_state, target, caster) else {
+    let Some(goal) = systems::compelled::farthest_walk(
+        engine_state,
+        target,
+        caster,
+        systems::movement::forced_walk,
+    ) else {
         return;
     };
-    let Ok(path) = systems::movement::walk(engine_state, target, &goal) else {
+    let Ok(path) = systems::movement::forced_walk(engine_state, target, &goal) else {
         return;
     };
     systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)

@@ -58,12 +58,17 @@ fn stand(scenario: &mut Scenario, handle: &str, hero: &str, faction: &str, at: [
 /// A cleric, a fighter she can ward, and a foe beside him; a squire stands `squire` metres the
 /// other side of the foe, 1 within its reach. The cleric acts first, then the foe
 fn fight(squire: f32) -> Scenario {
+    fight_of(["hero.fighter"; 2], squire)
+}
+
+/// [`fight`] with these heroes as the ward and the squire
+fn fight_of([ward, second]: [&str; 2], squire: f32) -> Scenario {
     let mut scenario = Scenario::new();
     let places: [(&str, &str, &str, [f32; 3]); 4] = [
         ("cleric", "hero.cleric", PLAYERS, [-4.0, 0.0, 0.0]),
-        ("ward", "hero.fighter", PLAYERS, [-1.0, 0.0, 0.0]),
+        ("ward", ward, PLAYERS, [-1.0, 0.0, 0.0]),
         ("foe", "hero.fighter", GOBLINS, [0.0, 0.0, 0.0]),
-        ("squire", "hero.fighter", PLAYERS, [squire, 0.0, 0.0]),
+        ("squire", second, PLAYERS, [squire, 0.0, 0.0]),
     ];
     for (handle, hero, faction, at) in places {
         stand(&mut scenario, handle, hero, faction, at);
@@ -78,7 +83,10 @@ fn fight(squire: f32) -> Scenario {
 
 /// [`fight`] on the foe's turn, the fighter warded and the foe's save to end as `outcome`
 fn warded(squire: f32, outcome: D20CheckOutcome) -> Scenario {
-    let mut scenario = fight(squire);
+    ward(fight(squire), outcome)
+}
+
+fn ward(mut scenario: Scenario, outcome: D20CheckOutcome) -> Scenario {
     sanctuary(&mut scenario, "ward");
     scenario.probe("cleric").end_turn();
     scenario
@@ -164,6 +172,32 @@ fn a_failed_save_turns_the_attack_to_the_nearest_other_foe() {
         .total();
     assert_eq!(saves(&scenario), vec![8 + 2 + wisdom]);
     scenario.probe("ward").assert_effect(WARD);
+}
+
+/// Deflect Attacks answers a hit on oneself: what comes after the turned attack knows whom it
+/// went at
+#[rstest]
+#[case(["hero.fighter", "hero.monk"], Some("squire"))]
+#[case(["hero.monk", "hero.fighter"], None)]
+fn the_one_the_attack_is_turned_to_may_answer_it(
+    #[case] heroes: [&str; 2],
+    #[case] answers: Option<&str>,
+) {
+    let mut scenario = ward(fight_of(heroes, 1.0), D20CheckOutcome::Failure);
+    strike(&mut scenario, "foe", "ward");
+    let deflect = ActionId::from("action.monk.deflect_attacks");
+    match answers {
+        Some(monk) => {
+            scenario
+                .react(monk)
+                .option_filter(|option| option.action_id == deflect)
+                .perform();
+            scenario
+                .probe(monk)
+                .assert_resource("resource.reaction", Operator::Equal(0));
+        }
+        None => assert!(hurt(&mut scenario, "squire") > 0, "no reaction to wait for"),
+    }
 }
 
 #[test]

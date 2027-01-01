@@ -77,7 +77,10 @@ fn face_next(engine_state: &mut EngineState, action: ActionData, faced: Vec<Enti
                 return;
             }
             match turned_aside(engine_state, &action, holder) {
-                Some(action) => face_next(engine_state, action, faced),
+                Some(action) => {
+                    engine_state.event_log.turn_aside(&action);
+                    face_next(engine_state, action, faced);
+                }
                 None => systems::actions::lose_action(engine_state, &action),
             }
         },

@@ -664,9 +664,7 @@ impl EngineState {
             }
 
             EventKind::ActionResult { result, actor, .. } => {
-                if let Some(parent) = event.parent.as_ref()
-                    && let Some(parent_event) = self.event_log.get(parent)
-                    && let EventKind::ActionRequested { action } = &parent_event.kind
+                if let Some(action) = self.event_log.action_behind(&event)
                     // An attack on a web hits the web, not the creature it holds:
                     // what a hit does to a creature (a rider's grapple or mark,
                     // Adhesive) has no creature to befall
