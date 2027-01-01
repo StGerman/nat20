@@ -1,0 +1,59 @@
+{
+    "id": "nat20_core::spell.dissonant_whispers",
+    "description": "One creature of your choice that you can see within range hears a discordant melody in its mind. The target makes a Wisdom saving throw. On a failed save, it takes 3d6 Psychic damage and must immediately use its Reaction, if available, to move as far away from you as it can, using the safest route. On a successful save, the target takes half as much damage only. Using a Higher-Level Spell Slot: the damage increases by 1d6 for each spell slot level above 1.",
+    "summary": "A creature you can see within 60 feet makes a Wisdom save: psychic damage, half on a success. On a failure it also spends its Reaction to run from you as far as it can. More for a higher slot.",
+    "_comment": "The flight is core's systems/dissonant_whispers.rs: a walk of the creature's own, which provokes Opportunity Attacks. The engine has no dangerous ground, so \"the safest route\" has nothing to choose between.",
+    "base_level": 1,
+    "school": "enchantment",
+    "flags": [
+        "verbal"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;wisdom"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(2 + spell_level)d6;psychic",
+                                "damage_on_failure": "half"
+                            },
+                            {
+                                "script": "nat20_core::script.spell.dissonant_whispers"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

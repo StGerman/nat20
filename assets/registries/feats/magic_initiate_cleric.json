@@ -284,6 +284,19 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.sanctuary",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.cleric"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.shield_of_faith",
                             {
                                 "Granted": {

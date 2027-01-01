@@ -152,6 +152,18 @@ pub fn walk(
     Ok(path)
 }
 
+/// The walk toward `goal` that a spell forces on the entity, as Dissonant Whispers does: fear
+/// and an order hold back only the moves a creature makes willingly
+pub fn forced_walk(
+    engine_state: &EngineState,
+    entity: Entity,
+    goal: &Point3<f32>,
+) -> Result<PathResult, MovementError> {
+    let in_combat = systems::combat::is_in_combat(engine_state, entity);
+    let path = path(engine_state, entity, goal, true, in_combat)?;
+    stop_on_free_spot(engine_state, entity, path, in_combat)
+}
+
 #[derive(Debug, Clone)]
 pub struct PathInRangeOfTargetResult {
     pub path_result: PathResult,

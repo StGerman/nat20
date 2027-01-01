@@ -370,6 +370,10 @@ pub struct EffectInstance {
     /// see [`crate::systems::compelled::set_words`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub words: Option<String>,
+    /// The save its caster's spell asks of whoever strikes the creature it wards, as it stood at
+    /// the casting; see [`crate::systems::sanctuary`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ward: Option<D20CheckDC>,
     /// Why it is about to end, for an effect that compels
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compulsion_end: Option<crate::components::effects::compelled::CompulsionEnd>,
@@ -404,6 +408,7 @@ impl EffectInstance {
             spell: None,
             item: None,
             words: None,
+            ward: None,
             compulsion_end: None,
         }
     }

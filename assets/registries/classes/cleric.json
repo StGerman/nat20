@@ -130,6 +130,7 @@
             "nat20_core::spell.purify_food_and_drink",
             "nat20_core::spell.resistance",
             "nat20_core::spell.sacred_flame",
+            "nat20_core::spell.sanctuary",
             "nat20_core::spell.shield_of_faith",
             "nat20_core::spell.spare_the_dying",
             "nat20_core::spell.thaumaturgy",

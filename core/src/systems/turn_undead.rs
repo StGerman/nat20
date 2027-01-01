@@ -37,7 +37,7 @@ fn turner(world: &World, entity: Entity) -> Option<Entity> {
 /// when it isn't turned, or no walk takes it farther than it stands
 pub fn flight_goal(engine_state: &EngineState, entity: Entity) -> Option<Point3<f32>> {
     let cleric = turner(&engine_state.world, entity)?;
-    systems::compelled::farthest_walk(engine_state, entity, cleric)
+    systems::compelled::farthest_walk(engine_state, entity, cleric, systems::movement::walk)
 }
 
 /// Damage ends the turning on the creature that takes it

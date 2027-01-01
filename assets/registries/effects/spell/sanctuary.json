@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.sanctuary",
+    "kind": "buff",
+    "description": "Warded by Sanctuary: a creature that targets you with an attack roll or a damaging spell must succeed on a Wisdom saving throw, or choose a new target or lose the attack or spell. Ends when you make an attack roll, cast a spell, or deal damage.",
+    "_comment": "The ward is core's systems/sanctuary.rs.",
+    "ends_on_attack_damage_or_spell": true
+}

@@ -1300,13 +1300,7 @@ fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     // The action an event came from, e.g. the attack behind a damage roll
     methods.add_method("event_action", |_, this, event: AnyUserData| {
         event.borrow_scoped(|event: &Event| {
-            event
-                .parent
-                .and_then(|parent| this.event_log.get(&parent))
-                .and_then(|parent| match &parent.kind {
-                    EventKind::ActionRequested { action } => Some(action.clone()),
-                    _ => None,
-                })
+            this.event_log.action_behind(event).cloned()
         })
     });
 
@@ -1593,6 +1587,13 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         "heat_metal",
         |_, this, (cast, target): (ActionData, ScriptEntity)| {
             systems::enchanted_items::heat_metal(this, &cast, target.into());
+            Ok(())
+        },
+    );
+    methods.add_method_mut(
+        "dissonant_whispers",
+        |_, this, (cast, target): (ActionData, ScriptEntity)| {
+            systems::dissonant_whispers::flee(this, cast.actor.id(), target.into());
             Ok(())
         },
     );

@@ -590,6 +590,37 @@ pub fn action_usable_on_targets(
         skip_checks,
     )?;
 
+    let skip_targeting = skip_checks
+        .iter()
+        .find_map(|check| match check {
+            ActionUsabilityCheck::Targeting(checks) => Some(checks.as_slice()),
+            _ => None,
+        })
+        .unwrap_or_default();
+    targets_allowed(
+        engine_state,
+        actor,
+        action_id,
+        variant_id,
+        context,
+        resource_cost,
+        targets,
+        skip_targeting,
+    )
+}
+
+/// Whether the action, which its maker can take, can be aimed at `targets`: what
+/// [`action_usable_on_targets`] asks besides [`action_usable`]
+pub(crate) fn targets_allowed(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    variant_id: Option<&ActionVariantId>,
+    context: &ActionContext,
+    resource_cost: &ResourceAmountMap,
+    targets: &[TargetInstance],
+    skip_targeting: &[TargetingCheck],
+) -> Result<(), ActionUsabilityError> {
     let targeting_context = targeting_context(&engine_state.world, actor, action_id, context);
 
     // The creatures targeted: a point aimed by a single- or multiple-target
@@ -660,19 +691,8 @@ pub fn action_usable_on_targets(
         }
     }
 
-    let targeting_check = skip_checks
-        .iter()
-        .find_map(|check| {
-            if let ActionUsabilityCheck::Targeting(check) = check {
-                Some(check.clone())
-            } else {
-                None
-            }
-        })
-        .unwrap_or(Vec::new()); // If no targeting checks are being skipped, use an empty vector
-
     if let Err(targeting_error) =
-        targeting_context.validate_targets(engine_state, actor, targets, &targeting_check)
+        targeting_context.validate_targets(engine_state, actor, targets, skip_targeting)
     {
         return Err(ActionUsabilityError::TargetingError(targeting_error));
     }
@@ -799,20 +819,21 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
             Some(&action_data.action_id),
             move |engine_state, result, dc| {
                 if result.is_success(dc) {
-                    let action = get_action(&reading.action_id)
-                        .expect("the action was found when it was performed");
-                    begin_action(engine_state, action, &reading);
+                    systems::sanctuary::face_wards(engine_state, reading.clone());
                 }
             },
         );
         return;
     }
 
-    begin_action(engine_state, action, action_data);
+    // A warded creature may turn the attack or the damaging spell aside
+    systems::sanctuary::face_wards(engine_state, action_data.clone());
 }
 
 /// Performs an action whose costs are paid: its phases start
-fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &ActionData) {
+pub(crate) fn begin_action(engine_state: &mut EngineState, action_data: &ActionData) {
+    let action =
+        get_action(&action_data.action_id).expect("the action was found when it was performed");
     // The walk before this action is what a charge rider on it reads; a later
     // action finds the walk since this one began, so an action between a walk and
     // an attack spoils the charge
@@ -833,6 +854,26 @@ fn begin_action(engine_state: &mut EngineState, action: &Action, action_data: &A
     let phases = action.perform(engine_state, action_data);
 
     start_execution(engine_state, action, action_data.clone(), phases);
+}
+
+/// An action whose costs are paid and that comes to nothing before its phases start, as an
+/// attack or a spell lost to Sanctuary does: what waited for it waits no longer
+pub(crate) fn lose_action(engine_state: &mut EngineState, action_data: &ActionData) {
+    let actor = action_data.actor.id();
+    if action_data.context.spell.is_some() {
+        // The spell was cast all the same: its Metamagic is spent with it
+        systems::metamagic::begin_cast(engine_state, action_data);
+        systems::metamagic::after_action(engine_state, actor);
+        systems::invisible::on_spell_lost(engine_state, actor);
+    }
+    let scope = engine_state.scope_id_for_entity(actor);
+    if let Some(trigger_event) = &action_data.trigger_event {
+        engine_state
+            .prompts
+            .scope_mut(scope)
+            .clear_blocker(trigger_event, actor);
+    }
+    engine_state.resume_pending_events_if_ready(scope);
 }
 
 /// Begin executing an action: the `ActionExecution` owns the phases from here

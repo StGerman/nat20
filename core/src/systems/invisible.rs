@@ -3,7 +3,8 @@
 //! attack roll, deals damage, or casts a spell"). An effect that says so
 //! (`ends_on_attack_damage_or_spell`) ends after its creature's attack roll is
 //! settled, after a result in which it dealt damage, and after a result of a
-//! spell it cast, other than the spell that laid it.
+//! spell it cast, other than the casting that laid it on the creature itself.
+//! Sanctuary ends on the same three acts ([`crate::systems::sanctuary`]).
 //!
 //! What the condition does is the vision system's ([`crate::systems::vision`]):
 //! a creature that can't see the invisible doesn't see it, so attacks against it
@@ -42,28 +43,51 @@ pub fn on_event(engine_state: &mut EngineState, event: &Event) {
             action,
             result,
         } => {
-            let spell = action
+            let is_spell = action
                 .as_ref()
-                .filter(|action| SpellsRegistry::get(&SpellId::from(*action)).is_some());
+                .is_some_and(|action| SpellsRegistry::get(&SpellId::from(action)).is_some());
             let dealt_damage = result.components.iter().any(|component| {
                 matches!(component, ActionResultComponent::Damage(damage)
                     if damage.damage_taken.as_ref().is_some_and(|taken| taken.total > 0))
             });
-            if spell.is_none() && !dealt_damage {
+            if !is_spell && !dealt_damage {
                 return;
             }
-            (actor.id(), spell.cloned())
+            // Cast on others alone, the same spell ends the one it bears itself
+            let on_itself = is_spell && aimed_at(engine_state, event, actor.id());
+            (actor.id(), action.clone().filter(|_| on_itself))
         }
         _ => return,
     };
-    let ending = ending(engine_state, actor, spell.as_ref());
-    for id in ending {
+    end(engine_state, actor, spell.as_ref());
+}
+
+/// Ends what casting a spell ends, when the spell was lost and left no result
+pub fn on_spell_lost(engine_state: &mut EngineState, caster: Entity) {
+    end(engine_state, caster, None);
+}
+
+fn end(engine_state: &mut EngineState, actor: Entity, spell: Option<&ActionId>) {
+    for id in ending(engine_state, actor, spell) {
         systems::effects::remove_effect(engine_state, actor, &id);
     }
 }
 
-/// The instances on `entity` that end on its act, leaving out one the spell it
-/// cast laid (the casting of Invisibility on oneself doesn't end it)
+/// Whether the action behind this result was aimed at `entity`, among others or alone
+fn aimed_at(engine_state: &EngineState, result: &Event, entity: Entity) -> bool {
+    engine_state
+        .event_log
+        .action_behind(result)
+        .is_none_or(|action| {
+            action.targets.is_empty()
+                || systems::actions::get_targeted_entities(engine_state, action, None)
+                    .contains(&entity)
+        })
+}
+
+/// The instances on `entity` that end on its act, leaving out the last one the spell
+/// it cast on itself laid: this casting's own (the casting of Invisibility on oneself
+/// doesn't end it, but ends the one from a casting before)
 fn ending(
     engine_state: &EngineState,
     entity: Entity,
@@ -72,12 +96,16 @@ fn ending(
     let Ok(manager) = engine_state.world.get::<&EffectManager>(entity) else {
         return Vec::new();
     };
-    manager
+    let mut ending: Vec<_> = manager
         .iter()
         .filter(|(_, instance)| instance.effect().ends_on_attack_damage_or_spell)
-        .filter(|(_, instance)| {
-            spell.is_none_or(|spell| instance.source != ModifierSource::Action(spell.clone()))
-        })
-        .map(|(id, _)| *id)
-        .collect()
+        .collect();
+    if let Some(spell) = spell {
+        let source = ModifierSource::Action(spell.clone());
+        let laid = ending
+            .iter()
+            .rposition(|(_, instance)| instance.source == source);
+        laid.map(|at| ending.remove(at));
+    }
+    ending.into_iter().map(|(id, _)| *id).collect()
 }

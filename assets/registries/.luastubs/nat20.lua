@@ -714,6 +714,12 @@ function EngineState:shining_smite(reaction, target) end
 ---@param target ScriptEntity
 function EngineState:heat_metal(cast, target) end
 
+--- Dissonant Whispers: a creature that failed its save spends its Reaction to walk as far
+--- from the caster as it can
+---@param cast ActionData
+---@param target ScriptEntity
+function EngineState:dissonant_whispers(cast, target) end
+
 --- What finishing a Short Rest gives back, without the rest (Prayer of Healing)
 ---@param entity ScriptEntity
 function EngineState:short_rest_benefits(entity) end
