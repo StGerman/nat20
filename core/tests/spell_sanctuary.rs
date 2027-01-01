@@ -339,6 +339,18 @@ fn a_ward_laid_at_one_s_own_feet_stays() {
     scenario.probe("cleric").assert_effect(WARD);
 }
 
+/// The ward she bears ends with her casting, though the spell she casts is another ward on herself
+#[test]
+fn a_new_ward_on_oneself_ends_the_one_from_before() {
+    let mut scenario = fight(1.0);
+    sanctuary(&mut scenario, "cleric");
+    for handle in ["cleric", "foe", "ward", "squire"] {
+        scenario.probe(handle).end_turn();
+    }
+    sanctuary(&mut scenario, "cleric");
+    scenario.probe("cleric").assert_effect_instances(WARD, 1);
+}
+
 /// "the most potent effect" of two castings applies (Spellcasting > Combining Spell Effects),
 /// though the weaker came first
 #[test]
