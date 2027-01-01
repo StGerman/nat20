@@ -1,0 +1,51 @@
+{
+    "id": "nat20_core::monster.lamia",
+    "name": "Lamia",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Lamia. AC 13 is 10 + Dex 1 + 2 (effect.monster.lamia_armor_class). Claw +5 and 1d8 + 3 Slashing plus 2d6 Psychic from Strength and PB +2. Corrupting Touch (DC 13 Wisdom save, 3d8 Psychic, and cursed for 1 hour, Charmed and Poisoned) is action.monster.lamia_corrupting_touch; Multiattack (two Claw attacks, one of which it may replace) is effect.monster.lamia_multiattack. Spellcasting with Charisma: DC 13 is 8 + Cha 3 + PB 2. At will: Disguise Self and Minor Illusion. Not here yet: Geas, Major Image and Scrying (1/Day each), which core lacks, and Leap, as the Lion's Running Leap. That its disguise may be a Large or Medium biped is told. Deception +7 and Stealth +5 are expertise; Insight +4 is proficiency. Darkvision 60 ft.",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 97,
+        "dice": "13d10 + 26"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 15,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "skills": {
+        "deception": "expertise",
+        "insight": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.lamia_claw"
+    ],
+    "actions": [
+        "nat20_core::action.monster.lamia_corrupting_touch"
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "spells": [
+            {
+                "id": "nat20_core::spell.disguise_self"
+            },
+            {
+                "id": "nat20_core::spell.minor_illusion"
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.monster.lamia_armor_class",
+        "nat20_core::effect.monster.lamia_multiattack",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

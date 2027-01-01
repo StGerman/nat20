@@ -1,0 +1,26 @@
+{
+    "_comment": "Monster weapon: the Priest Acolyte's Mace (SRD 5.2.1, CC-BY-4.0), which deals 1d6 Bludgeoning plus 1d4 Radiant damage, more than a Mace's own, so the stat block equips this item instead. Only a stat block equips it.",
+    "item": {
+        "id": "nat20_core::item.priest_acolyte_mace",
+        "name": "Mace",
+        "description": "The priest's mace, blessed with radiant light.",
+        "weight": "4 lb",
+        "value": "5 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ],
+        [
+            "1d4",
+            "radiant"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

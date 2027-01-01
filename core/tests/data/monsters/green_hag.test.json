@@ -1,0 +1,16 @@
+{
+    "source": "green-hag",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Claw": "nat20_core::item.green_hag_claw",
+        "Spellcasting": "spellcasting",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Amphibious": "water",
+        "Swim Speed": "water",
+        "Coven Magic": "own-hero",
+        "Mimicry": "none",
+        "Spellcasting / No Tracks While Invisible": "none"
+    }
+}

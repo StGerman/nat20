@@ -1,0 +1,27 @@
+{
+    "_comment": "Natural weapon: the Dryad's Vine Lash (SRD 5.2.1, CC-BY-4.0), Melee Attack Roll +6, reach 10 ft., 1d8 + 4 Slashing damage. The +6 and the + 4 are Charisma 18 with PB +2, not Strength, so the item carries them as stated. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.dryad_vine_lash",
+        "name": "Vine Lash",
+        "description": "A lashing vine.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Reach"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ]
+    ],
+    "attack_bonus": 6,
+    "damage_bonus": 4,
+    "extra_weapon_actions": [],
+    "effects": []
+}

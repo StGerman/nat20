@@ -1,0 +1,14 @@
+{
+    "source": "priest",
+    "entries": {
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Mace": "nat20_core::item.priest_mace",
+        "Radiant Flame": "nat20_core::item.priest_radiant_flame",
+        "Spellcasting": "spellcasting",
+        "Divine Aid": "spellcasting"
+    },
+    "dropped": {
+        "Spellcasting / Spirit Guardians": "long-tail",
+        "Divine Aid / Dispel Magic": "long-tail"
+    }
+}

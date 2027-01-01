@@ -1,0 +1,27 @@
+{
+    "_comment": "Natural weapon: the Lamia's Claw (SRD 5.2.1, CC-BY-4.0), Melee Attack Roll +5, reach 5 ft., 1d8 + 3 Slashing plus 2d6 Psychic damage, from Strength and PB +2. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.lamia_claw",
+        "name": "Claw",
+        "description": "The lamia's claws, which cut into the mind as into the flesh.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ],
+        [
+            "2d6",
+            "psychic"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

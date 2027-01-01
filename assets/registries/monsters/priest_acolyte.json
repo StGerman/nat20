@@ -1,0 +1,70 @@
+{
+    "id": "nat20_core::monster.priest_acolyte",
+    "name": "Priest Acolyte",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Priest Acolyte. AC 13 comes from the gear (Chain Shirt 13 + Dex 0). Mace +4 and 1d6 + 2 Bludgeoning plus 1d4 Radiant from Strength and PB +2; Radiant Flame +4, range 60 ft., 2d6 Radiant with Wisdom, so its item carries the number. Spellcasting with Wisdom; the block states no DC. Light and Thaumaturgy at will. Divine Aid (1/Day, a Bonus Action) casts Bless, Healing Word or Sanctuary, which share its one use. Medicine +4 and Religion +2 are proficiency. Medium or Small: Medium here.",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 11,
+        "dice": "2d8 + 2"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 11
+    },
+    "skills": {
+        "medicine": "proficient",
+        "religion": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.chain_shirt",
+        "nat20_core::item.priest_acolyte_mace",
+        "nat20_core::item.priest_acolyte_radiant_flame",
+        "nat20_core::item.holy_symbol_amulet"
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "spells": [
+            {
+                "id": "nat20_core::spell.light"
+            },
+            {
+                "id": "nat20_core::spell.thaumaturgy"
+            },
+            {
+                "id": "nat20_core::spell.bless",
+                "uses": {
+                    "resource": "nat20_core::resource.monster.divine_aid",
+                    "per_day": 1
+                },
+                "bonus_action": true
+            },
+            {
+                "id": "nat20_core::spell.healing_word",
+                "uses": {
+                    "resource": "nat20_core::resource.monster.divine_aid",
+                    "per_day": 1
+                },
+                "bonus_action": true
+            },
+            {
+                "id": "nat20_core::spell.sanctuary",
+                "uses": {
+                    "resource": "nat20_core::resource.monster.divine_aid",
+                    "per_day": 1
+                },
+                "bonus_action": true
+            }
+        ]
+    },
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.townsfolk"
+    ]
+}

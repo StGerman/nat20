@@ -1,0 +1,63 @@
+{
+    "id": "nat20_core::monster.dryad",
+    "name": "Dryad",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dryad. AC 16 is 10 + Dex 1 + 5 (effect.monster.dryad_armor_class). Vine Lash +6, reach 10 ft., 1d8 + 4 Slashing, and Thorn Burst +6, range 60 ft., 1d6 + 4 Piercing, both with Charisma, so their items carry the numbers. Multiattack (one of the two, and Charm Monster) is effect.monster.dryad_multiattack. Magic Resistance is effect.monster.magic_resistance: Advantage on saves against spells. Spellcasting with Charisma: DC 14 is 8 + Cha 4 + PB 2. At will: Animal Friendship, Charm Monster (for 24 hours; ends early when the dryad casts it again) and Druidcraft; Pass without Trace 1/Day. Not here yet: Entangle 1/Day (an area that stays) and Tree Stride (trees to step between). Speak with Beasts and Plants is told, not ruled. Perception +4 is proficiency, Stealth +5 expertise. Darkvision 60 ft.",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 22,
+        "dice": "5d8"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.dryad_vine_lash",
+        "nat20_core::item.dryad_thorn_burst"
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "spells": [
+            {
+                "id": "nat20_core::spell.animal_friendship"
+            },
+            {
+                "id": "nat20_core::spell.charm_monster",
+                "duration": {
+                    "time": "24 hours"
+                },
+                "ends_when_cast_again": true
+            },
+            {
+                "id": "nat20_core::spell.druidcraft"
+            },
+            {
+                "id": "nat20_core::spell.pass_without_trace",
+                "uses": {
+                    "resource": "nat20_core::resource.monster.pass_without_trace",
+                    "per_day": 1
+                }
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.monster.dryad_armor_class",
+        "nat20_core::effect.monster.dryad_multiattack",
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.dryad_armor_class",
+    "kind": "buff",
+    "description": "The Dryad's Armor Class is 16, 5 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Dryad: AC 16 with no Gear. The +5 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+5"
+        }
+    ]
+}

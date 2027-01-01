@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.lamia_corrupting_touch",
+    "kind": "debuff",
+    "description": "Cursed by a lamia's Corrupting Touch: the creature has the Charmed and Poisoned conditions until the curse ends.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Lamia, Corrupting Touch: \"the target is cursed for 1 hour. Until the curse ends, the target has the Charmed and Poisoned conditions.\" The lamia is the charmer. A second curse takes the first one's place.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed",
+        "nat20_core::effect.condition.poisoned"
+    ]
+}

@@ -55,6 +55,8 @@ BOX = [
     "Cultist Fanatic",
     # New trades' (nat20-table): the lycanthropes of tier 1; the Werebear is CR 5.
     "Wereboar", "Wererat", "Weretiger", "Werewolf",
+    # Tier 1 in the world's (nat20-table, DAT-15).
+    "Druid", "Dryad", "Green Hag", "Lamia", "Priest", "Priest Acolyte",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",

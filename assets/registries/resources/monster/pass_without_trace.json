@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.monster.pass_without_trace",
+    "kind": "flat",
+    "recharge": "long_rest"
+}
