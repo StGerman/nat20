@@ -337,6 +337,65 @@ fn the_form_ends_when_she_is_incapacitated() {
     assert_eq!(back.strength, own.strength);
 }
 
+/// "... but shapeshifting doesn't break your Concentration or otherwise interfere with
+/// a spell you've already cast."
+#[test]
+fn concentration_on_a_spell_already_cast_holds_in_and_out_of_a_form() {
+    const SENSING: &str = "effect.spell.detect_magic";
+    let mut scenario = druid();
+    let entity = scenario.entity("druid");
+    let source = SpellSource::Granted {
+        source: GrantedSpellSource::Species("nat20_core::species.human".parse().unwrap()),
+        level: 1,
+    };
+    let spell = "nat20_core::spell.detect_magic".parse().unwrap();
+    systems::spells::add_spell(&mut scenario.engine_state, entity, &spell, &source).unwrap();
+    scenario
+        .probe("druid")
+        .act("action.detect_magic")
+        // Cast with its use, not as a Ritual
+        .context_filter(|context, _| context.spell.as_ref().is_some_and(|spell| !spell.ritual))
+        .perform();
+    scenario.probe("druid").assert_concentration(SENSING);
+
+    shift(&mut scenario, "wolf");
+    scenario
+        .probe("druid")
+        .assert_effect(WOLF)
+        .assert_effect(SENSING)
+        .assert_concentration(SENSING);
+
+    leave(&mut scenario);
+    scenario
+        .probe("druid")
+        .assert_no_effect(WOLF)
+        .assert_effect(SENSING)
+        .assert_concentration(SENSING);
+}
+
+/// "... or die": a death that leaves no time to be Incapacitated first
+#[test]
+fn the_form_ends_when_she_dies() {
+    let mut scenario = druid();
+    let own = sheet(&mut scenario, "druid");
+    shift(&mut scenario, "riding_horse");
+    let entity = scenario.entity("druid");
+    systems::health::die(&mut scenario.engine_state, entity, None);
+    scenario
+        .probe("druid")
+        .assert_no_effect("effect.druid.wild_shape_riding_horse")
+        .assert_no_effect(IN_FORM);
+    assert!(!systems::health::is_alive(
+        &scenario.engine_state.world,
+        entity
+    ));
+    let back = sheet(&mut scenario, "druid");
+    assert_eq!(back.size, own.size);
+    assert_eq!(back.strength, own.strength);
+    assert_eq!(back.armor, own.armor);
+    assert_eq!(back.inventory, own.inventory);
+}
+
 #[test]
 fn at_0_hit_points_she_is_herself_and_unconscious() {
     let mut scenario = druid();
