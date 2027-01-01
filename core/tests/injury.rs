@@ -9,7 +9,10 @@ use nat20_core::{
         effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         modifier::ModifierSource,
     },
-    engine::event::{Event, EventKind},
+    engine::{
+        command::{Command, DebugCommand},
+        event::{Event, EventKind},
+    },
     systems::{self, time::RestKind},
     test_utils::scenario::{Operator, Scenario},
 };
@@ -134,6 +137,28 @@ fn lay_on_hands_mends_a_broken_leg() {
     };
     let log = &scenario.engine_state.event_log.events;
     assert_eq!(log.iter().filter(|event| removed(event)).count(), 1);
+    scenario
+        .probe("miller")
+        .assert_hp(Operator::Equal(4))
+        .assert_no_effect(BROKEN_LEG);
+}
+
+/// At once, without an event of its own to settle on
+#[test]
+fn debug_heal_to_full_hit_points_ends_the_injury() {
+    let mut scenario = green();
+    let miller = scenario.entity("miller");
+    let heal = |amount| {
+        Command::Debug(DebugCommand::Heal {
+            entity: miller,
+            amount,
+        })
+    };
+
+    heal(1).apply(&mut scenario.engine_state).unwrap();
+    scenario.probe("miller").assert_effect(BROKEN_LEG);
+
+    heal(1).apply(&mut scenario.engine_state).unwrap();
     scenario
         .probe("miller")
         .assert_hp(Operator::Equal(4))
