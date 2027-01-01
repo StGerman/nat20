@@ -16,6 +16,9 @@
 //! An action aimed at several creatures (Magic Missile, Scorching Ray) makes one save for each
 //! warded creature among them, and its darts or rays at that one move or are lost together.
 //!
+//! A smite (Divine Smite, Searing Smite) makes no save of its own. Its range is Self, and what it
+//! deals is "extra" damage "from the attack", which made its save when it was aimed.
+//!
 //! The ward's end on the creature's own acts is [`crate::systems::invisible`]'s, by the
 //! effect's `ends_on_attack_damage_or_spell`.
 
