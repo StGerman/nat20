@@ -1076,8 +1076,13 @@ pub fn remove_effects_by_filter(
     removed_effects
 }
 
+/// Whether `entity` is under the effect. A thing lying on the ground is under none: an action's
+/// target script may be asked about one before its allowed targets rule it out.
 pub fn has_effect(engine_state: &EngineState, entity: Entity, effect_id: &EffectId) -> bool {
-    effects(&engine_state.world, entity)
+    let Ok(effects) = engine_state.world.get::<&EffectManager>(entity) else {
+        return false;
+    };
+    effects
         .iter()
         .any(|(_, effect_instance)| effect_instance.effect_id == *effect_id)
 }
