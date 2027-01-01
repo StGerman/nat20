@@ -6,11 +6,14 @@ use nat20_core::{
     components::{
         actions::targeting::TargetInstance,
         d20::{AdvantageType, D20CheckKind, D20CheckOutcome},
-        items::equipment::slots::EquipmentSlot,
+        items::{
+            equipment::slots::EquipmentSlot,
+            inventory::{InventoryItemIdentifier, ItemIdFilter},
+        },
         modifier::ModifierSource,
         skill::Skill,
     },
-    systems::{self, actions::ActionUsabilityError},
+    systems::{self, actions::ActionUsabilityError, inventory::ItemLocation},
     test_utils::scenario::{Operator, Scenario},
 };
 
@@ -95,6 +98,37 @@ fn an_enemy_that_can_resist_is_not_bound() {
     let fighter = scenario.probe("fighter");
     assert!(fighter.usable_on(TIE, goblin.clone()).is_err());
     assert!(fighter.usable_on(BIND, goblin).is_err());
+}
+
+/// The list of what a creature with a rope can do also asks about what lies on the ground: a
+/// dropped dagger is refused like anything else nobody holds. It used to panic, and the game that
+/// asked stopped (the table, 2027-01-01).
+#[test]
+fn a_thing_on_the_ground_is_not_bound() {
+    for (item, tie, bind) in [
+        ("item.rope", TIE, BIND),
+        (
+            "item.manacles",
+            "action.item.tie_up_with_manacles",
+            "action.item.bind_with_manacles",
+        ),
+    ] {
+        let mut scenario = fighter_and_goblin(item, HOSTILE);
+        scenario
+            .probe("fighter")
+            .give_item("item.dagger")
+            .drop_item(
+                ItemLocation::Inventory(InventoryItemIdentifier::Id {
+                    id: "item.dagger".into(),
+                    filter: ItemIdFilter::First,
+                }),
+                "dagger",
+            );
+        let dagger = scenario.target("dagger");
+        let fighter = scenario.probe("fighter");
+        assert!(fighter.usable_on(tie, dagger.clone()).is_err());
+        assert!(fighter.usable_on(bind, dagger).is_err());
+    }
 }
 
 /// Aiming at a point of the enemy's body is aiming at the enemy
