@@ -1299,7 +1299,9 @@ fn position_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
 fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     // The action an event came from, e.g. the attack behind a damage roll
     methods.add_method("event_action", |_, this, event: AnyUserData| {
-        event.borrow_scoped(|event: &Event| this.event_log.action_behind(event).cloned())
+        event.borrow_scoped(|event: &Event| {
+            this.event_log.action_behind(event).cloned()
+        })
     });
 
     // In a fight: the creature is a combatant of an encounter
