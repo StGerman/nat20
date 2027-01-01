@@ -133,6 +133,17 @@ fn fear_of_another_creature_on_the_way_does_not_hold_the_flight_back() {
     assert!((at.x - 12.0).abs() < 0.3 && at.z.abs() < 0.3, "{at:?}");
 }
 
+/// "you gain extra movement for the current turn" (Actions > Dash): not for a flight after it
+#[test]
+fn a_dash_on_its_own_turn_takes_the_creature_no_farther() {
+    let mut scenario = whispers(D20CheckOutcome::Failure);
+    scenario.probe("fighter").teleport([0.0, 0.0, 9.0]);
+    scenario.probe("foe").apply_effect("effect.dash");
+    cast(&mut scenario);
+    let at = scenario.position("foe");
+    assert!((at.x - 12.0).abs() < 0.3 && at.z.abs() < 0.3, "{at:?}");
+}
+
 #[test]
 fn a_successful_save_halves_the_damage_only() {
     let mut scenario = whispers(D20CheckOutcome::Success);
