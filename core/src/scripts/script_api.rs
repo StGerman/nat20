@@ -1534,6 +1534,10 @@ fn effect_origin_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         },
     );
 
+    methods.add_method("caller_of", |_, this, entity: ScriptEntity| {
+        Ok(systems::called::caller(&this.world, entity.into()).map(ScriptEntity::from))
+    });
+
     methods.add_method(
         "attack_behind",
         |_, this, (target, effect_id): (ScriptEntity, String)| {
@@ -1978,6 +1982,23 @@ impl UserData for EffectLifetime {
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method_mut(
+            "set_turns_of",
+            |_, this, (whose, turns): (ScriptEntity, u32)| {
+                if let EffectLifetime::TurnBoundary {
+                    entity,
+                    duration,
+                    remaining,
+                    ..
+                } = this
+                {
+                    *entity = whose.into();
+                    *duration = TimeDuration::from_turns(turns);
+                    *remaining = *duration;
+                }
+                Ok(())
+            },
+        );
         methods.add_method_mut("set_duration", |_, this, value: String| {
             let expression: TimeExpressionDefinition =
                 value.parse().map_err(LuaError::RuntimeError)?;

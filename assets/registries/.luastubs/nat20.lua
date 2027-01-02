@@ -617,6 +617,11 @@ function EngineState:has_effect(target, effect_id) end
 --- @return integer? bonus
 function EngineState:attack_behind(target, effect_id) end
 
+--- Whoever called the creature, while it answers to them and they are in the world
+---@param entity ScriptEntity
+---@return ScriptEntity?
+function EngineState:caller_of(entity) end
+
 --- Whether the target has the effect from `applier`, and not only from somebody else
 --- @param target ScriptEntity
 --- @param effect_id string
@@ -801,6 +806,10 @@ local TimeDuration = {}
 local EffectLifetime = {}
 ---@param duration string e.g. "5 turns" or "10 minutes"
 function EffectLifetime:set_duration(duration) end
+--- It counts the turns of `entity` from now on, this many of them
+---@param entity ScriptEntity
+---@param turns integer
+function EffectLifetime:set_turns_of(entity, turns) end
 
 ------------------------------------------------------------
 -- Hook function signatures. Annotate script-side functions with

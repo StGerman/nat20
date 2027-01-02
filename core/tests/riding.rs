@@ -7,6 +7,7 @@ use hecs::Entity;
 use nat20_core::{
     components::{
         ability::{Ability, AbilityScoreMap},
+        actions::targeting::LineOfSightTrajectory,
         called::{CalledEnd, Destination, Order},
         d20::{D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageType},
@@ -28,7 +29,10 @@ use nat20_core::{
     },
     test_utils::scenario::Scenario,
 };
-use parry3d::na::Point3;
+use parry3d::{
+    na::{Point3, Vector3},
+    shape::TriMesh,
+};
 use rstest::rstest;
 use uom::si::{f32::Length, length::foot};
 use uuid::Uuid;
@@ -719,6 +723,45 @@ fn a_fey_step_takes_the_rider_along() {
 }
 
 #[test]
+fn a_fey_step_goes_where_nobody_sees() {
+    let mut scenario = mounted("fey");
+    // The floor, and a wall 10 feet high between the steed and where it goes
+    let corners = [
+        [[-20.0, 0.0, -20.0], [20.0, 0.0, 20.0]],
+        [[-19.0, 0.0, 10.0], [19.0, 3.0, 10.0]],
+    ];
+    let points: Vec<Point3<f32>> = corners
+        .iter()
+        .flat_map(|[a, b]| {
+            let other = if a[1] == b[1] {
+                [a[0], a[1], b[2]]
+            } else {
+                [a[0], b[1], a[2]]
+            };
+            let fourth = [b[0], a[1], a[2]];
+            [*a, other, fourth, *b].map(Point3::from)
+        })
+        .collect();
+    let triangles = [0, 4]
+        .iter()
+        .flat_map(|i| [[*i, i + 1, i + 2], [i + 1, i + 3, i + 2]])
+        .collect();
+    scenario.engine_state.geometry.trimesh = TriMesh::new(points, triangles).unwrap();
+    let there = Point3::new(-2.5, 0.0, 15.0);
+    let steed = scenario.entity("steed");
+    let sees = systems::geometry::line_of_sight_entity_point(
+        &scenario.engine_state.world,
+        &scenario.engine_state.geometry,
+        steed,
+        &(there + Vector3::y()),
+        &LineOfSightTrajectory::Ray,
+    );
+    assert!(!sees.has_line_of_sight);
+    power(&mut scenario, Destination::Spot(there)).unwrap();
+    assert!((scenario.position("rider") - there).norm() < 0.5);
+}
+
+#[test]
 fn a_healing_touch_mends_the_rider_and_not_the_steed() {
     let mut scenario = with_steed("celestial");
     scenario.probe("rider").damage(20, DamageType::Fire);
@@ -732,7 +775,7 @@ fn a_healing_touch_mends_the_rider_and_not_the_steed() {
 }
 
 #[test]
-fn a_glare_frightens_to_the_end_of_the_steeds_next_turn() {
+fn a_glare_from_under_the_rider_frightens_to_the_end_of_their_next_turn() {
     let mut scenario = mounted("fiend");
     scenario.probe("goblin").d20_force_outcome(
         D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
@@ -767,6 +810,15 @@ fn unridden_it_uses_its_power_on_its_own_turn() {
     end_turn(&mut scenario, "rider");
     play_steed(&mut scenario);
     scenario.probe("goblin").assert_effect(frightened);
+
+    // To the end of the caster's next turn, and not of the steed's after it
+    for handle in ["goblin", "rider"] {
+        scenario.probe("goblin").assert_effect(frightened);
+        end_turn(&mut scenario, handle);
+        scenario.update(0.01);
+    }
+    assert_eq!(current(&scenario), scenario.entity("steed"));
+    scenario.probe("goblin").assert_no_effect(frightened);
 }
 
 #[rstest]

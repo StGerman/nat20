@@ -45,8 +45,19 @@ local function damage_roll_hook(engine_state, entity, damage_roll, action, resol
     end
 end
 
+--- Fell Glare: "until the end of your next turn", and "you" are the steed's caster. The end of
+--- the turn they are on is not it: a steed with its rider up glares on theirs
+---@type EffectLifetimeHookFn
+local function effect_lifetime_hook(engine_state, applier, target, effect_id, lifetime)
+    local caster = engine_state:caller_of(applier)
+    if caster then
+        lifetime:set_turns_of(caster, engine_state:is_turn_of(caster) and 2 or 1)
+    end
+end
+
 return {
     armor_class_hook = armor_class_hook,
     d20_check_hook = d20_check_hook,
     damage_roll_hook = damage_roll_hook,
+    effect_lifetime_hook = effect_lifetime_hook,
 }

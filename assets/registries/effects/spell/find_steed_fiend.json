@@ -16,6 +16,11 @@
             "at_cast_level": true
         }
     ],
+    "on_effect_lifetime": [
+        {
+            "script": "nat20_core::script.effect.spell.find_steed"
+        }
+    ],
     "on_armor_class": [
         {
             "script": "nat20_core::script.effect.spell.find_steed"
