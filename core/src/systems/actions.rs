@@ -8,8 +8,8 @@ use crate::{
     components::{
         actions::{
             action::{
-                Action, ActionContext, ActionCooldownMap, ActionKind, ActionMap, ActionProvider,
-                AreaShapeFunction,
+                Action, ActionCondition, ActionContext, ActionCooldownMap, ActionKind, ActionMap,
+                ActionProvider, AreaShapeFunction,
             },
             execution::{ActionExecution, ExecutionStatus, PhaseState, WaitReason},
             reaction::ReactionTargets,
@@ -254,6 +254,19 @@ pub enum ActionUsabilityCheck {
     Variant,
 }
 
+/// Whether the action makes an attack, in any of its variants
+fn is_attack(action: &Action, context: &ActionContext) -> bool {
+    let variants = match action.kind() {
+        ActionKind::Variant { variants, .. } => variants.iter().map(Some).collect(),
+        _ => vec![None],
+    };
+    context.is_attack_action()
+        || variants
+            .into_iter()
+            .flat_map(|variant| action.kind().phases(variant))
+            .any(|phase| matches!(phase.condition, ActionCondition::AttackRoll(_)))
+}
+
 pub fn action_usable(
     engine_state: &EngineState,
     actor: Entity,
@@ -335,6 +348,13 @@ pub fn action_usable(
 
     if !systems::cantrips::is_context_of(action, action_context) {
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
+    }
+
+    if !systems::called::can_attack(&engine_state.world, actor) && is_attack(action, action_context)
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(
+            "a creature called on these terms can't attack".to_string(),
+        ));
     }
 
     items_usable(engine_state, actor, action, action_context)?;

@@ -752,6 +752,58 @@ fn one_that_cannot_attack_is_not_told_to() {
 }
 
 #[test]
+fn one_that_cannot_attack_makes_no_attack_by_its_nature_nor_when_an_enemy_walks_away() {
+    let attacks_ready = |attacks: bool| {
+        let mut scenario = fight(CallTerms {
+            attacks,
+            ..nature()
+        });
+        scenario.probe("near").teleport([1.5, 0.0, 1.0]);
+        scenario.probe("wolf").teleport([0.0, 0.0, 1.0]);
+        play_wolf(&mut scenario);
+        let bites = bitten(&scenario).len();
+        let (wolf, near) = (scenario.entity("wolf"), scenario.entity("near"));
+        let steps_away = systems::movement::calculate_opportunity_attack(
+            &scenario.engine_state,
+            near,
+            &[1.5, 0.0, 1.0].into(),
+            &[6.0, 0.0, 1.0].into(),
+            wolf,
+        );
+        (bites, steps_away.is_some())
+    };
+    assert_eq!(attacks_ready(true), (1, true));
+    assert_eq!(attacks_ready(false), (0, false));
+}
+
+#[test]
+fn one_called_by_a_called_creature_has_its_place_after_it_whoever_is_older() {
+    let mut scenario = field();
+    // In the world before whoever it will answer to
+    scenario
+        .spawn_monster("old", WOLF)
+        .position([-3.0, 0.0, 0.0], true)
+        .spawn();
+    call_wolf(&mut scenario, "wolf", CallTerms::default());
+    call_wolf(&mut scenario, "second", CallTerms::default());
+    let (wolf, old) = (scenario.entity("wolf"), scenario.entity("old"));
+    called::sway(
+        &mut scenario.engine_state,
+        wolf,
+        old,
+        &source(),
+        &CallTerms::default(),
+    )
+    .unwrap();
+    begin(&mut scenario);
+    let expected: Vec<Entity> = ["fighter", "wolf", "old", "second", "near", "far"]
+        .iter()
+        .map(|handle| scenario.entity(handle))
+        .collect();
+    assert_eq!(order_of_turns(&scenario), expected);
+}
+
+#[test]
 fn an_order_against_a_friend_is_refused() {
     let mut scenario = fight(nature());
     let order = attack(&scenario, "fighter");
