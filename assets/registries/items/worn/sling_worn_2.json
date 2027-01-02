@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Sling after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.sling_worn_2",
+        "name": "Worn Sling",
+        "description": "Sling, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "0 lb",
+        "value": "1 SP",
+        "rarity": "common",
+        "base": "nat20_core::item.sling",
+        "worn": 2
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

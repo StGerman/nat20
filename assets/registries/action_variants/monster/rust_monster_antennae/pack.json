@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.monster.rust_monster_antennae.pack",
+    "description": "The antennae touch a metal weapon or armor in the creature's pack.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "ability_save_dc(constitution);dexterity"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.monster.rust_monster_antennae_pack"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

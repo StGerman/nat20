@@ -1,0 +1,27 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Javelin after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.javelin_worn_2",
+        "name": "Worn Javelin",
+        "description": "Javelin, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "2 lb",
+        "value": "5 SP",
+        "rarity": "common",
+        "base": "nat20_core::item.javelin",
+        "worn": 2
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Thrown (9.144 / 36.576 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

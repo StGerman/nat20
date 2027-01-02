@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Pistol after corrosion took 4 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.pistol_worn_4",
+        "name": "Worn Pistol",
+        "description": "Pistol, eaten away: -4 to attack rolls made with it until it is mended.",
+        "weight": "3 lb",
+        "value": "250 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.pistol",
+        "worn": 4
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (9.144 / 27.432 m)",
+        "Loading"
+    ],
+    "damage": [
+        [
+            "1d10",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

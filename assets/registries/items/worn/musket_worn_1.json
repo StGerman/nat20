@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Musket after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.musket_worn_1",
+        "name": "Worn Musket",
+        "description": "Musket, eaten away: -1 to attack rolls made with it until it is mended.",
+        "weight": "10 lb",
+        "value": "500 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.musket",
+        "worn": 1
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (12.192 / 36.576 m)",
+        "Loading",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d12",
+            "piercing"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

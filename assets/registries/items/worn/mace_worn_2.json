@@ -1,0 +1,25 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Mace after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.mace_worn_2",
+        "name": "Worn Mace",
+        "description": "Mace, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "4 lb",
+        "value": "5 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.mace",
+        "worn": 2
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "sap",
+    "extra_weapon_actions": [],
+    "effects": []
+}

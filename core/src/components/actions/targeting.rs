@@ -599,6 +599,9 @@ pub enum EntityFilter {
     Unarmored,
     /// A creature that holds a metal weapon or wears metal armor (Heat Metal)
     BearsMetal,
+    /// A creature that wears or carries nonmagical metal armor or a nonmagical metal
+    /// weapon (the Rust Monster's Antennae)
+    BearsRustable,
     /// A creature that holds a weapon that isn't magical (Magic Weapon)
     HoldsNonmagicalWeapon,
 }
@@ -676,6 +679,7 @@ impl EntityFilter {
 
             EntityFilter::Unarmored => systems::loadout::is_unarmored(world, entity),
             EntityFilter::BearsMetal => systems::enchanted_items::bears_metal(world, entity),
+            EntityFilter::BearsRustable => systems::wear::bears_rustable(world, entity, None),
             EntityFilter::HoldsNonmagicalWeapon => {
                 systems::enchanted_items::holds_nonmagical_weapon(world, entity)
             }

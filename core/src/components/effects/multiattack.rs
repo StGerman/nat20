@@ -314,8 +314,8 @@ fn listed_weapon(
     }
     let slot = *context.equipped_slot()?;
     let loadout = systems::loadout::loadout(&engine_state.world, entity);
-    let weapon = loadout.item_in_slot(&slot)?;
-    (definition.count(weapon) > 0).then(|| weapon.clone())
+    let weapon = systems::wear::unworn(loadout.item_in_slot(&slot)?);
+    (definition.count(&weapon) > 0).then_some(weapon)
 }
 
 /// The scratchpad key of how many attacks this Multiattack has made in all.

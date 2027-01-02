@@ -402,7 +402,7 @@ impl Weapon {
         self.attack_bonus
     }
 
-    /// Whether this weapon is the named one, or a magic weapon made from it
+    /// Whether this weapon is the named one, or a magic or worn weapon made from it
     pub fn is_a(&self, weapon: &ItemId) -> bool {
         self.item.id == *weapon || self.item.base.as_ref() == Some(weapon)
     }
@@ -455,6 +455,14 @@ impl Weapon {
             ModifierSource::Custom("Enchantment".to_string()),
             enchantment as i32,
         );
+
+        // "A cumulative −1 penalty to attack rolls"
+        if self.item.worn > 0 {
+            attack_roll.add_modifier(
+                ModifierSource::Custom("Worn".to_string()),
+                -(self.item.worn as i32),
+            );
+        }
 
         attack_roll
     }
@@ -643,6 +651,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item.clone(),
@@ -682,6 +691,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         Weapon::new(
             item,
@@ -789,6 +799,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         Weapon::new(
             item,
@@ -814,6 +825,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -842,6 +854,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -868,6 +881,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -903,6 +917,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -930,6 +945,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -958,6 +974,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -984,6 +1001,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -1010,6 +1028,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -1041,6 +1060,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,
@@ -1069,6 +1089,7 @@ mod tests {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         };
         let weapon = Weapon::new(
             item,

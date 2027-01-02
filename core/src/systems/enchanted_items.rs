@@ -27,7 +27,7 @@ use crate::{
         },
         id::{EffectId, ItemId},
         items::{
-            equipment::{loadout::Loadout, slots::EquipmentSlot, weapon::Weapon},
+            equipment::{armor::Armor, loadout::Loadout, slots::EquipmentSlot, weapon::Weapon},
             item::ItemRarity,
         },
         modifier::{Modifiable, ModifierSource},
@@ -121,7 +121,7 @@ fn is_one_of(weapon: &Weapon, names: &[&str]) -> bool {
         .is_some_and(|word| names.contains(&word))
 }
 
-fn is_metal(weapon: &Weapon) -> bool {
+pub(crate) fn is_metal(weapon: &Weapon) -> bool {
     is_one_of(weapon, &METAL_WEAPONS)
 }
 
@@ -145,11 +145,18 @@ fn weapon(
         .map(|weapon| weapon.item().id.clone())
 }
 
+pub(crate) fn is_metal_armor(armor: &Armor) -> bool {
+    METAL_ARMOR.contains(&name(&armor.item.id, armor.item.base.as_ref()).as_str())
+}
+
 fn metal_armor(loadout: &Loadout) -> Option<ItemId> {
-    let item = &loadout.armor()?.item;
-    METAL_ARMOR
-        .contains(&name(&item.id, item.base.as_ref()).as_str())
-        .then(|| item.id.clone())
+    let armor = loadout.armor()?;
+    is_metal_armor(armor).then(|| armor.item.id.clone())
+}
+
+/// Whether the effect is Magic Weapon's, under which a weapon is a magic one
+pub(crate) fn is_magic_weapon(effect_id: &EffectId) -> bool {
+    *effect_id == effect("magic_weapon.melee") || *effect_id == effect("magic_weapon.ranged")
 }
 
 /// What `effect_id` is laid on when it is laid on `holder`: the caster names a melee or a
@@ -221,10 +228,7 @@ fn bonus(world: &World, entity: Entity, context: &ActionContext) -> Option<(Modi
     let slot = context.equipped_slot()?;
     systems::effects::effects(world, entity)
         .values()
-        .filter(|instance| {
-            instance.effect_id == effect("magic_weapon.melee")
-                || instance.effect_id == effect("magic_weapon.ranged")
-        })
+        .filter(|instance| is_magic_weapon(&instance.effect_id))
         // One of a pair of daggers is enchanted, not both
         .find(|instance| {
             instance

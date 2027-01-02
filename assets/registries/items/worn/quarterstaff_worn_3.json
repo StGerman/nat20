@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Quarterstaff after corrosion took 3 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.quarterstaff_worn_3",
+        "name": "Worn Quarterstaff",
+        "description": "Quarterstaff, eaten away: -3 to attack rolls made with it until it is mended.",
+        "weight": "4 lb",
+        "value": "2 SP",
+        "rarity": "common",
+        "base": "nat20_core::item.quarterstaff",
+        "worn": 3
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "ability": "Strength",
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": []
+}

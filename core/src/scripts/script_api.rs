@@ -142,6 +142,13 @@ where
     s.parse()
         .map_err(|e| LuaError::RuntimeError(format!("Failed to parse ID: {e}")))
 }
+
+/// Where a Rust Monster's antennae reach, by the word a script gives
+fn parse_reach(word: &str) -> LuaResult<systems::wear::Reach> {
+    systems::wear::Reach::from_word(word)
+        .ok_or_else(|| LuaError::RuntimeError(format!("No such reach: {word}")))
+}
+
 /// mlua's blanket impls cover `IntoLua` for `UserData + Clone` but not
 /// `FromLua` — when a script-facing function takes a `UserData` type as an
 /// argument, we need an explicit `FromLua` impl. This macro generates one
@@ -1039,6 +1046,7 @@ impl UserData for EngineState {
         channel_divinity_methods(methods);
         effect_methods(methods);
         harm_methods(methods);
+        wear_methods(methods);
         scratchpad_methods(methods);
     }
 }
@@ -1299,9 +1307,7 @@ fn position_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
 fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     // The action an event came from, e.g. the attack behind a damage roll
     methods.add_method("event_action", |_, this, event: AnyUserData| {
-        event.borrow_scoped(|event: &Event| {
-            this.event_log.action_behind(event).cloned()
-        })
+        event.borrow_scoped(|event: &Event| this.event_log.action_behind(event).cloned())
     });
 
     // In a fight: the creature is a combatant of an encounter
@@ -1556,6 +1562,31 @@ fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             Ok(())
         },
     );
+}
+
+/// What corrosion takes from a weapon or armor, and what mends it ([`systems::wear`])
+fn wear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method_mut(
+        "rust",
+        |_, this, (touch, target, reach): (ActionData, ScriptEntity, String)| {
+            systems::wear::rust(this, &touch, target.into(), parse_reach(&reach)?);
+            Ok(())
+        },
+    );
+    methods.add_method(
+        "bears_rustable",
+        |_, this, (entity, reach): (ScriptEntity, String)| {
+            let reach = parse_reach(&reach)?;
+            Ok(systems::wear::bears_rustable(
+                &this.world,
+                entity.into(),
+                Some(reach),
+            ))
+        },
+    );
+    methods.add_method_mut("mend", |_, this, entity: ScriptEntity| {
+        Ok(systems::wear::mend_most_worn(this, entity.into()))
+    });
 }
 
 /// Damage, healing and saving throws

@@ -107,6 +107,10 @@
                 "type": "string"
             }
         },
+        "corrosive_form": {
+            "description": "When true a nonmagical weapon that damages this creature by touching it, in\nmelee or thrown, wears down a step (the Gray Ooze's Corrosive Form: \"Any\nnonmagical weapon takes a cumulative −1 penalty to attack rolls immediately\nafter dealing damage to the ooze and coming into contact with it. The weapon\nis destroyed if the penalty reaches −5\"). See [`crate::systems::wear`]",
+            "type": "boolean"
+        },
         "curse": {
             "description": "When the creature drops to 0 Hit Points in a fight it stands up compelled instead, once\na fight (the lycanthropes' curse); see [`crate::systems::compelled::rise`]",
             "anyOf": [
@@ -785,6 +789,10 @@
                     "items": {
                         "$ref": "#/definitions/DamageType"
                     }
+                },
+                "corrodes_armor": {
+                    "description": "When true the hit wears the target's nonmagical armor down a step (the Gray\nOoze's Pseudopod: \"Nonmagical armor worn by the target takes a −1 penalty to\nthe AC it offers. The armor is destroyed if the penalty reduces its AC to\n10\"); past the size and type limits, and not guarded by a saving throw. See\n[`crate::systems::wear`]",
+                    "type": "boolean"
                 },
                 "damage": {
                     "description": "Damage the rider deals with the hit, past the target's size and type limits\nand the charge, before any saving throw (which guards only the effect)",
@@ -2134,6 +2142,16 @@
                     "description": "Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it\nis destroyed and leaves its holder",
                     "type": "string",
                     "const": "last_charge_rolled"
+                },
+                {
+                    "description": "Corrosion wore a weapon or a suit of armor down a step\n([`crate::systems::wear`])",
+                    "type": "string",
+                    "const": "item_worn"
+                },
+                {
+                    "description": "A worn weapon or suit of armor is whole again",
+                    "type": "string",
+                    "const": "item_mended"
                 }
             ]
         },

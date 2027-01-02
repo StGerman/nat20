@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Shortbow after corrosion took 3 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.shortbow_worn_3",
+        "name": "Worn Shortbow",
+        "description": "Shortbow, eaten away: -3 to attack rolls made with it until it is mended.",
+        "weight": "2 lb",
+        "value": "25 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.shortbow",
+        "worn": 3
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Range (24.384 / 97.536 m)",
+        "Two-Handed"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

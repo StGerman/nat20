@@ -426,6 +426,7 @@
                 "seen_by_actor",
                 "unarmored",
                 "bears_metal",
+                "bears_rustable",
                 "holds_nonmagical_weapon"
             ]
         },
@@ -544,6 +545,12 @@
                 "weight": {
                     "description": "`<integer expression> <unit>` (e.g. `10 + spell_level ft` for a length) where the unit is one of `kg`/`kilogram(s)`, `lb`/`pound(s)`, `oz`/`ounce(s)`. Expressions may use the variables `spell_level`, `caster_level`, `character_level`, `proficiency_bonus` and `<class>.level` (e.g. `class.wizard.level`).",
                     "type": "string"
+                },
+                "worn": {
+                    "description": "The steps corrosion has worn a weapon or a suit of armor down from its\n`base`: each takes 1 from the weapon's attack rolls; armor states the\nArmor Class it has left. `core/tests/data/gen_worn_families.py` writes them",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
                 }
             },
             "required": [

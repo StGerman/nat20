@@ -5281,6 +5281,87 @@
             "spell_save_dcs": []
         },
         {
+            "id": "gray-ooze",
+            "name": "Gray Ooze",
+            "size": [
+                "medium"
+            ],
+            "creature_type": "ooze",
+            "challenge_rating": "1/2",
+            "experience": 100,
+            "proficiency_bonus": 2,
+            "armor_class": 9,
+            "initiative": -2,
+            "hit_points": 22,
+            "hit_dice": "3d8 + 9",
+            "speed_ft": 10,
+            "other_speeds": {
+                "climb": 10
+            },
+            "abilities": {
+                "strength": 12,
+                "dexterity": 6,
+                "constitution": 16,
+                "intelligence": 1,
+                "wisdom": 6,
+                "charisma": 2
+            },
+            "saving_throws": {},
+            "skills": {
+                "stealth": 2
+            },
+            "passive_perception": 8,
+            "senses": {
+                "blindsight": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "acid",
+                "cold",
+                "fire"
+            ],
+            "damage_immunities": [],
+            "condition_immunities": [
+                "blinded",
+                "charmed",
+                "deafened",
+                "exhaustion",
+                "frightened",
+                "grappled",
+                "prone",
+                "restrained"
+            ],
+            "gear": [],
+            "traits": [
+                "Amorphous",
+                "Corrosive Form"
+            ],
+            "actions": [
+                "Pseudopod"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Pseudopod",
+                    "kind": "melee",
+                    "bonus": 3,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 1",
+                            "type": "acid"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "green-hag",
             "name": "Green Hag",
             "size": [
@@ -8174,6 +8255,82 @@
                 }
             ],
             "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "rust-monster",
+            "name": "Rust Monster",
+            "size": [
+                "medium"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "1/2",
+            "experience": 100,
+            "proficiency_bonus": 2,
+            "armor_class": 14,
+            "initiative": 1,
+            "hit_points": 33,
+            "hit_dice": "6d8 + 6",
+            "speed_ft": 40,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 13,
+                "dexterity": 12,
+                "constitution": 13,
+                "intelligence": 2,
+                "wisdom": 13,
+                "charisma": 6
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 11,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Iron Scent"
+            ],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Antennae",
+                "Destroy Metal"
+            ],
+            "bonus_actions": [],
+            "reactions": [
+                "Reflexive Antennae"
+            ],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 3,
+                    "damage": [
+                        {
+                            "dice": "1d8 + 1",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Antennae",
+                    "ability": "dexterity",
+                    "dc": 11,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
             "escape_dcs": [],
             "check_dcs": [],
             "spell_save_dcs": []

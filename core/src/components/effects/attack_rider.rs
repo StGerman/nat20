@@ -209,6 +209,13 @@ pub struct AttackRiderDefinition {
     /// amount equal to the damage taken"); with a saving throw, only on a failure
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hit_point_maximum_drain: bool,
+    /// When true the hit wears the target's nonmagical armor down a step (the Gray
+    /// Ooze's Pseudopod: "Nonmagical armor worn by the target takes a −1 penalty to
+    /// the AC it offers. The armor is destroyed if the penalty reduces its AC to
+    /// 10"); past the size and type limits, and not guarded by a saving throw. See
+    /// [`crate::systems::wear`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub corrodes_armor: bool,
     /// When true a creature this hit reduces to 0 Hit Points dies outright, where
     /// it would fall Unconscious (the Mummy's Rotting Fist: "A creature dies and
     /// turns to dust if reduced to 0 Hit Points by this attack"); past the size
@@ -491,8 +498,9 @@ impl AttackRiderDefinition {
                 || self.push.is_some()
                 || self.drains()
                 || self.follow_up.is_some()
+                || self.corrodes_armor
                 || self.at_zero_hit_points.is_some(),
-            "{}: an attack rider needs an effect, damage, a push, a drain, a follow-up or a fall at 0 Hit Points",
+            "{}: an attack rider needs an effect, damage, a push, a drain, corrosion, a follow-up or a fall at 0 Hit Points",
             self.label()
         );
         let rider = self.clone();
@@ -657,6 +665,9 @@ impl AttackRiderDefinition {
         let target = result.target.id();
         if self.is_exempt(engine_state, target) {
             return;
+        }
+        if self.corrodes_armor {
+            systems::wear::corrode_armor(engine_state, target);
         }
         if self.dies_at_zero_hit_points && reduced_to_zero(result) {
             // Dies outright, where it would fall Unconscious

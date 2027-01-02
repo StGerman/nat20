@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.monster.rust_monster_antennae.weapon",
+    "description": "The antennae touch a metal weapon in the creature's hand.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "ability_save_dc(constitution);dexterity"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.monster.rust_monster_antennae_weapon"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

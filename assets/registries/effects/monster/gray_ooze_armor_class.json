@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.gray_ooze_armor_class",
+    "kind": "buff",
+    "description": "The Gray Ooze's Armor Class is 9, 1 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gray Ooze: AC 9 with Dex modifier -2 and no Gear. The +1 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+1"
+        }
+    ]
+}

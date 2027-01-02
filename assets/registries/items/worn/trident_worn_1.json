@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Trident after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.trident_worn_1",
+        "name": "Worn Trident",
+        "description": "Trident, eaten away: -1 to attack rolls made with it until it is mended.",
+        "weight": "4 lb",
+        "value": "5 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.trident",
+        "worn": 1
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Thrown (6.096 / 18.288 m)",
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "mastery": "topple",
+    "extra_weapon_actions": [],
+    "effects": []
+}

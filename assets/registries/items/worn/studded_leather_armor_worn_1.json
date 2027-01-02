@@ -1,0 +1,18 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Studded Leather Armor after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.studded_leather_armor_worn_1",
+        "name": "Worn Studded Leather Armor",
+        "description": "Studded Leather Armor, eaten away: its Armor Class is 1 lower until it is mended.",
+        "weight": "13 lb",
+        "value": "45 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.studded_leather_armor",
+        "worn": 1
+    },
+    "armor_type": "light",
+    "armor_class": 11,
+    "dexterity_bonus": "unlimited",
+    "stealth_disadvantage": false,
+    "effects": []
+}

@@ -47,8 +47,12 @@ pub struct Item {
     /// The spells it casts (`systems::item_spells`)
     pub spells: Vec<ItemSpell>,
     /// The item a magic weapon, armour, shield or ammunition is made from: a
-    /// +1 Longbow is still a Longbow for "attacks made with a Longbow"
+    /// +1 Longbow is still a Longbow for "attacks made with a Longbow". For a
+    /// worn thing, the thing it was whole
     pub base: Option<ItemId>,
+    /// The steps corrosion has worn it down (`systems::wear`): each takes 1 from
+    /// a weapon's attack rolls; a suit of armor states its lower Armor Class
+    pub worn: u32,
 }
 
 impl Default for Item {
@@ -64,6 +68,7 @@ impl Default for Item {
             charges: None,
             spells: Vec::new(),
             base: None,
+            worn: 0,
         }
     }
 }

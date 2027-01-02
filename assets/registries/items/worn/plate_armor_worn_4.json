@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Plate Armor after corrosion took 4 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.plate_armor_worn_4",
+        "name": "Worn Plate Armor",
+        "description": "Plate Armor, eaten away: its Armor Class is 4 lower until it is mended.",
+        "weight": "65 lb",
+        "value": "1500 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.plate_armor",
+        "worn": 4
+    },
+    "armor_type": "heavy",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

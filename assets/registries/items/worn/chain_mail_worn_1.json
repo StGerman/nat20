@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Chain mail after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.chain_mail_worn_1",
+        "name": "Worn Chain mail",
+        "description": "Chain mail, eaten away: its Armor Class is 1 lower until it is mended.",
+        "weight": "55 lb",
+        "value": "75 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.chain_mail",
+        "worn": 1
+    },
+    "armor_type": "heavy",
+    "armor_class": 15,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

@@ -128,7 +128,9 @@ impl Event {
             EventKind::AttunementChanged { entity, .. } => Some(entity.id()),
             EventKind::ChargesSpent { entity, .. } => Some(entity.id()),
             EventKind::ChargesRegained { .. } => None,
-            EventKind::LastChargeRolled { entity, .. } => Some(entity.id()),
+            EventKind::LastChargeRolled { entity, .. }
+            | EventKind::ItemWorn { entity, .. }
+            | EventKind::ItemMended { entity, .. } => Some(entity.id()),
         }
     }
 
@@ -342,6 +344,25 @@ pub enum EventKind {
         roll: DiceSetResult,
         destroyed_on: u32,
         destroyed: bool,
+    },
+
+    /// Corrosion wore a weapon or a suit of armor down a step
+    /// ([`crate::systems::wear`])
+    ItemWorn {
+        entity: EntityIdentifier,
+        /// The item as it was before the step
+        item: ItemId,
+        /// The item it is now; `None` when the step destroyed it
+        becomes: Option<ItemId>,
+    },
+
+    /// A worn weapon or suit of armor is whole again
+    ItemMended {
+        entity: EntityIdentifier,
+        /// The item as it was, worn
+        item: ItemId,
+        /// The item it is now, whole
+        becomes: ItemId,
     },
 }
 

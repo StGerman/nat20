@@ -1,0 +1,27 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Club after corrosion took 4 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.club_worn_4",
+        "name": "Worn Club",
+        "description": "Club, eaten away: -4 to attack rolls made with it until it is mended.",
+        "weight": "2 lb",
+        "value": "1 SP",
+        "rarity": "common",
+        "base": "nat20_core::item.club",
+        "worn": 4
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Light"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "bludgeoning"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

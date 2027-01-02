@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::variant.monster.rust_monster_antennae.armor",
+    "description": "The antennae touch the metal armor the creature wears.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "ability_save_dc(constitution);dexterity"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action.monster.rust_monster_antennae_armor"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
