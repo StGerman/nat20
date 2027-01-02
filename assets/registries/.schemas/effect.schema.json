@@ -155,6 +155,17 @@
                 }
             ]
         },
+        "damage_lays": {
+            "description": "An effect that damage of one of these types lays on the creature (the Troll Limb's\nRegeneration: \"If the limb takes Acid or Fire damage, this trait doesn't function\non the limb's next turn\"): `{\"types\": [\"acid\", \"fire\"], \"effect\":\n\"effect.monster.troll_limb_seared\"}`. See\n[`crate::components::effects::damage_lays`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/DamageLays"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "death_action": {
             "description": "The save action the creature's death sets off, with the dead creature as\nits actor (the Magmin's Death Burst: \"The magmin explodes when it dies.\nDexterity Saving Throw: DC 11, each creature in a 10-foot Emanation\noriginating from the magmin\"); see\n[`crate::components::effects::death_action`]",
             "anyOf": [
@@ -565,6 +576,17 @@
         "swarm": {
             "description": "The creature is a swarm (the Swarm of Rats' Swarm trait: \"The swarm can\noccupy another creature's space and vice versa [...] The swarm can't regain\nHit Points or gain Temporary Hit Points\"). Moving through an opening large\nenough for one of its Tiny creatures is not modelled",
             "type": "boolean"
+        },
+        "sways": {
+            "description": "Creatures of one kind that come near the effect's creature save or obey it while the\neffect lasts (the Pipes of the Sewers' swarms of rats). See\n[`crate::systems::called::music`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SwaysDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "thing": {
             "description": "The effect is a thing with a place on the map, which its creature moves (Spiritual\nWeapon's force, Flaming Sphere); see [`crate::systems::things`]",
@@ -1240,6 +1262,161 @@
                 "count"
             ]
         },
+        "CallDuration": {
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "until_dismissed",
+                        "until_dawn"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "for": {
+                            "$ref": "#/definitions/TimeDurationDefinition"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "for"
+                    ]
+                },
+                {
+                    "description": "Until its caller finishes a Long Rest",
+                    "type": "string",
+                    "const": "until_long_rest"
+                }
+            ]
+        },
+        "CallTerms": {
+            "description": "What the spell, feature or item that calls a creature says of it",
+            "type": "object",
+            "properties": {
+                "attacks": {
+                    "description": "Whether it can attack at all. A familiar can't",
+                    "type": "boolean",
+                    "default": true
+                },
+                "dismissal": {
+                    "description": "How its caller sends it away. `None`: they can't",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/Dismissal"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {
+                        "cost": {},
+                        "within_feet": null
+                    }
+                },
+                "ends_with_caller": {
+                    "description": "Whether it goes when its caller dies",
+                    "type": "boolean",
+                    "default": false
+                },
+                "familiar": {
+                    "description": "Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which\nanother call gives a new form, and sending it away puts it in its pocket",
+                    "type": "boolean",
+                    "default": false
+                },
+                "idle": {
+                    "description": "What it does on a turn with no order",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/IdleConduct"
+                        }
+                    ],
+                    "default": "guard"
+                },
+                "initiative": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CalledInitiative"
+                        }
+                    ],
+                    "default": "after_caller"
+                },
+                "item": {
+                    "description": "Whether it is the item that called it, in another shape\n([`crate::systems::called::item_form`])",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemForm"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "lasts": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CallDuration"
+                        }
+                    ],
+                    "default": "until_dismissed"
+                },
+                "one_at_a_time": {
+                    "description": "Whether another call of the same kind by the same caller sends it away",
+                    "type": "boolean",
+                    "default": false
+                },
+                "order_cost": {
+                    "description": "What telling it costs the caller in a fight. Empty: nothing",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "default": {},
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?resource[A-Za-z0-9_.]*$": {
+                            "description": "A flat amount (`1`) or a tiered amount `<tier>:<amount>` (e.g. `2:1` for one level-2 spell slot).",
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+:[0-9]+$"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "order_for_one_turn": {
+                    "description": "Whether an order is for its next turn only",
+                    "type": "boolean",
+                    "default": false
+                },
+                "order_within_feet": {
+                    "description": "How far off its caller can tell it what to do, in feet. `None`: at any distance",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float",
+                    "default": null
+                }
+            }
+        },
+        "CalledInitiative": {
+            "description": "When a called creature takes its turn",
+            "oneOf": [
+                {
+                    "description": "\"It shares your Initiative count, but it takes its turn immediately after yours\"",
+                    "type": "string",
+                    "const": "after_caller"
+                },
+                {
+                    "description": "\"It rolls its own Initiative\"",
+                    "type": "string",
+                    "const": "own"
+                }
+            ]
+        },
         "ChargeDefinition": {
             "description": "How far the attacker must have moved straight toward the target right before\nthe hit, this turn.",
             "type": "object",
@@ -1458,6 +1635,32 @@
                 }
             ]
         },
+        "DamageLays": {
+            "description": "What damage of some types lays on the effect's creature",
+            "type": "object",
+            "properties": {
+                "effect": {
+                    "description": "The effect it lays, until something ends it",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "types": {
+                    "description": "The damage that does it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "types",
+                "effect"
+            ]
+        },
         "DamageOnFailureHookDefinition": {
             "anyOf": [
                 {
@@ -1555,6 +1758,42 @@
                     ]
                 }
             ]
+        },
+        "Dismissal": {
+            "description": "What sending a called creature away asks of its caller",
+            "type": "object",
+            "properties": {
+                "cost": {
+                    "description": "In a fight. Empty: nothing",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "default": {},
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?resource[A-Za-z0-9_.]*$": {
+                            "description": "A flat amount (`1`) or a tiered amount `<tier>:<amount>` (e.g. `2:1` for one level-2 spell slot).",
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+:[0-9]+$"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "within_feet": {
+                    "description": "How near the creature has to be, in feet. `None`: at any distance",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float",
+                    "default": null
+                }
+            }
         },
         "EffectEndCondition": {
             "type": "object",
@@ -2394,6 +2633,21 @@
                 }
             ]
         },
+        "IdleConduct": {
+            "description": "What a called creature does on a turn nobody told it anything for",
+            "oneOf": [
+                {
+                    "description": "\"It acts in accordance with its nature\": it fights its caller's enemies as it would its\nown",
+                    "type": "string",
+                    "const": "nature"
+                },
+                {
+                    "description": "It goes to its caller's side and defends itself there: it strikes back at whoever\nattacked it, if they are in reach, and otherwise takes the Dodge action",
+                    "type": "string",
+                    "const": "guard"
+                }
+            ]
+        },
         "InitiativeAura": {
             "description": "A benefit on Initiative rolls a creature's effect gives it and its allies\nwithin `range_feet` (the Weapon of Warning: \"you and allies within 30 feet\nof you gain the following benefits ... Each subject has Advantage on its\nInitiative rolls\"). A dead or unconscious creature gives none",
             "type": "object",
@@ -2417,6 +2671,47 @@
             "required": [
                 "range_feet",
                 "modifier"
+            ]
+        },
+        "ItemForm": {
+            "description": "An item that becomes the creature it calls and is an item again when that is over (\"At the\nend of the duration, the creature reverts to its figurine form\")",
+            "type": "object",
+            "properties": {
+                "meanwhile": {
+                    "description": "The effect on its caller while it is a creature: what else they can do with it",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "rests": {
+                    "description": "The effect on its caller once it is an item again. While anybody has it, the item can't\nbecome the creature",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "rests_for": {
+                    "description": "How long that is",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/TimeDurationDefinition"
+                        }
+                    ]
+                },
+                "shatters": {
+                    "description": "\"If the snake is reduced to 0 Hit Points ... the staff then shatters and is destroyed\"",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "rests",
+                "rests_for"
             ]
         },
         "ItemId": {
@@ -3061,6 +3356,70 @@
                     ]
                 }
             }
+        },
+        "SwaysDefinition": {
+            "description": "Whom the music of an effect's creature sways, and how",
+            "type": "object",
+            "properties": {
+                "ability": {
+                    "description": "An ability, by full name or acronym (`str`, `dex`, ...), case-insensitive.",
+                    "type": "string",
+                    "examples": [
+                        "strength",
+                        "dexterity",
+                        "constitution",
+                        "intelligence",
+                        "wisdom",
+                        "charisma"
+                    ]
+                },
+                "creatures_with": {
+                    "description": "The effect that tells the creatures it is for: one that only their stat block gives",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "dc": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "deaf": {
+                    "description": "The effect on one that saves, or strays: it isn't swayed while it has it",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "deaf_for": {
+                    "$ref": "#/definitions/TimeDurationDefinition"
+                },
+                "terms": {
+                    "description": "How one that fails its save answers to the effect's creature",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CallTerms"
+                        }
+                    ]
+                },
+                "within_feet": {
+                    "type": "number",
+                    "format": "float"
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "creatures_with",
+                "within_feet",
+                "ability",
+                "dc",
+                "terms",
+                "deaf",
+                "deaf_for"
+            ]
         },
         "ThingDefinition": {
             "description": "What a thing with a place does. Every distance to it is measured from its side.",

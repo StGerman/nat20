@@ -149,7 +149,7 @@ pub(crate) fn drop_spent(engine_state: &mut EngineState, entity: Entity) {
 }
 
 /// Neither Incapacitated nor dead
-fn can_speak(engine_state: &EngineState, caller: Entity) -> bool {
+pub(super) fn can_speak(engine_state: &EngineState, caller: Entity) -> bool {
     systems::health::is_alive(&engine_state.world, caller)
         && !systems::actions::is_incapacitated(engine_state, caller)
 }

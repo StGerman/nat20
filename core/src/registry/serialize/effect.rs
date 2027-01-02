@@ -440,6 +440,13 @@ pub struct EffectDefinition {
     /// "damage_type": "acid"}`. See [`crate::components::effects::contact_damage`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
+    /// An effect that damage of one of these types lays on the creature (the Troll Limb's
+    /// Regeneration: "If the limb takes Acid or Fire damage, this trait doesn't function
+    /// on the limb's next turn"): `{"types": ["acid", "fire"], "effect":
+    /// "effect.monster.troll_limb_seared"}`. See
+    /// [`crate::components::effects::damage_lays`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
     /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
     /// dealt damage of one of these types, while it is Large or Medium and has 10 or
     /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
@@ -452,6 +459,11 @@ pub struct EffectDefinition {
     /// One effect makes one of the kinds. See [`crate::systems::made_items`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
+    /// Creatures of one kind that come near the effect's creature save or obey it while the
+    /// effect lasts (the Pipes of the Sewers' swarms of rats). See
+    /// [`crate::systems::called::music`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sways: Option<crate::systems::called::music::SwaysDefinition>,
     /// When true the creature has eaten all it needs that day (Goodberry: "the berry
     /// provides enough nourishment to sustain a creature for one day"); the effect
     /// ends with the day. See [`crate::systems::exhaustion`]
@@ -528,8 +540,10 @@ impl From<EffectDefinition> for Effect {
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
         effect.contact_damage = definition.contact_damage;
+        effect.damage_lays = definition.damage_lays.clone();
         effect.split = definition.split.clone();
         effect.brings = definition.brings.clone();
+        effect.sways = definition.sways.clone();
         effect.nourishes = definition.nourishes;
         effect.turn_start_aura = definition.turn_start_aura;
         effect.initiative_aura = definition.initiative_aura;

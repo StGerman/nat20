@@ -174,6 +174,7 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     systems::movement::recharge_movement(&mut engine_state.world, entity);
     systems::light::on_turn_start(&mut engine_state.world, entity);
     systems::weapon_change::lapse(&mut engine_state.world, entity);
+    systems::called::music::on_turn_start(engine_state, entity);
 
     let hooks = systems::effects::effects(&engine_state.world, entity)
         .collect_hooks(|effect| effect.on_turn_start.as_ref());

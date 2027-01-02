@@ -489,6 +489,12 @@ fn items_usable(
         return Err(ActionUsabilityError::NotEnoughCharges { item, left: 0 });
     }
 
+    if systems::called::item_form::rests(engine_state, action) {
+        return Err(ActionUsabilityError::UsabilityFunctionError(
+            "it was a creature, and can't be one again yet".to_string(),
+        ));
+    }
+
     if !systems::made_items::can_bring(&engine_state.world, action) {
         return Err(ActionUsabilityError::UsabilityFunctionError(
             "no more of it can be made while what was made before is left".to_string(),

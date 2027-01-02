@@ -22,12 +22,19 @@
 //!
 //! It obeys its caller ([`orders`]) and, told nothing, does what its terms say ([`turn`]).
 //!
+//! # Items
+//!
+//! An item can be the creature it calls ([`item_form`]), and music can sway one that was there
+//! ([`music`]).
+//!
 //! # Without a caller
 //!
 //! [`enter`] brings a creature nobody called into a fight: beside another one, on its side and
 //! right after it in the order, with the Hit Points and the size it is given.
 
 pub mod familiar;
+pub mod item_form;
+pub mod music;
 pub mod orders;
 pub mod turn;
 
@@ -43,14 +50,18 @@ use uom::si::{
 use crate::{
     components::{
         actions::{
-            action::{ActionPayloadComponent, ActionResult, ActionResultComponent},
+            action::{
+                Action, ActionConditionResolution, ActionPayloadComponent, ActionResult,
+                ActionResultComponent,
+            },
             targeting::{LineOfSightTrajectory, TargetInstance},
         },
         activity::ActivityState,
         called::{CallDuration, CallTerms, Called, CalledEnd, CalledInitiative, Summon},
+        effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
         faction::{AttitudeOverride, FactionSet},
         health::{hit_points::HitPoints, life_state::LifeState},
-        id::{ActionId, ActionVariantId, EntityIdentifier, ItemId, MonsterId},
+        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, ItemId, MonsterId},
         items::{
             equipment::{loadout::Loadout, slots::EquipmentSlot},
             inventory::{Inventory, InventoryItemIdentifier},
@@ -58,7 +69,7 @@ use crate::{
         level::ExperienceAwarded,
         modifier::ModifierSource,
         species::CreatureSize,
-        time::{TimeDuration, TimeStep},
+        time::{TimeDuration, TimeStep, TurnBoundary},
     },
     engine::{
         action_prompt::ActionData,
@@ -221,6 +232,7 @@ pub fn call(engine_state: &mut EngineState, call: &Call) -> Result<Entity, CallE
         Some(&call.monster),
     );
     familiar::attend(engine_state, call.caller);
+    item_form::leave_hand(engine_state, call);
     join_fight_of(engine_state, entity, call.caller);
     settle(engine_state);
     Ok(entity)
@@ -335,8 +347,8 @@ pub fn has_room(
     .is_some()
 }
 
-/// Why the action can't call what it would call: a variant calls one creature, and so does an
-/// action with none
+/// Why the action can't call what it would call. One that rolls for whom it calls needs room for
+/// each of them
 pub(crate) fn refused_room(
     engine_state: &EngineState,
     actor: Entity,
@@ -344,27 +356,33 @@ pub(crate) fn refused_room(
     variant: Option<&ActionVariantId>,
     targets: &[TargetInstance],
 ) -> Option<String> {
-    let phases = systems::actions::get_action(action)?.kind().phases(variant);
-    let summon = phases
-        .iter()
+    let action = systems::actions::get_action(action)?;
+    let at = spot_aimed_at(targets);
+    let fits = summons(action, variant).into_iter().all(|summon| {
+        let monster = summon.monster.clone().or_else(|| {
+            familiar::pocketed(&engine_state.world, actor).map(|pocketed| pocketed.monster)
+        });
+        let within = Length::new::<foot>(summon.within_feet as f32);
+        monster.is_none_or(|monster| has_room(engine_state, &monster, actor, at, within))
+    });
+    (!fits).then(|| "there is no room for it".to_string())
+}
+
+/// What the action calls, or may call
+fn summons<'a>(action: &'a Action, variant: Option<&ActionVariantId>) -> Vec<&'a Summon> {
+    action
+        .kind()
+        .phases(variant)
+        .into_iter()
         .flat_map(|phase| phase.payload.components())
-        .find_map(|component| match component {
-            ActionPayloadComponent::Summon(summon) => Some(summon),
-            _ => None,
-        })?;
-    let monster = match &summon.monster {
-        Some(monster) => monster.clone(),
-        None => familiar::pocketed(&engine_state.world, actor)?.monster,
-    };
-    let within = Length::new::<foot>(summon.within_feet as f32);
-    (!has_room(
-        engine_state,
-        &monster,
-        actor,
-        spot_aimed_at(targets),
-        within,
-    ))
-    .then(|| "there is no room for it".to_string())
+        .flat_map(|component| match component {
+            ActionPayloadComponent::Summon(summon) => vec![summon.as_ref()],
+            ActionPayloadComponent::Table(table) => {
+                table.rows().iter().flat_map(|row| &row.calls).collect()
+            }
+            _ => Vec::new(),
+        })
+        .collect()
 }
 
 fn spot_aimed_at(targets: &[TargetInstance]) -> Option<Point3<f32>> {
@@ -553,6 +571,36 @@ fn join_fight_of(engine_state: &mut EngineState, entity: Entity, caller: Entity)
     }
 }
 
+/// Lays `effect` on `target` for that long by its own clock
+fn lay_for(
+    engine_state: &mut EngineState,
+    applier: Entity,
+    target: Entity,
+    source: &ModifierSource,
+    effect: &EffectId,
+    duration: TimeDuration,
+) {
+    let template = EffectInstanceTemplate {
+        effect_id: effect.clone(),
+        lifetime: EffectLifetimeTemplate::TurnBoundary {
+            entity: EffectEntiyReference::Target,
+            boundary: TurnBoundary::Start,
+            duration,
+        },
+        end_condition: None,
+        grapple: None,
+    };
+    systems::effects::add_effect_template(
+        engine_state,
+        applier,
+        target,
+        source.clone(),
+        &template,
+        None,
+        ActionConditionResolution::Unconditional,
+    );
+}
+
 // -- Going --
 
 /// Marks the call as over. [`settle`] sees the creature off
@@ -718,6 +766,7 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
     if called.terms.familiar {
         familiar::leave(engine_state, entity, &called, reason);
     }
+    item_form::revert(engine_state, entity, &called, reason);
     let event = Event::new(EventKind::CalledGone {
         entity: EntityIdentifier::from_world(&engine_state.world, entity),
         caller: called.caller,

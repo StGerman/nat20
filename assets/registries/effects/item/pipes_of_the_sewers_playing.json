@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.item.pipes_of_the_sewers_playing",
+    "kind": "buff",
+    "description": "You are playing the Pipes of the Sewers: a swarm of rats that comes within 30 feet may obey you for as long as you play.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of the Sewers: the swarm's save, and the terms it obeys on. Its effect.monster.swarm_of_rats_bites_bloodied, which its stat block alone gives, tells a Swarm of Rats.",
+    "stacking_policy": "replace",
+    "sways": {
+        "creatures_with": "nat20_core::effect.monster.swarm_of_rats_bites_bloodied",
+        "within_feet": 30.0,
+        "ability": "wisdom",
+        "dc": 15,
+        "terms": {
+            "initiative": "own",
+            "idle": "guard",
+            "dismissal": null
+        },
+        "deaf": "nat20_core::effect.item.pipes_of_the_sewers_deaf",
+        "deaf_for": {
+            "time": "24 hours"
+        }
+    }
+}

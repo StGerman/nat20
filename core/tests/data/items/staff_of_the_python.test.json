@@ -1,0 +1,17 @@
+{
+    "source": "Staff of the Python",
+    "carried": {
+        "Staff, Uncommon (Requires Attunement)": "nat20_core::item.staff_of_the_python: a Quarterstaff, rarity and `attunement: any`",
+        "As a Magic action, you can throw this staff so that it lands in an unoccupied space within 10 feet of you, causing the staff to become a Giant Constrictor Snake in that space": "nat20_core::action.item.throw_staff_of_the_python: the Action, and `summon` with `terms.item`",
+        "The snake is under your control and shares your Initiative count, taking its turn immediately after yours": "`initiative: after_caller`, on its caller's side",
+        "On your turn, you can mentally command the snake (no action required) if it is within 60 feet of you and you don't have the Incapacitated condition": "`order_within_feet: 60`, for free (systems::called::orders)",
+        "Absent commands from you, the snake defends itself": "`idle: guard`",
+        "As a Bonus Action, you can command the snake to revert to staff form in its current space, and you can't use the staff's property again for 1 hour": "`dismissal` for a Bonus Action, and nat20_core::effect.item.staff_of_the_python_rests",
+        "If the snake is reduced to 0 Hit Points, it dies and reverts to its staff form; the staff then shatters and is destroyed": "`terms.item.shatters`",
+        "If the snake reverts to staff form before losing all its Hit Points, it regains all of them": "the next snake comes whole"
+    },
+    "dropped": {
+        "Its current space, when you stand beside it": "the staff is back in your pack, as if you picked it up",
+        "guard a location": "an order to go there, where it waits and defends itself"
+    }
+}

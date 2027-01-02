@@ -1,0 +1,20 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Bag of Tricks, Wondrous Item, Uncommon, the tan one of three. Core has no slot for it, so it works while carried (`carried`). \"Once three fuzzy objects have been pulled from the bag, the bag can't be used again until the next dawn\" is three charges, all back at dawn, one count for the item id across the game (systems::charges). The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.tan_bag_of_tricks",
+        "name": "Tan Bag of Tricks",
+        "description": "A bag of tan cloth that looks empty. Reach in and there is something small and fuzzy; throw it, and it lands as an animal that is on your side until the next dawn. Three a day.",
+        "weight": "1/2 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.draw_from_tan_bag_of_tricks"
+    ]
+}

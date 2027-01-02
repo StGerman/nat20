@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.item.staff_of_the_python_rests",
+    "kind": "debuff",
+    "description": "Your snake is a staff again, and can't become a snake until an hour has passed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Staff of the Python: on its owner for the hour after the snake (systems::called::item_form). Nobody can throw the staff meanwhile.",
+    "stacking_policy": "replace"
+}

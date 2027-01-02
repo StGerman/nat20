@@ -48,8 +48,7 @@
       "attunement": false,
       "charges": null,
       "regains_at_dawn": null,
-      "last_charge_destroyed_on": null,
-      "held": "Summons"
+      "last_charge_destroyed_on": null
     },
     {
       "name": "Bead of Nourishment",
@@ -290,8 +289,7 @@
       "attunement": false,
       "charges": null,
       "regains_at_dawn": null,
-      "last_charge_destroyed_on": null,
-      "held": "Summons"
+      "last_charge_destroyed_on": null
     },
     {
       "name": "Gauntlets of Ogre Power",
@@ -499,8 +497,7 @@
       "attunement": true,
       "charges": 3,
       "regains_at_dawn": "1d3",
-      "last_charge_destroyed_on": null,
-      "held": "Summons"
+      "last_charge_destroyed_on": null
     },
     {
       "name": "Potion of Animal Friendship",
@@ -730,8 +727,7 @@
       "attunement": true,
       "charges": null,
       "regains_at_dawn": null,
-      "last_charge_destroyed_on": null,
-      "held": "Summons"
+      "last_charge_destroyed_on": null
     },
     {
       "name": "Stone of Good Luck (Luckstone)",

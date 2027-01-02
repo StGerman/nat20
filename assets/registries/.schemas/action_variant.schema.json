@@ -696,6 +696,17 @@
                     ],
                     "default": "after_caller"
                 },
+                "item": {
+                    "description": "Whether it is the item that called it, in another shape\n([`crate::systems::called::item_form`])",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemForm"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "lasts": {
                     "allOf": [
                         {
@@ -1368,6 +1379,47 @@
                 }
             ]
         },
+        "ItemForm": {
+            "description": "An item that becomes the creature it calls and is an item again when that is over (\"At the\nend of the duration, the creature reverts to its figurine form\")",
+            "type": "object",
+            "properties": {
+                "meanwhile": {
+                    "description": "The effect on its caller while it is a creature: what else they can do with it",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "rests": {
+                    "description": "The effect on its caller once it is an item again. While anybody has it, the item can't\nbecome the creature",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "rests_for": {
+                    "description": "How long that is",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/TimeDurationDefinition"
+                        }
+                    ]
+                },
+                "shatters": {
+                    "description": "\"If the snake is reduced to 0 Hit Points ... the staff then shatters and is destroyed\"",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "rests",
+                "rests_for"
+            ]
+        },
         "LifeStateChange": {
             "description": "A change to a creature's life state that an action makes directly, rather\nthan through damage or healing.",
             "oneOf": [
@@ -1625,8 +1677,15 @@
             "description": "One row of a table",
             "type": "object",
             "properties": {
+                "calls": {
+                    "description": "The creatures it calls to the side of the action's maker",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Summon"
+                    }
+                },
                 "make": {
-                    "description": "What it puts in the pack. A row that makes nothing is told",
+                    "description": "What it puts in the pack. A row that makes nothing and calls nobody is told",
                     "allOf": [
                         {
                             "$ref": "#/definitions/Made"

@@ -447,6 +447,12 @@ fn end_what_damage_ends(
     }
 }
 
+/// What the creature's own body does about the damage it was dealt
+fn answer_damage(engine_state: &mut EngineState, target: Entity, damage: &DamageMitigationResult) {
+    crate::components::effects::damage_lays::on_damage(engine_state, target, damage);
+    systems::split::on_damage(engine_state, target, damage);
+}
+
 /// What damage did to a creature's Hit Points
 struct HitPointLoss {
     damage_taken: u32,
@@ -736,7 +742,7 @@ pub(crate) fn damage_of_blow(
         });
     }
 
-    systems::split::on_damage(engine_state, target, &mitigation_result);
+    answer_damage(engine_state, target, &mitigation_result);
 
     // "Whenever you take damage": a blow that dealt none asks for no save
     if damage_taken > 0 || died {

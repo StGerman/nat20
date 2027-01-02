@@ -1074,6 +1074,9 @@ impl StepComponent {
             PayloadResult::Table(result) => {
                 if let Some(result) = &result {
                     systems::make::put(engine_state, target, &result.row.make);
+                    for summon in &result.row.calls {
+                        systems::called::summon(engine_state, action, summon);
+                    }
                 }
                 ActionResultComponent::Table(result)
             }

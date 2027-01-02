@@ -34,10 +34,7 @@ HELD = {
     "Potion of Climbing": "jump and climb",
     "Ring of Jumping": "jump and climb",
     "Slippers of Spider Climbing": "jump and climb",
-    "Bag of Tricks": "Summons",
     "Elemental Gem": "Summons",
-    "Pipes of the Sewers": "Summons",
-    "Staff of the Python": "Summons",
     "Cloak of the Manta Ray": "Water",
     "Ring of Swimming": "Water",
     "Ring of Water Walking": "Water",
@@ -50,7 +47,6 @@ HELD = {
     # Rows of a Rarity Varies item the scope's recount did not count
     "Feather Token (Anchor)": "Water",
     "Feather Token (Fan)": "Water",
-    "Figurine of Wondrous Power (Silver Raven)": "Summons",
 }
 
 

@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.item.silver_raven_rests",
+    "kind": "debuff",
+    "description": "Your silver raven is a figurine again, and can't become a raven until two days have passed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Figurine of Wondrous Power (Silver Raven): on its owner for the two days after the raven (systems::called::item_form). Nobody can use the figurine meanwhile.",
+    "stacking_policy": "replace"
+}

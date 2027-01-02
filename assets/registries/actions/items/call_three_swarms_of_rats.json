@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::action.item.call_three_swarms_of_rats",
+    "description": "If you play the pipes as a Magic action, you can take a Bonus Action to expend 3 charges, calling forth three Swarms of Rats if enough rats are within half a mile of you. If there aren't enough rats to form a swarm, the charge is wasted. Called swarms move toward the music by the shortest available route but aren't under your control otherwise.",
+    "summary": "While you play, spend 3 charges to call three swarms of rats from within half a mile, if there are enough rats there. They come to the music, and obey you only if it sways them.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of the Sewers. Narrated: the engine spends the charges, and whoever runs the game judges whether there are rats near and brings the swarms in. Offered only while its piper plays.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.pipes_of_the_sewers"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "item_charges": 3,
+    "usability": {
+        "script": "nat20_core::script.action.item.call_rats"
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

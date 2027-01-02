@@ -1,0 +1,17 @@
+{
+    "source": "Figurine of Wondrous Power (Silver Raven)",
+    "carried": {
+        "Silver Raven (Uncommon)": "nat20_core::item.figurine_of_wondrous_power_silver_raven: kind `carried` and rarity",
+        "If you take a Magic action to throw the figurine to a point on the ground within 60 feet of yourself, the figurine becomes a living creature": "nat20_core::action.item.throw_silver_raven: the Action, and `summon` with `terms.item`",
+        "if there isn't enough space for the creature, the figurine doesn't become a creature": "the call is refused",
+        "It understands your languages, obeys your commands, and takes its turn immediately after you on your Initiative count. If you issue no commands, the creature defends itself but takes no other actions": "`initiative: after_caller`, `idle: guard`, orders for free",
+        "for up to 12 hours": "`lasts`",
+        "It reverts to a figurine early if its creature form drops to 0 Hit Points or if you take a Magic action while touching the creature": "systems::called::item_form, and `dismissal` within 5 feet for the Action",
+        "Once it has been used, it can't be used again until 2 days have passed": "nat20_core::effect.item.silver_raven_rests, for 48 hours from the moment it is a figurine again",
+        "While in raven form, the figurine grants you the ability to cast Animal Messenger on it": "nat20_core::action.item.send_silver_raven, offered by nat20_core::effect.item.silver_raven"
+    },
+    "dropped": {
+        "What becomes of the message": "told, as the spell is",
+        "The two days of a figurine whose owner has left the world": "they are counted by its owner's clock, and go with them"
+    }
+}

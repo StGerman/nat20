@@ -1,0 +1,18 @@
+{
+    "id": "nat20_core::effect.monster.troll_limb_regeneration",
+    "kind": "buff",
+    "description": "The limb regains 5 Hit Points at the start of each of its turns. If it takes Acid or Fire damage, this doesn't function on its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Troll Limb, Regeneration. Acid or Fire damage lays effect.monster.troll_limb_seared, which its next turn ends. \"The limb dies only if it starts its turn with 0 Hit Points and doesn't regenerate\" is not modelled: core's monsters die at 0.",
+    "on_turn_start": [
+        {
+            "script": "nat20_core::script.effect.monster.troll_limb_regeneration"
+        }
+    ],
+    "damage_lays": {
+        "types": [
+            "acid",
+            "fire"
+        ],
+        "effect": "nat20_core::effect.monster.troll_limb_seared"
+    }
+}

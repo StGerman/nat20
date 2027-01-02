@@ -239,10 +239,16 @@ pub struct Effect {
     /// ([`crate::components::effects::contact_damage`])
     pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
 
+    /// Damage of these types lays an effect on the creature
+    /// ([`crate::components::effects::damage_lays`])
+    pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
+
     /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
     pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
+    /// Creatures of one kind that come near obey the effect's creature ([`crate::systems::called::music`])
+    pub sways: Option<crate::systems::called::music::SwaysDefinition>,
 
     /// While the effect lasts its creature has eaten for the day ([`crate::systems::exhaustion`])
     pub nourishes: bool,
@@ -340,8 +346,10 @@ impl Effect {
             adhesive: None,
             corrosive_form: false,
             contact_damage: None,
+            damage_lays: None,
             split: None,
             brings: None,
+            sways: None,
             nourishes: false,
             compelled: None,
             curse: None,
