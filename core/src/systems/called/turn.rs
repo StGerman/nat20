@@ -259,6 +259,7 @@ fn enemies(engine_state: &EngineState, entity: Entity) -> Vec<Entity> {
 
 fn is_enemy(engine_state: &EngineState, entity: Entity, other: Entity) -> bool {
     systems::health::is_alive(&engine_state.world, other)
+        && !systems::ethereal::apart(&engine_state.world, entity, other)
         && systems::factions::mutual_attitude(&engine_state.world, entity, other)
             == Attitude::Hostile
 }

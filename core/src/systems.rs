@@ -20,6 +20,7 @@ pub mod effects;
 pub mod enchanted_items;
 pub mod enchantments;
 pub mod entities;
+pub mod ethereal;
 pub mod exhaustion;
 pub mod experience;
 pub mod factions;

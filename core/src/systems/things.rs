@@ -476,7 +476,7 @@ fn act(
     };
     let allowed = systems::actions::targeting_context(world, owner, action_id, &context)
         .allowed_target(engine_state, target, Some(owner));
-    if allowed.is_err() {
+    if allowed.is_err() || systems::ethereal::apart(world, owner, target) {
         return;
     }
     let made = ActionData::new(

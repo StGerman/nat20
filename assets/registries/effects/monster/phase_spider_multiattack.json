@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.phase_spider_multiattack",
+    "kind": "buff",
+    "description": "The phase spider makes two Bite attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.phase_spider_bite",
+                "count": 2
+            }
+        ]
+    }
+}

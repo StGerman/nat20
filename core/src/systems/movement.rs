@@ -466,16 +466,22 @@ pub(crate) fn shares_no_space(
     shape: &dyn Shape,
     pose: &Isometry3<f32>,
 ) -> bool {
-    systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], None)
-        .into_iter()
-        .all(|other| {
-            other == entity
-                || systems::swarm::is_swarm(world, other)
-                || matches!(
-                    world.get::<&LifeState>(other).as_deref(),
-                    Ok(LifeState::Dead)
-                )
-        })
+    systems::geometry::entities_in_shape(
+        world,
+        shape,
+        pose,
+        &[EntityFilter::Creatures],
+        Some(entity),
+    )
+    .into_iter()
+    .all(|other| {
+        other == entity
+            || systems::swarm::is_swarm(world, other)
+            || matches!(
+                world.get::<&LifeState>(other).as_deref(),
+                Ok(LifeState::Dead)
+            )
+    })
 }
 
 /// The furthest point along `path` where `entity` could end its move, if any.

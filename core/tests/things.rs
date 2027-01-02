@@ -435,6 +435,18 @@ fn the_sphere_burns_who_ends_a_turn_beside_it(
 }
 
 #[test]
+fn the_sphere_does_not_burn_who_went_to_the_ethereal_plane() {
+    let mut scenario = fight("flaming_sphere", 2, 40.0, 60.0);
+    let caster = scenario.entity("caster");
+    act(&mut scenario, "flaming_sphere", "foe");
+    scenario
+        .probe("foe")
+        .apply_effect("effect.monster.ethereal");
+    round(&mut scenario);
+    assert!(damage_rolls(&scenario, caster).is_empty());
+}
+
+#[test]
 fn the_sphere_rolls_into_a_foe_who_saves_at_once() {
     let mut scenario = fight("flaming_sphere", 2, 20.0, 45.0);
     let caster = scenario.entity("caster");

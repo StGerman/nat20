@@ -150,6 +150,11 @@ pub struct Effect {
     /// The creature sees what has the Invisible condition as if it were visible
     /// ([`crate::systems::vision::can_see`])
     pub sees_invisible: bool,
+    /// The creature is on the Ethereal Plane ([`crate::systems::ethereal`])
+    pub ethereal: bool,
+    /// How far the creature sees into the Ethereal Plane from the Material Plane, and back,
+    /// in feet, 0 for no such sight ([`crate::systems::ethereal`])
+    pub sees_ethereal_feet: u32,
     /// The creature can't benefit from the Invisible condition
     /// ([`crate::systems::vision::invisible_to`])
     pub bars_invisible_benefit: bool,
@@ -304,6 +309,8 @@ impl Effect {
             lasts_until_ended: false,
             ends_on_attack_damage_or_spell: false,
             sees_invisible: false,
+            ethereal: false,
+            sees_ethereal_feet: 0,
             bars_invisible_benefit: false,
             known_to_applier: false,
             armor_class_at_least: None,

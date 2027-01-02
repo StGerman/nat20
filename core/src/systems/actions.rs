@@ -595,6 +595,7 @@ fn refused_target(
         .or_else(|| {
             crate::components::effects::swallow::refused_target(engine_state, actor, entity)
         })
+        .or_else(|| systems::ethereal::refused_target(&engine_state.world, actor, entity))
         // A rider's follow-up attack is made only against the creature it hit
         .or_else(|| {
             crate::components::effects::attack_rider::refused_follow_up_target(
