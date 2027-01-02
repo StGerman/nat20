@@ -223,6 +223,8 @@ pub struct Effect {
     /// down ([`crate::systems::wear`])
     pub corrosive_form: bool,
 
+    /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
+    pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
 
@@ -317,6 +319,7 @@ impl Effect {
             form: None,
             adhesive: None,
             corrosive_form: false,
+            split: None,
             brings: None,
             nourishes: false,
             compelled: None,

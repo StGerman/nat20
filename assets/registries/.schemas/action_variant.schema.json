@@ -996,6 +996,11 @@
                     "const": "called_gone"
                 },
                 {
+                    "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
+                    "type": "string",
+                    "const": "creature_split"
+                },
+                {
                     "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
                     "type": "string",
                     "const": "thing_moved"

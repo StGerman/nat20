@@ -14,6 +14,7 @@ use crate::{
         dice::{DiceSet, DiceSetResult, DieSize},
         effects::{compelled::CompulsionEnd, effect_manager::EffectManager},
         health::{
+            bloodied::{is_bloodied, record_before_damage},
             hit_point_dice::{HitPointDice, HitPointDiceError},
             hit_points::HitPoints,
             life_state::{DeathPolicy, DeathSavingThrows, LifeState},
@@ -213,6 +214,7 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
     {
         return;
     }
+    let was_bloodied = is_bloodied(&engine_state.world, target);
     let Ok((before, current)) = engine_state
         .world
         .query_one_mut::<&mut HitPoints>(target)
@@ -230,6 +232,7 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
         current,
         roll,
     }));
+    systems::split::on_loss(engine_state, target, was_bloodied);
     if before > 0 && current == 0 {
         if systems::compelled::rise(engine_state, target) {
             return;
@@ -581,7 +584,7 @@ pub(crate) fn damage_of_blow(
 ) -> (Option<DamageMitigationResult>, Option<LifeState>) {
     // What Rampage asks of the damage it follows: "a creature that is already
     // Bloodied"
-    crate::components::health::bloodied::record_before_damage(&mut engine_state.world, target);
+    record_before_damage(&mut engine_state.world, target);
 
     let resistances =
         if let Ok(resistances) = engine_state.world.get::<&mut DamageResistances>(target) {
@@ -700,6 +703,8 @@ pub(crate) fn damage_of_blow(
             instance.effect_id == *effect_id && instance.parent.is_none()
         });
     }
+
+    systems::split::on_damage(engine_state, target, &mitigation_result);
 
     // "Whenever you take damage": a blow that dealt none asks for no save
     if damage_taken > 0 || died {

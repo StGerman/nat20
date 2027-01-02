@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::monster.ochre_jelly",
+    "name": "Ochre Jelly",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ochre Jelly. AC 8 is 10 + Dex -2 (no Gear). Pseudopod +4 and 3d6 + 2 Acid from Strength 15 and PB +2. Split is effect.monster.ochre_jelly_split; core's systems/split.rs. Amorphous, Spider Climb, the Climb Speed and Blindsight are left out.",
+    "size": "large",
+    "creature_type": "ooze",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 52,
+        "dice": "7d10 + 14"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 15,
+        "dexterity": 6,
+        "constitution": 14,
+        "intelligence": 2,
+        "wisdom": 6,
+        "charisma": 1
+    },
+    "condition_immunities": [
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "prone",
+        "restrained"
+    ],
+    "gear": [
+        "nat20_core::item.ochre_jelly_pseudopod"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.acid_resistance",
+        "nat20_core::effect.monster.lightning_immunity",
+        "nat20_core::effect.monster.ochre_jelly_split",
+        "nat20_core::effect.monster.slashing_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

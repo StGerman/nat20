@@ -117,6 +117,7 @@ impl Event {
             EventKind::CreatureCalled { entity, .. } => Some(entity.id()),
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
+            EventKind::CreatureSplit { entity, .. } => Some(entity.id()),
             EventKind::ThingMoved { owner, .. } => Some(owner.id()),
             EventKind::ThingGone { owner, .. } => Some(owner.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
@@ -255,6 +256,13 @@ pub enum EventKind {
         caller: EntityIdentifier,
         source: ModifierSource,
         reason: CalledEnd,
+    },
+    /// The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in
+    /// the world, and the last of it: nobody has defeated it
+    CreatureSplit {
+        entity: EntityIdentifier,
+        /// The one that stands where it stood first
+        into: Vec<EntityIdentifier>,
     },
     /// A thing with a place came into the world, or went to another
     /// ([`crate::systems::things`]).

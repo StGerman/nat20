@@ -60,6 +60,7 @@ pub mod smites;
 pub mod species;
 pub mod spellbook;
 pub mod spells;
+pub mod split;
 pub mod swarm;
 pub mod things;
 pub mod time;

@@ -61,6 +61,7 @@ use crate::{
         entities::EntityKind,
         geometry::Pose,
         size::ChangedSize,
+        split::Splitting,
         time::{LongRestFinished, RestKind},
     },
 };
@@ -222,6 +223,7 @@ saved_components! {
     "owned_by" => OwnedBy(OwnedBy),
     "brain" => Brain(AIControllerId),
     "called" => Called(Called),
+    "splitting" => Splitting(Splitting),
     "pose" => Pose(Pose),
     "time" => Time(EntityClock),
     "activity_state" => ActivityState(ActivityState),
