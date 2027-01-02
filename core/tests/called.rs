@@ -10,9 +10,12 @@ use nat20_core::{
             CallDuration, CallTerms, CalledEnd, CalledInitiative, Destination, Dismissal,
             IdleConduct, Order,
         },
+        d20::{D20CheckKind, D20CheckOutcome},
+        damage::AttackSource,
         faction::Attitude,
         health::{hit_points::HitPoints, life_state::LifeState},
         id::{ActionId, EntityIdentifier, MonsterId, ResourceId},
+        items::equipment::weapon::WeaponKind,
         level::CharacterLevels,
         modifier::ModifierSource,
         resource::{ResourceAmount, ResourceAmountMap},
@@ -779,7 +782,14 @@ fn one_that_cannot_attack_makes_no_attack_by_its_nature_nor_when_an_enemy_walks_
             ..nature()
         });
         scenario.probe("near").teleport([1.5, 0.0, 1.0]);
-        scenario.probe("wolf").teleport([0.0, 0.0, 1.0]);
+        // A miss, so the goblin is there to walk away whatever the dice say
+        scenario
+            .probe("wolf")
+            .teleport([0.0, 0.0, 1.0])
+            .d20_force_outcome(
+                D20CheckKind::AttackRoll(AttackSource::Weapon(WeaponKind::Melee)),
+                D20CheckOutcome::Failure,
+            );
         play_wolf(&mut scenario);
         let bites = bitten(&scenario).len();
         let (wolf, near) = (scenario.entity("wolf"), scenario.entity("near"));

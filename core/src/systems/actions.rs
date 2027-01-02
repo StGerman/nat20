@@ -437,7 +437,7 @@ pub fn action_usable(
 }
 
 /// Why something the creature is under refuses it the action: what swallowed it, Incapacitated,
-/// what compels it,
+/// what compels it, what a creature that can't attack was told in words,
 /// a Metamagic option it chose, or an effect of its own
 fn refused_by_a_rule(
     engine_state: &EngineState,
@@ -456,6 +456,9 @@ fn refused_by_a_rule(
                 action_context,
                 resource_cost,
             )
+        })
+        .or_else(|| {
+            systems::called::words::refuses_action(engine_state, actor, action_id, action_context)
         })
         .or_else(|| systems::metamagic::usability(engine_state, actor, action_id, action_context))
         .or_else(|| {

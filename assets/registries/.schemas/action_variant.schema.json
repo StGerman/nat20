@@ -1267,6 +1267,11 @@
                     "const": "order_given"
                 },
                 {
+                    "description": "What a called creature was told stands no longer, and it was not done. An order that is\ncarried out, or that another takes the place of, ends without a word",
+                    "type": "string",
+                    "const": "order_over"
+                },
+                {
                     "description": "A creature answers to its caller no longer. Logged once, while it is still in the world",
                     "type": "string",
                     "const": "called_gone"

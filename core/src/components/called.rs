@@ -241,6 +241,22 @@ pub enum Order {
     Heel,
     /// Use the power it has of its own on that creature or that spot, once
     Power { at: Destination },
+    /// Spend its next turn on this, in the caller's own words. Nothing here reads them: whoever
+    /// plays that turn does ([`crate::systems::called::words`])
+    Words { words: String },
+}
+
+/// Why an order is over, when it is neither done nor replaced by another
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OrderEnd {
+    /// It could not be done: whoever played the creature's turn let it go, or the fight was over
+    /// before that turn came
+    Undone,
+    /// Whoever it was about is down or gone
+    ObjectGone,
+    /// Its caller is Incapacitated or dead
+    CallerDown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

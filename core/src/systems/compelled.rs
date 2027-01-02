@@ -105,7 +105,7 @@ const LEAST_STEP: f32 = 0.1; // [m]
 const FLIGHT_DIRECTIONS: usize = 16;
 
 /// A Suggestion is "described in no more than 25 words"
-const MOST_WORDS: usize = 25;
+pub(crate) const MOST_WORDS: usize = 25;
 
 /// The effect that has a hold on a creature, and who laid it
 #[derive(Debug, Clone, PartialEq)]
@@ -523,6 +523,11 @@ fn is_free_every_turn(
 
 /// Whether the action harms, under an effect that leaves the creature none that does
 fn is_barred(own: OwnSheet, action: &ActionId, context: &ActionContext) -> bool {
+    own == OwnSheet::NoAttacks && can_harm(action, context)
+}
+
+/// Whether the action harms in any of its variants
+pub(crate) fn can_harm(action: &ActionId, context: &ActionContext) -> bool {
     let harms = |action: &Action| {
         let variants: &[_] = match &action.kind {
             ActionKind::Variant { variants, .. } => variants,
@@ -533,7 +538,7 @@ fn is_barred(own: OwnSheet, action: &ActionId, context: &ActionContext) -> bool 
                 .iter()
                 .any(|variant| systems::charmed::harms(action, Some(variant), context))
     };
-    own == OwnSheet::NoAttacks && systems::actions::get_action(action).is_some_and(harms)
+    systems::actions::get_action(action).is_some_and(harms)
 }
 
 /// The weapons in the creature's hands, by the slot each is in
