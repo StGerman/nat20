@@ -110,6 +110,20 @@ fn a_creature_that_cannot_act_makes_no_such_check() {
 }
 
 #[test]
+fn the_dead_make_no_such_check() {
+    for fight in [true, false] {
+        let mut scenario = hero_and_goblin(fight);
+        let hero = scenario.entity("hero");
+        systems::health::die(&mut scenario.engine_state, hero, None);
+        assert_eq!(
+            threaten(&mut scenario, "hero").err(),
+            Some(CheckActionError::NoAction),
+            "in a fight: {fight}"
+        );
+    }
+}
+
+#[test]
 fn the_action_an_attack_is_promised_goes_to_no_check() {
     let mut scenario = hero_and_goblin(true);
     let hero = scenario.entity("hero");
