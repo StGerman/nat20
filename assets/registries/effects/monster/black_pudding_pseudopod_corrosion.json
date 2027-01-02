@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.black_pudding_pseudopod_corrosion",
+    "kind": "buff",
+    "description": "The pudding's Dissolving Pseudopod eats into nonmagical armor its target wears: -1 to the armor's Armor Class on each hit, and the armor is destroyed when that brings it to 10. Mending removes the penalty.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Black Pudding, Dissolving Pseudopod.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.black_pudding_dissolving_pseudopod",
+        "corrodes_armor": true
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "_comment": "Natural weapon: the Black Pudding's Dissolving Pseudopod (SRD 5.2.1, CC-BY-4.0), +5, reach 10 ft., 4d6 + 3 Acid from Strength 16 and PB +2. What it does to armor is effect.monster.black_pudding_pseudopod_corrosion. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.black_pudding_dissolving_pseudopod",
+        "name": "Dissolving Pseudopod",
+        "description": "A black limb of acid slime.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Reach"
+    ],
+    "damage": [
+        [
+            "4d6",
+            "acid"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

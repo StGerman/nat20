@@ -118,6 +118,17 @@
                 "type": "string"
             }
         },
+        "contact_damage": {
+            "description": "The damage a creature takes each time it hits this one with a melee attack\nroll (the Black Pudding's Corrosive Form: \"A creature that hits the pudding\nwith a melee attack roll takes 4 (1d8) Acid damage\"): `{\"dice\": \"1d8\",\n\"damage_type\": \"acid\"}`. See [`crate::components::effects::contact_damage`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ContactDamage"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "corrosive_form": {
             "description": "When true a nonmagical weapon that damages this creature by touching it, in\nmelee or thrown, wears down a step (the Gray Ooze's Corrosive Form: \"Any\nnonmagical weapon takes a cumulative −1 penalty to attack rolls immediately\nafter dealing damage to the ooze and coming into contact with it. The weapon\nis destroyed if the penalty reaches −5\"). See [`crate::systems::wear`]",
             "type": "boolean"
@@ -1305,6 +1316,33 @@
                     "type": "string",
                     "const": "free"
                 }
+            ]
+        },
+        "ContactDamage": {
+            "description": "The damage a creature takes for hitting the effect's creature in melee",
+            "type": "object",
+            "properties": {
+                "damage_type": {
+                    "description": "Their damage type",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DamageType"
+                        }
+                    ]
+                },
+                "dice": {
+                    "description": "The dice, e.g. `1d8`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "dice",
+                "damage_type"
             ]
         },
         "CreatureSize": {

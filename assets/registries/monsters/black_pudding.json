@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::monster.black_pudding",
+    "name": "Black Pudding",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Black Pudding. AC 7 is 10 + Dex -3 (no Gear). Dissolving Pseudopod +5 and 4d6 + 3 Acid from Strength 16 and PB +2; its hit wears the target's nonmagical armor down (effect.monster.black_pudding_pseudopod_corrosion). Corrosive Form is effect.monster.black_pudding_corrosive_form: 1d8 Acid to whoever hits it in melee, and a nonmagical weapon that damages it by touching it wears down; core's systems/wear.rs. Split is effect.monster.black_pudding_split; core's systems/split.rs. Amorphous, Spider Climb, eating through metal and wood, ammunition destroyed on a hit, the Climb Speed and Blindsight are left out.",
+    "size": "large",
+    "creature_type": "ooze",
+    "challenge_rating": "4",
+    "hit_points": {
+        "average": 68,
+        "dice": "8d10 + 24"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 16,
+        "dexterity": 5,
+        "constitution": 16,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 1
+    },
+    "condition_immunities": [
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "prone",
+        "restrained"
+    ],
+    "gear": [
+        "nat20_core::item.black_pudding_dissolving_pseudopod"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.acid_immunity",
+        "nat20_core::effect.monster.black_pudding_corrosive_form",
+        "nat20_core::effect.monster.black_pudding_pseudopod_corrosion",
+        "nat20_core::effect.monster.black_pudding_split",
+        "nat20_core::effect.monster.cold_immunity",
+        "nat20_core::effect.monster.lightning_immunity",
+        "nat20_core::effect.monster.slashing_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}
