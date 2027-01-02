@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.earth_elemental_rock_launch_prone",
+    "kind": "buff",
+    "description": "If Rock Launch hits a Large or smaller creature, it has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Earth Elemental, Rock Launch. No saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.earth_elemental_rock_launch",
+        "max_size": "large",
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

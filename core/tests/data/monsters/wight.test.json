@@ -12,7 +12,6 @@
         "Immunity: Poison": "nat20_core::effect.monster.poison_immunity"
     },
     "dropped": {
-        "Sunlight Sensitivity": "own-hero",
-        "Life Drain / A Zombie Rising From a Slain Humanoid": "summons"
+        "Sunlight Sensitivity": "own-hero"
     }
 }

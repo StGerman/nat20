@@ -447,6 +447,24 @@ pub struct EffectDefinition {
     /// [`crate::components::effects::damage_lays`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
+    /// The effect one of the creature's attacks leaves on whoever it slays, of some
+    /// creature types (the Wight's Life Drain: "A Humanoid slain by this attack rises 24
+    /// hours later as a Zombie"): `{"action": "action.monster.wight_life_drain",
+    /// "creature_types": ["humanoid"], "effect": "effect.monster.rises_as_zombie"}`. See
+    /// [`crate::components::effects::rises`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slain_rise: Option<crate::components::effects::rises::SlainRise>,
+    /// What the end of the creature's turn does to each other creature near it, with no
+    /// save (the Fire Elemental's Fire Aura): `{"within_feet": 10, "damage": {"dice":
+    /// "1d10", "damage_type": "fire"}, "effect": "effect.burning"}`. See
+    /// [`crate::components::effects::turn_damage`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emanation_at_turn_end: Option<crate::components::effects::turn_damage::Emanation>,
+    /// Damage the creature takes at the start of each turn of whoever laid the effect
+    /// (the Water Elemental's Whelm: "takes 9 (2d8) Bludgeoning damage at the start of
+    /// each of the elemental's turns"): `{"dice": "2d8", "damage_type": "bludgeoning"}`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_at_applier_turn_start: Option<TurnStartDamage>,
     /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
     /// dealt damage of one of these types, while it is Large or Medium and has 10 or
     /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
@@ -541,6 +559,9 @@ impl From<EffectDefinition> for Effect {
         effect.corrosive_form = definition.corrosive_form;
         effect.contact_damage = definition.contact_damage;
         effect.damage_lays = definition.damage_lays.clone();
+        effect.slain_rise = definition.slain_rise.clone();
+        effect.emanation_at_turn_end = definition.emanation_at_turn_end.clone();
+        effect.damage_at_applier_turn_start = definition.damage_at_applier_turn_start.clone();
         effect.split = definition.split.clone();
         effect.brings = definition.brings.clone();
         effect.sways = definition.sways.clone();

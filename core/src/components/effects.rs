@@ -14,6 +14,8 @@ pub mod grapple;
 pub mod hooks;
 pub mod multiattack;
 pub mod rampage;
+pub mod rises;
 pub mod swallow;
 pub mod thing;
+pub mod turn_damage;
 pub mod web;

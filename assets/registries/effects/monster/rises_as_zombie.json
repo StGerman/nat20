@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monster.rises_as_zombie",
+    "kind": "debuff",
+    "description": "This corpse rises 24 hours after its death as a Zombie under the wight's control, unless the creature is restored to life or its body is destroyed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Wight, Life Drain. Left on a Humanoid the Life Drain slew (`slain_rise`, core/src/components/effects/rises.rs), the wight its applier. Core doesn't count the hours and raises nobody: whoever runs the game does."
+}

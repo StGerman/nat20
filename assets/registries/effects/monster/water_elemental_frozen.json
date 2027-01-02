@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.water_elemental_frozen",
+    "kind": "debuff",
+    "description": "Half frozen: its Speed is 20 feet less until the end of its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Freeze. Once, however much Cold damage it takes: the same trait again starts the time afresh.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "speed": "-20 ft"
+        }
+    ]
+}

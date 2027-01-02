@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Elemental Gem. Wondrous Item, Uncommon, the blue sapphire of four: an Air Elemental. Breaking it uses it up: \"the gem ceases to be magical\", and the pieces are told. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.elemental_gem_blue_sapphire",
+        "name": "Elemental Gem (Blue Sapphire)",
+        "description": "A blue sapphire with a breath of wind turning inside it. Break it, and an air elemental comes out and does as you say for an hour. It can be done once.",
+        "weight": "1 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.break_elemental_gem_blue_sapphire"
+}

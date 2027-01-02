@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.fire_elemental_fire_aura",
+    "kind": "buff",
+    "description": "At the end of each of the elemental's turns, each creature within 10 feet of it takes 5 (1d10) Fire damage and starts burning.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Fire Elemental, Fire Aura. No saving throw, and friends burn as foes do. Flammable objects are told.",
+    "emanation_at_turn_end": {
+        "within_feet": 10,
+        "damage": {
+            "dice": "1d10",
+            "damage_type": "fire"
+        },
+        "effect": "nat20_core::effect.burning"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.water_elemental_slam_prone",
+    "kind": "buff",
+    "description": "If the Slam hits a Medium or smaller creature, it has the Prone condition.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Slam. No saving throw.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.water_elemental_slam",
+        "max_size": "medium",
+        "effect": "nat20_core::effect.condition.prone",
+        "lifetime": "permanent"
+    }
+}

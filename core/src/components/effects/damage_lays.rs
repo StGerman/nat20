@@ -9,7 +9,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
+        actions::action::ActionConditionResolution,
         damage::{DamageMitigationResult, DamageType},
+        effects::effect::{EffectInstanceTemplate, EffectLifetimeTemplate},
         id::EffectId,
         modifier::ModifierSource,
     },
@@ -18,13 +20,16 @@ use crate::{
 };
 
 /// What damage of some types lays on the effect's creature
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DamageLays {
     /// The damage that does it
     pub types: Vec<DamageType>,
-    /// The effect it lays, until something ends it
+    /// The effect it lays
     pub effect: EffectId,
+    /// How long that lasts. Absent: until something ends it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lifetime: Option<EffectLifetimeTemplate>,
 }
 
 /// The creature has been dealt damage
@@ -39,23 +44,30 @@ pub(crate) fn on_damage(
             .iter()
             .any(|component| component.damage_type == *damage_type && component.after_mods > 0)
     };
-    let laid: Vec<(EffectId, EffectId)> = systems::effects::effects(&engine_state.world, entity)
+    let laid: Vec<(EffectId, DamageLays)> = systems::effects::effects(&engine_state.world, entity)
         .values()
         .filter_map(|instance| {
             let lays = instance.effect().damage_lays.as_ref()?;
             lays.types
                 .iter()
                 .any(took)
-                .then(|| (instance.effect_id.clone(), lays.effect.clone()))
+                .then(|| (instance.effect_id.clone(), lays.clone()))
         })
         .collect();
-    for (by, effect) in laid {
-        systems::effects::add_permanent_effect(
+    for (by, lays) in laid {
+        systems::effects::add_effect_template(
             engine_state,
             entity,
-            effect,
-            &ModifierSource::Effect(by),
+            entity,
+            ModifierSource::Effect(by),
+            &EffectInstanceTemplate {
+                effect_id: lays.effect,
+                lifetime: lays.lifetime.unwrap_or(EffectLifetimeTemplate::Permanent),
+                end_condition: None,
+                grapple: None,
+            },
             None,
+            ActionConditionResolution::Unconditional,
         );
     }
 }

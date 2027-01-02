@@ -34,7 +34,6 @@ HELD = {
     "Potion of Climbing": "jump and climb",
     "Ring of Jumping": "jump and climb",
     "Slippers of Spider Climbing": "jump and climb",
-    "Elemental Gem": "Summons",
     "Cloak of the Manta Ray": "Water",
     "Ring of Swimming": "Water",
     "Ring of Water Walking": "Water",

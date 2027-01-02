@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::monster.water_elemental",
+    "name": "Water Elemental",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental. AC 14 is 10 + Dex 2 + 2 (effect.monster.water_elemental_armor_class). Slam +7 and 2d8 + 4 Bludgeoning from Strength and PB +3, which knocks a Medium or smaller creature Prone (effect.monster.water_elemental_slam_prone). Multiattack (two Slams) is effect.monster.water_elemental_multiattack. Whelm is action.monster.water_elemental_whelm (Recharge 4–6), what it holds has effect.monster.water_elemental_whelmed, and somebody else can pull them out with action.pull_out_of_water_elemental. Freeze is effect.monster.water_elemental_freeze. Water Form's sharing of a space is not in core, and its 1-inch gaps wait for walls; the Swim Speed waits for water.",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "hit_points": {
+        "average": 114,
+        "dice": "12d10 + 48"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 18,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.water_elemental_slam"
+    ],
+    "actions": [
+        "nat20_core::action.monster.water_elemental_whelm"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.water_elemental_armor_class",
+        "nat20_core::effect.monster.water_elemental_multiattack",
+        "nat20_core::effect.monster.water_elemental_slam_prone",
+        "nat20_core::effect.monster.water_elemental_freeze",
+        "nat20_core::effect.monster.acid_resistance",
+        "nat20_core::effect.monster.fire_resistance",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

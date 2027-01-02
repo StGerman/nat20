@@ -1,0 +1,16 @@
+{
+    "source": "Elemental Gem",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.elemental_gem_blue_sapphire, elemental_gem_emerald, elemental_gem_red_corundum and elemental_gem_yellow_diamond: rarity, used up with its action",
+        "When you take a Utilize action to break the gem, an elemental is summoned": "nat20_core::action.item.break_elemental_gem_blue_sapphire and the other three: the Action, and `summon`",
+        "The elemental appears in an unoccupied space as close to the broken gem as possible": "the free spot nearest its caller, within 30 feet",
+        "understands your languages, obeys your commands": "orders for free, at any distance",
+        "takes its turn immediately after you on your Initiative count": "`initiative: after_caller`",
+        "The elemental disappears after 1 hour, when it dies": "`lasts`, and the end of any called creature",
+        "or when you dismiss it as a Bonus Action": "`dismissal`",
+        "The type of gem determines the elemental": "one gem an elemental: the Air, Water, Fire and Earth Elementals are monsters of core"
+    },
+    "dropped": {
+        "the gem ceases to be magical": "told: the broken gem is gone from the pack"
+    }
+}

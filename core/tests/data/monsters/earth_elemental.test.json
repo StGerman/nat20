@@ -1,0 +1,22 @@
+{
+    "source": "earth-elemental",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.earth_elemental_multiattack",
+        "Slam": "nat20_core::item.earth_elemental_slam",
+        "Rock Launch": "nat20_core::item.earth_elemental_rock_launch",
+        "Vulnerability: Thunder": "nat20_core::effect.monster.thunder_vulnerability",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Immunity: Unconscious": "condition_immunities.unconscious",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Earth Glide": "none",
+        "Siege Monster": "none",
+        "Burrow Speed": "none",
+        "Tremorsense": "own-hero"
+    }
+}

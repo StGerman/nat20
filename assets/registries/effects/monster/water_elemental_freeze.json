@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.monster.water_elemental_freeze",
+    "kind": "buff",
+    "description": "If the elemental takes Cold damage, its Speed decreases by 20 feet until the end of its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Freeze. Cold damage lays effect.monster.water_elemental_frozen.",
+    "damage_lays": {
+        "types": [
+            "cold"
+        ],
+        "effect": "nat20_core::effect.monster.water_elemental_frozen",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "target",
+                "boundary": "end",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}
