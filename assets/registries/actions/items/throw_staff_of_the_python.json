@@ -1,0 +1,70 @@
+{
+    "id": "nat20_core::action.item.throw_staff_of_the_python",
+    "description": "As a Magic action, you throw this staff so that it lands in an unoccupied space within 10 feet of you, and it becomes a Giant Constrictor Snake in that space. The snake is under your control and takes its turn immediately after yours. On your turn, you can mentally command it if it is within 60 feet of you; absent commands, it defends itself. As a Bonus Action, you can command it to revert to staff form in its current space, and you can't use the staff's property again for 1 hour. If the snake is reduced to 0 Hit Points, it dies, and the staff shatters and is destroyed. If it reverts before that, it regains all its Hit Points.",
+    "summary": "Throw the staff down and it is a giant constrictor snake that obeys your thoughts. A Bonus Action makes it a staff again, for an hour at least. If the snake is killed, the staff is destroyed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Staff of the Python. `terms.item` makes the staff the snake, which comes whole each time: \"if the snake reverts to staff form before losing all its Hit Points, it regains all of them\". The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "summon": {
+                                    "monster": "nat20_core::monster.giant_constrictor_snake",
+                                    "within_feet": 10,
+                                    "terms": {
+                                        "initiative": "after_caller",
+                                        "idle": "guard",
+                                        "order_within_feet": 60.0,
+                                        "dismissal": {
+                                            "cost": {
+                                                "nat20_core::resource.bonus_action": 1
+                                            }
+                                        },
+                                        "item": {
+                                            "rests": "nat20_core::effect.item.staff_of_the_python_rests",
+                                            "rests_for": {
+                                                "time": "1 hour"
+                                            },
+                                            "shatters": true
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.staff_of_the_python"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

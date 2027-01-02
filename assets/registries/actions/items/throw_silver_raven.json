@@ -1,0 +1,75 @@
+{
+    "id": "nat20_core::action.item.throw_silver_raven",
+    "description": "You take a Magic action to throw the figurine to a point on the ground within 60 feet of yourself, and it becomes a living Raven for up to 12 hours. If there isn't enough space for the creature, it doesn't become one. The raven is Friendly to you and your allies, understands your languages, obeys your commands, and takes its turn immediately after you. If you issue no commands, it defends itself but takes no other actions. It reverts to a figurine early if it drops to 0 Hit Points or if you take a Magic action while touching it to make it revert. Then it can't be used again until 2 days have passed.",
+    "summary": "Throw the figurine up to 60 feet and it is a living raven for up to 12 hours: it does as you say and can carry a message. Afterwards it is silver for two days.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Figurine of Wondrous Power (Silver Raven). `terms.item` makes the figurine the raven: it leaves the pack, and lies where the raven was when that is over, or is in the pack again when its owner is beside it. The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "summon": {
+                                    "monster": "nat20_core::monster.raven",
+                                    "within_feet": 60,
+                                    "terms": {
+                                        "initiative": "after_caller",
+                                        "lasts": {
+                                            "for": {
+                                                "time": "12 hours"
+                                            }
+                                        },
+                                        "idle": "guard",
+                                        "dismissal": {
+                                            "cost": {
+                                                "nat20_core::resource.action": 1
+                                            },
+                                            "within_feet": 5.0
+                                        },
+                                        "item": {
+                                            "meanwhile": "nat20_core::effect.item.silver_raven",
+                                            "rests": "nat20_core::effect.item.silver_raven_rests",
+                                            "rests_for": {
+                                                "time": "48 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.figurine_of_wondrous_power_silver_raven"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

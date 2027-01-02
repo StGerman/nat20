@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.silver_raven",
+    "kind": "buff",
+    "description": "Your silver raven is alive and does as you say. You can send it with a message.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Figurine of Wondrous Power (Silver Raven): on its owner while the figurine is a raven (systems::called::item_form).",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.send_silver_raven"
+        }
+    ]
+}

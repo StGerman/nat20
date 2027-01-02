@@ -1,0 +1,16 @@
+{
+    "source": "Bag of Tricks",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.gray_bag_of_tricks, rust_bag_of_tricks and tan_bag_of_tricks: kind `carried` and rarity",
+        "You can take a Magic action to pull the fuzzy object from the bag and throw it up to 20 feet": "nat20_core::action.item.draw_from_gray_bag_of_tricks and the other two bags': the Action, at a point within 20 feet",
+        "it transforms into a creature you determine by rolling on the table that corresponds to the bag's color": "the action's `table`, 1d8, whose row `calls` the creature (systems::called)",
+        "The creature vanishes at the next dawn or when it is reduced to 0 Hit Points": "`lasts: until_dawn`, and the end of any called creature",
+        "The creature is Friendly to you and your allies, and it acts immediately after you on your Initiative count": "`initiative: after_caller`, on its caller's side",
+        "You can take a Bonus Action to command how the creature moves and what action it takes on its next turn": "`order_cost` and `order_for_one_turn`",
+        "In the absence of such orders, the creature acts in a fashion appropriate to its nature": "`idle: nature`",
+        "Once three fuzzy objects have been pulled from the bag, the bag can't be used again until the next dawn": "the bag's 3 charges, all back at dawn"
+    },
+    "dropped": {
+        "Several bags of one color": "core keeps no item instances: they share their three"
+    }
+}

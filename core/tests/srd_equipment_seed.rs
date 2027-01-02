@@ -54,6 +54,10 @@ const NOT_IN_SEED: &[(&str, &str)] = &[
         "spellbook",
         "a Wizard's class item; the SRD gives it no cost",
     ),
+    (
+        "staff_of_the_python",
+        "a magic item used as a Quarterstaff; srd_magic_item_seed.rs has its row",
+    ),
 ];
 
 fn seed() -> Value {

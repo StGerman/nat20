@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.troll_limb_seared",
+    "kind": "debuff",
+    "description": "Seared by acid or fire: it doesn't regenerate on its next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Troll Limb, Regeneration.",
+    "stacking_policy": "replace"
+}

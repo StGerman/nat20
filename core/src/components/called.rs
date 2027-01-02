@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::components::{
     health::hit_points::HitPoints,
-    id::{EntityIdentifier, ItemId, MonsterId},
+    id::{EffectId, EntityIdentifier, ItemId, MonsterId},
     modifier::ModifierSource,
     resource::ResourceAmountMap,
     time::TimeDuration,
@@ -99,6 +99,27 @@ pub struct CallTerms {
     /// Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which
     /// another call gives a new form, and sending it away puts it in its pocket
     pub familiar: bool,
+    /// Whether it is the item that called it, in another shape
+    /// ([`crate::systems::called::item_form`])
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub item: Option<ItemForm>,
+}
+
+/// An item that becomes the creature it calls and is an item again when that is over ("At the
+/// end of the duration, the creature reverts to its figurine form")
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct ItemForm {
+    /// The effect on its caller while it is a creature: what else they can do with it
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meanwhile: Option<EffectId>,
+    /// The effect on its caller once it is an item again. While anybody has it, the item can't
+    /// become the creature
+    pub rests: EffectId,
+    /// How long that is
+    pub rests_for: TimeDuration,
+    /// "If the snake is reduced to 0 Hit Points ... the staff then shatters and is destroyed"
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shatters: bool,
 }
 
 impl Default for CallTerms {
@@ -117,6 +138,7 @@ impl Default for CallTerms {
             ends_with_caller: false,
             one_at_a_time: false,
             familiar: false,
+            item: None,
         }
     }
 }

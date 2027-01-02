@@ -1,0 +1,215 @@
+{
+    "id": "nat20_core::action.item.draw_from_gray_bag_of_tricks",
+    "description": "You take a Magic action to pull the fuzzy object from the bag and throw it up to 20 feet. When it lands, it transforms into a creature determined by rolling on the Gray Bag of Tricks table. The creature vanishes at the next dawn or when it is reduced to 0 Hit Points. It is Friendly to you and your allies and acts immediately after you. You can take a Bonus Action to command how it moves and what action it takes on its next turn; in the absence of such orders, it acts in a fashion appropriate to its nature.",
+    "summary": "Pull out something fuzzy and throw it up to 20 feet: it lands as a random animal on your side until dawn. It follows its nature, or your word for a turn if you spend a Bonus Action.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Bag of Tricks. The d8 is the engine's (`table`), and its row calls the creature, which `terms` say all the rest of. It needs room for any of the eight. The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "table": {
+                                    "dice": "1d8",
+                                    "rows": [
+                                        {
+                                            "to": 1,
+                                            "name": "Weasel",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.weasel",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 2,
+                                            "name": "Giant Rat",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.giant_rat",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 3,
+                                            "name": "Badger",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.badger",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 4,
+                                            "name": "Boar",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.boar",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 5,
+                                            "name": "Panther",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.panther",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 6,
+                                            "name": "Giant Badger",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.giant_badger",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 7,
+                                            "name": "Dire Wolf",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.dire_wolf",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 8,
+                                            "name": "Giant Elk",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.giant_elk",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "lasts": "until_dawn",
+                                                        "idle": "nature",
+                                                        "order_cost": {
+                                                            "nat20_core::resource.bonus_action": 1
+                                                        },
+                                                        "order_for_one_turn": true,
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.gray_bag_of_tricks"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "20 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "item_charges": 1,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

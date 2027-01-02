@@ -1,0 +1,24 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of the Sewers, Wondrous Item, Uncommon (Requires Attunement). Core has no slot for it, so it works while carried (`carried`). Its 3 charges are one count for the item id across the game (systems::charges). \"Ordinary rats and giant rats are Indifferent toward you\" is told. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, 2 lb is ours.",
+    "item": {
+        "id": "nat20_core::item.pipes_of_the_sewers",
+        "name": "Pipes of the Sewers",
+        "description": "Pipes whose tune rats can't resist. Rats leave whoever carries them alone, and while you play, a swarm that comes near may follow you. Three charges call swarms from nearby, if there are rats to call; 1d3 come back each dawn.",
+        "weight": "2 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 3,
+            "regain_at_dawn": "1d3"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.play_pipes_of_the_sewers",
+        "nat20_core::action.item.call_a_swarm_of_rats",
+        "nat20_core::action.item.call_two_swarms_of_rats",
+        "nat20_core::action.item.call_three_swarms_of_rats"
+    ]
+}

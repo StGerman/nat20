@@ -10643,6 +10643,70 @@
             "spell_save_dcs": []
         },
         {
+            "id": "troll-limb",
+            "name": "Troll Limb",
+            "size": [
+                "small"
+            ],
+            "creature_type": "giant",
+            "challenge_rating": "1/2",
+            "experience": 100,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 1,
+            "hit_points": 14,
+            "hit_dice": "4d6",
+            "speed_ft": 20,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 18,
+                "dexterity": 12,
+                "constitution": 10,
+                "intelligence": 1,
+                "wisdom": 9,
+                "charisma": 1
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 9,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Regeneration",
+                "Troll Spawn"
+            ],
+            "actions": [
+                "Rend"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Rend",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "2d4 + 4",
+                            "type": "slashing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "vampire-familiar",
             "name": "Vampire Familiar",
             "size": [

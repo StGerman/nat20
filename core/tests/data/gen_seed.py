@@ -48,7 +48,7 @@ BOX = [
     "Saber-Toothed Tiger", "Sahuagin Warrior", "Satyr", "Scorpion", "Scout",
     "Sea Hag", "Shadow", "Shrieker Fungus", "Skeleton", "Spider", "Spy",
     "Swarm of Crawling Claws", "Swarm of Rats", "Swarm of Venomous Snakes",
-    "Tiger", "Tough", "Tough Boss", "Vampire Familiar", "Venomous Snake",
+    "Tiger", "Tough", "Tough Boss", "Troll Limb", "Vampire Familiar", "Venomous Snake",
     "Violet Fungus", "Warhorse", "Warhorse Skeleton", "Warrior Infantry",
     "Warrior Veteran", "Weasel", "Wight", "Winter Wolf", "Worg", "Zombie",
     # The Godmother's (nat20-table).
