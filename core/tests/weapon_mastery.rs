@@ -381,6 +381,22 @@ fn nick_makes_the_light_extra_attack_without_the_bonus_action() {
     }
 }
 
+/// Corrosion lowers a weapon's attack rolls and takes nothing else from it
+#[test]
+fn a_worn_weapon_keeps_its_nick_and_its_push() {
+    let mut scenario = hero_with("hero.fighter", 1, "item.shortsword");
+    scenario.probe("hero").equip("item.dagger_worn_1");
+    hit(&mut scenario, D20CheckOutcome::Failure);
+    let offered = costs(&scenario, "action.light_extra_attack");
+    assert!(!offered.is_empty());
+    for (slot, cost) in &offered {
+        assert!(!cost.contains_key(&bonus_action()), "{slot:?}: {cost:?}");
+    }
+
+    let scenario = hero_with("hero.fighter", 1, "item.pike_worn_1");
+    assert!(!costs(&scenario, "action.melee_push_attack").is_empty());
+}
+
 /// A Fighter with a Greataxe and foes at `foes`: training dummies of the goblins' faction, so
 /// that none falls
 fn cleaving(foes: &[(&str, [f32; 3])]) -> Scenario {
