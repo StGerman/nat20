@@ -6,6 +6,6 @@
         "Mockery": "nat20_core::action.monster.satyr_mockery"
     },
     "dropped": {
-        "Magic Resistance / Non-spell Magical Effects": "long-tail"
+        "Magic Resistance / Non-spell Magical Effects": "none"
     }
 }

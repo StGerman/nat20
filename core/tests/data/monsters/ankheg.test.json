@@ -6,8 +6,8 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Burrow Speed": "long-tail",
-        "Tunneler": "long-tail",
+        "Burrow Speed": "none",
+        "Tunneler": "none",
         "Tremorsense": "own-hero"
     }
 }

@@ -10,7 +10,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Adhesive / Non-attack Contact": "long-tail",
-        "Adhesive / Adhering Objects": "long-tail"
+        "Adhesive / Non-attack Contact": "none",
+        "Adhesive / Adhering Objects": "none"
     }
 }

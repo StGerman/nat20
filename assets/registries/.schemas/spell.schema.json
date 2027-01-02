@@ -2167,6 +2167,37 @@
                     "description": "One reaction option per entity the action's targeting allows, e.g. the\nally a Goblin Boss redirects an attack to",
                     "type": "string",
                     "const": "choose"
+                },
+                {
+                    "description": "The same, the one behind the triggering event first, within a distance by the kind of its\nattack (Deflect Attacks: \"a creature you can see within 5 feet of yourself if the attack\nwas a melee attack or ... within 60 feet of yourself ... if the attack was a ranged\nattack\")",
+                    "type": "object",
+                    "properties": {
+                        "choose_by_attack": {
+                            "type": "object",
+                            "properties": {
+                                "melee_feet": {
+                                    "type": "integer",
+                                    "format": "uint8",
+                                    "maximum": 255,
+                                    "minimum": 0
+                                },
+                                "ranged_feet": {
+                                    "type": "integer",
+                                    "format": "uint8",
+                                    "maximum": 255,
+                                    "minimum": 0
+                                }
+                            },
+                            "required": [
+                                "melee_feet",
+                                "ranged_feet"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "choose_by_attack"
+                    ]
                 }
             ]
         },

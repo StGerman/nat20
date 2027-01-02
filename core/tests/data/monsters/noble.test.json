@@ -1,9 +1,8 @@
 {
     "source": "noble",
     "entries": {
-        "Rapier": "nat20_core::item.rapier"
+        "Rapier": "nat20_core::item.rapier",
+        "Parry": "nat20_core::action.monster.parry"
     },
-    "dropped": {
-        "Parry": "long-tail"
-    }
+    "dropped": {}
 }

@@ -187,6 +187,11 @@ pub struct Class {
     /// Eldritch Invocations
     pub changeable_choices: HashSet<String>,
 
+    /// The class's choices of feats, by their ids, of which one feat can be changed after each
+    /// Long Rest: the Druid's known forms ("Whenever you finish a Long Rest, you can replace one
+    /// of your known forms with another eligible form")
+    pub choices_changed_after_a_long_rest: Vec<String>,
+
     pub base: ClassBase,
 }
 
@@ -252,6 +257,7 @@ impl Class {
             subclasses,
             feat_levels,
             changeable_choices: HashSet::new(),
+            choices_changed_after_a_long_rest: Vec::new(),
             base: ClassBase {
                 skill_proficiencies,
                 skill_prompts,
@@ -272,6 +278,12 @@ impl Class {
     /// Sets the choices of feats that a later level of the class can change
     pub fn with_changeable_choices(mut self, choices: HashSet<String>) -> Self {
         self.changeable_choices = choices;
+        self
+    }
+
+    /// Sets the choices of feats of which one feat can be changed after a Long Rest
+    pub fn with_choices_changed_after_a_long_rest(mut self, choices: Vec<String>) -> Self {
+        self.choices_changed_after_a_long_rest = choices;
         self
     }
 

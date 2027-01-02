@@ -2,9 +2,10 @@
     "source": "guard-captain",
     "entries": {
         "Multiattack": "nat20_core::effect.extra_attack",
-        "Longsword": "nat20_core::item.guard_captain_longsword"
+        "Longsword": "nat20_core::item.guard_captain_longsword",
+        "Javelin": "nat20_core::item.guard_captain_javelin"
     },
     "dropped": {
-        "Javelin": "long-tail"
+        "Javelin / Opportunity Attack": "none"
     }
 }

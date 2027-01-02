@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.sahuagin_warrior",
     "name": "Sahuagin Warrior",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sahuagin Warrior. AC 12 is 10 + Dex 0 + 2 from effect.monster.sahuagin_warrior_armor_class (no Gear). Claw +3 and 1d6 + 1 Slashing from Strength and PB +2. Multiattack (two Claw attacks) is effect.monster.sahuagin_warrior_multiattack. Perception +5 is expertise. Resistance to Acid and Cold is effect.monster.acid_resistance and effect.monster.cold_resistance. Darkvision 120 ft. is effect.senses.darkvision_120. Blood Frenzy (Advantage against a creature missing Hit Points), Limited Amphibiousness, Shark Telepathy, Aquatic Charge and the Swim Speed are out of scope.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sahuagin Warrior. AC 12 is 10 + Dex 0 + 2 from effect.monster.sahuagin_warrior_armor_class (no Gear). Claw +3 and 1d6 + 1 Slashing from Strength and PB +2. Multiattack (two Claw attacks) is effect.monster.sahuagin_warrior_multiattack. Perception +5 is expertise. Resistance to Acid and Cold is effect.monster.acid_resistance and effect.monster.cold_resistance. Darkvision 120 ft. is effect.senses.darkvision_120. Blood Frenzy is effect.monster.blood_frenzy. Limited Amphibiousness, Shark Telepathy, Aquatic Charge and the Swim Speed are out of scope.",
     "size": "medium",
     "creature_type": "fiend",
     "challenge_rating": "1/2",
@@ -28,6 +28,7 @@
         "nat20_core::effect.senses.darkvision_120",
         "nat20_core::effect.monster.sahuagin_warrior_armor_class",
         "nat20_core::effect.monster.sahuagin_warrior_multiattack",
+        "nat20_core::effect.monster.blood_frenzy",
         "nat20_core::effect.monster.acid_resistance",
         "nat20_core::effect.monster.cold_resistance"
     ],

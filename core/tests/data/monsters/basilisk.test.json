@@ -6,6 +6,6 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Petrifying Gaze / Its Own Reflection in the Cone": "long-tail"
+        "Petrifying Gaze / Its Own Reflection in the Cone": "none"
     }
 }

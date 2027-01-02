@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glasses of Rodentius. Wondrous item, uncommon. Worn (`headwear`). Snapping them for Charm Monster is not offered: it is a level 4 spell core does not have (long tail).",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Glasses of Rodentius. Wondrous item, uncommon. Worn (`headwear`). Snapping them for Charm Monster is not offered: it is a level 4 spell core does not have (after v1.0, ITM-15).",
     "item": {
         "id": "nat20_core::item.glasses_of_rodentius",
         "name": "Glasses of Rodentius",

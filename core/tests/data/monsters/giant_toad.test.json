@@ -7,7 +7,7 @@
     },
     "dropped": {
         "Amphibious": "water",
-        "Standing Leap": "long-tail",
+        "Standing Leap": "walls",
         "Swim Speed": "water"
     }
 }
