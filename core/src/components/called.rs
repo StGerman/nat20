@@ -2,10 +2,12 @@
 //! and what it was told last. The rules are in [`crate::systems::called`].
 
 use parry3d::na::Point3;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::components::{
-    id::{EntityIdentifier, ItemId},
+    health::hit_points::HitPoints,
+    id::{EntityIdentifier, ItemId, MonsterId},
     modifier::ModifierSource,
     resource::ResourceAmountMap,
     time::TimeDuration,
@@ -22,6 +24,8 @@ pub struct Called {
     /// Whether it was in the world before, so that the end of the call lets it go and doesn't
     /// take it out of the world
     pub swayed: bool,
+    /// The stat block it came by; `None` for one that was there before
+    pub monster: Option<MonsterId>,
     /// The time it has left, when its terms count any
     pub(crate) left: Option<TimeDuration>,
     /// What it was told last, while that stands
@@ -46,8 +50,33 @@ impl Called {
     }
 }
 
+/// A familiar sent away for a while: "you can temporarily dismiss the familiar to a pocket
+/// dimension". A component of its caller
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Pocketed {
+    pub monster: MonsterId,
+    pub source: ModifierSource,
+    pub terms: CallTerms,
+    pub hit_points: HitPoints,
+}
+
+/// What an action's payload calls: a creature to the side of the action's maker. It appears where
+/// the action is aimed, or by its maker when it is aimed at nothing on the map
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct Summon {
+    /// The stat block it comes by. Left out: the familiar its maker has in its pocket
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub monster: Option<MonsterId>,
+    /// How far from its maker it may appear
+    pub within_feet: u32,
+    /// A familiar out of its pocket keeps the terms it came on
+    #[serde(default)]
+    pub terms: CallTerms,
+}
+
 /// What the spell, feature or item that calls a creature says of it
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
 pub struct CallTerms {
     pub initiative: CalledInitiative,
     pub lasts: CallDuration,
@@ -67,6 +96,9 @@ pub struct CallTerms {
     pub ends_with_caller: bool,
     /// Whether another call of the same kind by the same caller sends it away
     pub one_at_a_time: bool,
+    /// Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which
+    /// another call gives a new form, and sending it away puts it in its pocket
+    pub familiar: bool,
 }
 
 impl Default for CallTerms {
@@ -84,12 +116,13 @@ impl Default for CallTerms {
             dismissal: Some(Dismissal::default()),
             ends_with_caller: false,
             one_at_a_time: false,
+            familiar: false,
         }
     }
 }
 
 /// When a called creature takes its turn
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CalledInitiative {
     /// "It shares your Initiative count, but it takes its turn immediately after yours"
@@ -98,7 +131,7 @@ pub enum CalledInitiative {
     Own,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CallDuration {
     UntilDismissed,
@@ -109,7 +142,7 @@ pub enum CallDuration {
 }
 
 /// What a called creature does on a turn nobody told it anything for
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum IdleConduct {
     /// "It acts in accordance with its nature": it fights its caller's enemies as it would its
@@ -121,7 +154,8 @@ pub enum IdleConduct {
 }
 
 /// What sending a called creature away asks of its caller
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
 pub struct Dismissal {
     /// In a fight. Empty: nothing
     pub cost: ResourceAmountMap,
@@ -158,12 +192,14 @@ pub enum Destination {
 pub enum CalledEnd {
     /// It dropped to 0 Hit Points
     Killed,
-    /// Its caller sent it away
+    /// Its caller sent it away, a familiar into its pocket
     Dismissed,
     /// Its time was up
     RanOut,
     /// Its caller called another in its stead
     Replaced,
+    /// Its caller gave it another form, which is a creature of its own
+    NewForm,
     /// Its caller died, and it goes with them
     CallerDied,
     /// Its caller finished a Long Rest

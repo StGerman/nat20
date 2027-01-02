@@ -896,6 +896,16 @@ pub enum TargetingError {
     },
 }
 
+impl TargetingError {
+    /// Whether all that is wrong is where the target is, and somebody nearer could reach it
+    pub(crate) fn is_about_place(&self) -> bool {
+        matches!(
+            self,
+            TargetingError::OutOfRange { .. } | TargetingError::NoLineOfSight { .. }
+        )
+    }
+}
+
 /// Defines the range parameters for targeting an action.
 ///
 /// `normal` is the range within which the action can be used without penalty.

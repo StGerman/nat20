@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::spell.find_familiar",
+    "description": "You gain the service of a familiar, a spirit that takes an animal form you choose: a Beast that has a Challenge Rating of 0. Appearing in an unoccupied space within 10 feet, the familiar has the statistics of the chosen form, though it is a Celestial, Fey, or Fiend instead of a Beast. Your familiar acts independently of you, but it obeys your commands. Telepathic Connection: while your familiar is within 100 feet of you, you can communicate with it telepathically. Additionally, as a Bonus Action, you can see through the familiar's eyes and hear what it hears until the start of your next turn, gaining the benefits of any special senses it has. Finally, when you cast a spell with a range of touch, your familiar can deliver the touch. Your familiar must be within 100 feet of you, and it must take a Reaction to deliver the touch when you cast the spell. Combat: the familiar is an ally to you and your allies. It rolls its own Initiative and acts on its own turn. A familiar can't attack, but it can take other actions as normal. Disappearance of the familiar: when the familiar drops to 0 Hit Points, it disappears. It reappears after you cast this spell again. As a Magic action, you can temporarily dismiss the familiar to a pocket dimension. Alternatively, you can dismiss it forever. As a Magic action while it is temporarily dismissed, you can cause it to reappear in an unoccupied space within 30 feet of you. Whenever the familiar drops to 0 Hit Points or disappears into the pocket dimension, it leaves behind in its space anything it was wearing or carrying. One familiar only: you can't have more than one familiar at a time. If you cast this spell while you have a familiar, you instead cause it to adopt a new eligible form.",
+    "summary": "A spirit in an animal's form serves you: it scouts, helps in a fight and delivers your touch spells, but can't attack. Cast again, it changes its form. The casting takes an hour.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). The forms are written by core/tests/data/gen_familiar_forms.py; the rules are in core/src/systems/called/familiar.rs. Its hour passes as a rest's does, by whoever runs the engine, so it isn't cast in a fight. Dropped: its creature type, which stays Beast (nothing but Divine Sense reads it); dismissing it forever; the incense worth 10+ GP, which is not asked for. The bond's Bonus Action, its eyes and ears, is told (action.familiar.see_through).",
+    "base_level": 1,
+    "school": "conjuration",
+    "flags": [
+        "verbal",
+        "somatic",
+        "ritual"
+    ],
+    "casting_time": {
+        "time": "1 hour"
+    },
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.familiar.baboon",
+                "nat20_core::variant.familiar.badger",
+                "nat20_core::variant.familiar.cat",
+                "nat20_core::variant.familiar.crab",
+                "nat20_core::variant.familiar.deer",
+                "nat20_core::variant.familiar.frog",
+                "nat20_core::variant.familiar.giant_fire_beetle",
+                "nat20_core::variant.familiar.goat",
+                "nat20_core::variant.familiar.hyena",
+                "nat20_core::variant.familiar.jackal",
+                "nat20_core::variant.familiar.lizard",
+                "nat20_core::variant.familiar.rat",
+                "nat20_core::variant.familiar.scorpion",
+                "nat20_core::variant.familiar.spider",
+                "nat20_core::variant.familiar.weasel"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

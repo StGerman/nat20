@@ -185,6 +185,12 @@ pub fn all_actions(engine_state: &EngineState, entity: Entity) -> ActionMap {
                         action_context,
                         resource_cost,
                     );
+                    systems::called::familiar::companion_slot(
+                        &engine_state.world,
+                        entity,
+                        action_id,
+                        resource_cost,
+                    );
                 })
         });
 
@@ -252,6 +258,8 @@ pub enum ActionUsabilityCheck {
     Targeting(Vec<TargetingCheck>),
     ActionKnown,
     Variant,
+    /// Whether the terms a creature was called on let it attack
+    CallTerms,
 }
 
 /// Whether the action makes an attack, in any of its variants
@@ -265,6 +273,31 @@ fn is_attack(action: &Action, context: &ActionContext) -> bool {
             .into_iter()
             .flat_map(|variant| action.kind().phases(variant))
             .any(|phase| matches!(phase.condition, ActionCondition::AttackRoll(_)))
+}
+
+/// A spell whose casting takes minutes isn't cast in a fight, nor one that asks for Concentration
+/// by who can't concentrate
+fn spell_usable(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+) -> Result<(), ActionUsabilityError> {
+    let Some(spell) = SpellsRegistry::get(&action_id.into()) else {
+        return Ok(());
+    };
+    if let Some(time) = spell.casting_time()
+        && systems::combat::is_in_combat(engine_state, actor)
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(format!(
+            "it takes {:.0} minutes to cast",
+            time.as_seconds() / 60.0
+        )));
+    }
+    if spell.has_flag(SpellFlag::Concentration) {
+        systems::spells::can_concentrate(&engine_state.world, actor)
+            .map_err(ActionUsabilityError::ConcentrationError)?;
+    }
+    Ok(())
 }
 
 pub fn action_usable(
@@ -350,7 +383,9 @@ pub fn action_usable(
         return Err(ActionUsabilityError::InvalidContext(action_context.clone()));
     }
 
-    if !systems::called::can_attack(&engine_state.world, actor) && is_attack(action, action_context)
+    if !skip_checks.contains(&ActionUsabilityCheck::CallTerms)
+        && !systems::called::can_attack(&engine_state.world, actor)
+        && is_attack(action, action_context)
     {
         return Err(ActionUsabilityError::UsabilityFunctionError(
             "a creature called on these terms can't attack".to_string(),
@@ -359,16 +394,7 @@ pub fn action_usable(
 
     items_usable(engine_state, actor, action, action_context)?;
 
-    if let Some(spell) = SpellsRegistry::get(&action_id.into()) {
-        if spell.has_flag(SpellFlag::Concentration)
-            && let Err(concentration_error) =
-                systems::spells::can_concentrate(&engine_state.world, actor)
-        {
-            return Err(ActionUsabilityError::ConcentrationError(
-                concentration_error,
-            ));
-        }
-    }
+    spell_usable(engine_state, actor, action_id)?;
 
     if let Some(usability_fn) = &action.usability
         && let Some(reason) = usability_fn(engine_state, actor, action_id, action_context)
@@ -739,9 +765,31 @@ pub(crate) fn targets_allowed(
         }
     }
 
-    if let Err(targeting_error) =
+    if let Some(reason) =
+        systems::called::refused_room(engine_state, actor, action_id, variant_id, targets)
+    {
+        return Err(ActionUsabilityError::UsabilityFunctionError(reason));
+    }
+
+    if let Err(mut targeting_error) =
         targeting_context.validate_targets(engine_state, actor, targets, skip_targeting)
     {
+        // A familiar can deliver a touch its caster is too far away for
+        if targeting_error.is_about_place()
+            && systems::called::familiar::reaches_for(
+                engine_state,
+                actor,
+                action_id,
+                context,
+                targets,
+            )
+        {
+            let anywhere = [TargetingCheck::Range, TargetingCheck::LineOfSight];
+            match targeting_context.validate_targets(engine_state, actor, targets, &anywhere) {
+                Ok(()) => return Ok(()),
+                Err(error) => targeting_error = error,
+            }
+        }
         return Err(ActionUsabilityError::TargetingError(targeting_error));
     }
 

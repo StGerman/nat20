@@ -37,7 +37,7 @@ use crate::{
     systems::{
         self,
         actions::{ActionUsabilityCheck, ActionUsabilityError},
-        geometry::{EPSILON, LineOfSightResult, RaycastFilter},
+        geometry::{EPSILON, LineOfSightResult, RaycastFilter, ShapeTransform},
     },
 };
 
@@ -477,6 +477,11 @@ pub(crate) fn to_a_free_spot(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
+/// Whether a creature that is not in the world yet could stand there, filling `shape`
+pub(crate) fn is_free_for(world: &World, shape: &ShapeTransform) -> bool {
+    no_body_in(world, None, &*shape.shape, &shape.transform)
+}
+
 /// Whether `entity`, filling `shape`, would share no space with another creature that is not
 /// dead. Only creatures take up space: an item on the ground doesn't
 pub(crate) fn shares_no_space(
@@ -485,23 +490,26 @@ pub(crate) fn shares_no_space(
     shape: &dyn Shape,
     pose: &Isometry3<f32>,
 ) -> bool {
-    systems::geometry::entities_in_shape(
-        world,
-        shape,
-        pose,
-        &[EntityFilter::Creatures],
-        Some(entity),
-    )
-    .into_iter()
-    .all(|other| {
-        other == entity
-            || systems::swarm::is_swarm(world, other)
-            || systems::engulf::holder(world, other).is_some()
-            || matches!(
-                world.get::<&LifeState>(other).as_deref(),
-                Ok(LifeState::Dead)
-            )
-    })
+    no_body_in(world, Some(entity), shape, pose)
+}
+
+fn no_body_in(
+    world: &World,
+    but: Option<Entity>,
+    shape: &dyn Shape,
+    pose: &Isometry3<f32>,
+) -> bool {
+    systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], but)
+        .into_iter()
+        .all(|other| {
+            Some(other) == but
+                || systems::swarm::is_swarm(world, other)
+                || systems::engulf::holder(world, other).is_some()
+                || matches!(
+                    world.get::<&LifeState>(other).as_deref(),
+                    Ok(LifeState::Dead)
+                )
+        })
 }
 
 /// The furthest point along `path` where `entity` could end its move, if any.

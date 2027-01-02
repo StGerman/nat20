@@ -1,6 +1,6 @@
 {
     "id": "nat20_core::class.druid",
-    "_comment": "SRD 5.2.1 Druid, levels 1 to 4, with the Circle of the Land (Spellcasting, Druidic, Primal Order, Wild Shape, Ability Score Improvement). Not built yet: Wild Companion, replacing a known form on a Long Rest, and every feature from level 5. The spell list holds only the Druid spells core has. The Known Forms choices are written by core/tests/data/gen_wild_shape_forms.py.",
+    "_comment": "SRD 5.2.1 Druid, levels 1 to 4, with the Circle of the Land (Spellcasting, Druidic, Primal Order, Wild Shape, Ability Score Improvement). Not built yet: replacing a known form on a Long Rest, and every feature from level 5. The spell list holds only the Druid spells core has. The Known Forms choices are written by core/tests/data/gen_wild_shape_forms.py.",
     "hit_die": "d8",
     "hp_per_level": 5,
     "default_abilities": {
@@ -508,7 +508,9 @@
     },
     "actions_by_level": {
         "2": [
-            "nat20_core::action.druid.wild_shape"
+            "nat20_core::action.druid.wild_shape",
+            "nat20_core::action.druid.wild_companion",
+            "nat20_core::action.druid.wild_companion_slot"
         ]
     }
 }

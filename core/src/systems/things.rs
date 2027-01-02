@@ -43,7 +43,7 @@ use crate::{
             thing::{Thing, ThingDefinition, ThingHunt, ThingLost},
         },
         faction::Attitude,
-        health::hit_points::HitPoints,
+        health::life_state::LifeState,
         id::{ActionId, EffectId, EntityIdentifier},
         resource::ResourceAmountMap,
         spells::spell::SpellFlag,
@@ -382,10 +382,10 @@ fn go(
 /// Everyone who is not dead, in the same order each time
 fn in_the_world(world: &World) -> Vec<Entity> {
     let mut creatures: Vec<Entity> = world
-        .query::<(Entity, &HitPoints)>()
+        .query::<(Entity, &LifeState)>()
         .iter()
+        .filter(|(_, life_state)| **life_state != LifeState::Dead)
         .map(|(entity, _)| entity)
-        .filter(|entity| systems::health::is_alive(world, *entity))
         .collect();
     creatures.sort_by_key(|entity| EntityIdentifier::from_world(world, *entity).uid());
     creatures
