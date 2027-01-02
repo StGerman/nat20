@@ -122,7 +122,13 @@ pub fn action_is_owed(
 ) -> bool {
     cost.contains_key(&action_resource())
         && !is_attack_of_the_attack_action(context, cost)
-        && (is_owed(world, entity) || has(world, entity, &owed_attack()))
+        && is_promised(world, entity)
+}
+
+/// Whether the Action is taken by an attack still to come: the one a weapon was drawn, stowed or
+/// imbued for
+pub fn is_promised(world: &World, entity: Entity) -> bool {
+    is_owed(world, entity) || has(world, entity, &owed_attack())
 }
 
 /// After a hero's attack of the Attack action: the change owed to it is paid, or it leaves one

@@ -7,9 +7,10 @@ use crate::{
             RollMode,
         },
         damage::AttackSource,
-        id::{ActionId, EffectId, EntityIdentifier},
+        id::{ActionId, EffectId, EntityIdentifier, ResourceId},
         items::equipment::loadout::Loadout,
         modifier::{Modifiable, ModifierKind, ModifierSource},
+        resource::{ResourceAmount, ResourceAmountMap},
         saving_throw::SavingThrowSet,
         skill::{Skill, SkillSet},
         spells::spellbook::Spellbook,
@@ -334,6 +335,55 @@ pub fn check_on(
         result: check_no_event_on(engine_state, entity, dc, action, terms),
         dc: dc.clone(),
     })
+}
+
+/// Why a creature can't spend its action on a check now
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckActionError {
+    /// An action is taken on the creature's own turn
+    NotItsTurn { current_entity: Entity },
+    /// Its action is spent, or a condition takes its actions away
+    NoAction,
+    /// Something else holds the action: what compels the creature, or the attack it drew a
+    /// weapon for
+    Refused(String),
+}
+
+/// `entity`'s check against `dc` on `terms`, made with its action: what the SRD 5.2.1 calls
+/// Influence, Search and Study, which cost an action and ask for an ability check. In a fight
+/// it is the creature's turn and its action that are needed, and the action is spent whatever
+/// the check comes to; out of one there is no turn to count, so nothing is spent. A refusal
+/// rolls and spends nothing.
+pub fn check_as_action(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    dc: &D20CheckDC,
+    terms: CheckTerms,
+) -> Result<Event, CheckActionError> {
+    if let Some(encounter) = engine_state.encounter_for_entity(entity) {
+        let current_entity = encounter.current_entity();
+        if current_entity != entity {
+            return Err(CheckActionError::NotItsTurn { current_entity });
+        }
+        if let Some(reason) = systems::compelled::refuses_check(engine_state, entity) {
+            return Err(CheckActionError::Refused(reason));
+        }
+        if systems::weapon_change::is_promised(&engine_state.world, entity) {
+            return Err(CheckActionError::Refused(
+                "the Action is taken by the attack a weapon was drawn, stowed or imbued for"
+                    .to_string(),
+            ));
+        }
+        let action = ResourceAmountMap::from_iter([(
+            ResourceId::new("nat20_core", "resource.action"),
+            ResourceAmount::Flat(1),
+        )]);
+        systems::resources::can_afford(&engine_state.world, entity, &action)
+            .map_err(|_| CheckActionError::NoAction)?;
+        systems::resources::spend(&mut engine_state.world, entity, &action)
+            .map_err(|_| CheckActionError::NoAction)?;
+    }
+    Ok(check_on(engine_state, entity, dc, None, terms))
 }
 
 pub fn preview_attack_roll(
