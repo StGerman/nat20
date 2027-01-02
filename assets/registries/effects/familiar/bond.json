@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.familiar.bond",
+    "kind": "buff",
+    "description": "A familiar serves you. As a Bonus Action you can see and hear through it, and within 100 feet it can deliver your touch spells with its Reaction.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.familiar.see_through"
+        }
+    ]
+}

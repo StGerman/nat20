@@ -651,6 +651,7 @@ impl EngineState {
     pub fn initiate_action(&mut self, action: &ActionData) -> Result<(), ActionError> {
         systems::resources::spend(&mut self.world, action.actor.id(), &action.resource_cost)
             .map_err(ActionError::Resource)?;
+        systems::called::familiar::deliver(self, action);
 
         systems::spells::break_concentration_if_spell(self, action);
 

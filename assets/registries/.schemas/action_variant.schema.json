@@ -304,6 +304,18 @@
                     ]
                 },
                 {
+                    "description": "Calls a creature to the actor's side when the condition succeeds",
+                    "type": "object",
+                    "properties": {
+                        "summon": {
+                            "$ref": "#/definitions/Summon"
+                        }
+                    },
+                    "required": [
+                        "summon"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "script": {
@@ -581,6 +593,150 @@
                 }
             ]
         },
+        "CallDuration": {
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "until_dismissed",
+                        "until_dawn"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "for": {
+                            "$ref": "#/definitions/TimeDurationDefinition"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "for"
+                    ]
+                },
+                {
+                    "description": "Until its caller finishes a Long Rest",
+                    "type": "string",
+                    "const": "until_long_rest"
+                }
+            ]
+        },
+        "CallTerms": {
+            "description": "What the spell, feature or item that calls a creature says of it",
+            "type": "object",
+            "properties": {
+                "attacks": {
+                    "description": "Whether it can attack at all. A familiar can't",
+                    "type": "boolean",
+                    "default": true
+                },
+                "dismissal": {
+                    "description": "How its caller sends it away. `None`: they can't",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/Dismissal"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {
+                        "cost": {},
+                        "within_feet": null
+                    }
+                },
+                "ends_with_caller": {
+                    "description": "Whether it goes when its caller dies",
+                    "type": "boolean",
+                    "default": false
+                },
+                "familiar": {
+                    "description": "Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which\nanother call gives a new form, and sending it away puts it in its pocket",
+                    "type": "boolean",
+                    "default": false
+                },
+                "idle": {
+                    "description": "What it does on a turn with no order",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/IdleConduct"
+                        }
+                    ],
+                    "default": "guard"
+                },
+                "initiative": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CalledInitiative"
+                        }
+                    ],
+                    "default": "after_caller"
+                },
+                "lasts": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CallDuration"
+                        }
+                    ],
+                    "default": "until_dismissed"
+                },
+                "one_at_a_time": {
+                    "description": "Whether another call of the same kind by the same caller sends it away",
+                    "type": "boolean",
+                    "default": false
+                },
+                "order_cost": {
+                    "description": "What telling it costs the caller in a fight. Empty: nothing",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "default": {},
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?resource[A-Za-z0-9_.]*$": {
+                            "description": "A flat amount (`1`) or a tiered amount `<tier>:<amount>` (e.g. `2:1` for one level-2 spell slot).",
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+:[0-9]+$"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "order_for_one_turn": {
+                    "description": "Whether an order is for its next turn only",
+                    "type": "boolean",
+                    "default": false
+                },
+                "order_within_feet": {
+                    "description": "How far off its caller can tell it what to do, in feet. `None`: at any distance",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float",
+                    "default": null
+                }
+            }
+        },
+        "CalledInitiative": {
+            "description": "When a called creature takes its turn",
+            "oneOf": [
+                {
+                    "description": "\"It shares your Initiative count, but it takes its turn immediately after yours\"",
+                    "type": "string",
+                    "const": "after_caller"
+                },
+                {
+                    "description": "\"It rolls its own Initiative\"",
+                    "type": "string",
+                    "const": "own"
+                }
+            ]
+        },
         "D20CheckKindTag": {
             "description": "Auto-generated discriminant enum variants",
             "oneOf": [
@@ -626,6 +782,42 @@
                     ]
                 }
             ]
+        },
+        "Dismissal": {
+            "description": "What sending a called creature away asks of its caller",
+            "type": "object",
+            "properties": {
+                "cost": {
+                    "description": "In a fight. Empty: nothing",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "default": {},
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?resource[A-Za-z0-9_.]*$": {
+                            "description": "A flat amount (`1`) or a tiered amount `<tier>:<amount>` (e.g. `2:1` for one level-2 spell slot).",
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+:[0-9]+$"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "within_feet": {
+                    "description": "How near the creature has to be, in feet. `None`: at any distance",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float",
+                    "default": null
+                }
+            }
         },
         "DisplacementTemplateDefinition": {
             "oneOf": [
@@ -1115,6 +1307,21 @@
                 "escape_dc"
             ]
         },
+        "IdleConduct": {
+            "description": "What a called creature does on a turn nobody told it anything for",
+            "oneOf": [
+                {
+                    "description": "\"It acts in accordance with its nature\": it fights its caller's enemies as it would its\nown",
+                    "type": "string",
+                    "const": "nature"
+                },
+                {
+                    "description": "It goes to its caller's side and defends itself there: it strikes back at whoever\nattacked it, if they are in reach, and otherwise takes the Dodge action",
+                    "type": "string",
+                    "const": "guard"
+                }
+            ]
+        },
         "LifeStateChange": {
             "description": "A change to a creature's life state that an action makes directly, rather\nthan through damage or healing.",
             "oneOf": [
@@ -1153,6 +1360,11 @@
                     ]
                 }
             }
+        },
+        "MonsterId": {
+            "description": "Registry id `[namespace::]monster.<name>`, e.g. `nat20_core::monster.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?monster[A-Za-z0-9_.]*$"
         },
         "PayloadDeliveryDefinition": {
             "oneOf": [
@@ -1311,6 +1523,56 @@
             "required": [
                 "skill",
                 "dc"
+            ]
+        },
+        "Summon": {
+            "description": "What an action's payload calls: a creature to the side of the action's maker. It appears where\nthe action is aimed, or by its maker when it is aimed at nothing on the map",
+            "type": "object",
+            "properties": {
+                "monster": {
+                    "description": "The stat block it comes by. Left out: the familiar its maker has in its pocket",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/MonsterId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "terms": {
+                    "description": "A familiar out of its pocket keeps the terms it came on",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CallTerms"
+                        }
+                    ],
+                    "default": {
+                        "attacks": true,
+                        "dismissal": {
+                            "cost": {},
+                            "within_feet": null
+                        },
+                        "ends_with_caller": false,
+                        "familiar": false,
+                        "idle": "guard",
+                        "initiative": "after_caller",
+                        "lasts": "until_dismissed",
+                        "one_at_a_time": false,
+                        "order_cost": {},
+                        "order_for_one_turn": false,
+                        "order_within_feet": null
+                    }
+                },
+                "within_feet": {
+                    "description": "How far from its maker it may appear",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "within_feet"
             ]
         },
         "TableRow": {

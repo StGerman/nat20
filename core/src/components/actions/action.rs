@@ -17,6 +17,7 @@ use crate::{
             reaction::{ReactionBody, ReactionResult, ReactionTrigger},
             targeting::{AreaShape, TargetInstance, TargetingContext},
         },
+        called::Summon,
         d20::{D20Check, D20CheckDC, D20CheckOutcome, D20CheckResult},
         damage::{AttackSource, DamageMitigationResult, DamageRoll, DamageRollResult},
         effects::effect::EffectInstanceTemplate,
@@ -649,6 +650,8 @@ pub enum ActionPayloadComponent {
     Make(Made),
     /// Rolls on a table and puts what its row makes in the target's pack
     Table(Arc<RollTable>),
+    /// Calls a creature to the actor's side
+    Summon(Arc<Summon>),
     Script(ScriptId),
 }
 
@@ -941,6 +944,8 @@ pub enum ActionResultComponent {
     Made(Made),
     /// None: the condition failed, so the table was not rolled on
     Table(Option<TableResult>),
+    /// Who came. None: the condition failed, or there was no room
+    Summoned(Option<EntityIdentifier>),
     Script(bool),
 }
 

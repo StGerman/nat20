@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.familiar.pocket",
+    "kind": "buff",
+    "description": "Your familiar waits in a pocket dimension. As a Magic action you can call it back to your side.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.familiar.call_back"
+        }
+    ]
+}

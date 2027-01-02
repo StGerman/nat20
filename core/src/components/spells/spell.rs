@@ -15,6 +15,7 @@ use crate::{
         },
         id::{IdProvider, SpellId},
         resource::ResourceAmountMap,
+        time::TimeDuration,
     },
     registry::serialize::spell::SpellDefinition,
 };
@@ -50,6 +51,7 @@ pub struct Spell {
     base_level: u8,
     school: MagicSchool,
     flags: Vec<SpellFlag>,
+    casting_time: Option<TimeDuration>,
     action: Action,
 }
 
@@ -77,6 +79,7 @@ impl Spell {
             school,
             base_level,
             flags,
+            casting_time: None,
             action: Action {
                 id: action_id,
                 description,
@@ -125,6 +128,17 @@ impl Spell {
 
     pub fn flags(&self) -> &Vec<SpellFlag> {
         &self.flags
+    }
+
+    /// A casting time far longer than a turn, an hour for Find Familiar: such a spell isn't cast
+    /// in a fight. Its time passes as a rest's does, by whoever runs the engine
+    pub fn with_casting_time(mut self, casting_time: Option<TimeDuration>) -> Self {
+        self.casting_time = casting_time;
+        self
+    }
+
+    pub fn casting_time(&self) -> Option<TimeDuration> {
+        self.casting_time
     }
 
     pub fn has_flag(&self, flag: SpellFlag) -> bool {
