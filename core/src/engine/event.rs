@@ -116,6 +116,7 @@ impl Event {
             EventKind::CreatureCalled { entity, .. } => Some(entity.id()),
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
+            EventKind::CreatureSplit { entity, .. } => Some(entity.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
@@ -251,6 +252,13 @@ pub enum EventKind {
         caller: EntityIdentifier,
         source: ModifierSource,
         reason: CalledEnd,
+    },
+    /// The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in
+    /// the world, and the last of it: nobody has defeated it
+    CreatureSplit {
+        entity: EntityIdentifier,
+        /// The one that stands where it stood first
+        into: Vec<EntityIdentifier>,
     },
     /// An immunity kept a condition off a creature that somebody else tried to lay on it: the
     /// creature's own, or one an effect on it gives

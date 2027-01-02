@@ -415,6 +415,12 @@ pub struct EffectDefinition {
     /// is destroyed if the penalty reaches −5"). See [`crate::systems::wear`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub corrosive_form: bool,
+    /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
+    /// dealt damage of one of these types, while it is Large or Medium and has 10 or
+    /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
+    /// "on_damage": ["lightning", "slashing"]}`. See [`crate::systems::split`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub split: Option<crate::systems::split::SplitDefinition>,
     /// Conditions the creature is immune to while the effect lasts, by word as a
     /// stat block lists them (Petrified: "You have Immunity to the Poisoned
     /// condition"): `["poisoned"]`. A condition it already has stays
@@ -480,6 +486,7 @@ impl From<EffectDefinition> for Effect {
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
+        effect.split = definition.split.clone();
         effect.turn_start_aura = definition.turn_start_aura;
         effect.initiative_aura = definition.initiative_aura;
         effect.attack_rider = definition.attack_rider;

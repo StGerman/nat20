@@ -7241,6 +7241,87 @@
             "spell_save_dcs": []
         },
         {
+            "id": "ochre-jelly",
+            "name": "Ochre Jelly",
+            "size": [
+                "large"
+            ],
+            "creature_type": "ooze",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 8,
+            "initiative": -2,
+            "hit_points": 52,
+            "hit_dice": "7d10 + 14",
+            "speed_ft": 20,
+            "other_speeds": {
+                "climb": 20
+            },
+            "abilities": {
+                "strength": 15,
+                "dexterity": 6,
+                "constitution": 14,
+                "intelligence": 2,
+                "wisdom": 6,
+                "charisma": 1
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 8,
+            "senses": {
+                "blindsight": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "acid"
+            ],
+            "damage_immunities": [
+                "lightning",
+                "slashing"
+            ],
+            "condition_immunities": [
+                "charmed",
+                "deafened",
+                "exhaustion",
+                "frightened",
+                "grappled",
+                "prone",
+                "restrained"
+            ],
+            "gear": [],
+            "traits": [
+                "Amorphous",
+                "Spider Climb"
+            ],
+            "actions": [
+                "Pseudopod"
+            ],
+            "bonus_actions": [],
+            "reactions": [
+                "Split"
+            ],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Pseudopod",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "3d6 + 2",
+                            "type": "acid"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "ogre",
             "name": "Ogre",
             "size": [

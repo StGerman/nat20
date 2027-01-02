@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.ochre_jelly_split",
+    "kind": "buff",
+    "description": "When the jelly becomes Bloodied or is dealt Lightning or Slashing damage, while it is Large or Medium and has 10 or more Hit Points, it uses its Reaction to split into two Ochre Jellies one size smaller, each with half its Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Ochre Jelly, Split.",
+    "split": {
+        "into": "nat20_core::monster.ochre_jelly",
+        "on_damage": [
+            "lightning",
+            "slashing"
+        ]
+    }
+}
