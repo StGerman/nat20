@@ -593,6 +593,18 @@ fn carries(scenario: &Scenario, item: &str) -> bool {
     ) > 0
 }
 
+/// The next attack roll lands on a die that `suits`
+fn next_attack(suits: impl Fn(u8) -> bool) {
+    let plain = D20Check::new(SPELL_ATTACK, None);
+    let seed = (0..10_000)
+        .find(|seed| {
+            rng::seed(*seed);
+            suits(plain.roll().selected_roll)
+        })
+        .expect("a seed that rolls it");
+    rng::seed(seed);
+}
+
 #[test]
 fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
     let mut scenario = with_quill();
@@ -602,6 +614,8 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
         .d20_force_outcome(SPELL_ATTACK, D20CheckOutcome::Success);
     act(&mut scenario, "item.hurl_listening_quill", "foe");
     assert_eq!(attacks(&scenario, caster), 0);
+    // Neither the natural 1 that ends the quill nor a critical hit
+    next_attack(|die| (2..20).contains(&die));
     scenario
         .probe("caster")
         .assert_action_unavailable("action.item.hurl_listening_quill")
@@ -615,6 +629,7 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
     );
     scenario.probe("foe").teleport([0.0, 0.0, 15.0]).end_turn();
     scenario.probe("other").end_turn();
+    next_attack(|die| (2..20).contains(&die));
     scenario.probe("caster").end_turn();
     assert_eq!(attacks(&scenario, caster), 2);
     assert!(feet_from(&scenario, "foe") < 0.2);
@@ -625,14 +640,7 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
 fn a_natural_1_takes_the_quills_magic() {
     let mut scenario = with_quill();
     act(&mut scenario, "item.hurl_listening_quill", "foe");
-    let plain = D20Check::new(SPELL_ATTACK, None);
-    let seed = (0..10_000)
-        .find(|seed| {
-            rng::seed(*seed);
-            plain.roll().selected_roll == 1
-        })
-        .expect("a seed that rolls a 1");
-    rng::seed(seed);
+    next_attack(|die| die == 1);
     scenario.probe("caster").end_turn();
     assert!(systems::things::things(&scenario.engine_state.world).is_empty());
     assert_eq!(ends(&scenario).len(), 1);
