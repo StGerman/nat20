@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.psychic_resistance",
+    "kind": "buff",
+    "description": "Resistance to Psychic damage.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), the 'Resistances: Psychic' line of a stat block (Sphinx of Wonder).",
+    "modifiers": [
+        {
+            "resistance": "psychic resistance"
+        }
+    ]
+}

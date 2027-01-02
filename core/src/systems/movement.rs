@@ -92,7 +92,15 @@ impl PathResult {
 /// conditional modifiers (e.g. the Barbarian's Fast Movement) are missed.
 pub fn speed(engine_state: &EngineState, entity: Entity) -> EffectiveSpeed {
     let mut speed = systems::helpers::get_component_clone::<Speed>(&engine_state.world, entity);
-    systems::effects::effects(&engine_state.world, entity).speed(engine_state, entity, &mut speed);
+    let effects = systems::effects::effects(&engine_state.world, entity);
+    let as_a_form = effects
+        .values()
+        .filter_map(|instance| instance.effect().fly_speed_feet)
+        .last();
+    if let Some(feet) = as_a_form {
+        speed = speed.with_fly_speed((feet > 0.0).then(|| Length::new::<foot>(feet)));
+    }
+    effects.speed(engine_state, entity, &mut speed);
     EffectiveSpeed::new(speed)
 }
 

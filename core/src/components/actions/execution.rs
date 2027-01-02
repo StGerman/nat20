@@ -810,8 +810,8 @@ impl StepComponent {
                 true
             }
 
-            ActionPayloadComponent::Effect(effect) => {
-                let effect = resolution.is_success().then(|| effect.clone());
+            ActionPayloadComponent::Effect(_) | ActionPayloadComponent::EffectIfFailedBy { .. } => {
+                let effect = self.payload.effect_laid(resolution).cloned();
                 self.payload_result = Awaitable::Ready(PayloadResult::Effect(effect));
                 true
             }
@@ -1025,7 +1025,11 @@ impl StepComponent {
                 Self::apply_healing(engine_state, target, action, healing_amount)
             }
             PayloadResult::Effect(effect) => {
-                let ActionPayloadComponent::Effect(template) = &self.payload else {
+                let (ActionPayloadComponent::Effect(template)
+                | ActionPayloadComponent::EffectIfFailedBy {
+                    effect: template, ..
+                }) = &self.payload
+                else {
                     unreachable!()
                 };
                 let effect_id = template.effect_id.clone();

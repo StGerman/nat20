@@ -309,9 +309,17 @@ fn every_beast_of_rating_0_is_a_form() {
         .collect();
     assert_eq!(
         special,
-        ["quasit", "skeleton", "venomous_snake"]
-            .map(String::from)
-            .into()
+        [
+            "imp",
+            "pseudodragon",
+            "quasit",
+            "skeleton",
+            "sphinx_of_wonder",
+            "sprite",
+            "venomous_snake"
+        ]
+        .map(String::from)
+        .into()
     );
 }
 
@@ -327,7 +335,18 @@ fn only_the_forms_of_a_familiar_fly() {
         .collect();
     assert_eq!(
         flyers,
-        ["bat", "hawk", "owl", "raven"].map(String::from).into()
+        [
+            "bat",
+            "hawk",
+            "imp",
+            "owl",
+            "pseudodragon",
+            "raven",
+            "sphinx_of_wonder",
+            "sprite"
+        ]
+        .map(String::from)
+        .into()
     );
 }
 

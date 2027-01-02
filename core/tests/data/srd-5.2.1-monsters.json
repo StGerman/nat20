@@ -6376,6 +6376,91 @@
             "spell_save_dcs": []
         },
         {
+            "id": "imp",
+            "name": "Imp",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "fiend",
+            "challenge_rating": "1",
+            "experience": 200,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 21,
+            "hit_dice": "6d4 + 6",
+            "speed_ft": 20,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 17,
+                "constitution": 13,
+                "intelligence": 11,
+                "wisdom": 12,
+                "charisma": 14
+            },
+            "saving_throws": {},
+            "skills": {
+                "deception": 4,
+                "insight": 3,
+                "stealth": 5
+            },
+            "passive_perception": 11,
+            "senses": {
+                "darkvision": 120
+            },
+            "qualified_senses": [
+                "darkvision"
+            ],
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "cold"
+            ],
+            "damage_immunities": [
+                "fire",
+                "poison"
+            ],
+            "condition_immunities": [
+                "poisoned"
+            ],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Sting",
+                "Invisibility",
+                "Shape-Shift"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Sting",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 3",
+                            "type": "piercing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "poison"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "jackal",
             "name": "Jackal",
             "size": [
@@ -8522,6 +8607,90 @@
             "spell_save_dcs": []
         },
         {
+            "id": "pseudodragon",
+            "name": "Pseudodragon",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "dragon",
+            "challenge_rating": "1/4",
+            "experience": 50,
+            "proficiency_bonus": 2,
+            "armor_class": 14,
+            "initiative": 2,
+            "hit_points": 10,
+            "hit_dice": "3d4 + 3",
+            "speed_ft": 15,
+            "other_speeds": {
+                "fly": 60
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 15,
+                "constitution": 13,
+                "intelligence": 10,
+                "wisdom": 12,
+                "charisma": 10
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 5,
+                "stealth": 4
+            },
+            "passive_perception": 15,
+            "senses": {
+                "blindsight": 10,
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Sting"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 2",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Sting",
+                    "ability": "constitution",
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "2d4",
+                            "type": "poison"
+                        }
+                    ],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "quasit",
             "name": "Quasit",
             "size": [
@@ -9646,6 +9815,87 @@
             "spell_save_dcs": []
         },
         {
+            "id": "sphinx-of-wonder",
+            "name": "Sphinx of Wonder",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "celestial",
+            "challenge_rating": "1",
+            "experience": 200,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 24,
+            "hit_dice": "7d4 + 7",
+            "speed_ft": 20,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 17,
+                "constitution": 13,
+                "intelligence": 15,
+                "wisdom": 12,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "arcana": 4,
+                "religion": 4,
+                "stealth": 5
+            },
+            "passive_perception": 11,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "necrotic",
+                "psychic",
+                "radiant"
+            ],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Rend"
+            ],
+            "bonus_actions": [],
+            "reactions": [
+                "Burst of Ingenuity"
+            ],
+            "legendary_actions": [],
+            "uses": {
+                "Burst of Ingenuity": "2/Day"
+            },
+            "attacks": [
+                {
+                    "entry": "Rend",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 3",
+                            "type": "slashing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "radiant"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "spider",
             "name": "Spider",
             "size": [
@@ -9713,6 +9963,92 @@
                 }
             ],
             "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "sprite",
+            "name": "Sprite",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "fey",
+            "challenge_rating": "1/4",
+            "experience": 50,
+            "proficiency_bonus": 2,
+            "armor_class": 15,
+            "initiative": 4,
+            "hit_points": 10,
+            "hit_dice": "4d4",
+            "speed_ft": 10,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 3,
+                "dexterity": 18,
+                "constitution": 10,
+                "intelligence": 14,
+                "wisdom": 13,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 3,
+                "stealth": 8
+            },
+            "passive_perception": 13,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [],
+            "actions": [
+                "Needle Sword",
+                "Enchanting Bow",
+                "Heart Sight",
+                "Invisibility"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Needle Sword",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 4",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Enchanting Bow",
+                    "kind": "ranged",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Heart Sight",
+                    "ability": "charisma",
+                    "dc": 10,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
             "escape_dcs": [],
             "check_dcs": [],
             "spell_save_dcs": []

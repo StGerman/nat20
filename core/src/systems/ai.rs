@@ -102,6 +102,7 @@ pub fn recommeneded_target_attitude(
                     }
                     ActionPayloadComponent::Make(_)
                     | ActionPayloadComponent::Table(_)
+                    | ActionPayloadComponent::EffectIfFailedBy { .. }
                     | ActionPayloadComponent::Summon(_) => {}
                     // What a save guards against is an enemy's (the Rust Monster's
                     // Antennae). TODO: Other scripts can be hostile or friendly

@@ -398,6 +398,10 @@ pub struct EffectDefinition {
     /// ends. See [`crate::components::effects::form`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<crate::components::species::CreatureSize>,
+    /// The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it
+    /// shape-shifts into that flies faster or not at all (the Imp's raven and rat)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fly_speed_feet: Option<f32>,
     /// The categories up, or down when negative, the creature's size is stepped while the
     /// effect lasts, on top of any form's size (Enlarge/Reduce: "The target's size increases
     /// by one category—from Medium to Large, for example"). An action whose effect steps a
@@ -518,6 +522,7 @@ impl From<EffectDefinition> for Effect {
         effect.actions = definition.actions;
         effect.end_conditions = definition.end_conditions;
         effect.size = definition.size;
+        effect.fly_speed_feet = definition.fly_speed_feet;
         effect.size_step = definition.size_step;
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;

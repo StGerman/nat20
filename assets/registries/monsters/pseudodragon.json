@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::monster.pseudodragon",
+    "name": "Pseudodragon",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pseudodragon, a Tiny Dragon. AC 14 is 10 + Dex 2 + 2 (effect.monster.pseudodragon_armor_class). Bite +4 and 1d4 + 2 Piercing from Dexterity (Finesse) and PB +2; Multiattack (two Bites) is effect.extra_attack. Sting is action.monster.pseudodragon_sting. Perception +5 is expertise. Blindsight 10 ft. is out of scope. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "dragon",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 10,
+        "dice": "3d4 + 3"
+    },
+    "speed": "15 feet",
+    "fly_speed": "60 feet",
+    "abilities": {
+        "strength": 6,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 10
+    },
+    "skills": {
+        "perception": "expertise",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.pseudodragon_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.pseudodragon_sting"
+    ],
+    "effects": [
+        "nat20_core::effect.extra_attack",
+        "nat20_core::effect.monster.pseudodragon_armor_class",
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.magic_resistance"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

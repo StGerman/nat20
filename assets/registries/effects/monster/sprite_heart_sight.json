@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.sprite_heart_sight",
+    "kind": "debuff",
+    "description": "The sprite knows the creature's emotions and alignment.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sprite, Heart Sight. What the sprite learns has no rule: whoever tells the story says it.",
+    "stacking_policy": "replace"
+}
