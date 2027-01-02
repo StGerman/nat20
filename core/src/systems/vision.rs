@@ -129,7 +129,17 @@ pub fn light_seen(engine_state: &EngineState, viewer: Entity, target: Entity) ->
 /// Whether `viewer` can see `target`: not Blinded, the target is not in Darkness as
 /// the viewer sees it, and it is not Invisible to the viewer
 pub fn can_see(engine_state: &EngineState, viewer: Entity, target: Entity) -> bool {
-    sees_by_light(engine_state, viewer, target) && !invisible_to(engine_state, viewer, target)
+    sees_by_light(engine_state, viewer, target)
+        && !invisible_to(engine_state, viewer, target)
+        && sees_across_planes(engine_state, viewer, target)
+}
+
+/// Whether the two are on one plane, or `viewer` sees as far into the other as `target` is
+fn sees_across_planes(engine_state: &EngineState, viewer: Entity, target: Entity) -> bool {
+    let world = &engine_state.world;
+    let feet = systems::ethereal::sees_across_feet(world, viewer);
+    !systems::ethereal::apart(world, viewer, target)
+        || feet > 0 && within(engine_state, viewer, target, feet)
 }
 
 /// Whether `viewer` can see `target` by the light alone: not Blinded, and the target

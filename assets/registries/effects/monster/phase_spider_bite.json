@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::effect.monster.phase_spider_bite",
+    "kind": "buff",
+    "description": "A creature the Bite reduces to 0 Hit Points becomes Stable but is Poisoned for 1 hour, and Paralyzed while Poisoned.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Bite: \"If this damage reduces the target to 0 Hit Points, the target becomes Stable, and it has the Poisoned condition for 1 hour. While Poisoned, the target also has the Paralyzed condition.\" No saving throw. The hour is effect.monster.phase_spider_poison's lifetime on the target's clock.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.phase_spider_bite",
+        "at_zero_hit_points": {
+            "stable": true,
+            "effect": "nat20_core::effect.monster.phase_spider_poison",
+            "lifetime": {
+                "turn_boundary": {
+                    "entity": "target",
+                    "boundary": "start",
+                    "duration": {
+                        "time": "1 hour"
+                    }
+                }
+            }
+        }
+    }
+}

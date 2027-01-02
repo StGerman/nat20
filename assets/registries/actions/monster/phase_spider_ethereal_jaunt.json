@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::action.monster.phase_spider_ethereal_jaunt",
+    "description": "The spider teleports from the Material Plane to the Ethereal Plane.",
+    "summary": "The phase spider vanishes to the Ethereal Plane, where nothing here can touch it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Ethereal Jaunt (Bonus Action). Lays effect.monster.ethereal; action.monster.phase_spider_ethereal_return is the way back.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.ethereal",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.ethereal",
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

@@ -128,7 +128,10 @@ pub fn path(
     let actor_half = half_space(engine_state, actor);
     let mut crossed = Vec::new();
     for (entity, life_state) in engine_state.world.query::<(Entity, &LifeState)>().iter() {
-        if entity == actor || *life_state == LifeState::Dead {
+        if entity == actor
+            || *life_state == LifeState::Dead
+            || systems::ethereal::apart(&engine_state.world, actor, entity)
+        {
             continue;
         }
         let Some(position) = systems::geometry::get_foot_position(&engine_state.world, entity)

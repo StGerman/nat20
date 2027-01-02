@@ -480,7 +480,7 @@ fn no_body_in(
     shape: &dyn Shape,
     pose: &Isometry3<f32>,
 ) -> bool {
-    systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], None)
+    systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], but)
         .into_iter()
         .all(|other| {
             Some(other) == but

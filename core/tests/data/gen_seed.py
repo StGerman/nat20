@@ -71,7 +71,6 @@ BOX = [
 # The Basilisk was held here with Petrified until Stas landed it (2026-12-18).
 HELD_BY_DECISION = {
     "Gelatinous Cube": "waits on rules core lacks: Engulf and suffocating",
-    "Phase Spider": "waits on a rule core lacks: the Ethereal Plane",
 }
 
 # Blocks 5e-bits SRD 5.2 doesn't have, cross-checked once by hand against

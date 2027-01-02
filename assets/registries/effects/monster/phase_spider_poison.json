@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.phase_spider_poison",
+    "kind": "debuff",
+    "description": "Poisoned by a Phase Spider's Bite: while Poisoned, the creature is Paralyzed.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Bite: \"it has the Poisoned condition for 1 hour. While Poisoned, the target also has the Paralyzed condition.\" Built as effect.monster.umbral_dagger_poison is, whose comment says what ends with what.",
+    "requires": [
+        "nat20_core::effect.condition.poisoned"
+    ],
+    "children": [
+        "nat20_core::effect.condition.poisoned",
+        "nat20_core::effect.condition.paralyzed"
+    ]
+}

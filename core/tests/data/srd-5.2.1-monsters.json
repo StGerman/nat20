@@ -8065,8 +8065,7 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "waits on a rule core lacks: the Ethereal Plane"
+            "spell_save_dcs": []
         },
         {
             "id": "pirate",

@@ -423,6 +423,7 @@ impl RaycastFilter {
                     .iter()
                     .filter_map(|(entity, kind)| {
                         if filter.matches(world, entity, None)
+                            && !systems::ethereal::is_ethereal(world, entity)
                             && let Some(shape) = get_shape(world, entity)
                         {
                             let toi = shape.cast_ray(ray, max_time_of_impact);
@@ -1116,16 +1117,18 @@ pub fn path(
     path_point_point(world_geometry, get_foot_position(world, entity)?, goal)
 }
 
-/// Where every creature stands that is not dead
+/// Where every creature stands that is not dead and not on the Ethereal Plane
 pub fn creature_shapes(world: &World) -> Vec<ShapeTransform> {
     world
         .query::<(Entity, &LifeState)>()
         .iter()
         .filter(|(_, life_state)| **life_state != LifeState::Dead)
+        .filter(|(entity, _)| !systems::ethereal::is_ethereal(world, *entity))
         .filter_map(|(entity, _)| get_shape(world, entity))
         .collect()
 }
 
+/// What stands in the shape on the plane `actor` is on, the Material Plane with no actor
 pub fn entities_in_shape(
     world: &World,
     shape: &dyn Shape,
@@ -1134,8 +1137,12 @@ pub fn entities_in_shape(
     actor: Option<Entity>,
 ) -> Vec<Entity> {
     let mut entities = vec![];
+    let ethereal = actor.is_some_and(|actor| systems::ethereal::is_ethereal(world, actor));
 
     for (entity, _) in world.query::<(Entity, &Pose)>().iter() {
+        if systems::ethereal::is_ethereal(world, entity) != ethereal {
+            continue;
+        }
         if let Some(entity_shape) = get_shape(world, entity) {
             let intersects = parry3d::query::intersection_test(
                 shape_pose,

@@ -117,6 +117,16 @@ fn vile_appearance_skips_a_creature_beyond_30_feet() {
 }
 
 #[test]
+fn vile_appearance_does_not_reach_the_ethereal_plane() {
+    let mut scenario = block_and_fighter("sea_hag", 25.0, 500);
+    scenario
+        .probe("fighter")
+        .apply_effect("effect.monster.ethereal");
+    start_turn(&mut scenario, "fighter", D20CheckOutcome::Failure);
+    assert!(!has(&mut scenario, "fighter", FRIGHTENED));
+}
+
+#[test]
 fn vile_appearance_skips_a_creature_that_is_neither_beast_nor_humanoid() {
     let mut scenario = block_and_fighter("sea_hag", 35.0, 500);
     // An Ogre is a Giant

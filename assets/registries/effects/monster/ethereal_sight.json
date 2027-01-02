@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.ethereal_sight",
+    "kind": "buff",
+    "description": "The creature sees 60 feet into the Ethereal Plane while on the Material Plane, and vice versa.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Ethereal Sight.",
+    "sees_ethereal_feet": 60
+}
