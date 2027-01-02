@@ -69,6 +69,7 @@ pub mod things;
 pub mod time;
 pub mod tools;
 pub mod turn_undead;
+pub mod unarmed;
 pub mod unconscious;
 pub mod vision;
 pub mod warding_bond;

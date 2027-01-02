@@ -93,7 +93,7 @@ pub fn recommeneded_target_attitude(
                     ActionPayloadComponent::Reaction(_) => {
                         // TODO: Reactions can be hostile or friendly
                     }
-                    ActionPayloadComponent::Displacement(_) => todo!(),
+                    ActionPayloadComponent::Displacement(_) => return Attitude::Hostile,
                     ActionPayloadComponent::LifeState(_) => return Attitude::Friendly,
                     ActionPayloadComponent::EndCondition(_) => return Attitude::Friendly,
                     // The target laid the condition on the actor (its grappler)

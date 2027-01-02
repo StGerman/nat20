@@ -761,6 +761,10 @@ impl ActionProvider for Loadout {
                             &action.resource_cost,
                         );
                     }
+                } else if systems::unarmed::is_option(action_id)
+                    && !systems::unarmed::offered(world, entity, self, action_id)
+                {
+                    continue;
                 } else if self.is_valid_context(context) {
                     self.add_attack(action, action_id, context, &mut action_map);
                 }
@@ -1032,11 +1036,12 @@ mod tests {
             println!("{:?}", action);
         }
 
-        // Every attack but Push's, which needs a creature that masters a Push weapon
+        // Every attack but Push's, which needs a creature that masters a Push weapon, and a
+        // hero's Grapple and Shove
         let expected: Vec<&ActionId> = registry::rules()
             .loadout_attack_actions
             .iter()
-            .filter(|id| !systems::mastery::is_push_attack(id))
+            .filter(|id| !systems::mastery::is_push_attack(id) && !systems::unarmed::is_option(id))
             .collect();
         assert_eq!(actions.len(), expected.len());
         for action_id in expected {

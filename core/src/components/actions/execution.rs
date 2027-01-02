@@ -559,7 +559,14 @@ impl StepState {
             }
 
             ActionCondition::SavingThrow(saving_throw) => {
-                let saving_throw_dc = saving_throw(&engine_state.world, actor, &action.context);
+                let mut saving_throw_dc = saving_throw(&engine_state.world, actor, &action.context);
+                if systems::unarmed::is_option(&action.action_id) {
+                    saving_throw_dc = systems::unarmed::with_targets_choice(
+                        &engine_state.world,
+                        self.target,
+                        saving_throw_dc,
+                    );
+                }
 
                 debug!(
                     "Performing saving throw for action instance {:?} with DC {:?}...",
@@ -811,7 +818,11 @@ impl StepComponent {
             }
 
             ActionPayloadComponent::Effect(effect) => {
-                let effect = resolution.is_success().then(|| effect.clone());
+                let effect = resolution.is_success().then(|| {
+                    let mut effect = effect.clone();
+                    systems::unarmed::state_escape_dc(&mut effect, &resolution);
+                    effect
+                });
                 self.payload_result = Awaitable::Ready(PayloadResult::Effect(effect));
                 true
             }

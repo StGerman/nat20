@@ -17,7 +17,9 @@ use crate::components::id::EffectId;
 /// The facts of one grapple, carried by the Grappled effect instance it lays.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct GrappleTemplate {
-    /// The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw
+    /// The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw. Left out, it is the
+    /// DC of the save the grapple was laid by (a hero's Grapple)
+    #[serde(default)]
     pub escape_dc: u8,
     /// The grapple's range in feet: it ends once the grappler and the held
     /// creature are farther apart than this. 5 unless the block states a reach

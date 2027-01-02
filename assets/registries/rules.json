@@ -25,6 +25,8 @@
         "nat20_core::action.ranged_attack",
         "nat20_core::action.thrown_attack",
         "nat20_core::action.unarmed_attack",
+        "nat20_core::action.grapple",
+        "nat20_core::action.shove",
         "nat20_core::action.opportunity_attack"
     ],
     "default_character_faction": "nat20_core::faction.players",

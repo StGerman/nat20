@@ -66,7 +66,7 @@ pub fn active(world: &World, entity: Entity) -> bool {
 
 /// Whether an attack is an Unarmed Strike or made with a Monk weapon, thrown or not, and gains
 /// the benefits
-fn benefits(world: &World, entity: Entity, context: &ActionContext) -> bool {
+pub(crate) fn benefits(world: &World, entity: Entity, context: &ActionContext) -> bool {
     let Some(attack) = &context.attack else {
         return false;
     };
