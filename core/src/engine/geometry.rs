@@ -431,6 +431,9 @@ impl WorldPath {
             let segment_length = segment_vector.magnitude();
 
             if accumulated_length + segment_length >= distance {
+                if segment_length == 0.0 {
+                    return Some(segment_start);
+                }
                 let remaining_length = distance - accumulated_length;
                 let t = remaining_length / segment_length;
                 return Some(segment_start + segment_vector * t);

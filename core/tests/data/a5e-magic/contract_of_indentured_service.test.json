@@ -6,7 +6,7 @@
         "You can't do so again until you finish a long rest": "charges: max 1, regained at dawn"
     },
     "dropped": {
-        "you can use an action to tear up the contract and release the undead spirit": "not offered yet: its only result is a specter that fights for you (Summons)",
+        "you can use an action to tear up the contract and release the undead spirit": "not offered yet: its only result is a specter that fights for you (Wings: it flies and passes through walls)",
         "The spirit appears as a friendly specter you can telepathically command (as a bonus action) for as long as you maintain concentration": "as above"
     }
 }

@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.item.ask_perdita_to_poison_food",
+    "description": "You direct the vision to poison up to a pound of food within 5 feet. A creature that consumes it must succeed on a DC 13 Constitution saving throw or be Poisoned for 10 minutes.",
+    "summary": "The vision spoils up to a pound of food beside you: whoever eats it may be sick for ten minutes.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Narrated: core has no food on a table, so who eats it, and the save, are the Narrator's to call for.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

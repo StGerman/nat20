@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. Wondrous item, uncommon. It works while carried. Its 1d10 seeds are 5 charges here, the die's middle: a roll when found would need item instances (v2, decision 0154). The pouch is spent with the last seed. A5E's d100 for an awakened shrub or tree waits on Summons and is the Narrator's until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. Wondrous item, uncommon. It works while carried. Its 1d10 seeds are 5 charges here, the die's middle: a roll when found would need item instances (v2, decision 0154). The pouch is spent with the last seed. Now and then an awakened shrub or tree grows instead.",
     "item": {
         "id": "nat20_core::item.seeds_of_necessity",
         "name": "Seeds of Necessity",

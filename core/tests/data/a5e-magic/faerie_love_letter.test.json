@@ -1,0 +1,16 @@
+{
+    "source": "Faerie Love Letter",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; a secret worth at least 150 gp)": "nat20_core::item.faerie_love_letter: kind `carried`, rarity, attunement and value",
+        "While attuned to the letter you can whisper the command word to cast either druidcraft or mending. You can't do so again until you finish a long rest": "the letter's `spells`, 1 charge, regained at dawn",
+        "you can use an action to summon a Tiny faerie (AC 15, HP 1, Speed fly 30 ft., spell save DC 12)": "nat20_core::monster.faerie, called by the three actions of the letter",
+        "The faerie is charmed by you and acts immediately, casting one of the following spells as directed: faerie fire, healing word, or hideous laughter": "nat20_core::action.item.ask_faerie_for_fire, nat20_core::action.item.ask_faerie_for_healing and nat20_core::action.item.ask_faerie_for_laughter: the call and the spell in one Action",
+        "after which it acts to preserve its own life and will only take the Dodge or Hide actions": "`idle: guard`, `attacks: false` and orders at no distance: it Dodges",
+        "If the faerie dies in your service the letter loses its power ... Otherwise the faerie disappears after 1 minute, taking its love letter with it": "`destroys_item` with the call, `lasts` 1 minute"
+    },
+    "dropped": {
+        "but you retain the proof of misconduct": "the Narrator's",
+        "Hide": "not in core: it has no hiding",
+        "Faerie Fire and Hideous Laughter end with the faerie's Concentration": "not in core: an item's effect has no Concentration, so they last their time if the faerie falls"
+    }
+}

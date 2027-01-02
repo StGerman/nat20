@@ -9,6 +9,12 @@
 //! effect that holds it is a save against sleep ([`SaveAgainst::Sleep`]): an
 //! Elf's Trance reads it, and a creature immune to Exhaustion succeeds on it
 //! without a roll ([`apply_to_check`]).
+//!
+//! A magical stupor is no sleep, but it ends the same way (SRD 5.2.1, Hypnotic
+//! Pattern: "The spell ends for an affected creature if it takes any damage or if
+//! someone else uses an action to shake the creature out of its stupor"): each of
+//! its effects holds `effect.spell.stupor`, which [`wake`] and
+//! `action.shake_out_of_stupor` end.
 
 use hecs::Entity;
 
@@ -29,11 +35,17 @@ pub fn asleep() -> EffectId {
     EffectId::new("nat20_core", "effect.spell.asleep")
 }
 
-/// Damage ends a magical sleep on the creature that takes it.
+/// The mark of a magical stupor, a child of each of its effects
+pub fn stupor() -> EffectId {
+    EffectId::new("nat20_core", "effect.spell.stupor")
+}
+
+/// Damage ends a magical sleep, or a stupor, on the creature that takes it.
 pub fn wake(engine_state: &mut EngineState, entity: Entity) {
-    let asleep = asleep();
-    if systems::effects::has_effect(engine_state, entity, &asleep) {
-        systems::effects::end_condition(engine_state, entity, &asleep);
+    for mark in [asleep(), stupor()] {
+        if systems::effects::has_effect(engine_state, entity, &mark) {
+            systems::effects::end_condition(engine_state, entity, &mark);
+        }
     }
 }
 

@@ -1,0 +1,23 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Death's Essence Pendant. Wondrous item, uncommon. It works while carried, which stands for worn: core has no neck slot that leaves room for an amulet. Three summonings a day are a use of resource.item.deaths_essence_pendant each, back on a Long Rest (a day, as the Lucky Halfling Foot's), besides the charge.",
+    "item": {
+        "id": "nat20_core::item.deaths_essence_pendant",
+        "name": "Death's Essence Pendant",
+        "description": "A small black pendant that smells faintly of earth. Spend a charge, and weak undead nearby lose interest in you and your friends; or a skeleton or a zombie climbs up to follow you until dawn.",
+        "weight": "1 oz",
+        "value": "500 GP",
+        "rarity": "uncommon",
+        "charges": {
+            "max": 5,
+            "regain_at_dawn": "1d4"
+        }
+    },
+    "kind": "carried",
+    "effects": [
+        "nat20_core::effect.item.deaths_essence_pendant"
+    ],
+    "actions": [
+        "nat20_core::action.item.calm_undead_with_pendant",
+        "nat20_core::action.item.raise_undead_with_pendant"
+    ]
+}

@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::action.item.invoke_aerodite_the_autumn_queens_true_name",
+    "description": "As a Bonus Action, you invoke the name on this parchment to summon a vision of a powerful archfey beside you for 1 minute. It can't be summoned again until the next dawn.",
+    "summary": "Say the name on the parchment: for a minute a vision of an archfey stands beside you and does small things you ask.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name. ",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.aerodite_the_autumn_queens_true_name_vision",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.aerodite_the_autumn_queens_true_name"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "item_charges": 1,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

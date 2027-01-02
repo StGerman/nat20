@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.item.dreaming_entranced",
+    "kind": "debuff",
+    "description": "Entranced by a vision of the Dreaming: you are Charmed and Incapacitated, and your Speed is 0. It ends if you take any damage, or if somebody uses an action to shake you out of it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "speed": "x0"
+        }
+    ],
+    "children": [
+        "nat20_core::effect.condition.charmed",
+        "nat20_core::effect.condition.incapacitated",
+        "nat20_core::effect.spell.stupor"
+    ],
+    "requires": [
+        "nat20_core::effect.condition.charmed"
+    ]
+}

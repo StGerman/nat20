@@ -14,6 +14,7 @@
         "nat20_core::action.pull_out_of_cube",
         "nat20_core::action.pull_out_of_water_elemental",
         "nat20_core::action.shake_awake",
+        "nat20_core::action.shake_out_of_stupor",
         "nat20_core::action.stanch_infernal_wound",
         "nat20_core::action.untie"
     ],

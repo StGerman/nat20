@@ -1051,6 +1051,10 @@
                     ],
                     "format": "float",
                     "default": null
+                },
+                "turns_hostile": {
+                    "description": "Whether it stays when its time is up, and turns on everybody (\"At the end of this\nduration, the zombie becomes hostile to all living creatures\")",
+                    "type": "boolean"
                 }
             }
         },
@@ -1617,6 +1621,18 @@
                     },
                     "required": [
                         "sizes"
+                    ]
+                },
+                {
+                    "description": "A creature whose stat block has this Challenge Rating or a lower one",
+                    "type": "object",
+                    "properties": {
+                        "challenge_rating_at_most": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "challenge_rating_at_most"
                     ]
                 },
                 {
@@ -2463,9 +2479,13 @@
             "pattern": "^([A-Za-z0-9_]+::)?subclass[A-Za-z0-9_.]*$"
         },
         "Summon": {
-            "description": "What an action's payload calls: a creature to the side of the action's maker. It appears where\nthe action is aimed, or by its maker when it is aimed at nothing on the map",
+            "description": "What an action's payload calls: a creature to the side of the action's maker. It appears where\nthe action is aimed, by the corpse the action is aimed at, or else by its maker",
             "type": "object",
             "properties": {
+                "hostile": {
+                    "description": "It comes against its maker and answers to nobody: of the side its stat block says, with\nan Initiative of its own (the A5E Seeds of Necessity's \"hostile awakened tree\")",
+                    "type": "boolean"
+                },
                 "monster": {
                     "description": "The stat block it comes by. Left out: the familiar its maker has in its pocket",
                     "anyOf": [

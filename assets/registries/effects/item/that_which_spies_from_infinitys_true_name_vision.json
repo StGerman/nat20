@@ -1,0 +1,21 @@
+{
+    "id": "nat20_core::effect.item.that_which_spies_from_infinitys_true_name_vision",
+    "kind": "buff",
+    "description": "A vision of something vast and tentacled stands beside you and does small things at your word, until the minute is up or you give up your claim on its name.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: That Which Spies From Infinity's True Name. It lasts on the parchment's reader; what it does is an Action each.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.ask_holtrathamogg_for_darkness"
+        },
+        {
+            "id": "nat20_core::action.item.ask_holtrathamogg_to_translate"
+        },
+        {
+            "id": "nat20_core::action.item.ask_holtrathamogg_for_madness"
+        },
+        {
+            "id": "nat20_core::action.item.revoke_claim_on_holtrathamogg"
+        }
+    ]
+}

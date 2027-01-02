@@ -1,0 +1,99 @@
+{
+    "id": "nat20_core::action.item.ask_faerie_for_fire",
+    "description": "You call the faerie, and it casts Faerie Fire at once: each creature in a 20-foot Cube within 60 feet makes a DC 12 Dexterity saving throw or is outlined in light for 1 minute. Attack rolls against it have Advantage, and it can't benefit from being Invisible. The faerie stays for a minute and only Dodges.",
+    "summary": "Call in the favour: a tiny faerie outlines everybody in a 20-foot cube with light for a minute, unless they dodge. The letter is spent.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Faerie Love Letter. The faerie (monster.faerie) comes to its caller's side and casts at once: the spell is made here with its save DC of 12, and with no Concentration of the caller's. Then it Dodges, obeys no order, and is gone in a minute.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "summon": {
+                                    "monster": "nat20_core::monster.faerie",
+                                    "within_feet": 5,
+                                    "terms": {
+                                        "initiative": "after_caller",
+                                        "lasts": {
+                                            "for": {
+                                                "time": "1 min"
+                                            }
+                                        },
+                                        "idle": "guard",
+                                        "order_within_feet": 0.0,
+                                        "attacks": false,
+                                        "dismissal": null
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "condition": {
+                        "saving_throw": "12;dexterity"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.faerie_fire",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.faerie_love_letter"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "cube": {
+                        "side": "20 feet"
+                    }
+                },
+                "fixed_on_actor": false
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "destroys_item": true,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

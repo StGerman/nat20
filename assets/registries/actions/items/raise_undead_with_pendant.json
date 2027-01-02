@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::action.item.raise_undead_with_pendant",
+    "description": "You expend a charge to summon a Skeleton or a Zombie, which follows you and is hostile to creatures that are hostile to you. You may decide what it does on its next turn, or issue a general command, such as guarding an area, which it follows until its task is complete. If not given a command, it only defends itself. It turns to dust at dawn.",
+    "summary": "A skeleton or a zombie comes up beside you and does as you say until dawn. Left alone, it only defends itself.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Death's Essence Pendant. \"Three times each day\" is three uses until a Long Rest.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.deaths_essence_pendant.skeleton",
+                "nat20_core::variant.deaths_essence_pendant.zombie"
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.deaths_essence_pendant"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.item.deaths_essence_pendant": 1
+    },
+    "targeting": "self",
+    "item_charges": 1,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

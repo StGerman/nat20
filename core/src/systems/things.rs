@@ -333,6 +333,10 @@ fn go(
     if sent_at.is_some_and(|entity| reaches(entity, &from, way.within)) {
         return Arrival::There;
     }
+    // One that never leaves its place (the A5E tentacle of That Which Spies From Infinity)
+    if way.feet == Some(0) {
+        return Arrival::Short;
+    }
     let Some(mut path) = systems::geometry::path_point_point(&engine_state.geometry, from, goal)
     else {
         return Arrival::Short;

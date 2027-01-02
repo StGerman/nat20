@@ -328,7 +328,7 @@ fn every_beast_of_rating_0_is_a_form() {
 /// Only the blocks that lose little by standing on the ground have a Fly Speed: the other monsters
 /// that fly wait for flying itself
 #[test]
-fn only_the_forms_of_a_familiar_and_the_air_elemental_fly() {
+fn only_those_that_lose_little_on_the_ground_fly() {
     let flyers: BTreeSet<String> = MonstersRegistry::keys()
         .filter(|id| MonstersRegistry::get(id).unwrap().fly_speed.is_some())
         .map(|id| id.id().trim_start_matches("monster.").to_string())
@@ -338,6 +338,7 @@ fn only_the_forms_of_a_familiar_and_the_air_elemental_fly() {
         [
             "air_elemental",
             "bat",
+            "faerie",
             "hawk",
             "imp",
             "owl",

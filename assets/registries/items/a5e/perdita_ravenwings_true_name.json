@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Wondrous item, common (requires attunement). It works while carried. \"Once a vision is summoned in this way, it cannot be summoned again for the next 24 hours\" is one charge, back at dawn. The vision is an effect on its summoner (effect.item.perdita_ravenwings_true_name_vision), which offers what it can be told; it is no creature: A5E gives it no numbers. Revoking the claim destroys the parchment (`destroys_item`).",
+    "item": {
+        "id": "nat20_core::item.perdita_ravenwings_true_name",
+        "name": "Perdita Ravenwing's True Name",
+        "description": "A slip of parchment cured somewhere bleak, with a hag's name on it. Say it, and a vision of her stands beside you for a minute, ready for noises, voices and spoiled food. Give up your claim on her, and she will curse somebody for you.",
+        "weight": "0 lb",
+        "value": "90 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.invoke_perdita_ravenwings_true_name"
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "id": "nat20_core::effect.item.perdita_curse_charisma",
+    "kind": "debuff",
+    "description": "Cursed by a hag: you have Disadvantage on Charisma checks and saving throws.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "deception disadvantage"
+        },
+        {
+            "skill": "intimidation disadvantage"
+        },
+        {
+            "skill": "performance disadvantage"
+        },
+        {
+            "skill": "persuasion disadvantage"
+        },
+        {
+            "saving_throw": "charisma disadvantage"
+        }
+    ]
+}

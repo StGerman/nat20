@@ -1,0 +1,16 @@
+{
+    "source": "Aerodite the Autumn Queen's True Name",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 120 gp)": "nat20_core::item.aerodite_the_autumn_queens_true_name: kind `carried`, rarity, attunement and value",
+        "you can use a bonus action to invoke the name on this parchment to summon a vision of a powerful archfey beside you for 1 minute": "nat20_core::action.item.invoke_aerodite_the_autumn_queens_true_name: the Bonus Action, nat20_core::effect.item.aerodite_the_autumn_queens_true_name_vision for 1 minute",
+        "Once a vision is summoned in this way, it cannot be summoned again for the next 24 hours": "charges: max 1, regained at dawn",
+        "Perform minor acts of nature magic (as druidcraft)": "nat20_core::action.item.ask_aerodite_for_nature, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Whisper charming words to a target creature within 5 feet ... DC 13 Charisma saving throw ... charmed by the vision until the end of their next turn": "nat20_core::action.item.ask_aerodite_to_charm: the charm is the summoner's",
+        "as an action while the vision is summoned you can agree to revoke your claim ... the parchment disappears": "nat20_core::action.item.revoke_claim_on_aerodite: offered while the vision is there; `destroys_item`",
+        "for the next minute the figment transforms into an alluring vision of the Dreaming at a point you choose within 60 feet (as hypnotic pattern, save DC 13)": "nat20_core::effect.item.dreaming_entranced in a 30-foot Cube, ended by damage or nat20_core::action.shake_out_of_stupor"
+    },
+    "dropped": {
+        "Bestow a magical fly speed of 10 feet on a creature within 5 feet for as long as the vision remains": "not in core yet: flight comes with Wings",
+        "Airy acts catty and dismissive but mellows with flattery": "the Narrator's"
+    }
+}

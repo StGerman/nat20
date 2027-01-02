@@ -26,6 +26,7 @@ use crate::{
         faction::Attitude,
         health::life_state::LifeState,
         id::EffectId,
+        level::ChallengeRating,
         species::{CreatureSize, CreatureType},
     },
     registry::serialize::{
@@ -403,6 +404,11 @@ pub enum EntityFilterDefinition {
         #[serde(default)]
         invert: bool,
     },
+    /// A creature whose stat block has this Challenge Rating or a lower one
+    ChallengeRating {
+        #[schemars(with = "String")]
+        challenge_rating_at_most: ChallengeRating,
+    },
     Attitude {
         attitudes: HashSet<Attitude>,
         #[serde(default)]
@@ -498,6 +504,10 @@ impl EntityFilterDefinition {
                     EntityFilter::Sizes(sizes.clone())
                 }
             }
+
+            EntityFilterDefinition::ChallengeRating {
+                challenge_rating_at_most,
+            } => EntityFilter::ChallengeRatingAtMost(challenge_rating_at_most.clone()),
 
             EntityFilterDefinition::Attitude { attitudes, invert } => {
                 if *invert {

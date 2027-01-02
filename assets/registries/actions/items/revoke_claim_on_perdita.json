@@ -1,0 +1,55 @@
+{
+    "id": "nat20_core::action.item.revoke_claim_on_perdita",
+    "description": "You revoke your claim on the hag. The vision curses a creature of your choice within 30 feet, which makes a DC 13 Wisdom saving throw. On a failure it is cursed for 1 minute in the way you choose. Then the vision disappears and the parchment crumbles to dust.",
+    "summary": "Give up the name for good: the hag lays a curse of your choice on a creature within 30 feet for a minute. The parchment is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. \"As the bestow curse spell, save DC 13\": a level 3 spell core does not have, by its SRD 5.2.1 text and its four kinds of curse, the first with a choice of ability. The A5E gives the minute, with no Concentration.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.perdita_curse.strength",
+                "nat20_core::variant.perdita_curse.dexterity",
+                "nat20_core::variant.perdita_curse.constitution",
+                "nat20_core::variant.perdita_curse.intelligence",
+                "nat20_core::variant.perdita_curse.wisdom",
+                "nat20_core::variant.perdita_curse.charisma",
+                "nat20_core::variant.perdita_curse.attacks",
+                "nat20_core::variant.perdita_curse.dodge",
+                "nat20_core::variant.perdita_curse.wounds"
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.perdita_ravenwings_true_name"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "destroys_item": true,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

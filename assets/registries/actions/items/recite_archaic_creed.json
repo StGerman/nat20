@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::action.item.recite_archaic_creed",
+    "description": "By reciting the creed aloud for 1 minute, you cast Find Familiar, except your familiar takes the form of either an Imp or a Quasit. The creed is irrevocably absorbed into the familiar's body.",
+    "summary": "Recite the creed aloud for a minute: an imp or a quasit comes to serve you as a familiar. The creed is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Archaic Creed. The minute passes out of a fight. The two forms are Pact of the Chain's (core/src/systems/called/familiar.rs).",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.familiar.imp",
+                "nat20_core::variant.familiar.quasit"
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.archaic_creed"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "destroys_item": true,
+    "usability": {
+        "script": "nat20_core::script.action.item.recite_archaic_creed"
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

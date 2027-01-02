@@ -373,6 +373,18 @@
                     ]
                 },
                 {
+                    "description": "A creature whose stat block has this Challenge Rating or a lower one",
+                    "type": "object",
+                    "properties": {
+                        "challenge_rating_at_most": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "challenge_rating_at_most"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "attitudes": {

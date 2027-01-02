@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.tentacle_slowed",
+    "kind": "debuff",
+    "description": "Chilled by an eldritch tentacle: your Speed is reduced by 10 feet.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: That Which Spies From Infinity's True Name.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "speed": "-10 ft"
+        }
+    ]
+}

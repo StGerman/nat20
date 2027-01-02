@@ -1076,6 +1076,7 @@ impl UserData for EngineState {
         hand_methods(methods);
         channel_divinity_methods(methods);
         effect_methods(methods);
+        smite_methods(methods);
         harm_methods(methods);
         wear_methods(methods);
         scratchpad_methods(methods);
@@ -1632,8 +1633,8 @@ fn wear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     });
 }
 
-/// Damage, healing and saving throws
-fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+/// What the reactions of the smite spells leave on their target
+fn smite_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     // What a smite spell's reaction leaves on the creature the caster has hit
     methods.add_method_mut(
         "searing_smite",
@@ -1657,6 +1658,10 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
             Ok(())
         },
     );
+}
+
+/// Damage, healing and saving throws
+fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     methods.add_method_mut(
         "heat_metal",
         |_, this, (cast, target): (ActionData, ScriptEntity)| {
@@ -1690,6 +1695,15 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
                 damage_type,
                 &parse_source(&source)?,
             );
+            Ok(())
+        },
+    );
+
+    // Hit Points spent, not damage: nothing resists it (the A5E Unliving Rune on a corpse)
+    methods.add_method_mut(
+        "lose_hit_points",
+        |_, this, (target, amount): (ScriptEntity, u32)| {
+            systems::health::lose_hit_points(this, target.into(), amount);
             Ok(())
         },
     );

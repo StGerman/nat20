@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.shake_out_of_stupor",
+    "description": "Shake a creature within 5 feet of you out of a magical stupor, such as Hypnotic Pattern's.",
+    "summary": "Shake a creature beside you out of the trance that holds it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hypnotic Pattern: \"The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor.\" Every creature has it (rules.json default_actions); only a creature in a stupor (effect.spell.stupor) is a target.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.stupor"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.spell.stupor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

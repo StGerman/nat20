@@ -1,0 +1,16 @@
+{
+    "source": "Death's Essence Pendant",
+    "carried": {
+        "Wondrous item, uncommon (cost 500 gp)": "nat20_core::item.deaths_essence_pendant: kind `carried`, rarity and value",
+        "This small black pendant has 5 charges and regains 1d4 charges each day at dawn": "charges: max 5, 1d4 regained at dawn",
+        "You can use an action and expend a charge to make undead of CR 1 or lower indifferent to you and creatures you choose within 30 feet of you ... for up to 1 hour, or until you threaten or harm them": "nat20_core::action.item.calm_undead_with_pendant: each such Undead within 30 feet that is not a friend has Calm Emotions' indifference (`challenge_rating_at_most`), which harm ends",
+        "Three times each day you can use a bonus action and expend a charge to summon a skeleton or zombie": "nat20_core::action.item.raise_undead_with_pendant: the Bonus Action, 1 charge and 1 of 3 uses of nat20_core::resource.item.deaths_essence_pendant, back on a Long Rest",
+        "Your summoned creature follows you and is hostile to creatures that are hostile to you": "a called creature, of its caller's side",
+        "You may decide the action the undead takes and where it moves during its next turn, or you can issue a general command ... The undead continues to follow a command until its task is complete": "orders for free, which stand",
+        "If not given a command, the undead only defends itself": "`idle: guard`",
+        "Undead created by the pendant turn into dust at dawn": "`lasts: until_dawn`"
+    },
+    "dropped": {
+        "until you threaten ... them": "the Narrator's: core has no threats, only harm"
+    }
+}

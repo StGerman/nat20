@@ -1,0 +1,35 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Faerie Love Letter. Wondrous item, uncommon (requires attunement; a secret worth at least 150 gp). It works while carried. Druidcraft or Mending is one charge, back at dawn. Calling the faerie spends the letter (`destroys_item`): it leaves with the faerie, and if the faerie dies its power is gone. The proof that is left then is the Narrator's.",
+    "item": {
+        "id": "nat20_core::item.faerie_love_letter",
+        "name": "Faerie Love Letter",
+        "description": "A miniature private letter that smells of flowers, and proof of a scandal between two noble fey. Whisper its word for a little magic; or call the faerie who would rather you kept quiet, and it will do you one favour.",
+        "weight": "0 lb",
+        "value": "150 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        },
+        "spells": [
+            {
+                "spell": "nat20_core::spell.druidcraft",
+                "level": 0,
+                "charges": 1
+            },
+            {
+                "spell": "nat20_core::spell.mending",
+                "level": 0,
+                "charges": 1
+            }
+        ]
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.ask_faerie_for_fire",
+        "nat20_core::action.item.ask_faerie_for_healing",
+        "nat20_core::action.item.ask_faerie_for_laughter"
+    ]
+}

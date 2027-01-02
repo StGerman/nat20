@@ -1,0 +1,28 @@
+{
+    "id": "nat20_core::effect.item.culdarath_fireball",
+    "kind": "buff",
+    "description": "A ball of fire burns at your word and burns whoever ends their turn within 5 feet of it. As a Bonus Action you can roll it up to 30 feet.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Culdarath the Ninth Ring's True Name.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.roll_culdarath"
+        }
+    ],
+    "thing": {
+        "diameter_feet": 5,
+        "moved_by": {
+            "action": "nat20_core::action.item.roll_culdarath",
+            "feet": 30,
+            "stops_within_feet": 0
+        },
+        "at_turn_end": {
+            "within_feet": 5,
+            "action": "nat20_core::action.item.roll_culdarath"
+        },
+        "light": {
+            "bright_feet": 20,
+            "dim_feet": 20
+        }
+    }
+}

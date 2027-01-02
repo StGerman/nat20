@@ -1,0 +1,13 @@
+{
+    "source": "Archaic Creed",
+    "carried": {
+        "Wondrous item, common (cost 60 gp)": "nat20_core::item.archaic_creed: kind `carried`, rarity and value",
+        "while studying the statement you gain an expertise die on a Religion check made to recall or learn information about fiends": "nat20_core::action.item.study_archaic_creed: +1d4 on the next Religion check (an expertise die is a 1d4, nat20-table DAT-12)",
+        "You can't do so again until you finish a long rest": "charges: max 1, regained at dawn",
+        "By repeatedly reciting the creed aloud as an action each round for 1 minute, you can cast find familiar, except your familiar takes the form of either an imp or a quasit": "nat20_core::action.item.recite_archaic_creed: the two fiends of Pact of the Chain's forms, out of a fight",
+        "The creed is irrevocably absorbed into the familiar's body and is completely destroyed when the familiar drops to 0 hit points": "`destroys_item`: it is gone as an item from then on"
+    },
+    "dropped": {
+        "Curse. The familiar summoned by the creed is cursed. The fiend who wrote the creed can observe you through the summoned familiar, and can command the familiar to take actions while you are asleep or unconscious": "the Narrator's"
+    }
+}

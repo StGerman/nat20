@@ -22,6 +22,7 @@ use crate::{
         health::life_state::LifeState,
         id::{EffectId, EntityIdentifier},
         items::equipment::weapon::MELEE_RANGE_REACH,
+        level::ChallengeRating,
         species::{CreatureSize, CreatureType},
     },
     engine::{engine_state::EngineState, geometry::WorldGeometry},
@@ -551,6 +552,10 @@ pub enum EntityFilter {
     Sizes(HashSet<CreatureSize>),
     NotSizes(HashSet<CreatureSize>),
 
+    /// A creature whose stat block has this Challenge Rating or a lower one (the A5E Death's
+    /// Essence Pendant: "undead of CR 1 or lower"). A character has none
+    ChallengeRatingAtMost(ChallengeRating),
+
     Attitudes(HashSet<Attitude>),
     NotAttitudes(HashSet<Attitude>),
 
@@ -724,6 +729,10 @@ impl EntityFilter {
             EntityFilter::NotSizes(sizes) => world
                 .get::<&CreatureSize>(entity)
                 .map_or(false, |size| !sizes.contains(&size)),
+
+            EntityFilter::ChallengeRatingAtMost(most) => world
+                .get::<&ChallengeRating>(entity)
+                .is_ok_and(|rating| rating.value() <= most.value()),
 
             EntityFilter::Attitudes(attitudes) => actor.map_or(false, |actor| {
                 attitudes.contains(&systems::factions::mutual_attitude(world, entity, actor))

@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.item.plant_seed_of_necessity",
-    "description": "You plant a seed in soil and water it while picturing a simple wooden object with no moving parts, no larger than a 10-foot cube. Over 1 minute it grows into something close to that picture, and the seed is used up.",
-    "summary": "Plant and water a seed while picturing a simple wooden object: in a minute it grows into it.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. Narrated (nat20-table's Things design, rule N1): the engine records the use, with the item or its charge spent, and whoever tells the story says what it does.",
+    "description": "You plant a seed in soil and water it while picturing a simple wooden object with no moving parts, no larger than a 10-foot cube. Over 1 minute it grows into something close to that picture, and the seed is used up. Roll a d100: on a 100, a friendly Awakened Shrub grows in its place, and on a 13 or less, a hostile Awakened Tree.",
+    "summary": "Plant and water a seed while picturing a simple wooden object: in a minute it grows into it. Now and then something alive grows instead, and not always a friend.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Seeds of Necessity. The d100 is the engine's (`table`). The object is narrated (nat20-table's Things design, rule N1): the engine records the use, with the charge spent, and whoever tells the story says what grew. The tree comes against the planter (`hostile`). It needs room for any of them.",
     "kind": {
         "standard": {
             "phases": [
@@ -10,6 +10,50 @@
                     "payload": {
                         "narrated": true,
                         "components": [],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "table": {
+                                    "dice": "1d100",
+                                    "rows": [
+                                        {
+                                            "to": 13,
+                                            "name": "A bad seed: an awakened tree, and it is hostile",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.awakened_tree",
+                                                    "within_feet": 20,
+                                                    "hostile": true
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "to": 99,
+                                            "name": "The object you pictured"
+                                        },
+                                        {
+                                            "to": 100,
+                                            "name": "A friendly awakened shrub",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.awakened_shrub",
+                                                    "within_feet": 20,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "idle": "nature"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
                         "delivery": "immediate"
                     }
                 }

@@ -1,0 +1,13 @@
+{
+    "source": "Perdita Ravenwing's True Name",
+    "carried": {
+        "Wondrous item, common (requires attunement; cost 90 gp)": "nat20_core::item.perdita_ravenwings_true_name: kind `carried`, rarity, attunement and value",
+        "You can use a bonus action to invoke the name on this slip of parchment to summon a vision of an ancient hag beside you for 1 minute": "nat20_core::action.item.invoke_perdita_ravenwings_true_name: the Bonus Action, nat20_core::effect.item.perdita_ravenwings_true_name_vision for 1 minute",
+        "Once you've summoned the vision, it can't be summoned again for the next 24 hours": "charges: max 1, regained at dawn",
+        "Create ominous noises or effects (as the thaumaturgy cantrip)": "nat20_core::action.item.ask_perdita_for_an_omen, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Magically poison up to a pound of food within 5 feet ... DC 13 Constitution saving throw or become poisoned for 10 minutes": "nat20_core::action.item.ask_perdita_to_poison_food, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Mimic animal sounds or the voices of specific humanoids ... DC 13 Insight check": "nat20_core::action.item.ask_perdita_to_mimic, narrated: the engine records the use, and whoever tells the story says what it does",
+        "the vision curses a creature of your choice within 30 feet (as the bestow curse spell, save DC 13). The curse lasts for 1 minute, after which the vision disappears and the parchment crumbles to dust": "nat20_core::action.item.revoke_claim_on_perdita: nine variants, one for each ability and one for each other curse of Bestow Curse; `destroys_item`"
+    },
+    "dropped": {}
+}
