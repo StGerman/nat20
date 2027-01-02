@@ -548,6 +548,11 @@ impl ScenarioActionBuilder<'_> {
         self
     }
 
+    pub fn words(mut self, words: &str) -> Self {
+        self.builder.words(words);
+        self
+    }
+
     pub fn target(mut self, target: TargetInstance) -> Self {
         self.builder.target(&mut self.scenario.engine_state, target);
         self

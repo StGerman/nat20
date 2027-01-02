@@ -147,6 +147,15 @@ impl EngineState {
     }
 
     pub fn submit_activity(&mut self, activity: Activity) -> Result<(), ActivityError> {
+        if let Activity::Act { action: decision }
+        | Activity::MoveAndAct {
+            action: decision, ..
+        } = &activity
+            && let ActionDecisionKind::Action { action } = &decision.kind
+        {
+            // Before a step is walked to where the action can be taken
+            action.check_words()?;
+        }
         match activity {
             Activity::Move { entity, goal } => {
                 self.submit_movement(entity, goal, None)?;

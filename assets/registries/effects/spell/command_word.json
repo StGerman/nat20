@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.spell.command.word",
+    "kind": "debuff",
+    "description": "Told one word: on your next turn you do what it asks, as far as you can. You harm nobody on it and part with nothing.",
+    "_comment": "Ours (nat20-table decision 0188): a sixth word of Command, the caster's own. It is kept on the effect; nothing here reads it.",
+    "compelled": {
+        "kind": "word",
+        "movement": "free",
+        "own_sheet": "no_attacks"
+    }
+}

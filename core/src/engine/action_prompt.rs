@@ -276,6 +276,11 @@ pub struct ActionData {
     pub trigger_event: Option<EventId>,
     // In the case of a variant action, this will be set to the chosen variant's ID
     pub variant: Option<ActionVariantId>,
+    /// What the actor says with it, for an action that holds somebody to their words: the word of
+    /// a Command that is the caster's own, the course of a Suggestion
+    /// ([`crate::systems::compelled::may_say`])
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub words: Option<String>,
 }
 
 impl ActionData {
@@ -295,6 +300,7 @@ impl ActionData {
             targets,
             trigger_event: None,
             variant: None,
+            words: None,
         }
     }
 
@@ -306,6 +312,21 @@ impl ActionData {
     pub fn with_variant(mut self, variant: impl Into<ActionVariantId>) -> Self {
         self.variant = Some(variant.into());
         self
+    }
+
+    pub fn with_words(mut self, words: impl Into<String>) -> Self {
+        self.words = Some(words.into());
+        self
+    }
+
+    /// Whether it is said with the words it takes, or with none where it takes none
+    pub fn check_words(&self) -> Result<(), ActionError> {
+        systems::compelled::may_say(
+            &self.action_id,
+            self.variant.as_ref(),
+            self.words.as_deref(),
+        )
+        .map_err(|error| ActionError::Usability(ActionUsabilityError::Words(error)))
     }
 
     pub fn is_self_target(&self) -> bool {

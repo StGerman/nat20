@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::spell.command",
     "description": "You speak a one-word command to a creature you can see within range. The target must succeed on a Wisdom saving throw or follow the command on its next turn. Choose the command from these options: Approach, Drop, Flee, Grovel, Halt. Using a Higher-Level Spell Slot: you can affect one additional creature for each spell slot level above 1.",
-    "summary": "One word to a creature within 60 feet (approach, drop, flee, grovel or halt): unless it makes a Wisdom save, it obeys on its next turn. One more creature for each slot level above 1.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0). Each word is an effect that compels the target on its next turn (systems::compelled): the caster's side makes its decisions within the word, and the engine refuses anything else. One word is spoken to every target of the cast.",
+    "summary": "One word to a creature within 60 feet (approach, drop, flee, grovel, halt or your own): unless it makes a Wisdom save, it obeys on its next turn. One more creature for each slot level above 1.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). Each word is an effect that compels the target on its next turn (systems::compelled): the caster's side makes its decisions within the word, and the engine refuses anything else. One word is spoken to every target of the cast. The sixth, a word of the caster's own, is ours and not the SRD's (nat20-table decision 0188).",
     "base_level": 1,
     "school": "enchantment",
     "flags": [
@@ -15,7 +15,8 @@
                 "nat20_core::variant.command.drop",
                 "nat20_core::variant.command.flee",
                 "nat20_core::variant.command.grovel",
-                "nat20_core::variant.command.halt"
+                "nat20_core::variant.command.halt",
+                "nat20_core::variant.command.word"
             ]
         }
     },

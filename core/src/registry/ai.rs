@@ -171,18 +171,20 @@ fn usable_variant(
     rng: &mut impl RngExt,
 ) -> Option<ActionVariantId> {
     let usable = |variant: &ActionVariantId| {
-        contexts_and_costs.iter().any(|(context, cost)| {
-            systems::actions::action_usable(
-                engine_state,
-                actor,
-                action,
-                Some(variant),
-                context,
-                cost,
-                &[],
-            )
-            .is_ok()
-        })
+        // It has nothing of its own to say
+        systems::compelled::may_say(action, Some(variant), None).is_ok()
+            && contexts_and_costs.iter().any(|(context, cost)| {
+                systems::actions::action_usable(
+                    engine_state,
+                    actor,
+                    action,
+                    Some(variant),
+                    context,
+                    cost,
+                    &[],
+                )
+                .is_ok()
+            })
     };
     let variant = variants
         .iter()

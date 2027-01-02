@@ -30,7 +30,7 @@
 //! # Command
 //!
 //! Command (SRD 5.2.1) holds for one turn, and the save at the word is the only one. Its five
-//! words are five effects:
+//! words are five effects, and the caster's own word is a sixth:
 //!
 //! - Approach: "The target moves toward you by the shortest and most direct route, ending its
 //!   turn if it moves within 5 feet of you". A walk that leaves that route is refused, one that
@@ -44,10 +44,19 @@
 //! - Grovel: "The target has the Prone condition and then ends its turn".
 //! - Halt: "On its turn, the target doesn't move and takes no action or Bonus Action".
 //!
-//! The words' "ends its turn" leaves the driver nothing but ending it. A creature that is Prone
+//! - A word of the caster's own (nat20-table decision 0188), which the SRD doesn't offer. It is
+//!   said with the cast ([`may_say`]) and kept on the effect. On its turn the creature walks where
+//!   its driver takes it and does what is free to do every turn, but for what harms: whoever reads
+//!   the word is the judge of what it asks. One that can't be followed is let go ([`release`]),
+//!   and what is left of the turn is the creature's own. An AI, which doesn't read it, has the
+//!   creature stand still.
+//!
+//! The five words' "ends its turn" leaves the driver nothing but ending it. A creature that is Prone
 //! under a word that doesn't move it stays down at the start of its turn.
 //!
 //! Out of a fight there are no turns to drive.
+
+use std::ops::RangeInclusive;
 
 use hecs::{Entity, World};
 use parry3d::na::{Point3, Vector3};
@@ -60,7 +69,7 @@ use uom::si::{
 use crate::{
     components::{
         actions::{
-            action::{Action, ActionCondition, ActionContext, ActionKind},
+            action::{Action, ActionCondition, ActionContext, ActionKind, ActionPayloadComponent},
             action_builder::ActionBuilder,
         },
         activity::Activity,
@@ -85,7 +94,7 @@ use crate::{
         event::{Event, EventKind},
         geometry::WorldPath,
     },
-    registry::registry::ResourcesRegistry,
+    registry::registry::{EffectsRegistry, ResourcesRegistry},
     systems::{
         self, frightened,
         movement::{MovementError, PathResult},
@@ -273,10 +282,16 @@ pub(crate) fn log_end(engine_state: &mut EngineState, entity: Entity, ended: &Ef
     engine_state.process_event(event);
 }
 
-/// Lets go of the creature: ends every effect that holds it from turn to turn. For an ending
-/// core doesn't see, such as a suggested course that has been run, too
+/// Lets go of the creature: ends every effect that holds it from turn to turn, and a word of the
+/// caster's own. For an ending core doesn't see, such as a suggested course that has been run, or
+/// a word that can't be followed, too
 pub fn release(engine_state: &mut EngineState, entity: Entity, reason: CompulsionEnd) {
-    let held = instances(&engine_state.world, entity, is_resisted);
+    let held = instances(&engine_state.world, entity, |instance| {
+        let compelled = &instance.effect().compelled;
+        compelled
+            .as_ref()
+            .is_some_and(|compelled| compelled.resisted || is_own_word(compelled))
+    });
     end(engine_state, entity, &held, reason);
 }
 
@@ -395,23 +410,80 @@ pub enum WordsError {
     NotTold,
     /// "described in no more than 25 words"
     TooManyWords(usize),
+    /// "a one-word command". How many these are
+    NotOneWord(usize),
+}
+
+/// One turn under a word that is the caster's own, and not one of Command's five
+fn is_own_word(compelled: &CompelledDefinition) -> bool {
+    compelled.kind == CompelledKind::Word && !compelled.resisted && compelled.own_sheet.is_some()
+}
+
+/// How many words hold a creature under the effect, if any do
+fn takes_words(compelled: &CompelledDefinition) -> Option<RangeInclusive<usize>> {
+    if is_own_word(compelled) {
+        return Some(1..=1);
+    }
+    (compelled.kind == CompelledKind::Word && compelled.resisted).then_some(0..=MOST_WORDS)
+}
+
+/// Whether these `words` hold a creature under the effect
+fn fit(compelled: Option<&CompelledDefinition>, words: &str) -> Result<(), WordsError> {
+    let takes = compelled.and_then(takes_words).ok_or(WordsError::NotTold)?;
+    let count = words.split_whitespace().count();
+    if takes.contains(&count) {
+        Ok(())
+    } else if *takes.end() == 1 {
+        Err(WordsError::NotOneWord(count))
+    } else {
+        Err(WordsError::TooManyWords(count))
+    }
+}
+
+/// Whether the action can be taken with these words, or with none. A word of the caster's own is
+/// said with the cast; the course of a Suggestion can also come after it ([`set_words`])
+pub fn may_say(
+    action: &ActionId,
+    variant: Option<&ActionVariantId>,
+    words: Option<&str>,
+) -> Result<(), WordsError> {
+    let lays = systems::actions::get_action(action).and_then(|action| {
+        let phases = action.kind.phases(variant);
+        let mut components = phases.iter().flat_map(|phase| phase.payload.components());
+        components.find_map(|component| match component {
+            ActionPayloadComponent::Effect(template) => EffectsRegistry::get(&template.effect_id)?
+                .compelled
+                .as_ref(),
+            _ => None,
+        })
+    });
+    match words {
+        Some(words) => fit(lays, words),
+        None if lays.is_some_and(is_own_word) => Err(WordsError::NotOneWord(0)),
+        None => Ok(()),
+    }
 }
 
 /// Keeps the course the creature was told to follow on the effect that holds it to it
 pub fn set_words(world: &mut World, entity: Entity, words: &str) -> Result<(), WordsError> {
-    let count = words.split_whitespace().count();
-    if count > MOST_WORDS {
-        return Err(WordsError::TooManyWords(count));
-    }
-    let told = compelled(world, entity)
-        .filter(|compelled| {
-            compelled.definition.kind == CompelledKind::Word && compelled.definition.resisted
-        })
-        .ok_or(WordsError::NotTold)?;
-    if let Some(instance) = systems::effects::effects_mut(world, entity).get_mut(&told.instance) {
-        instance.words = Some(words.to_string());
+    let told = compelled(world, entity);
+    fit(told.as_ref().map(|told| &told.definition), words)?;
+    if let Some(told) = told {
+        keep_words(world, entity, &told.instance, words);
     }
     Ok(())
+}
+
+/// Keeps what was said with the action on the effect it has just laid
+pub(crate) fn keep_words(
+    world: &mut World,
+    entity: Entity,
+    instance: &EffectInstanceId,
+    words: &str,
+) {
+    if let Some(instance) = systems::effects::effects_mut(world, entity).get_mut(instance) {
+        instance.words = Some(words.trim().to_string());
+    }
 }
 
 // -- Actions --
@@ -748,11 +820,13 @@ fn walk_to(
 
 // -- The AI's turn --
 
-/// Whether an AI has only [`decide`] to go by: the creature has to resist, or follows an order
+/// Whether an AI has only [`decide`] to go by: the creature has to resist, or follows an order.
+/// One under a word of the caster's own stands still, since an AI doesn't read it
 pub fn leaves_no_choice(engine_state: &EngineState, entity: Entity) -> bool {
     owes_resist(engine_state, entity).is_some()
-        || driven(engine_state, entity)
-            .is_some_and(|compelled| compelled.definition.own_sheet.is_none())
+        || driven(engine_state, entity).is_some_and(|compelled| {
+            compelled.definition.own_sheet.is_none() || is_own_word(&compelled.definition)
+        })
 }
 
 /// What an AI has the creature do next to resist, or to follow its order; `None` to end its turn
