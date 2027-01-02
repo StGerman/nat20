@@ -7,14 +7,15 @@ extern crate nat20_core;
 use hecs::Entity;
 use nat20_core::{
     components::{
-        ability::Ability,
+        ability::{Ability, AbilityScore, AbilityScoreMap},
         actions::action::ActionResultComponent,
         called::CalledEnd,
         d20::{D20Check, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageRollResult, DamageType},
         dice::{DiceSet, DiceSetResult, DieSize},
-        id::{ItemId, SpeciesId, SpellId},
+        id::{ActionId, ItemId, ResourceId, SpeciesId, SpellId},
         modifier::{ModifierKindResult, ModifierSource},
+        resource::{ResourceBudget, ResourceBudgetKind, ResourceMap, ResourceMergePolicy},
         rng,
         saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
@@ -31,6 +32,7 @@ use rstest::rstest;
 use uom::si::{f32::Length, length::foot};
 use uuid::Uuid;
 
+const CUTTING_WORDS: &str = "action.bard.cutting_words";
 const SPELL_ATTACK: D20CheckKind = D20CheckKind::AttackRoll(AttackSource::Spell);
 const DEXTERITY_SAVE: D20CheckKind =
     D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Dexterity));
@@ -168,14 +170,23 @@ fn damage_rolls(scenario: &Scenario, by: Entity) -> Vec<DamageRollResult> {
 }
 
 fn attacks(scenario: &Scenario, by: Entity) -> usize {
+    attack_bonuses(scenario, by).len()
+}
+
+/// The modifier of every attack roll made
+fn attack_bonuses(scenario: &Scenario, by: Entity) -> Vec<i32> {
     kinds(scenario)
         .into_iter()
-        .filter(|kind| {
-            matches!(kind, EventKind::D20CheckResolved { actor, result, .. }
+        .filter_map(|kind| match kind {
+            EventKind::D20CheckResolved { actor, result, .. }
                 if actor.id() == by
-                    && matches!(result.check.kind(), D20CheckKind::AttackRoll(_)))
+                    && matches!(result.check.kind(), D20CheckKind::AttackRoll(_)) =>
+            {
+                Some(result.total_modifier())
+            }
+            _ => None,
         })
-        .count()
+        .collect()
 }
 
 /// The dice in a part of a roll, a flat part beside them or not
@@ -380,19 +391,48 @@ fn the_cultist_fanatic_has_her_weapon() {
         .probe("caster")
         .assert_resource("resource.monster.spiritual_weapon", Operator::Equal(1));
     let caster = scenario.entity("caster");
-    let bonuses: Vec<i32> = kinds(&scenario)
-        .into_iter()
-        .filter_map(|kind| match kind {
-            EventKind::D20CheckResolved { actor, result, .. }
-                if actor.id() == caster
-                    && matches!(result.check.kind(), D20CheckKind::AttackRoll(_)) =>
-            {
-                Some(result.total_modifier())
-            }
-            _ => None,
+    assert_eq!(attack_bonuses(&scenario, caster), vec![4, 4]);
+}
+
+/// "+5 to hit" is the scroll's own, whoever reads it, and the weapon is the scroll's to the end
+#[test]
+fn a_scrolls_weapon_keeps_the_scrolls_attack_bonus() {
+    let scroll = ItemId::from("item.spell_scroll_spiritual_weapon");
+    let mut scenario = Scenario::new();
+    for (handle, hero, faction, place) in [
+        ("caster", "hero.cleric", "faction.players", (0.0, 0.0)),
+        ("foe", "hero.fighter", "faction.goblins", (6.0, 0.0)),
+        ("other", "hero.fighter", "faction.goblins", (9.0, 1.5)),
+    ] {
+        stand(&mut scenario, handle, hero, faction, place);
+    }
+    let caster = scenario.entity("caster");
+    systems::helpers::get_component_mut::<AbilityScoreMap>(
+        &mut scenario.engine_state.world,
+        caster,
+    )
+    .set(Ability::Wisdom, AbilityScore::new(Ability::Wisdom, 20));
+    scenario
+        .probe("caster")
+        .give_item("item.spell_scroll_spiritual_weapon");
+    scenario
+        .encounter()
+        .initiative_order(vec!["caster", "foe", "other"])
+        .build();
+    scenario
+        .probe("caster")
+        .act("action.spiritual_weapon")
+        .context_filter(move |context, _| {
+            context
+                .spell
+                .as_ref()
+                .is_some_and(|spell| systems::item_spells::item_of(&spell.source) == Some(&scroll))
         })
-        .collect();
-    assert_eq!(bonuses, vec![4, 4]);
+        .target_entity("foe")
+        .perform();
+    round(&mut scenario);
+    act(&mut scenario, "spiritual_weapon_strike", "other");
+    assert_eq!(attack_bonuses(&scenario, caster), vec![5, 5]);
 }
 
 // -- Flaming Sphere --
@@ -557,6 +597,52 @@ fn the_damage_of_a_thing_is_its_owners() {
     scenario
         .probe("foe")
         .assert_no_effect("effect.spell.charm_person");
+}
+
+/// A Reaction to a damage roll answers a thing's too: Cutting Words against the sphere's owner
+#[test]
+fn a_bard_takes_a_die_off_the_damage_of_a_thing() {
+    let mut scenario = fight("flaming_sphere", 2, 30.0, 40.0);
+    let (caster, bard) = (scenario.entity("caster"), scenario.entity("other"));
+    let world = &mut scenario.engine_state.world;
+    systems::actions::add_action(world, bard, &ActionId::from(CUTTING_WORDS));
+    systems::helpers::get_component_mut::<ResourceMap>(world, bard)
+        .add(
+            ResourceId::from("resource.bard.bardic_inspiration"),
+            ResourceBudgetKind::Flat(
+                ResourceBudget::with_max_uses(1, ModifierSource::Custom("test".into())).unwrap(),
+            ),
+            &ResourceMergePolicy::add_all(),
+        )
+        .unwrap();
+    act(&mut scenario, "flaming_sphere", "foe");
+    let whole = scenario.probe("foe").hp();
+    scenario
+        .probe("foe")
+        .d20_force_outcome(DEXTERITY_SAVE, D20CheckOutcome::Failure);
+    scenario.probe("caster").end_turn();
+    scenario.probe("foe").end_turn();
+    assert_eq!(
+        scenario.probe("foe").hp(),
+        whole,
+        "the bard may still speak"
+    );
+
+    scenario
+        .react("other")
+        .option_filter(|option| option.action_id == ActionId::from(CUTTING_WORDS))
+        .perform();
+    let rolls = damage_rolls(&scenario, caster);
+    assert_eq!(rolls.len(), 1);
+    let taken = whole - scenario.probe("foe").hp();
+    assert_eq!(taken as i32, rolls[0].total.max(0));
+    assert!(taken < faces(&rolls[0]), "{taken}");
+
+    // The turn ended once: the sphere burns nobody twice, and the next creature is up
+    scenario.engine_state.update(0.0);
+    assert_eq!(damage_rolls(&scenario, caster).len(), 1);
+    let encounter = scenario.engine_state.encounter_for_entity(bard).unwrap();
+    assert_eq!(encounter.current_entity(), bard);
 }
 
 #[test]

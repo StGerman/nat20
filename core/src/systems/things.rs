@@ -37,6 +37,7 @@ use crate::{
         },
         called::CalledEnd,
         d20::{D20CheckDC, D20CheckResult},
+        damage::DamageRollResult,
         effects::{
             effect::{EffectInstance, EffectInstanceId},
             effect_manager::EffectManager,
@@ -52,7 +53,7 @@ use crate::{
     engine::{
         action_prompt::ActionData,
         engine_state::EngineState,
-        event::{Event, EventKind},
+        event::{CallbackResult, Event, EventCallback, EventKind},
         geometry::WorldPath,
     },
     registry::registry::{EffectsRegistry, SpellsRegistry},
@@ -557,10 +558,28 @@ fn deal(
     if !resolution.is_success() {
         crate::components::actions::execution::halve(&mut roll, resolution);
     }
-    engine_state.process_event(Event::new(EventKind::DamageRollResolved {
+    let rolled = Event::new(EventKind::DamageRollPerformed {
         actor: action.actor,
-        result: roll.clone(),
-    }));
+        result: roll,
+    });
+    let (action, resolution) = (action.clone(), resolution.clone());
+    let callback = EventCallback::new(move |engine_state, event, _| {
+        if let EventKind::DamageRollResolved { result, .. } = &event.kind {
+            apply(engine_state, &action, target, result.clone(), &resolution);
+        }
+        CallbackResult::None
+    });
+    engine_state.process_event_with_response_callback(rolled, callback);
+}
+
+/// What is left of the damage once everybody has answered its roll (Cutting Words)
+fn apply(
+    engine_state: &mut EngineState,
+    action: &ActionData,
+    target: Entity,
+    mut roll: DamageRollResult,
+    resolution: &ActionConditionResolution,
+) {
     let (damage_taken, new_life_state) = systems::health::damage(
         engine_state,
         target,

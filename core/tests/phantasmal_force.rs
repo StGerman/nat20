@@ -178,6 +178,9 @@ fn a_study_against_the_spells_dc_sees_through_it() {
         .assert_effect(PHANTASM)
         .assert_resource("resource.action", Operator::Equal(0))
         .end_turn();
+    // Ending its turn, the Fighter declines what it could do about the failed check (Tactical
+    // Mind), so the check stands
+    assert_eq!(studies(&scenario), 1);
     scenario.probe("caster").end_turn();
     scenario
         .probe("foe")
