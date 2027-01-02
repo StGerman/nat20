@@ -534,6 +534,17 @@
                         "$ref": "#/definitions/ItemSpell"
                     }
                 },
+                "spent_becomes": {
+                    "description": "The ordinary item it becomes once every use of its actions is spent: \"Once the\nlast patch is removed, the robe becomes an ordinary garment\"",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "value": {
                     "description": "A monetary value: comma-separated `<amount> <currency>` parts, where the currency is `CP`, `SP`, `EP`, `GP` or `PP`.",
                     "type": "string",

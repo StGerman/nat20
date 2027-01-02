@@ -41,12 +41,19 @@
                     "type": "object",
                     "properties": {
                         "attack_roll": {
-                            "description": "How the attack roll is made: `attack_context` as the used attack context says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell attack no spell makes, with the actor's highest of Intelligence, Wisdom and Charisma (the A5E Friendly Joybuzzer's shock).",
+                            "description": "How the attack roll is made: `attack_context` as the used attack context says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell attack no spell makes, with the actor's highest of Intelligence, Wisdom and Charisma (the A5E Friendly Joybuzzer's shock), or a number for a bonus the source states (the A5E Listening Quills: \"a +2 bonus to attack\").",
                             "type": "string",
-                            "enum": [
-                                "attack_context",
-                                "mental_spell_attack_roll",
-                                "spell_attack_roll"
+                            "anyOf": [
+                                {
+                                    "enum": [
+                                        "attack_context",
+                                        "mental_spell_attack_roll",
+                                        "spell_attack_roll"
+                                    ]
+                                },
+                                {
+                                    "pattern": "^[0-9]+$"
+                                }
                             ]
                         }
                     },
@@ -270,6 +277,30 @@
                     },
                     "required": [
                         "end_condition_from_target"
+                    ]
+                },
+                {
+                    "description": "Makes items or coin in the target's pack when the condition succeeds",
+                    "type": "object",
+                    "properties": {
+                        "make": {
+                            "$ref": "#/definitions/Made"
+                        }
+                    },
+                    "required": [
+                        "make"
+                    ]
+                },
+                {
+                    "description": "Rolls on a table when the condition succeeds: what the row makes goes into the\ntarget's pack, and the rest of it is told (the Robe of Useful Items)",
+                    "type": "object",
+                    "properties": {
+                        "table": {
+                            "$ref": "#/definitions/RollTableDefinition"
+                        }
+                    },
+                    "required": [
+                        "table"
                     ]
                 },
                 {
@@ -970,6 +1001,16 @@
                     "const": "creature_split"
                 },
                 {
+                    "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
+                    "type": "string",
+                    "const": "thing_moved"
+                },
+                {
+                    "description": "A thing with a place is gone",
+                    "type": "string",
+                    "const": "thing_gone"
+                },
+                {
                     "description": "An immunity kept a condition off a creature that somebody else tried to lay on it: the\ncreature's own, or one an effect on it gives",
                     "type": "string",
                     "const": "condition_immune"
@@ -1013,6 +1054,11 @@
                     "description": "Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it\nis destroyed and leaves its holder",
                     "type": "string",
                     "const": "last_charge_rolled"
+                },
+                {
+                    "description": "At its first use, an item's action rolled how many uses it has (\"the robe has 4d4\nother patches\")",
+                    "type": "string",
+                    "const": "item_uses_rolled"
                 },
                 {
                     "description": "Corrosion wore a weapon or a suit of armor down a step\n([`crate::systems::wear`])",
@@ -1083,6 +1129,35 @@
                     "const": "stable"
                 }
             ]
+        },
+        "Made": {
+            "description": "Items and coin that come into being in the pack of the action's target",
+            "type": "object",
+            "properties": {
+                "items": {
+                    "description": "How many of each item",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?item[A-Za-z0-9_.]*$": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "money": {
+                    "description": "A monetary value: comma-separated `<amount> <currency>` parts, where the currency is `CP`, `SP`, `EP`, `GP` or `PP`.",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "examples": [
+                        "10 GP",
+                        "1 PP, 5 SP"
+                    ]
+                }
+            }
         },
         "PayloadDeliveryDefinition": {
             "oneOf": [
@@ -1165,6 +1240,30 @@
                 }
             ]
         },
+        "RollTableDefinition": {
+            "type": "object",
+            "properties": {
+                "dice": {
+                    "description": "The dice rolled, once: `1d100`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
+                "rows": {
+                    "description": "The rows, from the lowest roll to the highest the dice can show",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TableRow"
+                    }
+                }
+            },
+            "required": [
+                "dice",
+                "rows"
+            ]
+        },
         "ScriptId": {
             "description": "Registry id `[namespace::]script.<name>`, e.g. `nat20_core::script.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
@@ -1217,6 +1316,34 @@
             "required": [
                 "skill",
                 "dc"
+            ]
+        },
+        "TableRow": {
+            "description": "One row of a table",
+            "type": "object",
+            "properties": {
+                "make": {
+                    "description": "What it puts in the pack. A row that makes nothing is told",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/Made"
+                        }
+                    ]
+                },
+                "name": {
+                    "description": "What the row is, for whoever tells the story",
+                    "type": "string"
+                },
+                "to": {
+                    "description": "The highest roll that draws the row; it starts after the row before it",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "to",
+                "name"
             ]
         },
         "TimeDurationDefinition": {

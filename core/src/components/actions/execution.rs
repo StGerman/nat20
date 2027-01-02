@@ -1,3 +1,4 @@
+use crate::components::actions::make::{Made, TableResult};
 use core::panic;
 use std::{collections::VecDeque, fmt::Debug, sync::Arc};
 
@@ -705,8 +706,30 @@ enum PayloadResult {
     /// The condition succeeded against a target at or below a damage payload's
     /// threshold: it drops to 0 Hit Points instead of taking the damage
     DropToZero,
+    /// Nothing when the condition failed
+    Make(Made),
+    /// None: the condition failed, so the table is not rolled on
+    Table(Option<TableResult>),
     /// false: the condition failed, so the script doesn't run
     Script(bool),
+}
+
+/// Half the damage, for an attack that missed or a save that succeeded
+pub(crate) fn halve(damage_roll: &mut DamageRollResult, resolution: &ActionConditionResolution) {
+    let failure_label = if resolution.is_attack_roll() {
+        "Attack Miss".to_string()
+    } else {
+        "Successful Save".to_string()
+    };
+
+    for component in damage_roll.components.iter_mut() {
+        let total = component.result.total();
+        component.result.add_modifier_result(
+            ModifierSource::Custom(failure_label.clone()),
+            ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
+        );
+    }
+    damage_roll.recalculate_total();
 }
 
 impl StepComponent {
@@ -811,6 +834,19 @@ impl StepComponent {
                 true
             }
 
+            ActionPayloadComponent::Make(made) => {
+                let made = resolution.is_success().then(|| made.clone());
+                self.payload_result =
+                    Awaitable::Ready(PayloadResult::Make(made.unwrap_or_default()));
+                true
+            }
+
+            ActionPayloadComponent::Table(table) => {
+                let result = resolution.is_success().then(|| table.roll());
+                self.payload_result = Awaitable::Ready(PayloadResult::Table(result));
+                true
+            }
+
             ActionPayloadComponent::Script(_) => {
                 self.payload_result =
                     Awaitable::Ready(PayloadResult::Script(resolution.is_success()));
@@ -882,7 +918,7 @@ impl StepComponent {
         if let Some(DamageOnFailure::Half) = damage_on_failure
             && !resolution.is_success()
         {
-            Self::halve(&mut damage_roll, resolution);
+            halve(&mut damage_roll, resolution);
         }
 
         let damage_event = Event::new(EventKind::DamageRollPerformed {
@@ -912,24 +948,6 @@ impl StepComponent {
         engine_state.process_event_with_response_callback(damage_event, callback);
 
         self.take_mailed_damage(engine_state, actor)
-    }
-
-    /// Half the damage, for an attack that missed or a save that succeeded
-    fn halve(damage_roll: &mut DamageRollResult, resolution: &ActionConditionResolution) {
-        let failure_label = if resolution.is_attack_roll() {
-            "Attack Miss".to_string()
-        } else {
-            "Successful Save".to_string()
-        };
-
-        for component in damage_roll.components.iter_mut() {
-            let total = component.result.total();
-            component.result.add_modifier_result(
-                ModifierSource::Custom(failure_label.clone()),
-                ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
-            );
-        }
-        damage_roll.recalculate_total();
     }
 
     /// Takes the damage roll the event round-trip left for the actor, if it is there
@@ -1025,6 +1043,16 @@ impl StepComponent {
                 }
                 _ => unreachable!(),
             },
+            PayloadResult::Make(made) => {
+                systems::make::put(engine_state, target, &made);
+                ActionResultComponent::Made(made)
+            }
+            PayloadResult::Table(result) => {
+                if let Some(result) = &result {
+                    systems::make::put(engine_state, target, &result.row.make);
+                }
+                ActionResultComponent::Table(result)
+            }
             PayloadResult::Script(success) => {
                 let ActionPayloadComponent::Script(script) = &self.payload else {
                     unreachable!()
@@ -1146,6 +1174,8 @@ impl StepComponent {
 
         match effect_application {
             EffectApplicationResult::Added(instance) => {
+                // A thing appears where the action is aimed
+                systems::things::appear(engine_state, target, &instance, action);
                 // Add concentration tracking if needed
                 let spell_id = action.action_id.clone().into();
                 if let Some(spell) = SpellsRegistry::get(&spell_id)

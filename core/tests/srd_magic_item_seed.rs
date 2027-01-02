@@ -342,7 +342,7 @@ fn every_seed_row_is_common_or_uncommon_and_held_names_a_box() {
     }
     assert!(held.iter().all(|held| !held.is_empty()));
     // The scope's 23 and three kinds of Rarity Varies items its recount left out, less what landed
-    assert_eq!(held.len(), 23, "{held:?}");
+    assert_eq!(held.len(), 21, "{held:?}");
 }
 
 /// Each family's expected members: id, base id and what the magic changes
@@ -624,6 +624,8 @@ const NOT_A_SPELL: &[&str] = &[
     "hex_reapply",
     "hunters_mark_move",
     "produce_flame_hurl",
+    "flaming_sphere_roll",
+    "spiritual_weapon_strike",
 ];
 
 /// The Spell Scroll table's row for a level: save DC, attack bonus, rarity

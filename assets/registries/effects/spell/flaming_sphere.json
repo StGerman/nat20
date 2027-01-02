@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::effect.spell.flaming_sphere",
+    "kind": "buff",
+    "description": "A ball of fire burns at your command and burns whoever ends their turn within 5 feet of it. As a Bonus Action you can roll it up to 30 feet.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::spell.flaming_sphere_roll",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "thing": {
+        "diameter_feet": 5,
+        "moved_by": {
+            "action": "nat20_core::action.flaming_sphere_roll",
+            "feet": 30,
+            "stops_within_feet": 0
+        },
+        "at_turn_end": {
+            "within_feet": 5,
+            "action": "nat20_core::action.flaming_sphere_roll"
+        },
+        "light": {
+            "bright_feet": 20,
+            "dim_feet": 20
+        }
+    }
+}

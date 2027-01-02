@@ -3,6 +3,8 @@
 
 extern crate nat20_core;
 
+mod common;
+
 use nat20_core::{
     components::{
         actions::action::ActionResultComponent,
@@ -21,6 +23,15 @@ use nat20_core::{
 
 const MELEE: AttackSource = AttackSource::Weapon(WeaponKind::Melee);
 const RANGED: AttackSource = AttackSource::Weapon(WeaponKind::Ranged);
+
+/// Its own, and the Gray Ooze's, which no other test reads against the seed
+#[test]
+fn corroding_attacks_match_the_srd() {
+    common::attacks_match_the_srd(&[
+        ("black_pudding", "black-pudding"),
+        ("gray_ooze", "gray-ooze"),
+    ]);
+}
 
 /// A level 5 `hero` beside a Black Pudding
 fn beside(hero: &str) -> Scenario {

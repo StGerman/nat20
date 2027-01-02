@@ -92,11 +92,13 @@ pub fn next_step(engine_state: &mut EngineState, entity: Entity, spared: &[Entit
             None => guard(engine_state, entity, &called, spared),
         },
         None => match called.terms.idle {
-            IdleConduct::Nature => Step::Fight {
+            IdleConduct::Nature if called.terms.attacks => Step::Fight {
                 quarry: None,
                 stays: false,
             },
-            IdleConduct::Guard => guard(engine_state, entity, &called, spared),
+            IdleConduct::Nature | IdleConduct::Guard => {
+                guard(engine_state, entity, &called, spared)
+            }
         },
     }
 }

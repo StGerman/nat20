@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::action.item.hurled_quill_strike",
+    "description": "The hurled quill attacks with a +2 bonus and deals 1d4 Piercing damage on a hit.",
+    "summary": "The quill stabs: piercing damage on a hit.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Listening Quills. Made by the quill itself at the end of its user's turn (effect.item.hurled_quill); no creature is offered it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "2"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d4;piercing"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {},
+    "targeting": {
+        "kind": "single",
+        "range": "10 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

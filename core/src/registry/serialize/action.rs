@@ -1,5 +1,6 @@
 use std::{fmt::Display, sync::Arc};
 
+use crate::components::actions::make::{ItemUses, Made, RollTable};
 use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -76,6 +77,11 @@ pub struct ActionDefinition {
     /// offered only while that many are left
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item_charges: Option<u32>,
+    /// How many times the action can be taken with the item in its context, ever: a
+    /// count (`{"count": 2}`), with dice added (`{"plus": "4d4"}`) or taken away
+    /// (`{"count": 35, "minus": "1d20"}`), which are rolled at its first use
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_uses: Option<ItemUses>,
     /// The action destroys the item in its context, carried or worn (the A5E
     /// Bubble Wand's snap)
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -261,6 +267,7 @@ impl From<ActionDefinition> for Action {
                 .map(|target_usability| target_usability.function()),
             charge: value.charge,
             item_charges: value.item_charges,
+            item_uses: value.item_uses,
             destroys_item: value.destroys_item,
         }
     }
@@ -455,6 +462,15 @@ pub enum ActionPayloadComponentDefinition {
     EndConditionFromTarget {
         end_condition_from_target: EffectId,
     },
+    /// Makes items or coin in the target's pack when the condition succeeds
+    Make {
+        make: Made,
+    },
+    /// Rolls on a table when the condition succeeds: what the row makes goes into the
+    /// target's pack, and the rest of it is told (the Robe of Useful Items)
+    Table {
+        table: RollTable,
+    },
     Script {
         #[serde(deserialize_with = "script::action_payload")]
         script: ScriptId,
@@ -515,6 +531,10 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             ActionPayloadComponentDefinition::EndConditionFromTarget {
                 end_condition_from_target,
             } => ActionPayloadComponent::EndConditionFromTarget(end_condition_from_target),
+            ActionPayloadComponentDefinition::Make { make } => ActionPayloadComponent::Make(make),
+            ActionPayloadComponentDefinition::Table { table } => {
+                ActionPayloadComponent::Table(Arc::new(table))
+            }
         }
     }
 }

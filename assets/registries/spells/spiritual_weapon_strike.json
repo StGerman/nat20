@@ -1,0 +1,50 @@
+{
+    "id": "nat20_core::spell.spiritual_weapon_strike",
+    "description": "Until Spiritual Weapon ends, you can take a Bonus Action to move the force up to 20 feet and make a melee spell attack against a creature within 5 feet of it. On a hit, the target takes Force damage equal to 1d8 plus your spellcasting ability modifier.",
+    "summary": "Move the weapon of light up to 20 feet and strike a creature beside it: a melee spell attack that deals force damage.",
+    "_comment": "Not the SRD's own spell: the Bonus Action of Spiritual Weapon, offered by effect.spell.spiritual_weapon while it lasts, at the level the spell was cast. Sent at a creature too far away, the force goes as near as it can and doesn't strike. The caster must see where it sends the force.",
+    "base_level": 2,
+    "school": "evocation",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "spell_attack_roll"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "(spell_level - 1)d8 + spellcasting_modifier;force"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "300 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

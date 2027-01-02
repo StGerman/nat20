@@ -58,7 +58,8 @@ BOX = [
     # Tier 1 in the world's (nat20-table, DAT-15).
     "Druid", "Dryad", "Green Hag", "Lamia", "Priest", "Priest Acolyte",
     # The long tail's (nat20-table).
-    "Black Pudding", "Gray Ooze", "Ochre Jelly", "Rust Monster",
+    "Black Pudding", "Gelatinous Cube", "Gray Ooze", "Ochre Jelly", "Phase Spider",
+    "Rust Monster",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",
@@ -66,7 +67,10 @@ BOX = [
 
 # Held by decision, whatever the numbers say.
 # The Basilisk was held here with Petrified until Stas landed it (2026-12-18).
-HELD_BY_DECISION = {}
+HELD_BY_DECISION = {
+    "Gelatinous Cube": "waits on rules core lacks: Engulf and suffocating",
+    "Phase Spider": "waits on a rule core lacks: the Ethereal Plane",
+}
 
 # Blocks 5e-bits SRD 5.2 doesn't have, cross-checked once by hand against
 # another reading of the same document, Open5e's `srd-2024` (2026-12-26): every

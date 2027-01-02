@@ -7,6 +7,7 @@ use std::{
 };
 
 use hecs::Entity;
+use parry3d::na::Point3;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use strum::EnumDiscriminants;
@@ -117,6 +118,8 @@ impl Event {
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
             EventKind::CreatureSplit { entity, .. } => Some(entity.id()),
+            EventKind::ThingMoved { owner, .. } => Some(owner.id()),
+            EventKind::ThingGone { owner, .. } => Some(owner.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
@@ -135,6 +138,7 @@ impl Event {
             EventKind::ChargesSpent { entity, .. } => Some(entity.id()),
             EventKind::ChargesRegained { .. } => None,
             EventKind::LastChargeRolled { entity, .. }
+            | EventKind::ItemUsesRolled { entity, .. }
             | EventKind::ItemWorn { entity, .. }
             | EventKind::ItemMended { entity, .. } => Some(entity.id()),
         }
@@ -260,6 +264,27 @@ pub enum EventKind {
         /// The one that stands where it stood first
         into: Vec<EntityIdentifier>,
     },
+    /// A thing with a place came into the world, or went to another
+    /// ([`crate::systems::things`]).
+    ThingMoved {
+        /// Whose it is
+        owner: EntityIdentifier,
+        /// The effect on its owner that is the thing
+        thing: EffectId,
+        instance: EffectInstanceId,
+        /// Where it was; `None` as it appears
+        from: Option<Point3<f32>>,
+        to: Point3<f32>,
+    },
+    /// A thing with a place is gone
+    ThingGone {
+        owner: EntityIdentifier,
+        thing: EffectId,
+        instance: EffectInstanceId,
+        /// Where it was
+        at: Point3<f32>,
+        reason: CalledEnd,
+    },
     /// An immunity kept a condition off a creature that somebody else tried to lay on it: the
     /// creature's own, or one an effect on it gives
     ConditionImmune {
@@ -380,6 +405,16 @@ pub enum EventKind {
         destroyed: bool,
     },
 
+    /// At its first use, an item's action rolled how many uses it has ("the robe has 4d4
+    /// other patches")
+    ItemUsesRolled {
+        entity: EntityIdentifier,
+        item: ItemId,
+        action: ActionId,
+        rolls: Vec<DiceSetResult>,
+        /// How many it has, this one included
+        uses: u32,
+    },
     /// Corrosion wore a weapon or a suit of armor down a step
     /// ([`crate::systems::wear`])
     ItemWorn {

@@ -505,8 +505,9 @@ fn is_free_every_turn(
     context: &ActionContext,
     cost: &ResourceAmountMap,
 ) -> bool {
-    let spends_nothing = systems::actions::get_action(action)
-        .is_some_and(|action| action.cooldown.is_none() && action.item_charges.is_none());
+    let spends_nothing = systems::actions::get_action(action).is_some_and(|action| {
+        action.cooldown.is_none() && action.item_charges.is_none() && action.item_uses.is_none()
+    });
     spends_nothing
         && context.carried_item().is_none()
         && cost.keys().all(|spent| {

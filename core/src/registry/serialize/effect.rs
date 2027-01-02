@@ -441,6 +441,10 @@ pub struct EffectDefinition {
     /// creature has the effect
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub second_failure: Option<EffectId>,
+    /// The effect is a thing with a place on the map, which its creature moves (Spiritual
+    /// Weapon's force, Flaming Sphere); see [`crate::systems::things`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thing: Option<crate::components::effects::thing::ThingDefinition>,
 }
 
 fn is_zero_feet(value: &u32) -> bool {
@@ -525,6 +529,7 @@ impl From<EffectDefinition> for Effect {
         effect.web = definition.web;
         effect.condition_immunities = definition.condition_immunities;
         effect.second_failure = definition.second_failure;
+        effect.thing = definition.thing;
 
         effect
     }

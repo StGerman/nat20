@@ -3566,6 +3566,113 @@
             "spell_save_dcs": []
         },
         {
+            "id": "gelatinous-cube",
+            "name": "Gelatinous Cube",
+            "size": [
+                "large"
+            ],
+            "creature_type": "ooze",
+            "challenge_rating": "2",
+            "experience": 450,
+            "proficiency_bonus": 2,
+            "armor_class": 6,
+            "initiative": -4,
+            "hit_points": 63,
+            "hit_dice": "6d10 + 30",
+            "speed_ft": 15,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 14,
+                "dexterity": 3,
+                "constitution": 20,
+                "intelligence": 1,
+                "wisdom": 6,
+                "charisma": 1
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 8,
+            "senses": {
+                "blindsight": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [
+                "acid"
+            ],
+            "condition_immunities": [
+                "blinded",
+                "charmed",
+                "deafened",
+                "exhaustion",
+                "frightened",
+                "prone"
+            ],
+            "gear": [],
+            "traits": [
+                "Ooze Cube",
+                "Transparent"
+            ],
+            "actions": [
+                "Pseudopod",
+                "Engulf"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Pseudopod",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "3d6 + 2",
+                            "type": "acid"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Engulf",
+                    "ability": "dexterity",
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "3d6",
+                            "type": "acid"
+                        }
+                    ],
+                    "half_on_success": true
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [
+                {
+                    "entry": "Ooze Cube",
+                    "ability": "strength",
+                    "skill": "athletics",
+                    "dc": 12
+                },
+                {
+                    "entry": "Transparent",
+                    "ability": "wisdom",
+                    "skill": "perception",
+                    "dc": 15
+                },
+                {
+                    "entry": "Engulf",
+                    "ability": "strength",
+                    "skill": "athletics",
+                    "dc": 12
+                }
+            ],
+            "spell_save_dcs": [],
+            "held": "waits on rules core lacks: Engulf and suffocating"
+        },
+        {
             "id": "ghoul",
             "name": "Ghoul",
             "size": [
@@ -7689,6 +7796,83 @@
             "escape_dcs": [],
             "check_dcs": [],
             "spell_save_dcs": []
+        },
+        {
+            "id": "phase-spider",
+            "name": "Phase Spider",
+            "size": [
+                "large"
+            ],
+            "creature_type": "monstrosity",
+            "challenge_rating": "3",
+            "experience": 700,
+            "proficiency_bonus": 2,
+            "armor_class": 14,
+            "initiative": 3,
+            "hit_points": 45,
+            "hit_dice": "7d10 + 7",
+            "speed_ft": 30,
+            "other_speeds": {
+                "climb": 30
+            },
+            "abilities": {
+                "strength": 15,
+                "dexterity": 16,
+                "constitution": 12,
+                "intelligence": 6,
+                "wisdom": 10,
+                "charisma": 6
+            },
+            "saving_throws": {},
+            "skills": {
+                "stealth": 7
+            },
+            "passive_perception": 10,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Ethereal Sight",
+                "Spider Climb",
+                "Web Walker"
+            ],
+            "actions": [
+                "Multiattack",
+                "Bite"
+            ],
+            "bonus_actions": [
+                "Ethereal Jaunt"
+            ],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d10 + 3",
+                            "type": "piercing"
+                        },
+                        {
+                            "dice": "2d8",
+                            "type": "poison"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": [],
+            "held": "waits on a rule core lacks: the Ethereal Plane"
         },
         {
             "id": "pirate",
