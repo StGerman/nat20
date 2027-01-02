@@ -203,11 +203,11 @@ fn uses_in(
     slot: &EquipmentSlot,
     property: WeaponMastery,
 ) -> bool {
-    let Some(id) = loadout.item_in_slot(slot) else {
+    let Some(id) = loadout.item_in_slot(slot).map(systems::wear::unworn) else {
         return false;
     };
-    base_weapon(id).and_then(|weapon| weapon.mastery()) == Some(property)
-        && mastered(world, entity).contains(id)
+    base_weapon(&id).and_then(|weapon| weapon.mastery()) == Some(property)
+        && mastered(world, entity).contains(&id)
 }
 
 /// Nick: the Light property's extra attack from `context` costs no Bonus Action when either
