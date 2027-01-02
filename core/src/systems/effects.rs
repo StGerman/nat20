@@ -111,6 +111,8 @@ pub fn add_effect_template(
             instance.spell = context.and_then(|context| context.spell.clone());
             instance.item =
                 systems::enchanted_items::object(&engine_state.world, target, &instance.effect_id);
+            instance.place =
+                systems::phantasm::place(&engine_state.world, target, &instance.effect_id);
             instance.ward =
                 systems::sanctuary::ward(engine_state, applier, &instance.effect_id, context);
             applier_effects.effect_lifetime(

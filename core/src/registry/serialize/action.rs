@@ -315,6 +315,11 @@ pub enum ActionConditionDefinition {
     BreakVines {
         break_vines: Skill,
     },
+    /// The actor's check with this skill to see through the phantasm of Phantasmal Force in
+    /// the target's mind, against the spell save DC it was made with
+    StudyPhantasm {
+        study_phantasm: Skill,
+    },
 }
 
 impl From<ActionConditionDefinition> for ActionCondition {
@@ -334,6 +339,9 @@ impl From<ActionConditionDefinition> for ActionCondition {
             }
             ActionConditionDefinition::BreakVines { break_vines } => {
                 ActionCondition::BreakVines(break_vines)
+            }
+            ActionConditionDefinition::StudyPhantasm { study_phantasm } => {
+                ActionCondition::StudyPhantasm(study_phantasm)
             }
         }
     }
