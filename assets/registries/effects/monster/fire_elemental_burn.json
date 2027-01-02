@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.fire_elemental_burn",
+    "kind": "buff",
+    "description": "A creature the Burn hits starts burning.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Fire Elemental, Burn. No saving throw: every hit on a creature lays effect.burning, which lasts until the fire is put out (action.extinguish_burning). Objects are out of scope.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.fire_elemental_burn",
+        "effect": "nat20_core::effect.burning",
+        "lifetime": "permanent"
+    }
+}

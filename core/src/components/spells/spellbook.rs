@@ -1041,7 +1041,7 @@ impl AttackRollProvider for Spellbook {
         &self,
         world: &World,
         entity: Entity,
-        _target: Entity,
+        target: Entity,
         context: &ActionContext,
     ) -> (AttackSource, D20Check) {
         let spell_context = context
@@ -1054,6 +1054,18 @@ impl AttackRollProvider for Spellbook {
             && let Some(bonus) = entry.attack_bonus
         {
             return self.stated_attack_roll(ModifierSource::Item(item), bonus);
+        }
+        // A later step of a spell strikes as the spell was cast: from a scroll, with the scroll's
+        // bonus (Spiritual Weapon)
+        if let Some((caster, spell)) =
+            systems::spells::cast_behind(world, entity, &spell_context.source)
+        {
+            let cast = ActionContext {
+                spell: Some(spell),
+                ..ActionContext::empty()
+            };
+            return systems::helpers::get_component::<Spellbook>(world, caster)
+                .attack_roll(world, caster, target, &cast);
         }
         let mut attack_roll = self.attack_roll.clone();
 

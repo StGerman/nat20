@@ -25,8 +25,12 @@
                 "nat20_core::variant.familiar.scorpion",
                 "nat20_core::variant.familiar.spider",
                 "nat20_core::variant.familiar.weasel",
+                "nat20_core::variant.familiar.imp",
+                "nat20_core::variant.familiar.pseudodragon",
                 "nat20_core::variant.familiar.quasit",
                 "nat20_core::variant.familiar.skeleton",
+                "nat20_core::variant.familiar.sphinx_of_wonder",
+                "nat20_core::variant.familiar.sprite",
                 "nat20_core::variant.familiar.venomous_snake"
             ]
         }

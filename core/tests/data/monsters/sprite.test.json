@@ -1,0 +1,14 @@
+{
+    "source": "sprite",
+    "entries": {
+        "Needle Sword": "nat20_core::item.sprite_needle_sword",
+        "Enchanting Bow": "nat20_core::item.sprite_enchanting_bow",
+        "Heart Sight": "nat20_core::action.monster.sprite_heart_sight",
+        "Invisibility": "spellcasting",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Heart Sight / Celestials, Fiends and Undead Fail": "none",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

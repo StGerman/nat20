@@ -817,12 +817,11 @@ impl StepComponent {
                 true
             }
 
-            ActionPayloadComponent::Effect(effect) => {
-                let effect = resolution.is_success().then(|| {
-                    let mut effect = effect.clone();
-                    systems::unarmed::state_escape_dc(&mut effect, &resolution);
-                    effect
-                });
+            ActionPayloadComponent::Effect(_) | ActionPayloadComponent::EffectIfFailedBy { .. } => {
+                let mut effect = self.payload.effect_laid(resolution).cloned();
+                if let Some(effect) = &mut effect {
+                    systems::unarmed::state_escape_dc(effect, resolution);
+                }
                 self.payload_result = Awaitable::Ready(PayloadResult::Effect(effect));
                 true
             }
@@ -1036,7 +1035,11 @@ impl StepComponent {
                 Self::apply_healing(engine_state, target, action, healing_amount)
             }
             PayloadResult::Effect(effect) => {
-                let ActionPayloadComponent::Effect(template) = &self.payload else {
+                let (ActionPayloadComponent::Effect(template)
+                | ActionPayloadComponent::EffectIfFailedBy {
+                    effect: template, ..
+                }) = &self.payload
+                else {
                     unreachable!()
                 };
                 let effect_id = template.effect_id.clone();
@@ -1081,6 +1084,9 @@ impl StepComponent {
             PayloadResult::Table(result) => {
                 if let Some(result) = &result {
                     systems::make::put(engine_state, target, &result.row.make);
+                    for summon in &result.row.calls {
+                        systems::called::summon(engine_state, action, summon);
+                    }
                 }
                 ActionResultComponent::Table(result)
             }

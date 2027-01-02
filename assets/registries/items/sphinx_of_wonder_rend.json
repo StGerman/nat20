@@ -1,0 +1,29 @@
+{
+    "_comment": "Natural weapon: the Sphinx of Wonder's Rend (SRD 5.2.1, CC-BY-4.0), which uses Dexterity and deals 1d4 Slashing and 2d6 Radiant damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.sphinx_of_wonder_rend",
+        "name": "Rend",
+        "description": "The sphinx's claws.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "slashing"
+        ],
+        [
+            "2d6",
+            "radiant"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

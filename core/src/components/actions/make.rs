@@ -9,6 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::components::{
+    called::Summon,
     dice::{DiceSet, DiceSetResult},
     id::ItemId,
     items::money::MonetaryValue,
@@ -37,9 +38,12 @@ pub struct TableRow {
     pub to: u32,
     /// What the row is, for whoever tells the story
     pub name: String,
-    /// What it puts in the pack. A row that makes nothing is told
+    /// What it puts in the pack. A row that makes nothing and calls nobody is told
     #[serde(default, skip_serializing_if = "Made::is_nothing")]
     pub make: Made,
+    /// The creatures it calls to the side of the action's maker
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub calls: Vec<Summon>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]

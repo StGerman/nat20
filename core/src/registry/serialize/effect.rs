@@ -398,6 +398,10 @@ pub struct EffectDefinition {
     /// ends. See [`crate::components::effects::form`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<crate::components::species::CreatureSize>,
+    /// The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it
+    /// shape-shifts into that flies faster or not at all (the Imp's raven and rat)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fly_speed_feet: Option<f32>,
     /// The categories up, or down when negative, the creature's size is stepped while the
     /// effect lasts, on top of any form's size (Enlarge/Reduce: "The target's size increases
     /// by one category—from Medium to Large, for example"). An action whose effect steps a
@@ -436,6 +440,31 @@ pub struct EffectDefinition {
     /// "damage_type": "acid"}`. See [`crate::components::effects::contact_damage`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
+    /// An effect that damage of one of these types lays on the creature (the Troll Limb's
+    /// Regeneration: "If the limb takes Acid or Fire damage, this trait doesn't function
+    /// on the limb's next turn"): `{"types": ["acid", "fire"], "effect":
+    /// "effect.monster.troll_limb_seared"}`. See
+    /// [`crate::components::effects::damage_lays`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
+    /// The effect one of the creature's attacks leaves on whoever it slays, of some
+    /// creature types (the Wight's Life Drain: "A Humanoid slain by this attack rises 24
+    /// hours later as a Zombie"): `{"action": "action.monster.wight_life_drain",
+    /// "creature_types": ["humanoid"], "effect": "effect.monster.rises_as_zombie"}`. See
+    /// [`crate::components::effects::rises`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slain_rise: Option<crate::components::effects::rises::SlainRise>,
+    /// What the end of the creature's turn does to each other creature near it, with no
+    /// save (the Fire Elemental's Fire Aura): `{"within_feet": 10, "damage": {"dice":
+    /// "1d10", "damage_type": "fire"}, "effect": "effect.burning"}`. See
+    /// [`crate::components::effects::turn_damage`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emanation_at_turn_end: Option<crate::components::effects::turn_damage::Emanation>,
+    /// Damage the creature takes at the start of each turn of whoever laid the effect
+    /// (the Water Elemental's Whelm: "takes 9 (2d8) Bludgeoning damage at the start of
+    /// each of the elemental's turns"): `{"dice": "2d8", "damage_type": "bludgeoning"}`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_at_applier_turn_start: Option<TurnStartDamage>,
     /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
     /// dealt damage of one of these types, while it is Large or Medium and has 10 or
     /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
@@ -448,6 +477,11 @@ pub struct EffectDefinition {
     /// One effect makes one of the kinds. See [`crate::systems::made_items`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
+    /// Creatures of one kind that come near the effect's creature save or obey it while the
+    /// effect lasts (the Pipes of the Sewers' swarms of rats). See
+    /// [`crate::systems::called::music`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sways: Option<crate::systems::called::music::SwaysDefinition>,
     /// When true the creature has eaten all it needs that day (Goodberry: "the berry
     /// provides enough nourishment to sustain a creature for one day"); the effect
     /// ends with the day. See [`crate::systems::exhaustion`]
@@ -518,13 +552,19 @@ impl From<EffectDefinition> for Effect {
         effect.actions = definition.actions;
         effect.end_conditions = definition.end_conditions;
         effect.size = definition.size;
+        effect.fly_speed_feet = definition.fly_speed_feet;
         effect.size_step = definition.size_step;
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
         effect.contact_damage = definition.contact_damage;
+        effect.damage_lays = definition.damage_lays.clone();
+        effect.slain_rise = definition.slain_rise.clone();
+        effect.emanation_at_turn_end = definition.emanation_at_turn_end.clone();
+        effect.damage_at_applier_turn_start = definition.damage_at_applier_turn_start.clone();
         effect.split = definition.split.clone();
         effect.brings = definition.brings.clone();
+        effect.sways = definition.sways.clone();
         effect.nourishes = definition.nourishes;
         effect.turn_start_aura = definition.turn_start_aura;
         effect.initiative_aura = definition.initiative_aura;

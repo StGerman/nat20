@@ -309,9 +309,17 @@ fn every_beast_of_rating_0_is_a_form() {
         .collect();
     assert_eq!(
         special,
-        ["quasit", "skeleton", "venomous_snake"]
-            .map(String::from)
-            .into()
+        [
+            "imp",
+            "pseudodragon",
+            "quasit",
+            "skeleton",
+            "sphinx_of_wonder",
+            "sprite",
+            "venomous_snake"
+        ]
+        .map(String::from)
+        .into()
     );
 }
 
@@ -320,14 +328,26 @@ fn every_beast_of_rating_0_is_a_form() {
 /// Only the blocks that lose little by standing on the ground have a Fly Speed: the other monsters
 /// that fly wait for flying itself
 #[test]
-fn only_the_forms_of_a_familiar_fly() {
+fn only_the_forms_of_a_familiar_and_the_air_elemental_fly() {
     let flyers: BTreeSet<String> = MonstersRegistry::keys()
         .filter(|id| MonstersRegistry::get(id).unwrap().fly_speed.is_some())
         .map(|id| id.id().trim_start_matches("monster.").to_string())
         .collect();
     assert_eq!(
         flyers,
-        ["bat", "hawk", "owl", "raven"].map(String::from).into()
+        [
+            "air_elemental",
+            "bat",
+            "hawk",
+            "imp",
+            "owl",
+            "pseudodragon",
+            "raven",
+            "sphinx_of_wonder",
+            "sprite"
+        ]
+        .map(String::from)
+        .into()
     );
 }
 

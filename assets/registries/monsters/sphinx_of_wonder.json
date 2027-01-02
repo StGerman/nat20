@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::monster.sphinx_of_wonder",
+    "name": "Sphinx of Wonder",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sphinx of Wonder, a Tiny Celestial. AC 13 is 10 + Dex 3. Rend +5 and 1d4 + 3 Slashing from Dexterity (Finesse) and PB +2, with 2d6 Radiant. Burst of Ingenuity (2/Day) is effect.monster.burst_of_ingenuity. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "celestial",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 24,
+        "dice": "7d4 + 7"
+    },
+    "speed": "20 feet",
+    "fly_speed": "40 feet",
+    "abilities": {
+        "strength": 6,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 15,
+        "wisdom": 12,
+        "charisma": 11
+    },
+    "skills": {
+        "arcana": "proficient",
+        "religion": "proficient",
+        "stealth": "proficient"
+    },
+    "gear": [
+        "nat20_core::item.sphinx_of_wonder_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.monster.necrotic_resistance",
+        "nat20_core::effect.monster.psychic_resistance",
+        "nat20_core::effect.monster.radiant_resistance",
+        "nat20_core::effect.monster.burst_of_ingenuity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

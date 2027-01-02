@@ -215,6 +215,10 @@ pub struct Effect {
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
 
+    /// The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it
+    /// shape-shifts into ([`crate::systems::movement::speed`])
+    pub fly_speed_feet: Option<f32>,
+
     /// The categories up, or down when negative, the creature's size is stepped while the
     /// effect lasts ([`crate::systems::size`])
     pub size_step: i32,
@@ -235,10 +239,24 @@ pub struct Effect {
     /// ([`crate::components::effects::contact_damage`])
     pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
 
+    /// Damage of these types lays an effect on the creature
+    /// ([`crate::components::effects::damage_lays`])
+    pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
+    /// What the creature leaves on a corpse it made ([`crate::components::effects::rises`])
+    pub slain_rise: Option<crate::components::effects::rises::SlainRise>,
+    /// What the end of the creature's turn does to everybody near it
+    /// ([`crate::components::effects::turn_damage`])
+    pub emanation_at_turn_end: Option<crate::components::effects::turn_damage::Emanation>,
+    /// What the creature takes at the start of each turn of whoever laid this
+    /// ([`crate::components::effects::turn_damage`])
+    pub damage_at_applier_turn_start: Option<crate::registry::serialize::effect::TurnStartDamage>,
+
     /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
     pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
+    /// Creatures of one kind that come near obey the effect's creature ([`crate::systems::called::music`])
+    pub sways: Option<crate::systems::called::music::SwaysDefinition>,
 
     /// While the effect lasts its creature has eaten for the day ([`crate::systems::exhaustion`])
     pub nourishes: bool,
@@ -330,13 +348,19 @@ impl Effect {
             turn_start_aura: None,
             initiative_aura: None,
             size: None,
+            fly_speed_feet: None,
             size_step: 0,
             form: None,
             adhesive: None,
             corrosive_form: false,
             contact_damage: None,
+            damage_lays: None,
+            slain_rise: None,
+            emanation_at_turn_end: None,
+            damage_at_applier_turn_start: None,
             split: None,
             brings: None,
+            sways: None,
             nourishes: false,
             compelled: None,
             curse: None,

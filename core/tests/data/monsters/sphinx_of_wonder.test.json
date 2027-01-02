@@ -1,0 +1,17 @@
+{
+    "source": "sphinx-of-wonder",
+    "entries": {
+        "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
+        "Rend": "nat20_core::item.sphinx_of_wonder_rend",
+        "Burst of Ingenuity": "nat20_core::effect.monster.burst_of_ingenuity",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Resistance: Necrotic": "nat20_core::effect.monster.necrotic_resistance",
+        "Resistance: Psychic": "nat20_core::effect.monster.psychic_resistance",
+        "Resistance: Radiant": "nat20_core::effect.monster.radiant_resistance",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Magic Resistance / Non-spell Magical Effects": "none",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Staff of the Python, Staff, Uncommon (Requires Attunement). \"Unless a staff's description says otherwise, a staff can be used as a Quarterstaff\": made from core's Quarterstaff. It is thrown from the hand (`extra_weapon_actions`, a worn item's action), by one attuned to it, and is the snake while the snake is there (systems::called::item_form). The SRD gives no price: 400 GP is the value core gives an Uncommon item, plus the Quarterstaff's cost.",
+    "item": {
+        "id": "nat20_core::item.staff_of_the_python",
+        "name": "Staff of the Python",
+        "description": "A staff carved as a coiled snake. Thrown down, it becomes a giant constrictor that obeys your thoughts, and a word turns it back into wood. If the snake is killed, the staff is broken for good.",
+        "weight": "4 lb",
+        "value": "400 GP, 2 SP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "base": "nat20_core::item.quarterstaff"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d8)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "ability": "Strength",
+    "mastery": "topple",
+    "extra_weapon_actions": [
+        "nat20_core::action.item.throw_staff_of_the_python"
+    ],
+    "effects": []
+}

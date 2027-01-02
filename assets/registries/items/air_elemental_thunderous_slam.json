@@ -1,0 +1,26 @@
+{
+    "_comment": "Natural weapon: the Air Elemental's Thunderous Slam (SRD 5.2.1 (CC-BY-4.0), Air Elemental), reach 10 ft., 2d8 Thunder. +8 and + 5 are Dexterity 20 and PB +3: Finesse lets the wind use Dexterity. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.air_elemental_thunderous_slam",
+        "name": "Thunderous Slam",
+        "description": "A fist of wind that lands like thunder.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Finesse",
+        "Reach"
+    ],
+    "damage": [
+        [
+            "2d8",
+            "thunder"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

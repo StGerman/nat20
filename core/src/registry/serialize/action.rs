@@ -423,6 +423,12 @@ impl Evaluable for DisplacementTemplateDefinition {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct EffectIfFailedBy {
+    pub by: u32,
+    pub effect: EffectInstanceTemplate,
+}
+
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum ActionPayloadComponentDefinition {
@@ -444,6 +450,11 @@ pub enum ActionPayloadComponentDefinition {
     },
     Effect {
         effect: EffectInstanceTemplate,
+    },
+    /// An effect only a target that fails its save by `by` or more has, besides what every
+    /// failure does (the Pseudodragon's Sting: "Failure by 5 or More")
+    EffectIfFailedBy {
+        effect_if_failed_by: EffectIfFailedBy,
     },
     Healing {
         healing: HealEquation,
@@ -517,6 +528,9 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             ActionPayloadComponentDefinition::Effect { effect } => {
                 ActionPayloadComponent::Effect(effect)
             }
+            ActionPayloadComponentDefinition::EffectIfFailedBy {
+                effect_if_failed_by: EffectIfFailedBy { by, effect },
+            } => ActionPayloadComponent::EffectIfFailedBy { by, effect },
             ActionPayloadComponentDefinition::Healing { healing } => {
                 ActionPayloadComponent::Healing(healing.function)
             }

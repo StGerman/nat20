@@ -1,0 +1,43 @@
+{
+    "id": "nat20_core::monster.earth_elemental",
+    "name": "Earth Elemental",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Earth Elemental. AC 17 is 10 + Dex -1 + 8 (effect.monster.earth_elemental_armor_class). Slam +8, reach 10 ft. and 2d8 + 5 Bludgeoning; Rock Launch +8, range 60 ft. and 1d6 + 5 Bludgeoning, which knocks a Large or smaller creature Prone (effect.monster.earth_elemental_rock_launch_prone); both from Strength and PB +3. Multiattack (two attacks in any combination) is effect.monster.earth_elemental_multiattack. Core has no burrowing, so no Earth Glide, and no objects to do double damage to.",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "hit_points": {
+        "average": 147,
+        "dice": "14d10 + 70"
+    },
+    "speed": "30 feet",
+    "abilities": {
+        "strength": 20,
+        "dexterity": 8,
+        "constitution": 20,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.earth_elemental_slam",
+        "nat20_core::item.earth_elemental_rock_launch"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.earth_elemental_armor_class",
+        "nat20_core::effect.monster.earth_elemental_multiattack",
+        "nat20_core::effect.monster.earth_elemental_rock_launch_prone",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.thunder_vulnerability",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

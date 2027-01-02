@@ -1,0 +1,61 @@
+{
+    "id": "nat20_core::action.monster.sprite_heart_sight",
+    "description": "Charisma Saving Throw: DC 10, one creature within 5 feet the sprite can see. Failure: The sprite knows the target's emotions and alignment.",
+    "summary": "The sprite looks into the heart of one creature beside it: on a failed Charisma save it knows what that creature feels and what it is.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sprite, Heart Sight. DC 10 is 8 + Charisma 0 + PB 2. What it learns is told. That Celestials, Fiends and Undead fail without a roll is not ruled.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(charisma);charisma"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.monster.sprite_heart_sight",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

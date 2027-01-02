@@ -2,7 +2,7 @@
     "id": "nat20_core::action.item.detach_patch",
     "description": "While wearing the robe, you take a Magic action to detach one of its other patches. What it becomes is rolled on the robe's table, from a bag of gold to a pair of dogs.",
     "summary": "One of the robe's other patches comes off. What it becomes is a surprise.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items: \"the robe has 4d4 other patches\", each rolled for when it is torn off (the SRD lets the GM choose them or roll). A row that makes no item or coin is told; the horse and the dogs are told until a creature can come to a caller's side. The Magic action is the Action.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items: \"the robe has 4d4 other patches\", each rolled for when it is torn off (the SRD lets the GM choose them or roll). The horse and the dogs are real ones, tame: they come to the wearer's side, heed them as a trained animal does, and stay. That they do is ours. A row that makes nothing else is told, the saddle with it. The Magic action is the Action.",
     "kind": {
         "standard": {
             "phases": [
@@ -53,7 +53,18 @@
                                         },
                                         {
                                             "to": 51,
-                                            "name": "a Riding Horse with a Riding Saddle"
+                                            "name": "a Riding Horse with a Riding Saddle",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.riding_horse",
+                                                    "within_feet": 10,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "idle": "guard",
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
                                         },
                                         {
                                             "to": 59,
@@ -78,7 +89,27 @@
                                         },
                                         {
                                             "to": 90,
-                                            "name": "2 Mastiffs"
+                                            "name": "2 Mastiffs",
+                                            "calls": [
+                                                {
+                                                    "monster": "nat20_core::monster.mastiff",
+                                                    "within_feet": 10,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "idle": "guard",
+                                                        "dismissal": null
+                                                    }
+                                                },
+                                                {
+                                                    "monster": "nat20_core::monster.mastiff",
+                                                    "within_feet": 10,
+                                                    "terms": {
+                                                        "initiative": "after_caller",
+                                                        "idle": "guard",
+                                                        "dismissal": null
+                                                    }
+                                                }
+                                            ]
                                         },
                                         {
                                             "to": 96,

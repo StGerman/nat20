@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.monster.rises_as_shadow",
+    "kind": "debuff",
+    "description": "A Shadow rises from this corpse 1d4 hours after the death.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Shadow, Draining Swipe. Left on a Humanoid the Draining Swipe slew (`slain_rise`, core/src/components/effects/rises.rs), the shadow its applier. Core doesn't count the hours and raises nobody: whoever runs the game does."
+}

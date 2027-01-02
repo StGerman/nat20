@@ -1,0 +1,79 @@
+{
+    "id": "nat20_core::action.monster.water_elemental_whelm",
+    "description": "Strength Saving Throw: DC 15, each creature in the elemental's space. Failure: 22 (4d8 + 4) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14). Until the grapple ends, the target has the Restrained condition, is suffocating unless it can breathe water, and takes 9 (2d8) Bludgeoning damage at the start of each of the elemental's turns. The elemental can grapple one Large creature or up to two Medium or smaller creatures at a time with Whelm. Success: Half damage only.",
+    "summary": "The elemental closes over up to two creatures beside it. A failed Strength save: bludgeoning damage, and each is held inside the water, drowning and battered every turn. A success: half damage only. Comes back on a 4 to 6 on a d6.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Whelm (Recharge 4–6). DC 15 is 8 + Strength 4 + PB 3, and 4d8 + 4 is the stated damage. No two creatures share a space in core, so \"in the elemental's space\" is read as within 5 feet of it: where it could have stepped in. It is for the two it could hold, so a creature too big to hold isn't swept up. \"One Large creature or up to two Medium or smaller\" is two at once, whatever their size. Being held is effect.monster.water_elemental_whelmed, tied to the grapple with Restrained. Recharge 4–6 is the cooldown recharge_4.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "ability_save_dc(strength);strength"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "4d8 + 4;bludgeoning",
+                                "damage_on_failure": "half"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.condition.grappled",
+                                    "lifetime": "permanent",
+                                    "grapple": {
+                                        "escape_dc": 14,
+                                        "holds": 2,
+                                        "tied": [
+                                            "nat20_core::effect.condition.restrained",
+                                            "nat20_core::effect.monster.water_elemental_whelmed"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": {
+            "multiple": {
+                "max_targets": "2",
+                "allow_duplicates": false
+            }
+        },
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "sizes": [
+                    "tiny",
+                    "small",
+                    "medium",
+                    "large"
+                ]
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "cooldown": "recharge_4",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

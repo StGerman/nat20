@@ -1,0 +1,26 @@
+{
+    "_comment": "Natural weapon: the Earth Elemental's Rock Launch (SRD 5.2.1 (CC-BY-4.0), Earth Elemental), range 60 ft. (18.29 m) with no long range, 1d6 Bludgeoning. +8 and + 5 are Strength 20 and PB +3: Finesse lets the rock use Strength. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.earth_elemental_rock_launch",
+        "name": "Rock Launch",
+        "description": "A rock torn from its own body.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "not_held": true,
+    "properties": [
+        "finesse",
+        "Range (18.29 / 18.29 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "bludgeoning"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

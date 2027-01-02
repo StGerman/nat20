@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.pseudodragon_sting_sleep",
+    "kind": "debuff",
+    "description": "Unconscious from a pseudodragon's Sting. It wakes if it takes damage, or if a creature within 5 feet of it takes an action to wake it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Pseudodragon, Sting: the sleep alone, which damage and action.shake_awake end.",
+    "children": [
+        "nat20_core::effect.condition.unconscious",
+        "nat20_core::effect.spell.asleep"
+    ],
+    "requires": [
+        "nat20_core::effect.spell.asleep"
+    ]
+}

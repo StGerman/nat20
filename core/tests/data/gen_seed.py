@@ -48,7 +48,7 @@ BOX = [
     "Saber-Toothed Tiger", "Sahuagin Warrior", "Satyr", "Scorpion", "Scout",
     "Sea Hag", "Shadow", "Shrieker Fungus", "Skeleton", "Spider", "Spy",
     "Swarm of Crawling Claws", "Swarm of Rats", "Swarm of Venomous Snakes",
-    "Tiger", "Tough", "Tough Boss", "Vampire Familiar", "Venomous Snake",
+    "Tiger", "Tough", "Tough Boss", "Troll Limb", "Vampire Familiar", "Venomous Snake",
     "Violet Fungus", "Warhorse", "Warhorse Skeleton", "Warrior Infantry",
     "Warrior Veteran", "Weasel", "Wight", "Winter Wolf", "Worg", "Zombie",
     # The Godmother's (nat20-table).
@@ -60,8 +60,11 @@ BOX = [
     # The small rules' (nat20-table, tasks/long-tail).
     "Black Pudding", "Gelatinous Cube", "Gray Ooze", "Ochre Jelly", "Phase Spider",
     "Rust Monster",
-    # Summons' (nat20-table): what flies as a familiar.
+    # Summons' (nat20-table): what flies as a familiar, a Warlock's among them.
     "Bat", "Hawk", "Owl", "Raven",
+    "Imp", "Pseudodragon", "Sphinx of Wonder", "Sprite",
+    # And what the Elemental Gems hold.
+    "Air Elemental", "Earth Elemental", "Fire Elemental", "Water Elemental",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",

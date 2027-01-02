@@ -1,0 +1,56 @@
+{
+    "id": "nat20_core::action.pull_out_of_water_elemental",
+    "description": "As an action, a creature within 5 feet of a water elemental can pull a creature out of it by succeeding on a DC 14 Strength (Athletics) check.",
+    "summary": "Reach into the water and pull a creature out with a Strength (Athletics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Whelm. Every creature has it (rules.json default_actions); only a creature held by a Whelm (effect.monster.water_elemental_whelmed) is a target. It ends the grapple, and what is tied to it with it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "athletics",
+                            "dc": 14
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.condition.grappled"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ignore"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.water_elemental_whelmed"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

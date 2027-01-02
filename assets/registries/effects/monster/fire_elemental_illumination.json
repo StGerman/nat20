@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.fire_elemental_illumination",
+    "kind": "buff",
+    "description": "The elemental sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Fire Elemental, Illumination.",
+    "modifiers": [
+        {
+            "light": {
+                "bright_feet": 30,
+                "dim_feet": 30
+            }
+        }
+    ]
+}

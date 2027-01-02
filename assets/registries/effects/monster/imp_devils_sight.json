@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.monster.imp_devils_sight",
+    "kind": "buff",
+    "description": "The imp sees normally in Darkness within 120 feet, magical or not.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Imp: \"Darkvision 120 ft. (unimpeded by magical Darkness)\".",
+    "sees_in_darkness_feet": 120
+}

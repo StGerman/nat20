@@ -1,0 +1,12 @@
+{
+    "source": "troll-limb",
+    "entries": {
+        "Regeneration": "nat20_core::effect.monster.troll_limb_regeneration",
+        "Rend": "nat20_core::item.troll_limb_rend",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Regeneration / At 0 Hit Points": "none",
+        "Troll Spawn": "none"
+    }
+}

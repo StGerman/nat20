@@ -1,0 +1,20 @@
+{
+    "source": "imp",
+    "entries": {
+        "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
+        "Sting": "nat20_core::item.imp_sting",
+        "Invisibility": "spellcasting",
+        "Shape-Shift": "nat20_core::action.monster.imp_raven_form",
+        "Darkvision": "nat20_core::effect.senses.darkvision_120",
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
+        "Immunity: Fire": "nat20_core::effect.monster.fire_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Magic Resistance / Non-spell Magical Effects": "none",
+        "Shape-Shift / The Spider's Climb Speed": "walls",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

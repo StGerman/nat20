@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.item.pipes_of_the_sewers_deaf",
+    "kind": "buff",
+    "description": "The Pipes of the Sewers can't sway these rats for a day.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of the Sewers: on a swarm that saved, or that started its turn too far from the piper.",
+    "stacking_policy": "replace"
+}

@@ -365,6 +365,8 @@ impl EngineState {
         // If no reactions are pending, resume paused events.
         self.resume_pending_events_if_ready(scope_id);
 
+        systems::combat::finish_ending_turns(self);
+
         Ok(())
     }
 
@@ -497,13 +499,13 @@ impl EngineState {
         match scope_id {
             EventScope::Global => { /* don't auto-refill */ }
             EventScope::Encounter(encounter_id) => {
-                let current_entity = self
+                let encounter = self
                     .encounters
                     .get(&encounter_id)
-                    .expect("Inconsistent state: encounter not found")
-                    .current_entity();
+                    .expect("Inconsistent state: encounter not found");
+                let current_entity = encounter.current_entity();
 
-                if scope.pending_prompts().is_empty() {
+                if scope.pending_prompts().is_empty() && !encounter.is_turn_ending() {
                     scope.queue_prompt(
                         ActionPrompt::new(ActionPromptKind::Action {
                             actor: current_entity,
@@ -721,6 +723,8 @@ impl EngineState {
                     systems::chromatic_orb::on_action_result(self, &action, result, &event.id);
                     // A weapon that touched a corrosive creature, last: it may be gone
                     systems::wear::on_hit(self, &action, result);
+                    // Whoever it slew may rise one day
+                    crate::components::effects::rises::on_action_result(self, &action, result);
                 }
 
                 for new_state in result.new_life_states() {
@@ -809,6 +813,8 @@ impl EngineState {
 
     pub fn update(&mut self, delta_time: f32) {
         systems::entities::update(self, delta_time);
+        // A reaction to the end of a turn may have been carried out just now
+        systems::combat::finish_ending_turns(self);
     }
 
     pub fn despawn(&mut self, entity: Entity) -> Result<(), NoSuchEntity> {

@@ -3,6 +3,108 @@
     "source": "srd-5.2.1",
     "monsters": [
         {
+            "id": "air-elemental",
+            "name": "Air Elemental",
+            "size": [
+                "large"
+            ],
+            "creature_type": "elemental",
+            "challenge_rating": "5",
+            "experience": 1800,
+            "proficiency_bonus": 3,
+            "armor_class": 15,
+            "initiative": 5,
+            "hit_points": 90,
+            "hit_dice": "12d10 + 24",
+            "speed_ft": 10,
+            "other_speeds": {
+                "fly": 90
+            },
+            "qualified_speeds": [
+                "fly"
+            ],
+            "abilities": {
+                "strength": 14,
+                "dexterity": 20,
+                "constitution": 14,
+                "intelligence": 6,
+                "wisdom": 10,
+                "charisma": 6
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 10,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "bludgeoning",
+                "lightning",
+                "piercing",
+                "slashing"
+            ],
+            "damage_immunities": [
+                "poison",
+                "thunder"
+            ],
+            "condition_immunities": [
+                "exhaustion",
+                "grappled",
+                "paralyzed",
+                "petrified",
+                "poisoned",
+                "prone",
+                "restrained",
+                "unconscious"
+            ],
+            "gear": [],
+            "traits": [
+                "Air Form"
+            ],
+            "actions": [
+                "Multiattack",
+                "Thunderous Slam",
+                "Whirlwind"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Whirlwind": "Recharge 4-6"
+            },
+            "attacks": [
+                {
+                    "entry": "Thunderous Slam",
+                    "kind": "melee",
+                    "bonus": 8,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 5",
+                            "type": "thunder"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Whirlwind",
+                    "ability": "strength",
+                    "dc": 13,
+                    "damage": [
+                        {
+                            "dice": "4d10 + 2",
+                            "type": "thunder"
+                        }
+                    ],
+                    "half_on_success": true
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "allosaurus",
             "name": "Allosaurus",
             "size": [
@@ -3230,6 +3332,96 @@
             ]
         },
         {
+            "id": "earth-elemental",
+            "name": "Earth Elemental",
+            "size": [
+                "large"
+            ],
+            "creature_type": "elemental",
+            "challenge_rating": "5",
+            "experience": 1800,
+            "proficiency_bonus": 3,
+            "armor_class": 17,
+            "initiative": -1,
+            "hit_points": 147,
+            "hit_dice": "14d10 + 70",
+            "speed_ft": 30,
+            "other_speeds": {
+                "burrow": 30
+            },
+            "abilities": {
+                "strength": 20,
+                "dexterity": 8,
+                "constitution": 20,
+                "intelligence": 5,
+                "wisdom": 10,
+                "charisma": 5
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 10,
+            "senses": {
+                "darkvision": 60,
+                "tremorsense": 60
+            },
+            "damage_vulnerabilities": [
+                "thunder"
+            ],
+            "damage_resistances": [],
+            "damage_immunities": [
+                "poison"
+            ],
+            "condition_immunities": [
+                "exhaustion",
+                "paralyzed",
+                "petrified",
+                "poisoned",
+                "unconscious"
+            ],
+            "gear": [],
+            "traits": [
+                "Earth Glide",
+                "Siege Monster"
+            ],
+            "actions": [
+                "Multiattack",
+                "Slam",
+                "Rock Launch"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Slam",
+                    "kind": "melee",
+                    "bonus": 8,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 5",
+                            "type": "bludgeoning"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Rock Launch",
+                    "kind": "ranged",
+                    "bonus": 8,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 5",
+                            "type": "bludgeoning"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "elephant",
             "name": "Elephant",
             "size": [
@@ -3550,6 +3742,89 @@
                         {
                             "dice": "2d8 + 5",
                             "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "fire-elemental",
+            "name": "Fire Elemental",
+            "size": [
+                "large"
+            ],
+            "creature_type": "elemental",
+            "challenge_rating": "5",
+            "experience": 1800,
+            "proficiency_bonus": 3,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 93,
+            "hit_dice": "11d10 + 33",
+            "speed_ft": 50,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 10,
+                "dexterity": 17,
+                "constitution": 16,
+                "intelligence": 6,
+                "wisdom": 10,
+                "charisma": 7
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 10,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "bludgeoning",
+                "piercing",
+                "slashing"
+            ],
+            "damage_immunities": [
+                "fire",
+                "poison"
+            ],
+            "condition_immunities": [
+                "exhaustion",
+                "grappled",
+                "paralyzed",
+                "petrified",
+                "poisoned",
+                "prone",
+                "restrained",
+                "unconscious"
+            ],
+            "gear": [],
+            "traits": [
+                "Fire Aura",
+                "Fire Form",
+                "Illumination",
+                "Water Susceptibility"
+            ],
+            "actions": [
+                "Multiattack",
+                "Burn"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Burn",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "2d6 + 3",
+                            "type": "fire"
                         }
                     ]
                 }
@@ -6376,6 +6651,91 @@
             "spell_save_dcs": []
         },
         {
+            "id": "imp",
+            "name": "Imp",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "fiend",
+            "challenge_rating": "1",
+            "experience": 200,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 21,
+            "hit_dice": "6d4 + 6",
+            "speed_ft": 20,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 17,
+                "constitution": 13,
+                "intelligence": 11,
+                "wisdom": 12,
+                "charisma": 14
+            },
+            "saving_throws": {},
+            "skills": {
+                "deception": 4,
+                "insight": 3,
+                "stealth": 5
+            },
+            "passive_perception": 11,
+            "senses": {
+                "darkvision": 120
+            },
+            "qualified_senses": [
+                "darkvision"
+            ],
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "cold"
+            ],
+            "damage_immunities": [
+                "fire",
+                "poison"
+            ],
+            "condition_immunities": [
+                "poisoned"
+            ],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Sting",
+                "Invisibility",
+                "Shape-Shift"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Sting",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d6 + 3",
+                            "type": "piercing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "poison"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "jackal",
             "name": "Jackal",
             "size": [
@@ -8522,6 +8882,90 @@
             "spell_save_dcs": []
         },
         {
+            "id": "pseudodragon",
+            "name": "Pseudodragon",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "dragon",
+            "challenge_rating": "1/4",
+            "experience": 50,
+            "proficiency_bonus": 2,
+            "armor_class": 14,
+            "initiative": 2,
+            "hit_points": 10,
+            "hit_dice": "3d4 + 3",
+            "speed_ft": 15,
+            "other_speeds": {
+                "fly": 60
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 15,
+                "constitution": 13,
+                "intelligence": 10,
+                "wisdom": 12,
+                "charisma": 10
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 5,
+                "stealth": 4
+            },
+            "passive_perception": 15,
+            "senses": {
+                "blindsight": 10,
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Multiattack",
+                "Bite",
+                "Sting"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Bite",
+                    "kind": "melee",
+                    "bonus": 4,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 2",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Sting",
+                    "ability": "constitution",
+                    "dc": 12,
+                    "damage": [
+                        {
+                            "dice": "2d4",
+                            "type": "poison"
+                        }
+                    ],
+                    "half_on_success": false
+                }
+            ],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "quasit",
             "name": "Quasit",
             "size": [
@@ -9646,6 +10090,87 @@
             "spell_save_dcs": []
         },
         {
+            "id": "sphinx-of-wonder",
+            "name": "Sphinx of Wonder",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "celestial",
+            "challenge_rating": "1",
+            "experience": 200,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 3,
+            "hit_points": 24,
+            "hit_dice": "7d4 + 7",
+            "speed_ft": 20,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 6,
+                "dexterity": 17,
+                "constitution": 13,
+                "intelligence": 15,
+                "wisdom": 12,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "arcana": 4,
+                "religion": 4,
+                "stealth": 5
+            },
+            "passive_perception": 11,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "necrotic",
+                "psychic",
+                "radiant"
+            ],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Magic Resistance"
+            ],
+            "actions": [
+                "Rend"
+            ],
+            "bonus_actions": [],
+            "reactions": [
+                "Burst of Ingenuity"
+            ],
+            "legendary_actions": [],
+            "uses": {
+                "Burst of Ingenuity": "2/Day"
+            },
+            "attacks": [
+                {
+                    "entry": "Rend",
+                    "kind": "melee",
+                    "bonus": 5,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 3",
+                            "type": "slashing"
+                        },
+                        {
+                            "dice": "2d6",
+                            "type": "radiant"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "spider",
             "name": "Spider",
             "size": [
@@ -9713,6 +10238,92 @@
                 }
             ],
             "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "sprite",
+            "name": "Sprite",
+            "size": [
+                "tiny"
+            ],
+            "creature_type": "fey",
+            "challenge_rating": "1/4",
+            "experience": 50,
+            "proficiency_bonus": 2,
+            "armor_class": 15,
+            "initiative": 4,
+            "hit_points": 10,
+            "hit_dice": "4d4",
+            "speed_ft": 10,
+            "other_speeds": {
+                "fly": 40
+            },
+            "abilities": {
+                "strength": 3,
+                "dexterity": 18,
+                "constitution": 10,
+                "intelligence": 14,
+                "wisdom": 13,
+                "charisma": 11
+            },
+            "saving_throws": {},
+            "skills": {
+                "perception": 3,
+                "stealth": 8
+            },
+            "passive_perception": 13,
+            "senses": {},
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [],
+            "actions": [
+                "Needle Sword",
+                "Enchanting Bow",
+                "Heart Sight",
+                "Invisibility"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Needle Sword",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1d4 + 4",
+                            "type": "piercing"
+                        }
+                    ]
+                },
+                {
+                    "entry": "Enchanting Bow",
+                    "kind": "ranged",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "1",
+                            "type": "piercing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Heart Sight",
+                    "ability": "charisma",
+                    "dc": 10,
+                    "damage": [],
+                    "half_on_success": false
+                }
+            ],
             "escape_dcs": [],
             "check_dcs": [],
             "spell_save_dcs": []
@@ -10307,6 +10918,70 @@
             "spell_save_dcs": []
         },
         {
+            "id": "troll-limb",
+            "name": "Troll Limb",
+            "size": [
+                "small"
+            ],
+            "creature_type": "giant",
+            "challenge_rating": "1/2",
+            "experience": 100,
+            "proficiency_bonus": 2,
+            "armor_class": 13,
+            "initiative": 1,
+            "hit_points": 14,
+            "hit_dice": "4d6",
+            "speed_ft": 20,
+            "other_speeds": {},
+            "abilities": {
+                "strength": 18,
+                "dexterity": 12,
+                "constitution": 10,
+                "intelligence": 1,
+                "wisdom": 9,
+                "charisma": 1
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 9,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [],
+            "damage_immunities": [],
+            "condition_immunities": [],
+            "gear": [],
+            "traits": [
+                "Regeneration",
+                "Troll Spawn"
+            ],
+            "actions": [
+                "Rend"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {},
+            "attacks": [
+                {
+                    "entry": "Rend",
+                    "kind": "melee",
+                    "bonus": 6,
+                    "damage": [
+                        {
+                            "dice": "2d4 + 4",
+                            "type": "slashing"
+                        }
+                    ]
+                }
+            ],
+            "saves": [],
+            "escape_dcs": [],
+            "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
             "id": "vampire-familiar",
             "name": "Vampire Familiar",
             "size": [
@@ -10809,6 +11484,119 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
+            "spell_save_dcs": []
+        },
+        {
+            "id": "water-elemental",
+            "name": "Water Elemental",
+            "size": [
+                "large"
+            ],
+            "creature_type": "elemental",
+            "challenge_rating": "5",
+            "experience": 1800,
+            "proficiency_bonus": 3,
+            "armor_class": 14,
+            "initiative": 2,
+            "hit_points": 114,
+            "hit_dice": "12d10 + 48",
+            "speed_ft": 30,
+            "other_speeds": {
+                "swim": 90
+            },
+            "abilities": {
+                "strength": 18,
+                "dexterity": 14,
+                "constitution": 18,
+                "intelligence": 5,
+                "wisdom": 10,
+                "charisma": 8
+            },
+            "saving_throws": {},
+            "skills": {},
+            "passive_perception": 10,
+            "senses": {
+                "darkvision": 60
+            },
+            "damage_vulnerabilities": [],
+            "damage_resistances": [
+                "acid",
+                "fire"
+            ],
+            "damage_immunities": [
+                "poison"
+            ],
+            "condition_immunities": [
+                "exhaustion",
+                "grappled",
+                "paralyzed",
+                "petrified",
+                "poisoned",
+                "prone",
+                "restrained",
+                "unconscious"
+            ],
+            "gear": [],
+            "traits": [
+                "Freeze",
+                "Water Form"
+            ],
+            "actions": [
+                "Multiattack",
+                "Slam",
+                "Whelm"
+            ],
+            "bonus_actions": [],
+            "reactions": [],
+            "legendary_actions": [],
+            "uses": {
+                "Whelm": "Recharge 4-6"
+            },
+            "attacks": [
+                {
+                    "entry": "Slam",
+                    "kind": "melee",
+                    "bonus": 7,
+                    "damage": [
+                        {
+                            "dice": "2d8 + 4",
+                            "type": "bludgeoning"
+                        }
+                    ]
+                }
+            ],
+            "saves": [
+                {
+                    "entry": "Whelm",
+                    "ability": "strength",
+                    "dc": 15,
+                    "damage": [
+                        {
+                            "dice": "4d8 + 4",
+                            "type": "bludgeoning"
+                        },
+                        {
+                            "dice": "2d8",
+                            "type": "bludgeoning"
+                        }
+                    ],
+                    "half_on_success": true
+                }
+            ],
+            "escape_dcs": [
+                {
+                    "entry": "Whelm",
+                    "dc": 14
+                }
+            ],
+            "check_dcs": [
+                {
+                    "entry": "Whelm",
+                    "ability": "strength",
+                    "skill": "athletics",
+                    "dc": 14
+                }
+            ],
             "spell_save_dcs": []
         },
         {

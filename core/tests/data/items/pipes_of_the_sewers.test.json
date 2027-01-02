@@ -1,0 +1,17 @@
+{
+    "source": "Pipes of the Sewers",
+    "carried": {
+        "Wondrous Item, Uncommon (Requires Attunement)": "nat20_core::item.pipes_of_the_sewers: kind `carried`, rarity and `attunement: any`",
+        "The pipes have 3 charges and regain 1d3 expended charges daily at dawn": "the item's `charges`",
+        "If you play the pipes as a Magic action": "nat20_core::action.item.play_pipes_of_the_sewers: the Action, and nat20_core::effect.item.pipes_of_the_sewers_playing until the end of the next turn",
+        "you can take a Bonus Action to expend 1 to 3 charges, calling forth one Swarm of Rats with each expended charge": "nat20_core::action.item.call_a_swarm_of_rats, call_two_swarms_of_rats and call_three_swarms_of_rats, while the pipes play",
+        "Whenever a Swarm of Rats that isn't under another creature's control comes within 30 feet of you while you are playing the pipes, the swarm makes a DC 15 Wisdom saving throw": "the playing effect's `sways` (systems::called::music)",
+        "On a successful save, the swarm behaves as it normally would and can't be swayed by the pipes' music for the next 24 hours": "nat20_core::effect.item.pipes_of_the_sewers_deaf",
+        "the swarm is swayed by the pipes' music and becomes Friendly to you and your allies for as long as you continue to play the pipes each round as a Magic action. A Friendly swarm obeys your commands. If you issue no commands to a Friendly swarm, it defends itself but otherwise takes no actions": "systems::called::sway on the terms in `sways`: its own Initiative, orders for free, `idle: guard`; it is let go when the playing effect ends",
+        "If a Friendly swarm starts its turn more than 30 feet away from you, your control over that swarm ends, and the swarm behaves as it normally would and can't be swayed by the pipes' music for the next 24 hours": "systems::called::music::on_turn_start"
+    },
+    "dropped": {
+        "ordinary rats and giant rats are Indifferent toward you and won't attack you unless you threaten or harm them": "told: core has no attitude between creatures of a kind and one bearer",
+        "if enough rats are within half a mile of you ... (as determined by the GM). If there aren't enough rats to form a swarm, the charge is wasted. Called swarms move toward the music": "whoever runs the game brings the swarms in"
+    }
+}

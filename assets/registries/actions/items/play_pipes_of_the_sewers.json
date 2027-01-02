@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.play_pipes_of_the_sewers",
+    "description": "You take a Magic action to play the pipes. Whenever a Swarm of Rats that isn't under another creature's control comes within 30 feet of you while you are playing, the swarm makes a DC 15 Wisdom saving throw. On a failed save, it is Friendly to you and your allies and obeys your commands for as long as you continue to play the pipes each round as a Magic action; on a successful save, it can't be swayed by the pipes' music for the next 24 hours. If a Friendly swarm starts its turn more than 30 feet away from you, your control over it ends, and it can't be swayed for the next 24 hours.",
+    "summary": "Play, and each swarm of rats within 30 feet makes a Wisdom saving throw or obeys you. Keep playing every turn, or they go their own way.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Pipes of the Sewers. The tune is an effect on the piper that lasts until the end of their next turn; effect.item.pipes_of_the_sewers_playing holds the rule (systems::called::music). The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.pipes_of_the_sewers_playing",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 2
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.pipes_of_the_sewers"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

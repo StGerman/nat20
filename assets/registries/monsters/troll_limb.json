@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::monster.troll_limb",
+    "name": "Troll Limb",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Troll Limb, a Small Giant. AC 13 is 10 + Dex 1 + 2 (effect.monster.troll_limb_armor_class). Rend +6 and 2d4 + 4 Slashing from Strength 4 and PB +2. Regeneration is effect.monster.troll_limb_regeneration; core's monsters die at 0 Hit Points, so it doesn't come back from there. Troll Spawn is for whoever tells the story. Darkvision 60 ft. is effect.senses.darkvision_60. Nothing in core calls it: the Troll it falls off is CR 5.",
+    "size": "small",
+    "creature_type": "giant",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 14,
+        "dice": "4d6"
+    },
+    "speed": "20 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 1
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.troll_limb_rend"
+    ],
+    "effects": [
+        "nat20_core::effect.senses.darkvision_60",
+        "nat20_core::effect.monster.troll_limb_armor_class",
+        "nat20_core::effect.monster.troll_limb_regeneration"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

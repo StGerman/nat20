@@ -207,7 +207,7 @@ pub fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
 }
 
 /// Takes the item from where the creature wears or holds it, if it does
-fn take_off(engine_state: &mut EngineState, entity: Entity, item: &ItemId) -> bool {
+pub(crate) fn take_off(engine_state: &mut EngineState, entity: Entity, item: &ItemId) -> bool {
     let slot = EquipmentSlot::iter().find(|slot| {
         systems::loadout::loadout(&engine_state.world, entity).item_in_slot(slot) == Some(item)
     });
