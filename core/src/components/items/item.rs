@@ -44,6 +44,8 @@ pub struct Item {
     /// The charges it holds, for an item whose actions spend them
     /// (`systems::charges`)
     pub charges: Option<ChargesDefinition>,
+    /// The ordinary item left once its actions have no uses (`systems::charges`)
+    pub spent_becomes: Option<ItemId>,
     /// The spells it casts (`systems::item_spells`)
     pub spells: Vec<ItemSpell>,
     /// The item a magic weapon, armour, shield or ammunition is made from: a
@@ -66,6 +68,7 @@ impl Default for Item {
             rarity: ItemRarity::Common,
             attunement: None,
             charges: None,
+            spent_becomes: None,
             spells: Vec::new(),
             base: None,
             worn: 0,

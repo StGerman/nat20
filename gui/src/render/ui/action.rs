@@ -582,6 +582,23 @@ impl ImguiRenderableWithContext<(&EngineState, Option<&EntityIdentifier>, &str)>
                 ])
                 .render(ui);
             }
+            ActionResultComponent::Made(_) => {
+                TextSegments::new(vec![
+                    (target_name, TextKind::Target),
+                    ("has something new", TextKind::Normal),
+                ])
+                .render(ui);
+            }
+            ActionResultComponent::Table(result) => {
+                let drawn = result
+                    .as_ref()
+                    .map_or("nothing".to_string(), |result| result.row.name.clone());
+                TextSegments::new(vec![
+                    (target_name, TextKind::Target),
+                    (&format!("drew {drawn}"), TextKind::Normal),
+                ])
+                .render(ui);
+            }
             ActionResultComponent::Script(_) => {
                 // The script should be responsible for affecting the game state
                 // or entities involved in such a way that the outcome is reflected

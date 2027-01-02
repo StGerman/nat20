@@ -41,6 +41,7 @@ pub mod knock_out;
 pub mod level_up;
 pub mod light;
 pub mod loadout;
+pub mod make;
 pub mod martial_arts;
 pub mod mastery;
 pub mod metamagic;

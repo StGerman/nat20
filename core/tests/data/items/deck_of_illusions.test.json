@@ -1,0 +1,17 @@
+{
+    "source": "Deck of Illusions",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.deck_of_illusions: kind `carried` and rarity",
+        "A full deck has 34 cards ... A deck found as treasure is usually missing 1d20 − 1 cards": "nat20_core::action.item.draw_from_deck_of_illusions: `item_uses` 35 less 1d20, rolled at the first card",
+        "You can take a Magic action to draw a card at random from the deck and throw it to the ground at a point within 30 feet of yourself": "the same action, the Action; nat20_core::effect.item.deck_of_illusions: `illusion_within_feet` 30",
+        "An illusion of a creature, determined by rolling on the Deck of Illusions table, forms over the thrown card and remains until dispelled": "its `table`, and the effect with no end of its own",
+        "you can take a Magic action to move it anywhere within 30 feet of its card": "nat20_core::action.item.move_deck_of_illusions_image, which the effect gives",
+        "that card can't be used again": "one use spent"
+    },
+    "dropped": {
+        "32 depicting specific creatures and two with a mirrored surface": "how many cards are left is kept, not which: a creature can be drawn twice",
+        "While you are within 120 feet of the illusory creature and can see it": "told: core keeps no place for the image",
+        "it can do no harm; Any physical interaction with the illusory creature reveals it to be false; A creature that takes a Study action ... with a successful DC 15 Intelligence (Investigation) check": "told, and the check is called for as any check is",
+        "The illusion lasts until its card is moved or the illusion is dispelled": "whoever runs the game ends that card's effect, and the other cards' stay"
+    }
+}

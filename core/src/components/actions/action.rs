@@ -4,6 +4,7 @@ use std::{
     sync::{Arc, LazyLock, Mutex},
 };
 
+use crate::components::actions::make::{ItemUses, Made, RollTable, TableResult};
 use hecs::{Entity, World};
 use kinded::Kinded;
 use schemars::JsonSchema;
@@ -102,6 +103,9 @@ pub struct Action {
     /// Haunting's one): it is offered only while that many are left
     /// (`systems::charges`)
     pub item_charges: Option<u32>,
+    /// How many times the action can be taken with the item in its context, ever
+    /// (`systems::charges`)
+    pub item_uses: Option<ItemUses>,
     /// The action destroys the item in its context (the A5E Bubble Wand:
     /// "you can use your reaction to snap it (destroying the wand)"); see
     /// `systems::charges::destroy`
@@ -641,6 +645,10 @@ pub enum ActionPayloadComponent {
     /// together with the effect that imposed each and its children (the Escape
     /// action breaks the targeted grappler's hold, and another grappler's stays)
     EndConditionFromTarget(EffectId),
+    /// Makes items or coin in the target's pack
+    Make(Made),
+    /// Rolls on a table and puts what its row makes in the target's pack
+    Table(Arc<RollTable>),
     Script(ScriptId),
 }
 
@@ -929,6 +937,10 @@ pub enum ActionResultComponent {
     Displacement(Option<Displacement>),
     LifeState(LifeStateResult),
     Narrated(NarratedResult),
+    /// What was made; nothing when the condition failed
+    Made(Made),
+    /// None: the condition failed, so the table was not rolled on
+    Table(Option<TableResult>),
     Script(bool),
 }
 

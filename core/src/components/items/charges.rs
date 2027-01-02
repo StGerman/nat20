@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         dice::{DiceSet, DiceSetResult},
-        id::{ItemId, SpellId},
+        id::{ActionId, ItemId, SpellId},
     },
     registry::serialize::schema::impl_string_schema,
 };
@@ -138,6 +138,12 @@ pub struct ItemCharges {
     /// `ItemSpell::once_a_day`
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     cast: BTreeMap<ItemId, BTreeSet<SpellId>>,
+    /// The uses left of each action with a number of them ([`ItemUses`]), from its
+    /// first use on
+    ///
+    /// [`ItemUses`]: crate::components::actions::make::ItemUses
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    uses: BTreeMap<ItemId, BTreeMap<ActionId, u32>>,
 }
 
 impl ItemCharges {
@@ -170,10 +176,23 @@ impl ItemCharges {
         self.cast.clear();
     }
 
-    /// The item is as new: no charge spent and no spell cast
+    /// The uses left of the item's action, once it has been used
+    pub fn uses_left(&self, item: &ItemId, action: &ActionId) -> Option<u32> {
+        self.uses.get(item)?.get(action).copied()
+    }
+
+    pub(crate) fn set_uses_left(&mut self, item: &ItemId, action: &ActionId, left: u32) {
+        self.uses
+            .entry(item.clone())
+            .or_default()
+            .insert(action.clone(), left);
+    }
+
+    /// The item is as new: no charge spent, no spell cast and no action used
     pub(crate) fn start_afresh(&mut self, item: &ItemId) {
         self.spent.remove(item);
         self.cast.remove(item);
+        self.uses.remove(item);
     }
 
     pub(crate) fn spend(&mut self, item: &ItemId, amount: u32) {

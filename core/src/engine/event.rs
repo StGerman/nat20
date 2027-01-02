@@ -134,6 +134,7 @@ impl Event {
             EventKind::ChargesSpent { entity, .. } => Some(entity.id()),
             EventKind::ChargesRegained { .. } => None,
             EventKind::LastChargeRolled { entity, .. }
+            | EventKind::ItemUsesRolled { entity, .. }
             | EventKind::ItemWorn { entity, .. }
             | EventKind::ItemMended { entity, .. } => Some(entity.id()),
         }
@@ -372,6 +373,16 @@ pub enum EventKind {
         destroyed: bool,
     },
 
+    /// At its first use, an item's action rolled how many uses it has ("the robe has 4d4
+    /// other patches")
+    ItemUsesRolled {
+        entity: EntityIdentifier,
+        item: ItemId,
+        action: ActionId,
+        rolls: Vec<DiceSetResult>,
+        /// How many it has, this one included
+        uses: u32,
+    },
     /// Corrosion wore a weapon or a suit of armor down a step
     /// ([`crate::systems::wear`])
     ItemWorn {

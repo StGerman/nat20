@@ -1,0 +1,9 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items, 31–44. Weight and price are ours, from the ten-foot Ladder's.",
+    "id": "nat20_core::item.wooden_ladder",
+    "name": "Wooden Ladder",
+    "description": "A wooden ladder, twenty-four feet long. Moving up or down it is climbing.",
+    "weight": "60 lb",
+    "value": "2 SP",
+    "rarity": "common"
+}

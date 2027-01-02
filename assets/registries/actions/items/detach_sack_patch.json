@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::action.item.detach_sack_patch",
+    "description": "While wearing the robe, you take a Magic action to detach one of its two patches in the shape of a Sack, and it becomes a Sack.",
+    "summary": "A patch comes off and becomes a Sack. The robe has two of these.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items: \"The robe has two of each of the following patches\". The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "make": {
+                                    "items": {
+                                        "nat20_core::item.sack": 1
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.robe_of_useful_items"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_uses": {
+        "count": 2
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
