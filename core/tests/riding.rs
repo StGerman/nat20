@@ -367,9 +367,9 @@ fn a_dash_doubles_how_far_the_two_go() {
     assert_eq!(left(&scenario, "steed"), 120.0);
 }
 
-#[test]
-fn the_mount_has_one_turn_a_round_with_its_riders() {
-    let mut scenario = mounted("fey");
+#[rstest]
+fn the_mount_has_one_turn_a_round_with_its_riders(#[values("fey", "fiend")] kind: &str) {
+    let mut scenario = mounted(kind);
     scenario.movement("rider", [-2.5, 0.0, 9.0]);
     end_turn(&mut scenario, "rider");
     // Its own place in the order is passed over
@@ -390,6 +390,17 @@ fn the_mount_has_one_turn_a_round_with_its_riders() {
     end_turn(&mut scenario, "goblin");
     end_turn(&mut scenario, "rider");
     assert_eq!(current(&scenario), scenario.entity("steed"));
+}
+
+#[test]
+fn a_fight_that_ends_on_the_riders_turn_leaves_the_mount_its_first_turn_of_the_next() {
+    let mut scenario = mounted("fey");
+    direct(&mut scenario, MountAction::Dash).unwrap();
+    assert!(direct(&mut scenario, MountAction::Dodge).is_err());
+    let encounter = scenario.encounter_id.unwrap();
+    systems::combat::end_encounter(&mut scenario.engine_state, &encounter);
+    begin(&mut scenario);
+    direct(&mut scenario, MountAction::Dodge).unwrap();
 }
 
 #[test]
