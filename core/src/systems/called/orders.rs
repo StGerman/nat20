@@ -4,7 +4,8 @@
 //! In a fight both are done on the caller's own turn, for what the call's terms say they cost.
 //! Out of a fight they cost nothing. An order stands until the caller gives another, until the
 //! creature it is about is down or gone, or until the caller is Incapacitated or dead
-//! ([`drop_spent`]). How it is carried out is [`super::turn`]'s.
+//! ([`drop_spent`]). One in the caller's own words is for the creature's next turn only
+//! ([`super::words`]). How it is carried out is [`super::turn`]'s.
 
 use hecs::{Entity, World};
 use uom::si::{f32::Length, length::foot};
@@ -12,7 +13,7 @@ use uom::si::{f32::Length, length::foot};
 use crate::{
     components::{
         activity::Activity,
-        called::{Called, CalledEnd, Destination, Order},
+        called::{Called, CalledEnd, Destination, Order, OrderEnd},
         faction::Attitude,
         health::hit_points::HitPoints,
         id::{EntityIdentifier, ResourceId},
@@ -22,7 +23,10 @@ use crate::{
         engine_state::EngineState,
         event::{Event, EventKind},
     },
-    systems::{self, called::power},
+    systems::{
+        self,
+        called::{power, words},
+    },
 };
 
 /// Why a caller can't tell a creature that now, or send it away
@@ -44,6 +48,12 @@ pub enum OrderError {
     NoPower,
     /// It can't attack
     DoesNotAttack,
+    /// Out of a fight there are no turns to spend on words
+    NoFight,
+    /// Its caller has told a creature something in words on this turn already
+    ToldAlready,
+    /// An order in words takes 1 to 25 of them. How many these are
+    WrongLength(usize),
     /// Whoever the order is about is down, gone, or the wrong creature for it
     WrongTarget,
     /// The terms of the call don't let them send it away
@@ -69,6 +79,9 @@ pub fn may_give(
     }
     if matches!(order, Order::Attack { .. }) && !called.terms.attacks {
         return Err(OrderError::DoesNotAttack);
+    }
+    if let Order::Words { words } = order {
+        words::may_tell(engine_state, caller, words)?;
     }
     if !is_about_somebody(&engine_state.world, entity, order) {
         return Err(OrderError::WrongTarget);
@@ -104,6 +117,15 @@ pub fn give(
         order,
     });
     pay(engine_state, caller, &cost)?;
+    if matches!(
+        event.kind,
+        EventKind::OrderGiven {
+            order: Order::Words { .. },
+            ..
+        }
+    ) {
+        words::told(engine_state, caller);
+    }
     engine_state.process_event(event);
     if !systems::combat::is_in_combat(engine_state, entity) {
         walk_at_once(engine_state, entity);
@@ -181,13 +203,34 @@ pub(crate) fn drop_spent(engine_state: &mut EngineState, entity: Entity) {
         .caller
         .live_entity(&engine_state.world)
         .is_some_and(|caller| can_speak(engine_state, caller));
-    let is_spent =
+    let is_done =
         matches!(order, Order::Power { .. }) && !power::is_left(engine_state, entity, &called);
-    if heeded && !is_spent && is_about_somebody(&engine_state.world, entity, order) {
-        return;
+    if is_done {
+        forget(&engine_state.world, entity);
+    } else if !heeded {
+        end(engine_state, entity, OrderEnd::CallerDown);
+    } else if !is_about_somebody(&engine_state.world, entity, order) {
+        end(engine_state, entity, OrderEnd::ObjectGone);
     }
-    if let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) {
-        called.order = None;
+}
+
+/// Ends the creature's order and says why in the log
+pub(super) fn end(engine_state: &mut EngineState, entity: Entity, reason: OrderEnd) {
+    let over = {
+        let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) else {
+            return;
+        };
+        called.on_order = false;
+        called.order.take().map(|order| (called.caller, order))
+    };
+    if let Some((caller, order)) = over {
+        let event = Event::new(EventKind::OrderOver {
+            entity: EntityIdentifier::from_world(&engine_state.world, entity),
+            caller,
+            order,
+            reason,
+        });
+        engine_state.process_event(event);
     }
 }
 
@@ -258,6 +301,7 @@ fn is_about_somebody(world: &World, entity: Entity, order: &Order) -> bool {
         | Order::Power {
             at: Destination::Spot(_),
         }
+        | Order::Words { .. }
         | Order::Heel => true,
     }
 }

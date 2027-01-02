@@ -17,7 +17,7 @@ use crate::{
     components::{
         ability::Ability,
         actions::action::{ActionResult, ActionResultComponent},
-        called::{CalledEnd, Order},
+        called::{CalledEnd, Order, OrderEnd},
         d20::{D20CheckDC, D20CheckResult},
         damage::DamageRollResult,
         dice::DiceSetResult,
@@ -117,6 +117,7 @@ impl Event {
             EventKind::CompulsionEnded { entity, .. } => Some(entity.id()),
             EventKind::CreatureCalled { entity, .. } => Some(entity.id()),
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
+            EventKind::OrderOver { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
             EventKind::CreatureSplit { entity, .. } => Some(entity.id()),
             EventKind::Mounted { rider, .. } | EventKind::Dismounted { rider, .. } => {
@@ -253,6 +254,14 @@ pub enum EventKind {
         entity: EntityIdentifier,
         caller: EntityIdentifier,
         order: Order,
+    },
+    /// What a called creature was told stands no longer, and it was not done. An order that is
+    /// carried out, or that another takes the place of, ends without a word
+    OrderOver {
+        entity: EntityIdentifier,
+        caller: EntityIdentifier,
+        order: Order,
+        reason: OrderEnd,
     },
     /// A creature answers to its caller no longer. Logged once, while it is still in the world
     CalledGone {

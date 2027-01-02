@@ -11,6 +11,8 @@
 //! - Told to go somewhere, it goes there and waits.
 //! - Told to heel, it comes back to its caller and guards them.
 //! - Told to use its power, it does that first and is on guard after it ([`super::power`]).
+//! - Told something in words, it does nothing by itself: whoever plays the turn does what the
+//!   words ask, or lets them go ([`super::words`]), as [`decide`] does.
 //! - Told nothing, it follows its [`IdleConduct`].
 //!
 //! It moves as far as that needs, with a Dash if its Speed is too short for it. A creature on
@@ -61,6 +63,8 @@ pub enum Step {
         /// Whether it stays where it is and attacks only what is in reach
         stays: bool,
     },
+    /// It is played as it was told, in these words, and nothing here plays it
+    Told(String),
     /// Nothing more: its turn is over
     Done,
 }
@@ -96,6 +100,7 @@ pub fn next_step(engine_state: &mut EngineState, entity: Entity, spared: &[Entit
                 }
             }
         }
+        Some(Order::Words { words }) => Step::Told(words.clone()),
         Some(Order::Go { .. }) => come(engine_state, entity).unwrap_or(Step::Done),
         Some(Order::Heel) => match come(engine_state, entity) {
             Some(step) => step,
@@ -115,10 +120,16 @@ pub fn next_step(engine_state: &mut EngineState, entity: Entity, spared: &[Entit
 
 /// [`next_step`], with one plain attack where it fights
 pub fn decide(engine_state: &mut EngineState, entity: Entity) -> Option<Activity> {
-    match next_step(engine_state, entity, &[]) {
+    let mut step = next_step(engine_state, entity, &[]);
+    if matches!(step, Step::Told(_)) {
+        // There is nobody here who reads words
+        super::words::let_go(engine_state, entity);
+        step = next_step(engine_state, entity, &[]);
+    }
+    match step {
         Step::Take(activity) => Some(activity),
         Step::Fight { quarry, stays } => fight(engine_state, entity, quarry, stays),
-        Step::Done => None,
+        Step::Told(_) | Step::Done => None,
     }
 }
 
@@ -137,7 +148,9 @@ pub(crate) fn where_to(engine_state: &EngineState, entity: Entity) -> Option<Act
             entity,
             called.caller.live_entity(&engine_state.world)?,
         )?,
-        Order::Attack { .. } | Order::Help { .. } | Order::Power { .. } => return None,
+        Order::Attack { .. } | Order::Help { .. } | Order::Power { .. } | Order::Words { .. } => {
+            return None;
+        }
     };
     walk(engine_state, entity, goal).map(|_| Activity::Move { entity, goal })
 }

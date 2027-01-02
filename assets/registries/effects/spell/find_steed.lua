@@ -1,5 +1,6 @@
 -- Otherworldly Steed (SRD 5.2.1, CC-BY-4.0): the numbers its block reads from the spell.
 local BLOCK = "nat20_core::effect.spell.find_steed"
+local FRIGHTENED = "nat20_core::effect.condition.frightened"
 
 ---@return integer? level
 ---@return integer? bonus
@@ -49,6 +50,9 @@ end
 --- the turn they are on is not it: a steed with its rider up glares on theirs
 ---@type EffectLifetimeHookFn
 local function effect_lifetime_hook(engine_state, applier, target, effect_id, lifetime)
+    if effect_id ~= FRIGHTENED then
+        return
+    end
     local caster = engine_state:caller_of(applier)
     if caster then
         lifetime:set_turns_of(caster, engine_state:is_turn_of(caster) and 2 or 1)

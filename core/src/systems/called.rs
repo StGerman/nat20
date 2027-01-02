@@ -39,6 +39,7 @@ pub mod music;
 pub mod orders;
 pub mod power;
 pub mod turn;
+pub mod words;
 
 use hecs::{Entity, World};
 use parry3d::na::{Point3, Vector3};
@@ -59,7 +60,7 @@ use crate::{
             targeting::{LineOfSightTrajectory, TargetInstance},
         },
         activity::ActivityState,
-        called::{CallDuration, CallTerms, Called, CalledEnd, CalledInitiative, Summon},
+        called::{CallDuration, CallTerms, Called, CalledEnd, CalledInitiative, Order, Summon},
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
         faction::{AttitudeOverride, FactionSet},
         health::{hit_points::HitPoints, life_state::LifeState},
@@ -729,6 +730,14 @@ pub(crate) fn on_time(engine_state: &mut EngineState, entity: Entity, step: &Tim
     }
 }
 
+/// The creature's turn begins: what it does on words from its caller is done as it was told
+pub(crate) fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
+    orders::drop_spent(engine_state, entity);
+    if let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) {
+        called.on_order = matches!(called.order, Some(Order::Words { .. }));
+    }
+}
+
 /// The creature's turn is over: so is what it was told for one turn, and who attacked it is
 /// forgotten
 pub(crate) fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
@@ -736,7 +745,7 @@ pub(crate) fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
         called.on_order = false;
         called.attacked_by.clear();
         called.caller_attacked_by.clear();
-        if called.terms.order_for_one_turn {
+        if called.terms.order_for_one_turn || matches!(called.order, Some(Order::Words { .. })) {
             called.order = None;
         }
         if let Some(left) = &mut called.left {

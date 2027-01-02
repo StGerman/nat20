@@ -60,7 +60,7 @@ use uom::si::{
 use crate::{
     components::{
         actions::{
-            action::{Action, ActionContext, ActionKind},
+            action::{Action, ActionCondition, ActionContext, ActionKind},
             action_builder::ActionBuilder,
         },
         activity::Activity,
@@ -75,7 +75,7 @@ use crate::{
             effect_manager::EffectManager,
         },
         health::{hit_points::HitPoints, life_state::LifeState},
-        id::{ActionId, EffectId, EntityIdentifier, ResourceId},
+        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, ResourceId},
         items::equipment::{loadout::Loadout, slots::EquipmentSlot},
         resource::{RechargeRule, ResourceAmountMap},
         scratchpad::Scratchpad,
@@ -105,7 +105,7 @@ const LEAST_STEP: f32 = 0.1; // [m]
 const FLIGHT_DIRECTIONS: usize = 16;
 
 /// A Suggestion is "described in no more than 25 words"
-const MOST_WORDS: usize = 25;
+pub(crate) const MOST_WORDS: usize = 25;
 
 /// The effect that has a hold on a creature, and who laid it
 #[derive(Debug, Clone, PartialEq)]
@@ -523,17 +523,39 @@ fn is_free_every_turn(
 
 /// Whether the action harms, under an effect that leaves the creature none that does
 fn is_barred(own: OwnSheet, action: &ActionId, context: &ActionContext) -> bool {
-    let harms = |action: &Action| {
+    own == OwnSheet::NoAttacks && can_harm(action, context)
+}
+
+/// Whether the action harms in any of its variants
+pub(crate) fn can_harm(action: &ActionId, context: &ActionContext) -> bool {
+    in_some_variant(action, |action, variant| {
+        systems::charmed::harms(action, variant, context)
+    })
+}
+
+/// Whether the action has somebody make a saving throw in any of its variants, a stat block's web
+/// or glare that deals no damage included
+pub(crate) fn forces_a_save(action: &ActionId) -> bool {
+    in_some_variant(action, |action, variant| {
+        action
+            .kind
+            .phases(variant)
+            .iter()
+            .any(|phase| matches!(phase.condition, ActionCondition::SavingThrow(_)))
+    })
+}
+
+fn in_some_variant(
+    action: &ActionId,
+    is_so: impl Fn(&Action, Option<&ActionVariantId>) -> bool,
+) -> bool {
+    systems::actions::get_action(action).is_some_and(|action| {
         let variants: &[_] = match &action.kind {
             ActionKind::Variant { variants, .. } => variants,
             ActionKind::Standard { .. } | ActionKind::Reaction { .. } => &[],
         };
-        systems::charmed::harms(action, None, context)
-            || variants
-                .iter()
-                .any(|variant| systems::charmed::harms(action, Some(variant), context))
-    };
-    own == OwnSheet::NoAttacks && systems::actions::get_action(action).is_some_and(harms)
+        is_so(action, None) || variants.iter().any(|variant| is_so(action, Some(variant)))
+    })
 }
 
 /// The weapons in the creature's hands, by the slot each is in
