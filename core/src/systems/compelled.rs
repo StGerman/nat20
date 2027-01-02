@@ -69,7 +69,7 @@ use uom::si::{
 use crate::{
     components::{
         actions::{
-            action::{Action, ActionContext, ActionKind, ActionPayloadComponent},
+            action::{Action, ActionCondition, ActionContext, ActionKind, ActionPayloadComponent},
             action_builder::ActionBuilder,
         },
         activity::Activity,
@@ -600,17 +600,34 @@ fn is_barred(own: OwnSheet, action: &ActionId, context: &ActionContext) -> bool 
 
 /// Whether the action harms in any of its variants
 pub(crate) fn can_harm(action: &ActionId, context: &ActionContext) -> bool {
-    let harms = |action: &Action| {
+    in_some_variant(action, |action, variant| {
+        systems::charmed::harms(action, variant, context)
+    })
+}
+
+/// Whether the action has somebody make a saving throw in any of its variants, a stat block's web
+/// or glare that deals no damage included
+pub(crate) fn forces_a_save(action: &ActionId) -> bool {
+    in_some_variant(action, |action, variant| {
+        action
+            .kind
+            .phases(variant)
+            .iter()
+            .any(|phase| matches!(phase.condition, ActionCondition::SavingThrow(_)))
+    })
+}
+
+fn in_some_variant(
+    action: &ActionId,
+    is_so: impl Fn(&Action, Option<&ActionVariantId>) -> bool,
+) -> bool {
+    systems::actions::get_action(action).is_some_and(|action| {
         let variants: &[_] = match &action.kind {
             ActionKind::Variant { variants, .. } => variants,
             ActionKind::Standard { .. } | ActionKind::Reaction { .. } => &[],
         };
-        systems::charmed::harms(action, None, context)
-            || variants
-                .iter()
-                .any(|variant| systems::charmed::harms(action, Some(variant), context))
-    };
-    systems::actions::get_action(action).is_some_and(harms)
+        is_so(action, None) || variants.iter().any(|variant| is_so(action, Some(variant)))
+    })
 }
 
 /// The weapons in the creature's hands, by the slot each is in

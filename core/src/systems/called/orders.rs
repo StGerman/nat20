@@ -209,11 +209,6 @@ pub(crate) fn drop_spent(engine_state: &mut EngineState, entity: Entity) {
         forget(&engine_state.world, entity);
     } else if !heeded {
         end(engine_state, entity, OrderEnd::CallerDown);
-    } else if matches!(order, Order::Words { .. })
-        && !systems::combat::is_in_combat(engine_state, entity)
-    {
-        // The fight is over, and the turn they were for never came
-        end(engine_state, entity, OrderEnd::Undone);
     } else if !is_about_somebody(&engine_state.world, entity, order) {
         end(engine_state, entity, OrderEnd::ObjectGone);
     }
@@ -225,6 +220,7 @@ pub(super) fn end(engine_state: &mut EngineState, entity: Entity, reason: OrderE
         let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) else {
             return;
         };
+        called.on_order = false;
         called.order.take().map(|order| (called.caller, order))
     };
     if let Some((caller, order)) = over {

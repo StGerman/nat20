@@ -9,8 +9,9 @@
 //!
 //! - A caller tells one creature something in words on a turn of theirs, in a fight. Out of one
 //!   there are no turns, and whoever tells the story moves the creature.
-//! - A creature called on terms that forbid it to attack has nothing that harms to choose from
-//!   ([`refuses_action`]), whatever the words say.
+//! - A creature called on terms that forbid it to attack has nothing that harms to choose from, a
+//!   web or a glare somebody has to save against included ([`refuses_action`]), whatever the
+//!   words say.
 //! - Words that can't be done are let go ([`let_go`]): the creature does what it does untold with
 //!   what is left of its turn, and nothing that was paid comes back.
 //! - What it does on that turn is its caller's deed ([`super::acts_for`]).
@@ -78,6 +79,15 @@ pub fn let_go(engine_state: &mut EngineState, entity: Entity) -> bool {
     stood
 }
 
+/// The fight is over for the creature, and the turn its words were for never came
+pub(crate) fn on_combat_end(engine_state: &mut EngineState, entity: Entity) {
+    let told = super::called(&engine_state.world, entity)
+        .is_some_and(|called| matches!(called.order, Some(Order::Words { .. })));
+    if told {
+        orders::end(engine_state, entity, OrderEnd::Undone);
+    }
+}
+
 /// Why a creature that can't attack doesn't take an action on a turn spent on words, if it
 /// doesn't
 pub(crate) fn refuses_action(
@@ -88,6 +98,9 @@ pub(crate) fn refuses_action(
 ) -> Option<String> {
     let harmless =
         standing(engine_state, entity).is_some() && !super::can_attack(&engine_state.world, entity);
-    (harmless && systems::compelled::can_harm(action, context))
+    let harms = || {
+        systems::compelled::can_harm(action, context) || systems::compelled::forces_a_save(action)
+    };
+    (harmless && harms())
         .then(|| "a creature called on these terms harms nobody on a word".to_string())
 }

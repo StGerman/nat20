@@ -319,6 +319,16 @@ impl ActionData {
         self
     }
 
+    /// Whether it is said with the words it takes, or with none where it takes none
+    pub fn check_words(&self) -> Result<(), ActionError> {
+        systems::compelled::may_say(
+            &self.action_id,
+            self.variant.as_ref(),
+            self.words.as_deref(),
+        )
+        .map_err(|error| ActionError::Usability(ActionUsabilityError::Words(error)))
+    }
+
     pub fn is_self_target(&self) -> bool {
         self.targets.len() == 1
             && matches!(&self.targets[0], TargetInstance::Entity { entity, ..} if entity.id() == self.actor.id())

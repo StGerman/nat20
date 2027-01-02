@@ -322,6 +322,10 @@ impl ActionBuilder {
                 action,
                 path_to_target,
             }) => {
+                // A cast out of reach becomes a walk below, and that too waits for its words
+                action
+                    .check_words()
+                    .map_err(|error| ActionBuilderError::Activity(error.into()))?;
                 let decision_kind = ActionDecisionKind::Action {
                     action: action.clone(),
                 };

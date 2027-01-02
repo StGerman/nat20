@@ -154,12 +154,7 @@ impl EngineState {
             && let ActionDecisionKind::Action { action } = &decision.kind
         {
             // Before a step is walked to where the action can be taken
-            systems::compelled::may_say(
-                &action.action_id,
-                action.variant.as_ref(),
-                action.words.as_deref(),
-            )
-            .map_err(|error| ActionError::Usability(ActionUsabilityError::Words(error)))?;
+            action.check_words()?;
         }
         match activity {
             Activity::Move { entity, goal } => {

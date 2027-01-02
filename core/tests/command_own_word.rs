@@ -3,23 +3,28 @@
 
 extern crate nat20_core;
 
+use std::collections::HashSet;
+
 use nat20_core::{
     components::{
         ability::Ability,
         actions::action_builder::{ActionBuilder, ActionBuilderError},
-        activity::ActivityError,
+        activity::{Activity, ActivityError},
+        ai::AIController,
         d20::{D20CheckKind, D20CheckOutcome},
         effects::compelled::CompulsionEnd,
         id::{ActionId, SpeciesId, SpellId},
         items::equipment::slots::EquipmentSlot,
+        rng,
         saving_throw::SavingThrowKind,
         spells::spellbook::{GrantedSpellSource, SpellSource},
     },
     engine::{
-        action_prompt::ActionError,
+        action_prompt::{ActionDecisionKind, ActionError, ActionPrompt, ActionPromptKind},
         command::{Command, CommandError, InventoryCommand, InventoryCommandError},
         event::EventKind,
     },
+    registry::ai::RandomController,
     systems::{
         self,
         actions::ActionUsabilityError,
@@ -179,6 +184,61 @@ fn it_is_one_word_said_with_the_cast_or_the_cast_is_refused_and_spends_nothing()
     speak(&mut scenario, " Sing! ");
     assert_eq!(word_kept(&scenario).as_deref(), Some("Sing!"));
     assert!(!can_take(&scenario, "caster", COMMAND));
+}
+
+#[test]
+fn with_the_wrong_words_nobody_takes_a_step_toward_one_out_of_reach() {
+    for (course, steps) in [(TOO_LONG, false), ("Go home.", true)] {
+        let mut scenario = fight();
+        // Farther than the spell reaches
+        scenario.probe("target").teleport([15.0, 0.0, 0.0]);
+        let result = cast(&mut scenario, SUGGESTION, None, Some(course));
+        if steps {
+            result.unwrap();
+        } else {
+            assert_eq!(refusal(result), WordsError::TooManyWords(26));
+            scenario.update(1.0);
+        }
+        assert_eq!(scenario.position("caster").x > 0.1, steps);
+    }
+}
+
+#[test]
+fn an_ai_that_casts_it_picks_one_of_the_five() {
+    rng::seed(1);
+    let mut scenario = fight();
+    scenario
+        .spawn_monster("foe", "monster.goblin_warrior")
+        .position([0.0, 0.0, 6.0], true)
+        .spawn();
+    let encounter = scenario.encounter_id.unwrap();
+    systems::combat::end_encounter(&mut scenario.engine_state, &encounter);
+    scenario
+        .encounter()
+        .initiative_order(vec!["caster", "foe"])
+        .build();
+    let caster = scenario.entity("caster");
+    let prompt = ActionPrompt::new(ActionPromptKind::Action { actor: caster });
+    let spoken: HashSet<String> = (0..400)
+        .map(|_| {
+            // It would have picked a cast that is refused otherwise, and lost its turn to it
+            RandomController
+                .decide(&mut scenario.engine_state, &prompt, caster)
+                .expect("something to do")
+        })
+        .filter_map(|activity| match activity {
+            Activity::Act { action } | Activity::MoveAndAct { action, .. } => match action.kind {
+                ActionDecisionKind::Action { action } if action.action_id == COMMAND.into() => {
+                    action.variant
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+        .map(|variant| variant.to_string())
+        .collect();
+    assert!(spoken.len() > 1, "{spoken:?}");
+    assert!(!spoken.iter().any(|variant| variant.ends_with(OWN_WORD)));
 }
 
 #[test]
