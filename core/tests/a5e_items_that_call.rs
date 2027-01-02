@@ -13,11 +13,11 @@ use nat20_core::{
         d20::{D20CheckKind, D20CheckOutcome, RollMode},
         damage::{AttackSource, DamageType},
         dice::{DiceSet, DieSize},
-        faction::Attitude,
+        faction::{Attitude, FactionSet},
         health::life_state::LifeState,
-        id::{ActionId, EffectId, ItemId, Name},
+        id::{ActionId, EffectId, FactionId, ItemId, Name},
         items::equipment::weapon::WeaponKind,
-        modifier::ModifierKindResult,
+        modifier::{ModifierKindResult, ModifierSource},
         resource::RechargeRule,
         rng,
         saving_throw::SavingThrowKind,
@@ -427,6 +427,25 @@ fn perdita_s_curse_spoils_the_cursed_one_s_attacks_on_her_summoner() {
     assert_eq!(last_attack(&scenario, "other").1, RollMode::Normal);
 }
 
+#[test]
+fn the_curse_on_attacks_is_about_the_one_it_was_laid_for() {
+    let mut scenario = cursed("attacks");
+    // Another summoner, with a curse of their own on somebody else
+    let other = scenario.entity("other");
+    let ward = EffectId::new("nat20_core", "effect.item.perdita_ward");
+    systems::effects::add_permanent_effect(
+        &mut scenario.engine_state,
+        other,
+        ward,
+        &ModifierSource::Base,
+        None,
+    );
+    scenario.probe("other").teleport([-1.5, 0.0, 0.0]);
+    scenario.probe("hero").end_turn();
+    strike(&mut scenario, "foe", "other");
+    assert_eq!(last_attack(&scenario, "foe").1, RollMode::Normal);
+}
+
 #[rstest]
 #[case(D20CheckOutcome::Failure, false)]
 #[case(D20CheckOutcome::Success, true)]
@@ -445,6 +464,11 @@ fn perdita_s_curse_leaves_a_creature_its_dodge(
         scenario
             .probe("foe")
             .assert_action_unavailable("action.unarmed_attack");
+        // "must use its action to take the Dodge action": a Bonus Action is still its own
+        scenario
+            .probe("foe")
+            .give_item("item.potion_of_healing")
+            .assert_action_available("action.potion_of_healing");
         scenario.probe("foe").act("action.dodge").perform();
     }
 }
@@ -765,6 +789,10 @@ fn a_corpse_obeys_for_as_many_rounds_as_hit_points_and_then_turns() {
     assert!(called(&scenario).is_empty());
     assert!(scenario.probe("creature").is_alive());
     assert_eq!(attitude(&scenario, zombie, "hero"), Attitude::Hostile);
+    let monsters = FactionSet::from([FactionId::new("nat20_core", "faction.monsters")]);
+    let goblin = scenario.entity("other");
+    systems::helpers::set_component(&mut scenario.engine_state.world, goblin, monsters);
+    assert_eq!(attitude(&scenario, zombie, "other"), Attitude::Hostile);
     let gone: Vec<CalledEnd> = scenario
         .engine_state
         .event_log

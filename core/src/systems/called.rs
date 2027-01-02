@@ -62,7 +62,7 @@ use crate::{
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
         faction::{AttitudeOverride, FactionSet},
         health::{hit_points::HitPoints, life_state::LifeState},
-        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, ItemId, MonsterId},
+        id::{ActionId, ActionVariantId, EffectId, EntityIdentifier, FactionId, ItemId, MonsterId},
         items::{
             equipment::{loadout::Loadout, slots::EquipmentSlot},
             inventory::{Inventory, InventoryItemIdentifier},
@@ -553,13 +553,10 @@ fn take_side_of(world: &mut World, entity: Entity, of: Entity) {
     }
 }
 
-/// Gives the creature back the side its stat block says
-fn take_own_side(world: &mut World, entity: Entity, monster: Option<&MonsterId>) {
-    let Some(definition) = monster.and_then(MonstersRegistry::get) else {
-        return;
-    };
-    let factions: FactionSet = definition.factions.iter().cloned().collect();
-    systems::helpers::set_component(world, entity, factions);
+/// Makes the creature everybody's enemy, its caller's and the other monsters' too
+fn turn_on_the_living(world: &mut World, entity: Entity) {
+    let faction = FactionId::new("nat20_core", "faction.foes_of_the_living");
+    systems::helpers::set_component(world, entity, FactionSet::from([faction]));
     systems::helpers::set_component(world, entity, AttitudeOverride::new());
 }
 
@@ -816,7 +813,7 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
     });
     engine_state.process_event(event);
     if turns {
-        take_own_side(&mut engine_state.world, entity, called.monster.as_ref());
+        turn_on_the_living(&mut engine_state.world, entity);
     }
     if stays {
         let _ = engine_state.world.remove_one::<Called>(entity);

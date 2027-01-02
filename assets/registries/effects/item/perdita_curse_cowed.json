@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::effect.item.perdita_curse_cowed",
     "kind": "debuff",
-    "description": "Cowed by a hag's curse: this turn you can only take the Dodge action.",
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Laid at the start of a turn; it bars nothing once that turn is over, and never moving.",
+    "description": "Cowed by a hag's curse: the only action you can take this turn is the Dodge.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Laid at the start of a turn; it bars nothing once that turn is over, and never moving, a Bonus Action or a Reaction.",
     "stacking_policy": "replace",
     "on_action_usability": [
         {

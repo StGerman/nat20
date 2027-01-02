@@ -477,6 +477,13 @@ function EngineState:can_see(viewer, target) end
 ---@return boolean
 function EngineState:is_turn_of(entity) end
 
+--- Whether taking the action this way spends the creature's Action
+---@param entity ScriptEntity
+---@param action_id string
+---@param context ActionContext
+---@return boolean
+function EngineState:spends_the_action(entity, action_id, context) end
+
 --- Mark a once-per-turn feature as used on the current turn; always true outside combat
 ---@param entity ScriptEntity
 ---@param key string  -- e.g. "nat20_core::feat.savage_attacker"
@@ -601,6 +608,13 @@ function EngineState:in_combat(entity) end
 --- @param effect_id string
 --- @return boolean
 function EngineState:has_effect(target, effect_id) end
+
+--- Whether the target has the effect from `applier`, and not only from somebody else
+--- @param target ScriptEntity
+--- @param effect_id string
+--- @param applier ScriptEntity
+--- @return boolean
+function EngineState:has_effect_from(target, effect_id, applier) end
 
 ---@param target ScriptEntity
 ---@param effect_id string

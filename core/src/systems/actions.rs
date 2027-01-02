@@ -198,6 +198,26 @@ pub fn all_actions(engine_state: &EngineState, entity: Entity) -> ActionMap {
     actions
 }
 
+/// Whether taking the action this way spends the creature's Action, whatever else it offers
+pub fn spends_the_action(
+    engine_state: &EngineState,
+    entity: Entity,
+    action_id: &ActionId,
+    action_context: &ActionContext,
+) -> bool {
+    let action = ResourceId::new("nat20_core", "resource.action");
+    all_actions(engine_state, entity)
+        .get(action_id)
+        .is_some_and(|ways| {
+            let mut costs = ways
+                .iter()
+                .filter(|(context, _)| context == action_context)
+                .map(|(_, cost)| cost)
+                .peekable();
+            costs.peek().is_some() && costs.all(|cost| cost.contains_key(&action))
+        })
+}
+
 fn merge_action_maps(destination: &mut ActionMap, source: ActionMap) {
     for (action_id, contexts) in source {
         destination

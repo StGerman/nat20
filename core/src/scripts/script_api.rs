@@ -32,7 +32,7 @@ use crate::{
             EffectLifetimeTemplate,
         },
         health::hit_points::HitPoints,
-        id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
+        id::{ActionId, ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
         items::{
             equipment::{
                 slots::EquipmentSlot,
@@ -1360,6 +1360,19 @@ fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     });
 
     methods.add_method(
+        "spends_the_action",
+        |_, this, (entity, action_id, context): (ScriptEntity, String, ActionContext)| {
+            let id = parse_id::<ActionId>(&action_id)?;
+            Ok(systems::actions::spends_the_action(
+                this,
+                entity.into(),
+                &id,
+                &context,
+            ))
+        },
+    );
+
+    methods.add_method(
         "use_once_per_turn",
         |_, this, (entity, key): (ScriptEntity, String)| {
             Ok(this.use_once_per_turn(entity.into(), &key))
@@ -1569,6 +1582,19 @@ fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         |_, this, (target, effect_id): (ScriptEntity, String)| {
             let id = parse_id::<EffectId>(&effect_id)?;
             Ok(systems::effects::has_effect(this, target.into(), &id))
+        },
+    );
+
+    methods.add_method(
+        "has_effect_from",
+        |_, this, (target, effect_id, applier): (ScriptEntity, String, ScriptEntity)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            Ok(systems::effects::has_effect_from(
+                this,
+                target.into(),
+                &id,
+                applier.into(),
+            ))
         },
     );
 

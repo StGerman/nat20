@@ -239,6 +239,6 @@ pub enum CalledEnd {
     LetGo,
     /// Its caller's Concentration on it ended
     Concentration,
-    /// Its time was up and it stays, hostile to everybody its stat block is hostile to
+    /// Its time was up and it stays, hostile to everybody
     TurnedHostile,
 }

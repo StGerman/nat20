@@ -6,7 +6,7 @@ local CURSE = "nat20_core::effect.item.perdita_curse_attacks"
 
 ---@type AttackedHookFn
 local function attacked_hook(engine_state, effect, victim, attacker, check)
-    if check.kind:attack_roll() and engine_state:has_effect(attacker, CURSE) then
+    if check.kind:attack_roll() and engine_state:has_effect_from(attacker, CURSE, victim) then
         check:add_advantage("disadvantage", WARD)
     end
 end
