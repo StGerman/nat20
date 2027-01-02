@@ -592,6 +592,19 @@ fn carries(scenario: &Scenario, item: &str) -> bool {
     ) > 0
 }
 
+/// The next attack rolls a number that is `wanted`: a natural 1 takes the quill's magic
+/// whatever the outcome is forced to
+fn seed_attack(wanted: impl Fn(u8) -> bool) {
+    let plain = D20Check::new(SPELL_ATTACK, None);
+    let seed = (0..10_000)
+        .find(|seed| {
+            rng::seed(*seed);
+            wanted(plain.roll().selected_roll)
+        })
+        .expect("a seed that rolls it");
+    rng::seed(seed);
+}
+
 #[test]
 fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
     let mut scenario = with_quill();
@@ -604,8 +617,9 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
     scenario
         .probe("caster")
         .assert_action_unavailable("action.item.hurl_listening_quill")
-        .assert_action_unavailable("action.item.set_listening_quill")
-        .end_turn();
+        .assert_action_unavailable("action.item.set_listening_quill");
+    seed_attack(|roll| roll > 1);
+    scenario.probe("caster").end_turn();
     let rolls = damage_rolls(&scenario, caster);
     assert_eq!(rolls.len(), 1);
     assert_eq!(
@@ -614,6 +628,7 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
     );
     scenario.probe("foe").teleport([0.0, 0.0, 15.0]).end_turn();
     scenario.probe("other").end_turn();
+    seed_attack(|roll| roll > 1);
     scenario.probe("caster").end_turn();
     assert_eq!(attacks(&scenario, caster), 2);
     assert!(feet_from(&scenario, "foe") < 0.2);
@@ -624,14 +639,7 @@ fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
 fn a_natural_1_takes_the_quills_magic() {
     let mut scenario = with_quill();
     act(&mut scenario, "item.hurl_listening_quill", "foe");
-    let plain = D20Check::new(SPELL_ATTACK, None);
-    let seed = (0..10_000)
-        .find(|seed| {
-            rng::seed(*seed);
-            plain.roll().selected_roll == 1
-        })
-        .expect("a seed that rolls a 1");
-    rng::seed(seed);
+    seed_attack(|roll| roll == 1);
     scenario.probe("caster").end_turn();
     assert!(systems::things::things(&scenario.engine_state.world).is_empty());
     assert_eq!(ends(&scenario).len(), 1);
