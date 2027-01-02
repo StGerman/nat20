@@ -1225,6 +1225,14 @@ impl StepComponent {
             EffectApplicationResult::Added(instance) => {
                 // A thing appears where the action is aimed
                 systems::things::appear(engine_state, target, &instance, action);
+                if let Some(words) = &action.words {
+                    systems::compelled::keep_words(
+                        &mut engine_state.world,
+                        target,
+                        &instance,
+                        words,
+                    );
+                }
                 // Add concentration tracking if needed
                 let spell_id = action.action_id.clone().into();
                 if let Some(spell) = SpellsRegistry::get(&spell_id)

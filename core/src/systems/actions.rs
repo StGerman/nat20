@@ -267,6 +267,8 @@ pub enum ActionUsabilityError {
         item: crate::components::id::ItemId,
         spell: crate::components::id::SpellId,
     },
+    /// The words said with the action are not what it takes, or are missing
+    Words(systems::compelled::WordsError),
 }
 
 // TODO: Not sure if this is the best way to handle skipping checks. All the call

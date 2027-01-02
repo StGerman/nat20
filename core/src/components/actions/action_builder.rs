@@ -212,6 +212,23 @@ impl ActionBuilder {
         })
     }
 
+    /// What the actor says with the action ([`ActionData::words`])
+    pub fn words(&mut self, words: &str) -> &mut Self {
+        match &mut self.state {
+            Ok(ActionBuilderState::Targets { action, .. }) => {
+                action.words = Some(words.to_string());
+            }
+            Ok(other) => {
+                self.state = Err(ActionBuilderError::InvalidStateTransition {
+                    expected: "Targets",
+                    actual: other.kind_name(),
+                });
+            }
+            Err(_) => {}
+        }
+        self
+    }
+
     pub fn target(&mut self, engine_state: &EngineState, target: TargetInstance) -> &mut Self {
         self.state = match &mut self.state {
             Ok(ActionBuilderState::Targets { action, .. }) => {

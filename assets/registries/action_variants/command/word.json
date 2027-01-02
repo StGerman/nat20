@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::variant.command.word",
+    "description": "A word of your own: on its next turn the target does what the word asks, as far as it can on one turn. The word can't have it harm anybody or part with anything.",
+    "_comment": "Not one of the SRD's: its Command offers five words and no other (SRD 5.2.1, CC-BY-4.0). Ours (nat20-table decision 0188): the word comes with the cast (ActionData::words), and whoever plays the target's turn reads it (systems::compelled).",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "spell_save_dc;wisdom"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.spell.command.word",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "target",
+                                    "boundary": "end",
+                                    "duration": {
+                                        "turns": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
