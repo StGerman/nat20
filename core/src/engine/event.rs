@@ -7,6 +7,7 @@ use std::{
 };
 
 use hecs::Entity;
+use parry3d::na::Point3;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use strum::EnumDiscriminants;
@@ -116,6 +117,8 @@ impl Event {
             EventKind::CreatureCalled { entity, .. } => Some(entity.id()),
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
+            EventKind::ThingMoved { owner, .. } => Some(owner.id()),
+            EventKind::ThingGone { owner, .. } => Some(owner.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
@@ -251,6 +254,27 @@ pub enum EventKind {
         entity: EntityIdentifier,
         caller: EntityIdentifier,
         source: ModifierSource,
+        reason: CalledEnd,
+    },
+    /// A thing with a place came into the world, or went to another
+    /// ([`crate::systems::things`]).
+    ThingMoved {
+        /// Whose it is
+        owner: EntityIdentifier,
+        /// The effect on its owner that is the thing
+        thing: EffectId,
+        instance: EffectInstanceId,
+        /// Where it was; `None` as it appears
+        from: Option<Point3<f32>>,
+        to: Point3<f32>,
+    },
+    /// A thing with a place is gone
+    ThingGone {
+        owner: EntityIdentifier,
+        thing: EffectId,
+        instance: EffectInstanceId,
+        /// Where it was
+        at: Point3<f32>,
         reason: CalledEnd,
     },
     /// An immunity kept a condition off a creature that somebody else tried to lay on it: the

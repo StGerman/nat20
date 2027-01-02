@@ -65,6 +65,9 @@ pub fn light_on(engine_state: &EngineState, target: Entity) -> LightLevel {
         }
         raised |= sources.raises_at(feet);
     }
+    if let Some(cast) = systems::things::light_on(&engine_state.world, target) {
+        light = light.max(cast);
+    }
     if raised {
         light.one_step_brighter()
     } else {

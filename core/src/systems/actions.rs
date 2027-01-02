@@ -895,6 +895,11 @@ pub(crate) fn begin_action(engine_state: &mut EngineState, action_data: &ActionD
     // A spell takes the Metamagic options chosen for it
     systems::metamagic::begin_cast(engine_state, action_data);
 
+    // What moves a thing does the rest only if the thing gets there
+    if !systems::things::get_there(engine_state, action_data) {
+        return;
+    }
+
     let phases = action.perform(engine_state, action_data);
 
     start_execution(engine_state, action, action_data.clone(), phases);

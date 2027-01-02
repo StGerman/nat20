@@ -133,6 +133,7 @@
             "nat20_core::spell.sanctuary",
             "nat20_core::spell.shield_of_faith",
             "nat20_core::spell.spare_the_dying",
+            "nat20_core::spell.spiritual_weapon",
             "nat20_core::spell.thaumaturgy",
             "nat20_core::spell.warding_bond",
             "nat20_core::spell.zone_of_truth"
