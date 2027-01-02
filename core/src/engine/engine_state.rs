@@ -682,6 +682,8 @@ impl EngineState {
                     }
                     // A melee hit on an adhesive creature sticks the attacker
                     crate::components::effects::adhesive::on_hit(self, &action, result);
+                    // One on a creature that burns whoever touches it hurts the attacker
+                    crate::components::effects::contact_damage::on_hit(self, &action, result);
                     // A hero's weapon mastery property
                     systems::mastery::on_action_result(self, &action, result, &event.id);
                     // A Warlock's Repelling Blast

@@ -223,6 +223,10 @@ pub struct Effect {
     /// down ([`crate::systems::wear`])
     pub corrosive_form: bool,
 
+    /// A creature that hits the effect's creature in melee takes this
+    /// ([`crate::components::effects::contact_damage`])
+    pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
+
     /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
     pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
@@ -319,6 +323,7 @@ impl Effect {
             form: None,
             adhesive: None,
             corrosive_form: false,
+            contact_damage: None,
             split: None,
             brings: None,
             nourishes: false,

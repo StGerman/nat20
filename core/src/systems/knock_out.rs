@@ -64,9 +64,21 @@ pub fn spare(world: &mut World, attacker: Entity, target: Entity, alive: bool) {
     }
 }
 
-/// Whether `actor` can knock a creature out with the action: a melee attack, with a
-/// weapon, unarmed or with a spell (Shocking Grasp). A thrown weapon is a ranged attack.
+/// Whether `actor` can knock a creature out with the action: a melee attack
+/// ([`is_melee_attack`])
 pub fn can_spare(
+    world: &World,
+    actor: Entity,
+    action_id: &ActionId,
+    variant: Option<&ActionVariantId>,
+    context: &ActionContext,
+) -> bool {
+    is_melee_attack(world, actor, action_id, variant, context)
+}
+
+/// Whether the action is an attack in melee: with a weapon, unarmed or with a spell (Shocking
+/// Grasp). A thrown weapon is a ranged attack.
+pub(crate) fn is_melee_attack(
     world: &World,
     actor: Entity,
     action_id: &ActionId,

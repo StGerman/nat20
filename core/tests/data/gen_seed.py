@@ -70,7 +70,6 @@ BOX = [
 # Held by decision, whatever the numbers say.
 # The Basilisk was held here with Petrified until Stas landed it (2026-12-18).
 HELD_BY_DECISION = {
-    "Black Pudding": "waits on a rule core lacks: Split, and the damage whoever hits it in melee takes",
     "Gelatinous Cube": "waits on rules core lacks: Engulf and suffocating",
     "Phase Spider": "waits on a rule core lacks: the Ethereal Plane",
 }

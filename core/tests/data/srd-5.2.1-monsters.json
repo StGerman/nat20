@@ -1457,8 +1457,7 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "waits on a rule core lacks: Split, and the damage whoever hits it in melee takes"
+            "spell_save_dcs": []
         },
         {
             "id": "blink-dog",

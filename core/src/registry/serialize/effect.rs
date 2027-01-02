@@ -415,6 +415,12 @@ pub struct EffectDefinition {
     /// is destroyed if the penalty reaches −5"). See [`crate::systems::wear`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub corrosive_form: bool,
+    /// The damage a creature takes each time it hits this one with a melee attack
+    /// roll (the Black Pudding's Corrosive Form: "A creature that hits the pudding
+    /// with a melee attack roll takes 4 (1d8) Acid damage"): `{"dice": "1d8",
+    /// "damage_type": "acid"}`. See [`crate::components::effects::contact_damage`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact_damage: Option<crate::components::effects::contact_damage::ContactDamage>,
     /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
     /// dealt damage of one of these types, while it is Large or Medium and has 10 or
     /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
@@ -501,6 +507,7 @@ impl From<EffectDefinition> for Effect {
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
+        effect.contact_damage = definition.contact_damage;
         effect.split = definition.split.clone();
         effect.brings = definition.brings.clone();
         effect.nourishes = definition.nourishes;
