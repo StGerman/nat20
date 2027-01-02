@@ -58,7 +58,7 @@ BOX = [
     # Tier 1 in the world's (nat20-table, DAT-15).
     "Druid", "Dryad", "Green Hag", "Lamia", "Priest", "Priest Acolyte",
     # The long tail's (nat20-table).
-    "Gray Ooze", "Ochre Jelly", "Rust Monster",
+    "Black Pudding", "Gray Ooze", "Ochre Jelly", "Rust Monster",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",

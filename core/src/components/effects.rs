@@ -4,6 +4,7 @@ pub mod attack_rider;
 pub mod aura;
 pub mod compelled;
 pub mod condition_immunity;
+pub mod contact_damage;
 pub mod death_action;
 pub mod effect;
 pub mod effect_manager;

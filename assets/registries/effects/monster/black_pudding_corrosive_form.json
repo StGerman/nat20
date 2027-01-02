@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.black_pudding_corrosive_form",
+    "kind": "buff",
+    "description": "A creature that hits the pudding with a melee attack roll takes 1d8 Acid damage. A nonmagical weapon that damages the pudding by touching it takes a cumulative -1 penalty to attack rolls, and is destroyed when the penalty reaches -5. Mending removes the penalty.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Black Pudding, Corrosive Form. Ammunition destroyed as it hits is left out (arrows are not counted), and so is what the pudding eats through.",
+    "corrosive_form": true,
+    "contact_damage": {
+        "dice": "1d8",
+        "damage_type": "acid"
+    }
+}

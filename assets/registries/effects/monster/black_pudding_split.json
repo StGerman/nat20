@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.monster.black_pudding_split",
+    "kind": "buff",
+    "description": "When the pudding becomes Bloodied or is dealt Lightning or Slashing damage, while it is Large or Medium and has 10 or more Hit Points, it uses its Reaction to split into two Black Puddings one size smaller, each with half its Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Black Pudding, Split.",
+    "split": {
+        "into": "nat20_core::monster.black_pudding",
+        "on_damage": [
+            "lightning",
+            "slashing"
+        ]
+    }
+}
