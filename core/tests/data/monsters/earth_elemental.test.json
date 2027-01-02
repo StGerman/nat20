@@ -14,7 +14,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Earth Glide": "none",
+        "Earth Glide": "walls",
         "Siege Monster": "none",
         "Burrow Speed": "none",
         "Tremorsense": "own-hero"
