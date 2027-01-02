@@ -29,11 +29,19 @@ impl_string_schema!(
     "description": "How the attack roll is made: `attack_context` as the used attack context \
          says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell \
          attack no spell makes, with the actor's highest of Intelligence, Wisdom and \
-         Charisma (the A5E Friendly Joybuzzer's shock).",
-    "enum": [
-        "attack_context",
-        "mental_spell_attack_roll",
-        "spell_attack_roll"
+         Charisma (the A5E Friendly Joybuzzer's shock), or a number for a bonus the source \
+         states (the A5E Listening Quills: \"a +2 bonus to attack\").",
+    "anyOf": [
+        {
+            "enum": [
+                "attack_context",
+                "mental_spell_attack_roll",
+                "spell_attack_roll"
+            ]
+        },
+        {
+            "pattern": "^[0-9]+$"
+        }
     ]
 );
 
@@ -105,7 +113,15 @@ impl FromStr for AttackRollDefinition {
                 }
             }) as Arc<AttackRollFunction>,
             _ => {
-                return Err(format!("Unknown AttackRollProvider: {}", s));
+                let bonus: i32 = s
+                    .parse()
+                    .map_err(|_| format!("Unknown AttackRollProvider: {}", s))?;
+                Arc::new(
+                    move |world: &World, entity: Entity, _: Entity, _: &ActionContext| {
+                        systems::helpers::get_component::<Spellbook>(world, entity)
+                            .stated_attack_roll(ModifierSource::Base, bonus)
+                    },
+                ) as Arc<AttackRollFunction>
             }
         };
 

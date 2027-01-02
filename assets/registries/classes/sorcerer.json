@@ -125,6 +125,7 @@
             "nat20_core::spell.feather_fall",
             "nat20_core::spell.fire_bolt",
             "nat20_core::spell.flame_blade",
+            "nat20_core::spell.flaming_sphere",
             "nat20_core::spell.hold_person",
             "nat20_core::spell.ice_knife",
             "nat20_core::spell.invisibility",

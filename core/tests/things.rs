@@ -1,0 +1,543 @@
+//! Things with a place (ENG-66, nat20-table's Summons design, rules P1 to P5): Spiritual Weapon,
+//! Flaming Sphere and the A5E Listening Quills' hurled quill. They stand somewhere, their owner
+//! moves them, and they go with the effect that put them there.
+
+extern crate nat20_core;
+
+use hecs::Entity;
+use nat20_core::{
+    components::{
+        ability::Ability,
+        called::CalledEnd,
+        d20::{D20Check, D20CheckKind, D20CheckOutcome},
+        damage::{AttackSource, DamageRollResult, DamageType},
+        dice::{DiceSet, DiceSetResult, DieSize},
+        id::{ItemId, SpeciesId, SpellId},
+        modifier::{ModifierKindResult, ModifierSource},
+        rng,
+        saving_throw::SavingThrowKind,
+        spells::spellbook::{GrantedSpellSource, SpellSource},
+        time::TimeMode,
+        vision::LightLevel,
+    },
+    engine::{command::PlayerId, event::EventKind},
+    persistence::{engine::SaveFileTarget, registry::LoadPolicy},
+    systems::{self, things::Placed},
+    test_utils::scenario::{Operator, Scenario},
+};
+use parry3d::na::Point3;
+use rstest::rstest;
+use uom::si::{f32::Length, length::foot};
+use uuid::Uuid;
+
+const SPELL_ATTACK: D20CheckKind = D20CheckKind::AttackRoll(AttackSource::Spell);
+const DEXTERITY_SAVE: D20CheckKind =
+    D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Dexterity));
+const METRES_PER_FOOT: f32 = 0.3048;
+
+/// Nobody the AI plays
+fn player() -> Option<PlayerId> {
+    Some(PlayerId(Uuid::from_u128(1)))
+}
+
+/// `side` metres out of the caster's line, so that one foe doesn't hide the other
+fn stand(scenario: &mut Scenario, handle: &str, hero: &str, faction: &str, (x, side): (f32, f32)) {
+    scenario
+        .spawn_hero(handle, hero)
+        .level(4)
+        .faction(faction)
+        .position([x, 0.0, side], false)
+        .time_mode(TimeMode::TurnBased { encounter_id: None })
+        .owner(player())
+        .spawn();
+}
+
+fn know(scenario: &mut Scenario, spell: &str, level: u8) {
+    let caster = scenario.entity("caster");
+    systems::spells::add_spell(
+        &mut scenario.engine_state,
+        caster,
+        &SpellId::new("nat20_core", format!("spell.{spell}")),
+        &SpellSource::Granted {
+            source: GrantedSpellSource::Species(
+                "nat20_core::species.human".parse::<SpeciesId>().unwrap(),
+            ),
+            level,
+        },
+    )
+    .unwrap();
+}
+
+/// A wizard who knows `spell`, a foe and another foe so many feet to the east, on the wizard's
+/// turn
+fn fight(spell: &str, level: u8, foe: f32, other: f32) -> Scenario {
+    let mut scenario = Scenario::new();
+    stand(
+        &mut scenario,
+        "caster",
+        "hero.wizard",
+        "faction.players",
+        (0.0, 0.0),
+    );
+    for (handle, feet, side) in [("foe", foe, 0.0), ("other", other, 1.5)] {
+        stand(
+            &mut scenario,
+            handle,
+            "hero.fighter",
+            "faction.goblins",
+            (feet * METRES_PER_FOOT, side),
+        );
+    }
+    know(&mut scenario, spell, level);
+    scenario
+        .encounter()
+        .initiative_order(vec!["caster", "foe", "other"])
+        .build();
+    scenario
+}
+
+fn act(scenario: &mut Scenario, action: &str, target: &str) {
+    scenario
+        .probe("caster")
+        .act(format!("action.{action}").as_str())
+        .target_entity(target)
+        .perform();
+}
+
+fn round(scenario: &mut Scenario) {
+    for handle in ["caster", "foe", "other"] {
+        scenario.probe(handle).end_turn();
+    }
+}
+
+fn the_thing(scenario: &Scenario) -> Placed {
+    let things = systems::things::things(&scenario.engine_state.world);
+    assert_eq!(things.len(), 1, "{things:?}");
+    things.into_iter().next().unwrap()
+}
+
+fn feet_from(scenario: &Scenario, handle: &str) -> f32 {
+    systems::things::feet_from(
+        &scenario.engine_state.world,
+        &the_thing(scenario),
+        scenario.entity(handle),
+    )
+    .unwrap()
+}
+
+fn kinds(scenario: &Scenario) -> Vec<EventKind> {
+    scenario
+        .engine_state
+        .event_log
+        .events
+        .iter()
+        .map(|event| event.kind.clone())
+        .collect()
+}
+
+/// Where the thing went each time, from its first place on
+fn moves(scenario: &Scenario) -> Vec<(Option<Point3<f32>>, Point3<f32>)> {
+    kinds(scenario)
+        .into_iter()
+        .filter_map(|kind| match kind {
+            EventKind::ThingMoved { from, to, .. } => Some((from, to)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn ends(scenario: &Scenario) -> Vec<CalledEnd> {
+    kinds(scenario)
+        .into_iter()
+        .filter_map(|kind| match kind {
+            EventKind::ThingGone { reason, .. } => Some(reason),
+            _ => None,
+        })
+        .collect()
+}
+
+fn damage_rolls(scenario: &Scenario, by: Entity) -> Vec<DamageRollResult> {
+    kinds(scenario)
+        .into_iter()
+        .filter_map(|kind| match kind {
+            EventKind::DamageRollResolved { actor, result } if actor.id() == by => Some(result),
+            _ => None,
+        })
+        .collect()
+}
+
+fn attacks(scenario: &Scenario, by: Entity) -> usize {
+    kinds(scenario)
+        .into_iter()
+        .filter(|kind| {
+            matches!(kind, EventKind::D20CheckResolved { actor, result, .. }
+                if actor.id() == by
+                    && matches!(result.check.kind(), D20CheckKind::AttackRoll(_)))
+        })
+        .count()
+}
+
+/// The dice in a part of a roll, a flat part beside them or not
+fn dice_sets(kind: &ModifierKindResult) -> Vec<&DiceSetResult> {
+    match kind {
+        ModifierKindResult::Dice(dice) => vec![dice],
+        ModifierKindResult::Composite(parts) => parts.iter().flat_map(dice_sets).collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn dice(roll: &DamageRollResult) -> Vec<(DiceSet, DamageType)> {
+    roll.components
+        .iter()
+        .flat_map(|component| {
+            component
+                .result
+                .iter()
+                .flat_map(|(_, kind)| dice_sets(kind))
+                .map(|dice| (dice.dice(), component.damage_type))
+        })
+        .collect()
+}
+
+fn faces(roll: &DamageRollResult) -> u32 {
+    roll.components
+        .iter()
+        .flat_map(|component| component.result.iter())
+        .flat_map(|(_, kind)| dice_sets(kind))
+        .flat_map(|dice| dice.rolls().to_vec())
+        .sum()
+}
+
+// -- Spiritual Weapon --
+
+#[rstest]
+#[case(2, 1)]
+#[case(3, 2)]
+fn the_weapon_appears_beside_the_foe_and_strikes(#[case] level: u8, #[case] count: u32) {
+    let mut scenario = fight("spiritual_weapon", level, 50.0, 55.0);
+    scenario
+        .probe("caster")
+        .assert_no_action("action.spiritual_weapon_strike")
+        .d20_force_outcome(SPELL_ATTACK, D20CheckOutcome::Success);
+    act(&mut scenario, "spiritual_weapon", "foe");
+
+    let feet = feet_from(&scenario, "foe");
+    assert!((0.5..=5.0).contains(&feet), "{feet} feet from the foe");
+    assert!(matches!(moves(&scenario)[..], [(None, _)]));
+    let caster = scenario.entity("caster");
+    let rolls = damage_rolls(&scenario, caster);
+    assert_eq!(rolls.len(), 1);
+    assert_eq!(
+        dice(&rolls[0]),
+        vec![(DiceSet::new(count, DieSize::D8), DamageType::Force)]
+    );
+    scenario
+        .probe("caster")
+        .assert_concentration("effect.spell.spiritual_weapon")
+        .assert_resource("resource.bonus_action", Operator::Equal(0))
+        // "As a Bonus Action on your later turns"
+        .assert_action_unavailable("action.spiritual_weapon_strike");
+}
+
+/// It goes as near as it must, and its owner stays where they are
+#[test]
+fn the_weapon_moves_up_to_20_feet_and_strikes() {
+    let mut scenario = fight("spiritual_weapon", 2, 30.0, 52.0);
+    act(&mut scenario, "spiritual_weapon", "foe");
+    let first = the_thing(&scenario).thing.at;
+    round(&mut scenario);
+    let caster = scenario.entity("caster");
+    let stood = scenario.position("caster");
+    let before = attacks(&scenario, caster);
+    act(&mut scenario, "spiritual_weapon_strike", "other");
+
+    let now = the_thing(&scenario).thing.at;
+    assert!((now - first).norm() <= 20.1 * METRES_PER_FOOT);
+    assert!(feet_from(&scenario, "other") <= 5.2);
+    assert_eq!(attacks(&scenario, caster), before + 1);
+    assert_eq!(moves(&scenario).last(), Some(&(Some(first), now)));
+    scenario
+        .probe("caster")
+        .assert_resource("resource.bonus_action", Operator::Equal(0))
+        .assert_resource("resource.action", Operator::Equal(1))
+        .assert_position(stood, Length::new::<foot>(0.1));
+}
+
+#[test]
+fn a_foe_too_far_is_not_struck_until_the_weapon_gets_there() {
+    let mut scenario = fight("spiritual_weapon", 2, 10.0, 50.0);
+    act(&mut scenario, "spiritual_weapon", "foe");
+    round(&mut scenario);
+    let caster = scenario.entity("caster");
+    let before = attacks(&scenario, caster);
+    let first = the_thing(&scenario).thing.at;
+    act(&mut scenario, "spiritual_weapon_strike", "other");
+    let on_the_way = the_thing(&scenario).thing.at;
+    let gone = (on_the_way - first).norm() / METRES_PER_FOOT;
+    assert!((19.0..=20.1).contains(&gone), "{gone} feet");
+    assert_eq!(attacks(&scenario, caster), before);
+    scenario
+        .probe("caster")
+        .assert_resource("resource.bonus_action", Operator::Equal(0));
+
+    round(&mut scenario);
+    act(&mut scenario, "spiritual_weapon_strike", "other");
+    assert_eq!(attacks(&scenario, caster), before + 1);
+}
+
+/// "The force appears within range in a space of your choice": with nobody there it waits
+#[test]
+fn the_weapon_goes_to_a_bare_place_and_strikes_nobody() {
+    let mut scenario = fight("spiritual_weapon", 2, 40.0, 45.0);
+    scenario
+        .probe("caster")
+        .act("action.spiritual_weapon")
+        .target_point([0.0, 0.0, 6.0])
+        .perform();
+    let at = the_thing(&scenario).thing.at;
+    assert!((at - Point3::new(0.0, at.y, 6.0)).norm() < 0.5, "{at}");
+    let caster = scenario.entity("caster");
+    assert_eq!(attacks(&scenario, caster), 0);
+    round(&mut scenario);
+    scenario
+        .probe("caster")
+        .act("action.spiritual_weapon_strike")
+        .target_point([0.0, 0.0, 9.0])
+        .perform();
+    let at = the_thing(&scenario).thing.at;
+    assert!((at - Point3::new(0.0, at.y, 9.0)).norm() < 0.5, "{at}");
+    assert_eq!(attacks(&scenario, caster), 0);
+}
+
+#[test]
+fn the_weapon_goes_with_its_concentration() {
+    let mut scenario = fight("spiritual_weapon", 2, 10.0, 15.0);
+    act(&mut scenario, "spiritual_weapon", "foe");
+    let caster = scenario.entity("caster");
+    systems::spells::break_concentration(&mut scenario.engine_state, caster);
+    assert!(systems::things::things(&scenario.engine_state.world).is_empty());
+    assert_eq!(ends(&scenario), vec![CalledEnd::Concentration]);
+    scenario
+        .probe("caster")
+        .assert_no_action("action.spiritual_weapon_strike");
+}
+
+#[test]
+fn the_weapon_is_gone_after_a_minute() {
+    let mut scenario = fight("spiritual_weapon", 2, 10.0, 15.0);
+    act(&mut scenario, "spiritual_weapon", "foe");
+    for _ in 0..9 {
+        round(&mut scenario);
+    }
+    assert!(ends(&scenario).is_empty());
+    round(&mut scenario);
+    assert!(systems::things::things(&scenario.engine_state.world).is_empty());
+    assert_eq!(ends(&scenario), vec![CalledEnd::RanOut]);
+}
+
+#[test]
+fn a_saved_game_keeps_the_thing_where_it_was() {
+    let mut scenario = fight("spiritual_weapon", 2, 10.0, 15.0);
+    act(&mut scenario, "spiritual_weapon", "foe");
+    let before = the_thing(&scenario).thing;
+    let source = scenario.save_to_target(SaveFileTarget::String).unwrap();
+    scenario
+        .load_from_source(source, LoadPolicy::Strict, false)
+        .unwrap();
+    assert_eq!(the_thing(&scenario).thing, before);
+}
+
+/// The Cultist Fanatic: "Spiritual Weapon (2/Day). The cultist casts the Spiritual Weapon spell",
+/// with +4 to hit, the weapon's later strikes included
+#[test]
+fn the_cultist_fanatic_has_her_weapon() {
+    let mut scenario = Scenario::new();
+    scenario
+        .spawn_monster("caster", "monster.cultist_fanatic")
+        .position([0.0, 0.0, 0.0], true)
+        .owner(player())
+        .spawn();
+    for (handle, x, side) in [("foe", 6.0, 0.0), ("other", 8.0, 1.5)] {
+        scenario
+            .spawn_hero(handle, "hero.fighter")
+            .level(5)
+            .position([x, 0.0, side], true)
+            .owner(player())
+            .spawn();
+    }
+    scenario
+        .encounter()
+        .initiative_order(vec!["caster", "foe", "other"])
+        .build();
+    scenario
+        .probe("caster")
+        .assert_resource("resource.monster.spiritual_weapon", Operator::Equal(2));
+    act(&mut scenario, "spiritual_weapon", "foe");
+    round(&mut scenario);
+    act(&mut scenario, "spiritual_weapon_strike", "other");
+    scenario
+        .probe("caster")
+        .assert_resource("resource.monster.spiritual_weapon", Operator::Equal(1));
+    let caster = scenario.entity("caster");
+    let bonuses: Vec<i32> = kinds(&scenario)
+        .into_iter()
+        .filter_map(|kind| match kind {
+            EventKind::D20CheckResolved { actor, result, .. }
+                if actor.id() == caster
+                    && matches!(result.check.kind(), D20CheckKind::AttackRoll(_)) =>
+            {
+                Some(result.total_modifier())
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(bonuses, vec![4, 4]);
+}
+
+// -- Flaming Sphere --
+
+/// "in an unoccupied space": beside the foe, who is burned only as they end their turn there
+#[rstest]
+#[case(2, 2, D20CheckOutcome::Failure)]
+#[case(3, 3, D20CheckOutcome::Success)]
+fn the_sphere_burns_who_ends_a_turn_beside_it(
+    #[case] level: u8,
+    #[case] count: u32,
+    #[case] save: D20CheckOutcome,
+) {
+    let mut scenario = fight("flaming_sphere", level, 40.0, 60.0);
+    let caster = scenario.entity("caster");
+    act(&mut scenario, "flaming_sphere", "foe");
+    let feet = feet_from(&scenario, "foe");
+    assert!((0.5..=5.0).contains(&feet), "{feet} feet from the foe");
+    assert!(damage_rolls(&scenario, caster).is_empty());
+
+    let whole = scenario.probe("foe").hp();
+    let other = scenario.probe("other").hp();
+    scenario
+        .probe("foe")
+        .d20_force_outcome(DEXTERITY_SAVE, save.clone());
+    round(&mut scenario);
+    let rolls = damage_rolls(&scenario, caster);
+    assert_eq!(rolls.len(), 1, "the other foe and the caster are too far");
+    assert_eq!(
+        dice(&rolls[0]),
+        vec![(DiceSet::new(count, DieSize::D6), DamageType::Fire)]
+    );
+    let rolled = faces(&rolls[0]);
+    let taken = match save {
+        D20CheckOutcome::Failure => rolled,
+        _ => rolled / 2,
+    };
+    assert_eq!(scenario.probe("foe").hp(), whole - taken);
+    assert_eq!(scenario.probe("other").hp(), other);
+}
+
+#[test]
+fn the_sphere_rolls_into_a_foe_who_saves_at_once() {
+    let mut scenario = fight("flaming_sphere", 2, 20.0, 45.0);
+    let caster = scenario.entity("caster");
+    act(&mut scenario, "flaming_sphere", "foe");
+    act(&mut scenario, "flaming_sphere_roll", "other");
+    assert_eq!(feet_from(&scenario, "other"), 0.0, "in its space");
+    assert_eq!(damage_rolls(&scenario, caster).len(), 1);
+    scenario
+        .probe("caster")
+        .assert_resource("resource.action", Operator::Equal(0))
+        .assert_resource("resource.bonus_action", Operator::Equal(0));
+    // And it burns on: the other foe ends their turn in it
+    round(&mut scenario);
+    assert_eq!(damage_rolls(&scenario, caster).len(), 2);
+}
+
+#[test]
+fn the_sphere_sheds_light_where_it_is() {
+    let mut scenario = fight("flaming_sphere", 2, 50.0, 90.0);
+    scenario.engine_state.ambient_light = LightLevel::Darkness;
+    scenario
+        .probe("caster")
+        .act("action.flaming_sphere")
+        .target_point([14.0, 0.0, 0.0])
+        .perform();
+    let light = |scenario: &Scenario, handle: &str| {
+        systems::vision::light_on(&scenario.engine_state, scenario.entity(handle))
+    };
+    assert_eq!(light(&scenario, "foe"), LightLevel::Bright);
+    assert_eq!(light(&scenario, "other"), LightLevel::Darkness);
+    assert_eq!(light(&scenario, "caster"), LightLevel::Darkness);
+    scenario
+        .probe("caster")
+        .act("action.flaming_sphere_roll")
+        .target_point([22.0, 0.0, 4.0])
+        .perform();
+    assert_eq!(light(&scenario, "other"), LightLevel::Bright);
+}
+
+// -- The hurled quill --
+
+const QUILLS: &str = "nat20_core::item.listening_quills";
+const INK_PEN: &str = "nat20_core::item.ink_pen";
+
+fn with_quill() -> Scenario {
+    let mut scenario = fight("light", 0, 8.0, 50.0);
+    scenario.probe("caster").give_item(QUILLS);
+    let (caster, quills) = (scenario.entity("caster"), QUILLS.parse::<ItemId>().unwrap());
+    systems::attunement::attune(&mut scenario.engine_state, caster, &quills).unwrap();
+    scenario
+}
+
+fn carries(scenario: &Scenario, item: &str) -> bool {
+    let item = item.parse::<ItemId>().unwrap();
+    systems::inventory::item_count(
+        &scenario.engine_state.world,
+        scenario.entity("caster"),
+        &item,
+    ) > 0
+}
+
+#[test]
+fn a_hurled_quill_follows_its_target_and_stabs_as_its_owner_ends_a_turn() {
+    let mut scenario = with_quill();
+    let caster = scenario.entity("caster");
+    scenario
+        .probe("caster")
+        .d20_force_outcome(SPELL_ATTACK, D20CheckOutcome::Success);
+    act(&mut scenario, "item.hurl_listening_quill", "foe");
+    assert_eq!(attacks(&scenario, caster), 0);
+    scenario
+        .probe("caster")
+        .assert_action_unavailable("action.item.hurl_listening_quill")
+        .assert_action_unavailable("action.item.set_listening_quill")
+        .end_turn();
+    let rolls = damage_rolls(&scenario, caster);
+    assert_eq!(rolls.len(), 1);
+    assert_eq!(
+        dice(&rolls[0]),
+        vec![(DiceSet::new(1, DieSize::D4), DamageType::Piercing)]
+    );
+    scenario.probe("foe").teleport([0.0, 0.0, 15.0]).end_turn();
+    scenario.probe("other").end_turn();
+    scenario.probe("caster").end_turn();
+    assert_eq!(attacks(&scenario, caster), 2);
+    assert!(feet_from(&scenario, "foe") < 0.2);
+    assert!(carries(&scenario, QUILLS));
+}
+
+#[test]
+fn a_natural_1_takes_the_quills_magic() {
+    let mut scenario = with_quill();
+    act(&mut scenario, "item.hurl_listening_quill", "foe");
+    let plain = D20Check::new(SPELL_ATTACK, None);
+    let seed = (0..10_000)
+        .find(|seed| {
+            rng::seed(*seed);
+            plain.roll().selected_roll == 1
+        })
+        .expect("a seed that rolls a 1");
+    rng::seed(seed);
+    scenario.probe("caster").end_turn();
+    assert!(systems::things::things(&scenario.engine_state.world).is_empty());
+    assert_eq!(ends(&scenario).len(), 1);
+    assert!(!carries(&scenario, QUILLS));
+    assert!(carries(&scenario, INK_PEN));
+}

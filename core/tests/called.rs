@@ -804,6 +804,32 @@ fn one_called_by_a_called_creature_has_its_place_after_it_whoever_is_older() {
 }
 
 #[test]
+fn two_that_answer_to_each_other_roll_for_their_places() {
+    let mut scenario = field();
+    let (near, far) = (scenario.entity("near"), scenario.entity("far"));
+    for (caller, called) in [(near, far), (far, near)] {
+        let terms = CallTerms::default();
+        called::sway(
+            &mut scenario.engine_state,
+            caller,
+            called,
+            &source(),
+            &terms,
+        )
+        .unwrap();
+    }
+    begin(&mut scenario);
+    let in_order = vec![scenario.entity("fighter"), near, far];
+    assert_eq!(order_of_turns(&scenario), in_order);
+    for entity in in_order {
+        assert_eq!(current(&scenario), entity);
+        systems::combat::end_turn(&mut scenario.engine_state, entity).unwrap();
+        scenario.update(0.0);
+    }
+    assert_eq!(current(&scenario), scenario.entity("fighter"));
+}
+
+#[test]
 fn an_order_against_a_friend_is_refused() {
     let mut scenario = fight(nature());
     let order = attack(&scenario, "fighter");

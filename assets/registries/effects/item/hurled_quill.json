@@ -1,0 +1,16 @@
+{
+    "id": "nat20_core::effect.item.hurled_quill",
+    "kind": "buff",
+    "description": "Your quill is after the creature you hurled it at, and stabs at it at the end of each of your turns.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Listening Quills.",
+    "stacking_policy": "replace",
+    "thing": {
+        "hunts": {
+            "action": "nat20_core::action.item.hurled_quill_strike",
+            "lost_on_1": {
+                "item": "nat20_core::item.listening_quills",
+                "becomes": "nat20_core::item.ink_pen"
+            }
+        }
+    }
+}
