@@ -8,6 +8,7 @@ use crate::{
         id::FactionId,
     },
     registry::registry::FactionsRegistry,
+    systems,
 };
 
 pub fn get_faction(faction_id: &FactionId) -> &Faction {
@@ -25,6 +26,15 @@ pub fn attitude_from_to(world: &World, source: Entity, destination: Entity) -> A
         && let Some(attitude) = overrides.entities.get(&destination)
     {
         return *attitude;
+    }
+
+    // A called creature has its caller's friends and enemies, and is theirs
+    let sides = (
+        systems::called::side(world, source),
+        systems::called::side(world, destination),
+    );
+    if sides != (source, destination) {
+        return attitude_from_to(world, sides.0, sides.1);
     }
 
     let source_factions = &world.get::<&FactionSet>(source).ok();

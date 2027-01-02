@@ -9,6 +9,7 @@ use crate::{
         item::WorldItemUpdater,
         projectile::ProjectileUpdater,
     },
+    systems,
 };
 
 /// The different kinds of entities that can exist in the world.
@@ -45,6 +46,8 @@ pub fn update(engine_state: &mut EngineState, delta_time: f32) {
     for (entity, kind) in get_entities_to_update(engine_state) {
         kind.updater().update(engine_state, delta_time, entity);
     }
+    // Here, and not in its own update, nobody's action is left without its target
+    systems::called::settle(engine_state);
 }
 
 fn get_entities_to_update(engine_state: &EngineState) -> Vec<(Entity, EntityKind)> {

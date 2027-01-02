@@ -16,6 +16,7 @@ use crate::{
     components::{
         ability::Ability,
         actions::action::{ActionResult, ActionResultComponent},
+        called::{CalledEnd, Order},
         d20::{D20CheckDC, D20CheckResult},
         damage::DamageRollResult,
         dice::DiceSetResult,
@@ -23,6 +24,7 @@ use crate::{
         health::life_state::LifeState,
         id::{ActionId, EffectId, EntityIdentifier, ItemId},
         items::attunement::AttunementEnd,
+        modifier::ModifierSource,
         spells::concentration::ConcentrationInstance,
         time::TurnBoundary,
     },
@@ -111,6 +113,9 @@ impl Event {
             EventKind::RechargeRolled { entity, .. } => Some(entity.id()),
             EventKind::HitPointsLost { entity, .. } => Some(entity.id()),
             EventKind::CompulsionEnded { entity, .. } => Some(entity.id()),
+            EventKind::CreatureCalled { entity, .. } => Some(entity.id()),
+            EventKind::OrderGiven { entity, .. } => Some(entity.id()),
+            EventKind::CalledGone { entity, .. } => Some(entity.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
             EventKind::D20CheckPerformed { actor, .. } => Some(actor.id()),
             EventKind::D20CheckResolved { actor, .. } => Some(actor.id()),
@@ -223,6 +228,27 @@ pub enum EventKind {
         /// Who laid it, if they are still in the world
         by: Option<EntityIdentifier>,
         reason: CompulsionEnd,
+    },
+    /// Somebody called the creature, or swayed it to answer to them
+    /// ([`crate::systems::called`]).
+    CreatureCalled {
+        entity: EntityIdentifier,
+        caller: EntityIdentifier,
+        /// The spell, feature or item that did it
+        source: ModifierSource,
+    },
+    /// A caller told a creature that answers to them what to do
+    OrderGiven {
+        entity: EntityIdentifier,
+        caller: EntityIdentifier,
+        order: Order,
+    },
+    /// A creature answers to its caller no longer. Logged once, while it is still in the world
+    CalledGone {
+        entity: EntityIdentifier,
+        caller: EntityIdentifier,
+        source: ModifierSource,
+        reason: CalledEnd,
     },
     /// An immunity kept a condition off a creature that somebody else tried to lay on it: the
     /// creature's own, or one an effect on it gives

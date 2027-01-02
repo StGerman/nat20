@@ -115,6 +115,21 @@ impl Encounter {
         self.initiative_order.insert(index, (entity, roll));
     }
 
+    /// Adds a creature that takes its turn right after `leader`, on the leader's Initiative and
+    /// with no roll of its own. Nothing happens if `leader` isn't in the order
+    pub(crate) fn add_participant_after(&mut self, entity: Entity, leader: Entity) {
+        if self.participants.contains(&entity) {
+            return;
+        }
+        let Some(index) = put_after(&mut self.initiative_order, entity, leader) else {
+            return;
+        };
+        self.participants.insert(entity);
+        if index <= self.turn_index {
+            self.turn_index += 1;
+        }
+    }
+
     /// The turn stays with whoever has it, so if that's the entity being
     /// removed, move the turn on first
     pub(crate) fn remove_participant(&mut self, entity: Entity) {
@@ -128,4 +143,17 @@ impl Encounter {
             .position(|(e, _)| *e == current_entity)
             .unwrap_or(0);
     }
+}
+
+/// Puts `entity` in the order right after `leader`, with the leader's roll, and says where. `None`
+/// if `leader` isn't in it
+pub(crate) fn put_after(
+    order: &mut Vec<(Entity, D20CheckResult)>,
+    entity: Entity,
+    leader: Entity,
+) -> Option<usize> {
+    let place = order.iter().position(|(other, _)| *other == leader)?;
+    let roll = order[place].1.clone();
+    order.insert(place + 1, (entity, roll));
+    Some(place + 1)
 }

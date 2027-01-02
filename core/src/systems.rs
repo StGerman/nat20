@@ -3,6 +3,7 @@ pub mod ai;
 pub mod alter_self;
 pub mod attunement;
 pub mod backgrounds;
+pub mod called;
 pub mod cantrips;
 pub mod channel_divinity;
 pub mod charges;

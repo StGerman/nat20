@@ -1,0 +1,173 @@
+//! What a creature called to somebody's side carries: who called it, with what, on which terms,
+//! and what it was told last. The rules are in [`crate::systems::called`].
+
+use parry3d::na::Point3;
+use serde::{Deserialize, Serialize};
+
+use crate::components::{
+    id::{EntityIdentifier, ItemId},
+    modifier::ModifierSource,
+    resource::ResourceAmountMap,
+    time::TimeDuration,
+};
+
+/// A creature somebody called, or swayed to answer to them
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Called {
+    /// Whoever it answers to. They can be gone from the world
+    pub caller: EntityIdentifier,
+    /// The spell, feature or item that called it
+    pub source: ModifierSource,
+    pub terms: CallTerms,
+    /// Whether it was in the world before, so that the end of the call lets it go and doesn't
+    /// take it out of the world
+    pub swayed: bool,
+    /// The time it has left, when its terms count any
+    pub(crate) left: Option<TimeDuration>,
+    /// What it was told last, while that stands
+    pub(crate) order: Option<Order>,
+    /// Whether what it does now is on its caller's order
+    pub(crate) on_order: bool,
+    /// Who attacked it since the end of its last turn, the first one first
+    pub(crate) attacked_by: Vec<EntityIdentifier>,
+    /// The gear of its stat block, which goes with it
+    pub(crate) came_with: Vec<ItemId>,
+    /// Why it is over, when it is and the creature is still there
+    pub(crate) ending: Option<CalledEnd>,
+}
+
+impl Called {
+    pub fn order(&self) -> Option<&Order> {
+        self.order.as_ref()
+    }
+
+    pub fn time_left(&self) -> Option<TimeDuration> {
+        self.left
+    }
+}
+
+/// What the spell, feature or item that calls a creature says of it
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CallTerms {
+    pub initiative: CalledInitiative,
+    pub lasts: CallDuration,
+    /// What it does on a turn with no order
+    pub idle: IdleConduct,
+    /// How far off its caller can tell it what to do, in feet. `None`: at any distance
+    pub order_within_feet: Option<f32>,
+    /// What telling it costs the caller in a fight. Empty: nothing
+    pub order_cost: ResourceAmountMap,
+    /// Whether an order is for its next turn only
+    pub order_for_one_turn: bool,
+    /// Whether it can attack at all. A familiar can't
+    pub attacks: bool,
+    /// How its caller sends it away. `None`: they can't
+    pub dismissal: Option<Dismissal>,
+    /// Whether it goes when its caller dies
+    pub ends_with_caller: bool,
+    /// Whether another call of the same kind by the same caller sends it away
+    pub one_at_a_time: bool,
+}
+
+impl Default for CallTerms {
+    /// It acts right after its caller, guards them, heeds every order for free, and stays until
+    /// it is dismissed for nothing
+    fn default() -> Self {
+        Self {
+            initiative: CalledInitiative::AfterCaller,
+            lasts: CallDuration::UntilDismissed,
+            idle: IdleConduct::Guard,
+            order_within_feet: None,
+            order_cost: ResourceAmountMap::new(),
+            order_for_one_turn: false,
+            attacks: true,
+            dismissal: Some(Dismissal::default()),
+            ends_with_caller: false,
+            one_at_a_time: false,
+        }
+    }
+}
+
+/// When a called creature takes its turn
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CalledInitiative {
+    /// "It shares your Initiative count, but it takes its turn immediately after yours"
+    AfterCaller,
+    /// "It rolls its own Initiative"
+    Own,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CallDuration {
+    UntilDismissed,
+    For(TimeDuration),
+    UntilDawn,
+    /// Until its caller finishes a Long Rest
+    UntilLongRest,
+}
+
+/// What a called creature does on a turn nobody told it anything for
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdleConduct {
+    /// "It acts in accordance with its nature": it fights its caller's enemies as it would its
+    /// own
+    Nature,
+    /// It goes to its caller's side and defends itself there: it strikes back at whoever
+    /// attacked it, if they are in reach, and otherwise takes the Dodge action
+    Guard,
+}
+
+/// What sending a called creature away asks of its caller
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Dismissal {
+    /// In a fight. Empty: nothing
+    pub cost: ResourceAmountMap,
+    /// How near the creature has to be, in feet. `None`: at any distance
+    pub within_feet: Option<f32>,
+}
+
+/// What a called creature was told to do. It stands until another is given, until what it is
+/// about is down or gone, or until its caller is Incapacitated or dead
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Order {
+    /// Attack that enemy, or with none named any it likes
+    Attack { target: Option<EntityIdentifier> },
+    /// Take the Help action against that enemy, and come back if nobody can make it pay for
+    /// leaving
+    Help { against: EntityIdentifier },
+    /// Go there, and wait
+    Go { to: Destination },
+    /// Come to its caller's side and guard them
+    Heel,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Destination {
+    Creature(EntityIdentifier),
+    Spot(Point3<f32>),
+}
+
+/// Why a called creature answers to its caller no longer
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CalledEnd {
+    /// It dropped to 0 Hit Points
+    Killed,
+    /// Its caller sent it away
+    Dismissed,
+    /// Its time was up
+    RanOut,
+    /// Its caller called another in its stead
+    Replaced,
+    /// Its caller died, and it goes with them
+    CallerDied,
+    /// Its caller finished a Long Rest
+    Rest,
+    /// It was there before, and goes its own way
+    LetGo,
+}

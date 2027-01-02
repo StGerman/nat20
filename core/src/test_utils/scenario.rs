@@ -142,7 +142,7 @@ impl Scenario {
     }
 
     #[track_caller]
-    fn add_handle(&mut self, handle: String, entity: Entity) {
+    pub fn add_handle(&mut self, handle: String, entity: Entity) {
         if self.entities.contains_key(&handle) {
             panic!("An entity with handle {handle} already exists in scenario");
         }

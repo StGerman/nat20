@@ -122,8 +122,9 @@ pub fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
 
 /// Dawn: each item with charges spent that regains some at dawn rolls for them,
 /// in a fixed order so a seeded game repeats; each once a day spell of an item
-/// can be cast from it again
+/// can be cast from it again. A creature called until dawn is gone
 pub fn regain_at_dawn(engine_state: &mut EngineState) {
+    systems::called::on_dawn(engine_state);
     engine_state.item_charges.regain_spells();
     for item in engine_state.item_charges.spent_items() {
         let Some(regain) = definition(&item).and_then(|definition| definition.regain_at_dawn)

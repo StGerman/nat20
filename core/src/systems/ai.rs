@@ -41,6 +41,13 @@ pub fn decide_activity(
         });
     }
 
+    // One that was called obeys whoever called it
+    if matches!(prompt.kind, ActionPromptKind::Action { .. })
+        && systems::called::called(&engine_state.world, actor).is_some()
+    {
+        return systems::called::turn::decide(engine_state, actor);
+    }
+
     let controller_id =
         systems::helpers::get_component_clone::<AIControllerId>(&engine_state.world, actor);
 
