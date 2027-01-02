@@ -1,0 +1,122 @@
+{
+    "id": "nat20_core::action.item.detach_patch",
+    "description": "While wearing the robe, you take a Magic action to detach one of its other patches. What it becomes is rolled on the robe's table, from a bag of gold to a pair of dogs.",
+    "summary": "One of the robe's other patches comes off. What it becomes is a surprise.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items: \"the robe has 4d4 other patches\", each rolled for when it is torn off (the SRD lets the GM choose them or roll). A row that makes no item or coin is told; the horse and the dogs are told until a creature can come to a caller's side. The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "table": {
+                                    "dice": "1d100",
+                                    "rows": [
+                                        {
+                                            "to": 8,
+                                            "name": "a bag of 100 Gold Pieces",
+                                            "make": {
+                                                "money": "100 GP"
+                                            }
+                                        },
+                                        {
+                                            "to": 15,
+                                            "name": "a silver coffer, 1 foot long and 6 inches wide and deep, worth 500 Gold Pieces",
+                                            "make": {
+                                                "items": {
+                                                    "nat20_core::item.silver_coffer": 1
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "to": 22,
+                                            "name": "an iron door, up to 10 feet wide and 10 feet high, barred on one side; placed in an opening within reach, it fits the opening and hangs on its own hinges"
+                                        },
+                                        {
+                                            "to": 30,
+                                            "name": "10 gems worth 100 Gold Pieces each",
+                                            "make": {
+                                                "items": {
+                                                    "nat20_core::item.gemstone": 10
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "to": 44,
+                                            "name": "a wooden ladder, 24 feet long",
+                                            "make": {
+                                                "items": {
+                                                    "nat20_core::item.wooden_ladder": 1
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "to": 51,
+                                            "name": "a Riding Horse with a Riding Saddle"
+                                        },
+                                        {
+                                            "to": 59,
+                                            "name": "an open pit, a 10-foot Cube, which goes on the ground within 10 feet"
+                                        },
+                                        {
+                                            "to": 68,
+                                            "name": "4 Potions of Healing",
+                                            "make": {
+                                                "items": {
+                                                    "nat20_core::item.potion_of_healing": 4
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "to": 75,
+                                            "name": "a rowboat, 12 feet long"
+                                        },
+                                        {
+                                            "to": 83,
+                                            "name": "a Spell Scroll of one spell of level 1, 2 or 3, chosen by the one who wears the robe"
+                                        },
+                                        {
+                                            "to": 90,
+                                            "name": "2 Mastiffs"
+                                        },
+                                        {
+                                            "to": 96,
+                                            "name": "a window, 2 feet by 4 feet and up to 2 feet deep, which goes on a wall within reach"
+                                        },
+                                        {
+                                            "to": 100,
+                                            "name": "a Portable Ram",
+                                            "make": {
+                                                "items": {
+                                                    "nat20_core::item.portable_ram": 1
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "worn": "nat20_core::item.robe_of_useful_items"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_uses": {
+        "plus": "4d4"
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

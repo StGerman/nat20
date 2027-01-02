@@ -438,6 +438,10 @@ fn items_usable(
         });
     }
 
+    if let Some(item) = systems::charges::used_out(engine_state, action, action_context) {
+        return Err(ActionUsabilityError::NotEnoughCharges { item, left: 0 });
+    }
+
     if let Some((item, spell)) = systems::item_spells::cast_once_a_day(action_context)
         && engine_state
             .item_charges
@@ -798,6 +802,12 @@ pub fn perform_action(engine_state: &mut EngineState, action_data: &ActionData) 
     {
         systems::charges::spend(engine_state, action_data.actor.id(), &item, cost);
     }
+    systems::charges::spend_use(
+        engine_state,
+        action_data.actor.id(),
+        action,
+        &action_data.context,
+    );
     if let Some((item, spell)) = systems::item_spells::cast_once_a_day(&action_data.context) {
         engine_state.item_charges.cast(&item, &spell);
     }

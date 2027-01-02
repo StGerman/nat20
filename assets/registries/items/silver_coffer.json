@@ -1,0 +1,9 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items, 09–15. The weight is ours.",
+    "id": "nat20_core::item.silver_coffer",
+    "name": "Silver Coffer",
+    "description": "A small silver box, a foot long and six inches wide and deep, worth 500 GP.",
+    "weight": "5 lb",
+    "value": "500 GP",
+    "rarity": "common"
+}

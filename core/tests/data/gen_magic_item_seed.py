@@ -47,8 +47,6 @@ HELD = {
     "Wind Fan": "Wings (zones)",
     "Broom of Flying": "Wings (flight)",
     "Winged Boots": "Wings (flight)",
-    "Deck of Illusions": "illusion",
-    "Robe of Useful Items": "create item",
     # Rows of a Rarity Varies item the scope's recount did not count
     "Feather Token (Anchor)": "Water",
     "Feather Token (Fan)": "Water",

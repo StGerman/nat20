@@ -1,0 +1,16 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Deck of Illusions, Wondrous Item, Uncommon. Core has no slot for holding it, so it works while carried (`carried`). How many cards are left is one count for the item id across the game (systems::charges); which ones is not kept. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is ours.",
+    "item": {
+        "id": "nat20_core::item.deck_of_illusions",
+        "name": "Deck of Illusions",
+        "description": "A box of painted cards, each with a creature on it but for two that are mirrors. Throw one drawn at random and its creature stands over it, as real as life and as harmless as paint. A found deck is usually missing some cards.",
+        "weight": "1 lb",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.draw_from_deck_of_illusions"
+    ]
+}

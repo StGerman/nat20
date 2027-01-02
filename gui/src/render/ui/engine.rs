@@ -68,6 +68,7 @@ pub fn event_log_level(event: &Event) -> LogLevel {
         EventKind::ChargesSpent { .. } => LogLevel::Info,
         EventKind::ChargesRegained { .. } => LogLevel::Info,
         EventKind::LastChargeRolled { .. } => LogLevel::Info,
+        EventKind::ItemUsesRolled { .. } => LogLevel::Info,
         EventKind::ItemWorn { .. } => LogLevel::Info,
         EventKind::ItemMended { .. } => LogLevel::Info,
     }
@@ -379,6 +380,13 @@ impl ImguiRenderableWithContext<&(&EngineState, &LogLevel)> for Event {
                         TextKind::Normal,
                     ),
                     (item.to_string(), TextKind::Details),
+                ])
+                .render(ui);
+            }
+            EventKind::ItemUsesRolled { item, uses, .. } => {
+                TextSegments::new(vec![
+                    (item.to_string(), TextKind::Details),
+                    (format!("has {uses} uses"), TextKind::Normal),
                 ])
                 .render(ui);
             }

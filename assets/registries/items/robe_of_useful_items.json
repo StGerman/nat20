@@ -1,0 +1,23 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Robe of Useful Items, Wondrous Item, Uncommon. Worn over what one wears, in the cloak's slot. Its patches are its actions' uses (systems::charges), one count for the item id across the game; with the last of them it becomes the Robe of the equipment list, in the pack. The SRD gives no price or weight: 400 GP is the value core gives an Uncommon item, the weight is the Robe's.",
+    "item": {
+        "id": "nat20_core::item.robe_of_useful_items",
+        "name": "Robe of Useful Items",
+        "description": "A robe sewn all over with cloth patches of every shape and colour. Torn off, a patch becomes the thing it shows: a dagger, a rope, a sack, or something stranger. Once the last one is gone it is a robe like any other.",
+        "weight": "4 lb",
+        "value": "400 GP",
+        "rarity": "uncommon",
+        "spent_becomes": "nat20_core::item.robe"
+    },
+    "kind": "cloak",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.detach_bullseye_lantern_patch",
+        "nat20_core::action.item.detach_dagger_patch",
+        "nat20_core::action.item.detach_mirror_patch",
+        "nat20_core::action.item.detach_pole_patch",
+        "nat20_core::action.item.detach_rope_patch",
+        "nat20_core::action.item.detach_sack_patch",
+        "nat20_core::action.item.detach_patch"
+    ]
+}

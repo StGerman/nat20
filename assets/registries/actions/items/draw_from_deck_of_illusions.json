@@ -1,0 +1,189 @@
+{
+    "id": "nat20_core::action.item.draw_from_deck_of_illusions",
+    "description": "You take a Magic action to draw a card at random from the deck and throw it to the ground at a point within 30 feet of yourself. The illusion of a creature, rolled on the deck's table, forms over the card. It looks and behaves like a real creature of its kind but can do no harm, and it lasts until its card is moved or the illusion is dispelled. That card can't be used again.",
+    "summary": "Draw a card and throw it within 30 feet: the image of a random creature stands over it until its card is moved. It can do no harm, and a touch gives it away.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Deck of Illusions. Uses: \"A full deck has 34 cards ... usually missing 1d20 − 1 cards\", so 35 less 1d20, rolled at the first card. What stands where is told; the effect on the thrower lasts while the card does, and a new card takes the last one's place, which is ours. The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "table": {
+                                    "dice": "1d100",
+                                    "rows": [
+                                        {
+                                            "to": 3,
+                                            "name": "Adult Red Dragon"
+                                        },
+                                        {
+                                            "to": 6,
+                                            "name": "Archmage"
+                                        },
+                                        {
+                                            "to": 9,
+                                            "name": "Assassin"
+                                        },
+                                        {
+                                            "to": 12,
+                                            "name": "Bandit Captain"
+                                        },
+                                        {
+                                            "to": 15,
+                                            "name": "Basilisk"
+                                        },
+                                        {
+                                            "to": 18,
+                                            "name": "Berserker"
+                                        },
+                                        {
+                                            "to": 21,
+                                            "name": "Bugbear Warrior"
+                                        },
+                                        {
+                                            "to": 24,
+                                            "name": "Cloud Giant"
+                                        },
+                                        {
+                                            "to": 27,
+                                            "name": "Druid"
+                                        },
+                                        {
+                                            "to": 30,
+                                            "name": "Erinyes"
+                                        },
+                                        {
+                                            "to": 33,
+                                            "name": "Ettin"
+                                        },
+                                        {
+                                            "to": 36,
+                                            "name": "Fire Giant"
+                                        },
+                                        {
+                                            "to": 39,
+                                            "name": "Frost Giant"
+                                        },
+                                        {
+                                            "to": 42,
+                                            "name": "Gnoll Warrior"
+                                        },
+                                        {
+                                            "to": 45,
+                                            "name": "Goblin Warrior"
+                                        },
+                                        {
+                                            "to": 48,
+                                            "name": "Guardian Naga"
+                                        },
+                                        {
+                                            "to": 51,
+                                            "name": "Hill Giant"
+                                        },
+                                        {
+                                            "to": 54,
+                                            "name": "Hobgoblin Warrior"
+                                        },
+                                        {
+                                            "to": 57,
+                                            "name": "Incubus"
+                                        },
+                                        {
+                                            "to": 60,
+                                            "name": "Iron Golem"
+                                        },
+                                        {
+                                            "to": 63,
+                                            "name": "Knight"
+                                        },
+                                        {
+                                            "to": 66,
+                                            "name": "Kobold Warrior"
+                                        },
+                                        {
+                                            "to": 69,
+                                            "name": "Lich"
+                                        },
+                                        {
+                                            "to": 72,
+                                            "name": "Medusa"
+                                        },
+                                        {
+                                            "to": 75,
+                                            "name": "Night Hag"
+                                        },
+                                        {
+                                            "to": 78,
+                                            "name": "Ogre"
+                                        },
+                                        {
+                                            "to": 81,
+                                            "name": "Oni"
+                                        },
+                                        {
+                                            "to": 84,
+                                            "name": "Priest"
+                                        },
+                                        {
+                                            "to": 87,
+                                            "name": "Succubus"
+                                        },
+                                        {
+                                            "to": 90,
+                                            "name": "Troll"
+                                        },
+                                        {
+                                            "to": 93,
+                                            "name": "Veteran Warrior"
+                                        },
+                                        {
+                                            "to": 96,
+                                            "name": "Wyvern"
+                                        },
+                                        {
+                                            "to": 100,
+                                            "name": "The card drawer"
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                },
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.deck_of_illusions",
+                                    "lifetime": "permanent"
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.deck_of_illusions"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "item_uses": {
+        "count": 35,
+        "minus": "1d20"
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

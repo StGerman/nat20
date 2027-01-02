@@ -55,6 +55,10 @@ pub struct ItemDefinition {
     /// destroys it when its last charge is spent
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub charges: Option<ChargesDefinition>,
+    /// The ordinary item it becomes once every use of its actions is spent: "Once the
+    /// last patch is removed, the robe becomes an ordinary garment"
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spent_becomes: Option<ItemId>,
     /// The spells it casts: each at its level, for its charges, with the save DC
     /// and attack bonus it states
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -79,6 +83,7 @@ impl From<ItemDefinition> for Item {
             rarity: def.rarity,
             attunement: def.attunement,
             charges: def.charges,
+            spent_becomes: def.spent_becomes,
             spells: def.spells,
             base: def.base,
             worn: def.worn,

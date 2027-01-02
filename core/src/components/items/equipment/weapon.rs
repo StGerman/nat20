@@ -652,6 +652,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item.clone(),
@@ -692,6 +693,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         Weapon::new(
             item,
@@ -800,6 +802,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         Weapon::new(
             item,
@@ -826,6 +829,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -855,6 +859,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -882,6 +887,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -918,6 +924,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -946,6 +953,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -975,6 +983,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1002,6 +1011,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1029,6 +1039,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1061,6 +1072,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,
@@ -1090,6 +1102,7 @@ mod tests {
             spells: Vec::new(),
             base: None,
             worn: 0,
+            spent_becomes: None,
         };
         let weapon = Weapon::new(
             item,

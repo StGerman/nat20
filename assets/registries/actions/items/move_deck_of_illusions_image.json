@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::action.item.move_deck_of_illusions_image",
+    "description": "While you are within 120 feet of the illusory creature and can see it, you take a Magic action to move it anywhere within 30 feet of its card.",
+    "summary": "Move your card's image anywhere within 30 feet of the card, while you see it from within 120 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Deck of Illusions. Narrated: the engine records the use, and whoever tells the story keeps where the card and its image are. The Magic action is the Action.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
