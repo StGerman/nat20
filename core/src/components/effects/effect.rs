@@ -239,6 +239,8 @@ pub struct Effect {
     /// Basilisk's Petrifying Gaze: "Second Failure: The target has the Petrified
     /// condition instead of the Restrained condition")
     pub second_failure: Option<EffectId>,
+    /// The effect is a thing with a place on the map
+    pub thing: Option<crate::components::effects::thing::ThingDefinition>,
 }
 
 impl Effect {
@@ -313,6 +315,7 @@ impl Effect {
             curse: None,
             condition_immunities: Vec::new(),
             second_failure: None,
+            thing: None,
         }
     }
 
@@ -396,6 +399,9 @@ pub struct EffectInstance {
     /// Why it is about to end, for an effect that compels
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compulsion_end: Option<crate::components::effects::compelled::CompulsionEnd>,
+    /// Where the thing is that the effect put in the world
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thing: Option<crate::components::effects::thing::Thing>,
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -430,6 +436,7 @@ impl EffectInstance {
             words: None,
             ward: None,
             compulsion_end: None,
+            thing: None,
         }
     }
 

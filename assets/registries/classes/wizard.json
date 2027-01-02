@@ -152,6 +152,8 @@
             "nat20_core::spell.feather_fall",
             "nat20_core::spell.fire_bolt",
             "nat20_core::spell.fireball",
+            "nat20_core::spell.flaming_sphere",
+            "nat20_core::spell.floating_disk",
             "nat20_core::spell.gentle_repose",
             "nat20_core::spell.hideous_laughter",
             "nat20_core::spell.hold_person",

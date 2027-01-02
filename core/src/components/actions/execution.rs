@@ -720,6 +720,24 @@ enum PayloadResult {
     Script(bool),
 }
 
+/// Half the damage, for an attack that missed or a save that succeeded
+pub(crate) fn halve(damage_roll: &mut DamageRollResult, resolution: &ActionConditionResolution) {
+    let failure_label = if resolution.is_attack_roll() {
+        "Attack Miss".to_string()
+    } else {
+        "Successful Save".to_string()
+    };
+
+    for component in damage_roll.components.iter_mut() {
+        let total = component.result.total();
+        component.result.add_modifier_result(
+            ModifierSource::Custom(failure_label.clone()),
+            ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
+        );
+    }
+    damage_roll.recalculate_total();
+}
+
 impl StepComponent {
     fn new(payload: &ActionPayloadComponent) -> Self {
         Self {
@@ -906,7 +924,7 @@ impl StepComponent {
         if let Some(DamageOnFailure::Half) = damage_on_failure
             && !resolution.is_success()
         {
-            Self::halve(&mut damage_roll, resolution);
+            halve(&mut damage_roll, resolution);
         }
 
         let damage_event = Event::new(EventKind::DamageRollPerformed {
@@ -936,24 +954,6 @@ impl StepComponent {
         engine_state.process_event_with_response_callback(damage_event, callback);
 
         self.take_mailed_damage(engine_state, actor)
-    }
-
-    /// Half the damage, for an attack that missed or a save that succeeded
-    fn halve(damage_roll: &mut DamageRollResult, resolution: &ActionConditionResolution) {
-        let failure_label = if resolution.is_attack_roll() {
-            "Attack Miss".to_string()
-        } else {
-            "Successful Save".to_string()
-        };
-
-        for component in damage_roll.components.iter_mut() {
-            let total = component.result.total();
-            component.result.add_modifier_result(
-                ModifierSource::Custom(failure_label.clone()),
-                ModifierKindResult::Flat(-(total as f32 / 2.0).ceil() as i32),
-            );
-        }
-        damage_roll.recalculate_total();
     }
 
     /// Takes the damage roll the event round-trip left for the actor, if it is there
@@ -1180,6 +1180,8 @@ impl StepComponent {
 
         match effect_application {
             EffectApplicationResult::Added(instance) => {
+                // A thing appears where the action is aimed
+                systems::things::appear(engine_state, target, &instance, action);
                 // Add concentration tracking if needed
                 let spell_id = action.action_id.clone().into();
                 if let Some(spell) = SpellsRegistry::get(&spell_id)

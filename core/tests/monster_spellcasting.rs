@@ -131,6 +131,7 @@ fn the_block_lists_its_spells() {
             ("spell.thaumaturgy".to_string(), None),
             ("spell.command".to_string(), Some(2)),
             ("spell.hold_person".to_string(), Some(1)),
+            ("spell.spiritual_weapon".to_string(), Some(2)),
         ]
     );
 }

@@ -279,6 +279,7 @@ fn cast(scenario: &mut Scenario, spell: &str, level: u8, variant: Option<&str>) 
 #[case("pass_without_trace", 2, None, "effect.spell.pass_without_trace")]
 #[case("speak_with_animals", 1, None, "effect.spell.speak_with_animals")]
 #[case("unseen_servant", 1, None, "effect.spell.unseen_servant")]
+#[case("floating_disk", 1, None, "effect.spell.floating_disk")]
 #[case("animal_messenger", 2, None, "effect.spell.animal_messenger")]
 #[case("arcane_lock", 2, None, "effect.spell.arcane_lock")]
 #[case("comprehend_languages", 1, None, "effect.spell.comprehend_languages")]

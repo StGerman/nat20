@@ -126,11 +126,9 @@ fn roll_initiative(
     let mut in_order: Vec<&Entity> = participants.iter().collect();
     in_order.sort();
     // A called creature that acts right after its caller has no roll
-    let (followers, rollers): (Vec<&Entity>, Vec<&Entity>) =
-        in_order.into_iter().partition(|entity| {
-            systems::called::acts_after(&engine_state.world, **entity)
-                .is_some_and(|leader| participants.contains(&leader))
-        });
+    let (mut followers, rollers): (Vec<&Entity>, Vec<&Entity>) = in_order
+        .into_iter()
+        .partition(|entity| leads_to_a_roll(&engine_state.world, participants, **entity));
 
     let mut rolls: Vec<(Entity, D20CheckResult)> = rollers
         .into_iter()
@@ -149,17 +147,52 @@ fn roll_initiative(
         .collect();
 
     rolls.sort_by_key(|(_, roll)| -roll.total());
-    for follower in followers {
-        if let Some(leader) = place_after(&engine_state.world, &rolls, *follower) {
-            put_after(&mut rolls, *follower, leader);
+    // A follower's caller may be a follower too, and come later in the list
+    while !followers.is_empty() {
+        let waiting = followers.len();
+        followers.retain(
+            |follower| match place_after(&engine_state.world, &rolls, **follower) {
+                Some(leader) => put_after(&mut rolls, **follower, leader).is_none(),
+                None => true,
+            },
+        );
+        if followers.len() == waiting {
+            break;
         }
     }
     rolls
 }
 
+/// Whether `entity` acts right after a caller, who acts after theirs, and so on to one among the
+/// `participants` who rolls. Not if the callers go round in a ring: then each of them rolls
+fn leads_to_a_roll(world: &World, participants: &HashSet<Entity>, entity: Entity) -> bool {
+    let leader_of = |entity: Entity| {
+        systems::called::acts_after(world, entity).filter(|leader| participants.contains(leader))
+    };
+    let Some(mut leader) = leader_of(entity) else {
+        return false;
+    };
+    for _ in participants {
+        match leader_of(leader) {
+            Some(next) => leader = next,
+            None => return true,
+        }
+    }
+    false
+}
+
+/// Whether `entity` acts after `leader`, or after one who does
+fn is_led_by(world: &World, entity: Entity, leader: Entity, order: usize) -> bool {
+    std::iter::successors(Some(entity), |entity| {
+        systems::called::acts_after(world, *entity)
+    })
+    .take(order + 1)
+    .any(|entity| entity == leader)
+}
+
 /// Whom a called creature that acts right after its caller comes after in `order`: the last of
-/// those who already act after the same caller, or the caller. `None` if it rolls for its place,
-/// or its caller has none
+/// those who already act after the same caller, with whoever acts after them, or the caller.
+/// `None` if it rolls for its place, or its caller has none
 fn place_after(
     world: &World,
     order: &[(Entity, D20CheckResult)],
@@ -170,9 +203,7 @@ fn place_after(
     order[place..]
         .iter()
         .map(|(other, _)| *other)
-        .take_while(|other| {
-            *other == leader || systems::called::acts_after(world, *other) == Some(leader)
-        })
+        .take_while(|other| is_led_by(world, *other, leader, order.len()))
         .last()
 }
 

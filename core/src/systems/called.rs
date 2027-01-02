@@ -160,6 +160,14 @@ pub fn acts_after(world: &World, entity: Entity) -> Option<Entity> {
     after_caller.then(|| caller(world, entity)).flatten()
 }
 
+/// Whether the creature can attack at all: one called on terms that forbid it can't, on its own
+/// turn or off it
+pub fn can_attack(world: &World, entity: Entity) -> bool {
+    world
+        .get::<&Called>(entity)
+        .map_or(true, |called| called.terms.attacks)
+}
+
 /// Whose deed it is, what the creature does now: its caller's when it does as it was told, its
 /// own otherwise
 pub fn acts_for(world: &World, entity: Entity) -> Entity {
@@ -281,19 +289,37 @@ pub fn free_spot(
     wanted: &Point3<f32>,
     within: Length,
 ) -> Option<Point3<f32>> {
-    let step = Length::new::<foot>(SPOT_STEP_FEET).get::<meter>();
+    spots(engine_state, by, wanted, within, SPOT_STEP_FEET, |ring| {
+        ring.into_iter()
+            .find(|point| systems::movement::is_free_spot(engine_state, entity, point))
+    })
+}
+
+/// What `pick` takes of the rings of spots around `wanted`, the nearest ring first and each
+/// `step_feet` from the last: only spots on the ground that `by` sees and has `within` reach
+pub(crate) fn spots(
+    engine_state: &EngineState,
+    by: Entity,
+    wanted: &Point3<f32>,
+    within: Length,
+    step_feet: f32,
+    pick: impl Fn(Vec<Point3<f32>>) -> Option<Point3<f32>>,
+) -> Option<Point3<f32>> {
+    let step = Length::new::<foot>(step_feet).get::<meter>();
     let from = systems::geometry::get_foot_position(&engine_state.world, by)?;
     // Past that, every spot is too far from `by`
     let farthest = within.get::<meter>() + (wanted - from).norm() + step;
     let rings = (farthest / step).ceil() as usize;
-    (0..=rings)
-        .flat_map(|ring| ring_around(wanted, ring, step))
-        .filter_map(|point| ground_at(engine_state, &point))
-        .find(|point| {
-            is_near(engine_state, by, point, within)
-                && systems::movement::is_free_spot(engine_state, entity, point)
-                && is_seen(engine_state, by, point)
-        })
+    (0..=rings).find_map(|ring| {
+        pick(
+            ring_around(wanted, ring, step)
+                .filter_map(|point| ground_at(engine_state, &point))
+                .filter(|point| {
+                    is_near(engine_state, by, point, within) && is_seen(engine_state, by, point)
+                })
+                .collect(),
+        )
+    })
 }
 
 fn ring_around(

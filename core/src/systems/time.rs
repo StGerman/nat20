@@ -194,6 +194,8 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     crate::components::effects::swallow::on_turn_end(engine_state, entity);
     // Acid Arrow's later damage
     systems::enchantments::on_turn_end(engine_state, entity);
+    // A Flaming Sphere beside it, a Listening Quill it hurled
+    systems::things::on_turn_end(engine_state, entity);
     systems::called::on_turn_end(engine_state, entity);
 }
 
