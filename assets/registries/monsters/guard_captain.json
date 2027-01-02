@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.guard_captain",
     "name": "Guard Captain",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Guard Captain. AC 18 comes from the gear (Breastplate 14 + Dex 2 + Shield 2). Its Longsword (2d10 + 4) is a monster weapon (item.guard_captain_longsword), +6 from Strength and PB +2. Multiattack (two attacks) is effect.extra_attack. Its Javelins (3d6 + 4, thrown 30/120 ft.) are left out: core holds one melee weapon in the main hand and a thrown javelin would take the longsword's place. Athletics +6 and Perception +4 are proficiency. Initiative +4 is proficiency in Initiative. Medium or Small: Medium here.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Guard Captain. AC 18 comes from the gear (Breastplate 14 + Dex 2 + Shield 2). Its Longsword (2d10 + 4) is a monster weapon (item.guard_captain_longsword), +6 from Strength and PB +2. Multiattack (two attacks) is effect.extra_attack. Its Javelin (item.guard_captain_javelin) is +6 and 3d6 + 4, thrown 30/120 ft. from any distance, as the Longsword and the Shield fill both melee slots; its six are one item, as throwing one spends none. Athletics +6 and Perception +4 are proficiency. Initiative +4 is proficiency in Initiative. Medium or Small: Medium here.",
     "size": "medium",
     "creature_type": "humanoid",
     "challenge_rating": "4",
@@ -26,7 +26,8 @@
     "gear": [
         "nat20_core::item.breastplate",
         "nat20_core::item.shield",
-        "nat20_core::item.guard_captain_longsword"
+        "nat20_core::item.guard_captain_longsword",
+        "nat20_core::item.guard_captain_javelin"
     ],
     "effects": [
         "nat20_core::effect.extra_attack"

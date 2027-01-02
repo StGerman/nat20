@@ -26,7 +26,6 @@
     "dropped": {
         "Martial Arts / Dexterity for the Grapple and Shove options": "long-tail",
         "Monk's Focus / Step of the Wind's doubled jump": "climb-and-jump",
-        "Deflect Attacks / Redirecting at another creature than the attacker": "long-tail",
         "Slow Fall": "climb-and-jump"
     }
 }

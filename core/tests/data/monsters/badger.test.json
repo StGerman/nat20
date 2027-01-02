@@ -6,6 +6,6 @@
         "Resistance: Poison": "nat20_core::effect.monster.poison_resistance"
     },
     "dropped": {
-        "Burrow Speed": "long-tail"
+        "Burrow Speed": "none"
     }
 }

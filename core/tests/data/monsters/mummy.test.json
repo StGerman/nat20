@@ -15,6 +15,6 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Rotting Fist / The Hit Point Maximum Decrease Every 24 Hours": "long-tail"
+        "Rotting Fist / The Hit Point Maximum Decrease Every 24 Hours": "none"
     }
 }

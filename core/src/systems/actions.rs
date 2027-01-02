@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use hecs::{Entity, World};
 use parry3d::na::Point3;
 use tracing::{debug, trace};
+use uom::si::length::foot;
 
 use crate::{
     components::{
@@ -12,7 +13,7 @@ use crate::{
                 ActionProvider, AreaShapeFunction,
             },
             execution::{ActionExecution, ExecutionStatus, PhaseState, WaitReason},
-            reaction::ReactionTargets,
+            reaction::{ReactionTargets, ReactionTrigger},
             targeting::{
                 AreaFilter, AreaShape, EntityFilter, LineOfSightTrajectory, TargetInstance,
                 TargetingCheck, TargetingContext, TargetingError, TargetingKind,
@@ -1336,6 +1337,53 @@ pub fn targeting_context_data(world: &World, action_data: &ActionData) -> Target
     )
 }
 
+/// Who a triggered reaction may be aimed at. Only a broad phase: `action_usable_on_targets` does
+/// the exact range, filter and line of sight checks.
+fn reaction_candidates(
+    engine_state: &EngineState,
+    reactor: Entity,
+    event: &Event,
+    trigger: &ReactionTrigger,
+    reaction_id: &ActionId,
+    context: &ActionContext,
+) -> Vec<Entity> {
+    let world = &engine_state.world;
+    let in_range = || {
+        let targeting_context = targeting_context(world, reactor, reaction_id, context);
+        systems::geometry::entities_in_range_of_entity(
+            world,
+            reactor,
+            &targeting_context.range.max(),
+            &targeting_context.allowed_entities,
+        )
+    };
+    match trigger.targets {
+        ReactionTargets::Reactor => vec![reactor],
+        ReactionTargets::TriggerActor => vec![event.actor().unwrap()],
+        ReactionTargets::Choose => in_range(),
+        ReactionTargets::ChooseByAttack {
+            melee_feet,
+            ranged_feet,
+        } => {
+            let Some(action) = engine_state.event_log.action_behind(event) else {
+                return Vec::new();
+            };
+            let feet = if action.context.is_melee_attack() {
+                melee_feet
+            } else {
+                ranged_feet
+            };
+            let mut candidates = in_range();
+            candidates.retain(|candidate| {
+                systems::geometry::distance_between_entities(world, reactor, *candidate)
+                    .is_some_and(|distance| distance.get::<foot>() <= feet.into())
+            });
+            candidates.sort_by_key(|candidate| Some(*candidate) != event.actor());
+            candidates
+        }
+    }
+}
+
 pub fn available_reactions_to_event(
     engine_state: &EngineState,
     reactor: Entity,
@@ -1362,22 +1410,14 @@ pub fn available_reactions_to_event(
 
         if (trigger.function)(engine_state, &reactor, event) {
             for (context, resource_cost) in &contexts_and_costs {
-                let candidates = match trigger.targets {
-                    ReactionTargets::Reactor => vec![reactor],
-                    ReactionTargets::TriggerActor => vec![event.actor().unwrap()],
-                    // Only a broad phase; `action_usable_on_targets` does the
-                    // exact range, filter and line of sight checks
-                    ReactionTargets::Choose => {
-                        let targeting_context =
-                            targeting_context(world, reactor, &reaction_id, context);
-                        systems::geometry::entities_in_range_of_entity(
-                            world,
-                            reactor,
-                            &targeting_context.range.max(),
-                            &targeting_context.allowed_entities,
-                        )
-                    }
-                };
+                let candidates = reaction_candidates(
+                    engine_state,
+                    reactor,
+                    event,
+                    trigger,
+                    &reaction_id,
+                    context,
+                );
 
                 for candidate in candidates {
                     let target =

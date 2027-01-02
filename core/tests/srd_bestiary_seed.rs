@@ -8,7 +8,7 @@
 //! carries it, and `dropped` maps an entry, other speed, sense, damage modifier
 //! or condition immunity that the block leaves out to the box that will bring
 //! it. A `dropped` key `<entry> / <clause>` names a part of a carried entry that
-//! the block leaves out (`"Smother / Suffocating": "long-tail"`): its entry must
+//! the block leaves out (`"Nimble Escape / Hide": "walls"`): its entry must
 //! be carried and its reason a box. Registry files carry no field for this.
 
 use std::{
@@ -79,7 +79,6 @@ const BOXES: &[&str] = &[
     "new-trades",
     "summons",
     "walls",
-    "long-tail",
     "godmother",
     "none",
 ];

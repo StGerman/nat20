@@ -11,7 +11,7 @@
         "Scorch: Cast scorching ray at 3rd-level (+7 spell attack bonus)": "nat20_core::spell.scorching_ray at level 3 with `attack_bonus` 7"
     },
     "dropped": {
-        "Resist: Cast protection from energy (fire only)": "not offered: Protection from Energy is a level 3 spell core does not have (long tail)",
+        "Resist: Cast protection from energy (fire only)": "not offered: Protection from Energy is a level 3 spell core does not have (after v1.0, ITM-15)",
         "Releasing the charm's power attracts the attention of an efreeti who seeks you out to demand a gift": "narrated: the Narrator tells it"
     }
 }

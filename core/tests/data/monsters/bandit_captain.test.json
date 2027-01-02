@@ -3,9 +3,8 @@
     "entries": {
         "Multiattack": "nat20_core::effect.extra_attack",
         "Scimitar": "nat20_core::item.scimitar",
-        "Pistol": "nat20_core::item.bandit_captain_pistol"
+        "Pistol": "nat20_core::item.bandit_captain_pistol",
+        "Parry": "nat20_core::action.monster.parry"
     },
-    "dropped": {
-        "Parry": "none"
-    }
+    "dropped": {}
 }

@@ -8,7 +8,7 @@
         "Divine Aid": "spellcasting"
     },
     "dropped": {
-        "Spellcasting / Spirit Guardians": "long-tail",
-        "Divine Aid / Dispel Magic": "long-tail"
+        "Spellcasting / Spirit Guardians": "wings",
+        "Divine Aid / Dispel Magic": "none"
     }
 }

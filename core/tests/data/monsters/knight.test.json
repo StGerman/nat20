@@ -4,9 +4,8 @@
         "Multiattack": "nat20_core::effect.extra_attack",
         "Greatsword": "nat20_core::item.knight_greatsword",
         "Heavy Crossbow": "nat20_core::item.knight_heavy_crossbow",
-        "Immunity: Frightened": "condition_immunities.frightened"
+        "Immunity: Frightened": "condition_immunities.frightened",
+        "Parry": "nat20_core::action.monster.parry"
     },
-    "dropped": {
-        "Parry": "none"
-    }
+    "dropped": {}
 }

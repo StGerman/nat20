@@ -20,7 +20,6 @@
     },
     "dropped": {
         "Cunning Action / Hide": "hide-and-stealth",
-        "Fast Hands / A spell cast from a magic item": "long-tail",
         "Second-Story Work": "climb-and-jump"
     }
 }

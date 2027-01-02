@@ -31,6 +31,14 @@
             },
             "uniqueItems": true
         },
+        "choices_changed_after_a_long_rest": {
+            "description": "The class's choices of feats, by id, of which one feat can be changed for another after\neach Long Rest: the Druid's known forms. The change is one for all of them together",
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "string"
+            }
+        },
         "default_abilities": {
             "$ref": "#/definitions/AbilityScoreDistribution"
         },

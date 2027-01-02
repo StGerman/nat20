@@ -7,6 +7,6 @@
     },
     "dropped": {
         "you can use the knife to deal yourself 2d4 damage, which can't be reduced or ignored in any way": "not offered yet: its only result is the check below",
-        "plunges itself into the lock and makes a thieves' tools check with a +10 bonus to pick the lock": "not in core: a check an item makes by itself (long tail)"
+        "plunges itself into the lock and makes a thieves' tools check with a +10 bonus to pick the lock": "not in core: a check an item makes by itself (after v1.0, ITM-15)"
     }
 }
