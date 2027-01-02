@@ -20,6 +20,9 @@ pub struct Encounter {
     /// Who has ended a turn in this fight
     #[serde(default)]
     acted: HashSet<Entity>,
+    /// Who has ended its turn while a reaction to what that set off is still to be answered
+    #[serde(default)]
+    ending: Option<Entity>,
 }
 
 impl Encounter {
@@ -35,6 +38,7 @@ impl Encounter {
             turn_index: 0,
             initiative_order,
             acted: HashSet::new(),
+            ending: None,
         }
     }
 
@@ -85,9 +89,19 @@ impl Encounter {
         self.current_entity() == entity && !self.acted.contains(&entity)
     }
 
+    /// Whether the turn is over but for the reactions to its end
+    pub fn is_turn_ending(&self) -> bool {
+        self.ending == Some(self.current_entity())
+    }
+
+    pub(crate) fn mark_turn_ending(&mut self) {
+        self.ending = Some(self.current_entity());
+    }
+
     /// Returns true if this was the last turn of the round
     pub(crate) fn advance_turn(&mut self) -> bool {
         self.acted.insert(self.current_entity());
+        self.ending = None;
         self.turn_index = (self.turn_index + 1) % self.participants.len();
         let new_round = self.turn_index == 0;
         if new_round {
