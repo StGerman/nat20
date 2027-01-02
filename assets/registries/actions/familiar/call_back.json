@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::action.familiar.call_back",
+    "description": "As a Magic action while your familiar is temporarily dismissed, you can cause it to reappear in an unoccupied space within 30 feet of you.",
+    "summary": "Your familiar comes out of its pocket dimension and appears by your side.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Find Familiar.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "summon": {
+                                    "within_feet": 30
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

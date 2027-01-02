@@ -150,6 +150,7 @@
             "nat20_core::spell.expeditious_retreat",
             "nat20_core::spell.false_life",
             "nat20_core::spell.feather_fall",
+            "nat20_core::spell.find_familiar",
             "nat20_core::spell.fire_bolt",
             "nat20_core::spell.fireball",
             "nat20_core::spell.flaming_sphere",

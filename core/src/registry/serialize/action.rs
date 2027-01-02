@@ -1,6 +1,7 @@
 use std::{fmt::Display, sync::Arc};
 
 use crate::components::actions::make::{ItemUses, Made, RollTable};
+use crate::components::called::Summon;
 use hecs::{Entity, World};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -479,6 +480,10 @@ pub enum ActionPayloadComponentDefinition {
     Table {
         table: RollTable,
     },
+    /// Calls a creature to the actor's side when the condition succeeds
+    Summon {
+        summon: Summon,
+    },
     Script {
         #[serde(deserialize_with = "script::action_payload")]
         script: ScriptId,
@@ -542,6 +547,9 @@ impl From<ActionPayloadComponentDefinition> for ActionPayloadComponent {
             ActionPayloadComponentDefinition::Make { make } => ActionPayloadComponent::Make(make),
             ActionPayloadComponentDefinition::Table { table } => {
                 ActionPayloadComponent::Table(Arc::new(table))
+            }
+            ActionPayloadComponentDefinition::Summon { summon } => {
+                ActionPayloadComponent::Summon(Arc::new(summon))
             }
         }
     }

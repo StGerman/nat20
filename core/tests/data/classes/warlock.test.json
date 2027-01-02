@@ -16,7 +16,8 @@
     },
     "told": {},
     "dropped": {
-        "Eldritch Invocations / Pact of the Chain": "summons",
+        "Eldritch Invocations / Pact of the Chain's forms: Imp, Pseudodragon, Sphinx of Wonder and Sprite": "summons",
+        "Eldritch Invocations / Pact of the Chain's Slaad Tadpole": "none",
         "Eldritch Invocations / Otherworldly Leap": "climb-and-jump",
         "Eldritch Invocations / Pact of the Blade's end when the weapon lies 5 feet away for a minute": "none",
         "Eldritch Invocations / Pact of the Tome's new choice at each rest": "none"

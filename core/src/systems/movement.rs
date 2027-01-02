@@ -37,7 +37,7 @@ use crate::{
     systems::{
         self,
         actions::{ActionUsabilityCheck, ActionUsabilityError},
-        geometry::{EPSILON, LineOfSightResult, RaycastFilter},
+        geometry::{EPSILON, LineOfSightResult, RaycastFilter, ShapeTransform},
     },
 };
 
@@ -458,6 +458,11 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
     shares_no_space(world, entity, &*shape.shape, &shape.transform)
 }
 
+/// Whether a creature that is not in the world yet could stand there, filling `shape`
+pub(crate) fn is_free_for(world: &World, shape: &ShapeTransform) -> bool {
+    no_body_in(world, None, &*shape.shape, &shape.transform)
+}
+
 /// Whether `entity`, filling `shape`, would share no space with another creature that is not
 /// dead. Only creatures take up space: an item on the ground doesn't
 pub(crate) fn shares_no_space(
@@ -466,10 +471,19 @@ pub(crate) fn shares_no_space(
     shape: &dyn Shape,
     pose: &Isometry3<f32>,
 ) -> bool {
+    no_body_in(world, Some(entity), shape, pose)
+}
+
+fn no_body_in(
+    world: &World,
+    but: Option<Entity>,
+    shape: &dyn Shape,
+    pose: &Isometry3<f32>,
+) -> bool {
     systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], None)
         .into_iter()
         .all(|other| {
-            other == entity
+            Some(other) == but
                 || systems::swarm::is_swarm(world, other)
                 || matches!(
                     world.get::<&LifeState>(other).as_deref(),

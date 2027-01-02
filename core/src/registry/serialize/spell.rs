@@ -7,6 +7,7 @@ use crate::{
         id::SpellId,
         resource::ResourceAmountMap,
         spells::spell::{MagicSchool, Spell, SpellFlag},
+        time::TimeDuration,
     },
     registry::serialize::{
         action::{
@@ -45,6 +46,9 @@ pub struct SpellDefinition {
     pub usability: Option<ActionUsabilityDefinition>,
     #[serde(default)]
     pub target_usability: Option<TargetUsabilityDefinition>,
+    /// A casting time far longer than a turn (`{"time": "1 hour"}`): the spell isn't cast in a fight
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub casting_time: Option<TimeDuration>,
 }
 
 impl From<SpellDefinition> for Spell {
@@ -73,5 +77,6 @@ impl From<SpellDefinition> for Spell {
                 .target_usability
                 .map(|target_usability| target_usability.function()),
         )
+        .with_casting_time(value.casting_time)
     }
 }

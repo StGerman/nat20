@@ -150,6 +150,25 @@ impl ShapeTransform {
 // TODO: Should this really return a *new* shape each time? I guess that makes it
 // work nicely if the creature changes size, e.g. Enlarge/Reduce spells.
 
+/// The body of a creature of that size standing at `point`, its feet there
+pub fn creature_shape(size: &CreatureSize, point: &Point3<f32>) -> ShapeTransform {
+    body(
+        CREATURE_HEIGHTS[size],
+        Pose::translation(point.x, point.y, point.z),
+    )
+}
+
+/// A creature that tall, its feet at `pose`
+fn body(height: f32, pose: Pose) -> ShapeTransform {
+    // Approximate radius as 1/4 of height
+    let radius = height / 4.0;
+    // Height is supposed to be the entire capsule height, so the half cylinder
+    // height is really just a quarter of the total height.
+    let shape = Capsule::new_y(height / 4.0, radius);
+    // Creature pose is at the feet, so move shape up by half height
+    ShapeTransform::new(shape, pose * Translation3::new(0.0, height / 2.0, 0.0))
+}
+
 /// Get the collision shape for an entity and the pose of the shape.
 /// The pose is the center of the shape.
 pub fn get_shape(world: &World, entity: Entity) -> Option<ShapeTransform> {
@@ -171,18 +190,7 @@ pub fn get_shape(world: &World, entity: Entity) -> Option<ShapeTransform> {
 
         EntityKind::Character | EntityKind::Monster => {
             let pose = world.get::<&Pose>(entity).ok()?;
-            let height = get_height(world, entity)?;
-            // Approximate radius as 1/4 of height
-            let radius = height / 4.0;
-            // Height is supposed to be the entire capsule height, so the half cylinder
-            // height is really just a quarter of the total height.
-            let shape = Capsule::new_y(height / 4.0, radius);
-            // Creature pose is at the feet, so move shape up by half height
-            let shape_pose = *pose * Translation3::new(0.0, height / 2.0, 0.0);
-            Some(ShapeTransform {
-                shape: Box::new(shape),
-                transform: shape_pose,
-            })
+            Some(body(get_height(world, entity)?, *pose))
         }
     }
 }

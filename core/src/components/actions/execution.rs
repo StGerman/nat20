@@ -716,6 +716,8 @@ enum PayloadResult {
     Make(Made),
     /// None: the condition failed, so the table is not rolled on
     Table(Option<TableResult>),
+    /// false: the condition failed, so nobody comes
+    Summon(bool),
     /// false: the condition failed, so the script doesn't run
     Script(bool),
 }
@@ -853,6 +855,12 @@ impl StepComponent {
                 true
             }
 
+            ActionPayloadComponent::Summon(_) => {
+                self.payload_result =
+                    Awaitable::Ready(PayloadResult::Summon(resolution.is_success()));
+                true
+            }
+
             ActionPayloadComponent::Script(_) => {
                 self.payload_result =
                     Awaitable::Ready(PayloadResult::Script(resolution.is_success()));
@@ -973,6 +981,27 @@ impl StepComponent {
         }
     }
 
+    /// Hit Point loss, not damage: logged as HitPointsLost, and the fall it causes as its own
+    /// LifeStateChanged. The result names no new life state, or the engine would log the same
+    /// fall a second time
+    fn apply_drop_to_zero(
+        engine_state: &mut EngineState,
+        target: Entity,
+        resolution: &ActionConditionResolution,
+    ) -> ActionResultComponent {
+        let current = systems::helpers::get_component::<
+            crate::components::health::hit_points::HitPoints,
+        >(&engine_state.world, target)
+        .current();
+        systems::health::lose_hit_points(engine_state, target, current);
+        ActionResultComponent::Damage(DamageResult {
+            resolution: resolution.clone(),
+            damage_roll: None,
+            damage_taken: None,
+            new_life_state: None,
+        })
+    }
+
     fn apply(
         &mut self,
         engine_state: &mut EngineState,
@@ -991,22 +1020,7 @@ impl StepComponent {
             PayloadResult::Damage(damage_result) => {
                 Self::apply_damage(engine_state, target, action, resolution, damage_result)
             }
-            PayloadResult::DropToZero => {
-                // Hit Point loss, not damage: logged as HitPointsLost, and the fall it
-                // causes as its own LifeStateChanged. The result names no new life
-                // state, or the engine would log the same fall a second time
-                let current = systems::helpers::get_component::<
-                    crate::components::health::hit_points::HitPoints,
-                >(&engine_state.world, target)
-                .current();
-                systems::health::lose_hit_points(engine_state, target, current);
-                ActionResultComponent::Damage(DamageResult {
-                    resolution: resolution.clone(),
-                    damage_roll: None,
-                    damage_taken: None,
-                    new_life_state: None,
-                })
-            }
+            PayloadResult::DropToZero => Self::apply_drop_to_zero(engine_state, target, resolution),
             PayloadResult::Healing(healing_amount) => {
                 Self::apply_healing(engine_state, target, action, healing_amount)
             }
@@ -1058,6 +1072,16 @@ impl StepComponent {
                     systems::make::put(engine_state, target, &result.row.make);
                 }
                 ActionResultComponent::Table(result)
+            }
+            PayloadResult::Summon(comes) => {
+                let ActionPayloadComponent::Summon(summon) = &self.payload else {
+                    unreachable!()
+                };
+                ActionResultComponent::Summoned(
+                    comes
+                        .then(|| systems::called::summon(engine_state, action, summon))
+                        .flatten(),
+                )
             }
             PayloadResult::Script(success) => {
                 let ActionPayloadComponent::Script(script) = &self.payload else {

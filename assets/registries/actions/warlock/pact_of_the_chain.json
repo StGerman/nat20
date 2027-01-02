@@ -1,0 +1,38 @@
+{
+    "id": "nat20_core::action.warlock.pact_of_the_chain",
+    "description": "You learn the Find Familiar spell and can cast it as a Magic action without expending a spell slot. When you cast the spell, you choose one of the normal forms for your familiar or one of the following special forms: Imp, Pseudodragon, Quasit, Skeleton, Slaad Tadpole, Sphinx of Wonder, Sprite, or Venomous Snake. Additionally, when you take the Attack action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its Reaction.",
+    "summary": "Call your familiar at once, with no spell slot, in an animal's form or as a quasit, a skeleton or a venomous snake. Called again, it changes its form.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). The forms are written by core/tests/data/gen_familiar_forms.py. The special forms are the ones core has a block of.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.familiar.baboon",
+                "nat20_core::variant.familiar.badger",
+                "nat20_core::variant.familiar.cat",
+                "nat20_core::variant.familiar.crab",
+                "nat20_core::variant.familiar.deer",
+                "nat20_core::variant.familiar.frog",
+                "nat20_core::variant.familiar.giant_fire_beetle",
+                "nat20_core::variant.familiar.goat",
+                "nat20_core::variant.familiar.hyena",
+                "nat20_core::variant.familiar.jackal",
+                "nat20_core::variant.familiar.lizard",
+                "nat20_core::variant.familiar.rat",
+                "nat20_core::variant.familiar.scorpion",
+                "nat20_core::variant.familiar.spider",
+                "nat20_core::variant.familiar.weasel",
+                "nat20_core::variant.familiar.quasit",
+                "nat20_core::variant.familiar.skeleton",
+                "nat20_core::variant.familiar.venomous_snake"
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

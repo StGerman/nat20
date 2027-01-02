@@ -44,6 +44,8 @@ pub enum OrderError {
     WrongTarget,
     /// The terms of the call don't let them send it away
     NotDismissed,
+    /// It has no Reaction to take
+    NoReaction,
     NotEnoughResources(Vec<ResourceId>),
 }
 
@@ -152,7 +154,7 @@ fn can_speak(engine_state: &EngineState, caller: Entity) -> bool {
         && !systems::actions::is_incapacitated(engine_state, caller)
 }
 
-fn may_command(
+pub(super) fn may_command(
     engine_state: &EngineState,
     caller: Entity,
     entity: Entity,
@@ -176,7 +178,7 @@ fn may_command(
     Ok(called)
 }
 
-fn is_within(
+pub(super) fn is_within(
     engine_state: &EngineState,
     caller: Entity,
     entity: Entity,
@@ -194,12 +196,9 @@ fn is_within(
 /// a creature that is there, up or down, for one that goes to it
 fn is_about_somebody(world: &World, entity: Entity, order: &Order) -> bool {
     let is_standing_enemy = |enemy: &EntityIdentifier| {
-        enemy.live_entity(world).is_some_and(|enemy| {
-            let up = world
-                .get::<&HitPoints>(enemy)
-                .is_ok_and(|hit_points| hit_points.current() > 0);
-            up && systems::factions::mutual_attitude(world, entity, enemy) != Attitude::Friendly
-        })
+        enemy
+            .live_entity(world)
+            .is_some_and(|enemy| is_standing_enemy(world, entity, enemy))
     };
     match order {
         Order::Attack { target } => target.as_ref().is_none_or(is_standing_enemy),
@@ -214,8 +213,15 @@ fn is_about_somebody(world: &World, entity: Entity, order: &Order) -> bool {
     }
 }
 
+pub(super) fn is_standing_enemy(world: &World, entity: Entity, enemy: Entity) -> bool {
+    let up = world
+        .get::<&HitPoints>(enemy)
+        .is_ok_and(|hit_points| hit_points.current() > 0);
+    up && systems::factions::mutual_attitude(world, entity, enemy) != Attitude::Friendly
+}
+
 /// Out of a fight nothing is paid, as for a check made with an action
-fn can_afford(
+pub(super) fn can_afford(
     engine_state: &EngineState,
     caller: Entity,
     cost: &ResourceAmountMap,
@@ -227,7 +233,7 @@ fn can_afford(
         .map_err(OrderError::NotEnoughResources)
 }
 
-fn pay(
+pub(super) fn pay(
     engine_state: &mut EngineState,
     caller: Entity,
     cost: &ResourceAmountMap,

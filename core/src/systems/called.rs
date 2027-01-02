@@ -27,12 +27,14 @@
 //! [`enter`] brings a creature nobody called into a fight: beside another one, on its side and
 //! right after it in the order, with the Hit Points and the size it is given.
 
+pub mod familiar;
 pub mod orders;
 pub mod turn;
 
 use hecs::{Entity, World};
 use parry3d::na::{Point3, Vector3};
 use strum::IntoEnumIterator;
+use tracing::debug;
 use uom::si::{
     f32::Length,
     length::{foot, meter},
@@ -41,14 +43,14 @@ use uom::si::{
 use crate::{
     components::{
         actions::{
-            action::{ActionResult, ActionResultComponent},
-            targeting::LineOfSightTrajectory,
+            action::{ActionPayloadComponent, ActionResult, ActionResultComponent},
+            targeting::{LineOfSightTrajectory, TargetInstance},
         },
         activity::ActivityState,
-        called::{CallDuration, CallTerms, Called, CalledEnd, CalledInitiative},
+        called::{CallDuration, CallTerms, Called, CalledEnd, CalledInitiative, Summon},
         faction::{AttitudeOverride, FactionSet},
         health::{hit_points::HitPoints, life_state::LifeState},
-        id::{EntityIdentifier, ItemId, MonsterId},
+        id::{ActionId, ActionVariantId, EntityIdentifier, ItemId, MonsterId},
         items::{
             equipment::{loadout::Loadout, slots::EquipmentSlot},
             inventory::{Inventory, InventoryItemIdentifier},
@@ -59,10 +61,12 @@ use crate::{
         time::{TimeDuration, TimeStep},
     },
     engine::{
+        action_prompt::ActionData,
         engine_state::EngineState,
         event::{Event, EventKind},
     },
     entities::{common::place_creature, projectile::ProjectileData},
+    registry::registry::MonstersRegistry,
     systems::{
         self,
         geometry::{Pose, RaycastFilter},
@@ -185,12 +189,17 @@ pub fn acts_for(world: &World, entity: Entity) -> Entity {
 /// Calls a creature to its caller's side. A call that is refused leaves nothing behind
 pub fn call(engine_state: &mut EngineState, call: &Call) -> Result<Entity, CallError> {
     let entity = systems::monsters::spawn(engine_state, &call.monster).map_err(CallError::Spawn)?;
-    let wanted = call
-        .at
-        .or_else(|| systems::geometry::get_foot_position(&engine_state.world, call.caller));
-    place_by(engine_state, entity, call.caller, wanted, call.within)?;
+    let changes_form = call.terms.familiar && familiar::take_place(engine_state, entity, call);
+    if !changes_form {
+        let wanted = call
+            .at
+            .or_else(|| systems::geometry::get_foot_position(&engine_state.world, call.caller));
+        place_by(engine_state, entity, call.caller, wanted, call.within)?;
+    }
 
-    if call.terms.one_at_a_time {
+    if call.terms.familiar {
+        familiar::end_earlier(engine_state, call.caller);
+    } else if call.terms.one_at_a_time {
         for earlier in called_by(&engine_state.world, call.caller) {
             let same = called(&engine_state.world, earlier)
                 .is_some_and(|called| called.source == call.source);
@@ -209,8 +218,9 @@ pub fn call(engine_state: &mut EngineState, call: &Call) -> Result<Entity, CallE
         call.caller,
         &call.source,
         &call.terms,
-        false,
+        Some(&call.monster),
     );
+    familiar::attend(engine_state, call.caller);
     join_fight_of(engine_state, entity, call.caller);
     settle(engine_state);
     Ok(entity)
@@ -227,7 +237,7 @@ pub fn sway(
     if engine_state.world.get::<&Called>(entity).is_ok() {
         return Err(SwayError::AlreadyCalled);
     }
-    answer(engine_state, entity, caller, source, terms, true);
+    answer(engine_state, entity, caller, source, terms, None);
     join_fight_of(engine_state, entity, caller);
     Ok(())
 }
@@ -302,6 +312,103 @@ fn place_by(
         &Pose::translation(spot.x, spot.y, spot.z),
     );
     Ok(())
+}
+
+/// Whether there is a spot for the creature at all: what [`call`] would be refused for
+pub fn has_room(
+    engine_state: &EngineState,
+    monster: &MonsterId,
+    by: Entity,
+    at: Option<Point3<f32>>,
+    within: Length,
+) -> bool {
+    let wanted = at.or_else(|| systems::geometry::get_foot_position(&engine_state.world, by));
+    let (Some(wanted), Some(definition)) = (wanted, MonstersRegistry::get(monster)) else {
+        return false;
+    };
+    spots(engine_state, by, &wanted, within, SPOT_STEP_FEET, |ring| {
+        ring.into_iter().find(|point| {
+            let shape = systems::geometry::creature_shape(&definition.size, point);
+            systems::movement::is_free_for(&engine_state.world, &shape)
+        })
+    })
+    .is_some()
+}
+
+/// Why the action can't call what it would call: a variant calls one creature, and so does an
+/// action with none
+pub(crate) fn refused_room(
+    engine_state: &EngineState,
+    actor: Entity,
+    action: &ActionId,
+    variant: Option<&ActionVariantId>,
+    targets: &[TargetInstance],
+) -> Option<String> {
+    let phases = systems::actions::get_action(action)?.kind().phases(variant);
+    let summon = phases
+        .iter()
+        .flat_map(|phase| phase.payload.components())
+        .find_map(|component| match component {
+            ActionPayloadComponent::Summon(summon) => Some(summon),
+            _ => None,
+        })?;
+    let monster = match &summon.monster {
+        Some(monster) => monster.clone(),
+        None => familiar::pocketed(&engine_state.world, actor)?.monster,
+    };
+    let within = Length::new::<foot>(summon.within_feet as f32);
+    (!has_room(
+        engine_state,
+        &monster,
+        actor,
+        spot_aimed_at(targets),
+        within,
+    ))
+    .then(|| "there is no room for it".to_string())
+}
+
+fn spot_aimed_at(targets: &[TargetInstance]) -> Option<Point3<f32>> {
+    targets.iter().find_map(|target| match target {
+        TargetInstance::Point(point) => Some(*point),
+        TargetInstance::Entity { .. } => None,
+    })
+}
+
+/// What an action's payload calls, to the side of whoever takes the action. `None` when there is
+/// no room, or no familiar in the pocket
+pub(crate) fn summon(
+    engine_state: &mut EngineState,
+    action: &ActionData,
+    summon: &Summon,
+) -> Option<EntityIdentifier> {
+    let caller = action.actor.id();
+    let within = Length::new::<foot>(summon.within_feet as f32);
+    let entity = match &summon.monster {
+        Some(monster) => {
+            let item = action.context.carried_item().or(action.context.worn_item());
+            let source = item.map_or_else(
+                || ModifierSource::Action(action.action_id.clone()),
+                |item| ModifierSource::Item(item.clone()),
+            );
+            let wanted = Call {
+                caller,
+                monster: monster.clone(),
+                source,
+                terms: summon.terms.clone(),
+                at: spot_aimed_at(&action.targets),
+                within,
+            };
+            call(engine_state, &wanted)
+        }
+        None => familiar::bring_back(engine_state, caller, within)?,
+    };
+    match entity {
+        Ok(entity) => Some(EntityIdentifier::from_world(&engine_state.world, entity)),
+        Err(error) => {
+            debug!("{}: nothing came: {error:?}", action.action_id);
+            None
+        }
+    }
 }
 
 /// The free spot nearest to `wanted` that `by` sees and has `within` reach, for a creature of
@@ -401,13 +508,14 @@ fn take_side_of(world: &mut World, entity: Entity, of: Entity) {
     }
 }
 
+/// `monster` is the stat block of a creature called out of nowhere, `None` for one that was there
 fn answer(
     engine_state: &mut EngineState,
     entity: Entity,
     caller: Entity,
     source: &ModifierSource,
     terms: &CallTerms,
-    swayed: bool,
+    monster: Option<&MonsterId>,
 ) {
     let world = &mut engine_state.world;
     let caller = EntityIdentifier::from_world(world, caller);
@@ -415,7 +523,8 @@ fn answer(
         caller,
         source: source.clone(),
         terms: terms.clone(),
-        swayed,
+        swayed: monster.is_none(),
+        monster: monster.cloned(),
         left: match terms.lasts {
             CallDuration::For(duration) => Some(duration),
             _ => None,
@@ -475,6 +584,7 @@ pub(crate) fn on_long_rest(engine_state: &mut EngineState, entity: Entity) {
     end_all(engine_state, CalledEnd::Rest, |called| {
         called.terms.lasts == CallDuration::UntilLongRest && called.caller == uid
     });
+    familiar::on_long_rest(engine_state, entity);
 }
 
 fn end_all(engine_state: &mut EngineState, reason: CalledEnd, over: impl Fn(&Called) -> bool) {
@@ -604,6 +714,9 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
     };
     if !called.swayed {
         put_down(engine_state, entity, called.came_with.clone());
+    }
+    if called.terms.familiar {
+        familiar::leave(engine_state, entity, &called, reason);
     }
     let event = Event::new(EventKind::CalledGone {
         entity: EntityIdentifier::from_world(&engine_state.world, entity),
