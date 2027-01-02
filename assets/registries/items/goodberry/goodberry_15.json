@@ -1,0 +1,11 @@
+{
+    "item": {
+        "id": "nat20_core::item.goodberry_15",
+        "name": "Goodberry",
+        "description": "A berry infused with magic. Eating it restores 1 Hit Point and sustains a creature for one day.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "action": "nat20_core::action.item.eat_goodberry"
+}

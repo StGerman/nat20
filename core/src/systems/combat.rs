@@ -420,7 +420,10 @@ fn advance_time(engine_state: &mut EngineState, encounter_id: EncounterId, bound
         .expect("Inconsistent state: encounter not found");
     let current_entity = encounter.current_entity();
 
-    let participants = encounter.participants(&engine_state.world, &[EntityFilter::All]);
+    // The creature whose turn it is comes first: what its turn does through an effect on another
+    // (Phantasmal Force) is done before that effect counts the turn
+    let mut participants = encounter.participants(&engine_state.world, &[EntityFilter::All]);
+    participants.sort_by_key(|entity| *entity != current_entity);
     let time_step = TimeStep::TurnBoundary {
         entity: current_entity,
         boundary,

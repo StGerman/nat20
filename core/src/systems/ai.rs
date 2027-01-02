@@ -48,6 +48,13 @@ pub fn decide_activity(
         return systems::called::turn::decide(engine_state, actor);
     }
 
+    // One that a phantasm hurts looks at it harder
+    if matches!(prompt.kind, ActionPromptKind::Action { .. })
+        && let Some(study) = systems::phantasm::studies(engine_state, actor)
+    {
+        return Some(study);
+    }
+
     let controller_id =
         systems::helpers::get_component_clone::<AIControllerId>(&engine_state.world, actor);
 

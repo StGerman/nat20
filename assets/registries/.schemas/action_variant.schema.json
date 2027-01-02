@@ -115,6 +115,18 @@
                     "required": [
                         "break_vines"
                     ]
+                },
+                {
+                    "description": "The actor's check with this skill to see through the phantasm of Phantasmal Force in\nthe target's mind, against the spell save DC it was made with",
+                    "type": "object",
+                    "properties": {
+                        "study_phantasm": {
+                            "$ref": "#/definitions/Skill"
+                        }
+                    },
+                    "required": [
+                        "study_phantasm"
+                    ]
                 }
             ]
         },

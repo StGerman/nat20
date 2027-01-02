@@ -223,6 +223,7 @@ fn take_off(engine_state: &mut EngineState, entity: Entity, item: &ItemId) -> bo
 /// can be cast from it again. A creature called until dawn is gone
 pub fn regain_at_dawn(engine_state: &mut EngineState) {
     systems::called::on_dawn(engine_state);
+    systems::made_items::on_dawn(engine_state);
     engine_state.item_charges.regain_spells();
     for item in engine_state.item_charges.spent_items() {
         let Some(regain) = definition(&item).and_then(|definition| definition.regain_at_dawn)

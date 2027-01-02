@@ -8,6 +8,7 @@ use hecs::Entity;
 use nat20_core::{
     components::{
         ability::Ability,
+        actions::action::ActionResultComponent,
         called::CalledEnd,
         d20::{D20Check, D20CheckKind, D20CheckOutcome},
         damage::{AttackSource, DamageRollResult, DamageType},
@@ -450,6 +451,91 @@ fn the_sphere_rolls_into_a_foe_who_saves_at_once() {
     assert_eq!(damage_rolls(&scenario, caster).len(), 2);
 }
 
+/// The sphere beside the foe, rolled at the other one with somebody in between
+fn with_somebody_in_the_way(faction: &str) -> Scenario {
+    let mut scenario = Scenario::new();
+    for (handle, hero, faction, feet) in [
+        ("caster", "hero.wizard", "faction.players", 0.0),
+        ("between", "hero.fighter", faction, 30.0),
+        ("other", "hero.fighter", "faction.goblins", 40.0),
+    ] {
+        // Off the line of the others, to see past the nearer one
+        let side = if handle == "caster" { 6.0 } else { 0.0 };
+        stand(
+            &mut scenario,
+            handle,
+            hero,
+            faction,
+            (feet * METRES_PER_FOOT, side),
+        );
+    }
+    know(&mut scenario, "flaming_sphere", 2);
+    scenario
+        .encounter()
+        .initiative_order(vec!["caster", "between", "other"])
+        .build();
+    scenario
+        .probe("caster")
+        .act("action.flaming_sphere")
+        .target_point([15.0 * METRES_PER_FOOT, 0.0, 0.0])
+        .perform();
+    act(&mut scenario, "flaming_sphere_roll", "other");
+    scenario
+}
+
+#[test]
+fn the_sphere_stops_in_the_first_foe_it_rolls_into() {
+    let scenario = with_somebody_in_the_way("faction.goblins");
+    assert_eq!(feet_from(&scenario, "between"), 0.0);
+    assert!(feet_from(&scenario, "other") > 0.0);
+    let burnt: Vec<Entity> = kinds(&scenario)
+        .into_iter()
+        .filter_map(|kind| match kind {
+            EventKind::ActionResult { result, .. } => Some(result),
+            _ => None,
+        })
+        .filter(|result| {
+            let damage =
+                |part: &ActionResultComponent| matches!(part, ActionResultComponent::Damage(_));
+            result.components().iter().any(damage)
+        })
+        .map(|result| result.target.id())
+        .collect();
+    assert_eq!(burnt, vec![scenario.entity("between")]);
+}
+
+#[test]
+fn the_sphere_stops_short_of_a_friend_in_its_way() {
+    let scenario = with_somebody_in_the_way("faction.players");
+    let feet = feet_from(&scenario, "between");
+    assert!(feet > 0.0 && feet < 2.0, "{feet}");
+    assert!(damage_rolls(&scenario, scenario.entity("caster")).is_empty());
+}
+
+#[test]
+fn the_damage_of_a_thing_is_its_owners() {
+    let mut scenario = fight("flaming_sphere", 2, 25.0, 60.0);
+    know(&mut scenario, "charm_person", 1);
+    scenario.probe("foe").d20_force_outcome(
+        D20CheckKind::SavingThrow(SavingThrowKind::Ability(Ability::Wisdom)),
+        D20CheckOutcome::Failure,
+    );
+    act(&mut scenario, "charm_person", "foe");
+    scenario
+        .probe("foe")
+        .assert_effect("effect.spell.charm_person");
+    round(&mut scenario);
+    act(&mut scenario, "flaming_sphere", "foe");
+    scenario
+        .probe("foe")
+        .assert_effect("effect.spell.charm_person");
+    scenario.probe("caster").end_turn();
+    scenario.probe("foe").end_turn();
+    scenario
+        .probe("foe")
+        .assert_no_effect("effect.spell.charm_person");
+}
+
 #[test]
 fn the_sphere_sheds_light_where_it_is() {
     let mut scenario = fight("flaming_sphere", 2, 50.0, 90.0);
@@ -457,7 +543,7 @@ fn the_sphere_sheds_light_where_it_is() {
     scenario
         .probe("caster")
         .act("action.flaming_sphere")
-        .target_point([14.0, 0.0, 0.0])
+        .target_point([14.0, 0.0, -4.0])
         .perform();
     let light = |scenario: &Scenario, handle: &str| {
         systems::vision::light_on(&scenario.engine_state, scenario.entity(handle))
@@ -468,7 +554,7 @@ fn the_sphere_sheds_light_where_it_is() {
     scenario
         .probe("caster")
         .act("action.flaming_sphere_roll")
-        .target_point([22.0, 0.0, 4.0])
+        .target_point([23.0, 0.0, -1.0])
         .perform();
     assert_eq!(light(&scenario, "other"), LightLevel::Bright);
 }
