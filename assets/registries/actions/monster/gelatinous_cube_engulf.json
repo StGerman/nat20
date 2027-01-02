@@ -1,0 +1,68 @@
+{
+    "id": "nat20_core::action.monster.gelatinous_cube_engulf",
+    "description": "The cube moves up to its Speed without provoking Opportunity Attacks. The cube can move through the spaces of Large or smaller creatures if it has room inside itself to contain them. Dexterity Saving Throw: DC 12, each creature whose space the cube enters for the first time during this move. Failure: 10 (3d6) Acid damage, and the target is engulfed. Success: Half damage, and the target moves to an unoccupied space within 5 feet of the cube. If there is no unoccupied space, the target fails the save instead.",
+    "summary": "The cube flows up to 15 feet over whoever is in its way: each makes a Dexterity saving throw or is burned by acid and caught inside it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gelatinous Cube, Engulf. DC 12 is 8 + Strength 2 + PB 2. The move is the action's `charge` (core's components/actions/charge.rs), in a straight line to a point within its Speed (15 feet), which may be where a creature stands, so the phase moves the actor; it stops short of a creature it has no room for. What being inside does is effect.monster.gelatinous_cube_engulfed.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "displacement": "teleport"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": "actor",
+                "fixed_on_actor": false,
+                "filters": [
+                    "walkable"
+                ]
+            }
+        },
+        "range": "15 feet",
+        "line_of_sight": {
+            "trajectory": "ray",
+            "extent": {
+                "shape": {
+                    "shape": "actor",
+                    "fixed_on_actor": false
+                }
+            }
+        },
+        "allowed_targets": []
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    },
+    "charge": {
+        "through_sizes": [
+            "tiny",
+            "small",
+            "medium",
+            "large"
+        ],
+        "saving_throw": "dexterity",
+        "dc": 12,
+        "damage": {
+            "dice": "3d6",
+            "damage_type": "acid"
+        },
+        "effect_on_failure": "nat20_core::effect.monster.gelatinous_cube_engulfed",
+        "half_on_success": true
+    }
+}

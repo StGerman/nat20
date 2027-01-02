@@ -931,8 +931,11 @@ pub fn remove_effect(
 
         systems::compelled::log_end(engine_state, entity, &effect_instance);
         systems::things::log_end(engine_state, entity, &effect_instance);
-        if effect.ethereal {
-            systems::ethereal::come_back(engine_state, entity);
+        if effect.ethereal || effect.swallow.is_some() {
+            systems::movement::to_a_free_spot(engine_state, entity);
+        }
+        if effect.suffocating {
+            systems::exhaustion::breathe(engine_state, entity);
         }
 
         // A grapple has no duration but its end is news, as is what was tied to it

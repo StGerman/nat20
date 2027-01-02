@@ -183,6 +183,9 @@ pub struct Effect {
     /// ([`crate::components::effects::swallow`])
     pub swallow: Option<crate::components::effects::swallow::SwallowDefinition>,
 
+    /// The creature can't breathe ([`crate::systems::exhaustion::suffocate`])
+    pub suffocating: bool,
+
     /// What the effect's applier can't use while it lasts
     /// ([`crate::components::effects::swallow`])
     pub bars_applier: Option<crate::components::effects::swallow::BarsDefinition>,
@@ -310,6 +313,7 @@ impl Effect {
             ends_on_attack_damage_or_spell: false,
             sees_invisible: false,
             ethereal: false,
+            suffocating: false,
             sees_ethereal_feet: 0,
             bars_invisible_benefit: false,
             known_to_applier: false,

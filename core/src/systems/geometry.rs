@@ -416,6 +416,7 @@ impl RaycastFilter {
                     .filter_map(|(entity, kind)| {
                         if filter.matches(world, entity, None)
                             && !systems::ethereal::is_ethereal(world, entity)
+                            && systems::engulf::holder(world, entity).is_none()
                             && let Some(shape) = get_shape(world, entity)
                         {
                             let toi = shape.cast_ray(ray, max_time_of_impact);
@@ -874,7 +875,11 @@ pub fn line_of_sight_entity_entity(
     to_entity: Entity,
     trajectory: &LineOfSightTrajectory,
 ) -> LineOfSightResult {
-    if from_entity == to_entity || matches!(trajectory, LineOfSightTrajectory::Ignore) {
+    // Whoever is inside another creature is seen where that one stands
+    let to_entity = outermost(world, to_entity);
+    if outermost(world, from_entity) == to_entity
+        || matches!(trajectory, LineOfSightTrajectory::Ignore)
+    {
         return LineOfSightResult {
             has_line_of_sight: true,
             raycast_result: None,
@@ -935,7 +940,7 @@ pub fn line_of_sight_entity_target(
                         point,
                         &line_of_sight.trajectory,
                     );
-                    line_of_sight_result.check_entity_hit(target_entity.id());
+                    line_of_sight_result.check_entity_hit(outermost(world, target_entity.id()));
                     return line_of_sight_result;
                 }
                 line_of_sight_entity_entity(
@@ -1007,13 +1012,19 @@ pub fn ground_position(
     }
 }
 
+/// The creature `entity` is inside of, or itself
+fn outermost(world: &World, entity: Entity) -> Entity {
+    systems::engulf::holder(world, entity).unwrap_or(entity)
+}
+
+/// How far apart the two stand; whoever is inside another creature is where that one is
 pub fn distance_between_entities(
     world: &World,
     entity_a: Entity,
     entity_b: Entity,
 ) -> Option<Length> {
-    let shape_a = get_shape(world, entity_a)?;
-    let shape_b = get_shape(world, entity_b)?;
+    let shape_a = get_shape(world, outermost(world, entity_a))?;
+    let shape_b = get_shape(world, outermost(world, entity_b))?;
     let distance = parry3d::query::distance(
         &shape_a.transform,
         shape_a.shape.as_ref(),
@@ -1030,9 +1041,15 @@ pub fn distance_entity_point(world: &World, entity: Entity, point: Point3<f32>) 
     Some(Length::new::<meter>(distance))
 }
 
+/// Moves the creature, and whoever is inside it
 pub fn teleport_to(world: &mut World, entity: Entity, new_position: &Point3<f32>) {
-    if let Ok(mut pose) = world.get::<&mut Pose>(entity) {
-        pose.translation = (*new_position).into();
+    for moved in [entity]
+        .into_iter()
+        .chain(systems::engulf::held(world, entity))
+    {
+        if let Ok(mut pose) = world.get::<&mut Pose>(moved) {
+            pose.translation = (*new_position).into();
+        }
     }
 }
 
@@ -1109,18 +1126,20 @@ pub fn path(
     path_point_point(world_geometry, get_foot_position(world, entity)?, goal)
 }
 
-/// Where every creature stands that is not dead and not on the Ethereal Plane
+/// Where every creature stands that is not dead, not on the Ethereal Plane and not inside another
 pub fn creature_shapes(world: &World) -> Vec<ShapeTransform> {
     world
         .query::<(Entity, &LifeState)>()
         .iter()
         .filter(|(_, life_state)| **life_state != LifeState::Dead)
         .filter(|(entity, _)| !systems::ethereal::is_ethereal(world, *entity))
+        .filter(|(entity, _)| systems::engulf::holder(world, *entity).is_none())
         .filter_map(|(entity, _)| get_shape(world, entity))
         .collect()
 }
 
-/// What stands in the shape on the plane `actor` is on, the Material Plane with no actor
+/// What stands in the shape on the plane `actor` is on, the Material Plane with no actor, and
+/// has no Total Cover inside another creature from it
 pub fn entities_in_shape(
     world: &World,
     shape: &dyn Shape,
@@ -1132,7 +1151,11 @@ pub fn entities_in_shape(
     let ethereal = actor.is_some_and(|actor| systems::ethereal::is_ethereal(world, actor));
 
     for (entity, _) in world.query::<(Entity, &Pose)>().iter() {
-        if systems::ethereal::is_ethereal(world, entity) != ethereal {
+        let covered = match actor {
+            Some(actor) => crate::components::effects::swallow::covered_from(world, actor, entity),
+            None => systems::engulf::holder(world, entity).is_some(),
+        };
+        if covered || systems::ethereal::is_ethereal(world, entity) != ethereal {
             continue;
         }
         if let Some(entity_shape) = get_shape(world, entity) {

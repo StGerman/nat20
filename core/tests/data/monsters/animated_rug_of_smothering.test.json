@@ -13,7 +13,6 @@
         "Immunity: Poisoned": "condition_immunities.poisoned"
     },
     "dropped": {
-        "Blindsight": "own-hero",
-        "Smother / Suffocating": "long-tail"
+        "Blindsight": "own-hero"
     }
 }

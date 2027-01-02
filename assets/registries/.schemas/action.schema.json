@@ -975,6 +975,10 @@
                         }
                     ]
                 },
+                "half_on_success": {
+                    "description": "Whether a success takes half the damage (\"Success: Half damage\")",
+                    "type": "boolean"
+                },
                 "saving_throw": {
                     "description": "The ability of the save each creature makes (\"Strength Saving Throw\")",
                     "type": "string",
