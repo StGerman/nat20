@@ -292,6 +292,12 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::can_see`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sees_invisible: bool,
+    /// The creature can't breathe (the Gelatinous Cube's Engulf, the Animated Rug of
+    /// Smothering's Smother: "is suffocating"): it gains 1 Exhaustion level at the end of
+    /// each of its turns, and all of those go when the effect ends; see
+    /// [`crate::systems::exhaustion::suffocate`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub suffocating: bool,
     /// The creature is on the Ethereal Plane (the Phase Spider's Ethereal Jaunt):
     /// nothing on the Material Plane can target, catch or block it, nor it them; see
     /// [`crate::systems::ethereal`]
@@ -541,6 +547,7 @@ impl From<EffectDefinition> for Effect {
         effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
         effect.sees_invisible = definition.sees_invisible;
         effect.ethereal = definition.ethereal;
+        effect.suffocating = definition.suffocating;
         effect.sees_ethereal_feet = definition.sees_ethereal_feet;
         effect.bars_invisible_benefit = definition.bars_invisible_benefit;
         effect.known_to_applier = definition.known_to_applier;

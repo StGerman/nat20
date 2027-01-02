@@ -210,9 +210,11 @@ pub fn path_in_range_of_target(
     );
 
     // A creature in range but in another's space still has to move: it can't end
-    // its move there (SRD 5.2.1, Moving Around Other Creatures)
-    let on_free_spot = systems::geometry::get_foot_position(&engine_state.world, entity)
-        .is_none_or(|position| is_free_spot(engine_state, entity, &position));
+    // its move there (SRD 5.2.1, Moving Around Other Creatures). One inside another
+    // creature has no spot of its own
+    let on_free_spot = systems::engulf::holder(&engine_state.world, entity).is_some()
+        || systems::geometry::get_foot_position(&engine_state.world, entity)
+            .is_none_or(|position| is_free_spot(engine_state, entity, &position));
 
     if distance_to_target <= range && line_of_sight_result.has_line_of_sight && on_free_spot {
         // Already in range
@@ -466,6 +468,23 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
     shares_no_space(world, entity, &*shape.shape, &shape.transform)
 }
 
+/// How far from its own place a creature that finds it taken may end up
+const MAKES_ROOM_WITHIN_FEET: f32 = 60.0;
+
+/// The creature is in a space again, back from the Ethereal Plane or from inside another: where
+/// somebody stands in it, it goes to the nearest free spot, or stays where it is with none
+pub(crate) fn to_a_free_spot(engine_state: &mut EngineState, entity: Entity) {
+    let Some(at) = systems::geometry::get_foot_position(&engine_state.world, entity) else {
+        return;
+    };
+    let within = Length::new::<foot>(MAKES_ROOM_WITHIN_FEET);
+    if !is_free_spot(engine_state, entity, &at)
+        && let Some(spot) = systems::called::free_spot(engine_state, entity, entity, &at, within)
+    {
+        systems::geometry::teleport_to(&mut engine_state.world, entity, &spot);
+    }
+}
+
 /// Whether a creature that is not in the world yet could stand there, filling `shape`
 pub(crate) fn is_free_for(world: &World, shape: &ShapeTransform) -> bool {
     no_body_in(world, None, &*shape.shape, &shape.transform)
@@ -493,6 +512,7 @@ fn no_body_in(
         .all(|other| {
             Some(other) == but
                 || systems::swarm::is_swarm(world, other)
+                || systems::engulf::holder(world, other).is_some()
                 || matches!(
                     world.get::<&LifeState>(other).as_deref(),
                     Ok(LifeState::Dead)
@@ -830,8 +850,8 @@ pub fn calculate_opportunity_attack(
     new_position: &Point3<f32>,
     attacker: Entity,
 ) -> Option<(Event, Point3<f32>)> {
-    if attacker == entity {
-        // An entity can't attack itself
+    // An entity can't attack itself, and whoever is inside another goes where that one goes
+    if attacker == entity || systems::engulf::holder(&engine_state.world, attacker).is_some() {
         return None;
     }
 

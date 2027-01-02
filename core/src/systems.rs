@@ -19,6 +19,7 @@ pub mod dissonant_whispers;
 pub mod effects;
 pub mod enchanted_items;
 pub mod enchantments;
+pub mod engulf;
 pub mod entities;
 pub mod ethereal;
 pub mod exhaustion;

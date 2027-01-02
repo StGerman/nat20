@@ -547,6 +547,10 @@
             ],
             "default": "stack"
         },
+        "suffocating": {
+            "description": "The creature can't breathe (the Gelatinous Cube's Engulf, the Animated Rug of\nSmothering's Smother: \"is suffocating\"): it gains 1 Exhaustion level at the end of\neach of its turns, and all of those go when the effect ends; see\n[`crate::systems::exhaustion::suffocate`]",
+            "type": "boolean"
+        },
         "swallow": {
             "description": "The creature is swallowed by the effect's applier (the Giant Toad's\nSwallow): Total Cover from everything outside it, damage at the end of\neach of the swallower's turns, and how it leaves a dead swallower; see\n[`crate::components::effects::swallow`]",
             "anyOf": [
@@ -1199,6 +1203,10 @@
                     "items": {
                         "$ref": "#/definitions/ActionId"
                     }
+                },
+                "verbal_spells": {
+                    "description": "Whether it \"can't cast spells with a Verbal component\" (the Gelatinous Cube's\nEngulf)",
+                    "type": "boolean"
                 },
                 "weapons": {
                     "description": "Weapons it can't attack with (the Giant Toad's Bite)",
@@ -3004,6 +3012,17 @@
                         }
                     ]
                 },
+                "damage_at_swallower_turn_start": {
+                    "description": "Damage the swallowed creature takes at the start of each of the swallower's\nturns (the Gelatinous Cube's Engulf: \"takes 10 (3d6) Acid damage at the start\nof each of the cube's turns\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/TurnStartDamage"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "damage_once": {
                     "description": "When true the damage comes once, at the end of the swallower's next turn,\nnot at the end of the turn it swallowed in (the Giant Frog: \"At the end\nof the frog's next turn, the swallowed target takes 5 (2d4) Acid\ndamage\")",
                     "type": "boolean"
@@ -3024,6 +3043,17 @@
                     "anyOf": [
                         {
                             "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "pulled_out_by": {
+                    "description": "The action that reaches the creature from outside (the cube's Ooze Cube: \"As an\naction, a creature within 5 feet of the cube can pull a creature ... out of the\ncube\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
                         },
                         {
                             "type": "null"

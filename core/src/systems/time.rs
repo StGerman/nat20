@@ -184,6 +184,8 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
     systems::enchantments::on_turn_start(engine_state, entity);
     systems::smites::on_turn_start(engine_state, entity);
     systems::phantasm::on_turn_start(engine_state, entity);
+    // A Gelatinous Cube's turn start hurts what it has engulfed
+    crate::components::effects::swallow::on_turn_start(engine_state, entity);
     // Auras of other creatures near it (the Sea Hag's Vile Appearance)
     crate::components::effects::aura::on_turn_start(engine_state, entity);
 }
@@ -192,6 +194,7 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     debug!("Ending turn for entity {:?}", entity);
     // A swallower's turn end hurts what it has swallowed
     crate::components::effects::swallow::on_turn_end(engine_state, entity);
+    systems::exhaustion::suffocate(engine_state, entity);
     // Acid Arrow's later damage
     systems::enchantments::on_turn_end(engine_state, entity);
     // A Flaming Sphere beside it, a Listening Quill it hurled

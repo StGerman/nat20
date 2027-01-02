@@ -11,9 +11,9 @@
 //!   corpse using 5 feet of movement, exiting with the Prone condition." Core has
 //!   no cover, so Total Cover is the narrowest honest form: no creature but the
 //!   swallower can target the swallowed one, nor can it be picked out of an area.
-//!   The swallowed creature stays where it was swallowed (core does not move a
-//!   held creature with its holder), and on the swallower's death it leaves at
-//!   once, its 5 feet of movement not spent.
+//!   It goes where the swallower goes ([`crate::systems::engulf`]), and on the
+//!   swallower's death it leaves at once, its 5 feet of movement not spent. The
+//!   Gelatinous Cube's Engulf is a swallow too.
 //! - [`BarsDefinition`]: "it can't use Bite while it has a swallowed target";
 //!   "While grappling the target, the rug can't take this action". The same bars
 //!   on an effect's own creature are a form it shape-shifted into: "Bite (Wolf or
@@ -22,6 +22,7 @@
 //!   and the target takes the same amount of damage".
 
 use hecs::{Entity, World};
+use parry3d::na::Point3;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -33,10 +34,11 @@ use crate::{
         health::life_state::LifeState,
         id::{ActionId, EffectId, ItemId},
         modifier::{ModifierKind, ModifierMap, ModifierSource},
+        spells::spell::SpellFlag,
     },
     engine::engine_state::EngineState,
-    registry::serialize::effect::TurnStartDamage,
-    systems,
+    registry::{registry::SpellsRegistry, serialize::effect::TurnStartDamage},
+    systems::{self, metamagic::Metamagic},
 };
 
 /// What being swallowed does, besides the effect's children (the Giant Toad's
@@ -47,6 +49,16 @@ pub struct SwallowDefinition {
     /// turns ("10 (3d6) Acid damage at the end of each of the toad's turns")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage_at_swallower_turn_end: Option<TurnStartDamage>,
+    /// Damage the swallowed creature takes at the start of each of the swallower's
+    /// turns (the Gelatinous Cube's Engulf: "takes 10 (3d6) Acid damage at the start
+    /// of each of the cube's turns")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_at_swallower_turn_start: Option<TurnStartDamage>,
+    /// The action that reaches the creature from outside (the cube's Ooze Cube: "As an
+    /// action, a creature within 5 feet of the cube can pull a creature ... out of the
+    /// cube")
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pulled_out_by: Option<ActionId>,
     /// The effect the creature leaves the dead swallower's corpse with, the
     /// swallow ending ("exiting with the Prone condition")
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -74,18 +86,30 @@ pub struct BarsDefinition {
     /// Actions it can't take (the toad's Swallow, the rug's Smother)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub actions: Vec<ActionId>,
+    /// Whether it "can't cast spells with a Verbal component" (the Gelatinous Cube's
+    /// Engulf)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub verbal_spells: bool,
 }
 
 /// Why `actor` can't target `target`: `target` is swallowed by another creature
 /// and has Total Cover against everything outside it, or `actor` is swallowed
 /// and everything outside its swallower has Total Cover from it, the swallower's
-/// body between them. From inside, the swallower itself is still a target.
-pub fn refused_target(engine_state: &EngineState, actor: Entity, target: Entity) -> Option<String> {
+/// body between them. From inside, the swallower itself is still a target. The one
+/// action that pulls the creature out reaches it from outside.
+pub fn refused_target(
+    engine_state: &EngineState,
+    actor: Entity,
+    action_id: &ActionId,
+    target: Entity,
+) -> Option<String> {
     if actor == target {
         return None;
     }
     let world = &engine_state.world;
-    if swallower(world, target).is_some_and(|swallower| swallower != actor) {
+    let pulled_out = swallow(world, target)
+        .is_some_and(|(_, swallow)| swallow.pulled_out_by.as_ref() == Some(action_id));
+    if swallower(world, target).is_some_and(|swallower| swallower != actor) && !pulled_out {
         return Some("the target is swallowed, with Total Cover".to_string());
     }
     swallower(world, actor)
@@ -102,12 +126,42 @@ pub fn covered_from(world: &World, actor: Entity, entity: Entity) -> bool {
             || swallower(world, actor).is_some_and(|swallower| swallower != entity))
 }
 
-fn swallower(world: &World, entity: Entity) -> Option<Entity> {
+/// The creature that swallowed `entity`
+pub(crate) fn swallower(world: &World, entity: Entity) -> Option<Entity> {
+    swallow(world, entity).and_then(|(swallower, _)| swallower)
+}
+
+/// The swallow `entity` is in, and whose it is
+fn swallow(world: &World, entity: Entity) -> Option<(Option<Entity>, SwallowDefinition)> {
     let manager = world.get::<&EffectManager>(entity).ok()?;
-    manager
-        .values()
-        .find(|instance| instance.effect().swallow.is_some())
-        .and_then(|instance| instance.applier(world))
+    manager.values().find_map(|instance| {
+        let swallow = instance.effect().swallow.clone()?;
+        Some((instance.applier(world), swallow))
+    })
+}
+
+/// The start of `entity`'s turn: what it does to each creature inside it
+pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
+    for held in systems::engulf::held(&engine_state.world, entity) {
+        let Some((id, damage)) = systems::effects::effects(&engine_state.world, held)
+            .values()
+            .find_map(|instance| {
+                let swallow = instance.effect().swallow.as_ref()?;
+                let damage = swallow.damage_at_swallower_turn_start.clone()?;
+                Some((instance.effect_id.clone(), damage))
+            })
+        else {
+            continue;
+        };
+        systems::health::take_rolled_damage(
+            engine_state,
+            held,
+            &damage.dice,
+            damage.bonus,
+            damage.damage_type,
+            &ModifierSource::Effect(id),
+        );
+    }
 }
 
 /// Why `actor` can't take this action: an effect it laid, or one of its own (a
@@ -124,8 +178,15 @@ pub fn barred(
             .item_in_slot(&slot)
             .cloned()
     });
+    let spoken = context
+        .spell
+        .as_ref()
+        .and_then(|spell| SpellsRegistry::get(&spell.id))
+        .is_some_and(|spell| spell.has_flag(SpellFlag::Verbal))
+        && !systems::metamagic::chosen(engine_state, actor).contains(&Metamagic::Subtle);
     let holds = |bars: &BarsDefinition| {
         bars.actions.contains(action_id)
+            || spoken && bars.verbal_spells
             || weapon.as_ref().is_some_and(|w| bars.weapons.contains(w))
     };
     for (creature, manager) in world.query::<(Entity, &EffectManager)>().iter() {
@@ -216,12 +277,13 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
 
 /// Settles every swallow: the swallowed creature isn't Grappled, by its swallower
 /// or anyone else (each grapple ends with what is tied to it, and frees the hold
-/// it took), and a swallow whose swallower is dead or gone ends, laying the
-/// effect the creature exits with.
+/// it took) and is where its swallower is, and a swallow whose swallower is dead or gone
+/// ends, laying the effect the creature exits with.
 pub fn settle(engine_state: &mut EngineState) {
     let grappled = systems::grapple::grappled();
     let mut released: Vec<Entity> = Vec::new();
     let mut exits: Vec<(Entity, EffectInstanceId, Option<EffectId>)> = Vec::new();
+    let mut inside: Vec<(Entity, Point3<f32>)> = Vec::new();
     {
         let world = &engine_state.world;
         for (held, manager) in world.query::<(Entity, &EffectManager)>().iter() {
@@ -239,6 +301,13 @@ pub fn settle(engine_state: &mut EngineState) {
                     exits.push((held, *id, swallow.exits_dead_swallower_with.clone()));
                     continue;
                 }
+                inside.extend(
+                    swallower
+                        .and_then(|swallower| {
+                            systems::geometry::get_foot_position(world, swallower)
+                        })
+                        .map(|at| (held, at)),
+                );
                 if manager
                     .values()
                     .any(|grapple| grapple.effect_id == grappled)
@@ -248,6 +317,9 @@ pub fn settle(engine_state: &mut EngineState) {
                 }
             }
         }
+    }
+    for (held, at) in inside {
+        systems::geometry::teleport_to(&mut engine_state.world, held, &at);
     }
     for held in released {
         systems::effects::end_condition(engine_state, held, &grappled);

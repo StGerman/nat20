@@ -385,7 +385,9 @@ fn check_dcs_match(
         if !entries.contains_key(entry) {
             continue;
         }
-        let (skill, dc) = rider_effect_check(engine_state, monster, block, entry);
+        let effect = engulfed_effect(&entries[entry])
+            .unwrap_or_else(|| rider_effect(engine_state, monster, block, entry));
+        let (skill, dc) = effect_check(&effect, block, entry);
         assert_eq!(
             Value::from(skill.to_string().to_lowercase()),
             check["skill"],
@@ -404,15 +406,16 @@ fn check_dcs_match(
     }
 }
 
-/// The skill and DC of the default action whose check ends the effect the rider
-/// on the weapon named `entry` lays.
-fn rider_effect_check(
-    engine_state: &EngineState,
-    monster: Entity,
-    block: &str,
-    entry: &str,
-) -> (Skill, i32) {
-    let effect = systems::effects::effects(&engine_state.world, monster)
+/// The effect a charge leaves on whoever fails its save, `carrier` being that action
+/// (the Gelatinous Cube's Engulf).
+fn engulfed_effect(carrier: &str) -> Option<EffectId> {
+    let action = ActionsRegistry::get(&carrier.parse().ok()?)?;
+    action.charge.as_ref()?.effect_on_failure.clone()
+}
+
+/// The effect the rider on the weapon named `entry` lays.
+fn rider_effect(engine_state: &EngineState, monster: Entity, block: &str, entry: &str) -> EffectId {
+    systems::effects::effects(&engine_state.world, monster)
         .values()
         .filter_map(|instance| instance.effect().attack_rider.clone())
         .find(|rider| {
@@ -425,14 +428,18 @@ fn rider_effect_check(
                 })
         })
         .and_then(|rider| rider.effect)
-        .unwrap_or_else(|| panic!("{block} {entry}: no rider effect for the check DC"));
+        .unwrap_or_else(|| panic!("{block} {entry}: no rider effect for the check DC"))
+}
+
+/// The skill and DC of the default action whose check ends `effect`.
+fn effect_check(effect: &EffectId, block: &str, entry: &str) -> (Skill, i32) {
     for id in &rules().default_actions {
         let Some(action) = ActionsRegistry::get(id) else {
             continue;
         };
         for phase in action.kind.phases(None) {
             let ends = phase.payload.components().iter().any(|component| {
-                matches!(component, ActionPayloadComponent::EndCondition(ended) if *ended == effect)
+                matches!(component, ActionPayloadComponent::EndCondition(ended) if ended == effect)
             });
             if let (true, ActionCondition::SkillCheck(D20CheckDC::Skill { skill, dc })) =
                 (ends, &phase.condition)
@@ -543,7 +550,7 @@ fn action_save(
                 charge.damage.dice.max_roll() as i32 + bonus,
                 serde_json::to_value(charge.damage.damage_type).unwrap(),
             )],
-            half_on_success: false,
+            half_on_success: charge.half_on_success,
         };
     }
     let phases = action.kind.phases(None);

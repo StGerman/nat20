@@ -275,13 +275,12 @@ fn a_wolf_told_to_attack_the_farther_of_two_foes_goes_for_that_one() {
     to_the_fighter(&mut scenario);
     play_wolf(&mut scenario);
 
+    // Goblins fall to a hard bite: with the far one down the order is over, and nature picks the near
     let bitten = bitten(&scenario);
-    assert!(!bitten.is_empty());
-    assert!(
-        bitten
-            .iter()
-            .all(|target| *target == scenario.entity_identifier("far"))
-    );
+    let far = scenario.entity_identifier("far");
+    let others = bitten.iter().skip_while(|target| **target == far).count();
+    assert_ne!(others, bitten.len(), "it went for another: {bitten:?}");
+    assert!(others == 0 || scenario.probe("far").hp() == 0);
 }
 
 // -- The call --

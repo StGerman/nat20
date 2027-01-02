@@ -1,0 +1,47 @@
+{
+    "id": "nat20_core::action.break_out_of_cube",
+    "description": "An engulfed target can try to escape by taking an action to make a DC 12 Strength (Athletics) check. On a success, the target escapes and enters the nearest unoccupied space.",
+    "summary": "Try to force your way out of the cube with a Strength (Athletics) check.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gelatinous Cube, Engulf. Granted by effect.monster.gelatinous_cube_engulfed; the end of that effect puts the creature on the nearest free spot (core's systems/engulf.rs).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "skill_check": {
+                            "skill": "athletics",
+                            "dc": 12
+                        }
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.monster.gelatinous_cube_engulfed"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "self_target",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "condition": "nat20_core::effect.monster.gelatinous_cube_engulfed"
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
