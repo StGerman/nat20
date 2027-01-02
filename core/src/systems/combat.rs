@@ -291,6 +291,7 @@ pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId)
                 .leave_combat();
             systems::time::set_time_mode(&mut engine_state.world, entity, TimeMode::RealTime);
             systems::weapon_change::lapse(&mut engine_state.world, entity);
+            systems::riding::on_combat_end(&mut engine_state.world, entity);
         }
         engine_state
             .event_log
@@ -696,6 +697,7 @@ pub fn remove_participant(
     encounter.remove_participant(entity);
     // The fight is over for the one that leaves it
     systems::compelled::on_combat_end(engine_state, entity);
+    systems::riding::on_combat_end(&mut engine_state.world, entity);
 
     let encounter = engine_state
         .encounter(&encounter_id)

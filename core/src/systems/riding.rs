@@ -418,6 +418,11 @@ pub(crate) fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
+/// The fight is over for the mount, and what was counted in its rounds with it
+pub(crate) fn on_combat_end(world: &mut World, entity: Entity) {
+    let _ = world.remove_one::<HadTurnWith>(entity);
+}
+
 /// Whether the mount's place in the order is passed over: it has had its turn with its rider's,
 /// or will
 pub(crate) fn skips_turn(engine_state: &mut EngineState, entity: Entity) -> bool {
