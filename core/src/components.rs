@@ -3,6 +3,7 @@ pub mod actions;
 pub mod activity;
 pub mod ai;
 pub mod background;
+pub mod called;
 pub mod class;
 pub mod d20;
 pub mod damage;

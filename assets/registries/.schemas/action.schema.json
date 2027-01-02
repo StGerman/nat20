@@ -1567,6 +1567,21 @@
                     "const": "compulsion_ended"
                 },
                 {
+                    "description": "Somebody called the creature, or swayed it to answer to them\n([`crate::systems::called`]).",
+                    "type": "string",
+                    "const": "creature_called"
+                },
+                {
+                    "description": "A caller told a creature that answers to them what to do",
+                    "type": "string",
+                    "const": "order_given"
+                },
+                {
+                    "description": "A creature answers to its caller no longer. Logged once, while it is still in the world",
+                    "type": "string",
+                    "const": "called_gone"
+                },
+                {
                     "description": "An immunity kept a condition off a creature that somebody else tried to lay on it: the\ncreature's own, or one an effect on it gives",
                     "type": "string",
                     "const": "condition_immune"

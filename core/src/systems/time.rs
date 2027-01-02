@@ -92,7 +92,7 @@ pub fn advance_time_of_existing(
                 }
             }
         }
-        _ => { /* no special logging for other time steps */ }
+        TimeStep::RealTime { .. } => systems::called::on_time(engine_state, entity, &time_step),
     }
 
     systems::effects::effects_mut(&mut engine_state.world, entity)
@@ -193,6 +193,7 @@ pub fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     crate::components::effects::swallow::on_turn_end(engine_state, entity);
     // Acid Arrow's later damage
     systems::enchantments::on_turn_end(engine_state, entity);
+    systems::called::on_turn_end(engine_state, entity);
 }
 
 pub fn start_rest(
@@ -404,6 +405,7 @@ pub fn on_rest_end(
         // Finishing a Long Rest removes one Exhaustion level (SRD 5.2.1)
         if *kind == RestKind::Long {
             systems::exhaustion::reduce_after_long_rest(engine_state, entity);
+            systems::called::on_long_rest(engine_state, entity);
         }
 
         // An attunement to an item no longer carried ends at the end of any rest

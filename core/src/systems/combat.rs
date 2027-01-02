@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use hecs::Entity;
+use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
 use tracing::warn;
 
@@ -16,7 +16,7 @@ use crate::{
     },
     engine::{
         action_prompt::{ActionPrompt, ActionPromptKind},
-        encounter::{Encounter, EncounterId},
+        encounter::{Encounter, EncounterId, put_after},
         engine_state::EngineState,
         event::{CallbackResult, EncounterEvent, Event, EventCallback, EventKind, EventScope},
     },
@@ -123,10 +123,16 @@ fn roll_initiative(
 ) -> Vec<(Entity, D20CheckResult)> {
     // Roll in a fixed order rather than HashSet order, so a seeded run gets
     // the same initiative every time (ties also keep this order).
-    let mut participants: Vec<&Entity> = participants.iter().collect();
-    participants.sort();
+    let mut in_order: Vec<&Entity> = participants.iter().collect();
+    in_order.sort();
+    // A called creature that acts right after its caller has no roll
+    let (followers, rollers): (Vec<&Entity>, Vec<&Entity>) =
+        in_order.into_iter().partition(|entity| {
+            systems::called::acts_after(&engine_state.world, **entity)
+                .is_some_and(|leader| participants.contains(&leader))
+        });
 
-    let mut rolls: Vec<(Entity, D20CheckResult)> = participants
+    let mut rolls: Vec<(Entity, D20CheckResult)> = rollers
         .into_iter()
         .map(|entity| {
             let mut check =
@@ -143,7 +149,31 @@ fn roll_initiative(
         .collect();
 
     rolls.sort_by_key(|(_, roll)| -roll.total());
+    for follower in followers {
+        if let Some(leader) = place_after(&engine_state.world, &rolls, *follower) {
+            put_after(&mut rolls, *follower, leader);
+        }
+    }
     rolls
+}
+
+/// Whom a called creature that acts right after its caller comes after in `order`: the last of
+/// those who already act after the same caller, or the caller. `None` if it rolls for its place,
+/// or its caller has none
+fn place_after(
+    world: &World,
+    order: &[(Entity, D20CheckResult)],
+    entity: Entity,
+) -> Option<Entity> {
+    let leader = systems::called::acts_after(world, entity)?;
+    let place = order.iter().position(|(other, _)| *other == leader)?;
+    order[place..]
+        .iter()
+        .map(|(other, _)| *other)
+        .take_while(|other| {
+            *other == leader || systems::called::acts_after(world, *other) == Some(leader)
+        })
+        .last()
 }
 
 fn log_new_round(engine_state: &mut EngineState, encounter_id: EncounterId, round: usize) {
@@ -154,11 +184,60 @@ fn log_new_round(engine_state: &mut EngineState, encounter_id: EncounterId, roun
 }
 
 /// Brings `entity` into a running encounter, e.g. reinforcements arriving
-/// mid-fight. It rolls Initiative and takes its turn at its place in the order.
+/// mid-fight. It rolls Initiative and takes its turn at its place in the order; a called
+/// creature that acts right after its caller takes its place there without a roll.
 /// A creature already in combat, in this encounter or another, is left as it is
 pub fn join_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId, entity: Entity) {
-    if is_in_combat(engine_state, entity) || engine_state.encounter(encounter_id).is_none() {
+    let Some(encounter) = engine_state.encounter(encounter_id) else {
         return;
+    };
+    let after = place_after(&engine_state.world, encounter.initiative_order(), entity);
+    if let Some(after) = after {
+        join_encounter_after(engine_state, encounter_id, entity, after);
+        return;
+    }
+    if !enter_combat(engine_state, encounter_id, entity) {
+        return;
+    }
+    let roll = crate::components::effects::aura::initiative_check(engine_state, entity)
+        .roll_hooks(engine_state, entity);
+    engine_state
+        .encounter_mut(encounter_id)
+        .expect("Inconsistent state: encounter not found")
+        .add_participant(entity, roll);
+}
+
+/// [`join_encounter`] with no roll: `entity` takes its turns right after `leader`, who has to be
+/// in the encounter
+pub fn join_encounter_after(
+    engine_state: &mut EngineState,
+    encounter_id: &EncounterId,
+    entity: Entity,
+    leader: Entity,
+) {
+    let led = engine_state
+        .encounter(encounter_id)
+        .is_some_and(|encounter| {
+            let mut order = encounter.initiative_order().iter();
+            order.any(|(other, _)| *other == leader)
+        });
+    if !led || !enter_combat(engine_state, encounter_id, entity) {
+        return;
+    }
+    engine_state
+        .encounter_mut(encounter_id)
+        .expect("Inconsistent state: encounter not found")
+        .add_participant_after(entity, leader);
+}
+
+/// Whether `entity` is in the encounter's time now. One in a fight already stays in that
+fn enter_combat(
+    engine_state: &mut EngineState,
+    encounter_id: &EncounterId,
+    entity: Entity,
+) -> bool {
+    if is_in_combat(engine_state, entity) || engine_state.encounter(encounter_id).is_none() {
+        return false;
     }
     systems::helpers::get_component_mut::<CombatState>(&mut engine_state.world, entity)
         .enter_combat(*encounter_id);
@@ -169,12 +248,7 @@ pub fn join_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId
             encounter_id: Some(*encounter_id),
         },
     );
-    let roll = crate::components::effects::aura::initiative_check(engine_state, entity)
-        .roll_hooks(engine_state, entity);
-    engine_state
-        .encounter_mut(encounter_id)
-        .expect("Inconsistent state: encounter not found")
-        .add_participant(entity, roll);
+    true
 }
 
 pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId) {

@@ -666,6 +666,7 @@ impl EngineState {
             }
 
             EventKind::ActionResult { result, actor, .. } => {
+                systems::called::on_action_result(self, actor.as_ref(), result);
                 if let Some(action) = self.event_log.action_behind(&event)
                     // An attack on a web hits the web, not the creature it holds:
                     // what a hit does to a creature (a rider's grapple or mark,
