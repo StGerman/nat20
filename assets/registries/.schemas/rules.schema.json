@@ -38,6 +38,16 @@
                 }
             }
         },
+        "encounter_budget_per_character": {
+            "description": "The XP Budget per Character (SRD 5.2.1, Combat Encounters) at each character level: what\nthe foes of a fight of a given difficulty are worth together, for each character in it.",
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+                "^\\d+$": {
+                    "$ref": "#/definitions/EncounterBudget"
+                }
+            }
+        },
         "experience_by_challenge_rating": {
             "description": "The amount of experience awarded for defeating a creature of a given challenge\nrating.",
             "type": "object",
@@ -82,6 +92,7 @@
         "default_resources",
         "experience_per_level",
         "experience_by_challenge_rating",
+        "encounter_budget_per_character",
         "experience_distribution"
     ],
     "definitions": {
@@ -89,6 +100,32 @@
             "description": "Registry id `[namespace::]action.<name>`, e.g. `nat20_core::action.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?action[A-Za-z0-9_.]*$"
+        },
+        "EncounterBudget": {
+            "description": "One level's row of the XP Budget per Character table",
+            "type": "object",
+            "properties": {
+                "high": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "low": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "moderate": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "low",
+                "moderate",
+                "high"
+            ]
         },
         "ExperienceDistribution": {
             "type": "object",
