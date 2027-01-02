@@ -1,0 +1,35 @@
+{
+    "id": "nat20_core::variant.find_steed.fey",
+    "description": "The steed is a Fey.",
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "summon": {
+                            "monster": "nat20_core::monster.otherworldly_steed_fey",
+                            "within_feet": 30,
+                            "terms": {
+                                "initiative": "after_caller",
+                                "idle": "guard",
+                                "dismissal": null,
+                                "ends_with_caller": true,
+                                "one_at_a_time": true,
+                                "protects_caller": true,
+                                "shares_healing_within_feet": 5.0,
+                                "power": "nat20_core::action.find_steed_fey_step"
+                            },
+                            "hit_points": {
+                                "base": 5,
+                                "per_spell_level": 10
+                            },
+                            "lays": "nat20_core::effect.spell.find_steed_fey"
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

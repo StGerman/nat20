@@ -15,8 +15,11 @@ use crate::{
             slots::EquipmentSlot,
             weapon::{MELEE_RANGE_DEFAULT, Weapon, WeaponItemProficiencyMap, WeaponProficiencyMap},
         },
+        items::inventory::ItemInstance,
         modifier::{ModifierMap, ModifierSource},
         proficiency::Proficiency,
+        riding::TrainedMount,
+        species::CreatureType,
     },
     engine::{
         engine_state::EngineState,
@@ -40,6 +43,10 @@ pub fn equip_in_slot(
     slot: &EquipmentSlot,
     item_id: &ItemId,
 ) -> Result<Vec<ItemId>, TryEquipError> {
+    if !fits(&engine_state.world, entity, item_id) {
+        let item = item_id.clone();
+        return Err(TryEquipError::DoesNotFit { item });
+    }
     let unequipped_items =
         loadout_mut(&mut engine_state.world, entity).equip_in_slot(slot, item_id)?;
 
@@ -51,6 +58,10 @@ pub fn equip(
     entity: Entity,
     item_id: &ItemId,
 ) -> Result<Vec<ItemId>, TryEquipError> {
+    if !fits(&engine_state.world, entity, item_id) {
+        let item = item_id.clone();
+        return Err(TryEquipError::DoesNotFit { item });
+    }
     let unequipped_items = loadout_mut(&mut engine_state.world, entity).equip(item_id)?;
 
     update_equipment_effects(engine_state, entity, item_id, unequipped_items)
@@ -134,7 +145,24 @@ pub fn armor_class(engine_state: &EngineState, entity: Entity) -> ArmorClass {
 }
 
 pub fn can_equip(world: &World, entity: Entity, item: &ItemId) -> bool {
-    loadout(world, entity).can_equip(item)
+    fits(world, entity, item) && loadout(world, entity).can_equip(item)
+}
+
+/// Whether the item, if it is armor, is cut for a creature of that build: "Barding is armor built
+/// for an animal"
+fn fits(world: &World, entity: Entity, item: &ItemId) -> bool {
+    let Some(ItemInstance::Armor(armor)) = ItemsRegistry::get(item) else {
+        return true;
+    };
+    let is_mount = world.get::<&TrainedMount>(entity).is_ok();
+    let is_beast = world
+        .get::<&CreatureType>(entity)
+        .is_ok_and(|kind| *kind == CreatureType::Beast);
+    if armor.barding {
+        is_mount || is_beast
+    } else {
+        !is_mount || armor.armor_type == ArmorType::Clothing
+    }
 }
 
 pub fn weapon_damage_roll(world: &World, entity: Entity, slot: &EquipmentSlot) -> DamageRoll {

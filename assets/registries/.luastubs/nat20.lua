@@ -609,6 +609,14 @@ function EngineState:in_combat(entity) end
 --- @return boolean
 function EngineState:has_effect(target, effect_id) end
 
+--- The level of the spell that laid the effect on the target, and its caster's bonus to hit with
+--- that spell; nothing once the caster is gone
+--- @param target ScriptEntity
+--- @param effect_id string
+--- @return integer? level
+--- @return integer? bonus
+function EngineState:attack_behind(target, effect_id) end
+
 --- Whether the target has the effect from `applier`, and not only from somebody else
 --- @param target ScriptEntity
 --- @param effect_id string

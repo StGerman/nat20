@@ -37,6 +37,7 @@ pub mod familiar;
 pub mod item_form;
 pub mod music;
 pub mod orders;
+pub mod power;
 pub mod turn;
 
 use hecs::{Entity, World};
@@ -168,12 +169,16 @@ pub fn side(world: &World, entity: Entity) -> Entity {
     caller(world, entity).unwrap_or(entity)
 }
 
-/// The creature this one acts right after in a fight, without a roll of its own
+/// The creature this one acts right after in a fight, without a roll of its own: whoever called
+/// it, or the rider on its back ("The Initiative of a controlled mount changes to match yours")
 pub fn acts_after(world: &World, entity: Entity) -> Option<Entity> {
     let after_caller = world
         .get::<&Called>(entity)
         .is_ok_and(|called| called.terms.initiative == CalledInitiative::AfterCaller);
-    after_caller.then(|| caller(world, entity)).flatten()
+    after_caller
+        .then(|| caller(world, entity))
+        .flatten()
+        .or_else(|| systems::riding::rider_of(world, entity))
 }
 
 /// Whether the creature can attack at all: one called on terms that forbid it can't, on its own
@@ -430,7 +435,12 @@ pub(crate) fn summon(
     let entity = match &summon.monster {
         Some(monster) if summon.hostile => come_against(engine_state, monster, caller, at, within),
         Some(monster) => {
-            let item = action.context.carried_item().or(action.context.worn_item());
+            // A spell is the same spell from a scroll
+            let item = action
+                .context
+                .carried_item()
+                .or(action.context.worn_item())
+                .filter(|_| action.context.spell.is_none());
             let source = item.map_or_else(
                 || ModifierSource::Action(action.action_id.clone()),
                 |item| ModifierSource::Item(item.clone()),
@@ -444,6 +454,7 @@ pub(crate) fn summon(
                 within,
             };
             call(engine_state, &wanted)
+                .inspect(|entity| lay_numbers(engine_state, *entity, action, summon))
         }
         None => familiar::bring_back(engine_state, caller, within)?,
     };
@@ -453,6 +464,37 @@ pub(crate) fn summon(
             debug!("{}: nothing came: {error:?}", action.action_id);
             None
         }
+    }
+}
+
+/// Gives the creature just called what it has from the spell that called it
+fn lay_numbers(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    action: &ActionData,
+    summon: &Summon,
+) {
+    let level = action.context.spell.as_ref().map_or(0, |spell| spell.level);
+    if let Some(hit_points) = summon.hit_points {
+        let total = hit_points.base + hit_points.per_spell_level * u32::from(level);
+        systems::helpers::set_component(&mut engine_state.world, entity, HitPoints::new(total));
+    }
+    if let Some(effect) = &summon.lays {
+        let template = EffectInstanceTemplate {
+            effect_id: effect.clone(),
+            lifetime: EffectLifetimeTemplate::Permanent,
+            end_condition: None,
+            grapple: None,
+        };
+        systems::effects::add_effect_template(
+            engine_state,
+            action.actor.id(),
+            entity,
+            ModifierSource::Action(action.action_id.clone()),
+            &template,
+            Some(&action.context),
+            ActionConditionResolution::Unconditional,
+        );
     }
 }
 
@@ -584,6 +626,7 @@ fn answer(
         order: None,
         on_order: false,
         attacked_by: Vec::new(),
+        caller_attacked_by: Vec::new(),
         came_with: carried(world, entity),
         ending: None,
     };
@@ -692,6 +735,7 @@ pub(crate) fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     if let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) {
         called.on_order = false;
         called.attacked_by.clear();
+        called.caller_attacked_by.clear();
         if called.terms.order_for_one_turn {
             called.order = None;
         }
@@ -703,7 +747,7 @@ pub(crate) fn on_turn_end(engine_state: &mut EngineState, entity: Entity) {
     }
 }
 
-/// An attack somebody made on the creature, whether it hit or not
+/// An attack somebody made on the creature, or on a caller it protects, whether it hit or not
 pub(crate) fn on_action_result(
     engine_state: &mut EngineState,
     actor: Option<&EntityIdentifier>,
@@ -716,11 +760,22 @@ pub(crate) fn on_action_result(
         .components()
         .iter()
         .any(|component| matches!(component, ActionResultComponent::Damage(_)));
-    if attacked
-        && let Ok(mut called) = engine_state.world.get::<&mut Called>(result.target.id())
+    if !attacked {
+        return;
+    }
+    if let Ok(mut called) = engine_state.world.get::<&mut Called>(result.target.id())
         && !called.attacked_by.contains(actor)
     {
         called.attacked_by.push(*actor);
+    }
+    for entity in called_by(&engine_state.world, result.target.id()) {
+        if let Ok(mut called) = engine_state.world.get::<&mut Called>(entity)
+            && called.terms.protects_caller
+            && entity != actor.id()
+            && !called.caller_attacked_by.contains(actor)
+        {
+            called.caller_attacked_by.push(*actor);
+        }
     }
 }
 

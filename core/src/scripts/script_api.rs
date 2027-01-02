@@ -1076,6 +1076,7 @@ impl UserData for EngineState {
         hand_methods(methods);
         channel_divinity_methods(methods);
         effect_methods(methods);
+        effect_origin_methods(methods);
         smite_methods(methods);
         harm_methods(methods);
         wear_methods(methods);
@@ -1518,6 +1519,36 @@ fn hand_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
 }
 
 /// Effects put on a creature, looked for, lengthened and taken off
+/// Who laid an effect, and with what
+fn effect_origin_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "has_effect_from",
+        |_, this, (target, effect_id, applier): (ScriptEntity, String, ScriptEntity)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            Ok(systems::effects::has_effect_from(
+                this,
+                target.into(),
+                &id,
+                applier.into(),
+            ))
+        },
+    );
+
+    methods.add_method(
+        "attack_behind",
+        |_, this, (target, effect_id): (ScriptEntity, String)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            let behind = systems::spells::attack_behind(&this.world, target.into(), &id);
+            Ok(mlua::Variadic::from_iter(
+                behind
+                    .map(|(level, bonus)| [i32::from(level), bonus])
+                    .into_iter()
+                    .flatten(),
+            ))
+        },
+    );
+}
+
 fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     methods.add_method_mut(
         "apply_effect",
@@ -1582,19 +1613,6 @@ fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         |_, this, (target, effect_id): (ScriptEntity, String)| {
             let id = parse_id::<EffectId>(&effect_id)?;
             Ok(systems::effects::has_effect(this, target.into(), &id))
-        },
-    );
-
-    methods.add_method(
-        "has_effect_from",
-        |_, this, (target, effect_id, applier): (ScriptEntity, String, ScriptEntity)| {
-            let id = parse_id::<EffectId>(&effect_id)?;
-            Ok(systems::effects::has_effect_from(
-                this,
-                target.into(),
-                &id,
-                applier.into(),
-            ))
         },
     );
 

@@ -338,7 +338,8 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) -> Result<(), En
 
     settle_open_prompts(engine_state, encounter_id, entity)?;
 
-    advance_time(engine_state, encounter_id, TurnBoundary::End);
+    advance_time(engine_state, encounter_id, entity, TurnBoundary::End);
+    systems::riding::on_turn_end(engine_state, entity);
 
     // Whatever happened at the boundary might already have moved the turn on,
     // e.g. if the entity got removed from the encounter
@@ -443,9 +444,21 @@ fn advance_turn(engine_state: &mut EngineState, encounter_id: EncounterId) {
 }
 
 fn start_turn(engine_state: &mut EngineState, encounter_id: EncounterId) {
-    advance_time(engine_state, encounter_id, TurnBoundary::Start);
-
     let current_entity = current_entity(engine_state, encounter_id);
+
+    // A mount has had its turn with its rider's
+    if systems::riding::skips_turn(engine_state, current_entity) {
+        pass_turn(engine_state, encounter_id);
+        return;
+    }
+
+    advance_time(
+        engine_state,
+        encounter_id,
+        current_entity,
+        TurnBoundary::Start,
+    );
+    systems::riding::on_turn_start(engine_state, current_entity);
 
     if should_skip_turn(engine_state, current_entity) {
         // TODO: EndTurnError?
@@ -471,11 +484,30 @@ fn current_entity(engine_state: &EngineState, encounter_id: EncounterId) -> Enti
         .current_entity()
 }
 
-fn advance_time(engine_state: &mut EngineState, encounter_id: EncounterId, boundary: TurnBoundary) {
+/// The start or the end of the turn a creature has on another's, for everybody in its fight
+pub(crate) fn advance_time_for(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    boundary: TurnBoundary,
+) {
+    let fight = engine_state
+        .encounter_for_entity(entity)
+        .map(|encounter| *encounter.id());
+    if let Some(fight) = fight {
+        advance_time(engine_state, fight, entity, boundary);
+    }
+}
+
+/// The start or the end of `current_entity`'s turn, for everybody
+fn advance_time(
+    engine_state: &mut EngineState,
+    encounter_id: EncounterId,
+    current_entity: Entity,
+    boundary: TurnBoundary,
+) {
     let encounter = engine_state
         .encounter(&encounter_id)
         .expect("Inconsistent state: encounter not found");
-    let current_entity = encounter.current_entity();
 
     // The creature whose turn it is comes first: what its turn does through an effect on another
     // (Phantasmal Force) is done before that effect counts the turn

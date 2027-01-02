@@ -424,7 +424,7 @@ impl RaycastFilter {
                     .filter_map(|(entity, kind)| {
                         if filter.matches(world, entity, None)
                             && !systems::ethereal::is_ethereal(world, entity)
-                            && systems::engulf::holder(world, entity).is_none()
+                            && carrier(world, entity).is_none()
                             && let Some(shape) = get_shape(world, entity)
                         {
                             let toi = shape.cast_ray(ray, max_time_of_impact);
@@ -841,6 +841,11 @@ fn orthonormal_basis(view: Vector3<f32>) -> (Vector3<f32>, Vector3<f32>) {
     (u, v)
 }
 
+/// What may stand in `entity`'s own line of sight: everything but itself and the mount under it
+pub(crate) fn see_through(world: &World, entity: Entity) -> RaycastFilter {
+    RaycastFilter::all_except(&[entity, systems::riding::mover(world, entity)])
+}
+
 pub fn line_of_sight_entity_point(
     world: &World,
     world_geometry: &WorldGeometry,
@@ -854,7 +859,7 @@ pub fn line_of_sight_entity_point(
         entity,
         point,
         trajectory,
-        &RaycastFilter::all_except(&[entity]),
+        &see_through(world, entity),
     )
 }
 
@@ -903,7 +908,7 @@ pub fn line_of_sight_entity_entity(
             to_shape.shape.as_ref(),
             &to_shape.transform,
             trajectory,
-            &RaycastFilter::all_except(&[from_entity]),
+            &see_through(world, from_entity),
         )
         .raycast_result
         && let Some(closest) = result.closest()
@@ -975,7 +980,7 @@ pub fn line_of_sight_entity_target(
             shape_transform.shape.as_ref(),
             &shape_transform.transform,
             &line_of_sight.trajectory,
-            &RaycastFilter::all_except(&[entity]),
+            &see_through(world, entity),
         ),
     }
 }
@@ -1020,12 +1025,30 @@ pub fn ground_position(
     }
 }
 
-/// The creature `entity` is inside of, or itself
-fn outermost(world: &World, entity: Entity) -> Entity {
-    systems::engulf::holder(world, entity).unwrap_or(entity)
+/// The creature `entity` is inside of, or on the back of
+pub(crate) fn carrier(world: &World, entity: Entity) -> Option<Entity> {
+    systems::engulf::holder(world, entity).or_else(|| systems::riding::mount_of(world, entity))
 }
 
-/// How far apart the two stand; whoever is inside another creature is where that one is
+/// Whoever goes along when `entity` moves: those inside it, its rider, and theirs
+fn carried(world: &World, entity: Entity) -> Vec<Entity> {
+    let mut along: Vec<Entity> = systems::engulf::held(world, entity);
+    along.extend(systems::riding::rider_of(world, entity));
+    let further: Vec<Entity> = along
+        .iter()
+        .flat_map(|carried_one| carried(world, *carried_one))
+        .collect();
+    along.extend(further);
+    along
+}
+
+/// The creature in whose space `entity` is: its own, or that of whoever carries it
+fn outermost(world: &World, entity: Entity) -> Entity {
+    carrier(world, entity).map_or(entity, |carrier| outermost(world, carrier))
+}
+
+/// How far apart the two stand; whoever is inside another creature, or on its back, is where that
+/// one is
 pub fn distance_between_entities(
     world: &World,
     entity_a: Entity,
@@ -1049,12 +1072,9 @@ pub fn distance_entity_point(world: &World, entity: Entity, point: Point3<f32>) 
     Some(Length::new::<meter>(distance))
 }
 
-/// Moves the creature, and whoever is inside it
+/// Moves the creature, and whoever is inside it or on its back
 pub fn teleport_to(world: &mut World, entity: Entity, new_position: &Point3<f32>) {
-    for moved in [entity]
-        .into_iter()
-        .chain(systems::engulf::held(world, entity))
-    {
+    for moved in [entity].into_iter().chain(carried(world, entity)) {
         if let Ok(mut pose) = world.get::<&mut Pose>(moved) {
             pose.translation = (*new_position).into();
         }
@@ -1134,14 +1154,15 @@ pub fn path(
     path_point_point(world_geometry, get_foot_position(world, entity)?, goal)
 }
 
-/// Where every creature stands that is not dead, not on the Ethereal Plane and not inside another
+/// Where every creature stands that is not dead, not on the Ethereal Plane and has a space of its
+/// own, not being inside another or on its back
 pub fn creature_shapes(world: &World) -> Vec<ShapeTransform> {
     world
         .query::<(Entity, &LifeState)>()
         .iter()
         .filter(|(_, life_state)| **life_state != LifeState::Dead)
         .filter(|(entity, _)| !systems::ethereal::is_ethereal(world, *entity))
-        .filter(|(entity, _)| systems::engulf::holder(world, *entity).is_none())
+        .filter(|(entity, _)| carrier(world, *entity).is_none())
         .filter_map(|(entity, _)| get_shape(world, entity))
         .collect()
 }
@@ -1166,7 +1187,8 @@ pub fn entities_in_shape(
         if covered || systems::ethereal::is_ethereal(world, entity) != ethereal {
             continue;
         }
-        if let Some(entity_shape) = get_shape(world, entity) {
+        // A rider is hit where the mount is
+        if let Some(entity_shape) = get_shape(world, systems::riding::mover(world, entity)) {
             let intersects = parry3d::query::intersection_test(
                 shape_pose,
                 shape,

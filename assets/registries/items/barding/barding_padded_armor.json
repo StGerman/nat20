@@ -1,0 +1,18 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Barding, made from Padded Armor (SRD 5.2.1, CC-BY-4.0). Written by core/tests/data/gen_barding.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.barding_padded_armor",
+        "name": "Barding (Padded Armor)",
+        "description": "Padded Armor cut for a mount.",
+        "weight": "16 lb",
+        "value": "20 GP",
+        "rarity": "common"
+    },
+    "armor_type": "light",
+    "armor_class": 11,
+    "dexterity_bonus": "unlimited",
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ],
+    "barding": true
+}

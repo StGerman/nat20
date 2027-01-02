@@ -39,6 +39,18 @@ pub struct ShoveEnd {
     pub position: Point3<f32>,
 }
 
+/// Sends the creature off along its way, pushed or `pulled`. One with a rider shakes them first
+pub(crate) fn send_off(
+    engine_state: &mut EngineState,
+    target: Entity,
+    trajectory: Parabola,
+    pulled: bool,
+) {
+    systems::riding::on_displaced(engine_state, target);
+    systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)
+        .set_displaced(trajectory, pulled);
+}
+
 /// Finds where every creature in flight stops, when one of them has just been sent off.
 pub(crate) fn settle_ends(engine_state: &mut EngineState) {
     let mut flights = Vec::new();

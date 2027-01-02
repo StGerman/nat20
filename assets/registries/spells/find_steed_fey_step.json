@@ -1,0 +1,56 @@
+{
+    "id": "nat20_core::spell.find_steed_fey_step",
+    "description": "Fey Step (Fey Only; Recharges after a Long Rest). The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself.",
+    "summary": "The steed is gone and there again, its rider with it, in a free space up to 60 feet away. Once a day.",
+    "_comment": "Not a spell of the SRD's: the steed's own Bonus Action (SRD 5.2.1, CC-BY-4.0, Otherworldly Steed), offered by the spell's effect on it at the level the spell was cast. It asks for a free space in the steed's line of sight, as every teleport in core does; the block asks only for a free one.",
+    "base_level": 2,
+    "school": "conjuration",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "displacement": "teleport"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.monster.otherworldly_steed": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": "actor",
+                "fixed_on_actor": false,
+                "filters": [
+                    "unoccupied",
+                    "walkable"
+                ]
+            }
+        },
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray",
+            "extent": {
+                "shape": {
+                    "shape": "actor",
+                    "fixed_on_actor": false
+                }
+            }
+        },
+        "allowed_targets": []
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

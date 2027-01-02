@@ -22,6 +22,7 @@ pub mod ownership;
 pub mod proficiency;
 pub mod range;
 pub mod resource;
+pub mod riding;
 pub mod rng;
 pub mod saving_throw;
 pub mod scratchpad;

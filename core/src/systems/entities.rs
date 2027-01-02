@@ -49,6 +49,7 @@ pub fn update(engine_state: &mut EngineState, delta_time: f32) {
     // Here, and not in its own update, nobody's action is left without its target
     systems::called::music::play(engine_state);
     systems::called::settle(engine_state);
+    systems::riding::settle(engine_state);
     systems::split::settle(engine_state);
 }
 

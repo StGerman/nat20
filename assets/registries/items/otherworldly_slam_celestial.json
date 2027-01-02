@@ -1,0 +1,24 @@
+{
+    "_comment": "Natural weapon: the Otherworldly Steed's Slam (SRD 5.2.1 (CC-BY-4.0)), 1d8 plus the spell's level Radiant damage, with a bonus to hit that equals its caster's spell attack modifier. Both numbers come from effect.spell.find_steed_celestial; the stated attack_bonus 0 keeps the steed's own out. Only the stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.otherworldly_slam_celestial",
+        "name": "Otherworldly Slam",
+        "description": "The steed's forehooves.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "radiant"
+        ]
+    ],
+    "attack_bonus": 0,
+    "extra_weapon_actions": [],
+    "effects": []
+}

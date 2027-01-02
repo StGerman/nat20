@@ -111,6 +111,7 @@
             "nat20_core::spell.detect_poison_and_disease",
             "nat20_core::spell.divine_favor",
             "nat20_core::spell.divine_smite",
+            "nat20_core::spell.find_steed",
             "nat20_core::spell.gentle_repose",
             "nat20_core::spell.heroism",
             "nat20_core::spell.lesser_restoration",

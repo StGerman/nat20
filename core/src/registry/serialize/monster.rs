@@ -35,6 +35,10 @@ pub struct MonsterDefinition {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub experience: Option<u32>,
     pub hit_points: MonsterHitPoints,
+    /// Whether it is trained to carry a rider and can be steered in a fight ("Domesticated horses,
+    /// mules, and similar creatures have such training").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub trained_mount: bool,
     pub speed: LengthExpressionDefinition,
     /// The Fly Speed. Until core has flying, the monster moves up to the larger of its two speeds
     /// and is on the ground whenever it isn't moving; only the blocks that lose little by it have

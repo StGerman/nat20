@@ -133,6 +133,16 @@ fn a5e_gear_matches_its_seed() {
         let name = row["name"].as_str().unwrap();
         let id = row["id"].as_str().unwrap();
         let held = row.get("held").map(|held| held.as_str().unwrap());
+        if row.get("family").is_some() {
+            // Items of their own, each with its own test, and one account
+            if accounts
+                .get(id)
+                .is_none_or(|account| account["source"] != name)
+            {
+                errors.push(format!("{name}: no account tests/data/a5e/{id}.test.json"));
+            }
+            continue;
+        }
         let Some(file) = files.get(id) else {
             if held.is_none_or(str::is_empty) {
                 errors.push(format!("{name}: no items/{id}.json and not `held`"));
@@ -200,6 +210,38 @@ fn a5e_gear_matches_its_seed() {
         errors.join("\n")
     );
     assert!(landed >= 60, "only {landed} A5E seed rows landed");
+}
+
+/// "multiply the cost of the armor by 4 and the weight by 2": one for each suit of armor
+#[test]
+fn barding_is_each_suit_of_armor_cut_for_an_animal() {
+    let suits = read(&root().join("tests/data/srd-5.2.1-equipment.json"))["armor"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["category"] != "shield")
+        .count();
+    let files = item_files();
+    let mut count = 0;
+    for entry in fs::read_dir(root().join("../assets/registries/items/barding")).unwrap() {
+        let mut barding = read(&entry.unwrap().path());
+        assert!(is_a5e(&barding));
+        let id = barding["item"]["id"].as_str().unwrap().to_string();
+        let mut suit = files[id.split_once("barding_").unwrap().1].clone();
+        let price = |data: &Value| copper(data["item"]["value"].as_str().unwrap());
+        let weight = |data: &Value| ounces(data["item"]["weight"].as_str().unwrap());
+        assert_eq!(price(&barding), price(&suit) * 4, "{id}");
+        assert_eq!(weight(&barding), weight(&suit) * 2, "{id}");
+        assert_eq!(barding["barding"], Value::from(true), "{id}");
+        for data in [&mut barding, &mut suit] {
+            for key in ["_comment", "item", "barding"] {
+                data.as_object_mut().unwrap().remove(key);
+            }
+        }
+        assert_eq!(barding, suit, "{id}: run gen_barding.py again");
+        count += 1;
+    }
+    assert_eq!(count, suits);
 }
 
 #[test]

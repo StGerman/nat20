@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::spell.find_steed_healing_touch",
+    "description": "Healing Touch (Celestial Only; Recharges after a Long Rest). One creature within 5 feet of the steed regains a number of Hit Points equal to 2d8 plus the spell's level.",
+    "summary": "One creature within 5 feet of the steed regains Hit Points. Once a day.",
+    "_comment": "Not a spell of the SRD's: the steed's own Bonus Action (SRD 5.2.1, CC-BY-4.0, Otherworldly Steed), offered by the spell's effect on it at the level the spell was cast.",
+    "base_level": 2,
+    "school": "conjuration",
+    "flags": [],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "2d8 + spell_level"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1,
+        "nat20_core::resource.monster.otherworldly_steed": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

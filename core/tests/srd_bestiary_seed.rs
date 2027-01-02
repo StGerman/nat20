@@ -68,8 +68,16 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
     ),
 ];
 
-/// Blocks that are not the SRD's.
-const NOT_SRD: &[&str] = &["faerie", "goblin_tank", "training_dummy"];
+/// Blocks with no row in the seed: ours, the A5E Faerie, and the SRD's Otherworldly Steed, which
+/// stands with its spell and has one file for each creature type (its account is `riding.rs`).
+const NOT_IN_SEED: &[&str] = &[
+    "faerie",
+    "goblin_tank",
+    "otherworldly_steed_celestial",
+    "otherworldly_steed_fey",
+    "otherworldly_steed_fiend",
+    "training_dummy",
+];
 
 /// The boxes a dropped entry may wait for; `none` is one no box brings.
 const BOXES: &[&str] = &[
@@ -486,10 +494,10 @@ fn every_block_is_accounted_for() {
         .map(|id| id.id().trim_start_matches("monster.").to_string())
         .collect();
     for (id, block) in blocks.iter().zip(&block_ids) {
-        if NOT_SRD.contains(&block.as_str()) {
+        if NOT_IN_SEED.contains(&block.as_str()) {
             assert!(
                 !accounts.contains_key(block),
-                "{block}: on the not-SRD list and accounted for"
+                "{block}: on the list with no seed row and accounted for"
             );
             continue;
         }

@@ -1,0 +1,10 @@
+{
+    "source": "Barding",
+    "carried": {
+        "Barding is armor built for an animal": "the items of items/barding/, which only a Beast or a creature trained to be ridden can wear, and a mount wears no other armor (`barding` in the item file, systems/loadout.rs)",
+        "refer to Table: Armor but multiply the cost of the armor by 4 and the weight by 2": "one for each suit of the SRD's Armor table core has (gen_barding.py)"
+    },
+    "dropped": {
+        "corrosion wears armor down step by step": "not in the A5E text, and barding has no worn versions: a Rust Monster leaves it whole"
+    }
+}

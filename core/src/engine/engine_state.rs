@@ -181,6 +181,8 @@ impl EngineState {
 
         let path = systems::movement::walk(self, entity, &goal)?;
 
+        // A rider goes on the mount, and the mount is the one that moves
+        let entity = systems::riding::mover(&self.world, entity);
         if systems::movement::speed(self, entity).remaining_movement() <= Length::new::<meter>(0.0)
         {
             return Err(MovementError::InsufficientSpeed);

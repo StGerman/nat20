@@ -1,6 +1,6 @@
 {
     "source": "A5E System Reference Document (A5ESRD) by EN Publishing, Equipment chapter (a5e_srd_5.pdf from A5ESRD.com), CC-BY-4.0; see ../../../NOTICE.md",
-    "_comment": "Names, costs and weights only, read from the chapter's tables by hand for nat20-table DAT-12's batch A (ITM-16). `id` is core's item. Spellbook is in the batch but SRD 5.2.1 has it too, so it is core's SRD item.spellbook and no row here. `held` names the box or the missing rule a row waits on: it has no item file yet (nat20-table DAT-13). Barding costs four times the armour it is cut from and weighs twice as much. The black powder charge is not taken: it is for firearms.",
+    "_comment": "Names, costs and weights only, read from the chapter's tables by hand for nat20-table DAT-12's batch A (ITM-16). `id` is core's item. Spellbook is in the batch but SRD 5.2.1 has it too, so it is core's SRD item.spellbook and no row here. `held` names the box or the missing rule a row waits on: it has no item file yet (nat20-table DAT-13). `family` names the script that writes a row's items when it is more than one: barding costs four times the armour it is cut from and weighs twice as much. The black powder charge is not taken: it is for firearms.",
     "gear": [
         {
             "name": "Adderwort roots",
@@ -524,15 +524,14 @@
             "name": "Barding",
             "table": "Mount Gear",
             "id": "barding",
-            "held": "mounts"
+            "family": "gen_barding.py"
         },
         {
             "name": "Saddle",
             "table": "Mount Gear",
             "cost": "10 GP",
             "weight": "25 lb",
-            "id": "saddle",
-            "held": "mounts"
+            "id": "saddle"
         }
     ]
 }

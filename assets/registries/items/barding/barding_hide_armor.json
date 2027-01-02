@@ -1,0 +1,19 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Barding, made from Hide Armor (SRD 5.2.1, CC-BY-4.0). Written by core/tests/data/gen_barding.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.barding_hide_armor",
+        "name": "Barding (Hide Armor)",
+        "description": "Hide Armor cut for a mount.",
+        "weight": "24 lb",
+        "value": "40 GP",
+        "rarity": "common"
+    },
+    "armor_type": "medium",
+    "armor_class": 12,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "stealth_disadvantage": false,
+    "effects": [],
+    "barding": true
+}

@@ -179,6 +179,8 @@ pub fn add_effect_template(
         systems::alter_self::on_added(engine_state, target, &template.effect_id, &parent_id);
         // Unconscious lays Prone, which stays when it ends
         systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
+        // Prone shakes a rider, or their mount
+        systems::riding::on_added(engine_state, target, &template.effect_id);
     }
     log_immunity(engine_state, applier, target, &template.effect_id);
 

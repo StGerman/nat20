@@ -1,0 +1,9 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Saddles. Its expertise die is a 1d4 here, on the save that keeps a rider on a mount that carries it (core/src/systems/riding.rs).",
+    "id": "nat20_core::item.saddle",
+    "name": "Saddle",
+    "description": "A riding saddle with its bridle and stirrups, which makes for an easier ride and helps keep the rider from falling off.",
+    "weight": "25 lb",
+    "value": "10 GP",
+    "rarity": "common"
+}

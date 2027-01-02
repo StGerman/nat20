@@ -130,6 +130,11 @@
                 }
             ]
         },
+        "ActionId": {
+            "description": "Registry id `[namespace::]action.<name>`, e.g. `nat20_core::action.example`. The namespace defaults to `nat20_core`.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_]+::)?action[A-Za-z0-9_.]*$"
+        },
         "ActionPayloadComponentDefinition": {
             "anyOf": [
                 {
@@ -755,6 +760,29 @@
                     "format": "float",
                     "default": null
                 },
+                "power": {
+                    "description": "The action it takes when its caller has it use its power",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "protects_caller": {
+                    "description": "Whether it takes the part of its caller while they are Incapacitated, and strikes at whoever\nattacked them (\"acts independently, focusing on protecting you\")",
+                    "type": "boolean"
+                },
+                "shares_healing_within_feet": {
+                    "description": "How near its caller it has to be to regain the Hit Points they regain from a spell, in\nfeet. `None`: it never does",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float"
+                },
                 "turns_hostile": {
                     "description": "Whether it stays when its time is up, and turns on everybody (\"At the end of this\nduration, the zombie becomes hostile to all living creatures\")",
                     "type": "boolean"
@@ -1244,6 +1272,16 @@
                     "const": "called_gone"
                 },
                 {
+                    "description": "The rider is on the mount's back ([`crate::systems::riding`])",
+                    "type": "string",
+                    "const": "mounted"
+                },
+                {
+                    "description": "The rider is off it. The mount can be gone from the world",
+                    "type": "string",
+                    "const": "dismounted"
+                },
+                {
                     "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
                     "type": "string",
                     "const": "creature_split"
@@ -1629,9 +1667,31 @@
             "description": "What an action's payload calls: a creature to the side of the action's maker. It appears where\nthe action is aimed, by the corpse the action is aimed at, or else by its maker",
             "type": "object",
             "properties": {
+                "hit_points": {
+                    "description": "Its Hit Points, when they aren't its stat block's",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/SummonHitPoints"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "hostile": {
                     "description": "It comes against its maker and answers to nobody: of the side its stat block says, with\nan Initiative of its own (the A5E Seeds of Necessity's \"hostile awakened tree\")",
                     "type": "boolean"
+                },
+                "lays": {
+                    "description": "An effect of the spell on the creature, for as long as it is there: the numbers it has\nfrom its caller and from the level of the spell, and what it can do by them",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 },
                 "monster": {
                     "description": "The stat block it comes by. Left out: the familiar its maker has in its pocket",
@@ -1677,6 +1737,26 @@
             },
             "required": [
                 "within_feet"
+            ]
+        },
+        "SummonHitPoints": {
+            "description": "\"HP 5 + 10 per spell level\"",
+            "type": "object",
+            "properties": {
+                "base": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "per_spell_level": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "base",
+                "per_spell_level"
             ]
         },
         "TableRow": {

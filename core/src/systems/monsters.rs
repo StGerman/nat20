@@ -23,6 +23,7 @@ use crate::{
             ResourceAmount, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
             ResourceMergePolicy,
         },
+        riding::TrainedMount,
         saving_throw::{SavingThrowKind, SavingThrowSet},
         skill::SkillSet,
         speed::Speed,
@@ -150,6 +151,13 @@ fn fill_in(
         engine_state
             .world
             .insert_one(entity, StatedExperience(experience))
+            .expect("the monster was just spawned");
+    }
+
+    if definition.trained_mount {
+        engine_state
+            .world
+            .insert_one(entity, TrainedMount)
             .expect("the monster was just spawned");
     }
 
