@@ -185,6 +185,10 @@
                     "type": "null"
                 }
             ]
+        },
+        "trained_mount": {
+            "description": "Whether it is trained to carry a rider and can be steered in a fight (\"Domesticated horses,\nmules, and similar creatures have such training\").",
+            "type": "boolean"
         }
     },
     "required": [

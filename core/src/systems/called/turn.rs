@@ -10,6 +10,7 @@
 //!   its caller if no one would get an Opportunity Attack for it.
 //! - Told to go somewhere, it goes there and waits.
 //! - Told to heel, it comes back to its caller and guards them.
+//! - Told to use its power, it does that first and is on guard after it ([`super::power`]).
 //! - Told nothing, it follows its [`IdleConduct`].
 //!
 //! It moves as far as that needs, with a Dash if its Speed is too short for it. A creature on
@@ -86,6 +87,15 @@ pub fn next_step(engine_state: &mut EngineState, entity: Entity, spared: &[Entit
             Some(against) => help(engine_state, entity, against),
             None => Step::Done,
         },
+        Some(Order::Power { at }) => {
+            match super::power::on_its_turn(engine_state, entity, &called, at) {
+                Some(activity) => Step::Take(activity),
+                None => {
+                    super::orders::forget(&engine_state.world, entity);
+                    guard(engine_state, entity, &called, spared)
+                }
+            }
+        }
         Some(Order::Go { .. }) => come(engine_state, entity).unwrap_or(Step::Done),
         Some(Order::Heel) => match come(engine_state, entity) {
             Some(step) => step,
@@ -127,7 +137,7 @@ pub(crate) fn where_to(engine_state: &EngineState, entity: Entity) -> Option<Act
             entity,
             called.caller.live_entity(&engine_state.world)?,
         )?,
-        Order::Attack { .. } | Order::Help { .. } => return None,
+        Order::Attack { .. } | Order::Help { .. } | Order::Power { .. } => return None,
     };
     walk(engine_state, entity, goal).map(|_| Activity::Move { entity, goal })
 }
@@ -199,6 +209,7 @@ fn guard(engine_state: &EngineState, entity: Entity, called: &Called, spared: &[
         let assailant = called
             .attacked_by
             .iter()
+            .chain(callers_assailants(engine_state, called))
             .filter_map(|by| by.live_entity(&engine_state.world))
             .filter(|by| !spared.contains(by) && is_enemy(engine_state, entity, *by))
             .find(|by| is_in_reach(engine_state, entity, *by));
@@ -211,6 +222,22 @@ fn guard(engine_state: &EngineState, entity: Entity, called: &Called, spared: &[
     }
     let dodge = ActionId::new("nat20_core", "action.dodge");
     on_itself(engine_state, entity, &dodge).map_or(Step::Done, Step::Take)
+}
+
+/// Who attacked the caller, if this is the time to strike at them for it
+fn callers_assailants<'a>(
+    engine_state: &EngineState,
+    called: &'a Called,
+) -> &'a [crate::components::id::EntityIdentifier] {
+    let alone = called
+        .caller
+        .live_entity(&engine_state.world)
+        .is_some_and(|caller| !super::orders::can_speak(engine_state, caller));
+    if alone {
+        &called.caller_attacked_by
+    } else {
+        &[]
+    }
 }
 
 fn fight(

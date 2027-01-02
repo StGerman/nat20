@@ -1,0 +1,20 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Barding, made from Ring Mail (SRD 5.2.1, CC-BY-4.0). Written by core/tests/data/gen_barding.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.barding_ring_mail",
+        "name": "Barding (Ring Mail)",
+        "description": "Ring Mail cut for a mount.",
+        "weight": "80 lb",
+        "value": "120 GP",
+        "rarity": "common"
+    },
+    "armor_type": "heavy",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 0
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ],
+    "barding": true
+}

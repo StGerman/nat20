@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::faction.foes_of_the_living",
+    "name": "Foes of the living",
+    "_comment": "Undead that are \"hostile to all living creatures\", the monsters among them: whoever an Unliving Rune raised, once it obeys nobody. Undead of another faction are their foes too: attitudes know factions, not creature types.",
+    "attitudes": {},
+    "default_cross_attitude": "hostile",
+    "default_intra_attitude": "friendly"
+}

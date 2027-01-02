@@ -7,6 +7,7 @@ use crate::{
             RollMode,
         },
         damage::AttackSource,
+        dice::DiceSet,
         id::{ActionId, EffectId, EntityIdentifier, ResourceId},
         items::equipment::loadout::Loadout,
         modifier::{Modifiable, ModifierKind, ModifierSource},
@@ -194,6 +195,8 @@ pub struct CheckTerms<'a> {
     /// What makes the check a success whatever it rolls (Enthrall: "Any creature you or your
     /// companions are fighting automatically succeeds on this save")
     pub succeeds: Option<ModifierSource>,
+    /// Dice added to the check this once (a saddle's d4 on the save to stay in it)
+    pub adds: Option<(ModifierSource, DiceSet)>,
 }
 
 fn check_no_event_on(
@@ -235,6 +238,9 @@ fn check_no_event_on(
         check
             .advantage_tracker_mut()
             .add(AdvantageType::Disadvantage, source);
+    }
+    if let Some((source, dice)) = terms.adds {
+        check.add_modifier(source, dice);
     }
     if let Some(source) = terms.succeeds {
         check.set_forced_outcome(source, D20CheckOutcome::Success);

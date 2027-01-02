@@ -11,6 +11,9 @@
         "dragons_breath_lightning",
         "dragons_breath_poison",
         "fiendish_vigor",
+        "find_steed_fell_glare",
+        "find_steed_fey_step",
+        "find_steed_healing_touch",
         "flame_blade_strike",
         "flaming_sphere_roll",
         "heat_metal_again",
@@ -21,7 +24,6 @@
     ],
     "held": {
         "Entangle": "wings",
-        "Find Steed": "summons",
         "Fog Cloud": "wings",
         "Grease": "wings",
         "Gust of Wind": "wings",

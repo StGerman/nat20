@@ -30,7 +30,6 @@ use crate::{
             },
             targeting::{EntityFilter, TargetInstance},
         },
-        activity::ActivityState,
         d20::D20CheckDC,
         damage::DamageRoll,
         effects::effect::{EffectEntiyReference, EffectInstanceTemplate, EffectLifetimeTemplate},
@@ -338,8 +337,7 @@ pub fn push(engine_state: &mut EngineState, target: Entity, action: &ActionData)
     if let Some(Displacement::Push { trajectory }) =
         template.instantiate(engine_state, action, target)
     {
-        systems::helpers::get_component_mut::<ActivityState>(&mut engine_state.world, target)
-            .set_displaced(trajectory, false);
+        systems::shove::send_off(engine_state, target, trajectory, false);
     }
 }
 

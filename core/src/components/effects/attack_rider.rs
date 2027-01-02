@@ -86,7 +86,6 @@ use crate::{
             EffectResult, EffectResultKind,
         },
         actions::targeting::TargetInstance,
-        activity::ActivityState,
         d20::D20CheckDC,
         damage::{DamageComponent, DamageModifiable, DamageRoll, DamageType},
         dice::DiceSet,
@@ -817,11 +816,7 @@ impl AttackRiderDefinition {
             if let Some(Displacement::Push { trajectory }) =
                 template.instantiate(engine_state, data, target)
             {
-                systems::helpers::get_component_mut::<ActivityState>(
-                    &mut engine_state.world,
-                    target,
-                )
-                .set_displaced(trajectory, false);
+                systems::shove::send_off(engine_state, target, trajectory, false);
             }
         }
 

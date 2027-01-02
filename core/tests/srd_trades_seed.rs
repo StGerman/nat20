@@ -47,7 +47,6 @@ use strum::IntoEnumIterator;
 const BOXES: &[&str] = &[
     "new-trades",
     "wings",
-    "summons",
     "godmother",
     "climb-and-jump",
     "hide-and-stealth",

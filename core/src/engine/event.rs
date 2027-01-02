@@ -26,6 +26,7 @@ use crate::{
         id::{ActionId, EffectId, EntityIdentifier, ItemId},
         items::attunement::AttunementEnd,
         modifier::ModifierSource,
+        riding::DismountReason,
         spells::concentration::ConcentrationInstance,
         time::TurnBoundary,
     },
@@ -118,6 +119,9 @@ impl Event {
             EventKind::OrderGiven { entity, .. } => Some(entity.id()),
             EventKind::CalledGone { entity, .. } => Some(entity.id()),
             EventKind::CreatureSplit { entity, .. } => Some(entity.id()),
+            EventKind::Mounted { rider, .. } | EventKind::Dismounted { rider, .. } => {
+                Some(rider.id())
+            }
             EventKind::ThingMoved { owner, .. } => Some(owner.id()),
             EventKind::ThingGone { owner, .. } => Some(owner.id()),
             EventKind::ConditionImmune { by, .. } => Some(by.id()),
@@ -256,6 +260,17 @@ pub enum EventKind {
         caller: EntityIdentifier,
         source: ModifierSource,
         reason: CalledEnd,
+    },
+    /// The rider is on the mount's back ([`crate::systems::riding`])
+    Mounted {
+        rider: EntityIdentifier,
+        mount: EntityIdentifier,
+    },
+    /// The rider is off it. The mount can be gone from the world
+    Dismounted {
+        rider: EntityIdentifier,
+        mount: EntityIdentifier,
+        reason: DismountReason,
     },
     /// The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in
     /// the world, and the last of it: nobody has defeated it

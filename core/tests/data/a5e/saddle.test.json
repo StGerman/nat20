@@ -1,0 +1,10 @@
+{
+    "source": "Saddle",
+    "carried": {
+        "Saddle": "item.saddle, 10 GP, 25 lb",
+        "While using a saddle, you gain an expertise die on any check made to remain mounted": "1d4 on the Dexterity save against falling off, while the mount carries the saddle (systems/riding.rs)"
+    },
+    "dropped": {
+        "Saddles for particularly unusual creatures are more expensive and cost 5 times the price of a regular saddle": "a price for the table to ask; the saddle is the same"
+    }
+}

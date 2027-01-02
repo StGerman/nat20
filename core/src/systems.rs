@@ -54,6 +54,7 @@ pub mod movement;
 pub mod phantasm;
 pub mod protection;
 pub mod resources;
+pub mod riding;
 pub mod sanctuary;
 pub mod scripts;
 pub mod shove;

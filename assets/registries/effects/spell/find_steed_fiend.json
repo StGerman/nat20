@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::effect.spell.find_steed_fiend",
+    "kind": "buff",
+    "description": "An otherworldly steed: its Armor Class, its blows and the harm they do come from the spell that called it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Otherworldly Steed: what the block reads from its caster and from the spell's level.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.monster.otherworldly_steed",
+            "amount": 1
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::spell.find_steed_fell_glare",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "on_effect_lifetime": [
+        {
+            "script": "nat20_core::script.effect.spell.find_steed"
+        }
+    ],
+    "on_armor_class": [
+        {
+            "script": "nat20_core::script.effect.spell.find_steed"
+        }
+    ],
+    "on_attack_roll": [
+        {
+            "script": "nat20_core::script.effect.spell.find_steed"
+        }
+    ],
+    "pre_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.spell.find_steed"
+        }
+    ]
+}

@@ -37,7 +37,7 @@ use crate::{
     systems::{
         self,
         actions::{ActionUsabilityCheck, ActionUsabilityError},
-        geometry::{EPSILON, LineOfSightResult, RaycastFilter, ShapeTransform},
+        geometry::{EPSILON, LineOfSightResult, ShapeTransform},
     },
 };
 
@@ -133,19 +133,24 @@ pub fn path(
 }
 
 /// The walk the entity makes when told to go to `goal`: as far as its movement goes in a fight,
-/// ending on a free spot, and not one a condition or an order forbids it.
+/// ending on a free spot, and not one a condition or an order forbids it. A rider goes on the
+/// mount, as far as the mount's movement goes.
 pub fn walk(
     engine_state: &EngineState,
     entity: Entity,
     goal: &Point3<f32>,
 ) -> Result<PathResult, MovementError> {
+    if !systems::riding::can_ride_on(engine_state, entity) {
+        return Err(MovementError::ConditionPrevents);
+    }
+    let mover = systems::riding::mover(&engine_state.world, entity);
     let in_combat = systems::combat::is_in_combat(engine_state, entity);
-    let path = path(engine_state, entity, goal, true, in_combat)?;
+    let path = path(engine_state, mover, goal, true, in_combat)?;
     let path = systems::compelled::cut_path(engine_state, entity, path);
     // A creature can't end its move in another creature's space: a goal
     // where one stands, or a path cut to the movement left, ends on the last
     // free spot along the way (SRD 5.2.1, Moving Around Other Creatures).
-    let path = stop_on_free_spot(engine_state, entity, path, in_combat)?;
+    let path = stop_on_free_spot(engine_state, mover, path, in_combat)?;
     // A Frightened creature can't willingly move closer to the source of
     // fear (SRD 5.2.1, Conditions > Frightened); forced movement never
     // comes through here, and a walk the creature is compelled to isn't willing
@@ -153,6 +158,8 @@ pub fn walk(
         systems::compelled::refuses_path(engine_state, entity, &path.taken_path)
     } else {
         systems::frightened::refuses_path(engine_state, entity, &path.taken_path)
+            || mover != entity
+                && systems::frightened::refuses_path(engine_state, mover, &path.taken_path)
     };
     if refused {
         return Err(MovementError::ConditionPrevents);
@@ -196,7 +203,9 @@ pub fn path_in_range_of_target(
         .position(&engine_state.world)
         .unwrap_or_else(|| panic!("Failed to get position of {target:?}"));
 
-    let shape = systems::geometry::get_shape(&engine_state.world, entity)
+    // A rider goes there on the mount
+    let mover = systems::riding::mover(&engine_state.world, entity);
+    let shape = systems::geometry::get_shape(&engine_state.world, mover)
         .expect("Failed to get shape of entity for path_in_range_of_target");
 
     let distance_to_target = Length::new::<meter>(shape.distance_to_point(&target_point));
@@ -211,8 +220,8 @@ pub fn path_in_range_of_target(
 
     // A creature in range but in another's space still has to move: it can't end
     // its move there (SRD 5.2.1, Moving Around Other Creatures). One inside another
-    // creature has no spot of its own
-    let on_free_spot = systems::engulf::holder(&engine_state.world, entity).is_some()
+    // creature, or on its back, has no spot of its own
+    let on_free_spot = systems::geometry::carrier(&engine_state.world, entity).is_some()
         || systems::geometry::get_foot_position(&engine_state.world, entity)
             .is_none_or(|position| is_free_spot(engine_state, entity, &position));
 
@@ -227,7 +236,7 @@ pub fn path_in_range_of_target(
 
     trace!("Distance to target: {:?}", distance_to_target);
 
-    let path_to_target = path(engine_state, entity, &target_point, true, trim_to_movement)?;
+    let path_to_target = path(engine_state, mover, &target_point, true, trim_to_movement)?;
 
     if let Some(result) = determine_path_sphere_intersections(
         engine_state,
@@ -239,13 +248,13 @@ pub fn path_in_range_of_target(
     ) {
         let path_result = path(
             engine_state,
-            entity,
+            mover,
             &result.intersection_point,
             allow_partial,
             trim_to_movement,
         )?;
         return Ok(PathInRangeOfTargetResult {
-            path_result: stop_on_free_spot(engine_state, entity, path_result, trim_to_movement)?,
+            path_result: stop_on_free_spot(engine_state, mover, path_result, trim_to_movement)?,
             line_of_sight_result: result.line_of_sight_result,
         });
     }
@@ -253,9 +262,9 @@ pub fn path_in_range_of_target(
     if let Some((spot, line_of_sight_result)) =
         free_spot_around_target(engine_state, entity, target, range, &line_of_sight)
     {
-        let path_result = path(engine_state, entity, &spot, allow_partial, trim_to_movement)?;
+        let path_result = path(engine_state, mover, &spot, allow_partial, trim_to_movement)?;
         return Ok(PathInRangeOfTargetResult {
-            path_result: stop_on_free_spot(engine_state, entity, path_result, trim_to_movement)?,
+            path_result: stop_on_free_spot(engine_state, mover, path_result, trim_to_movement)?,
             line_of_sight_result,
         });
     }
@@ -266,7 +275,7 @@ pub fn path_in_range_of_target(
         // (or anyone else) on the last free spot.
         trace!("No intersection found, but allowing partial path.");
         return Ok(PathInRangeOfTargetResult {
-            path_result: stop_on_free_spot(engine_state, entity, path_to_target, trim_to_movement)?,
+            path_result: stop_on_free_spot(engine_state, mover, path_to_target, trim_to_movement)?,
             // TODO: Not sure what to do about line of sight in this case
             line_of_sight_result,
         });
@@ -364,7 +373,7 @@ fn line_of_sight_from_point(
     target: &TargetInstance,
 ) -> Option<LineOfSightResult> {
     // Entity shouldn't block its own line of sight
-    let raycast_filter = RaycastFilter::all_except(&[entity]);
+    let raycast_filter = systems::geometry::see_through(&engine_state.world, entity);
     let target_point = target.position(&engine_state.world)?;
     let ground = systems::geometry::ground_position(&engine_state.geometry, point)?;
     let eye_position =
@@ -451,7 +460,14 @@ fn free_spot_around_target(
 /// share no space with another creature that is not dead. A creature can move
 /// through another creature's space, but it can't end its move there. A swarm
 /// can, and another creature can end its move in a swarm's ([`systems::swarm`]).
+/// A rider ends it where the mount has room.
 pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f32>) -> bool {
+    let entity = systems::riding::mover(&engine_state.world, entity);
+    has_room_at(engine_state, entity, point)
+}
+
+/// Whether the creature itself has room there, whatever it rides
+pub(crate) fn has_room_at(engine_state: &EngineState, entity: Entity, point: &Point3<f32>) -> bool {
     let world = &engine_state.world;
     if systems::swarm::is_swarm(world, entity) {
         return systems::geometry::get_shape_at_point(world, &engine_state.geometry, entity, point)
@@ -512,7 +528,7 @@ fn no_body_in(
         .all(|other| {
             Some(other) == but
                 || systems::swarm::is_swarm(world, other)
-                || systems::engulf::holder(world, other).is_some()
+                || systems::geometry::carrier(world, other).is_some()
                 || matches!(
                     world.get::<&LifeState>(other).as_deref(),
                     Ok(LifeState::Dead)
@@ -850,8 +866,12 @@ pub fn calculate_opportunity_attack(
     new_position: &Point3<f32>,
     attacker: Entity,
 ) -> Option<(Event, Point3<f32>)> {
-    // An entity can't attack itself, and whoever is inside another goes where that one goes
-    if attacker == entity || systems::engulf::holder(&engine_state.world, attacker).is_some() {
+    // An entity can't attack itself, and whoever is inside another, or on its back, goes where
+    // that one goes
+    if attacker == entity
+        || systems::engulf::holder(&engine_state.world, attacker).is_some()
+        || systems::riding::are_together(&engine_state.world, attacker, entity)
+    {
         return None;
     }
 

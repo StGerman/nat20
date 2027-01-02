@@ -10,7 +10,7 @@ use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
         actions::{
-            action::{ActionContext, ActionSpellContext},
+            action::{ActionContext, ActionSpellContext, AttackRollProvider},
             targeting::{TargetingContext, TargetingKind},
         },
         class::{
@@ -21,7 +21,7 @@ use crate::{
         id::{ClassId, EffectId, EntityIdentifier, FeatId, ResourceId, SpellId},
         level::CharacterLevels,
         level_up::LevelUpPrompt,
-        modifier::ModifierSource,
+        modifier::{Modifiable, ModifierSource},
         resource::{
             ResourceAmount, ResourceBudgetKind, ResourceMap, ResourceMergeOperation,
             ResourceMergePolicy,
@@ -582,6 +582,33 @@ pub fn cast_behind(
         .find_map(|instance| Some((instance.applier(world)?, instance.spell.clone()?)))
         // A step of a step would look for itself
         .filter(|(caster, spell)| *caster != entity || spell.source != *source)
+}
+
+/// The level of the spell that laid `effect` on the creature, and the bonus to hit whoever cast it
+/// has with it: "Bonus equals your spell attack modifier". `None` once the caster is gone
+pub fn attack_behind(world: &World, entity: Entity, effect: &EffectId) -> Option<(u8, i32)> {
+    let (caster, spell) = world
+        .get::<&EffectManager>(entity)
+        .ok()?
+        .values()
+        .filter(|instance| instance.effect_id == *effect)
+        .find_map(|instance| Some((instance.applier(world)?, instance.spell.clone()?)))?;
+    let level = spell.level;
+    let cast = ActionContext {
+        spell: Some(spell),
+        ..ActionContext::empty()
+    };
+    let (_, check) = systems::helpers::get_component::<Spellbook>(world, caster)
+        .attack_roll(world, caster, entity, &cast);
+    let proficiency_bonus =
+        systems::helpers::level(world, caster).map_or(0, |level| level.proficiency_bonus());
+    let proficiency = check
+        .proficiency()
+        .map_or(0, |proficiency| proficiency.bonus(proficiency_bonus));
+    Some((
+        level,
+        Modifiable::modifiers(&check).evaluate().total() + i32::from(proficiency),
+    ))
 }
 
 /// The ability of the spell that laid `effect` on the creature, when it knows that spell

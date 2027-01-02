@@ -22,7 +22,7 @@ use crate::{
         engine_state::EngineState,
         event::{Event, EventKind},
     },
-    systems,
+    systems::{self, called::power},
 };
 
 /// Why a caller can't tell a creature that now, or send it away
@@ -36,8 +36,12 @@ pub enum OrderError {
     NotCallersTurn {
         current_entity: Entity,
     },
+    /// Somebody rides it: it goes where they steer it, and does what the rider has it do
+    Ridden,
     /// The creature is farther off than the terms of the call allow
     TooFar,
+    /// It has no power of its own, or has used it
+    NoPower,
     /// It can't attack
     DoesNotAttack,
     /// Whoever the order is about is down, gone, or the wrong creature for it
@@ -58,6 +62,11 @@ pub fn may_give(
 ) -> Result<(), OrderError> {
     let called = may_command(engine_state, caller, entity)?;
     is_within(engine_state, caller, entity, called.terms.order_within_feet)?;
+    if let Order::Power { at } = order {
+        power::may_use(engine_state, entity, &called, at)?;
+    } else if systems::riding::rider_of(&engine_state.world, entity).is_some() {
+        return Err(OrderError::Ridden);
+    }
     if matches!(order, Order::Attack { .. }) && !called.terms.attacks {
         return Err(OrderError::DoesNotAttack);
     }
@@ -67,8 +76,8 @@ pub fn may_give(
     can_afford(engine_state, caller, &called.terms.order_cost)
 }
 
-/// Tells the creature what to do from now on. Out of a fight it goes where it is told at once. A
-/// refusal changes nothing
+/// Tells the creature what to do from now on. Out of a fight it goes where it is told at once, and
+/// uses its power at once, as it does with a rider. A refusal changes nothing
 pub fn give(
     engine_state: &mut EngineState,
     caller: Entity,
@@ -76,6 +85,11 @@ pub fn give(
     order: Order,
 ) -> Result<(), OrderError> {
     may_give(engine_state, caller, entity, &order)?;
+    if let Order::Power { at } = &order
+        && power::is_at_once(engine_state, entity)
+    {
+        return give_at_once(engine_state, caller, entity, *at);
+    }
     let world = &mut engine_state.world;
     let (cost, by) = {
         let mut called = world
@@ -94,6 +108,26 @@ pub fn give(
     if !systems::combat::is_in_combat(engine_state, entity) {
         walk_at_once(engine_state, entity);
     }
+    Ok(())
+}
+
+/// The creature uses its power while its caller speaks, and is about what it was about before
+fn give_at_once(
+    engine_state: &mut EngineState,
+    caller: Entity,
+    entity: Entity,
+    at: Destination,
+) -> Result<(), OrderError> {
+    let called = may_command(engine_state, caller, entity)?;
+    let action = power::may_use(engine_state, entity, &called, &at)?;
+    pay(engine_state, caller, &called.terms.order_cost)?;
+    let event = Event::new(EventKind::OrderGiven {
+        entity: action.actor,
+        caller: called.caller,
+        order: Order::Power { at },
+    });
+    engine_state.process_event(event);
+    power::use_now(engine_state, action);
     Ok(())
 }
 
@@ -128,6 +162,13 @@ pub fn dismiss(
     Ok(())
 }
 
+/// Whatever the creature was told, it is about that no longer
+pub(crate) fn forget(world: &World, entity: Entity) {
+    if let Ok(mut called) = world.get::<&mut Called>(entity) {
+        called.order = None;
+    }
+}
+
 /// Forgets the creature's order if it is over
 pub(crate) fn drop_spent(engine_state: &mut EngineState, entity: Entity) {
     let Some(called) = super::called(&engine_state.world, entity) else {
@@ -140,7 +181,9 @@ pub(crate) fn drop_spent(engine_state: &mut EngineState, entity: Entity) {
         .caller
         .live_entity(&engine_state.world)
         .is_some_and(|caller| can_speak(engine_state, caller));
-    if heeded && is_about_somebody(&engine_state.world, entity, order) {
+    let is_spent =
+        matches!(order, Order::Power { .. }) && !power::is_left(engine_state, entity, &called);
+    if heeded && !is_spent && is_about_somebody(&engine_state.world, entity, order) {
         return;
     }
     if let Ok(mut called) = engine_state.world.get::<&mut Called>(entity) {
@@ -206,8 +249,14 @@ fn is_about_somebody(world: &World, entity: Entity, order: &Order) -> bool {
         Order::Go {
             to: Destination::Creature(to),
         } => to.live_entity(world).is_some_and(|to| to != entity),
+        Order::Power {
+            at: Destination::Creature(at),
+        } => at.live_entity(world).is_some(),
         Order::Go {
             to: Destination::Spot(_),
+        }
+        | Order::Power {
+            at: Destination::Spot(_),
         }
         | Order::Heel => true,
     }

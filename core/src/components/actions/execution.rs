@@ -19,7 +19,6 @@ use crate::{
             reaction::{ReactionBody, ReactionResult},
             targeting::TargetInstance,
         },
-        activity::ActivityState,
         d20::D20CheckDC,
         damage::DamageRollResult,
         effects::effect::EffectInstanceTemplate,
@@ -1186,6 +1185,9 @@ impl StepComponent {
             });
         }
 
+        let regained = hit_points(engine_state).saturating_sub(before);
+        systems::called::power::share_healing(engine_state, target, action, regained);
+
         ActionResultComponent::Healing(HealingResult {
             healing: healing_amount,
             new_life_state,
@@ -1405,14 +1407,8 @@ impl StepComponent {
             }
 
             Displacement::Push { trajectory } | Displacement::Pull { trajectory } => {
-                systems::helpers::get_component_mut::<ActivityState>(
-                    &mut engine_state.world,
-                    target,
-                )
-                .set_displaced(
-                    trajectory.clone(),
-                    matches!(displacement, Displacement::Pull { .. }),
-                );
+                let pulled = matches!(displacement, Displacement::Pull { .. });
+                systems::shove::send_off(engine_state, target, trajectory.clone(), pulled);
 
                 Some(displacement)
             }

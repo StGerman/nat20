@@ -8,7 +8,7 @@
         "As an action, you can place the rune on a humanoid corpse that has died within the last 8 hours": "nat20_core::action.item.lay_unliving_rune_on_corpse: the Action on a dead Humanoid within 5 feet; `destroys_item`",
         "which then animates as a zombie": "nat20_core::monster.zombie, called where the corpse lies, which is marked nat20_core::effect.item.animated_corpse",
         "The zombie obeys your spoken commands and is friendly to you and your companions for 1 round per hit point you spend while placing the rune": "four variants: 1, 5, 10 or 20 Hit Points for as many rounds",
-        "At the end of this duration, the zombie becomes hostile to all living creatures": "`turns_hostile`: it takes the side of its stat block, the monsters', who are friends to each other"
+        "At the end of this duration, the zombie becomes hostile to all living creatures": "`turns_hostile`: it joins nat20_core::faction.foes_of_the_living, whose enemies are everybody else"
     },
     "dropped": {
         "the rune consumes one of your Hit Dice each dawn": "not in core yet: no dawn hook takes a Hit Point Die",

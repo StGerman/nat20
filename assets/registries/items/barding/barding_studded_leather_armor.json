@@ -1,0 +1,17 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Equipment, Mounts and Vehicles: Barding, made from Studded Leather Armor (SRD 5.2.1, CC-BY-4.0). Written by core/tests/data/gen_barding.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.barding_studded_leather_armor",
+        "name": "Barding (Studded Leather Armor)",
+        "description": "Studded Leather Armor cut for a mount.",
+        "weight": "26 lb",
+        "value": "180 GP",
+        "rarity": "common"
+    },
+    "armor_type": "light",
+    "armor_class": 12,
+    "dexterity_bonus": "unlimited",
+    "stealth_disadvantage": false,
+    "effects": [],
+    "barding": true
+}

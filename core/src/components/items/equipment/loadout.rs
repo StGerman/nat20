@@ -41,12 +41,21 @@ use crate::{
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TryEquipError {
-    ItemDoesNotExist { item: ItemId },
-    InvalidSlot { slot: EquipmentSlot, item: ItemId },
+    ItemDoesNotExist {
+        item: ItemId,
+    },
+    InvalidSlot {
+        slot: EquipmentSlot,
+        item: ItemId,
+    },
     SlotOccupied,
     NotProficient,
     WrongWeaponType,
     NoSlotAvailable,
+    /// Armor for a person on an animal, or barding on a person
+    DoesNotFit {
+        item: ItemId,
+    },
 }
 
 /// The score a creature needs in a Heavy weapon's ability to attack with it

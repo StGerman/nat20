@@ -32,7 +32,7 @@ use crate::{
             EffectLifetimeTemplate,
         },
         health::hit_points::HitPoints,
-        id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
+        id::{ActionId, ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
         items::{
             equipment::{
                 slots::EquipmentSlot,
@@ -1076,6 +1076,7 @@ impl UserData for EngineState {
         hand_methods(methods);
         channel_divinity_methods(methods);
         effect_methods(methods);
+        effect_origin_methods(methods);
         smite_methods(methods);
         harm_methods(methods);
         wear_methods(methods);
@@ -1360,6 +1361,19 @@ fn turn_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     });
 
     methods.add_method(
+        "spends_the_action",
+        |_, this, (entity, action_id, context): (ScriptEntity, String, ActionContext)| {
+            let id = parse_id::<ActionId>(&action_id)?;
+            Ok(systems::actions::spends_the_action(
+                this,
+                entity.into(),
+                &id,
+                &context,
+            ))
+        },
+    );
+
+    methods.add_method(
         "use_once_per_turn",
         |_, this, (entity, key): (ScriptEntity, String)| {
             Ok(this.use_once_per_turn(entity.into(), &key))
@@ -1505,6 +1519,40 @@ fn hand_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
 }
 
 /// Effects put on a creature, looked for, lengthened and taken off
+/// Who laid an effect, and with what
+fn effect_origin_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
+    methods.add_method(
+        "has_effect_from",
+        |_, this, (target, effect_id, applier): (ScriptEntity, String, ScriptEntity)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            Ok(systems::effects::has_effect_from(
+                this,
+                target.into(),
+                &id,
+                applier.into(),
+            ))
+        },
+    );
+
+    methods.add_method("caller_of", |_, this, entity: ScriptEntity| {
+        Ok(systems::called::caller(&this.world, entity.into()).map(ScriptEntity::from))
+    });
+
+    methods.add_method(
+        "attack_behind",
+        |_, this, (target, effect_id): (ScriptEntity, String)| {
+            let id = parse_id::<EffectId>(&effect_id)?;
+            let behind = systems::spells::attack_behind(&this.world, target.into(), &id);
+            Ok(mlua::Variadic::from_iter(
+                behind
+                    .map(|(level, bonus)| [i32::from(level), bonus])
+                    .into_iter()
+                    .flatten(),
+            ))
+        },
+    );
+}
+
 fn effect_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     methods.add_method_mut(
         "apply_effect",
@@ -1934,6 +1982,23 @@ impl UserData for EffectLifetime {
     }
 
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method_mut(
+            "set_turns_of",
+            |_, this, (whose, turns): (ScriptEntity, u32)| {
+                if let EffectLifetime::TurnBoundary {
+                    entity,
+                    duration,
+                    remaining,
+                    ..
+                } = this
+                {
+                    *entity = whose.into();
+                    *duration = TimeDuration::from_turns(turns);
+                    *remaining = *duration;
+                }
+                Ok(())
+            },
+        );
         methods.add_method_mut("set_duration", |_, this, value: String| {
             let expression: TimeExpressionDefinition =
                 value.parse().map_err(LuaError::RuntimeError)?;

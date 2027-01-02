@@ -1,0 +1,5 @@
+{
+    "id": "nat20_core::resource.monster.otherworldly_steed",
+    "kind": "flat",
+    "recharge": "long_rest"
+}

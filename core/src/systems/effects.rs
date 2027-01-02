@@ -179,6 +179,8 @@ pub fn add_effect_template(
         systems::alter_self::on_added(engine_state, target, &template.effect_id, &parent_id);
         // Unconscious lays Prone, which stays when it ends
         systems::unconscious::on_added(engine_state, applier, target, &template.effect_id);
+        // Prone shakes a rider, or their mount
+        systems::riding::on_added(engine_state, target, &template.effect_id);
     }
     log_immunity(engine_state, applier, target, &template.effect_id);
 
@@ -1113,6 +1115,24 @@ pub fn has_effect(engine_state: &EngineState, entity: Entity, effect_id: &Effect
     effects
         .iter()
         .any(|(_, effect_instance)| effect_instance.effect_id == *effect_id)
+}
+
+/// Whether the creature has the effect from `applier`, and not only from somebody else
+pub fn has_effect_from(
+    engine_state: &EngineState,
+    entity: Entity,
+    effect_id: &EffectId,
+    applier: Entity,
+) -> bool {
+    engine_state
+        .world
+        .get::<&EffectManager>(entity)
+        .is_ok_and(|effects| {
+            effects.iter().any(|(_, effect)| {
+                effect.effect_id == *effect_id
+                    && effect.applier(&engine_state.world) == Some(applier)
+            })
+        })
 }
 
 pub fn effect_remaining_duration(

@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::components::{
     health::hit_points::HitPoints,
-    id::{EffectId, EntityIdentifier, ItemId, MonsterId},
+    id::{ActionId, EffectId, EntityIdentifier, ItemId, MonsterId},
     modifier::ModifierSource,
     resource::ResourceAmountMap,
     time::TimeDuration,
@@ -34,6 +34,9 @@ pub struct Called {
     pub(crate) on_order: bool,
     /// Who attacked it since the end of its last turn, the first one first
     pub(crate) attacked_by: Vec<EntityIdentifier>,
+    /// Who attacked its caller in that time, when it protects them
+    #[serde(default)]
+    pub(crate) caller_attacked_by: Vec<EntityIdentifier>,
     /// The gear of its stat block, which goes with it
     pub(crate) came_with: Vec<ItemId>,
     /// Why it is over, when it is and the creature is still there
@@ -76,6 +79,20 @@ pub struct Summon {
     /// an Initiative of its own (the A5E Seeds of Necessity's "hostile awakened tree")
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hostile: bool,
+    /// Its Hit Points, when they aren't its stat block's
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hit_points: Option<SummonHitPoints>,
+    /// An effect of the spell on the creature, for as long as it is there: the numbers it has
+    /// from its caller and from the level of the spell, and what it can do by them
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lays: Option<EffectId>,
+}
+
+/// "HP 5 + 10 per spell level"
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SummonHitPoints {
+    pub base: u32,
+    pub per_spell_level: u32,
 }
 
 /// What the spell, feature or item that calls a creature says of it
@@ -104,6 +121,17 @@ pub struct CallTerms {
     /// duration, the zombie becomes hostile to all living creatures")
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub turns_hostile: bool,
+    /// Whether it takes the part of its caller while they are Incapacitated, and strikes at whoever
+    /// attacked them ("acts independently, focusing on protecting you")
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub protects_caller: bool,
+    /// How near its caller it has to be to regain the Hit Points they regain from a spell, in
+    /// feet. `None`: it never does
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares_healing_within_feet: Option<f32>,
+    /// The action it takes when its caller has it use its power
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power: Option<ActionId>,
     /// Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which
     /// another call gives a new form, and sending it away puts it in its pocket
     pub familiar: bool,
@@ -146,6 +174,9 @@ impl Default for CallTerms {
             ends_with_caller: false,
             one_at_a_time: false,
             turns_hostile: false,
+            protects_caller: false,
+            shares_healing_within_feet: None,
+            power: None,
             familiar: false,
             item: None,
         }
@@ -208,6 +239,8 @@ pub enum Order {
     Go { to: Destination },
     /// Come to its caller's side and guard them
     Heel,
+    /// Use the power it has of its own on that creature or that spot, once
+    Power { at: Destination },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -239,6 +272,6 @@ pub enum CalledEnd {
     LetGo,
     /// Its caller's Concentration on it ended
     Concentration,
-    /// Its time was up and it stays, hostile to everybody its stat block is hostile to
+    /// Its time was up and it stays, hostile to everybody
     TurnedHostile,
 }

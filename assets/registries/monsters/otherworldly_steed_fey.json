@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::monster.otherworldly_steed_fey",
+    "name": "Otherworldly Steed",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Otherworldly Steed, the Fey. The block's AC (10 + 1 per spell level) is 10 + Dex 1 and what its effect adds (effect.spell.find_steed_fey); its Hit Points (5 + 10 per spell level) are the summon's, those here a level 2 cast's, with its two Hit Dice. CR None is a CR of 0 worth nothing. Dropped: Proficiency Bonus equals yours (nothing the steed rolls adds it: its attack states the caster's bonus), Fly Speed 60 feet at a spell level of 4+ (no longer than its Speed; Wings).",
+    "size": "large",
+    "creature_type": "fey",
+    "challenge_rating": "0",
+    "experience": 0,
+    "hit_points": {
+        "average": 25,
+        "dice": "2d10"
+    },
+    "trained_mount": true,
+    "speed": "60 feet",
+    "abilities": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 14,
+        "intelligence": 6,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.otherworldly_slam_fey"
+    ],
+    "effects": [],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

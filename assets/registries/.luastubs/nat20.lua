@@ -477,6 +477,13 @@ function EngineState:can_see(viewer, target) end
 ---@return boolean
 function EngineState:is_turn_of(entity) end
 
+--- Whether taking the action this way spends the creature's Action
+---@param entity ScriptEntity
+---@param action_id string
+---@param context ActionContext
+---@return boolean
+function EngineState:spends_the_action(entity, action_id, context) end
+
 --- Mark a once-per-turn feature as used on the current turn; always true outside combat
 ---@param entity ScriptEntity
 ---@param key string  -- e.g. "nat20_core::feat.savage_attacker"
@@ -601,6 +608,26 @@ function EngineState:in_combat(entity) end
 --- @param effect_id string
 --- @return boolean
 function EngineState:has_effect(target, effect_id) end
+
+--- The level of the spell that laid the effect on the target, and its caster's bonus to hit with
+--- that spell; nothing once the caster is gone
+--- @param target ScriptEntity
+--- @param effect_id string
+--- @return integer? level
+--- @return integer? bonus
+function EngineState:attack_behind(target, effect_id) end
+
+--- Whoever called the creature, while it answers to them and they are in the world
+---@param entity ScriptEntity
+---@return ScriptEntity?
+function EngineState:caller_of(entity) end
+
+--- Whether the target has the effect from `applier`, and not only from somebody else
+--- @param target ScriptEntity
+--- @param effect_id string
+--- @param applier ScriptEntity
+--- @return boolean
+function EngineState:has_effect_from(target, effect_id, applier) end
 
 ---@param target ScriptEntity
 ---@param effect_id string
@@ -779,6 +806,10 @@ local TimeDuration = {}
 local EffectLifetime = {}
 ---@param duration string e.g. "5 turns" or "10 minutes"
 function EffectLifetime:set_duration(duration) end
+--- It counts the turns of `entity` from now on, this many of them
+---@param entity ScriptEntity
+---@param turns integer
+function EffectLifetime:set_turns_of(entity, turns) end
 
 ------------------------------------------------------------
 -- Hook function signatures. Annotate script-side functions with

@@ -125,6 +125,8 @@ pub struct Armor {
     pub armor_type: ArmorType,
     pub armor_class: i32,
     pub dexterity_bonus: ArmorDexterityBonus,
+    /// Cut for an animal, and no good to anybody else
+    pub barding: bool,
     pub effects: Vec<EffectId>,
 }
 
@@ -149,6 +151,7 @@ impl Armor {
             armor_type,
             armor_class,
             dexterity_bonus,
+            barding: false,
             effects,
         }
     }

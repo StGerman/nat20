@@ -43,6 +43,10 @@
                 "armor_type": {
                     "$ref": "#/definitions/ArmorType"
                 },
+                "barding": {
+                    "description": "Armor for an animal: only a Beast or a creature trained to be ridden can wear it, and it\nwears no other",
+                    "type": "boolean"
+                },
                 "dexterity_bonus": {
                     "$ref": "#/definitions/ArmorDexterityBonus"
                 },

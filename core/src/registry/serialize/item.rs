@@ -196,6 +196,10 @@ pub struct ArmorDefinition {
     pub armor_type: ArmorType,
     pub armor_class: i32,
     pub dexterity_bonus: ArmorDexterityBonus,
+    /// Armor for an animal: only a Beast or a creature trained to be ridden can wear it, and it
+    /// wears no other
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub barding: bool,
     #[serde(default)]
     pub effects: Vec<EffectId>,
 }
@@ -217,6 +221,7 @@ impl TryFrom<ArmorDefinition> for Armor {
             armor_type: def.armor_type,
             armor_class: def.armor_class,
             dexterity_bonus: def.dexterity_bonus,
+            barding: def.barding,
             effects: def.effects,
         })
     }

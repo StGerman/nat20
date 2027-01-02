@@ -1433,6 +1433,29 @@
                     "format": "float",
                     "default": null
                 },
+                "power": {
+                    "description": "The action it takes when its caller has it use its power",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "protects_caller": {
+                    "description": "Whether it takes the part of its caller while they are Incapacitated, and strikes at whoever\nattacked them (\"acts independently, focusing on protecting you\")",
+                    "type": "boolean"
+                },
+                "shares_healing_within_feet": {
+                    "description": "How near its caller it has to be to regain the Hit Points they regain from a spell, in\nfeet. `None`: it never does",
+                    "type": [
+                        "number",
+                        "null"
+                    ],
+                    "format": "float"
+                },
                 "turns_hostile": {
                     "description": "Whether it stays when its time is up, and turns on everybody (\"At the end of this\nduration, the zombie becomes hostile to all living creatures\")",
                     "type": "boolean"
@@ -2564,6 +2587,16 @@
                     "description": "A creature answers to its caller no longer. Logged once, while it is still in the world",
                     "type": "string",
                     "const": "called_gone"
+                },
+                {
+                    "description": "The rider is on the mount's back ([`crate::systems::riding`])",
+                    "type": "string",
+                    "const": "mounted"
+                },
+                {
+                    "description": "The rider is off it. The mount can be gone from the world",
+                    "type": "string",
+                    "const": "dismounted"
                 },
                 {
                     "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
