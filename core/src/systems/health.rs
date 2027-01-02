@@ -14,7 +14,7 @@ use crate::{
         dice::{DiceSet, DiceSetResult, DieSize},
         effects::{compelled::CompulsionEnd, effect_manager::EffectManager},
         health::{
-            bloodied::{is_bloodied, record_before_damage, was_bloodied_before_damage},
+            bloodied::{is_bloodied, record_before_damage},
             hit_point_dice::{HitPointDice, HitPointDiceError},
             hit_points::HitPoints,
             life_state::{DeathPolicy, DeathSavingThrows, LifeState},
@@ -704,8 +704,7 @@ pub(crate) fn damage_of_blow(
         });
     }
 
-    let was_bloodied = was_bloodied_before_damage(&engine_state.world, target);
-    systems::split::on_damage(engine_state, target, was_bloodied, &mitigation_result);
+    systems::split::on_damage(engine_state, target, &mitigation_result);
 
     // "Whenever you take damage": a blow that dealt none asks for no save
     if damage_taken > 0 || died {

@@ -26,7 +26,10 @@ use uom::si::{f32::Length, length::foot};
 use crate::{
     components::{
         damage::{DamageMitigationResult, DamageType},
-        health::{bloodied::is_bloodied, hit_points::HitPoints},
+        health::{
+            bloodied::{is_bloodied, was_bloodied_before_damage},
+            hit_points::HitPoints,
+        },
         id::{EntityIdentifier, MonsterId, ResourceId},
         items::inventory::Inventory,
         level::{ExperienceAwarded, StatedExperience},
@@ -67,12 +70,12 @@ pub struct Splitting;
 pub(crate) fn on_damage(
     engine_state: &mut EngineState,
     entity: Entity,
-    was_bloodied: bool,
     damage: &DamageMitigationResult,
 ) {
     let Some(split) = definition(&engine_state.world, entity) else {
         return;
     };
+    let was_bloodied = was_bloodied_before_damage(&engine_state.world, entity);
     let cut = damage.components.iter().any(|component| {
         split.on_damage.contains(&component.damage_type) && component.original.total() > 0
     });
