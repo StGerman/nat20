@@ -352,13 +352,15 @@ pub enum CheckActionError {
 /// Spends `entity`'s action on a check it is about to make: what the SRD 5.2.1 calls Influence,
 /// Search and Study, which cost an action and ask for an ability check, and a tool's use in a
 /// fight. In a fight it is the creature's turn and its action that are needed; out of one there
-/// is no turn to count, so nothing is spent. An Incapacitated creature takes no action in
+/// is no turn to count, so nothing is spent. One Incapacitated, dying or dead takes no action in
 /// either. A refusal changes nothing.
 pub fn spend_action_on_check(
     engine_state: &mut EngineState,
     entity: Entity,
 ) -> Result<(), CheckActionError> {
-    if systems::actions::is_incapacitated(engine_state, entity) {
+    if systems::actions::is_incapacitated(engine_state, entity)
+        || !systems::health::is_alive(&engine_state.world, entity)
+    {
         return Err(CheckActionError::NoAction);
     }
     let Some(encounter) = engine_state.encounter_for_entity(entity) else {
