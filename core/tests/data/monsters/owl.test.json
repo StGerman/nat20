@@ -1,0 +1,12 @@
+{
+    "source": "owl",
+    "entries": {
+        "Talons": "nat20_core::item.owl_talons",
+        "Darkvision": "nat20_core::effect.senses.darkvision_120",
+        "Flyby": "nat20_core::effect.monster.flyby",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

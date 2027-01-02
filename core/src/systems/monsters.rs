@@ -33,7 +33,7 @@ use crate::{
     registry::{
         self,
         registry::{ItemsRegistry, MonstersRegistry},
-        serialize::monster::MonsterDefinition,
+        serialize::{monster::MonsterDefinition, quantity::LengthExpressionDefinition},
     },
     systems::{self, inventory::InventoryEquipError},
 };
@@ -95,13 +95,16 @@ pub fn spawn_definition_at(
 ) -> Result<Entity, SpawnMonsterError> {
     let monster_id = &definition.id;
 
-    let speed = definition
-        .speed
-        .evaluate_without_variables()
-        .map_err(|error| SpawnMonsterError::InvalidSpeed {
-            monster: monster_id.clone(),
-            message: format!("{:?}", error),
-        })?;
+    let length = |speed: &LengthExpressionDefinition| {
+        speed
+            .evaluate_without_variables()
+            .map_err(|error| SpawnMonsterError::InvalidSpeed {
+                monster: monster_id.clone(),
+                message: format!("{:?}", error),
+            })
+    };
+    let speed = length(&definition.speed)?;
+    let fly_speed = definition.fly_speed.as_ref().map(length).transpose()?;
 
     let monster = Monster::new(
         Name::new(definition.name.clone()),
@@ -113,7 +116,7 @@ pub fn spawn_definition_at(
         HitPoints::new(definition.hit_points.average),
         definition.size.clone(),
         definition.creature_type.clone(),
-        Speed::new(speed),
+        Speed::new(speed).with_fly_speed(fly_speed),
         (&definition.abilities).into(),
         definition.factions.iter().cloned().collect::<FactionSet>(),
     );
