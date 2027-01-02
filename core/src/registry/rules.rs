@@ -31,8 +31,27 @@ pub struct Rules {
     /// The amount of experience awarded for defeating a creature of a given challenge
     /// rating.
     pub experience_by_challenge_rating: HashMap<ChallengeRating, u32>,
+    /// The XP Budget per Character (SRD 5.2.1, Combat Encounters) at each character level: what
+    /// the foes of a fight of a given difficulty are worth together, for each character in it.
+    pub encounter_budget_per_character: HashMap<u8, EncounterBudget>,
     /// Who receives the experience for defeating a creature, and how it's split
     pub experience_distribution: ExperienceDistribution,
+}
+
+/// One level's row of the XP Budget per Character table
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct EncounterBudget {
+    pub low: u32,
+    pub moderate: u32,
+    pub high: u32,
+}
+
+/// How hard a fight is meant to be (SRD 5.2.1, Combat Encounter Difficulty)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EncounterDifficulty {
+    Low,
+    Moderate,
+    High,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

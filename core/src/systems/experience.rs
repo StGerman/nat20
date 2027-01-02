@@ -22,7 +22,7 @@ use crate::{
     },
     registry::{
         registry::rules,
-        rules::{ExperienceRecipients, ExperienceSplit},
+        rules::{EncounterDifficulty, ExperienceRecipients, ExperienceSplit},
     },
     systems,
 };
@@ -136,6 +136,23 @@ pub fn worth(world: &World, entity: Entity) -> u32 {
         .get::<&ChallengeRating>(entity)
         .map(|cr| cr.experience())
         .unwrap_or(0)
+}
+
+/// The XP the foes of a fight of `difficulty` are worth together for characters of `levels`: each
+/// one's XP Budget per Character, added up, as the SRD 5.2.1 builds a combat encounter. A level
+/// past the table's last counts as the last, and no level as 0.
+pub fn encounter_budget(levels: &[u8], difficulty: EncounterDifficulty) -> u32 {
+    let table = &rules().encounter_budget_per_character;
+    let last = table.keys().copied().max().unwrap_or(0);
+    levels
+        .iter()
+        .filter_map(|level| table.get(&(*level).min(last)))
+        .map(|budget| match difficulty {
+            EncounterDifficulty::Low => budget.low,
+            EncounterDifficulty::Moderate => budget.moderate,
+            EncounterDifficulty::High => budget.high,
+        })
+        .sum()
 }
 
 /// The XP a character has; 0 for a creature without character levels.
