@@ -198,12 +198,19 @@ pub struct DamageReduction {
 
 impl DamageRollResult {
     /// Takes `roll` plus `bonus` off the damage, from the first component on, none
-    /// below 0, each part taken recorded on its component as a negative amount from
-    /// `source` (the Gloves of Missile Snaring: "reduce the damage by 1d10 plus
+    /// below 0 and the whole not below `floor` (Reduce: "1d4 less damage on a hit (this can't
+    /// reduce the damage below 1)"), each part taken recorded on its component as a
+    /// negative amount from `source` (the Gloves of Missile Snaring: "reduce the damage by 1d10 plus
     /// your Dexterity modifier"), and the roll in `reductions`. Returns how much
     /// was taken off
-    pub fn reduce(&mut self, roll: DiceSetResult, bonus: i32, source: ModifierSource) -> i32 {
-        let amount = (roll.total() as i32 + bonus).max(0);
+    pub fn reduce(
+        &mut self,
+        roll: DiceSetResult,
+        bonus: i32,
+        source: ModifierSource,
+        floor: i32,
+    ) -> i32 {
+        let amount = (roll.total() as i32 + bonus).min(self.total - floor).max(0);
         let mut left = amount;
         for component in &mut self.components {
             let part = left.min(component.result.total().max(0));

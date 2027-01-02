@@ -207,6 +207,10 @@ pub struct Effect {
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
 
+    /// The categories up, or down when negative, the creature's size is stepped while the
+    /// effect lasts ([`crate::systems::size`])
+    pub size_step: i32,
+
     /// The Beast stat block whose form the creature takes while the effect lasts
     /// (Wild Shape; [`crate::components::effects::form`])
     pub form: Option<crate::components::id::MonsterId>,
@@ -301,6 +305,7 @@ impl Effect {
             turn_start_aura: None,
             initiative_aura: None,
             size: None,
+            size_step: 0,
             form: None,
             adhesive: None,
             corrosive_form: false,

@@ -341,8 +341,8 @@ fn every_seed_row_is_common_or_uncommon_and_held_names_a_box() {
         );
     }
     assert!(held.iter().all(|held| !held.is_empty()));
-    // The scope's 23 and three kinds of Rarity Varies items its recount left out
-    assert_eq!(held.len(), 24, "{held:?}");
+    // The scope's 23 and three kinds of Rarity Varies items its recount left out, less what landed
+    assert_eq!(held.len(), 23, "{held:?}");
 }
 
 /// Each family's expected members: id, base id and what the magic changes

@@ -1,0 +1,10 @@
+{
+    "source": "Potion of Growth",
+    "carried": {
+        "Potion, Uncommon": "nat20_core::item.potion_of_growth: rarity, used up",
+        "the \"enlarge\" effect of the Enlarge/Reduce spell for 10 minutes (no Concentration required)": "nat20_core::action.item.drink_potion_of_growth: nat20_core::effect.spell.enlarge_reduce.enlarge for 10 minutes on the drinker, a Bonus Action"
+    },
+    "dropped": {
+        "Administering the potion to another creature": "drinking only: the action targets the drinker"
+    }
+}

@@ -563,6 +563,10 @@
                         }
                     ],
                     "default": "inherited"
+                },
+                "unwilling_only": {
+                    "description": "Only an unwilling target takes the condition's saving throw (Enlarge/Reduce: \"If the\ntarget is an unwilling creature, it can make a Constitution saving throw\"). A target\nwhose attitude to the actor is friendly, the actor included, is willing",
+                    "type": "boolean"
                 }
             },
             "required": [

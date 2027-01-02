@@ -53,8 +53,9 @@ function DamageRollResult:add_damage(dice, damage_type, source) end
 ---@param dice string    -- e.g. "1d10"
 ---@param bonus integer  -- e.g. the reactor's Dexterity modifier
 ---@param source string  -- e.g. "nat20_core::effect.item.gloves_of_missile_snaring"
+---@param floor? integer -- what the whole damage is left at the least, 0 when not given
 ---@return integer -- how much was taken off
-function DamageRollResult:reduce(dice, bonus, source) end
+function DamageRollResult:reduce(dice, bonus, source, floor) end
 
 --- Roll the first component's base dice (a weapon's damage dice) again and keep the higher roll
 ---@return boolean -- true if the new roll was kept

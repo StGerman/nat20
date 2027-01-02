@@ -1,9 +1,9 @@
 use hecs::{Entity, World};
 use parry3d::{
     math::Isometry,
-    na::Point3,
+    na::{Isometry3, Point3},
     query::{Ray, RayCast},
-    shape::Ball,
+    shape::{Ball, Shape},
 };
 use tracing::{debug, error, trace};
 use uom::si::{
@@ -455,23 +455,27 @@ pub fn is_free_spot(engine_state: &EngineState, entity: Entity, point: &Point3<f
     ) else {
         return false;
     };
-    // Only creatures take up space: an item on the ground doesn't
-    systems::geometry::entities_in_shape(
-        &engine_state.world,
-        &*shape.shape,
-        &shape.transform,
-        &[EntityFilter::Creatures],
-        None,
-    )
-    .into_iter()
-    .all(|other| {
-        other == entity
-            || systems::swarm::is_swarm(world, other)
-            || matches!(
-                engine_state.world.get::<&LifeState>(other).as_deref(),
-                Ok(LifeState::Dead)
-            )
-    })
+    shares_no_space(world, entity, &*shape.shape, &shape.transform)
+}
+
+/// Whether `entity`, filling `shape`, would share no space with another creature that is not
+/// dead. Only creatures take up space: an item on the ground doesn't
+pub(crate) fn shares_no_space(
+    world: &World,
+    entity: Entity,
+    shape: &dyn Shape,
+    pose: &Isometry3<f32>,
+) -> bool {
+    systems::geometry::entities_in_shape(world, shape, pose, &[EntityFilter::Creatures], None)
+        .into_iter()
+        .all(|other| {
+            other == entity
+                || systems::swarm::is_swarm(world, other)
+                || matches!(
+                    world.get::<&LifeState>(other).as_deref(),
+                    Ok(LifeState::Dead)
+                )
+        })
 }
 
 /// The furthest point along `path` where `entity` could end its move, if any.

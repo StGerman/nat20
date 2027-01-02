@@ -146,6 +146,7 @@
             "nat20_core::spell.dragons_breath",
             "nat20_core::spell.elementalism",
             "nat20_core::spell.enhance_ability",
+            "nat20_core::spell.enlarge_reduce",
             "nat20_core::spell.expeditious_retreat",
             "nat20_core::spell.false_life",
             "nat20_core::spell.feather_fall",

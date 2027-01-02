@@ -42,6 +42,7 @@ fn cast_gated_ray_of_frost(
     let gated = ActionPhaseSpec {
         requires,
         condition: ActionCondition::None,
+        unwilling_only: false,
         payload: base.payload.clone(),
         targets: PhaseTargets::Inherited,
     };
