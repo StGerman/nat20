@@ -720,7 +720,11 @@ impl EngineState {
                     D20CheckDC::SavingThrow { .. }
                     | D20CheckDC::Skill { .. }
                     | D20CheckDC::Ability { .. } => dc.clone(),
-                    D20CheckDC::AttackRoll { target, source, .. } => {
+                    D20CheckDC::AttackRoll {
+                        target,
+                        source,
+                        armor_class: against,
+                    } => {
                         // Recalculate AC in case it changed due to reactions; an
                         // attack on a web is made against the web's
                         let armor_class = result
@@ -733,7 +737,10 @@ impl EngineState {
                                     target.id(),
                                 )
                             })
-                            .unwrap_or_else(|| systems::loadout::armor_class(self, target.id()));
+                            .unwrap_or_else(|| {
+                                systems::loadout::armor_class(self, target.id())
+                                    .with_reactions(against)
+                            });
                         D20CheckDC::AttackRoll {
                             target: target.clone(),
                             source: *source,

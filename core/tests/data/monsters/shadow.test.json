@@ -22,7 +22,7 @@
         "Immunity: Unconscious": "condition_immunities.unconscious"
     },
     "dropped": {
-        "Amorphous": "long-tail",
+        "Amorphous": "walls",
         "Sunlight Weakness": "own-hero",
         "Shadow Stealth": "own-hero",
         "Draining Swipe / A Shadow Rising From a Slain Humanoid": "summons"

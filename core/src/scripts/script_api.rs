@@ -34,13 +34,16 @@ use crate::{
         health::hit_points::HitPoints,
         id::{ClassId, EffectId, EntityIdentifier, ItemId, ResourceId},
         items::{
-            equipment::weapon::{WeaponKind, WeaponProperties},
+            equipment::{
+                slots::EquipmentSlot,
+                weapon::{WeaponKind, WeaponProperties},
+            },
             inventory::ItemInstance,
         },
         level::CharacterLevels,
         modifier::{
-            FlatModifierMap, Modifiable, ModifierKind, ModifierKindResult, ModifierMap,
-            ModifierResult, ModifierSource,
+            FlatModifiable, FlatModifierMap, Modifiable, ModifierKind, ModifierKindResult,
+            ModifierMap, ModifierResult, ModifierSource,
         },
         resource::{
             ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap,
@@ -50,6 +53,7 @@ use crate::{
         scratchpad::{ScratchValue, Scratchpad},
         species::{CreatureSize, CreatureType},
         speed::Speed,
+        spells::spellbook::{GrantedSpellSource, SpellSource},
         time::{TimeDuration, TurnBoundary},
     },
     engine::{
@@ -655,6 +659,20 @@ impl UserData for D20CheckDC {
                 Ok(())
             },
         );
+
+        // The source is an action's: what a reaction adds against this attack alone
+        methods.add_method_mut(
+            "add_armor_class",
+            |_, this, (bonus, source): (i32, String)| {
+                let D20CheckDC::AttackRoll { armor_class, .. } = this else {
+                    return Err(LuaError::RuntimeError(
+                        "add_armor_class: the check is not an attack roll".to_string(),
+                    ));
+                };
+                armor_class.add_modifier(parse_source(&source)?, bonus);
+                Ok(())
+            },
+        );
     }
 }
 
@@ -769,6 +787,18 @@ impl UserData for ActionContext {
             "is_ranged_attack",
             |_, this, ()| Ok(this.is_ranged_attack()),
         );
+        // Whether the action casts a spell from an item: a wand's, a scroll's
+        methods.add_method("casts_from_item", |_, this, ()| {
+            Ok(this.spell.as_ref().is_some_and(|spell| {
+                matches!(
+                    &spell.source,
+                    SpellSource::Granted {
+                        source: GrantedSpellSource::Item(_),
+                        ..
+                    }
+                )
+            }))
+        });
         // The level the spell was cast at: 0 for a cantrip, nil when the action is no spell
         methods.add_method("spell_level", |_, this, ()| {
             Ok(this.spell.as_ref().map(|spell| spell.level))
@@ -1437,6 +1467,14 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         Ok(systems::loadout::loadout(&this.world, entity.into())
             .shield()
             .is_some())
+    });
+
+    methods.add_method("holds_weapon", |_, this, entity: ScriptEntity| {
+        let loadout = systems::loadout::loadout(&this.world, entity.into());
+        Ok(EquipmentSlot::weapon_slots()
+            .iter()
+            .filter_map(|slot| loadout.weapon_in_hand(slot))
+            .any(|weapon| weapon.is_held()))
     });
 
     methods.add_method("holds_club_or_staff", |_, this, entity: ScriptEntity| {

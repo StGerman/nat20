@@ -28,6 +28,7 @@ use nat20_core::{
 
 const BONUS_ACTION: &str = "resource.bonus_action";
 const ACTION: &str = "resource.action";
+const WAND: &str = "item.wand_of_magic_missiles";
 const SNEAK_ATTACK: &str = "effect.rogue.sneak_attack";
 const STEADY_AIM: &str = "action.rogue.steady_aim";
 const AIM: &str = "effect.rogue.steady_aim";
@@ -294,6 +295,25 @@ fn fast_hands_uses_an_object_with_the_bonus_action_then_the_action() {
             .probe("rogue")
             .act("action.item.place_bead_of_tracking")
             .target_entity("ogre")
+            .perform();
+        scenario
+            .probe("rogue")
+            .assert_resource(BONUS_ACTION, Operator::Equal(bonus))
+            .assert_resource(ACTION, Operator::Equal(action));
+    }
+}
+
+/// "take the Magic action to use a magic item that requires that action"
+#[test]
+fn fast_hands_casts_from_a_wand_with_the_bonus_action() {
+    for (level, bonus, action) in [(3, 0, 1), (2, 1, 0)] {
+        let mut scenario = alley(level, true);
+        scenario.probe("rogue").give_item(WAND);
+        scenario
+            .probe("rogue")
+            .act("action.magic_missile")
+            .context_spell_level(1)
+            .target_entities(vec!["ogre"; 3])
             .perform();
         scenario
             .probe("rogue")

@@ -5,7 +5,7 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Jumper": "long-tail",
+        "Jumper": "walls",
         "Climb Speed": "walls"
     }
 }

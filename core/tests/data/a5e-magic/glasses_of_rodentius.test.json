@@ -6,7 +6,7 @@
     "dropped": {
         "While you are wearing the glasses, you can see the paths that rodents have traveled in the last two days": "narrated: the Narrator tells it",
         "When observed under the effects of detect magic, a small spectral rat crawls off of the glasses and squeaks": "narrated: the Narrator tells it",
-        "Unlike normal, the duration of the spell is reduced to 1 minute": "Charm Monster is a level 4 spell core does not have (long tail)",
+        "Unlike normal, the duration of the spell is reduced to 1 minute": "Charm Monster is a level 4 spell core does not have (after v1.0, ITM-15)",
         "you can use an action to snap the glasses in half and cast charm monster (save DC 13) on up to 10 rats you can see within range": "not offered: its only result is Charm Monster"
     }
 }

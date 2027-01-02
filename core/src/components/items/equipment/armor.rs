@@ -78,6 +78,19 @@ impl ArmorClass {
     }
 }
 
+impl ArmorClass {
+    /// Adds what a reaction gave `against` one attack (Parry), which the creature's own Armor
+    /// Class, worked out again once the reactions are over, doesn't have
+    pub fn with_reactions(mut self, against: &ArmorClass) -> Self {
+        for (source, value) in against.value.iter() {
+            if matches!(source, ModifierSource::Action(_)) {
+                self.value.replace_modifier(source.clone(), *value);
+            }
+        }
+        self
+    }
+}
+
 impl FlatModifiable for ArmorClass {
     fn modifiers(&self) -> &FlatModifierMap {
         &self.value

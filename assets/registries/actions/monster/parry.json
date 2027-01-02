@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::action.monster.parry",
+    "description": "Trigger: The creature is hit by a melee attack roll while holding a weapon. Response: The creature adds 2 to its AC against that attack, possibly causing it to miss.",
+    "summary": "Hit by a melee attack with a weapon in hand, turn the blow aside: +2 AC against that attack only, which may make it miss.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Noble, Knight, Bandit Captain and Warrior Veteran, Parry. The 2 is the Proficiency Bonus of all four.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.monster.parry"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.reaction": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.monster.parry",
+        "events": [
+            "d20_check_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 0.5,
+        "perform_time": 0.0
+    }
+}

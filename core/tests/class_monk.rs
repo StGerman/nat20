@@ -342,7 +342,18 @@ fn offered(scenario: &Scenario, action: &str) -> bool {
 /// The goblin, `metres` away, hits a level 3 Monk, and she deflects all of it: its 1d6 gets no
 /// modifier here, and she takes off 1d10 + Dexterity 3 + Monk level 3
 fn deflected_hit(kind: D20CheckKind, action: &str, metres: f32) -> Scenario {
+    deflected_hit_among(kind, action, metres, |_| {})
+}
+
+/// The same with `others` about
+fn deflected_hit_among(
+    kind: D20CheckKind,
+    action: &str,
+    metres: f32,
+    others: impl Fn(&mut Scenario),
+) -> Scenario {
     let mut scenario = fight(3, "goblin");
+    others(&mut scenario);
     let goblin = scenario.entity("goblin");
     for ability in [Ability::Strength, Ability::Dexterity] {
         systems::helpers::get_component_mut::<AbilityScoreMap>(
@@ -401,6 +412,70 @@ fn a_fully_deflected_attack_can_be_sent_back_for_a_focus_point() {
         assert_eq!(roll.components[0].damage_type, damage_type, "{action}");
         // 2d6 + Dexterity 3
         assert!((5..=15).contains(&roll.total), "{}", roll.total);
+    }
+}
+
+/// Who the redirect may be sent at, in the order offered
+fn redirected_at(scenario: &Scenario) -> Vec<&'static str> {
+    let monk = scenario.entity("monk");
+    let prompt = scenario.engine_state.next_prompt_entity(monk).unwrap();
+    let ActionPromptKind::Reactions { options, .. } = &prompt.kind else {
+        panic!("{prompt:?}");
+    };
+    options[&monk]
+        .iter()
+        .filter(|option| option.action_id == ActionId::from(REDIRECT))
+        .map(|option| {
+            ["goblin", "near", "far"]
+                .into_iter()
+                .find(|handle| option.targets == vec![scenario.target(handle)])
+                .expect("a creature of the yard")
+        })
+        .collect()
+}
+
+/// "a creature you can see within 5 feet of yourself if the attack was a melee attack or ...
+/// within 60 feet of yourself ... if the attack was a ranged attack"
+#[test]
+fn a_redirect_goes_at_any_creature_near_enough_for_the_kind_of_attack() {
+    for (kind, action, metres, at) in [
+        (MELEE, "action.melee_attack", 1.5, vec!["goblin", "near"]),
+        (
+            RANGED,
+            "action.ranged_attack",
+            9.0,
+            vec!["goblin", "far", "near"],
+        ),
+    ] {
+        let mut scenario = deflected_hit_among(kind, action, metres, |scenario| {
+            for (handle, position) in [("near", [0.0, 0.0, 1.5]), ("far", [0.0, 0.0, -9.0])] {
+                scenario
+                    .spawn_monster(handle, "monster.ogre")
+                    .faction("faction.goblins")
+                    .position(position, true)
+                    .spawn();
+            }
+        });
+        let mut offered = redirected_at(&scenario);
+        assert_eq!(offered[0], "goblin", "{action}");
+        offered[1..].sort();
+        assert_eq!(offered, at, "{action}");
+
+        let goblin = scenario.probe("goblin").hp();
+        let near = scenario.probe("near").hp();
+        scenario
+            .probe("near")
+            .d20_force_outcome(save(Ability::Dexterity), D20CheckOutcome::Failure);
+        let target = scenario.target("near");
+        scenario
+            .react("monk")
+            .option_filter(move |option| {
+                option.action_id == ActionId::from(REDIRECT) && option.targets[0] == target
+            })
+            .perform();
+        // 2d6 + Dexterity 3
+        assert!((5..=15).contains(&(near - scenario.probe("near").hp())));
+        assert_eq!(scenario.probe("goblin").hp(), goblin);
     }
 }
 

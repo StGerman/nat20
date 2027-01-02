@@ -57,7 +57,7 @@ BOX = [
     "Wereboar", "Wererat", "Weretiger", "Werewolf",
     # Tier 1 in the world's (nat20-table, DAT-15).
     "Druid", "Dryad", "Green Hag", "Lamia", "Priest", "Priest Acolyte",
-    # The long tail's (nat20-table).
+    # The small rules' (nat20-table, tasks/long-tail).
     "Black Pudding", "Gelatinous Cube", "Gray Ooze", "Ochre Jelly", "Phase Spider",
     "Rust Monster",
     # Tested in core before the seed.

@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.monk.deflect_attacks_redirect",
     "description": "If you reduce the damage of an attack to 0, you can expend 1 Focus Point to redirect some of the attack's force at a creature within 5 feet of yourself if the attack was a melee attack, or within 60 feet if it was a ranged attack. That creature must succeed on a Dexterity saving throw or take damage equal to two rolls of your Martial Arts die plus your Dexterity modifier. The damage is the same type dealt by the attack.",
-    "summary": "You took all the force out of a hit: spend 1 Focus Point to send it back at the attacker, who makes a Dexterity save or takes 2d6 + your Dexterity modifier.",
-    "_comment": "The creature is always the attacker, when it stands within the reach the rule gives. It spends no Reaction of its own: Deflect Attacks took it. The type written here is replaced by the attack's (effects/monk/deflect_attacks.lua); the dice are the Martial Arts die of levels 1 to 4.",
+    "summary": "You took all the force out of a hit: spend 1 Focus Point to send it at a creature within reach, who makes a Dexterity save or takes 2d6 + your Dexterity modifier.",
+    "_comment": "One answer for each creature the Monk can see within 5 feet (a melee attack) or 60 (a ranged one), the attacker first. It spends no Reaction of its own: Deflect Attacks took it. The type written here is replaced by the attack's (effects/monk/deflect_attacks.lua); the dice are the Martial Arts die of levels 1 to 4.",
     "kind": {
         "standard": {
             "phases": [
@@ -30,6 +30,12 @@
         },
         "allowed_targets": [
             {
+                "tag": "not_self"
+            },
+            {
+                "tag": "seen_by_actor"
+            },
+            {
                 "life_states": [
                     "dead"
                 ],
@@ -42,7 +48,12 @@
         "events": [
             "action_result"
         ],
-        "targets": "trigger_actor"
+        "targets": {
+            "choose_by_attack": {
+                "melee_feet": 5,
+                "ranged_feet": 60
+            }
+        }
     },
     "resource_cost": {
         "nat20_core::resource.monk.focus_point": 1

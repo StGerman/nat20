@@ -10,7 +10,7 @@
         "you can affix it to your forehead where it remains in place until you use another action to remove it": "core has no slot for it: it works while carried",
         "While you wear the eye, you gain an expertise die on Insight checks you make while speaking telepathically with another creature": "not in core: its checks don't know how two creatures speak",
         "on any creature with whom you have communicated telepathically during the last 24 hours, regardless of your distance from the creature": "not in core: it casts the spell as it is",
-        "you can expend 3 charges to cast clairvoyance centered on the creature's current location": "not offered: Clairvoyance is a level 3 spell core does not have (long tail)",
+        "you can expend 3 charges to cast clairvoyance centered on the creature's current location": "not offered: Clairvoyance is a level 3 spell core does not have (after v1.0, ITM-15)",
         "(patron token)": "A5E's, not kept"
     }
 }

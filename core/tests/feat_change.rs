@@ -473,3 +473,57 @@ fn a_lessons_skills_go_and_the_warlocks_own_stay() {
         .count();
     assert_eq!(skilled, 1);
 }
+
+/// "Whenever you finish a Long Rest, you can replace one of your known forms with another
+/// eligible form."
+#[rstest]
+#[case(1, None)]
+// A Challenge Rating of up to 1/4, then up to 1/2
+#[case(2, Some((4, false)))]
+#[case(4, Some((6, true)))]
+fn a_long_rest_changes_one_form_of_a_druid(
+    #[case] level: u8,
+    #[case] known: Option<(usize, bool)>,
+) {
+    let form = |beast: &str| FeatId::new("nat20_core", format!("feat.wild_shape.{beast}"));
+    let choice = "choice.druid.known_forms";
+    let mut scenario = hero("druid", level);
+    let hero = scenario.entity("hero");
+    let mut session = LevelUpSession::after_a_long_rest(&scenario.engine_state.world, hero)
+        .expect("a Druid's spells change too");
+    let Some((known, half)) = known else {
+        assert!(offered(&session).is_none());
+        return;
+    };
+    let (feats, options) = offered(&session).expect("a change");
+    assert_eq!(feats.len(), known);
+    assert!(options.iter().all(|feat| !feats.contains(feat)));
+    assert_eq!(
+        feats.contains(&form("black_bear")) || options.contains(&form("black_bear")),
+        half
+    );
+
+    let (old, new) = (feats[0].clone(), options[0].clone());
+    session
+        .advance(
+            &mut scenario.engine_state,
+            &change(choice, Some((old.clone(), new.clone()))),
+        )
+        .unwrap();
+    let held = held(&scenario);
+    assert!(held.contains(&new) && !held.contains(&old));
+    assert!(offered(&session).is_none(), "one form a Long Rest");
+}
+
+#[test]
+fn a_long_rest_changes_no_feat_of_another_class() {
+    for class in ["cleric", "wizard"] {
+        let scenario = hero(class, 2);
+        let session = LevelUpSession::after_a_long_rest(
+            &scenario.engine_state.world,
+            scenario.entity("hero"),
+        )
+        .expect("its spells change");
+        assert!(offered(&session).is_none(), "{class}");
+    }
+}

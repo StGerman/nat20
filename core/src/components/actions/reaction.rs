@@ -38,6 +38,11 @@ pub enum ReactionTargets {
     /// One reaction option per entity the action's targeting allows, e.g. the
     /// ally a Goblin Boss redirects an attack to
     Choose,
+    /// The same, the one behind the triggering event first, within a distance by the kind of its
+    /// attack (Deflect Attacks: "a creature you can see within 5 feet of yourself if the attack
+    /// was a melee attack or ... within 60 feet of yourself ... if the attack was a ranged
+    /// attack")
+    ChooseByAttack { melee_feet: u8, ranged_feet: u8 },
 }
 
 #[derive(Clone)]
