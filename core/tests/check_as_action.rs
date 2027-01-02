@@ -94,14 +94,19 @@ fn a_check_waits_for_its_makers_turn() {
 
 #[test]
 fn a_creature_that_cannot_act_makes_no_such_check() {
-    let mut scenario = hero_and_goblin(true);
-    scenario
-        .probe("hero")
-        .apply_effect("effect.condition.incapacitated");
-    assert_eq!(
-        threaten(&mut scenario, "hero").err(),
-        Some(CheckActionError::NoAction)
-    );
+    for condition in ["incapacitated", "paralyzed"] {
+        for fight in [true, false] {
+            let mut scenario = hero_and_goblin(fight);
+            scenario
+                .probe("hero")
+                .apply_effect(format!("effect.condition.{condition}").as_str());
+            assert_eq!(
+                threaten(&mut scenario, "hero").err(),
+                Some(CheckActionError::NoAction),
+                "{condition}, in a fight: {fight}"
+            );
+        }
+    }
 }
 
 #[test]
