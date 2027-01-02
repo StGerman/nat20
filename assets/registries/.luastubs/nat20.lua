@@ -127,6 +127,10 @@ function ActionContext:is_melee_weapon_or_unarmed_attack() end
 ---@return boolean
 function ActionContext:is_ranged_attack() end
 
+--- Whether the action casts a spell from an item: a wand's, a scroll's
+---@return boolean
+function ActionContext:casts_from_item() end
+
 --- The level the spell was cast at: 0 for a cantrip, nil when the action is no spell
 ---@return integer?
 function ActionContext:spell_level() end
@@ -320,6 +324,12 @@ local D20CheckDC = {}
 ---@param engine_state EngineState
 ---@param target ScriptEntity
 function D20CheckDC:set_attack_target(engine_state, target) end
+
+--- What a reaction adds to the target's Armor Class against this attack alone (Parry). Errors
+--- if the check is not an attack roll.
+---@param bonus integer
+---@param source string  -- the reaction, e.g. "nat20_core::action.monster.parry"
+function D20CheckDC:add_armor_class(bonus, source) end
 
 ------------------------------------------------------------
 -- Events
@@ -649,6 +659,11 @@ function EngineState:has_shield(entity) end
 ---@param entity ScriptEntity
 ---@return string|nil
 function EngineState:sacred_weapon_refusal(entity) end
+
+--- Whether the entity holds a weapon that is no part of its body.
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:holds_weapon(entity) end
 
 --- Whether the entity holds a Club or a Quarterstaff, magic ones included (Shillelagh).
 ---@param entity ScriptEntity

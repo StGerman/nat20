@@ -51,6 +51,10 @@ pub struct ClassDefinition {
     /// only for spells it grants, skills, and feats of that kind: they go when it does
     #[serde(default)]
     pub changeable_choices: HashSet<String>,
+    /// The class's choices of feats, by id, of which one feat can be changed for another after
+    /// each Long Rest: the Druid's known forms. The change is one for all of them together
+    #[serde(default)]
+    pub choices_changed_after_a_long_rest: Vec<String>,
 }
 
 impl From<ClassDefinition> for Class {
@@ -91,6 +95,7 @@ impl From<ClassDefinition> for Class {
         .with_spells_by_level(def.spells_by_level)
         .with_tool_proficiencies(def.tool_proficiencies)
         .with_changeable_choices(def.changeable_choices)
+        .with_choices_changed_after_a_long_rest(def.choices_changed_after_a_long_rest)
     }
 }
 

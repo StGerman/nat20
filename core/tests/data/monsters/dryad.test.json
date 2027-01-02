@@ -10,8 +10,8 @@
     },
     "dropped": {
         "Speak with Beasts and Plants": "none",
-        "Tree Stride": "long-tail",
-        "Magic Resistance / Non-spell Magical Effects": "long-tail",
+        "Tree Stride": "none",
+        "Magic Resistance / Non-spell Magical Effects": "none",
         "Spellcasting / Entangle": "wings"
     }
 }

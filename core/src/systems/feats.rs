@@ -117,6 +117,41 @@ pub fn feat_changes_at_a_level(
         .collect()
 }
 
+/// The change of one feat each of the creature's classes allows after a Long Rest, sorted by class
+/// id. Whether the creature did finish one is the caller's to know
+pub fn feat_changes_after_a_long_rest(world: &World, entity: Entity) -> Vec<LevelUpPrompt> {
+    let levels = systems::helpers::get_component::<CharacterLevels>(world, entity);
+    let mut classes: Vec<_> = levels.all_classes().iter().collect();
+    classes.sort_by_key(|(class, _)| *class);
+    classes
+        .into_iter()
+        .filter_map(|(class, progression)| {
+            let class = ClassesRegistry::get(class)?;
+            let choices = &class.choices_changed_after_a_long_rest;
+            let level = progression.level();
+            let label = choices
+                .iter()
+                .find_map(|choice| Some(asked(class, choice, level).first()?.1.label.clone()))?;
+            let mut listed: Vec<FeatId> = Vec::new();
+            for feat in choices.iter().flat_map(|id| offered(class, id, level)) {
+                if !listed.contains(&feat) {
+                    listed.push(feat);
+                }
+            }
+            let held = feats(world, entity);
+            let (feats, mut options): (Vec<_>, Vec<_>) =
+                listed.into_iter().partition(|feat| held.contains(feat));
+            options.retain(|feat| can_acquire_feat(world, entity, feat).is_ok());
+            (!feats.is_empty() && !options.is_empty()).then(|| LevelUpPrompt::ReplaceFeat {
+                choice: choices[0].clone(),
+                label,
+                feats,
+                options,
+            })
+        })
+        .collect()
+}
+
 /// Every time `class` asks `choice` up to `level`, with the level it does
 fn asked<'a>(class: &'a Class, choice: &str, level: u8) -> Vec<(u8, &'a ChoiceSpec)> {
     let mut asked: Vec<(u8, &ChoiceSpec)> = class

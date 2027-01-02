@@ -8,10 +8,10 @@
         "Darkvision": "nat20_core::effect.senses.darkvision_60"
     },
     "dropped": {
-        "Leap": "long-tail",
-        "Spellcasting / Geas": "long-tail",
-        "Spellcasting / Major Image": "long-tail",
-        "Spellcasting / Scrying": "long-tail",
+        "Leap": "walls",
+        "Spellcasting / Geas": "none",
+        "Spellcasting / Major Image": "none",
+        "Spellcasting / Scrying": "none",
         "Spellcasting / Disguised as a Large or Medium Biped": "none"
     }
 }

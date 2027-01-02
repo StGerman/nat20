@@ -13,7 +13,7 @@
         "Immunity: Poisoned": "condition_immunities.poisoned"
     },
     "dropped": {
-        "Shape-Shift": "long-tail",
-        "Magic Resistance / Non-spell Magical Effects": "long-tail"
+        "Shape-Shift": "wings",
+        "Magic Resistance / Non-spell Magical Effects": "none"
     }
 }

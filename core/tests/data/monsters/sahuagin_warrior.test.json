@@ -5,10 +5,10 @@
         "Claw": "nat20_core::item.sahuagin_warrior_claw",
         "Darkvision": "nat20_core::effect.senses.darkvision_120",
         "Resistance: Acid": "nat20_core::effect.monster.acid_resistance",
-        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance"
+        "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
+        "Blood Frenzy": "nat20_core::effect.monster.blood_frenzy"
     },
     "dropped": {
-        "Blood Frenzy": "long-tail",
         "Limited Amphibiousness": "water",
         "Shark Telepathy": "summons",
         "Aquatic Charge": "water",

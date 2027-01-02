@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.blood_frenzy",
+    "kind": "buff",
+    "description": "The creature has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sahuagin Warrior, Blood Frenzy. Temporary Hit Points are not its Hit Points.",
+    "on_attack_roll": [
+        {
+            "script": "nat20_core::script.effect.monster.blood_frenzy"
+        }
+    ]
+}

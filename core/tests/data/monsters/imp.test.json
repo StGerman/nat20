@@ -13,7 +13,7 @@
         "Fly Speed": "fly_speed"
     },
     "dropped": {
-        "Magic Resistance / Non-spell Magical Effects": "long-tail",
+        "Magic Resistance / Non-spell Magical Effects": "none",
         "Shape-Shift / The Spider's Climb Speed": "walls",
         "Fly Speed / Staying off the ground": "wings"
     }

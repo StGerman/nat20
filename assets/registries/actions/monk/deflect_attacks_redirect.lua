@@ -2,11 +2,9 @@
 -- 1 Focus Point to redirect some of the attack's force ... choose a creature you can see
 -- within 5 feet of yourself if the attack was a melee attack or a creature you can see within
 -- 60 feet of yourself that isn't behind Total Cover if the attack was a ranged attack."
--- The creature is the attacker.
+-- How far it may stand is the JSON's `choose_by_attack`.
 
 local DEFLECT = "nat20_core::action.monk.deflect_attacks"
-local MELEE_FT = 5
-local RANGED_FT = 60
 
 --- Whether Deflect Attacks took this hit's damage down to 0
 ---@param result ActionResult
@@ -31,13 +29,7 @@ local function reaction_trigger(engine_state, reactor, event)
     if result == nil or attacker == nil or result.target ~= reactor or attacker == reactor then
         return false
     end
-    local attack = engine_state:event_action(event)
-    if attack == nil or not deflected_to_zero(result) then
-        return false
-    end
-    local reach = attack.action_context:is_melee_attack() and MELEE_FT or RANGED_FT
-    local distance = engine_state:distance_ft(reactor, attacker)
-    return distance ~= nil and distance <= reach and engine_state:can_see(reactor, attacker)
+    return deflected_to_zero(result)
 end
 
 return {

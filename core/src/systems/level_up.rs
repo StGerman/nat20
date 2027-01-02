@@ -154,10 +154,14 @@ impl LevelUpSession {
         }
     }
 
-    /// The change of prepared spells a creature may make once it has finished a Long Rest, asked
-    /// and answered as a level's swaps are; `None` when its classes give it none to make
+    /// The change of prepared spells, and of a Druid's known form, a creature may make once it has
+    /// finished a Long Rest, asked and answered as a level's swaps are; `None` when its classes
+    /// give it none to make
     pub fn after_a_long_rest(world: &World, character: Entity) -> Option<Self> {
-        let pending_prompts = systems::spells::swaps_of_a_long_rest(world, character);
+        let mut pending_prompts = systems::spells::swaps_of_a_long_rest(world, character);
+        pending_prompts.extend(systems::feats::feat_changes_after_a_long_rest(
+            world, character,
+        ));
         (!pending_prompts.is_empty()).then(|| LevelUpSession {
             character,
             pending_prompts,
