@@ -462,6 +462,12 @@ fn items_usable(
         return Err(ActionUsabilityError::NotEnoughCharges { item, left: 0 });
     }
 
+    if !systems::made_items::can_bring(&engine_state.world, action) {
+        return Err(ActionUsabilityError::UsabilityFunctionError(
+            "no more of it can be made while what was made before is left".to_string(),
+        ));
+    }
+
     if let Some((item, spell)) = systems::item_spells::cast_once_a_day(action_context)
         && engine_state
             .item_charges
@@ -896,9 +902,10 @@ pub(crate) fn begin_action(engine_state: &mut EngineState, action_data: &ActionD
     systems::metamagic::begin_cast(engine_state, action_data);
 
     // What moves a thing does the rest only if the thing gets there
-    if !systems::things::get_there(engine_state, action_data) {
+    let Some(action_data) = systems::things::get_there(engine_state, action_data) else {
         return;
-    }
+    };
+    let action_data = action_data.as_ref();
 
     let phases = action.perform(engine_state, action_data);
 

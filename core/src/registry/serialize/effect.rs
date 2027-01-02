@@ -421,6 +421,17 @@ pub struct EffectDefinition {
     /// "on_damage": ["lightning", "slashing"]}`. See [`crate::systems::split`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split: Option<crate::systems::split::SplitDefinition>,
+    /// Things the effect puts into its creature's pack, which are gone, wherever they
+    /// are, when it ends (Goodberry: "Uneaten berries disappear when the spell
+    /// ends"): `{"one_of": ["item.goodberry_1", "item.goodberry_2"], "count": 10}`.
+    /// One effect makes one of the kinds. See [`crate::systems::made_items`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub brings: Option<crate::systems::made_items::BringsDefinition>,
+    /// When true the creature has eaten all it needs that day (Goodberry: "the berry
+    /// provides enough nourishment to sustain a creature for one day"); the effect
+    /// ends with the day. See [`crate::systems::exhaustion`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nourishes: bool,
     /// Conditions the creature is immune to while the effect lasts, by word as a
     /// stat block lists them (Petrified: "You have Immunity to the Poisoned
     /// condition"): `["poisoned"]`. A condition it already has stays
@@ -491,6 +502,8 @@ impl From<EffectDefinition> for Effect {
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
         effect.split = definition.split.clone();
+        effect.brings = definition.brings.clone();
+        effect.nourishes = definition.nourishes;
         effect.turn_start_aura = definition.turn_start_aura;
         effect.initiative_aura = definition.initiative_aura;
         effect.attack_rider = definition.attack_rider;
