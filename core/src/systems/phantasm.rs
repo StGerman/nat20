@@ -23,7 +23,9 @@ use uom::si::{
 
 use crate::{
     components::{
-        actions::action_builder::ActionBuilder,
+        actions::{
+            action::ActionContext, action_builder::ActionBuilder, targeting::TargetInstance,
+        },
         activity::Activity,
         d20::D20CheckDC,
         damage::{DamageResistances, DamageType, MitigationOperation},
@@ -32,11 +34,12 @@ use crate::{
             effect::{EffectInstance, EffectLifetime},
             effect_manager::EffectManager,
         },
-        id::{ActionId, EffectId},
-        modifier::ModifierSource,
+        id::{ActionId, EffectId, EntityIdentifier},
+        modifier::{ModifierKind, ModifierSource},
+        resource::ResourceAmountMap,
         skill::Skill,
     },
-    engine::engine_state::EngineState,
+    engine::{action_prompt::ActionData, engine_state::EngineState},
     systems,
 };
 
@@ -99,24 +102,51 @@ pub(crate) fn on_turn_start(engine_state: &mut EngineState, caster: Entity) {
         .iter()
         .map(|(entity, _)| entity)
         .collect();
-    let hurt: Vec<Entity> = minds
+    let hurt: Vec<(Entity, ActionData)> = minds
         .into_iter()
-        .filter(|target| {
-            in_reach(world, *target)
+        .filter_map(|target| {
+            let reaching = in_reach(world, target);
+            let phantasm = reaching
                 .iter()
-                .any(|instance| instance.applier(world) == Some(caster) && goes_on(instance))
+                .find(|instance| instance.applier(world) == Some(caster) && goes_on(instance))?;
+            Some((target, cast(world, caster, target, phantasm)?))
         })
         .collect();
-    for target in hurt {
-        systems::health::take_rolled_damage(
+    for (target, cast) in hurt {
+        systems::health::take_damage_dealt_by(
             engine_state,
             target,
-            &DiceSet::new(2, DieSize::D8),
-            0,
+            ModifierKind::Dice(DiceSet::new(2, DieSize::D8)),
             DamageType::Psychic,
             &source,
+            Some(&cast),
         );
     }
+}
+
+/// The casting a phantasm comes from, whose damage its own is
+fn cast(
+    world: &World,
+    caster: Entity,
+    target: Entity,
+    phantasm: &EffectInstance,
+) -> Option<ActionData> {
+    let ModifierSource::Action(action_id) = &phantasm.source else {
+        return None;
+    };
+    let context = ActionContext {
+        spell: phantasm.spell.clone(),
+        ..ActionContext::empty()
+    };
+    Some(ActionData::new(
+        EntityIdentifier::from_world(world, caster),
+        action_id.clone(),
+        context,
+        ResourceAmountMap::new(),
+        vec![TargetInstance::entity(EntityIdentifier::from_world(
+            world, target,
+        ))],
+    ))
 }
 
 /// The check that sees through the phantasm in `entity`'s mind: "an Intelligence (Investigation)

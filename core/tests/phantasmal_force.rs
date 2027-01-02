@@ -31,6 +31,18 @@ fn metres(feet: f32) -> f32 {
     Length::new::<foot>(feet).get::<meter>()
 }
 
+/// The creature casts the spell as one its species gave it
+fn know(scenario: &mut Scenario, handle: &str, spell: &str, level: u8) {
+    let entity = scenario.entity(handle);
+    let species = "nat20_core::species.human".parse::<SpeciesId>().unwrap();
+    let source = SpellSource::Granted {
+        source: GrantedSpellSource::Species(species),
+        level,
+    };
+    let spell = SpellId::from(spell);
+    systems::spells::add_spell(&mut scenario.engine_state, entity, &spell, &source).unwrap();
+}
+
 /// A wizard who knows the spell, and a foe 30 feet away, in a fight: a fighter that acts when
 /// told to, or an ogre that plays itself
 fn fight(foe: &str) -> Scenario {
@@ -55,19 +67,7 @@ fn fight(foe: &str) -> Scenario {
             .time_mode(TimeMode::TurnBased { encounter_id: None })
             .spawn();
     }
-    let caster = scenario.entity("caster");
-    systems::spells::add_spell(
-        &mut scenario.engine_state,
-        caster,
-        &SpellId::from("spell.phantasmal_force"),
-        &SpellSource::Granted {
-            source: GrantedSpellSource::Species(
-                "nat20_core::species.human".parse::<SpeciesId>().unwrap(),
-            ),
-            level: 2,
-        },
-    )
-    .unwrap();
+    know(&mut scenario, "caster", "spell.phantasmal_force", 2);
     scenario
         .encounter()
         .initiative_order(vec!["caster", "foe"])
@@ -142,6 +142,25 @@ fn it_stays_where_it_was_made_and_reaches_5_feet_from_its_cube() {
     // It comes back into it
     scenario.probe("foe").teleport([metres(30.0), 0.0, 0.0]);
     assert!(lost_in_a_round(&mut scenario) >= 2);
+}
+
+#[test]
+fn its_later_damage_is_the_casters_to_answer() {
+    let mut scenario = fight(FIGHTER);
+    know(&mut scenario, "foe", "spell.hellish_rebuke", 1);
+    cast(&mut scenario, D20CheckOutcome::Failure);
+    scenario.react("foe").option_none().perform();
+    scenario.probe("caster").end_turn();
+    scenario.probe("foe").end_turn();
+    let unhurt = scenario.probe("caster").hp();
+    scenario
+        .react("foe")
+        .option_id("action.hellish_rebuke")
+        .perform();
+    assert!(scenario.probe("caster").hp() < unhurt);
+    scenario
+        .probe("foe")
+        .assert_resource("resource.reaction", Operator::Equal(0));
 }
 
 #[test]
