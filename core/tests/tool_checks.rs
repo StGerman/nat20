@@ -238,6 +238,7 @@ fn the_check_is_logged_as_a_skill_check() {
         &item("thieves_tools"),
         &skill_dc(Skill::SleightOfHand),
         None,
+        Some(ModifierSource::Custom("the lock is rusted".to_string())),
     )
     .unwrap();
 
@@ -246,4 +247,9 @@ fn the_check_is_logged_as_a_skill_check() {
     };
     assert_eq!(dc, &skill_dc(Skill::SleightOfHand));
     assert_eq!(result.total_modifier(), 2 + 2);
+    assert_eq!(
+        roll_mode(result),
+        RollMode::Advantage,
+        "what the caller gave"
+    );
 }
