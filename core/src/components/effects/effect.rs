@@ -223,6 +223,8 @@ pub struct Effect {
     /// down ([`crate::systems::wear`])
     pub corrosive_form: bool,
 
+    /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
+    pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
     pub brings: Option<crate::systems::made_items::BringsDefinition>,
 
@@ -317,6 +319,7 @@ impl Effect {
             form: None,
             adhesive: None,
             corrosive_form: false,
+            split: None,
             brings: None,
             nourishes: false,
             compelled: None,
@@ -392,6 +395,10 @@ pub struct EffectInstance {
     /// metal of Heat Metal); see [`crate::systems::enchanted_items`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<ItemId>,
+    /// Where a thing the effect makes stands, for a thing that stays where it was made; see
+    /// [`crate::systems::phantasm`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<parry3d::na::Point3<f32>>,
     /// The course the creature was told to follow (Suggestion);
     /// see [`crate::systems::compelled::set_words`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -436,6 +443,7 @@ impl EffectInstance {
             swallower_turn_ends: 0,
             spell: None,
             item: None,
+            place: None,
             words: None,
             ward: None,
             compulsion_end: None,

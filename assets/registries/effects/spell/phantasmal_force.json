@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.spell.phantasmal_force",
+    "kind": "debuff",
+    "description": "Something stands where you were when the spell caught you, and only you perceive it. To you it is real. If it is a danger, it deals you 2d8 Psychic damage on each of the caster's turns while you are in it or within 5 feet of it. You can take the Study action to see through it with an Intelligence (Investigation) check.",
+    "stacking_policy": "replace",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phantasmal Force. Its place and the damage of the later turns are core's systems/phantasm.rs.",
+    "actions": [
+        {
+            "id": "nat20_core::action.study_phantasm"
+        }
+    ]
+}

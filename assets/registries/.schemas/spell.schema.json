@@ -203,6 +203,18 @@
                     "required": [
                         "break_vines"
                     ]
+                },
+                {
+                    "description": "The actor's check with this skill to see through the phantasm of Phantasmal Force in\nthe target's mind, against the spell save DC it was made with",
+                    "type": "object",
+                    "properties": {
+                        "study_phantasm": {
+                            "$ref": "#/definitions/Skill"
+                        }
+                    },
+                    "required": [
+                        "study_phantasm"
+                    ]
                 }
             ]
         },
@@ -1688,6 +1700,11 @@
                     "description": "A creature answers to its caller no longer. Logged once, while it is still in the world",
                     "type": "string",
                     "const": "called_gone"
+                },
+                {
+                    "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
+                    "type": "string",
+                    "const": "creature_split"
                 },
                 {
                     "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",

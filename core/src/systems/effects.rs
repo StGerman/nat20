@@ -114,6 +114,8 @@ pub fn add_effect_template(
                     .or_else(|| {
                         systems::made_items::kind_for(&engine_state.world, &instance.effect_id)
                     });
+            instance.place =
+                systems::phantasm::place(&engine_state.world, target, &instance.effect_id);
             instance.ward =
                 systems::sanctuary::ward(engine_state, applier, &instance.effect_id, context);
             applier_effects.effect_lifetime(

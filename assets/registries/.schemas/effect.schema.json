@@ -499,6 +499,17 @@
             "type": "integer",
             "format": "int32"
         },
+        "split": {
+            "description": "The creature splits in two, as its Reaction, when it becomes Bloodied or is\ndealt damage of one of these types, while it is Large or Medium and has 10 or\nmore Hit Points (the Ochre Jelly's Split): `{\"into\": \"monster.ochre_jelly\",\n\"on_damage\": [\"lightning\", \"slashing\"]}`. See [`crate::systems::split`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SplitDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "stacking_policy": {
             "allOf": [
                 {
@@ -2168,6 +2179,11 @@
                     "const": "called_gone"
                 },
                 {
+                    "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
+                    "type": "string",
+                    "const": "creature_split"
+                },
+                {
                     "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
                     "type": "string",
                     "const": "thing_moved"
@@ -2873,6 +2889,32 @@
             "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
+        },
+        "SplitDefinition": {
+            "description": "How a creature splits, as an effect on it says",
+            "type": "object",
+            "properties": {
+                "into": {
+                    "description": "The stat block of the two pieces",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/MonsterId"
+                        }
+                    ]
+                },
+                "on_damage": {
+                    "description": "The damage that splits it, besides its becoming Bloodied",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "into",
+                "on_damage"
+            ]
         },
         "SubsequentFailureDefinition": {
             "description": "What a failed save does to a target that already has a rider's effect.",

@@ -6,7 +6,9 @@ use tracing::debug;
 use crate::{
     components::{
         ability::{Ability, AbilityScoreMap},
-        actions::action::{ActionConditionResolution, ActionResultComponent, DamageResult},
+        actions::action::{
+            ActionConditionResolution, ActionResult, ActionResultComponent, DamageResult,
+        },
         d20::D20CheckDC,
         damage::{
             DamageMitigationResult, DamageResistances, DamageRoll, DamageRollResult, DamageType,
@@ -14,6 +16,7 @@ use crate::{
         dice::{DiceSet, DiceSetResult, DieSize},
         effects::{compelled::CompulsionEnd, effect_manager::EffectManager},
         health::{
+            bloodied::{is_bloodied, record_before_damage},
             hit_point_dice::{HitPointDice, HitPointDiceError},
             hit_points::HitPoints,
             life_state::{DeathPolicy, DeathSavingThrows, LifeState},
@@ -108,6 +111,19 @@ pub fn take_damage_of(
     damage_type: DamageType,
     source: &ModifierSource,
 ) {
+    take_damage_dealt_by(engine_state, target, kind, damage_type, source, None);
+}
+
+/// As [`take_damage_of`], dealt by what its `dealer` did, if someone did it: a spell that hurts
+/// again on a later turn is still its caster's damage (Phantasmal Force), to whoever answers it
+pub fn take_damage_dealt_by(
+    engine_state: &mut EngineState,
+    target: Entity,
+    kind: ModifierKind,
+    damage_type: DamageType,
+    source: &ModifierSource,
+    dealer: Option<&ActionData>,
+) {
     if engine_state
         .world
         .get::<&LifeState>(target)
@@ -117,20 +133,37 @@ pub fn take_damage_of(
     }
     let mut damage_roll =
         DamageRoll::new(ModifierMap::from(source.clone(), kind), damage_type).roll(false);
-    // Logged as an action's damage roll is, before the damage it deals, with the
-    // creature that takes it as its actor: no one else rolls it
+    // Logged as an action's damage roll is, before the damage it deals. Damage that is no one's
+    // is rolled by the creature that takes it
+    let victim = EntityIdentifier::from_world(&engine_state.world, target);
     engine_state.process_event(Event::new(EventKind::DamageRollResolved {
-        actor: EntityIdentifier::from_world(&engine_state.world, target),
+        actor: dealer.map_or(victim, |dealer| dealer.actor),
         result: damage_roll.clone(),
     }));
-    let (damage_taken, new_life_state) = damage(engine_state, target, &mut damage_roll, None, None);
-    announce_damage(
-        engine_state,
-        target,
-        damage_roll,
-        damage_taken,
-        new_life_state,
-    );
+    let (damage_taken, new_life_state) =
+        damage(engine_state, target, &mut damage_roll, dealer, None);
+    let Some(dealer) = dealer else {
+        return announce_damage(
+            engine_state,
+            target,
+            damage_roll,
+            damage_taken,
+            new_life_state,
+        );
+    };
+    engine_state.process_event(Event::new(EventKind::ActionResult {
+        result: ActionResult {
+            target: victim,
+            components: vec![ActionResultComponent::Damage(DamageResult {
+                resolution: ActionConditionResolution::Unconditional,
+                damage_roll: Some(damage_roll),
+                damage_taken,
+                new_life_state,
+            })],
+        },
+        actor: Some(dealer.actor),
+        action: Some(dealer.action_id.clone()),
+    }));
 }
 
 /// Reports damage no action dealt (an effect's own) as an action result event.
@@ -213,6 +246,7 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
     {
         return;
     }
+    let was_bloodied = is_bloodied(&engine_state.world, target);
     let Ok((before, current)) = engine_state
         .world
         .query_one_mut::<&mut HitPoints>(target)
@@ -230,6 +264,7 @@ fn lose(engine_state: &mut EngineState, target: Entity, amount: u32, roll: Optio
         current,
         roll,
     }));
+    systems::split::on_loss(engine_state, target, was_bloodied);
     if before > 0 && current == 0 {
         if systems::compelled::rise(engine_state, target) {
             return;
@@ -581,7 +616,7 @@ pub(crate) fn damage_of_blow(
 ) -> (Option<DamageMitigationResult>, Option<LifeState>) {
     // What Rampage asks of the damage it follows: "a creature that is already
     // Bloodied"
-    crate::components::health::bloodied::record_before_damage(&mut engine_state.world, target);
+    record_before_damage(&mut engine_state.world, target);
 
     let resistances =
         if let Ok(resistances) = engine_state.world.get::<&mut DamageResistances>(target) {
@@ -700,6 +735,8 @@ pub(crate) fn damage_of_blow(
             instance.effect_id == *effect_id && instance.parent.is_none()
         });
     }
+
+    systems::split::on_damage(engine_state, target, &mitigation_result);
 
     // "Whenever you take damage": a blow that dealt none asks for no save
     if damage_taken > 0 || died {

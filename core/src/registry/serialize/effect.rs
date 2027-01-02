@@ -415,6 +415,12 @@ pub struct EffectDefinition {
     /// is destroyed if the penalty reaches −5"). See [`crate::systems::wear`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub corrosive_form: bool,
+    /// The creature splits in two, as its Reaction, when it becomes Bloodied or is
+    /// dealt damage of one of these types, while it is Large or Medium and has 10 or
+    /// more Hit Points (the Ochre Jelly's Split): `{"into": "monster.ochre_jelly",
+    /// "on_damage": ["lightning", "slashing"]}`. See [`crate::systems::split`]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub split: Option<crate::systems::split::SplitDefinition>,
     /// Things the effect puts into its creature's pack, which are gone, wherever they
     /// are, when it ends (Goodberry: "Uneaten berries disappear when the spell
     /// ends"): `{"one_of": ["item.goodberry_1", "item.goodberry_2"], "count": 10}`.
@@ -495,6 +501,7 @@ impl From<EffectDefinition> for Effect {
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
+        effect.split = definition.split.clone();
         effect.brings = definition.brings.clone();
         effect.nourishes = definition.nourishes;
         effect.turn_start_aura = definition.turn_start_aura;

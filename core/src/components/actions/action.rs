@@ -604,6 +604,10 @@ pub enum ActionCondition {
     /// target, against the spell save DC they were laid with (Ensnaring Strike;
     /// [`systems::smites::vines_dc`])
     BreakVines(Skill),
+    /// A check with this skill, made by the actor, to see through the phantasm in the target's
+    /// mind, against the spell save DC it was made with (Phantasmal Force;
+    /// [`systems::phantasm::study_dc`])
+    StudyPhantasm(Skill),
 }
 
 impl Debug for ActionCondition {
@@ -615,6 +619,7 @@ impl Debug for ActionCondition {
             ActionCondition::SkillCheck(dc) => write!(f, "SkillCheck({:?})", dc),
             ActionCondition::EscapeCheck(skill) => write!(f, "EscapeCheck({:?})", skill),
             ActionCondition::BreakVines(skill) => write!(f, "BreakVines({:?})", skill),
+            ActionCondition::StudyPhantasm(skill) => write!(f, "StudyPhantasm({:?})", skill),
         }
     }
 }

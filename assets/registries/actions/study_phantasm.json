@@ -1,0 +1,33 @@
+{
+    "id": "nat20_core::action.study_phantasm",
+    "description": "You take the Study action to examine the phantasm with an Intelligence (Investigation) check against the spell save DC of the one who made it. On a success you realize that it is an illusion, and the spell ends.",
+    "summary": "Look hard at what stands there: an Intelligence (Investigation) check, and on a success it is gone.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phantasmal Force. Granted by effect.spell.phantasmal_force to the one creature that perceives the phantasm.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "study_phantasm": "investigation"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "end_condition": "nat20_core::effect.spell.phantasmal_force"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": "self",
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

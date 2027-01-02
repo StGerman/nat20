@@ -244,13 +244,38 @@ pub fn sway(
 
 /// Brings a creature nobody called into the world, and into the fight of the one it comes beside
 pub fn enter(engine_state: &mut EngineState, entrant: &Entrant) -> Result<Entity, CallError> {
+    let entity = spawn_entrant(engine_state, entrant)?;
+    let wanted = systems::geometry::get_foot_position(&engine_state.world, entrant.beside);
+    place_by(engine_state, entity, entrant.beside, wanted, entrant.within)?;
+    bring_in(engine_state, entity, entrant);
+    Ok(entity)
+}
+
+/// [`enter`], on the very spot of the creature it comes beside, which is about to leave it
+pub(crate) fn enter_in_place(
+    engine_state: &mut EngineState,
+    entrant: &Entrant,
+) -> Result<Entity, CallError> {
+    let pose = systems::geometry::get_foot_position(&engine_state.world, entrant.beside)
+        .map(|spot| Pose::translation(spot.x, spot.y, spot.z))
+        .ok_or(CallError::NoSpace)?;
+    let entity = spawn_entrant(engine_state, entrant)?;
+    place_creature(engine_state, entity, &pose);
+    bring_in(engine_state, entity, entrant);
+    Ok(entity)
+}
+
+fn spawn_entrant(engine_state: &mut EngineState, entrant: &Entrant) -> Result<Entity, CallError> {
     let entity =
         systems::monsters::spawn(engine_state, &entrant.monster).map_err(CallError::Spawn)?;
     if let Some(size) = &entrant.size {
         systems::helpers::set_component(&mut engine_state.world, entity, size.clone());
     }
-    let wanted = systems::geometry::get_foot_position(&engine_state.world, entrant.beside);
-    place_by(engine_state, entity, entrant.beside, wanted, entrant.within)?;
+    Ok(entity)
+}
+
+/// Gives a creature that has its place what the entrant says of it, and joins it to the fight
+fn bring_in(engine_state: &mut EngineState, entity: Entity, entrant: &Entrant) {
     if let Some(hit_points) = entrant.hit_points {
         systems::helpers::set_component(
             &mut engine_state.world,
@@ -265,7 +290,6 @@ pub fn enter(engine_state: &mut EngineState, entrant: &Entrant) -> Result<Entity
     if let Some(fight) = fight {
         systems::combat::join_encounter_after(engine_state, &fight, entity, entrant.beside);
     }
-    Ok(entity)
 }
 
 /// Puts a creature just spawned on the free spot nearest to `wanted`, or takes it out of the
@@ -633,17 +657,23 @@ pub(crate) fn settle(engine_state: &mut EngineState) {
     creatures.sort_by_key(|entity| EntityIdentifier::from_world(world, *entity).uid());
     for entity in creatures {
         orders::drop_spent(engine_state, entity);
-        let waits = engine_state
-            .scope_for_entity(entity)
-            .is_some_and(|scope| !scope.pending_events().is_empty());
-        if !waits && let Some(reason) = is_over(&engine_state.world, entity) {
+        if !waits(engine_state, entity)
+            && let Some(reason) = is_over(&engine_state.world, entity)
+        {
             see_off(engine_state, entity, reason);
         }
     }
 }
 
+/// Whether an event where the creature is still waits to be played out
+pub(crate) fn waits(engine_state: &EngineState, entity: Entity) -> bool {
+    engine_state
+        .scope_for_entity(entity)
+        .is_some_and(|scope| !scope.pending_events().is_empty())
+}
+
 /// Whether nobody is in the middle of an action, and nothing is in the air
-fn is_quiet(world: &World) -> bool {
+pub(crate) fn is_quiet(world: &World) -> bool {
     world.query::<&ProjectileData>().iter().next().is_none()
         && !world
             .query::<&ActivityState>()
@@ -703,7 +733,7 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
 }
 
 /// Everything the creature has on it
-fn carried(world: &World, entity: Entity) -> Vec<ItemId> {
+pub(crate) fn carried(world: &World, entity: Entity) -> Vec<ItemId> {
     let mut items: Vec<ItemId> = world
         .get::<&Inventory>(entity)
         .map(|inventory| inventory.items().to_vec())

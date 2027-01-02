@@ -178,6 +178,7 @@
             "nat20_core::spell.minor_illusion",
             "nat20_core::spell.mirror_image",
             "nat20_core::spell.misty_step",
+            "nat20_core::spell.phantasmal_force",
             "nat20_core::spell.poison_spray",
             "nat20_core::spell.prestidigitation",
             "nat20_core::spell.protection_from_evil_and_good",
