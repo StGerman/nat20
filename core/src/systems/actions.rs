@@ -896,9 +896,10 @@ pub(crate) fn begin_action(engine_state: &mut EngineState, action_data: &ActionD
     systems::metamagic::begin_cast(engine_state, action_data);
 
     // What moves a thing does the rest only if the thing gets there
-    if !systems::things::get_there(engine_state, action_data) {
+    let Some(action_data) = systems::things::get_there(engine_state, action_data) else {
         return;
-    }
+    };
+    let action_data = action_data.as_ref();
 
     let phases = action.perform(engine_state, action_data);
 
