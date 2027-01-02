@@ -1,0 +1,32 @@
+{
+    "id": "nat20_core::variant.familiar.deer",
+    "description": "Your familiar takes the form of a Deer.",
+    "_comment": "Written by core/tests/data/gen_familiar_forms.py from the monster registry.",
+    "phases": [
+        {
+            "payload": {
+                "components": [
+                    {
+                        "summon": {
+                            "monster": "nat20_core::monster.deer",
+                            "within_feet": 10,
+                            "terms": {
+                                "initiative": "own",
+                                "idle": "guard",
+                                "order_within_feet": 100.0,
+                                "attacks": false,
+                                "dismissal": {
+                                    "cost": {
+                                        "nat20_core::resource.action": 1
+                                    }
+                                },
+                                "familiar": true
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

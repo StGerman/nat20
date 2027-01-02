@@ -305,7 +305,7 @@ fn attack(
         .cloned()
 }
 
-fn deals_damage(action: &Action) -> bool {
+pub(super) fn deals_damage(action: &Action) -> bool {
     matches!(action.kind(), ActionKind::Standard { .. })
         && action
             .kind()

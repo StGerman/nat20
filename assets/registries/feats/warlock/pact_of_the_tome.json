@@ -426,6 +426,19 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.find_familiar",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.floating_disk",
                             {
                                 "Granted": {

@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.warlock.invocation.pact_of_the_chain",
+    "kind": "buff",
+    "description": "You can call a familiar as a Magic action without a spell slot. When you take the Attack action, you can forgo one of your attacks to let it attack with its Reaction.",
+    "actions": [
+        {
+            "id": "nat20_core::action.warlock.pact_of_the_chain"
+        }
+    ]
+}

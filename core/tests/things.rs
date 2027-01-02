@@ -464,7 +464,7 @@ fn the_sphere_rolls_into_a_foe_who_saves_at_once() {
 }
 
 /// The sphere beside the foe, rolled at the other one with somebody in between
-fn with_somebody_in_the_way(faction: &str) -> Scenario {
+fn with_somebody_in_the_way(faction: &str, down: bool) -> Scenario {
     let mut scenario = Scenario::new();
     for (handle, hero, faction, feet) in [
         ("caster", "hero.wizard", "faction.players", 0.0),
@@ -491,13 +491,24 @@ fn with_somebody_in_the_way(faction: &str) -> Scenario {
         .act("action.flaming_sphere")
         .target_point([15.0 * METRES_PER_FOOT, 0.0, 0.0])
         .perform();
+    if down {
+        let hit_points = scenario.probe("between").hp();
+        scenario
+            .probe("between")
+            .damage(hit_points, DamageType::Slashing);
+        assert_eq!(scenario.probe("between").hp(), 0);
+    }
     act(&mut scenario, "flaming_sphere_roll", "other");
     scenario
 }
 
-#[test]
-fn the_sphere_stops_in_the_first_foe_it_rolls_into() {
-    let scenario = with_somebody_in_the_way("faction.goblins");
+/// Neither is a creature at 0 Hit Points out of its way, which has no Hit Points left to lose but
+/// fails a Death Saving Throw
+#[rstest]
+#[case::up(false)]
+#[case::down(true)]
+fn the_sphere_stops_in_the_first_foe_it_rolls_into(#[case] down: bool) {
+    let scenario = with_somebody_in_the_way("faction.goblins", down);
     assert_eq!(feet_from(&scenario, "between"), 0.0);
     assert!(feet_from(&scenario, "other") > 0.0);
     let burnt: Vec<Entity> = kinds(&scenario)
@@ -518,7 +529,7 @@ fn the_sphere_stops_in_the_first_foe_it_rolls_into() {
 
 #[test]
 fn the_sphere_stops_short_of_a_friend_in_its_way() {
-    let scenario = with_somebody_in_the_way("faction.players");
+    let scenario = with_somebody_in_the_way("faction.players", false);
     let feet = feet_from(&scenario, "between");
     assert!(feet > 0.0 && feet < 2.0, "{feet}");
     assert!(damage_rolls(&scenario, scenario.entity("caster")).is_empty());

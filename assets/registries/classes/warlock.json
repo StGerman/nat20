@@ -295,6 +295,9 @@
                             "feat": "nat20_core::feat.warlock.invocation.pact_of_the_blade"
                         },
                         {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_chain"
+                        },
+                        {
                             "feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"
                         },
                         {
@@ -362,6 +365,9 @@
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.pact_of_the_blade"
+                        },
+                        {
+                            "feat": "nat20_core::feat.warlock.invocation.pact_of_the_chain"
                         },
                         {
                             "feat": "nat20_core::feat.warlock.invocation.pact_of_the_tome"

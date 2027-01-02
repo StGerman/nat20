@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::feat.warlock.invocation.pact_of_the_chain",
+    "description": "You learn the Find Familiar spell and can cast it as a Magic action without expending a spell slot. When you cast the spell, you choose one of the normal forms for your familiar or one of the following special forms: Imp, Pseudodragon, Quasit, Skeleton, Slaad Tadpole, Sphinx of Wonder, Sprite, or Venomous Snake. Additionally, when you take the Attack action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its Reaction.",
+    "_comment": "An Eldritch Invocation (SRD 5.2.1, Warlock), written as a feat with no kind so that only the Warlock's Invocations choice offers it. Its Magic action is nat20_core::action.warlock.pact_of_the_chain; the familiar's attack is systems::called::familiar::strike.",
+    "effects": [
+        "nat20_core::effect.warlock.invocation.pact_of_the_chain"
+    ]
+}
