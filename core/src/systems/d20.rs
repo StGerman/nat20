@@ -349,40 +349,50 @@ pub enum CheckActionError {
     Refused(String),
 }
 
-/// `entity`'s check against `dc` on `terms`, made with its action: what the SRD 5.2.1 calls
-/// Influence, Search and Study, which cost an action and ask for an ability check. In a fight
-/// it is the creature's turn and its action that are needed, and the action is spent whatever
-/// the check comes to; out of one there is no turn to count, so nothing is spent. A refusal
-/// rolls and spends nothing.
+/// Spends `entity`'s action on a check it is about to make: what the SRD 5.2.1 calls Influence,
+/// Search and Study, which cost an action and ask for an ability check, and a tool's use in a
+/// fight. In a fight it is the creature's turn and its action that are needed; out of one there
+/// is no turn to count, so nothing is spent. A refusal changes nothing.
+pub fn spend_action_on_check(
+    engine_state: &mut EngineState,
+    entity: Entity,
+) -> Result<(), CheckActionError> {
+    let Some(encounter) = engine_state.encounter_for_entity(entity) else {
+        return Ok(());
+    };
+    let current_entity = encounter.current_entity();
+    if current_entity != entity {
+        return Err(CheckActionError::NotItsTurn { current_entity });
+    }
+    if let Some(reason) = systems::compelled::refuses_check(engine_state, entity) {
+        return Err(CheckActionError::Refused(reason));
+    }
+    if systems::weapon_change::is_promised(&engine_state.world, entity) {
+        return Err(CheckActionError::Refused(
+            "the Action is taken by the attack a weapon was drawn, stowed or imbued for"
+                .to_string(),
+        ));
+    }
+    let action = ResourceAmountMap::from_iter([(
+        ResourceId::new("nat20_core", "resource.action"),
+        ResourceAmount::Flat(1),
+    )]);
+    systems::resources::can_afford(&engine_state.world, entity, &action)
+        .map_err(|_| CheckActionError::NoAction)?;
+    systems::resources::spend(&mut engine_state.world, entity, &action)
+        .map_err(|_| CheckActionError::NoAction)
+}
+
+/// `entity`'s check against `dc` on `terms`, made with its action
+/// ([`spend_action_on_check`]), which is spent whatever the check comes to. A refusal rolls
+/// nothing.
 pub fn check_as_action(
     engine_state: &mut EngineState,
     entity: Entity,
     dc: &D20CheckDC,
     terms: CheckTerms,
 ) -> Result<Event, CheckActionError> {
-    if let Some(encounter) = engine_state.encounter_for_entity(entity) {
-        let current_entity = encounter.current_entity();
-        if current_entity != entity {
-            return Err(CheckActionError::NotItsTurn { current_entity });
-        }
-        if let Some(reason) = systems::compelled::refuses_check(engine_state, entity) {
-            return Err(CheckActionError::Refused(reason));
-        }
-        if systems::weapon_change::is_promised(&engine_state.world, entity) {
-            return Err(CheckActionError::Refused(
-                "the Action is taken by the attack a weapon was drawn, stowed or imbued for"
-                    .to_string(),
-            ));
-        }
-        let action = ResourceAmountMap::from_iter([(
-            ResourceId::new("nat20_core", "resource.action"),
-            ResourceAmount::Flat(1),
-        )]);
-        systems::resources::can_afford(&engine_state.world, entity, &action)
-            .map_err(|_| CheckActionError::NoAction)?;
-        systems::resources::spend(&mut engine_state.world, entity, &action)
-            .map_err(|_| CheckActionError::NoAction)?;
-    }
+    spend_action_on_check(engine_state, entity)?;
     Ok(check_on(engine_state, entity, dc, None, terms))
 }
 
