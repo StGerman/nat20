@@ -242,6 +242,14 @@ pub struct Effect {
     /// Damage of these types lays an effect on the creature
     /// ([`crate::components::effects::damage_lays`])
     pub damage_lays: Option<crate::components::effects::damage_lays::DamageLays>,
+    /// What the creature leaves on a corpse it made ([`crate::components::effects::rises`])
+    pub slain_rise: Option<crate::components::effects::rises::SlainRise>,
+    /// What the end of the creature's turn does to everybody near it
+    /// ([`crate::components::effects::turn_damage`])
+    pub emanation_at_turn_end: Option<crate::components::effects::turn_damage::Emanation>,
+    /// What the creature takes at the start of each turn of whoever laid this
+    /// ([`crate::components::effects::turn_damage`])
+    pub damage_at_applier_turn_start: Option<crate::registry::serialize::effect::TurnStartDamage>,
 
     /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
     pub split: Option<crate::systems::split::SplitDefinition>,
@@ -347,6 +355,9 @@ impl Effect {
             corrosive_form: false,
             contact_damage: None,
             damage_lays: None,
+            slain_rise: None,
+            emanation_at_turn_end: None,
+            damage_at_applier_turn_start: None,
             split: None,
             brings: None,
             sways: None,

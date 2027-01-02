@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.earth_elemental_armor_class",
+    "kind": "buff",
+    "description": "The Earth Elemental's Armor Class is 17, 8 more than 10 + its Dexterity modifier.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Earth Elemental: AC 17 with no Gear. The +8 is the stat block's own number; no item is invented for it.",
+    "on_armor_class": [
+        {
+            "modifier": "+8"
+        }
+    ]
+}

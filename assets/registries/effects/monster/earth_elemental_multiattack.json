@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.earth_elemental_multiattack",
+    "kind": "buff",
+    "description": "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Earth Elemental, Multiattack. Two attacks in all (total), each weapon up to both.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.earth_elemental_slam",
+                "count": 2
+            },
+            {
+                "weapon": "nat20_core::item.earth_elemental_rock_launch",
+                "count": 2
+            }
+        ],
+        "total": 2
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.monster.water_elemental_whelmed",
+    "kind": "debuff",
+    "description": "Inside a water elemental: the creature is suffocating and takes 9 (2d8) Bludgeoning damage at the start of each of the elemental's turns, until the grapple ends.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Whelm. Tied to the grapple, which lays Restrained too. Core knows no water breathing yet, so everybody suffocates.",
+    "lasts_until_ended": true,
+    "suffocating": true,
+    "damage_at_applier_turn_start": {
+        "dice": "2d8",
+        "damage_type": "bludgeoning"
+    }
+}

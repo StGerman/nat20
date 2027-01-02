@@ -723,6 +723,8 @@ impl EngineState {
                     systems::chromatic_orb::on_action_result(self, &action, result, &event.id);
                     // A weapon that touched a corrosive creature, last: it may be gone
                     systems::wear::on_hit(self, &action, result);
+                    // Whoever it slew may rise one day
+                    crate::components::effects::rises::on_action_result(self, &action, result);
                 }
 
                 for new_state in result.new_life_states() {

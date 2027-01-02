@@ -1,0 +1,53 @@
+{
+    "id": "nat20_core::action.item.break_elemental_gem_red_corundum",
+    "description": "When you take a Utilize action to break the gem, a Fire Elemental is summoned, and the gem ceases to be magical. The elemental appears in an unoccupied space as close to the broken gem as possible, understands your languages, obeys your commands, and takes its turn immediately after you on your Initiative count. The elemental disappears after 1 hour, when it dies, or when you dismiss it as a Bonus Action.",
+    "summary": "Break the gem: a fire elemental comes out beside you and does as you say for an hour, or until you send it away with a Bonus Action. The gem is spent.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Elemental Gem (Red Corundum). The Utilize action is the Action. The gem breaks where its owner stands, and the elemental takes the nearest free space, within 30 feet so that a crowd doesn't waste the gem. With no orders it guards its caller, as the design of this box has it: the SRD says only that it obeys.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "summon": {
+                                    "monster": "nat20_core::monster.fire_elemental",
+                                    "within_feet": 30,
+                                    "terms": {
+                                        "initiative": "after_caller",
+                                        "lasts": {
+                                            "for": {
+                                                "time": "1 hour"
+                                            }
+                                        },
+                                        "idle": "guard",
+                                        "dismissal": {
+                                            "cost": {
+                                                "nat20_core::resource.bonus_action": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.elemental_gem_red_corundum"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

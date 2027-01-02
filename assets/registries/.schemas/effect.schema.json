@@ -144,6 +144,17 @@
                 }
             ]
         },
+        "damage_at_applier_turn_start": {
+            "description": "Damage the creature takes at the start of each turn of whoever laid the effect\n(the Water Elemental's Whelm: \"takes 9 (2d8) Bludgeoning damage at the start of\neach of the elemental's turns\"): `{\"dice\": \"2d8\", \"damage_type\": \"bludgeoning\"}`",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/TurnStartDamage"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "damage_at_turn_start": {
             "description": "The creature takes this damage at the start of each of its turns while the\neffect lasts (Burning: \"A burning creature or object takes 1d4 Fire damage\nat the start of each of its turns\"). Damage, so resistance and immunity\nmeet it",
             "anyOf": [
@@ -179,6 +190,17 @@
         },
         "description": {
             "type": "string"
+        },
+        "emanation_at_turn_end": {
+            "description": "What the end of the creature's turn does to each other creature near it, with no\nsave (the Fire Elemental's Fire Aura): `{\"within_feet\": 10, \"damage\": {\"dice\":\n\"1d10\", \"damage_type\": \"fire\"}, \"effect\": \"effect.burning\"}`. See\n[`crate::components::effects::turn_damage`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/Emanation"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "end_conditions": {
             "description": "End conditions intrinsic to the effect, instantiated for every\napplication (per-cast conditions live on the applying action's\neffect instance instead).",
@@ -538,6 +560,17 @@
             "description": "The categories up, or down when negative, the creature's size is stepped while the\neffect lasts, on top of any form's size (Enlarge/Reduce: \"The target's size increases\nby one category—from Medium to Large, for example\"). An action whose effect steps a\ncreature up is refused when the creature has no room to grow. See\n[`crate::systems::size`]",
             "type": "integer",
             "format": "int32"
+        },
+        "slain_rise": {
+            "description": "The effect one of the creature's attacks leaves on whoever it slays, of some\ncreature types (the Wight's Life Drain: \"A Humanoid slain by this attack rises 24\nhours later as a Zombie\"): `{\"action\": \"action.monster.wight_life_drain\",\n\"creature_types\": [\"humanoid\"], \"effect\": \"effect.monster.rises_as_zombie\"}`. See\n[`crate::components::effects::rises`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SlainRise"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "split": {
             "description": "The creature splits in two, as its Reaction, when it becomes Bloodied or is\ndealt damage of one of these types, while it is Large or Medium and has 10 or\nmore Hit Points (the Ochre Jelly's Split): `{\"into\": \"monster.ochre_jelly\",\n\"on_damage\": [\"lightning\", \"slashing\"]}`. See [`crate::systems::split`]",
@@ -1640,10 +1673,21 @@
             "type": "object",
             "properties": {
                 "effect": {
-                    "description": "The effect it lays, until something ends it",
+                    "description": "The effect it lays",
                     "allOf": [
                         {
                             "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "lifetime": {
+                    "description": "How long that lasts. Absent: until something ends it",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectLifetimeTemplate"
+                        },
+                        {
+                            "type": "null"
                         }
                     ]
                 },
@@ -2415,6 +2459,42 @@
                 "stack",
                 "replace",
                 "refresh_duration"
+            ]
+        },
+        "Emanation": {
+            "description": "What the end of a creature's turn does to each other creature near it",
+            "type": "object",
+            "properties": {
+                "damage": {
+                    "description": "The damage each creature takes",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/TurnStartDamage"
+                        }
+                    ]
+                },
+                "effect": {
+                    "description": "An effect it leaves on them, until something ends it (\"start burning\")",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "within_feet": {
+                    "description": "How far it reaches, in feet",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "within_feet",
+                "damage"
             ]
         },
         "EventKindTag": {
@@ -3222,6 +3302,54 @@
             },
             "required": [
                 "script"
+            ]
+        },
+        "SlainRise": {
+            "description": "The attack that does it, whom it does it to, and the effect it leaves",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "Or the action (the Wight's Life Drain)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "creature_types": {
+                    "description": "Whose corpses rise",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CreatureType"
+                    }
+                },
+                "effect": {
+                    "description": "The effect left on the corpse",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/EffectId"
+                        }
+                    ]
+                },
+                "weapon": {
+                    "description": "The weapon that slays (the Shadow's Draining Swipe)",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "creature_types",
+                "effect"
             ]
         },
         "SpeciesId": {

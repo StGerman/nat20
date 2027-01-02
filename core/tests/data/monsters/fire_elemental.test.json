@@ -1,0 +1,28 @@
+{
+    "source": "fire-elemental",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.fire_elemental_multiattack",
+        "Burn": "nat20_core::item.fire_elemental_burn",
+        "Fire Aura": "nat20_core::effect.monster.fire_elemental_fire_aura",
+        "Illumination": "nat20_core::effect.monster.fire_elemental_illumination",
+        "Resistance: Bludgeoning": "nat20_core::effect.monster.bludgeoning_resistance",
+        "Resistance: Piercing": "nat20_core::effect.monster.piercing_resistance",
+        "Resistance: Slashing": "nat20_core::effect.monster.slashing_resistance",
+        "Immunity: Fire": "nat20_core::effect.monster.fire_immunity",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Unconscious": "condition_immunities.unconscious",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Fire Form": "walls",
+        "Water Susceptibility": "water",
+        "Burn / A Flammable Object": "none"
+    }
+}

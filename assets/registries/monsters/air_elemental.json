@@ -1,0 +1,51 @@
+{
+    "id": "nat20_core::monster.air_elemental",
+    "name": "Air Elemental",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Air Elemental. AC 15 is 10 + Dex 5. Thunderous Slam +8, reach 10 ft. and 2d8 + 5 Thunder from Dexterity (Finesse) and PB +3. Multiattack (two Slams) is effect.monster.air_elemental_multiattack. Whirlwind is action.monster.air_elemental_whirlwind (Recharge 4–6). It flies by core's rule for flyers: over the heads of others, and down at the end of the move. Air Form's sharing of a space is not in core, and its 1-inch gaps wait for walls.",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "hit_points": {
+        "average": 90,
+        "dice": "12d10 + 24"
+    },
+    "speed": "10 feet",
+    "fly_speed": "90 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 20,
+        "constitution": 14,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.air_elemental_thunderous_slam"
+    ],
+    "actions": [
+        "nat20_core::action.monster.air_elemental_whirlwind"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.air_elemental_multiattack",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.lightning_resistance",
+        "nat20_core::effect.monster.piercing_resistance",
+        "nat20_core::effect.monster.slashing_resistance",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.monster.thunder_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "_comment": "Natural weapon: the Fire Elemental's Burn (SRD 5.2.1 (CC-BY-4.0), Fire Elemental), 2d6 Fire. +6 and + 3 are Dexterity 17 and PB +3: Finesse lets the flame use Dexterity. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.fire_elemental_burn",
+        "name": "Burn",
+        "description": "A lash of living flame.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "2d6",
+            "fire"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

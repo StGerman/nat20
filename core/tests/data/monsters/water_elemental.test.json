@@ -1,0 +1,26 @@
+{
+    "source": "water-elemental",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.water_elemental_multiattack",
+        "Slam": "nat20_core::item.water_elemental_slam",
+        "Whelm": "nat20_core::action.monster.water_elemental_whelm",
+        "Freeze": "nat20_core::effect.monster.water_elemental_freeze",
+        "Resistance: Acid": "nat20_core::effect.monster.acid_resistance",
+        "Resistance: Fire": "nat20_core::effect.monster.fire_resistance",
+        "Immunity: Poison": "nat20_core::effect.monster.poison_immunity",
+        "Immunity: Exhaustion": "condition_immunities.exhaustion",
+        "Immunity: Grappled": "condition_immunities.grappled",
+        "Immunity: Paralyzed": "condition_immunities.paralyzed",
+        "Immunity: Petrified": "condition_immunities.petrified",
+        "Immunity: Poisoned": "condition_immunities.poisoned",
+        "Immunity: Prone": "condition_immunities.prone",
+        "Immunity: Restrained": "condition_immunities.restrained",
+        "Immunity: Unconscious": "condition_immunities.unconscious",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Water Form": "walls",
+        "Whelm / Breathing Water": "water",
+        "Swim Speed": "water"
+    }
+}

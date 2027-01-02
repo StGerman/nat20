@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::monster.fire_elemental",
+    "name": "Fire Elemental",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Fire Elemental. AC 13 is 10 + Dex 3. Burn +6 and 2d6 + 3 Fire from Dexterity (Finesse) and PB +3; what it hits starts burning (effect.monster.fire_elemental_burn). Multiattack (two Burns) is effect.monster.fire_elemental_multiattack. Fire Aura is effect.monster.fire_elemental_fire_aura, Illumination effect.monster.fire_elemental_illumination. Fire Form's sharing of a space is not in core, and its 1-inch gaps wait for walls; Water Susceptibility waits for water.",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "hit_points": {
+        "average": 93,
+        "dice": "11d10 + 33"
+    },
+    "speed": "50 feet",
+    "abilities": {
+        "strength": 10,
+        "dexterity": 17,
+        "constitution": 16,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "condition_immunities": [
+        "exhaustion",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "gear": [
+        "nat20_core::item.fire_elemental_burn"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.fire_elemental_multiattack",
+        "nat20_core::effect.monster.fire_elemental_burn",
+        "nat20_core::effect.monster.fire_elemental_fire_aura",
+        "nat20_core::effect.monster.fire_elemental_illumination",
+        "nat20_core::effect.monster.bludgeoning_resistance",
+        "nat20_core::effect.monster.piercing_resistance",
+        "nat20_core::effect.monster.slashing_resistance",
+        "nat20_core::effect.monster.fire_immunity",
+        "nat20_core::effect.monster.poison_immunity",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

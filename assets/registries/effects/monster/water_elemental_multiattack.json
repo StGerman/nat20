@@ -1,0 +1,14 @@
+{
+    "id": "nat20_core::effect.monster.water_elemental_multiattack",
+    "kind": "buff",
+    "description": "The elemental makes two Slam attacks.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Water Elemental, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.water_elemental_slam",
+                "count": 2
+            }
+        ]
+    }
+}
