@@ -271,7 +271,7 @@ fn with_its_last_patch_gone_the_robe_is_an_ordinary_one() {
 // -- The Deck of Illusions --
 
 #[test]
-fn a_card_stands_as_its_creature_until_the_next_one_is_thrown() {
+fn each_card_thrown_stands_as_its_own_creature() {
     let mut scenario = hero();
     scenario.probe("hero").give_item(DECK);
     let effect = EffectId::from("effect.item.deck_of_illusions");
@@ -291,11 +291,17 @@ fn a_card_stands_as_its_creature_until_the_next_one_is_thrown() {
 
     take(&mut scenario, DRAW);
     let hero = scenario.entity("hero");
-    let standing = systems::effects::effects(&scenario.engine_state.world, hero)
+    let standing: Vec<_> = systems::effects::effects(&scenario.engine_state.world, hero)
         .values()
         .filter(|instance| instance.effect_id == effect)
-        .count();
-    assert_eq!(standing, 1);
+        .map(|instance| instance.instance_id)
+        .collect();
+    assert_eq!(standing.len(), 2);
+    // The first card is picked up; the second one's image is still there to move
+    systems::effects::remove_effect(&mut scenario.engine_state, hero, &standing[0]);
+    scenario.probe("hero").assert_effect(effect.clone());
+    new_turn(&mut scenario);
+    take(&mut scenario, move_it);
 
     for _ in 2..uses {
         take(&mut scenario, DRAW);
