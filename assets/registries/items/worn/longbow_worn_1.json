@@ -1,0 +1,30 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Longbow after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.longbow_worn_1",
+        "name": "Worn Longbow",
+        "description": "Longbow, eaten away: -1 to attack rolls made with it until it is mended.",
+        "weight": "2 lb",
+        "value": "50 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.longbow",
+        "worn": 1
+    },
+    "category": "martial",
+    "kind": "ranged",
+    "properties": [
+        "Ammunition",
+        "Two-Handed",
+        "Heavy",
+        "Range (45.72 / 182.88 m)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "mastery": "slow",
+    "extra_weapon_actions": [],
+    "effects": []
+}

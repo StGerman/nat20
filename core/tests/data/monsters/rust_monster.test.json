@@ -1,0 +1,14 @@
+{
+    "source": "rust-monster",
+    "entries": {
+        "Multiattack": "nat20_core::effect.monster.rust_monster_multiattack",
+        "Bite": "nat20_core::item.rust_monster_bite",
+        "Antennae": "nat20_core::action.monster.rust_monster_antennae",
+        "Reflexive Antennae": "nat20_core::action.monster.rust_monster_reflexive_antennae_weapon",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60"
+    },
+    "dropped": {
+        "Iron Scent": "none",
+        "Destroy Metal": "none"
+    }
+}

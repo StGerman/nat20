@@ -3,7 +3,7 @@ use hecs::{Entity, World};
 use crate::{
     components::{
         actions::{
-            action::{ActionKind, ActionPayloadComponent},
+            action::{ActionCondition, ActionKind, ActionPayloadComponent},
             targeting::EntityFilter,
         },
         activity::Activity,
@@ -58,11 +58,13 @@ pub fn recommeneded_target_attitude(
 ) -> Attitude {
     match action_kind {
         ActionKind::Standard { .. } | ActionKind::Variant { .. } => {
-            for component in action_kind
-                .phases(variant)
-                .iter()
-                .flat_map(|phase| phase.payload.components())
-            {
+            for (phase, component) in action_kind.phases(variant).iter().flat_map(|phase| {
+                phase
+                    .payload
+                    .components()
+                    .iter()
+                    .map(move |component| (phase, component))
+            }) {
                 match component {
                     ActionPayloadComponent::Damage { .. } => return Attitude::Hostile,
                     ActionPayloadComponent::Effect(effect_instance_template) => {
@@ -84,7 +86,13 @@ pub fn recommeneded_target_attitude(
                     ActionPayloadComponent::EndConditionFromTarget(_) => {
                         return Attitude::Hostile;
                     }
-                    // TODO: Scripts can be hostile or friendly
+                    // What a save guards against is an enemy's (the Rust Monster's
+                    // Antennae). TODO: Other scripts can be hostile or friendly
+                    ActionPayloadComponent::Script(_)
+                        if matches!(phase.condition, ActionCondition::SavingThrow(_)) =>
+                    {
+                        return Attitude::Hostile;
+                    }
                     ActionPayloadComponent::Script(_) => {}
                 }
             }

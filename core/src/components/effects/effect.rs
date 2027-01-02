@@ -215,6 +215,10 @@ pub struct Effect {
     /// ([`crate::components::effects::adhesive`])
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
 
+    /// A nonmagical weapon that damages the effect's creature by touching it wears
+    /// down ([`crate::systems::wear`])
+    pub corrosive_form: bool,
+
     /// The effect compels the creature: whoever laid it makes its decisions on its turn
     /// ([`crate::systems::compelled`])
     pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
@@ -299,6 +303,7 @@ impl Effect {
             size: None,
             form: None,
             adhesive: None,
+            corrosive_form: false,
             compelled: None,
             curse: None,
             condition_immunities: Vec::new(),

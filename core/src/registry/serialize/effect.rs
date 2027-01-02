@@ -401,6 +401,13 @@ pub struct EffectDefinition {
     /// [`crate::components::effects::adhesive`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub adhesive: Option<crate::components::effects::adhesive::AdhesiveDefinition>,
+    /// When true a nonmagical weapon that damages this creature by touching it, in
+    /// melee or thrown, wears down a step (the Gray Ooze's Corrosive Form: "Any
+    /// nonmagical weapon takes a cumulative −1 penalty to attack rolls immediately
+    /// after dealing damage to the ooze and coming into contact with it. The weapon
+    /// is destroyed if the penalty reaches −5"). See [`crate::systems::wear`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub corrosive_form: bool,
     /// Conditions the creature is immune to while the effect lasts, by word as a
     /// stat block lists them (Petrified: "You have Immunity to the Poisoned
     /// condition"): `["poisoned"]`. A condition it already has stays
@@ -464,6 +471,7 @@ impl From<EffectDefinition> for Effect {
         effect.size = definition.size;
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
+        effect.corrosive_form = definition.corrosive_form;
         effect.turn_start_aura = definition.turn_start_aura;
         effect.initiative_aura = definition.initiative_aura;
         effect.attack_rider = definition.attack_rider;

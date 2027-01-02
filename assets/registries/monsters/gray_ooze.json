@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::monster.gray_ooze",
+    "name": "Gray Ooze",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gray Ooze. AC 9 is 10 + Dex -2 and the stated +1 of effect.monster.gray_ooze_armor_class (no Gear). Pseudopod +3 and 2d8 + 1 Acid from Strength 12 and PB +2; its hit wears the target's nonmagical armor down (effect.monster.gray_ooze_pseudopod_corrosion). Corrosive Form is effect.monster.gray_ooze_corrosive_form: a nonmagical weapon that damages the ooze by touching it wears down; core's systems/wear.rs. Stealth +2 is expertise (Dex -2, twice PB +2). Amorphous, eating through metal and wood, ammunition destroyed on a hit, the Climb Speed and Blindsight are left out.",
+    "size": "medium",
+    "creature_type": "ooze",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 22,
+        "dice": "3d8 + 9"
+    },
+    "speed": "10 feet",
+    "abilities": {
+        "strength": 12,
+        "dexterity": 6,
+        "constitution": 16,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 2
+    },
+    "skills": {
+        "stealth": "expertise"
+    },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "prone",
+        "restrained"
+    ],
+    "gear": [
+        "nat20_core::item.gray_ooze_pseudopod"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.acid_resistance",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_resistance",
+        "nat20_core::effect.monster.gray_ooze_armor_class",
+        "nat20_core::effect.monster.gray_ooze_corrosive_form",
+        "nat20_core::effect.monster.gray_ooze_pseudopod_corrosion"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

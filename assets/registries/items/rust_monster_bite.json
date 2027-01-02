@@ -1,0 +1,23 @@
+{
+    "_comment": "Natural weapon: the Rust Monster's Bite (SRD 5.2.1, CC-BY-4.0), +3, reach 5 ft., 1d8 + 1 Piercing from Strength 13 and PB +2. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.rust_monster_bite",
+        "name": "Bite",
+        "description": "The rust monster's beak.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "1d8",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

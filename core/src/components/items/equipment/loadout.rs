@@ -94,6 +94,14 @@ impl Loadout {
         self.equipment.remove(slot)
     }
 
+    /// Puts `new` in place of what is in the slot: the same thing, worn down or
+    /// mended, so nothing is put on or taken off
+    pub fn replace(&mut self, slot: &EquipmentSlot, new: &ItemId) {
+        if let Some(item) = self.equipment.get_mut(slot) {
+            *item = new.clone();
+        }
+    }
+
     pub fn unequip_slots(&mut self, slots: &[EquipmentSlot]) -> Vec<ItemId> {
         slots.iter().filter_map(|slot| self.unequip(slot)).collect()
     }

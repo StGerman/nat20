@@ -1513,6 +1513,7 @@
                 "seen_by_actor",
                 "unarmored",
                 "bears_metal",
+                "bears_rustable",
                 "holds_nonmagical_weapon"
             ]
         },
@@ -1609,6 +1610,16 @@
                     "description": "Its last charge spent, the item rolled 1d20: on `destroyed_on` or less it\nis destroyed and leaves its holder",
                     "type": "string",
                     "const": "last_charge_rolled"
+                },
+                {
+                    "description": "Corrosion wore a weapon or a suit of armor down a step\n([`crate::systems::wear`])",
+                    "type": "string",
+                    "const": "item_worn"
+                },
+                {
+                    "description": "A worn weapon or suit of armor is whole again",
+                    "type": "string",
+                    "const": "item_mended"
                 }
             ]
         },

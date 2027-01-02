@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Shortsword after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.shortsword_worn_2",
+        "name": "Worn Shortsword",
+        "description": "Shortsword, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "2 lb",
+        "value": "10 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.shortsword",
+        "worn": 2
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Light",
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

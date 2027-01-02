@@ -1,0 +1,27 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Longsword after corrosion took 4 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.longsword_worn_4",
+        "name": "Worn Longsword",
+        "description": "Longsword, eaten away: -4 to attack rolls made with it until it is mended.",
+        "weight": "3 lb",
+        "value": "15 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.longsword",
+        "worn": 4
+    },
+    "category": "martial",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d10)"
+    ],
+    "damage": [
+        [
+            "1d8",
+            "slashing"
+        ]
+    ],
+    "mastery": "sap",
+    "extra_weapon_actions": [],
+    "effects": []
+}

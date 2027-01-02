@@ -232,6 +232,19 @@ impl Inventory {
         indices
     }
 
+    /// Puts `new` in the place of the item: the same thing, worn down or mended
+    pub fn replace(&mut self, item: &InventoryItemIdentifier, new: &ItemId) {
+        let index = match item {
+            InventoryItemIdentifier::Id { id, filter } => {
+                self.find_item(id, filter).first().copied()
+            }
+            InventoryItemIdentifier::Index(index) => Some(*index),
+        };
+        if let Some(item) = index.and_then(|index| self.items.get_mut(index)) {
+            *item = new.clone();
+        }
+    }
+
     /// How many of this item are carried
     pub fn count(&self, item: &ItemId) -> usize {
         self.items.iter().filter(|carried| *carried == item).count()

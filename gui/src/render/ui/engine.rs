@@ -68,7 +68,28 @@ pub fn event_log_level(event: &Event) -> LogLevel {
         EventKind::ChargesSpent { .. } => LogLevel::Info,
         EventKind::ChargesRegained { .. } => LogLevel::Info,
         EventKind::LastChargeRolled { .. } => LogLevel::Info,
+        EventKind::ItemWorn { .. } => LogLevel::Info,
+        EventKind::ItemMended { .. } => LogLevel::Info,
     }
+}
+
+/// What befell a creature's item: "Bren's longsword was mended"
+fn render_item_event(
+    ui: &imgui::Ui,
+    engine_state: &EngineState,
+    entity: &EntityIdentifier,
+    item: &ItemId,
+    told: &str,
+) {
+    TextSegments::new(vec![
+        (
+            format!("{}'s", engine_state.entity_name(entity).as_str()),
+            TextKind::Actor,
+        ),
+        (item.to_string(), TextKind::Details),
+        (told.to_string(), TextKind::Normal),
+    ])
+    .render(ui);
 }
 
 pub fn render_event_description(ui: &imgui::Ui, engine_state: &EngineState, event: &Event) {
@@ -360,6 +381,21 @@ impl ImguiRenderableWithContext<&(&EngineState, &LogLevel)> for Event {
                     (item.to_string(), TextKind::Details),
                 ])
                 .render(ui);
+            }
+            EventKind::ItemWorn {
+                entity,
+                item,
+                becomes,
+            } => {
+                let told = if becomes.is_some() {
+                    "wore down"
+                } else {
+                    "was destroyed"
+                };
+                render_item_event(ui, engine_state, entity, item, told);
+            }
+            EventKind::ItemMended { entity, item, .. } => {
+                render_item_event(ui, engine_state, entity, item, "was mended");
             }
             EventKind::ActionRequested { action } => {
                 action.render_with_context(ui, *engine_state);

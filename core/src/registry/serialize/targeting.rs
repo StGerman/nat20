@@ -440,6 +440,8 @@ pub enum EntityFilterTag {
     Unarmored,
     // A creature that holds or wears metal (`EntityFilter::BearsMetal`)
     BearsMetal,
+    // A creature with nonmagical metal armor or weapons (`EntityFilter::BearsRustable`)
+    BearsRustable,
     // A creature with a weapon in hand that isn't magical
     // (`EntityFilter::HoldsNonmagicalWeapon`)
     HoldsNonmagicalWeapon,
@@ -459,6 +461,7 @@ impl EntityFilterDefinition {
                 EntityFilterTag::SeenByActor => EntityFilter::SeenByActor,
                 EntityFilterTag::Unarmored => EntityFilter::Unarmored,
                 EntityFilterTag::BearsMetal => EntityFilter::BearsMetal,
+                EntityFilterTag::BearsRustable => EntityFilter::BearsRustable,
                 EntityFilterTag::HoldsNonmagicalWeapon => EntityFilter::HoldsNonmagicalWeapon,
             },
 

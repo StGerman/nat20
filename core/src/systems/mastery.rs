@@ -156,6 +156,8 @@ pub fn mastered(world: &World, entity: Entity) -> Vec<ItemId> {
 
     let mut kinds: Vec<ItemId> = Vec::new();
     for id in candidates {
+        // A worn Longsword is a Longsword still
+        let id = systems::wear::unworn(&id);
         if kinds.contains(&id) {
             continue;
         }
@@ -183,8 +185,8 @@ pub fn property(world: &World, entity: Entity, action: &ActionData) -> Option<We
     }
     let slot = action.context.equipped_slot()?;
     let id = systems::loadout::loadout(world, entity)
-        .item_in_slot(slot)?
-        .clone();
+        .item_in_slot(slot)
+        .map(systems::wear::unworn)?;
     let mastery = base_weapon(&id)?.mastery();
     if mastered(world, entity).contains(&id) {
         mastery

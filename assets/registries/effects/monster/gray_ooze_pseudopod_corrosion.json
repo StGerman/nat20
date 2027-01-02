@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.monster.gray_ooze_pseudopod_corrosion",
+    "kind": "buff",
+    "description": "The ooze's Pseudopod eats into nonmagical armor its target wears: -1 to the armor's Armor Class on each hit, and the armor is destroyed when that brings it to 10. Mending removes the penalty.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gray Ooze, Pseudopod.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.gray_ooze_pseudopod",
+        "corrodes_armor": true
+    }
+}

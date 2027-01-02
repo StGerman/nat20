@@ -714,6 +714,25 @@ function EngineState:shining_smite(reaction, target) end
 ---@param target ScriptEntity
 function EngineState:heat_metal(cast, target) end
 
+--- The touch of a Rust Monster's antennae on a creature that failed its save: a step taken from
+--- its nonmagical metal at `reach`, or from the first it has when there is none there
+---@param touch ActionData
+---@param target ScriptEntity
+---@param reach "armor"|"weapon"|"pack"
+function EngineState:rust(touch, target, reach) end
+
+--- Whether the entity has nonmagical metal at `reach`: the armor it wears, a weapon in its hand,
+--- or either in its pack
+---@param entity ScriptEntity
+---@param reach "armor"|"weapon"|"pack"
+---@return boolean
+function EngineState:bears_rustable(entity, reach) end
+
+--- Mending: the entity's most worn weapon or armor is whole again. False when it has none worn
+---@param entity ScriptEntity
+---@return boolean
+function EngineState:mend(entity) end
+
 --- Dissonant Whispers: a creature that failed its save spends its Reaction to walk as far
 --- from the caster as it can
 ---@param cast ActionData

@@ -1,0 +1,39 @@
+{
+    "id": "nat20_core::monster.rust_monster",
+    "name": "Rust Monster",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rust Monster. AC 14 is 10 + Dex 1 and the stated +3 of effect.monster.rust_monster_armor_class (no Gear). Bite +3 and 1d8 + 1 Piercing from Strength 13 and PB +2. Multiattack is one Bite and Antennae twice (effect.monster.rust_monster_multiattack). Antennae is action.monster.rust_monster_antennae; Reflexive Antennae is the same touch as a Reaction, one action for each thing it can reach for. Darkvision 60 ft. is effect.senses.darkvision_60. Iron Scent and Destroy Metal (an object nobody wears or carries) are left out.",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1/2",
+    "hit_points": {
+        "average": 33,
+        "dice": "6d8 + 6"
+    },
+    "speed": "40 feet",
+    "abilities": {
+        "strength": 13,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "skills": {},
+    "gear": [
+        "nat20_core::item.rust_monster_bite"
+    ],
+    "actions": [
+        "nat20_core::action.monster.rust_monster_antennae",
+        "nat20_core::action.monster.rust_monster_reflexive_antennae_weapon",
+        "nat20_core::action.monster.rust_monster_reflexive_antennae_armor",
+        "nat20_core::action.monster.rust_monster_reflexive_antennae_pack"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.rust_monster_armor_class",
+        "nat20_core::effect.monster.rust_monster_multiattack",
+        "nat20_core::effect.senses.darkvision_60"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

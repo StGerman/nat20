@@ -2,7 +2,7 @@
     "id": "nat20_core::spell.mending",
     "description": "This spell repairs a single break or tear in an object you touch, such as a broken chain link, two halves of a broken key, a torn cloak, or a leaking wineskin. As long as the break or tear is no larger than 1 foot in any dimension, you mend it, leaving no trace of the former damage. This spell can physically repair a magic item, but it can't restore magic to such an object.",
     "summary": "Mend one break or tear no larger than a foot in an object you touch: a chain link, a key, a cloak, a wineskin. Takes a minute.",
-    "_comment": "Narrated: the engine records the cast and the creature touched (the one holding the object, the caster included); the repair is told. The 1-minute casting time and the two lodestones are not modelled: it costs an action.",
+    "_comment": "Narrated: the engine records the cast and the creature touched (the one holding the object, the caster included); the repair is told. What corrosion wore down the engine mends itself: the most worn weapon or armor the creature has is whole again (systems/wear.rs), one for each cast. The two lodestones are not modelled; for the 1-minute casting time it is not cast in a fight, and out of one it costs an action.",
     "base_level": 0,
     "school": "transmutation",
     "flags": [
@@ -17,9 +17,22 @@
                         "narrated": true,
                         "delivery": "immediate"
                     }
+                },
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "script": "nat20_core::script.spell.mending"
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
                 }
             ]
         }
+    },
+    "usability": {
+        "script": "nat20_core::script.spell.minute_long"
     },
     "resource_cost": {
         "nat20_core::resource.action": 1

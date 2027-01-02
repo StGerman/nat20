@@ -1,0 +1,29 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Dart after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.dart_worn_2",
+        "name": "Worn Dart",
+        "description": "Dart, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "4 oz",
+        "value": "5 CP",
+        "rarity": "common",
+        "base": "nat20_core::item.dart",
+        "worn": 2
+    },
+    "category": "simple",
+    "kind": "ranged",
+    "properties": [
+        "Finesse",
+        "Thrown (6.096 / 18.288 m)",
+        "Range (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ]
+    ],
+    "mastery": "vex",
+    "extra_weapon_actions": [],
+    "effects": []
+}

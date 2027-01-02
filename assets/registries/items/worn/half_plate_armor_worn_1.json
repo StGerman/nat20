@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Half Plate Armor after corrosion took 1 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.half_plate_armor_worn_1",
+        "name": "Worn Half Plate Armor",
+        "description": "Half Plate Armor, eaten away: its Armor Class is 1 lower until it is mended.",
+        "weight": "40 lb",
+        "value": "750 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.half_plate_armor",
+        "worn": 1
+    },
+    "armor_type": "medium",
+    "armor_class": 14,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

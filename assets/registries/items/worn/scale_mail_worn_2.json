@@ -1,0 +1,21 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Scale Mail after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.scale_mail_worn_2",
+        "name": "Worn Scale Mail",
+        "description": "Scale Mail, eaten away: its Armor Class is 2 lower until it is mended.",
+        "weight": "45 lb",
+        "value": "50 GP",
+        "rarity": "uncommon",
+        "base": "nat20_core::item.scale_mail",
+        "worn": 2
+    },
+    "armor_type": "medium",
+    "armor_class": 12,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "effects": [
+        "nat20_core::effect.item.armor_stealth_disadvantage"
+    ]
+}

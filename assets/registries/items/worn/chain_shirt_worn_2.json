@@ -1,0 +1,20 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Chain Shirt after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.chain_shirt_worn_2",
+        "name": "Worn Chain Shirt",
+        "description": "Chain Shirt, eaten away: its Armor Class is 2 lower until it is mended.",
+        "weight": "20 lb",
+        "value": "50 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.chain_shirt",
+        "worn": 2
+    },
+    "armor_type": "medium",
+    "armor_class": 11,
+    "dexterity_bonus": {
+        "limited": 2
+    },
+    "stealth_disadvantage": false,
+    "effects": []
+}

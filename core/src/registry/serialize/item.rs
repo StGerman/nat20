@@ -41,6 +41,11 @@ pub struct ItemDefinition {
     /// Archery: "attacks made with a Longbow").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<ItemId>,
+    /// The steps corrosion has worn a weapon or a suit of armor down from its
+    /// `base`: each takes 1 from the weapon's attack rolls; armor states the
+    /// Armor Class it has left. `core/tests/data/gen_worn_families.py` writes them
+    #[serde(default, skip_serializing_if = "is_whole")]
+    pub worn: u32,
     /// "Requires Attunement": who can attune to it (`any`, `spellcaster`, or
     /// `{"classes": [...]}`). Its effects then work only for a creature attuned
     /// to it; what its base gives (a shield's +2) needs none
@@ -54,6 +59,10 @@ pub struct ItemDefinition {
     /// and attack bonus it states
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub spells: Vec<ItemSpell>,
+}
+
+fn is_whole(worn: &u32) -> bool {
+    *worn == 0
 }
 
 impl From<ItemDefinition> for Item {
@@ -72,6 +81,7 @@ impl From<ItemDefinition> for Item {
             charges: def.charges,
             spells: def.spells,
             base: def.base,
+            worn: def.worn,
         }
     }
 }

@@ -1,0 +1,23 @@
+{
+    "_comment": "Natural weapon: the Gray Ooze's Pseudopod (SRD 5.2.1, CC-BY-4.0), +3, reach 5 ft., 2d8 + 1 Acid from Strength 12 and PB +2. What it does to armor is effect.monster.gray_ooze_pseudopod_corrosion. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.gray_ooze_pseudopod",
+        "name": "Pseudopod",
+        "description": "A gray limb of acid slime.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [],
+    "damage": [
+        [
+            "2d8",
+            "acid"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

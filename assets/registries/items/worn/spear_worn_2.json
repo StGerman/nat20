@@ -1,0 +1,28 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0): Spear after corrosion took 2 from it. Written by core/tests/data/gen_worn_families.py; edit the script, not this file.",
+    "item": {
+        "id": "nat20_core::item.spear_worn_2",
+        "name": "Worn Spear",
+        "description": "Spear, eaten away: -2 to attack rolls made with it until it is mended.",
+        "weight": "3 lb",
+        "value": "1 GP",
+        "rarity": "common",
+        "base": "nat20_core::item.spear",
+        "worn": 2
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Versatile (1d8)",
+        "Thrown (6.096 / 18.288 m)"
+    ],
+    "damage": [
+        [
+            "1d6",
+            "piercing"
+        ]
+    ],
+    "mastery": "sap",
+    "extra_weapon_actions": [],
+    "effects": []
+}

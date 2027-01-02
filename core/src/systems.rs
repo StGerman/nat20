@@ -64,3 +64,4 @@ pub mod unconscious;
 pub mod vision;
 pub mod warding_bond;
 pub mod weapon_change;
+pub mod wear;

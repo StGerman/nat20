@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.monster.rust_monster_multiattack",
+    "kind": "buff",
+    "description": "The rust monster makes one Bite attack and uses Antennae twice.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rust Monster, Multiattack.",
+    "multiattack": {
+        "attacks": [
+            {
+                "weapon": "nat20_core::item.rust_monster_bite",
+                "count": 1
+            }
+        ],
+        "actions": [
+            {
+                "action": "nat20_core::action.monster.rust_monster_antennae",
+                "count": 2
+            }
+        ]
+    }
+}

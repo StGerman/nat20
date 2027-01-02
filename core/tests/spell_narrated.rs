@@ -205,11 +205,15 @@ fn mending_touches_a_creature_within_5_feet() {
         .perform();
 
     let results = narrated_results(&scenario, "caster", "action.mending");
-    assert_eq!(results.len(), 1);
-    assert!(matches!(
-        results[0].components.as_slice(),
-        [ActionResultComponent::Narrated(_)]
-    ));
+    // What the words mend, and the worn gear the engine mends (worn_gear.rs)
+    assert_eq!(results.len(), 2);
+    let narrated = |result: &&ActionResult| {
+        matches!(
+            result.components.as_slice(),
+            [ActionResultComponent::Narrated(_)]
+        )
+    };
+    assert_eq!(results.iter().filter(narrated).count(), 1);
 }
 
 fn caster() -> Scenario {
