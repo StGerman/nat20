@@ -170,4 +170,6 @@ pub enum CalledEnd {
     Rest,
     /// It was there before, and goes its own way
     LetGo,
+    /// Its caller's Concentration on it ended
+    Concentration,
 }

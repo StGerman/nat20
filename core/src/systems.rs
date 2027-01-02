@@ -61,6 +61,7 @@ pub mod spellbook;
 pub mod spells;
 pub mod split;
 pub mod swarm;
+pub mod things;
 pub mod time;
 pub mod tools;
 pub mod turn_undead;

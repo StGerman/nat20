@@ -118,12 +118,19 @@
                     "type": "object",
                     "properties": {
                         "attack_roll": {
-                            "description": "How the attack roll is made: `attack_context` as the used attack context says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell attack no spell makes, with the actor's highest of Intelligence, Wisdom and Charisma (the A5E Friendly Joybuzzer's shock).",
+                            "description": "How the attack roll is made: `attack_context` as the used attack context says, `spell_attack_roll` as a spell's, or `mental_spell_attack_roll` for a spell attack no spell makes, with the actor's highest of Intelligence, Wisdom and Charisma (the A5E Friendly Joybuzzer's shock), or a number for a bonus the source states (the A5E Listening Quills: \"a +2 bonus to attack\").",
                             "type": "string",
-                            "enum": [
-                                "attack_context",
-                                "mental_spell_attack_roll",
-                                "spell_attack_roll"
+                            "anyOf": [
+                                {
+                                    "enum": [
+                                        "attack_context",
+                                        "mental_spell_attack_roll",
+                                        "spell_attack_roll"
+                                    ]
+                                },
+                                {
+                                    "pattern": "^[0-9]+$"
+                                }
                             ]
                         }
                     },
@@ -1483,6 +1490,16 @@
                     "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
                     "type": "string",
                     "const": "creature_split"
+                },
+                {
+                    "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
+                    "type": "string",
+                    "const": "thing_moved"
+                },
+                {
+                    "description": "A thing with a place is gone",
+                    "type": "string",
+                    "const": "thing_gone"
                 },
                 {
                     "description": "An immunity kept a condition off a creature that somebody else tried to lay on it: the\ncreature's own, or one an effect on it gives",

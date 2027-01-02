@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.spiritual_weapon",
+    "kind": "buff",
+    "description": "A weapon of pale light hangs in the air at your command. As a Bonus Action you can move it up to 20 feet and strike a creature within 5 feet of it.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::spell.spiritual_weapon_strike",
+            "level": 2,
+            "at_cast_level": true
+        }
+    ],
+    "thing": {
+        "moved_by": {
+            "action": "nat20_core::action.spiritual_weapon_strike",
+            "feet": 20,
+            "stops_within_feet": 5
+        }
+    }
+}

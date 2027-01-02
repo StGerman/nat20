@@ -24,6 +24,7 @@ use crate::{
         actions::targeting::{
             EntityFilter, LineOfSight, LineOfSightExtent, LineOfSightTrajectory, TargetInstance,
         },
+        health::life_state::LifeState,
         id::EntityIdentifier,
         species::CreatureSize,
     },
@@ -1105,6 +1106,16 @@ pub fn path(
     goal: Point3<f32>,
 ) -> Option<WorldPath> {
     path_point_point(world_geometry, get_foot_position(world, entity)?, goal)
+}
+
+/// Where every creature stands that is not dead
+pub fn creature_shapes(world: &World) -> Vec<ShapeTransform> {
+    world
+        .query::<(Entity, &LifeState)>()
+        .iter()
+        .filter(|(_, life_state)| **life_state != LifeState::Dead)
+        .filter_map(|(entity, _)| get_shape(world, entity))
+        .collect()
 }
 
 pub fn entities_in_shape(
