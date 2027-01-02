@@ -287,6 +287,7 @@ pub fn end_encounter(engine_state: &mut EngineState, encounter_id: &EncounterId)
         let participants = encounter.participants(&engine_state.world, &[EntityFilter::All]);
         for entity in participants {
             systems::compelled::on_combat_end(engine_state, entity);
+            systems::called::words::on_combat_end(engine_state, entity);
             systems::helpers::get_component_mut::<CombatState>(&mut engine_state.world, entity)
                 .leave_combat();
             systems::time::set_time_mode(&mut engine_state.world, entity, TimeMode::RealTime);
@@ -697,6 +698,7 @@ pub fn remove_participant(
     encounter.remove_participant(entity);
     // The fight is over for the one that leaves it
     systems::compelled::on_combat_end(engine_state, entity);
+    systems::called::words::on_combat_end(engine_state, entity);
     systems::riding::on_combat_end(&mut engine_state.world, entity);
 
     let encounter = engine_state

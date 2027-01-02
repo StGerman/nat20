@@ -293,7 +293,8 @@ fn they_are_gone_when_the_fight_is_over_before_the_turn_comes() {
     tell(&mut scenario, in_words(LAMP)).unwrap();
     let encounter = scenario.encounter_id.unwrap();
     systems::combat::end_encounter(&mut scenario.engine_state, &encounter);
-    scenario.update(0.1);
+    // Not even the next fight brings it
+    begin(&mut scenario);
     assert_eq!(standing_order(&scenario), None);
     assert_eq!(
         why_over(&scenario),
@@ -366,9 +367,23 @@ fn one_that_cannot_attack_has_nothing_that_harms_on_that_turn() {
         assert!(can_take(&scenario, "action.dodge"));
         (can_take(&scenario, STING), can_take(&scenario, MELEE))
     };
+    for attacks in [true, false] {
+        let web_them = told_to_web(attacks);
+        let offered = can_take(&web_them, "action.monster.giant_spider_web");
+        assert_eq!(offered, attacks);
+    }
     let sting_them = in_words("sting the goblin");
     assert_eq!(sting_is_offered(true, sting_them.clone()), (true, true));
     assert_eq!(sting_is_offered(false, sting_them), (false, false));
+}
+
+/// A spider told to web the goblin. A web deals no damage
+fn told_to_web(attacks: bool) -> Scenario {
+    let terms = CallTerms {
+        attacks,
+        ..servant()
+    };
+    told("monster.giant_spider", terms, "web the goblin")
 }
 
 #[test]
@@ -384,8 +399,8 @@ fn words_that_cannot_be_done_are_let_go_and_the_rest_of_the_turn_is_its_own() {
     let pet = scenario.entity("pet");
     assert!(words::let_go(&mut scenario.engine_state, pet));
     assert!(!words::let_go(&mut scenario.engine_state, pet), "once");
-    assert!(!matches!(next_step(&mut scenario), Step::Told(_)));
     assert_eq!(called::acts_for(&scenario.engine_state.world, pet), pet);
+    assert!(!matches!(next_step(&mut scenario), Step::Told(_)));
     assert_eq!(
         why_over(&scenario),
         vec![(in_words("bring me the moon"), OrderEnd::Undone)]
