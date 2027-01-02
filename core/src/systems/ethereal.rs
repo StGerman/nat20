@@ -12,16 +12,8 @@
 //! comes back where it stands or, where another creature does, on the nearest free spot.
 
 use hecs::{Entity, World};
-use uom::si::{f32::Length, length::foot};
 
-use crate::{
-    components::effects::effect_manager::EffectManager,
-    engine::engine_state::EngineState,
-    systems::{self, called},
-};
-
-/// How far from its own place a creature that comes back into a full one may end up
-const WITHIN_FEET: f32 = 60.0;
+use crate::components::effects::effect_manager::EffectManager;
 
 /// Whether the creature is on the Ethereal Plane
 pub fn is_ethereal(world: &World, entity: Entity) -> bool {
@@ -52,18 +44,4 @@ pub(crate) fn sees_across_feet(world: &World, entity: Entity) -> u32 {
                 .max()
         })
         .unwrap_or(0)
-}
-
-/// The creature is back on the Material Plane: where another stands in its place, it goes to the
-/// nearest free spot, or stays where it is with none
-pub(crate) fn come_back(engine_state: &mut EngineState, entity: Entity) {
-    let Some(at) = systems::geometry::get_foot_position(&engine_state.world, entity) else {
-        return;
-    };
-    let within = Length::new::<foot>(WITHIN_FEET);
-    if !systems::movement::is_free_spot(engine_state, entity, &at)
-        && let Some(spot) = called::free_spot(engine_state, entity, entity, &at, within)
-    {
-        systems::geometry::teleport_to(&mut engine_state.world, entity, &spot);
-    }
 }

@@ -1,8 +1,8 @@
 {
     "id": "nat20_core::action.item.throw_dust_of_sneezing_and_choking",
-    "description": "As a Utilize action, you throw the dust into the air, forcing yourself and every creature in a 30-foot Emanation originating from you to make a DC 15 Constitution saving throw. Constructs, Elementals, Oozes, Plants, and Undead succeed on the save automatically. On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition. It repeats the save at the end of each of its turns, ending the effect on itself on a success.",
-    "summary": "Throw it into the air: you and every creature within 30 feet make a Constitution saving throw or sneeze helplessly until a later save succeeds.",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Sneezing and Choking. The Utilize action is the Action. The thrower is in its own Emanation (no not_self). The five creature types that succeed automatically are not targets. The Incapacitated condition is repeated at the end of each of the creature's turns, as the Pipes of Haunting's fear is; with no end in the SRD, the effect lasts at most 1 hour.",
+    "description": "As a Utilize action, you throw the dust into the air, forcing yourself and every creature in a 30-foot Emanation originating from you to make a DC 15 Constitution saving throw. Constructs, Elementals, Oozes, Plants, and Undead succeed on the save automatically. On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition and is suffocating. It repeats the save at the end of each of its turns, ending the effect on itself on a success.",
+    "summary": "Throw it into the air: you and every creature within 30 feet make a Constitution saving throw or sneeze helplessly, unable to breathe, until a later save succeeds.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Sneezing and Choking. The Utilize action is the Action. The thrower is in its own Emanation (no not_self). The five creature types that succeed automatically are not targets. The save against effect.item.sneezing_and_choking is repeated at the end of each of the creature's turns, as the Pipes of Haunting's fear is; with no end in the SRD, the effect lasts at most 1 hour.",
     "kind": {
         "standard": {
             "phases": [
@@ -14,7 +14,7 @@
                         "components": [
                             {
                                 "effect": {
-                                    "effect_id": "nat20_core::effect.condition.incapacitated",
+                                    "effect_id": "nat20_core::effect.item.sneezing_and_choking",
                                     "lifetime": {
                                         "turn_boundary": {
                                             "entity": "target",

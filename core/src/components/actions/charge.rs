@@ -15,6 +15,13 @@
 //! through. Each creature whose space the actor's space enters on the way (the
 //! line passes closer to its centre than the two half-spaces together) makes the
 //! save once; a failure takes the damage and the effect.
+//!
+//! The Gelatinous Cube's Engulf is a charge whose effect is a swallow: "The cube can move through
+//! the spaces of Large or smaller creatures if it has room inside itself to contain them ...
+//! Failure: 10 (3d6) Acid damage, and the target is engulfed ... Success: Half damage, and the
+//! target moves to an unoccupied space within 5 feet of the cube. If there is no unoccupied
+//! space, the target fails the save instead." It stops short of a creature it has no room for,
+//! and goes over one it already touches.
 
 use hecs::Entity;
 use parry3d::na::Point3;
@@ -29,6 +36,7 @@ use crate::{
             ActionConditionResolution, ActionResult, ActionResultComponent, DamageResult,
             EffectResult, EffectResultKind,
         },
+        actions::execution::halve,
         d20::{D20CheckDC, D20CheckResult},
         damage::{DamageRoll, DamageType},
         dice::DiceSet,
@@ -43,6 +51,7 @@ use crate::{
         engine_state::EngineState,
         event::{Event, EventKind},
     },
+    registry::registry::EffectsRegistry,
     systems::{self, effects::EffectApplicationResult},
 };
 
@@ -62,6 +71,19 @@ pub struct ChargeDefinition {
     /// target has the Prone condition")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_on_failure: Option<EffectId>,
+    /// Whether a success takes half the damage ("Success: Half damage")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub half_on_success: bool,
+}
+
+impl ChargeDefinition {
+    /// Whether a creature that fails ends up inside the actor
+    fn engulfs(&self) -> bool {
+        self.effect_on_failure
+            .as_ref()
+            .and_then(EffectsRegistry::get)
+            .is_some_and(|effect| effect.swallow.is_some())
+    }
 }
 
 /// Rolled damage: dice plus a flat bonus, of one type.
@@ -126,11 +148,13 @@ pub fn path(
     // not entered
     let slack = Length::new::<foot>(0.5).get::<meter>();
     let actor_half = half_space(engine_state, actor);
+    let engulfs = charge.engulfs();
     let mut crossed = Vec::new();
     for (entity, life_state) in engine_state.world.query::<(Entity, &LifeState)>().iter() {
         if entity == actor
             || *life_state == LifeState::Dead
             || systems::ethereal::apart(&engine_state.world, actor, entity)
+            || systems::engulf::holder(&engine_state.world, entity).is_some()
         {
             continue;
         }
@@ -141,9 +165,10 @@ pub fn path(
         let full_reach = (actor_half + half_space(engine_state, entity)).get::<meter>();
         let reach = full_reach - slack;
         let (_, distance) = nearest_on_line(&from, &to, &position);
-        // Already touching at the start: the charge does not enter it
+        // Already touching at the start: the charge does not enter it, unless it goes over it
         let (_, at_start) = nearest_on_line(&from, &from, &position);
-        if distance < reach && at_start >= reach {
+        let goes_over = engulfs && distance < at_start - slack;
+        if distance < reach && (at_start >= reach || goes_over) {
             crossed.push((
                 first_contact(&from, &to, &position, reach),
                 first_contact(&from, &to, &position, full_reach),
@@ -157,13 +182,19 @@ pub fn path(
     let line = to - from;
     let mut stop: Option<f32> = None;
     let mut entered = Vec::new();
+    let mut room = systems::engulf::room_left(&engine_state.world, actor);
+    crossed.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (entry, touch, entity) in crossed {
         let size = engine_state
             .world
             .get::<&CreatureSize>(entity)
             .map(|size| CreatureSize::clone(&size))
             .unwrap_or(CreatureSize::Medium);
-        if charge.through_sizes.contains(&size) {
+        let places = systems::engulf::places(&size).unwrap_or(u32::MAX);
+        if charge.through_sizes.contains(&size) && (!engulfs || places <= room) {
+            if engulfs {
+                room -= places;
+            }
             entered.push((entry, entity));
         } else {
             stop = Some(stop.map_or(touch, |stop: f32| stop.min(touch)));
@@ -177,7 +208,6 @@ pub fn path(
     // though the line's nearest point to it lies past the stop
     let stop = stop.unwrap_or(1.0);
     entered.retain(|(entry, _)| *entry <= stop);
-    entered.sort_by(|a, b| a.0.total_cmp(&b.0));
     (end, entered.into_iter().map(|(_, entity)| entity).collect())
 }
 
@@ -267,7 +297,8 @@ pub fn trample(
 }
 
 /// `target`'s save is settled: a failure takes the charge's damage, its roll
-/// logged first, and the charge's effect.
+/// logged first, and the charge's effect. One that keeps out of an engulfing
+/// creature needs a place to go to, or fails after all.
 fn trample_one(
     engine_state: &mut EngineState,
     actor: Entity,
@@ -277,7 +308,9 @@ fn trample_one(
     dc: &D20CheckDC,
     save: &D20CheckResult,
 ) {
-    if save.is_success(dc) {
+    let saved = save.is_success(dc)
+        && (!charge.engulfs() || systems::engulf::kept_out(engine_state, target, actor));
+    if saved && !charge.half_on_success {
         return;
     }
     let source = ModifierSource::Action(action_id.clone());
@@ -299,6 +332,9 @@ fn trample_one(
         actor: EntityIdentifier::from_world(&engine_state.world, actor),
         result: damage_roll.clone(),
     }));
+    if saved {
+        halve(&mut damage_roll, &resolution);
+    }
     let (damage_taken, new_life_state) = systems::health::damage(
         engine_state,
         target,
@@ -312,7 +348,7 @@ fn trample_one(
         damage_taken,
         new_life_state,
     })];
-    if let Some(effect_id) = &charge.effect_on_failure {
+    if let Some(effect_id) = charge.effect_on_failure.as_ref().filter(|_| !saved) {
         let applied = systems::effects::add_effect_template(
             engine_state,
             actor,

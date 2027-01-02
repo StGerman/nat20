@@ -1,0 +1,10 @@
+{
+    "id": "nat20_core::effect.item.sneezing_and_choking",
+    "kind": "debuff",
+    "description": "Sneezing uncontrollably: the creature has the Incapacitated condition and is suffocating.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Dust of Sneezing and Choking: \"On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition and is suffocating.\" Incapacitated is its child. A creature immune to Incapacitated still suffocates.",
+    "children": [
+        "nat20_core::effect.condition.incapacitated"
+    ],
+    "suffocating": true
+}

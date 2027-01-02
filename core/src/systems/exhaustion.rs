@@ -11,6 +11,11 @@
 //! nothing for 5 days gains a level at the end of the fifth day and of each day after.
 //! Levels from malnutrition can't be removed until the creature eats the full amount for
 //! a day.
+//!
+//! Suffocation (Rules Glossary): "When a creature runs out of breath or is choking, it gains 1
+//! Exhaustion level at the end of each of its turns. When a creature can breathe again, it
+//! removes all levels of Exhaustion it gained from suffocating." An effect's `suffocating` says
+//! that it can't breathe.
 
 use hecs::{Entity, World};
 
@@ -18,7 +23,7 @@ use crate::{
     components::{
         ability::Ability,
         d20::D20CheckDC,
-        exhaustion::{Exhaustion, Hunger, MAX_EXHAUSTION_LEVEL},
+        exhaustion::{Exhaustion, Hunger, MAX_EXHAUSTION_LEVEL, Suffocation},
         id::EffectId,
         modifier::{ModifierMap, ModifierSource},
         saving_throw::SavingThrowKind,
@@ -155,6 +160,45 @@ fn gain_from(engine_state: &mut EngineState, entity: Entity, levels: u8, malnutr
     }
     set(engine_state, entity, new);
     new.level
+}
+
+fn is_suffocating(world: &World, entity: Entity) -> bool {
+    systems::effects::effects(world, entity)
+        .values()
+        .any(|instance| instance.effect().suffocating)
+}
+
+/// A creature that can't breathe ends its turn: 1 Exhaustion level
+pub(crate) fn suffocate(engine_state: &mut EngineState, entity: Entity) {
+    if !is_suffocating(&engine_state.world, entity) {
+        return;
+    }
+    let before = level(&engine_state.world, entity);
+    let gained = gain(engine_state, entity, 1) - before;
+    let levels = suffocation(&engine_state.world, entity) + gained;
+    let _ = engine_state
+        .world
+        .insert_one(entity, Suffocation { levels });
+}
+
+fn suffocation(world: &World, entity: Entity) -> u8 {
+    world
+        .get::<&Suffocation>(entity)
+        .map(|suffocation| suffocation.levels)
+        .unwrap_or(0)
+}
+
+/// An effect that kept the creature from breathing is over: unless another still does, it loses
+/// every level it gained by it
+pub(crate) fn breathe(engine_state: &mut EngineState, entity: Entity) {
+    let levels = suffocation(&engine_state.world, entity);
+    if levels == 0 || is_suffocating(&engine_state.world, entity) {
+        return;
+    }
+    let _ = engine_state.world.remove_one::<Suffocation>(entity);
+    let mut new = exhaustion(&engine_state.world, entity);
+    new.level = new.level.saturating_sub(levels);
+    set(engine_state, entity, new);
 }
 
 /// Puts back a creature's Exhaustion and hunger as they were saved, e.g. a character carried
