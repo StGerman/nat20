@@ -61,7 +61,7 @@ pub struct Pocketed {
 }
 
 /// What an action's payload calls: a creature to the side of the action's maker. It appears where
-/// the action is aimed, or by its maker when it is aimed at nothing on the map
+/// the action is aimed, by the corpse the action is aimed at, or else by its maker
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Summon {
     /// The stat block it comes by. Left out: the familiar its maker has in its pocket
@@ -72,6 +72,10 @@ pub struct Summon {
     /// A familiar out of its pocket keeps the terms it came on
     #[serde(default)]
     pub terms: CallTerms,
+    /// It comes against its maker and answers to nobody: of the side its stat block says, with
+    /// an Initiative of its own (the A5E Seeds of Necessity's "hostile awakened tree")
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hostile: bool,
 }
 
 /// What the spell, feature or item that calls a creature says of it
@@ -96,6 +100,10 @@ pub struct CallTerms {
     pub ends_with_caller: bool,
     /// Whether another call of the same kind by the same caller sends it away
     pub one_at_a_time: bool,
+    /// Whether it stays when its time is up, and turns on everybody ("At the end of this
+    /// duration, the zombie becomes hostile to all living creatures")
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub turns_hostile: bool,
     /// Whether it is a familiar ([`crate::systems::called::familiar`]): its caller has one, which
     /// another call gives a new form, and sending it away puts it in its pocket
     pub familiar: bool,
@@ -137,6 +145,7 @@ impl Default for CallTerms {
             dismissal: Some(Dismissal::default()),
             ends_with_caller: false,
             one_at_a_time: false,
+            turns_hostile: false,
             familiar: false,
             item: None,
         }
@@ -230,4 +239,6 @@ pub enum CalledEnd {
     LetGo,
     /// Its caller's Concentration on it ended
     Concentration,
+    /// Its time was up and it stays, hostile to everybody its stat block is hostile to
+    TurnedHostile,
 }

@@ -708,6 +708,11 @@ function EngineState:heal(target, amount) end
 ---@param source string
 function EngineState:take_damage(target, amount, damage_type, source) end
 
+--- Takes Hit Points off `target` that it spends: no damage, so nothing resists it
+---@param target ScriptEntity
+---@param amount integer
+function EngineState:lose_hit_points(target, amount) end
+
 --- Searing Smite's fire on a creature the reaction's caster has just hit
 ---@param reaction ActionData
 ---@param target ScriptEntity

@@ -38,6 +38,16 @@ pub enum ChallengeRating {
 }
 
 impl ChallengeRating {
+    /// As a number: 1/8 is less than 1/4, and 0 less than both
+    pub fn value(&self) -> f32 {
+        match self {
+            ChallengeRating::Eighth => 0.125,
+            ChallengeRating::Quarter => 0.25,
+            ChallengeRating::Half => 0.5,
+            ChallengeRating::Full(rating) => f32::from(*rating),
+        }
+    }
+
     pub fn experience(&self) -> u32 {
         rules()
             .experience_by_challenge_rating

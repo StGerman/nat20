@@ -13,6 +13,7 @@
 //! - It is over at 0 Hit Points, when its time runs out, when its caller dismisses it, and where
 //!   its terms say so when they call another or die. Nothing else ends it: not its caller's fall.
 //!   What it was given to carry stays on the ground. [`EventKind::CalledGone`] says why, once.
+//! - One whose terms say so stays when its time is up, hostile to everybody its stat block is.
 //! - One that was there before ([`sway`]) is let go instead: it stays where it is, as it is.
 //!
 //! The creature leaves the world between two updates and never in the middle of an action
@@ -304,6 +305,22 @@ fn bring_in(engine_state: &mut EngineState, entity: Entity, entrant: &Entrant) {
     }
 }
 
+/// Brings a creature that answers to nobody against `by`: of the side its stat block says, and
+/// into their fight at an Initiative of its own
+fn come_against(
+    engine_state: &mut EngineState,
+    monster: &MonsterId,
+    by: Entity,
+    at: Option<Point3<f32>>,
+    within: Length,
+) -> Result<Entity, CallError> {
+    let entity = systems::monsters::spawn(engine_state, monster).map_err(CallError::Spawn)?;
+    let wanted = at.or_else(|| systems::geometry::get_foot_position(&engine_state.world, by));
+    place_by(engine_state, entity, by, wanted, within)?;
+    join_fight_of(engine_state, entity, by);
+    Ok(entity)
+}
+
 /// Puts a creature just spawned on the free spot nearest to `wanted`, or takes it out of the
 /// world again
 fn place_by(
@@ -357,7 +374,7 @@ pub(crate) fn refused_room(
     targets: &[TargetInstance],
 ) -> Option<String> {
     let action = systems::actions::get_action(action)?;
-    let at = spot_aimed_at(targets);
+    let at = spot_aimed_at(&engine_state.world, targets);
     let fits = summons(action, variant).into_iter().all(|summon| {
         let monster = summon.monster.clone().or_else(|| {
             familiar::pocketed(&engine_state.world, actor).map(|pocketed| pocketed.monster)
@@ -385,10 +402,18 @@ fn summons<'a>(action: &'a Action, variant: Option<&ActionVariantId>) -> Vec<&'a
         .collect()
 }
 
-fn spot_aimed_at(targets: &[TargetInstance]) -> Option<Point3<f32>> {
+/// The point an action is aimed at, or the place of the corpse it is aimed at
+fn spot_aimed_at(world: &World, targets: &[TargetInstance]) -> Option<Point3<f32>> {
     targets.iter().find_map(|target| match target {
         TargetInstance::Point(point) => Some(*point),
-        TargetInstance::Entity { .. } => None,
+        TargetInstance::Entity { entity, .. } => {
+            let corpse = entity.live_entity(world)?;
+            let dead = world
+                .get::<&LifeState>(corpse)
+                .is_ok_and(|state| *state == LifeState::Dead);
+            dead.then(|| systems::geometry::get_foot_position(world, corpse))
+                .flatten()
+        }
     })
 }
 
@@ -401,7 +426,11 @@ pub(crate) fn summon(
 ) -> Option<EntityIdentifier> {
     let caller = action.actor.id();
     let within = Length::new::<foot>(summon.within_feet as f32);
+    let at = spot_aimed_at(&engine_state.world, &action.targets);
     let entity = match &summon.monster {
+        Some(monster) if summon.hostile => {
+            come_against(engine_state, monster, caller, at, within)
+        }
         Some(monster) => {
             let item = action.context.carried_item().or(action.context.worn_item());
             let source = item.map_or_else(
@@ -413,7 +442,7 @@ pub(crate) fn summon(
                 monster: monster.clone(),
                 source,
                 terms: summon.terms.clone(),
-                at: spot_aimed_at(&action.targets),
+                at,
                 within,
             };
             call(engine_state, &wanted)
@@ -524,6 +553,16 @@ fn take_side_of(world: &mut World, entity: Entity, of: Entity) {
     if let Some(overrides) = overrides {
         systems::helpers::set_component(world, entity, overrides);
     }
+}
+
+/// Gives the creature back the side its stat block says
+fn take_own_side(world: &mut World, entity: Entity, monster: Option<&MonsterId>) {
+    let Some(definition) = monster.and_then(MonstersRegistry::get) else {
+        return;
+    };
+    let factions: FactionSet = definition.factions.iter().cloned().collect();
+    systems::helpers::set_component(world, entity, factions);
+    systems::helpers::set_component(world, entity, AttitudeOverride::new());
 }
 
 /// `monster` is the stat block of a creature called out of nowhere, `None` for one that was there
@@ -755,12 +794,16 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
     let Some(called) = called(&engine_state.world, entity) else {
         return;
     };
-    let reason = if called.swayed && reason != CalledEnd::Killed {
+    let turns = called.terms.turns_hostile && reason == CalledEnd::RanOut;
+    let reason = if turns {
+        CalledEnd::TurnedHostile
+    } else if called.swayed && reason != CalledEnd::Killed {
         CalledEnd::LetGo
     } else {
         reason
     };
-    if !called.swayed {
+    let stays = called.swayed || turns;
+    if !stays {
         put_down(engine_state, entity, called.came_with.clone());
     }
     if called.terms.familiar {
@@ -774,7 +817,10 @@ fn see_off(engine_state: &mut EngineState, entity: Entity, reason: CalledEnd) {
         reason,
     });
     engine_state.process_event(event);
-    if called.swayed {
+    if turns {
+        take_own_side(&mut engine_state.world, entity, called.monster.as_ref());
+    }
+    if stays {
         let _ = engine_state.world.remove_one::<Called>(entity);
     } else {
         let _ = engine_state.despawn(entity);

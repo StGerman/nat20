@@ -1694,6 +1694,15 @@ fn harm_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
         },
     );
 
+    // Hit Points spent, not damage: nothing resists it (the A5E Unliving Rune on a corpse)
+    methods.add_method_mut(
+        "lose_hit_points",
+        |_, this, (target, amount): (ScriptEntity, u32)| {
+            systems::health::lose_hit_points(this, target.into(), amount);
+            Ok(())
+        },
+    );
+
     methods.add_method_mut(
         "heal",
         |_, this, (target, amount): (ScriptEntity, Table)| {
