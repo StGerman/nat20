@@ -193,6 +193,10 @@
             "description": "The spell that lays the effect \"ends early if you cast it again\": an earlier\ncast's, by the same caster, ends on whatever creature it is (Magic Weapon)",
             "type": "boolean"
         },
+        "ethereal": {
+            "description": "The creature is on the Ethereal Plane (the Phase Spider's Ethereal Jaunt):\nnothing on the Material Plane can target, catch or block it, nor it them; see\n[`crate::systems::ethereal`]",
+            "type": "boolean"
+        },
         "fly_speed_feet": {
             "description": "The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it\nshape-shifts into that flies faster or not at all (the Imp's raven and rat)",
             "type": [
@@ -487,6 +491,12 @@
                     "type": "null"
                 }
             ]
+        },
+        "sees_ethereal_feet": {
+            "description": "The creature sees this many feet into the Ethereal Plane while on the Material\nPlane, and vice versa (the Phase Spider's Ethereal Sight)",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
         },
         "sees_in_darkness_feet": {
             "description": "Within this many feet of itself the creature sees normally in Dim Light and\nDarkness, magical or not (the Warlock's Devil's Sight); see\n[`crate::systems::vision::light_seen`]",

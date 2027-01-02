@@ -1241,6 +1241,7 @@ fn position_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
                 .iter()
                 .map(|(other, _)| other)
                 .filter(|other| *other != entity)
+                .filter(|other| !systems::ethereal::apart(&this.world, entity, *other))
                 .filter(|other| {
                     systems::geometry::distance_between_entities(&this.world, entity, *other)
                         .is_some_and(|distance| distance <= range)

@@ -287,6 +287,26 @@ fn a_wolf_told_to_attack_the_farther_of_two_foes_goes_for_that_one() {
 // -- The call --
 
 #[test]
+fn it_leaves_a_foe_on_the_ethereal_plane_for_one_it_can_reach() {
+    let mut scenario = fight(nature());
+    scenario
+        .probe("near")
+        .apply_effect("effect.monster.ethereal");
+    tell(&mut scenario, Order::Attack { target: None }).unwrap();
+
+    play_wolf(&mut scenario);
+
+    let (near, far) = (
+        feet_between(&scenario, "wolf", "near"),
+        feet_between(&scenario, "wolf", "far"),
+    );
+    assert!(
+        far < near,
+        "{far} feet from the far one, {near} from the near"
+    );
+}
+
+#[test]
 fn a_called_creature_has_its_callers_friends_and_enemies() {
     let mut scenario = field();
     scenario

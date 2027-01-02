@@ -289,7 +289,10 @@ fn is_broken(
     let conscious = world
         .get::<&LifeState>(grappler)
         .is_ok_and(|state| *state == LifeState::Normal);
-    if !conscious || systems::effects::has_effect(engine_state, grappler, &incapacitated()) {
+    if !conscious
+        || systems::ethereal::apart(world, grappler, held)
+        || systems::effects::has_effect(engine_state, grappler, &incapacitated())
+    {
         return true;
     }
     // Shapes touching at 5 feet stand a hair apart in meters
