@@ -194,6 +194,23 @@ pub fn reduce_after_long_rest(engine_state: &mut EngineState, entity: Entity) ->
     new.level
 }
 
+/// Whether the creature has eaten all it needs today whatever food it eats, as a Goodberry
+/// does for it
+pub fn is_nourished(world: &World, entity: Entity) -> bool {
+    systems::effects::effects(world, entity)
+        .values()
+        .any(|instance| instance.effect().nourishes)
+}
+
+/// [`is_nourished`], for a day that is over
+fn end_nourishment(engine_state: &mut EngineState, entity: Entity) -> bool {
+    let nourished = is_nourished(&engine_state.world, entity);
+    systems::effects::remove_effects_by_filter(engine_state, entity, |instance| {
+        instance.effect().nourishes
+    });
+    nourished
+}
+
 /// Ends the creature's day: `eaten_quarter_lb` is how much food it ate today, in quarter
 /// pounds. Runs the Malnutrition rules and returns how it ate. The DC 10 Constitution
 /// saving throw, when one is due, is an ordinary saving throw event; on a failure the
@@ -204,7 +221,10 @@ pub fn end_of_day(engine_state: &mut EngineState, entity: Entity, eaten_quarter_
         .get::<&CreatureSize>(entity)
         .map(|s| (*s).clone())
         .unwrap_or(CreatureSize::Medium);
-    let meal = meal(&size, eaten_quarter_lb);
+    let meal = match end_nourishment(engine_state, entity) {
+        true => Meal::Full,
+        false => meal(&size, eaten_quarter_lb),
+    };
     let days = if meal == Meal::Nothing {
         days_without_food(&engine_state.world, entity) + 1
     } else {

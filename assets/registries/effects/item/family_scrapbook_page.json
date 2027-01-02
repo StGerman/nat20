@@ -107,6 +107,11 @@
             "uses": "nat20_core::resource.item.family_scrapbook_page"
         },
         {
+            "id": "nat20_core::spell.goodberry",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
             "id": "nat20_core::spell.guiding_bolt",
             "level": 1,
             "uses": "nat20_core::resource.item.family_scrapbook_page"

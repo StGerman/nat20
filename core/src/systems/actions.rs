@@ -462,6 +462,12 @@ fn items_usable(
         return Err(ActionUsabilityError::NotEnoughCharges { item, left: 0 });
     }
 
+    if !systems::made_items::can_bring(&engine_state.world, action) {
+        return Err(ActionUsabilityError::UsabilityFunctionError(
+            "no more of it can be made while what was made before is left".to_string(),
+        ));
+    }
+
     if let Some((item, spell)) = systems::item_spells::cast_once_a_day(action_context)
         && engine_state
             .item_charges

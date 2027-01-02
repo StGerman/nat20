@@ -223,6 +223,12 @@ pub struct Effect {
     /// down ([`crate::systems::wear`])
     pub corrosive_form: bool,
 
+    /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
+    pub brings: Option<crate::systems::made_items::BringsDefinition>,
+
+    /// While the effect lasts its creature has eaten for the day ([`crate::systems::exhaustion`])
+    pub nourishes: bool,
+
     /// The effect compels the creature: whoever laid it makes its decisions on its turn
     /// ([`crate::systems::compelled`])
     pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
@@ -311,6 +317,8 @@ impl Effect {
             form: None,
             adhesive: None,
             corrosive_form: false,
+            brings: None,
+            nourishes: false,
             compelled: None,
             curse: None,
             condition_immunities: Vec::new(),
