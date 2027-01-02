@@ -412,8 +412,9 @@ fn one_called_in_a_fight_acts_from_its_next_place_in_the_order() {
     end_turn(&mut scenario, "fighter");
     assert_eq!(current(&scenario), wolf);
 
-    // Called past its caller's turn, it waits for the next
-    play(&mut scenario, "wolf");
+    // Called past its caller's turn, it waits for the next. The wolf bites nobody: a goblin it
+    // dropped would lose its turn
+    end_turn(&mut scenario, "wolf");
     let second = call_wolf(&mut scenario, "second", nature());
     let [fighter, near, far] = ["fighter", "near", "far"].map(|handle| scenario.entity(handle));
     assert_eq!(current(&scenario), near);

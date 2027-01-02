@@ -336,6 +336,8 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) -> Result<(), En
         });
     }
 
+    settle_open_prompts(engine_state, encounter_id, entity)?;
+
     advance_time(engine_state, encounter_id, TurnBoundary::End);
 
     // Whatever happened at the boundary might already have moved the turn on,
@@ -347,25 +349,80 @@ pub fn end_turn(engine_state: &mut EngineState, entity: Entity) -> Result<(), En
         return Ok(());
     }
 
+    // What the end of the turn set off can be reacted to (Cutting Words, a held die). The turn
+    // has ended all the same: the next one starts once that is answered
     let scope = engine_state
         .prompts
         .scope_mut(EventScope::Encounter(encounter_id));
-
-    for prompt in scope.pending_prompts().iter() {
-        for respondent in prompt.actors() {
-            if respondent != entity {
-                return Err(EndTurnError::PendingPrompt {
-                    entity,
-                    prompt_for: respondent,
-                });
-            }
+    if scope.awaits_reaction() {
+        scope.drop_action_prompts();
+        if let Some(encounter) = engine_state.encounter_mut(&encounter_id) {
+            encounter.mark_turn_ending();
         }
+        return Ok(());
     }
 
-    advance_turn(engine_state, encounter_id);
-    start_turn(engine_state, encounter_id);
+    pass_turn(engine_state, encounter_id);
 
     Ok(())
+}
+
+/// Nothing of a turn's end happens while somebody else still has to answer. A reaction `entity`
+/// itself left open it declines by ending its turn
+fn settle_open_prompts(
+    engine_state: &mut EngineState,
+    encounter_id: EncounterId,
+    entity: Entity,
+) -> Result<(), EndTurnError> {
+    let scope_id = EventScope::Encounter(encounter_id);
+    loop {
+        let scope = engine_state.prompts.scope_mut(scope_id);
+        let other = scope
+            .pending_prompts()
+            .iter()
+            .flat_map(|prompt| prompt.actors())
+            .find(|respondent| *respondent != entity);
+        if let Some(prompt_for) = other {
+            return Err(EndTurnError::PendingPrompt { entity, prompt_for });
+        }
+        let own = scope
+            .pending_prompts()
+            .iter()
+            .find_map(|prompt| match &prompt.kind {
+                ActionPromptKind::Reactions { event, .. } => Some((prompt.id, event.id)),
+                ActionPromptKind::Action { .. } => None,
+            });
+        let Some((prompt, event)) = own else {
+            return Ok(());
+        };
+        scope.pop_prompt_by_id(&prompt);
+        scope.clear_blocker(&event, entity);
+        engine_state.resume_pending_events_if_ready(scope_id);
+    }
+}
+
+/// Passes the turn on in every fight whose turn ended with a reaction still to come, once no
+/// reaction is left
+pub(crate) fn finish_ending_turns(engine_state: &mut EngineState) {
+    let over: Vec<EncounterId> = engine_state
+        .encounters
+        .values()
+        .filter(|encounter| encounter.is_turn_ending())
+        .map(|encounter| *encounter.id())
+        .collect();
+    for encounter_id in over {
+        let scope = engine_state
+            .prompts
+            .scope_mut(EventScope::Encounter(encounter_id));
+        if !scope.awaits_reaction() {
+            pass_turn(engine_state, encounter_id);
+        }
+    }
+}
+
+fn pass_turn(engine_state: &mut EngineState, encounter_id: EncounterId) {
+    advance_turn(engine_state, encounter_id);
+    start_turn(engine_state, encounter_id);
 }
 
 /// Hands the turn to the next participant, without starting it

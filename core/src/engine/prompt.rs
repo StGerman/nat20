@@ -4,7 +4,7 @@ use hecs::Entity;
 use serde::{Deserialize, Serialize};
 
 use crate::engine::{
-    action_prompt::{ActionDecision, ActionPrompt, ActionPromptId},
+    action_prompt::{ActionDecision, ActionPrompt, ActionPromptId, ActionPromptKind},
     event::{Event, EventId, EventScope},
 };
 
@@ -176,6 +176,28 @@ impl PromptScope {
             Some((self.pending_events.remove(pos).unwrap(), pos))
         } else {
             None
+        }
+    }
+
+    /// Whether a reaction is still to be answered or carried out
+    pub(crate) fn awaits_reaction(&self) -> bool {
+        !self.pending_events.is_empty()
+            || self
+                .pending_prompts
+                .iter()
+                .any(|prompt| matches!(prompt.kind, ActionPromptKind::Reactions { .. }))
+    }
+
+    /// Nobody is asked to act any more; the reactions asked for stay
+    pub(crate) fn drop_action_prompts(&mut self) {
+        let asked: Vec<ActionPromptId> = self
+            .pending_prompts
+            .iter()
+            .filter(|prompt| matches!(prompt.kind, ActionPromptKind::Action { .. }))
+            .map(|prompt| prompt.id)
+            .collect();
+        for prompt in asked {
+            self.pop_prompt_by_id(&prompt);
         }
     }
 
