@@ -3,6 +3,8 @@
 
 extern crate nat20_core;
 
+mod common;
+
 use std::str::FromStr;
 
 use hecs::Entity;
@@ -29,6 +31,11 @@ use rstest::rstest;
 use uuid::Uuid;
 
 const JELLY: &str = "monster.ochre_jelly";
+
+#[test]
+fn the_jellys_attack_matches_the_srd() {
+    common::attacks_match_the_srd(&[("ochre_jelly", "ochre-jelly")]);
+}
 
 /// Nobody the AI plays
 fn player() -> Option<PlayerId> {
