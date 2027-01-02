@@ -604,6 +604,8 @@ pub enum EntityFilter {
     BearsRustable,
     /// A creature that holds a weapon that isn't magical (Magic Weapon)
     HoldsNonmagicalWeapon,
+    /// A creature no more than one size larger than the actor (a hero's Grapple and Shove)
+    UpToOneSizeLarger,
 }
 
 impl EntityFilter {
@@ -682,6 +684,10 @@ impl EntityFilter {
             EntityFilter::BearsRustable => systems::wear::bears_rustable(world, entity, None),
             EntityFilter::HoldsNonmagicalWeapon => {
                 systems::enchanted_items::holds_nonmagical_weapon(world, entity)
+            }
+
+            EntityFilter::UpToOneSizeLarger => {
+                actor.is_none_or(|actor| systems::unarmed::within_a_size(world, actor, entity))
             }
 
             EntityFilter::HeldByWeb => crate::components::effects::web::holds(world, entity),

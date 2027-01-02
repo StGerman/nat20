@@ -2660,9 +2660,10 @@
             "type": "object",
             "properties": {
                 "escape_dc": {
-                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw",
+                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw. Left out, it is the\nDC of the save the grapple was laid by (a hero's Grapple)",
                     "type": "integer",
                     "format": "uint8",
+                    "default": 0,
                     "maximum": 255,
                     "minimum": 0
                 },
@@ -2693,10 +2694,7 @@
                         "$ref": "#/definitions/EffectId"
                     }
                 }
-            },
-            "required": [
-                "escape_dc"
-            ]
+            }
         },
         "HealingHookDefinition": {
             "anyOf": [

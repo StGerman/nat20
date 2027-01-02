@@ -1,0 +1,22 @@
+{
+    "id": "nat20_core::variant.shove.prone",
+    "description": "Cause the target to have the Prone condition.",
+    "phases": [
+        {
+            "condition": {
+                "saving_throw": "unarmed_save_dc;strength"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.condition.prone",
+                            "lifetime": "permanent"
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}
