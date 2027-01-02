@@ -214,10 +214,20 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
 /// spell save DC". The action is offered only on a creature they hold; vines gone since give
 /// way to anyone
 pub fn vines_dc(engine_state: &EngineState, entity: Entity, skill: Skill) -> D20CheckDC {
-    let vines = vines();
+    laid_dc(engine_state, entity, &vines(), skill)
+}
+
+/// A check with `skill` against the spell save DC that laid `effect_id` on `entity`; 0 when it
+/// is there no more
+pub(crate) fn laid_dc(
+    engine_state: &EngineState,
+    entity: Entity,
+    effect_id: &EffectId,
+    skill: Skill,
+) -> D20CheckDC {
     let dc = systems::effects::effects(&engine_state.world, entity)
         .values()
-        .filter(|instance| instance.effect_id == vines)
+        .filter(|instance| instance.effect_id == *effect_id)
         .find_map(|instance| match &instance.action_resolution {
             ActionConditionResolution::Conditional {
                 dc: D20CheckDC::SavingThrow { dc, .. },
@@ -228,6 +238,6 @@ pub fn vines_dc(engine_state: &EngineState, entity: Entity, skill: Skill) -> D20
         .unwrap_or(0);
     D20CheckDC::Skill {
         skill,
-        dc: ModifierMap::from(ModifierSource::Effect(vines), dc).evaluate(),
+        dc: ModifierMap::from(ModifierSource::Effect(effect_id.clone()), dc).evaluate(),
     }
 }

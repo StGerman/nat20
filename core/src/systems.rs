@@ -49,6 +49,7 @@ pub mod metamagic;
 pub mod mirror_image;
 pub mod monsters;
 pub mod movement;
+pub mod phantasm;
 pub mod protection;
 pub mod resources;
 pub mod sanctuary;

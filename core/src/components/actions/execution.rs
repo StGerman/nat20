@@ -255,7 +255,8 @@ impl PhaseState {
                     | ActionConditionKind::AttackRoll
                     | ActionConditionKind::SkillCheck
                     | ActionConditionKind::EscapeCheck
-                    | ActionConditionKind::BreakVines => {
+                    | ActionConditionKind::BreakVines
+                    | ActionConditionKind::StudyPhantasm => {
                         if !self.resolve_condition(engine_state) {
                             return PhasePerformResult::AwaitingEvent;
                         }
@@ -575,6 +576,11 @@ impl StepState {
 
             ActionCondition::BreakVines(skill) => {
                 let dc = systems::smites::vines_dc(engine_state, self.target, *skill);
+                systems::d20::check_with_action(engine_state, actor, &dc, Some(&action.action_id))
+            }
+
+            ActionCondition::StudyPhantasm(skill) => {
+                let dc = systems::phantasm::study_dc(engine_state, self.target, *skill);
                 systems::d20::check_with_action(engine_state, actor, &dc, Some(&action.action_id))
             }
 

@@ -1,0 +1,71 @@
+{
+    "id": "nat20_core::spell.phantasmal_force",
+    "description": "You attempt to craft an illusion in the mind of a creature you can see within range. The target makes an Intelligence saving throw. On a failed save, you create a phantasmal object, creature, or other phenomenon that is no larger than a 10-foot Cube and that is perceivable only to the target for the duration. The phantasm includes sound, temperature, and other stimuli. The target can take a Study action to examine the phantasm with an Intelligence (Investigation) check against your spell save DC. If the check succeeds, the target realizes that the phantasm is an illusion, and the spell ends. While affected by the spell, the target treats the phantasm as if it were real and rationalizes any illogical outcomes from interacting with it. On each of your turns, a phantasm that represents a dangerous creature or hazard can deal 2d8 Psychic damage to the target if it is in the phantasm's area or within 5 feet of the phantasm. The target perceives the damage as a type appropriate to the illusion.",
+    "summary": "A creature you can see within 60 feet makes an Intelligence save, or something only it perceives stands where it is and hurts it on each of your turns while it stays near. It can Study it to see through it. Concentration, up to 1 minute.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). The damage here is the phantasm's first, as it is made; the later turns' and its place are core's systems/phantasm.rs. A phantasm that harms nobody is told.",
+    "base_level": 2,
+    "school": "illusion",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "spell_save_dc;intelligence"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "2d8;psychic"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.phantasmal_force",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "60 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}
