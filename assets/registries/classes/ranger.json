@@ -115,6 +115,7 @@
             "nat20_core::spell.enhance_ability",
             "nat20_core::spell.ensnaring_strike",
             "nat20_core::spell.find_traps",
+            "nat20_core::spell.goodberry",
             "nat20_core::spell.hunters_mark",
             "nat20_core::spell.lesser_restoration",
             "nat20_core::spell.locate_animals_or_plants",

@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::effect.spell.goodberry",
+    "kind": "buff",
+    "description": "The berries you called up keep their magic. The ones nobody has eaten disappear when the spell ends.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goodberry. The sixteen kinds are one berry, each for a casting of its own; core's systems/made_items.rs.",
+    "brings": {
+        "one_of": [
+            "nat20_core::item.goodberry_1",
+            "nat20_core::item.goodberry_2",
+            "nat20_core::item.goodberry_3",
+            "nat20_core::item.goodberry_4",
+            "nat20_core::item.goodberry_5",
+            "nat20_core::item.goodberry_6",
+            "nat20_core::item.goodberry_7",
+            "nat20_core::item.goodberry_8",
+            "nat20_core::item.goodberry_9",
+            "nat20_core::item.goodberry_10",
+            "nat20_core::item.goodberry_11",
+            "nat20_core::item.goodberry_12",
+            "nat20_core::item.goodberry_13",
+            "nat20_core::item.goodberry_14",
+            "nat20_core::item.goodberry_15",
+            "nat20_core::item.goodberry_16"
+        ],
+        "count": 10
+    }
+}
