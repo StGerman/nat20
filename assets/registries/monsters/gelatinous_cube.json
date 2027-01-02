@@ -1,0 +1,41 @@
+{
+    "id": "nat20_core::monster.gelatinous_cube",
+    "name": "Gelatinous Cube",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gelatinous Cube. AC 6 is 10 + Dex -4 (no Gear). Pseudopod +4 and 3d6 + 2 Acid from Strength 14 and PB +2. Engulf is action.monster.gelatinous_cube_engulf and what it holds has effect.monster.gelatinous_cube_engulfed; where a creature inside another is, and how much room there is, stands in core's systems/engulf.rs. Getting out is action.break_out_of_cube for the creature inside and action.pull_out_of_cube for one within 5 feet of the cube. Entering the cube's space by oneself can't happen (no creature ends its move in another's space), pulling out an object is told, and Transparent is the scene's. Blindsight is left out.",
+    "size": "large",
+    "creature_type": "ooze",
+    "challenge_rating": "2",
+    "hit_points": {
+        "average": 63,
+        "dice": "6d10 + 30"
+    },
+    "speed": "15 feet",
+    "abilities": {
+        "strength": 14,
+        "dexterity": 3,
+        "constitution": 20,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 1
+    },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "prone"
+    ],
+    "gear": [
+        "nat20_core::item.gelatinous_cube_pseudopod"
+    ],
+    "actions": [
+        "nat20_core::action.monster.gelatinous_cube_engulf"
+    ],
+    "effects": [
+        "nat20_core::effect.monster.acid_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

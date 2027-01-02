@@ -21,3 +21,10 @@ pub struct Exhaustion {
 pub struct Hunger {
     pub days_without_food: u32,
 }
+
+/// How many of its Exhaustion levels a creature that can't breathe gained by it; they go once it
+/// breathes again.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Suffocation {
+    pub levels: u8,
+}

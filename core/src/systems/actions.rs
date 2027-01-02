@@ -619,7 +619,12 @@ fn refused_target(
     systems::grapple::refused_target(engine_state, actor, action_id, context, entity)
         // A swallowed creature has Total Cover from everything outside its swallower
         .or_else(|| {
-            crate::components::effects::swallow::refused_target(engine_state, actor, entity)
+            crate::components::effects::swallow::refused_target(
+                engine_state,
+                actor,
+                action_id,
+                entity,
+            )
         })
         .or_else(|| systems::ethereal::refused_target(&engine_state.world, actor, entity))
         // A rider's follow-up attack is made only against the creature it hit
@@ -1267,14 +1272,6 @@ fn entities_in_area(
         targeting_context
             .allowed_target(engine_state, *entity, Some(action_data.actor.id()))
             .is_ok()
-    });
-    // A swallowed creature has Total Cover from an area outside its swallower
-    entities_in_shape.retain(|entity| {
-        !crate::components::effects::swallow::covered_from(
-            &engine_state.world,
-            action_data.actor.id(),
-            *entity,
-        )
     });
 
     // Check if any of the entities are behind cover and remove them

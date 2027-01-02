@@ -72,6 +72,10 @@ fn the_dust_incapacitates_the_thrower_and_the_living_around_it_once() {
     scenario.update(5.0);
     scenario.probe("fighter").assert_effect(INCAPACITATED);
     scenario.probe("goblin").assert_effect(INCAPACITATED);
+    // "and is suffocating"
+    scenario
+        .probe("goblin")
+        .assert_effect("effect.item.sneezing_and_choking");
     // An Undead succeeds automatically: it is no target
     assert!(!scenario.probe("zombie").has_effect(INCAPACITATED));
     assert_eq!(count(&scenario, DUST), 0);

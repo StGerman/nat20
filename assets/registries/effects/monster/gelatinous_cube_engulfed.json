@@ -1,0 +1,26 @@
+{
+    "id": "nat20_core::effect.monster.gelatinous_cube_engulfed",
+    "kind": "debuff",
+    "description": "Inside a gelatinous cube: the creature is suffocating, can't cast spells with a Verbal component, has the Restrained condition, and takes 10 (3d6) Acid damage at the start of each of the cube's turns. It moves with the cube and has Total Cover from everything outside it.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Gelatinous Cube, Engulf and Ooze Cube. Lasts until action.break_out_of_cube or action.pull_out_of_cube ends it, or the cube's death. Restrained is its child. Total Cover works both ways, and the cube itself is no cover from its captive: it can strike the cube.",
+    "lasts_until_ended": true,
+    "children": [
+        "nat20_core::effect.condition.restrained"
+    ],
+    "suffocating": true,
+    "actions": [
+        {
+            "id": "nat20_core::action.break_out_of_cube"
+        }
+    ],
+    "swallow": {
+        "damage_at_swallower_turn_start": {
+            "dice": "3d6",
+            "damage_type": "acid"
+        },
+        "pulled_out_by": "nat20_core::action.pull_out_of_cube"
+    },
+    "bars": {
+        "verbal_spells": true
+    }
+}

@@ -3732,8 +3732,7 @@
                     "dc": 12
                 }
             ],
-            "spell_save_dcs": [],
-            "held": "waits on rules core lacks: Engulf and suffocating"
+            "spell_save_dcs": []
         },
         {
             "id": "ghoul",

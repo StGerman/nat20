@@ -21,7 +21,7 @@ use crate::{
         called::{Called, Pocketed},
         damage::DamageResistances,
         effects::{condition_immunity::ConditionImmunities, effect_manager::EffectManager},
-        exhaustion::{Exhaustion, Hunger},
+        exhaustion::{Exhaustion, Hunger, Suffocation},
         faction::FactionSet,
         health::{
             hit_point_dice::HitPointDice,
@@ -271,6 +271,7 @@ saved_components! {
     "long_rest_finished" => LongRestFinished(LongRestFinished),
     "exhaustion" => Exhaustion(Exhaustion),
     "hunger" => Hunger(Hunger),
+    "suffocation" => Suffocation(Suffocation),
     "projectile_data" => ProjectileData(ProjectileData),
     "world_item" => WorldItem(WorldItem),
 }
