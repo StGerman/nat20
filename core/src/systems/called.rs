@@ -160,6 +160,14 @@ pub fn acts_after(world: &World, entity: Entity) -> Option<Entity> {
     after_caller.then(|| caller(world, entity)).flatten()
 }
 
+/// Whether the creature can attack at all: one called on terms that forbid it can't, on its own
+/// turn or off it
+pub fn can_attack(world: &World, entity: Entity) -> bool {
+    world
+        .get::<&Called>(entity)
+        .map_or(true, |called| called.terms.attacks)
+}
+
 /// Whose deed it is, what the creature does now: its caller's when it does as it was told, its
 /// own otherwise
 pub fn acts_for(world: &World, entity: Entity) -> Entity {
