@@ -1,0 +1,51 @@
+{
+    "id": "nat20_core::variant.unliving_rune.10_hit_points",
+    "description": "Spend 10 Hit Points: the Zombie obeys for 10 rounds.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune.",
+    "usability": {
+        "script": "nat20_core::script.action_variant.unliving_rune.10_hit_points"
+    },
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "script": "nat20_core::script.action_variant.unliving_rune.10_hit_points"
+                    },
+                    {
+                        "summon": {
+                            "monster": "nat20_core::monster.zombie",
+                            "within_feet": 15,
+                            "terms": {
+                                "initiative": "after_caller",
+                                "lasts": {
+                                    "for": {
+                                        "turns": 10
+                                    }
+                                },
+                                "idle": "guard",
+                                "dismissal": null,
+                                "turns_hostile": true
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        },
+        {
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.item.animated_corpse",
+                            "lifetime": "permanent"
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

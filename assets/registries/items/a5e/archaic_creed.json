@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Archaic Creed. Wondrous item, common. It works while carried. \"You can't do so again until you finish a long rest\" is one charge, back at dawn. Reciting it destroys it (`destroys_item`): \"The creed is irrevocably absorbed into the familiar's body\", and nothing of it is left when the familiar falls. The curse is the Narrator's: the fiend who wrote it watches through the familiar.",
+    "item": {
+        "id": "nat20_core::item.archaic_creed",
+        "name": "Archaic Creed",
+        "description": "A crumpled vellum scroll with an unnamed fiend's beliefs set down in Infernal. Study it, and you may know more of fiends. Recite it aloud for a minute, and a fiend comes to serve you as a familiar, with the creed in its body for good.",
+        "weight": "0 lb",
+        "value": "60 GP",
+        "rarity": "common",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.study_archaic_creed",
+        "nat20_core::action.item.recite_archaic_creed"
+    ]
+}

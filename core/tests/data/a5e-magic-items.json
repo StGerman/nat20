@@ -833,8 +833,7 @@
             "id": "aerodite_the_autumn_queens_true_name",
             "rarity": "uncommon",
             "attunement": true,
-            "cost": "120 GP",
-            "held": "Summons"
+            "cost": "120 GP"
         },
         {
             "name": "Air Charm",
@@ -865,8 +864,7 @@
             "id": "archaic_creed",
             "rarity": "common",
             "attunement": false,
-            "cost": "60 GP",
-            "held": "Summons"
+            "cost": "60 GP"
         },
         {
             "name": "Badge of Seasons",
@@ -913,16 +911,14 @@
             "id": "culdarath_the_ninth_rings_true_name",
             "rarity": "common",
             "attunement": true,
-            "cost": "70 GP",
-            "held": "Summons"
+            "cost": "70 GP"
         },
         {
             "name": "Death's Essence Pendant",
             "id": "deaths_essence_pendant",
             "rarity": "uncommon",
             "attunement": false,
-            "cost": "500 GP",
-            "held": "Summons"
+            "cost": "500 GP"
         },
         {
             "name": "Earth Charm",
@@ -937,8 +933,7 @@
             "id": "faerie_love_letter",
             "rarity": "uncommon",
             "attunement": true,
-            "cost": "150 GP",
-            "held": "Summons"
+            "cost": "150 GP"
         },
         {
             "name": "Hungry Quasit",
@@ -977,8 +972,7 @@
             "id": "perdita_ravenwings_true_name",
             "rarity": "common",
             "attunement": true,
-            "cost": "90 GP",
-            "held": "Summons"
+            "cost": "90 GP"
         },
         {
             "name": "Pumpkin Bomb",
@@ -1009,8 +1003,7 @@
             "id": "that_which_spies_from_infinitys_true_name",
             "rarity": "uncommon",
             "attunement": true,
-            "cost": "150 GP",
-            "held": "Summons"
+            "cost": "150 GP"
         },
         {
             "name": "Water Charm",

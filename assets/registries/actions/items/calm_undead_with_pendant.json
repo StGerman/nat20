@@ -1,0 +1,87 @@
+{
+    "id": "nat20_core::action.item.calm_undead_with_pendant",
+    "description": "You expend a charge to make Undead of Challenge Rating 1 or lower within 30 feet of you Indifferent to you and the creatures you choose, for up to 1 hour, or until you threaten or harm them.",
+    "summary": "Weak undead within 30 feet lose interest in you and your companions for up to an hour, until one of them is hurt.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Death's Essence Pendant. The indifference is Calm Emotions' (effect.spell.calm_emotions.indifferent): what an Indifferent creature does is told, and harm to it or to an ally it sees ends it.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.calm_emotions.indifferent",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 hour"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.deaths_essence_pendant"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": {
+            "area": {
+                "shape": {
+                    "emanation": {
+                        "distance": "30 feet"
+                    }
+                },
+                "fixed_on_actor": true
+            }
+        },
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            },
+            {
+                "creature_types": [
+                    "undead"
+                ]
+            },
+            {
+                "challenge_rating_at_most": "1"
+            },
+            {
+                "attitudes": [
+                    "friendly"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "item_charges": 1,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

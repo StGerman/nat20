@@ -1,0 +1,31 @@
+{
+    "id": "nat20_core::monster.faerie",
+    "name": "Faerie",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Faerie Love Letter: \"a Tiny faerie (AC 15, HP 1, Speed fly 30 ft., spell save DC 12)\". Those numbers are all A5E gives; its ability scores are the Sprite's (SRD 5.2.1), whose Dexterity and +1 make the 15 (effect.monster.sprite_armor_class). It has no attack. What it casts is the letter's action. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "fey",
+    "challenge_rating": "0",
+    "experience": 0,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "0 feet",
+    "fly_speed": "30 feet",
+    "abilities": {
+        "strength": 3,
+        "dexterity": 18,
+        "constitution": 10,
+        "intelligence": 14,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {},
+    "gear": [],
+    "effects": [
+        "nat20_core::effect.monster.sprite_armor_class"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

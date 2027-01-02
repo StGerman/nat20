@@ -1,0 +1,52 @@
+{
+    "id": "nat20_core::action.item.lay_unliving_rune_on_corpse",
+    "description": "You place the rune on a Humanoid corpse that has died within the last 8 hours. The rune is destroyed as the corpse absorbs its magic and animates as a Zombie. You feed it Hit Points of yours: for 1 round per Hit Point the Zombie obeys your spoken commands and is friendly to you and your companions. Then it becomes hostile to all living creatures.",
+    "summary": "Put the rune on a dead humanoid beside you and feed it some of your own Hit Points: it rises as a zombie that obeys you for a round per point, then turns on everybody. The rune is gone.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune. Core keeps no time of death: the 8 hours are the Narrator's. The corpse stays where it lay, marked (effect.item.animated_corpse), so that nothing is lost with it and it is not raised twice. How many Hit Points is a choice of four.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.unliving_rune.1_hit_points",
+                "nat20_core::variant.unliving_rune.5_hit_points",
+                "nat20_core::variant.unliving_rune.10_hit_points",
+                "nat20_core::variant.unliving_rune.20_hit_points"
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.unliving_rune"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ]
+            },
+            {
+                "creature_types": [
+                    "humanoid"
+                ]
+            },
+            {
+                "condition": "nat20_core::effect.item.animated_corpse",
+                "invert": true
+            }
+        ]
+    },
+    "destroys_item": true,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

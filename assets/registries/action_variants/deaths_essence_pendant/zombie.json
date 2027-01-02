@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::variant.deaths_essence_pendant.zombie",
+    "description": "A Zombie comes.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Death's Essence Pendant.",
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "summon": {
+                            "monster": "nat20_core::monster.zombie",
+                            "within_feet": 10,
+                            "terms": {
+                                "initiative": "after_caller",
+                                "lasts": "until_dawn",
+                                "idle": "guard",
+                                "dismissal": null
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

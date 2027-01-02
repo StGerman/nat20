@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.item.ask_perdita_to_mimic",
+    "description": "You direct the vision to mimic animal sounds or the voice of a specific Humanoid. A creature that hears it can tell it is an imitation with a DC 13 Wisdom (Insight) check.",
+    "summary": "The vision mimics an animal or somebody's voice.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Narrated.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.item.animated_corpse",
+    "kind": "debuff",
+    "description": "The body has risen as a Zombie and walks: what lies here is what it left behind.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Unliving Rune. On the corpse an Unliving Rune animated.",
+    "stacking_policy": "replace"
+}

@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.perdita_ward",
+    "kind": "buff",
+    "description": "A hag's curse guards you: the creature she cursed has Disadvantage on attack rolls against you.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name.",
+    "stacking_policy": "replace",
+    "on_attacked": [
+        {
+            "script": "nat20_core::script.effect.item.perdita_ward"
+        }
+    ]
+}

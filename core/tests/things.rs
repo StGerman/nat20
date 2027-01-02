@@ -487,6 +487,21 @@ fn the_sphere_does_not_burn_who_went_to_the_ethereal_plane() {
 }
 
 #[test]
+fn a_sphere_sent_where_it_is_stays_there() {
+    let mut scenario = fight("flaming_sphere", 2, 40.0, 60.0);
+    act(&mut scenario, "flaming_sphere", "foe");
+    let stood = the_thing(&scenario).thing.at;
+    round(&mut scenario);
+    scenario
+        .probe("caster")
+        .act("action.flaming_sphere_roll")
+        .target_point(stood)
+        .perform();
+    let moved = (the_thing(&scenario).thing.at - stood).norm();
+    assert!(moved < 0.1, "{moved} m");
+}
+
+#[test]
 fn the_sphere_rolls_into_a_foe_who_saves_at_once() {
     let mut scenario = fight("flaming_sphere", 2, 20.0, 45.0);
     let caster = scenario.entity("caster");

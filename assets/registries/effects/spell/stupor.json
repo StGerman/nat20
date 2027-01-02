@@ -1,0 +1,6 @@
+{
+    "id": "nat20_core::effect.spell.stupor",
+    "kind": "debuff",
+    "description": "Entranced: it ends if the creature takes any damage, or if somebody else uses an action to shake it out of its stupor.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Hypnotic Pattern: the mark of its stupor, a child of each effect that lays one, as effect.spell.asleep is of a magical sleep. Damage ends the effect that laid it (systems::sleep::wake), and so does action.shake_out_of_stupor."
+}

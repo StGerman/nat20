@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name. Wondrous item, uncommon (requires attunement). It works while carried. \"Once a vision is summoned in this way, it cannot be summoned again for the next 24 hours\" is one charge, back at dawn. The vision is an effect on its summoner (effect.item.aerodite_the_autumn_queens_true_name_vision), which offers what it can be told; it is no creature: A5E gives it no numbers. Revoking the claim destroys the parchment (`destroys_item`).",
+    "item": {
+        "id": "nat20_core::item.aerodite_the_autumn_queens_true_name",
+        "name": "Aerodite the Autumn Queen's True Name",
+        "description": "A slip of parchment with the name \"Airy Nightengale\" amid drifting autumn leaves. Say the name, and a vision of an archfey stands beside you for a minute: catty, dismissive, and fond of flattery. Give up your claim on her, and she will do one great thing for you.",
+        "weight": "0 lb",
+        "value": "120 GP",
+        "rarity": "uncommon",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.invoke_aerodite_the_autumn_queens_true_name"
+    ]
+}

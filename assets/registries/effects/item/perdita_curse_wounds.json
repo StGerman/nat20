@@ -1,0 +1,12 @@
+{
+    "id": "nat20_core::effect.item.perdita_curse_wounds",
+    "kind": "debuff",
+    "description": "Cursed by a hag: you take an extra 1d8 Necrotic damage when the one she cursed you for deals damage to you with an attack roll or a spell.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name.",
+    "stacking_policy": "replace",
+    "pre_damage_mitigation": [
+        {
+            "script": "nat20_core::script.effect.item.perdita_curse_wounds"
+        }
+    ]
+}

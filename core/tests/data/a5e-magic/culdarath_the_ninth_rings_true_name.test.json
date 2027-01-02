@@ -1,0 +1,16 @@
+{
+    "source": "Culdarath the Ninth Ring's True Name",
+    "carried": {
+        "Wondrous item, common (requires attunement; cost 70 gp)": "nat20_core::item.culdarath_the_ninth_rings_true_name: kind `carried`, rarity, attunement and value",
+        "you can use a bonus action to invoke this name to summon a vision of a powerful efreet beside you for 1 minute": "nat20_core::action.item.invoke_culdarath_the_ninth_rings_true_name: the Bonus Action, nat20_core::effect.item.culdarath_the_ninth_rings_true_name_vision for 1 minute",
+        "Once a vision is summoned in this way, it cannot be summoned again for the next 24 hours": "charges: max 1, regained at dawn",
+        "Light a bonfire, candle, or similar flammable object within 15 feet": "nat20_core::action.item.ask_culdarath_for_a_flame, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Burn brightly (or cease burning brightly) for the next minute, providing bright light in a 30-foot radius and dim light for a further 15 feet": "nat20_core::effect.item.culdarath_shining: the light, for a minute; ceasing early is told",
+        "Translate up to 25 words of spoken or written Ignan into Common": "nat20_core::action.item.ask_culdarath_to_translate, narrated: the engine records the use, and whoever tells the story says what it does",
+        "the parchment burns to cinders and for the next minute the vision roars into a ball of fire within 5 feet of you (as flaming sphere, save DC 13)": "nat20_core::action.item.revoke_claim_on_culdarath: nat20_core::effect.item.culdarath_fireball, a thing with a place; `destroys_item`",
+        "On each of your turns, you can use a bonus action to verbally indicate where the ball of fire moves": "nat20_core::action.item.roll_culdarath"
+    },
+    "dropped": {
+        "Ozzacath is haughty and impatient but seems to relish the chance to burn anything": "the Narrator's"
+    }
+}

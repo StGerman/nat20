@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.item.ask_aerodite_for_nature",
+    "description": "You direct the vision to perform a minor act of nature magic, as the Druidcraft cantrip.",
+    "summary": "Ask the vision for a small wonder of nature: a flower opens, leaves stir, a scent comes.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name. Narrated, as Druidcraft is.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

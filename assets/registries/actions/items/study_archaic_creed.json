@@ -1,0 +1,48 @@
+{
+    "id": "nat20_core::action.item.study_archaic_creed",
+    "description": "You study the statement. You add 1d4 to the next Intelligence (Religion) check you make within a minute to recall or learn information about fiends.",
+    "summary": "Study the creed: your next Religion check about fiends is better.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Archaic Creed. An expertise die is a 1d4 (nat20-table DAT-12). Core's checks don't know what they are about: whoever studies it means to ask about fiends.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "targets": "actor",
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.archaic_creed_studied",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "1 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.archaic_creed"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "item_charges": 1,
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

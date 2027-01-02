@@ -69,7 +69,7 @@ const UPSTREAM_BLOCKS: &[(&str, &str, &[(&str, &str)], &[(&str, &str)])] = &[
 ];
 
 /// Blocks that are not the SRD's.
-const NOT_SRD: &[&str] = &["goblin_tank", "training_dummy"];
+const NOT_SRD: &[&str] = &["faerie", "goblin_tank", "training_dummy"];
 
 /// The boxes a dropped entry may wait for; `none` is one no box brings.
 const BOXES: &[&str] = &[
@@ -77,7 +77,6 @@ const BOXES: &[&str] = &[
     "wings",
     "water",
     "new-trades",
-    "summons",
     "walls",
     "godmother",
     "none",

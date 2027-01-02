@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.item.holtrathamogg_tentacle",
+    "kind": "buff",
+    "description": "An eldritch tentacle sways at your word. As a Bonus Action you can have it lash at a creature within 10 feet of it.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: That Which Spies From Infinity's True Name.",
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.lash_with_tentacle"
+        }
+    ],
+    "thing": {
+        "moved_by": {
+            "action": "nat20_core::action.item.lash_with_tentacle",
+            "feet": 0,
+            "stops_within_feet": 10
+        }
+    }
+}

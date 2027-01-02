@@ -4,12 +4,18 @@
         "Wondrous item, common (cost 75 gp)": "nat20_core::item.unliving_rune: kind `carried`, rarity and value",
         "When you hit a target with a melee weapon attack, you can use your reaction to activate the rune, dealing an additional 1d4 necrotic damage": "nat20_core::action.item.channel_unliving_rune: a Reaction once the hit's damage is rolled, 1d4 Necrotic joins it",
         "preventing the target from regaining hit points until the start of your next turn": "nat20_core::effect.item.unliving_rune_drained: can't regain Hit Points until the start of your next turn",
-        "You can't do so again until you finish a rest": "a use of nat20_core::resource.item.unliving_rune, back on a Short or Long Rest"
+        "You can't do so again until you finish a rest": "a use of nat20_core::resource.item.unliving_rune, back on a Short or Long Rest",
+        "As an action, you can place the rune on a humanoid corpse that has died within the last 8 hours": "nat20_core::action.item.lay_unliving_rune_on_corpse: the Action on a dead Humanoid within 5 feet; `destroys_item`",
+        "which then animates as a zombie": "nat20_core::monster.zombie, called where the corpse lies, which is marked nat20_core::effect.item.animated_corpse",
+        "The zombie obeys your spoken commands and is friendly to you and your companions for 1 round per hit point you spend while placing the rune": "four variants: 1, 5, 10 or 20 Hit Points for as many rounds",
+        "At the end of this duration, the zombie becomes hostile to all living creatures": "`turns_hostile`: it takes the side of its stat block, the monsters', who are friends to each other"
     },
     "dropped": {
         "the rune consumes one of your Hit Dice each dawn": "not in core yet: no dawn hook takes a Hit Point Die",
         "During a short rest, you can deal yourself 1d6 necrotic damage to peel the rune off your skin": "the Narrator's",
         "When exposed to direct sunlight for a minute or more, the rune is destroyed": "the Narrator's",
-        "As an action, you can place the rune on a humanoid corpse that has died within the last 8 hours": "core has no summons yet"
+        "within the last 8 hours": "the Narrator's: core keeps no time of death",
+        "Curse. While you are attached to the unliving rune, any senses or divinations that detect undead incorrectly identify you as undead": "the Narrator's",
+        "If you die while the rune is attached to you, you are reanimated as a zombie after 1d4 rounds": "the Narrator's"
     }
 }

@@ -1,0 +1,42 @@
+{
+    "id": "nat20_core::variant.perdita_curse.wounds",
+    "description": "Your attack rolls and spells deal an extra 1d8 Necrotic damage to the target.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name.",
+    "phases": [
+        {
+            "targets": "actor",
+            "payload": {
+                "components": [
+                    {
+                        "end_condition": "nat20_core::effect.item.perdita_ravenwings_true_name_vision"
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        },
+        {
+            "condition": {
+                "saving_throw": "13;wisdom"
+            },
+            "payload": {
+                "components": [
+                    {
+                        "effect": {
+                            "effect_id": "nat20_core::effect.item.perdita_curse_wounds",
+                            "lifetime": {
+                                "turn_boundary": {
+                                    "entity": "applier",
+                                    "boundary": "start",
+                                    "duration": {
+                                        "time": "1 min"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "delivery": "immediate"
+            }
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Contract of Indentured Service. Wondrous item, common (requires attunement). It works while carried. Once until a Long Rest is one charge regained at dawn. Unseen Servant is narrated in core. Tearing the contract up for a friendly specter waits on Summons and is not offered until then.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Contract of Indentured Service. Wondrous item, common (requires attunement). It works while carried. Once until a Long Rest is one charge regained at dawn. Unseen Servant is narrated in core. Tearing the contract up for a friendly specter waits on Wings, whose specter passes through walls and flies, and is not offered until then.",
     "item": {
         "id": "nat20_core::item.contract_of_indentured_service",
         "name": "Contract of Indentured Service",

@@ -1,0 +1,64 @@
+{
+    "id": "nat20_core::action.item.ask_aerodite_to_charm",
+    "description": "You direct the vision to whisper charming words to a creature within 5 feet. It makes a DC 13 Charisma saving throw. On a failure it is Charmed until the end of its next turn, treating you as a friendly ally.",
+    "summary": "The vision whispers in the ear of a creature beside you: it is charmed by you for a moment unless its Charisma holds.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name. The vision's reach is measured from its summoner, whom it stands beside. The charm is its summoner's: \"treating the vision and you as friendly allies\".",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "saving_throw": "13;charisma"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.aerodite_charmed",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "target",
+                                            "boundary": "end",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "tag": "not_self"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

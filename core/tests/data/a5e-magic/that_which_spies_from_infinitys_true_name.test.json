@@ -1,0 +1,14 @@
+{
+    "source": "That Which Spies From Infinity's True Name",
+    "carried": {
+        "Wondrous item, uncommon (requires attunement; cost 150 gp)": "nat20_core::item.that_which_spies_from_infinitys_true_name: kind `carried`, rarity, attunement and value",
+        "you can use a bonus action to invoke the name Holtrathamogg to summon a vision of a dark and tentacled elder evil beside you. The vision remains for 1 minute": "nat20_core::action.item.invoke_that_which_spies_from_infinitys_true_name: the Bonus Action, nat20_core::effect.item.that_which_spies_from_infinitys_true_name_vision for 1 minute",
+        "Once you summon the vision, it can't be summoned again for 24 hours": "charges: max 1, regained at dawn",
+        "Instantly snuff out a bonfire, candle, or similar light source within 15 feet": "nat20_core::action.item.ask_holtrathamogg_for_darkness, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Translate up to 25 words of spoken or written Deep Speech into Common": "nat20_core::action.item.ask_holtrathamogg_to_translate, narrated: the engine records the use, and whoever tells the story says what it does",
+        "Whisper madness into the ears of a creature within 5 feet. The target must succeed on a DC 13 Wisdom saving throw or be frightened until the end of its next turn": "nat20_core::action.item.ask_holtrathamogg_for_madness: frightened of the summoner",
+        "the parchment melts away into nothing and for the next minute the vision transforms into an eldritch, ethereal tentacle that appears in an unoccupied space within 30 feet": "nat20_core::action.item.revoke_claim_on_holtrathamogg: nat20_core::effect.item.holtrathamogg_tentacle, a thing with a place; `destroys_item`",
+        "On each of your turns, you can use a bonus action to verbally instruct the tentacle to make a melee spell attack (+6 bonus to hit) against a target within 10 feet of it. On a hit, the target takes 1d8 cold damage, and its Speed is reduced by 10 feet until the start of your next turn": "nat20_core::action.item.lash_with_tentacle and nat20_core::effect.item.tentacle_slowed"
+    },
+    "dropped": {}
+}

@@ -1,0 +1,23 @@
+{
+    "id": "nat20_core::effect.item.archaic_creed_studied",
+    "kind": "buff",
+    "description": "Fresh from a fiend's creed: you add 1d4 to your next skill check if it is Religion, about fiends.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Archaic Creed. Any skill check ends it: an end condition can't name the skill.",
+    "stacking_policy": "replace",
+    "modifiers": [
+        {
+            "skill": "religion +1d4"
+        }
+    ],
+    "end_conditions": [
+        {
+            "event_filter": {
+                "d20_check": {
+                    "kind": "skill",
+                    "roller": "target"
+                }
+            },
+            "on_trigger": "remove"
+        }
+    ]
+}

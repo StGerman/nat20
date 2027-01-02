@@ -1,0 +1,21 @@
+{
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Culdarath the Ninth Ring's True Name. Wondrous item, common (requires attunement). It works while carried. \"Once a vision is summoned in this way, it cannot be summoned again for the next 24 hours\" is one charge, back at dawn. The vision is an effect on its summoner (effect.item.culdarath_the_ninth_rings_true_name_vision), which offers what it can be told; it is no creature: A5E gives it no numbers. Revoking the claim destroys the parchment (`destroys_item`).",
+    "item": {
+        "id": "nat20_core::item.culdarath_the_ninth_rings_true_name",
+        "name": "Culdarath the Ninth Ring's True Name",
+        "description": "A charred slip of parchment with the name \"Ozzacath'ta Culd.\" Say it, and a vision of an efreet stands beside you for a minute: haughty, impatient, and glad of a chance to burn anything. Give up your claim on him, and he will do one great thing for you.",
+        "weight": "0 lb",
+        "value": "70 GP",
+        "rarity": "common",
+        "attunement": "any",
+        "charges": {
+            "max": 1,
+            "regain_at_dawn": "all"
+        }
+    },
+    "kind": "carried",
+    "effects": [],
+    "actions": [
+        "nat20_core::action.item.invoke_culdarath_the_ninth_rings_true_name"
+    ]
+}

@@ -428,9 +428,7 @@ pub(crate) fn summon(
     let within = Length::new::<foot>(summon.within_feet as f32);
     let at = spot_aimed_at(&engine_state.world, &action.targets);
     let entity = match &summon.monster {
-        Some(monster) if summon.hostile => {
-            come_against(engine_state, monster, caller, at, within)
-        }
+        Some(monster) if summon.hostile => come_against(engine_state, monster, caller, at, within),
         Some(monster) => {
             let item = action.context.carried_item().or(action.context.worn_item());
             let source = item.map_or_else(

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.item.aerodite_charmed",
+    "kind": "debuff",
+    "description": "Charmed by an archfey's whisper: you take the vision and its summoner for friends.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Aerodite the Autumn Queen's True Name.",
+    "stacking_policy": "replace",
+    "children": [
+        "nat20_core::effect.condition.charmed"
+    ],
+    "requires_children": true
+}

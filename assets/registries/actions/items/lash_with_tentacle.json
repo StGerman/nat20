@@ -1,0 +1,61 @@
+{
+    "id": "nat20_core::action.item.lash_with_tentacle",
+    "description": "You instruct the tentacle to make a melee spell attack (+6 to hit) against a target within 10 feet of it. On a hit, the target takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn.",
+    "summary": "The tentacle lashes at a creature within 10 feet of it: cold damage, and the creature is slowed until your next turn.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: That Which Spies From Infinity's True Name. A target out of the tentacle's reach is not lashed at, and the Bonus Action is spent.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "condition": {
+                        "attack_roll": "6"
+                    },
+                    "payload": {
+                        "components": [
+                            {
+                                "damage": "1d8;cold"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.item.tentacle_slowed",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "turns": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "300 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

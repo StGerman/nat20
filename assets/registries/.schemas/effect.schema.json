@@ -1432,6 +1432,10 @@
                     ],
                     "format": "float",
                     "default": null
+                },
+                "turns_hostile": {
+                    "description": "Whether it stays when its time is up, and turns on everybody (\"At the end of this\nduration, the zombie becomes hostile to all living creatures\")",
+                    "type": "boolean"
                 }
             }
         },

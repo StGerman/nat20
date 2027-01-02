@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.item.ask_perdita_for_an_omen",
+    "description": "You direct the vision to create ominous noises or effects, as the Thaumaturgy cantrip.",
+    "summary": "The vision makes the place ominous: a voice booms, flames flicker, the ground trembles.",
+    "_comment": "A5E System Reference Document (CC-BY-4.0, see NOTICE.md), Enchanted Items: Perdita Ravenwing's True Name. Narrated.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "narrated": true,
+                        "components": [],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}
