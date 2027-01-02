@@ -107,6 +107,18 @@ fn pack_tactics_needs_an_ally_beside_the_target() {
 }
 
 #[test]
+fn pack_tactics_ignores_an_ally_on_the_ethereal_plane() {
+    let mut scenario = scenario();
+    spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);
+    spawn_at(&mut scenario, "packmate", "monster.wolf", [-1.0, 0.0, 0.0]);
+    scenario
+        .probe("packmate")
+        .apply_effect("effect.monster.ethereal");
+
+    assert_eq!(pack_tactics_advantage(&mut scenario, "wolf"), None);
+}
+
+#[test]
 fn pack_tactics_ignores_an_ally_far_from_the_target() {
     let mut scenario = scenario();
     spawn_at(&mut scenario, "wolf", "monster.wolf", [1.0, 0.0, 0.0]);

@@ -117,7 +117,7 @@ pub fn on_turn_start(engine_state: &mut EngineState, entity: Entity) {
             .world
             .get::<&LifeState>(source)
             .is_ok_and(|life_state| *life_state == LifeState::Normal);
-        if awake {
+        if awake && !systems::ethereal::apart(&engine_state.world, source, entity) {
             run(engine_state, source, entity, &action_id);
         }
     }

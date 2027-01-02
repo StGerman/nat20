@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.monster.ethereal",
+    "kind": "buff",
+    "description": "The creature is on the Ethereal Plane: nothing on the Material Plane can touch it, nor it them.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Phase Spider, Ethereal Jaunt: \"The spider teleports from the Material Plane to the Ethereal Plane\". Lasts until action.monster.phase_spider_ethereal_return; core's systems/ethereal.rs says what it does.",
+    "ethereal": true,
+    "lasts_until_ended": true
+}

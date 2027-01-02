@@ -1,0 +1,15 @@
+{
+    "source": "phase-spider",
+    "entries": {
+        "Bite": "nat20_core::item.phase_spider_bite",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Ethereal Jaunt": "nat20_core::action.monster.phase_spider_ethereal_jaunt",
+        "Ethereal Sight": "nat20_core::effect.monster.ethereal_sight",
+        "Multiattack": "nat20_core::effect.monster.phase_spider_multiattack"
+    },
+    "dropped": {
+        "Spider Climb": "walls",
+        "Climb Speed": "walls",
+        "Web Walker": "none"
+    }
+}

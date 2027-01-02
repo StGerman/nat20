@@ -193,6 +193,10 @@
             "description": "The spell that lays the effect \"ends early if you cast it again\": an earlier\ncast's, by the same caster, ends on whatever creature it is (Magic Weapon)",
             "type": "boolean"
         },
+        "ethereal": {
+            "description": "The creature is on the Ethereal Plane (the Phase Spider's Ethereal Jaunt):\nnothing on the Material Plane can target, catch or block it, nor it them; see\n[`crate::systems::ethereal`]",
+            "type": "boolean"
+        },
         "form": {
             "description": "The Beast stat block whose form the creature takes while the effect lasts\n(Wild Shape: \"Your game statistics are replaced by the Beast's stat block,\nbut you retain your creature type; Hit Points; Hit Point Dice;\nIntelligence, Wisdom, and Charisma scores; class features; languages; and\nfeats\"); the creature is itself again when the effect ends, and it ends\nwhen the creature is Incapacitated or dies. See\n[`crate::components::effects::form`]",
             "anyOf": [
@@ -479,6 +483,12 @@
                     "type": "null"
                 }
             ]
+        },
+        "sees_ethereal_feet": {
+            "description": "The creature sees this many feet into the Ethereal Plane while on the Material\nPlane, and vice versa (the Phase Spider's Ethereal Sight)",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
         },
         "sees_in_darkness_feet": {
             "description": "Within this many feet of itself the creature sees normally in Dim Light and\nDarkness, magical or not (the Warlock's Devil's Sight); see\n[`crate::systems::vision::light_seen`]",

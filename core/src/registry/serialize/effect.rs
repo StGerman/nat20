@@ -292,6 +292,15 @@ pub struct EffectDefinition {
     /// [`crate::systems::vision::can_see`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sees_invisible: bool,
+    /// The creature is on the Ethereal Plane (the Phase Spider's Ethereal Jaunt):
+    /// nothing on the Material Plane can target, catch or block it, nor it them; see
+    /// [`crate::systems::ethereal`]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ethereal: bool,
+    /// The creature sees this many feet into the Ethereal Plane while on the Material
+    /// Plane, and vice versa (the Phase Spider's Ethereal Sight)
+    #[serde(default, skip_serializing_if = "is_zero_feet")]
+    pub sees_ethereal_feet: u32,
     /// The creature can't benefit from the Invisible condition (Starry Wisp, Faerie
     /// Fire); see [`crate::systems::vision::invisible_to`]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -526,6 +535,8 @@ impl From<EffectDefinition> for Effect {
         effect.lasts_until_ended = definition.lasts_until_ended;
         effect.ends_on_attack_damage_or_spell = definition.ends_on_attack_damage_or_spell;
         effect.sees_invisible = definition.sees_invisible;
+        effect.ethereal = definition.ethereal;
+        effect.sees_ethereal_feet = definition.sees_ethereal_feet;
         effect.bars_invisible_benefit = definition.bars_invisible_benefit;
         effect.known_to_applier = definition.known_to_applier;
         effect.compelled = definition.compelled;
