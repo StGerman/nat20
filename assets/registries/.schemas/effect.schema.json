@@ -2164,6 +2164,11 @@
                     "const": "last_charge_rolled"
                 },
                 {
+                    "description": "At its first use, an item's action rolled how many uses it has (\"the robe has 4d4\nother patches\")",
+                    "type": "string",
+                    "const": "item_uses_rolled"
+                },
+                {
                     "description": "Corrosion wore a weapon or a suit of armor down a step\n([`crate::systems::wear`])",
                     "type": "string",
                     "const": "item_worn"

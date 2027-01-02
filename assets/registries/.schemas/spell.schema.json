@@ -496,6 +496,30 @@
                     ]
                 },
                 {
+                    "description": "Makes items or coin in the target's pack when the condition succeeds",
+                    "type": "object",
+                    "properties": {
+                        "make": {
+                            "$ref": "#/definitions/Made"
+                        }
+                    },
+                    "required": [
+                        "make"
+                    ]
+                },
+                {
+                    "description": "Rolls on a table when the condition succeeds: what the row makes goes into the\ntarget's pack, and the rest of it is told (the Robe of Useful Items)",
+                    "type": "object",
+                    "properties": {
+                        "table": {
+                            "$ref": "#/definitions/RollTableDefinition"
+                        }
+                    },
+                    "required": [
+                        "table"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "script": {
@@ -1501,6 +1525,11 @@
                     "const": "last_charge_rolled"
                 },
                 {
+                    "description": "At its first use, an item's action rolled how many uses it has (\"the robe has 4d4\nother patches\")",
+                    "type": "string",
+                    "const": "item_uses_rolled"
+                },
+                {
                     "description": "Corrosion wore a weapon or a suit of armor down a step\n([`crate::systems::wear`])",
                     "type": "string",
                     "const": "item_worn"
@@ -1741,6 +1770,35 @@
                 }
             ]
         },
+        "Made": {
+            "description": "Items and coin that come into being in the pack of the action's target",
+            "type": "object",
+            "properties": {
+                "items": {
+                    "description": "How many of each item",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^([A-Za-z0-9_]+::)?item[A-Za-z0-9_.]*$": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "money": {
+                    "description": "A monetary value: comma-separated `<amount> <currency>` parts, where the currency is `CP`, `SP`, `EP`, `GP` or `PP`.",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "examples": [
+                        "10 GP",
+                        "1 PP, 5 SP"
+                    ]
+                }
+            }
+        },
         "MagicSchool": {
             "type": "string",
             "enum": [
@@ -1883,6 +1941,30 @@
                 "targets"
             ]
         },
+        "RollTableDefinition": {
+            "type": "object",
+            "properties": {
+                "dice": {
+                    "description": "The dice rolled, once: `1d100`",
+                    "type": "string",
+                    "examples": [
+                        "1d8",
+                        "2d6"
+                    ]
+                },
+                "rows": {
+                    "description": "The rows, from the lowest roll to the highest the dice can show",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TableRow"
+                    }
+                }
+            },
+            "required": [
+                "dice",
+                "rows"
+            ]
+        },
         "ScriptId": {
             "description": "Registry id `[namespace::]script.<name>`, e.g. `nat20_core::script.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
@@ -2011,6 +2093,34 @@
             "description": "Registry id `[namespace::]subclass.<name>`, e.g. `nat20_core::subclass.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?subclass[A-Za-z0-9_.]*$"
+        },
+        "TableRow": {
+            "description": "One row of a table",
+            "type": "object",
+            "properties": {
+                "make": {
+                    "description": "What it puts in the pack. A row that makes nothing is told",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/Made"
+                        }
+                    ]
+                },
+                "name": {
+                    "description": "What the row is, for whoever tells the story",
+                    "type": "string"
+                },
+                "to": {
+                    "description": "The highest roll that draws the row; it starts after the row before it",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "to",
+                "name"
+            ]
         },
         "TargetUsabilityDefinition": {
             "oneOf": [

@@ -1,3 +1,4 @@
+use crate::components::actions::make::{Made, TableResult};
 use core::panic;
 use std::{collections::VecDeque, fmt::Debug, sync::Arc};
 
@@ -705,6 +706,10 @@ enum PayloadResult {
     /// The condition succeeded against a target at or below a damage payload's
     /// threshold: it drops to 0 Hit Points instead of taking the damage
     DropToZero,
+    /// Nothing when the condition failed
+    Make(Made),
+    /// None: the condition failed, so the table is not rolled on
+    Table(Option<TableResult>),
     /// false: the condition failed, so the script doesn't run
     Script(bool),
 }
@@ -808,6 +813,19 @@ impl StepComponent {
             | ActionPayloadComponent::EndConditionFromTarget(_) => {
                 self.payload_result =
                     Awaitable::Ready(PayloadResult::EndCondition(resolution.is_success()));
+                true
+            }
+
+            ActionPayloadComponent::Make(made) => {
+                let made = resolution.is_success().then(|| made.clone());
+                self.payload_result =
+                    Awaitable::Ready(PayloadResult::Make(made.unwrap_or_default()));
+                true
+            }
+
+            ActionPayloadComponent::Table(table) => {
+                let result = resolution.is_success().then(|| table.roll());
+                self.payload_result = Awaitable::Ready(PayloadResult::Table(result));
                 true
             }
 
@@ -1025,6 +1043,16 @@ impl StepComponent {
                 }
                 _ => unreachable!(),
             },
+            PayloadResult::Make(made) => {
+                systems::make::put(engine_state, target, &made);
+                ActionResultComponent::Made(made)
+            }
+            PayloadResult::Table(result) => {
+                if let Some(result) = &result {
+                    systems::make::put(engine_state, target, &result.row.make);
+                }
+                ActionResultComponent::Table(result)
+            }
             PayloadResult::Script(success) => {
                 let ActionPayloadComponent::Script(script) = &self.payload else {
                     unreachable!()

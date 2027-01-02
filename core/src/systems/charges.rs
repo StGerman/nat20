@@ -13,16 +13,27 @@
 //! - Where the item says so, spending its last charge rolls 1d20; on the stated
 //!   number the item is destroyed and leaves its holder (Ch4). A destroyed
 //!   item's count starts afresh, so the next one found is full.
+//! - An action with `item_uses` can be taken that many times with its item, ever
+//!   (the patches of the Robe of Useful Items). Dice in the number are rolled at
+//!   the first use, as an event; until then nobody knows it. When an item with
+//!   `spent_becomes` has no use left, the ordinary item takes its place and the
+//!   next one found is whole.
 
 use hecs::Entity;
 use strum::IntoEnumIterator;
 
 use crate::{
     components::{
+        actions::{
+            action::{Action, ActionContext},
+            make::ItemUses,
+        },
         dice::{DiceSet, DieSize},
-        id::{EntityIdentifier, ItemId},
+        id::{ActionId, EntityIdentifier, ItemId},
         items::{
-            charges::ChargesDefinition, equipment::slots::EquipmentSlot, inventory::ItemContainer,
+            charges::ChargesDefinition,
+            equipment::slots::EquipmentSlot,
+            inventory::{ItemContainer, ItemInstance},
         },
     },
     engine::{
@@ -100,6 +111,82 @@ fn spend_from(
         destroyed_on,
         destroyed,
     }));
+}
+
+/// The item in the action's context and the number of uses the action has with it
+fn uses_of(action: &Action, context: &ActionContext) -> Option<(ItemId, ItemUses)> {
+    let item = context.carried_item().or(context.worn_item())?;
+    Some((item.clone(), action.item_uses.clone()?))
+}
+
+/// How many times more the action can be taken with its item; `None` for one without a
+/// number, or whose dice are not rolled yet
+pub fn uses_left(engine_state: &EngineState, item: &ItemId, action: &ActionId) -> Option<u32> {
+    let uses = systems::actions::get_action(action)?.item_uses.as_ref()?;
+    engine_state
+        .item_charges
+        .uses_left(item, action)
+        .or(uses.fixed())
+}
+
+/// The item whose action has no use left, if that keeps the action from being taken
+pub fn used_out(
+    engine_state: &EngineState,
+    action: &Action,
+    context: &ActionContext,
+) -> Option<ItemId> {
+    let (item, _) = uses_of(action, context)?;
+    (uses_left(engine_state, &item, action.id()) == Some(0)).then_some(item)
+}
+
+/// Spends one use of the action with its item, rolling first for how many there are when
+/// dice decide it
+pub fn spend_use(
+    engine_state: &mut EngineState,
+    entity: Entity,
+    action: &Action,
+    context: &ActionContext,
+) {
+    let Some((item, uses)) = uses_of(action, context) else {
+        return;
+    };
+    let left = uses_left(engine_state, &item, action.id()).unwrap_or_else(|| {
+        let (uses, rolls) = uses.roll();
+        engine_state.process_event(Event::new(EventKind::ItemUsesRolled {
+            entity: EntityIdentifier::from_world(&engine_state.world, entity),
+            item: item.clone(),
+            action: action.id().clone(),
+            rolls,
+            uses,
+        }));
+        uses
+    });
+    engine_state
+        .item_charges
+        .set_uses_left(&item, action.id(), left.saturating_sub(1));
+    become_ordinary(engine_state, entity, &item);
+}
+
+/// "Once the last patch is removed, the robe becomes an ordinary garment", which goes into
+/// the pack
+fn become_ordinary(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
+    let Some(instance) = ItemsRegistry::get(item) else {
+        return;
+    };
+    let Some(ordinary) = instance.item().spent_becomes.clone() else {
+        return;
+    };
+    let ItemInstance::Equipment(equipment) = instance else {
+        return;
+    };
+    let any_left = equipment
+        .actions
+        .iter()
+        .any(|action| uses_left(engine_state, item, action) != Some(0));
+    if !any_left {
+        destroy(engine_state, entity, item);
+        systems::inventory::add_item(&mut engine_state.world, entity, ordinary);
+    }
 }
 
 /// One copy of the item leaves the creature, from its pack or from where it

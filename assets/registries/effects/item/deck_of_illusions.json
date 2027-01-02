@@ -1,0 +1,13 @@
+{
+    "id": "nat20_core::effect.item.deck_of_illusions",
+    "kind": "buff",
+    "description": "The image of a creature stands over the card you threw, and you can move it about the card. It can do no harm; a touch gives it away.",
+    "_comment": "Narrated: it stands for the card and has no rule but the move. Whoever tells the story removes it when the card is moved, the illusion is dispelled or the scene is left.",
+    "illusion_within_feet": 30,
+    "stacking_policy": "replace",
+    "actions": [
+        {
+            "id": "nat20_core::action.item.move_deck_of_illusions_image"
+        }
+    ]
+}

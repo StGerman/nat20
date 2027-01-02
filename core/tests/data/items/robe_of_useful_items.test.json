@@ -1,0 +1,18 @@
+{
+    "source": "Robe of Useful Items",
+    "carried": {
+        "Wondrous Item, Uncommon": "nat20_core::item.robe_of_useful_items: kind `cloak` and rarity",
+        "While wearing the robe, you can take a Magic action to detach one of the patches, causing it to become the object or creature it represents": "seven actions of the worn robe, each the Action: `make` and `table` payloads",
+        "Once the last patch is removed, the robe becomes an ordinary garment": "`spent_becomes`: nat20_core::item.robe",
+        "The robe has two of each of the following patches: Bullseye Lantern, Dagger, Mirror, Pole, Rope, Sack": "six actions with `item_uses` 2",
+        "the robe has 4d4 other patches": "nat20_core::action.item.detach_patch: `item_uses` 4d4, rolled at its first use",
+        "The GM chooses the patches or determines them randomly by rolling on the following table": "its `table`, rolled as each patch comes off",
+        "Bag of 100 GP; 10 gems worth 100 GP each; Silver coffer worth 500 GP; Wooden ladder (24 feet long); 4 Potions of Healing; Portable Ram": "rows that make coin and items"
+    },
+    "dropped": {
+        "(filled and lit)": "told: core has no light for a Bullseye Lantern",
+        "Iron door; Open pit; Rowboat; Window": "rows that are told: core builds nothing into a place",
+        "Riding Horse with a Riding Saddle; 2 Mastiffs": "told until a creature can come to a caller's side",
+        "Spell Scroll containing one spell of level 1, 2, or 3 (your choice)": "told: whoever runs the game gives the scroll chosen"
+    }
+}
