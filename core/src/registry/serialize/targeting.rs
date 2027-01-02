@@ -451,6 +451,9 @@ pub enum EntityFilterTag {
     // A creature with a weapon in hand that isn't magical
     // (`EntityFilter::HoldsNonmagicalWeapon`)
     HoldsNonmagicalWeapon,
+    // A creature no more than one size larger than the actor
+    // (`EntityFilter::UpToOneSizeLarger`)
+    UpToOneSizeLarger,
 }
 
 impl EntityFilterDefinition {
@@ -469,6 +472,7 @@ impl EntityFilterDefinition {
                 EntityFilterTag::BearsMetal => EntityFilter::BearsMetal,
                 EntityFilterTag::BearsRustable => EntityFilter::BearsRustable,
                 EntityFilterTag::HoldsNonmagicalWeapon => EntityFilter::HoldsNonmagicalWeapon,
+                EntityFilterTag::UpToOneSizeLarger => EntityFilter::UpToOneSizeLarger,
             },
 
             EntityFilterDefinition::LifeState {

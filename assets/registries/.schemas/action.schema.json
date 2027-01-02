@@ -171,7 +171,7 @@
                     "type": "object",
                     "properties": {
                         "saving_throw": {
-                            "description": "`<dc provider>;<ability>` where the DC provider is `spell_save_dc`, `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), or a number for a DC the source states (an item's \"DC 15\"), e.g. `spell_save_dc;dexterity`.",
+                            "description": "`<dc provider>;<ability>` where the DC provider is `spell_save_dc`, `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), `unarmed_save_dc` for the same of an Unarmed Strike's Strength, or a Monk's Dexterity, or a number for a DC the source states (an item's \"DC 15\"), e.g. `spell_save_dc;dexterity`.",
                             "type": "string",
                             "examples": [
                                 "spell_save_dc;dexterity",
@@ -1824,7 +1824,8 @@
                 "unarmored",
                 "bears_metal",
                 "bears_rustable",
-                "holds_nonmagical_weapon"
+                "holds_nonmagical_weapon",
+                "up_to_one_size_larger"
             ]
         },
         "EventKindTag": {
@@ -2035,9 +2036,10 @@
             "type": "object",
             "properties": {
                 "escape_dc": {
-                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw",
+                    "description": "The escape DC the stat block states, e.g. 11 for the Giant Crab's Claw. Left out, it is the\nDC of the save the grapple was laid by (a hero's Grapple)",
                     "type": "integer",
                     "format": "uint8",
+                    "default": 0,
                     "maximum": 255,
                     "minimum": 0
                 },
@@ -2068,10 +2070,7 @@
                         "$ref": "#/definitions/EffectId"
                     }
                 }
-            },
-            "required": [
-                "escape_dc"
-            ]
+            }
         },
         "IdleConduct": {
             "description": "What a called creature does on a turn nobody told it anything for",

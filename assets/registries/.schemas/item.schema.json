@@ -439,7 +439,8 @@
                 "unarmored",
                 "bears_metal",
                 "bears_rustable",
-                "holds_nonmagical_weapon"
+                "holds_nonmagical_weapon",
+                "up_to_one_size_larger"
             ]
         },
         "EquipmentItem": {

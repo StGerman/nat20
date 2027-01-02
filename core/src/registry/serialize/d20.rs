@@ -52,6 +52,7 @@ impl_string_schema!(
          `weapon_save_dc`, `spell_save_dc(<class id>)` for a class feature that uses that \
          class's spell save DC outside a spell, or `ability_save_dc(<ability>)` for 8 plus that \
          ability's modifier and the Proficiency Bonus (e.g. a Dragonborn's Breath Weapon), \
+         `unarmed_save_dc` for the same of an Unarmed Strike's Strength, or a Monk's Dexterity, \
          or a number for a DC the source states (an item's \"DC 15\"), \
          e.g. `spell_save_dc;dexterity`.",
     "examples": [
@@ -191,6 +192,12 @@ impl FromStr for SavingThrowDefinition {
                         action_context,
                         kind,
                     )
+                }
+            }) as Arc<SavingThrowFunction>,
+            "unarmed_save_dc" => Arc::new({
+                move |world: &World, entity: Entity, action_context: &ActionContext| {
+                    let ability = systems::unarmed::dc_ability(world, entity, action_context);
+                    ability_saving_throw(world, entity, ability, kind)
                 }
             }) as Arc<SavingThrowFunction>,
             // A DC the source states: "a DC 15 Wisdom saving throw" (an item's)

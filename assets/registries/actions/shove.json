@@ -1,0 +1,45 @@
+{
+    "id": "nat20_core::action.shove",
+    "description": "Shove a creature within 5 feet of you in place of an attack. The target must succeed on a Strength or Dexterity saving throw (it chooses which), or you either push it 5 feet away or cause it to have the Prone condition. The DC for the saving throw equals 8 plus your Strength modifier and Proficiency Bonus. This shove is possible only if the target is no more than one size larger than you.",
+    "summary": "Shove a creature beside you instead of striking: unless it makes a Strength or Dexterity save, it is pushed 5 feet away or falls Prone, as you choose.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Rules Glossary, Unarmed Strike. See systems/unarmed.rs.",
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.shove.prone",
+                "nat20_core::variant.shove.push"
+            ]
+        }
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "5 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "not_self"
+            },
+            {
+                "tag": "up_to_one_size_larger"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "contexts": [
+        "unarmed"
+    ],
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

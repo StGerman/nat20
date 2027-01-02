@@ -24,7 +24,7 @@
     },
     "told": {},
     "dropped": {
-        "Martial Arts / Dexterity for the Grapple and Shove options": "long-tail",
+        "Martial Arts / The Grapple and Shove options with the Bonus Action strikes": "none",
         "Monk's Focus / Step of the Wind's doubled jump": "climb-and-jump",
         "Slow Fall": "climb-and-jump"
     }
