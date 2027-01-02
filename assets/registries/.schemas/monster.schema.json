@@ -71,6 +71,13 @@
                 "$ref": "#/definitions/FactionId"
             }
         },
+        "fly_speed": {
+            "description": "The Fly Speed. Until core has flying, the monster moves up to the larger of its two speeds\nand is on the ground whenever it isn't moving; only the blocks that lose little by it have\none.",
+            "type": [
+                "string",
+                "null"
+            ]
+        },
         "gear": {
             "description": "Items carried and equipped in this order, each in the slot core picks for\nit; one with no free slot left stays carried. The monster is trained in\nall of its armour and shields and proficient with all of its weapons.",
             "type": "array",

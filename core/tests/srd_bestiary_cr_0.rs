@@ -1,6 +1,6 @@
 //! The SRD bestiary's CR 0 blocks (MON-14): Awakened Shrub, Baboon, Badger, Cat,
 //! Crab, Deer, Frog, Goat, Giant Fire Beetle, Hyena, Jackal, Lemure, Lizard, Scorpion,
-//! Spider and Weasel. `stat_blocks_match_the_srd` already compares
+//! Spider and Weasel, and the four that fly: Bat, Hawk, Owl and Raven. `stat_blocks_match_the_srd` already compares
 //! their numbers; this file compares each attack's bonus, damage dice and
 //! damage type, as the engine derives them from the block, with the seed's
 //! `attacks` (B5), and tests each trait or action that uses a rule (B6).
@@ -43,6 +43,10 @@ const CR_0: &[(&str, &str)] = &[
     ("scorpion", "scorpion"),
     ("spider", "spider"),
     ("weasel", "weasel"),
+    ("bat", "bat"),
+    ("hawk", "hawk"),
+    ("owl", "owl"),
+    ("raven", "raven"),
 ];
 
 const PACK_TACTICS: &str = "effect.monster.pack_tactics";

@@ -1,0 +1,29 @@
+{
+    "id": "nat20_core::monster.bat",
+    "name": "Bat",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Bat. AC 12 is 10 + Dex 2 with no armour. The finesse Bite is +4 from Dexterity 2 and PB +2, and deals a flat 1 Piercing damage. Blindsight 60 ft. is out of scope. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "experience": 10,
+    "hit_points": {
+        "average": 1,
+        "dice": "1d4 - 1"
+    },
+    "speed": "5 feet",
+    "fly_speed": "30 feet",
+    "abilities": {
+        "strength": 2,
+        "dexterity": 15,
+        "constitution": 8,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "gear": [
+        "nat20_core::item.bat_bite"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

@@ -81,7 +81,9 @@ fn beasts_up_to(ratings: &[ChallengeRating]) -> BTreeSet<String> {
         .filter(|id| !id.id().starts_with("monster.swarm_of_"))
         .filter(|id| {
             let block = MonstersRegistry::get(id).unwrap();
-            block.creature_type == CreatureType::Beast && ratings.contains(&block.challenge_rating)
+            block.creature_type == CreatureType::Beast
+                && block.fly_speed.is_none()
+                && ratings.contains(&block.challenge_rating)
         })
         .map(|id: &MonsterId| id.id().replace("monster.", ""))
         .collect()

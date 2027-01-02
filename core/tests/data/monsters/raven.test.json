@@ -1,0 +1,11 @@
+{
+    "source": "raven",
+    "entries": {
+        "Beak": "nat20_core::item.raven_beak",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Mimicry": "none",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

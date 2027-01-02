@@ -20,6 +20,11 @@ use crate::components::modifier::ModifierSource;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Speed {
     flat: HashMap<ModifierSource, f32>,
+    /// The Fly Speed of a creature that has one. Until core has flying, such a creature moves on
+    /// its turn up to the larger of its Speed and its Fly Speed, along the ground, where it also
+    /// is whenever it isn't moving.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fly: Option<f32>,
     multipliers: HashMap<ModifierSource, f32>,
     /// Extra movement equal to the speed, counted per source: each Dash adds one (SRD 5.2.1,
     /// Dash: "extra movement equal to your Speed"), so two Dashes in a turn give three times it.
@@ -52,6 +57,7 @@ impl Speed {
         flat.insert(ModifierSource::Base, base.get::<meter>());
         Self {
             flat,
+            fly: None,
             multipliers: HashMap::new(),
             extra_speeds: HashMap::new(),
             extra_movement: HashMap::new(),
@@ -61,6 +67,15 @@ impl Speed {
             walk: Vec::new(),
             walk_before_action: Vec::new(),
         }
+    }
+
+    pub fn with_fly_speed(mut self, fly: Option<Length>) -> Self {
+        self.fly = fly.map(|fly| fly.get::<meter>());
+        self
+    }
+
+    pub fn fly_speed(&self) -> Option<Length> {
+        self.fly.map(Length::new::<meter>)
     }
 
     pub fn add_flat_modifier<T>(&mut self, source: ModifierSource, value: T)
@@ -214,7 +229,13 @@ impl EffectiveSpeed {
     }
 
     pub fn total_speed(&self) -> Length {
-        let base_speed: f32 = self.0.flat.values().sum();
+        // What changes the Speed changes the Fly Speed by as much (SRD 5.2.1, Speed)
+        let walk = self.0.flat.get(&ModifierSource::Base).copied();
+        let flies_farther = self
+            .0
+            .fly
+            .map_or(0.0, |fly| (fly - walk.unwrap_or_default()).max(0.0));
+        let base_speed = self.0.flat.values().sum::<f32>() + flies_farther;
 
         let total_multiplier: f32 = if self.0.multipliers.is_empty() {
             1.0

@@ -126,13 +126,26 @@ mod tests {
             as_i32(&expected["armor_class"]),
             "{id} AC"
         );
+        // Until core has flying, a flyer moves up to the larger of its two speeds
+        let feet = |speed: uom::si::f32::Length| speed.get::<foot>().round();
+        let walk = expected["speed_ft"].as_f64().unwrap() as f32;
         assert_eq!(
-            systems::movement::speed(engine_state, monster)
-                .total_speed()
-                .get::<foot>()
-                .round(),
-            expected["speed_ft"].as_f64().unwrap() as f32,
+            feet(definition.speed.evaluate_without_variables().unwrap()),
+            walk,
             "{id} speed"
+        );
+        let fly = definition
+            .fly_speed
+            .as_ref()
+            .map(|speed| feet(speed.evaluate_without_variables().unwrap()));
+        if let Some(fly) = fly {
+            let expected = expected["other_speeds"]["fly"].as_f64().unwrap() as f32;
+            assert_eq!(fly, expected, "{id} fly speed");
+        }
+        assert_eq!(
+            feet(systems::movement::speed(engine_state, monster).total_speed()),
+            fly.unwrap_or_default().max(walk),
+            "{id} movement"
         );
 
         let world = &engine_state.world;
