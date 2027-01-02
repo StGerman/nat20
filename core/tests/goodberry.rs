@@ -160,6 +160,8 @@ fn a_berry_is_food_for_one_day() {
         let world = &scenario.engine_state.world;
         world.get::<&Hunger>(caster).unwrap().days_without_food
     };
+    // However long ago it was eaten when the day is counted
+    hours(&mut scenario, "caster", 25.0);
     assert_eq!(
         end_of_day(&mut scenario.engine_state, caster, 0),
         Meal::Full
@@ -242,6 +244,21 @@ fn the_last_free_kind_is_the_last_casting_and_the_next_costs_nothing() {
     recharge(&mut scenario, "caster");
     scenario.act("caster", CAST).assert_perform_fails();
     assert_eq!(scenario.probe("caster").resource("resource.action"), 1);
+    assert_eq!(berries(&scenario, "caster"), [(1, 10)]);
+}
+
+#[test]
+fn a_casting_under_way_has_a_kind_promised_to_it() {
+    let mut scenario = camp();
+    let fighter = scenario.entity("fighter");
+    for number in 2..=KINDS {
+        systems::inventory::add_item(&mut scenario.engine_state.world, fighter, kind(number));
+    }
+    scenario.act("caster", CAST).auto_update(false).perform();
+    assert_eq!(berries(&scenario, "caster"), []);
+    scenario.act("other", CAST).assert_perform_fails();
+    assert_eq!(scenario.probe("other").resource("resource.action"), 1);
+    scenario.update(1.0);
     assert_eq!(berries(&scenario, "caster"), [(1, 10)]);
 }
 

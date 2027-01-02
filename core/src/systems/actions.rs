@@ -442,7 +442,7 @@ fn items_usable(
         return Err(ActionUsabilityError::NotEnoughCharges { item, left: 0 });
     }
 
-    if !systems::made_items::can_bring(&engine_state.world, action, None) {
+    if !systems::made_items::can_bring(&engine_state.world, action) {
         return Err(ActionUsabilityError::UsabilityFunctionError(
             "no more of it can be made while what was made before is left".to_string(),
         ));

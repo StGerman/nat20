@@ -2,6 +2,7 @@
     "id": "nat20_core::action.item.eat_goodberry",
     "description": "As a Bonus Action, you eat one Goodberry. Eating it restores 1 Hit Point, and it provides enough nourishment to sustain a creature for one day.",
     "summary": "Eat one berry: you regain 1 Hit Point, and you need no other food for a day.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Goodberry. The day's food has no clock: it lasts until the day is counted (core's systems/exhaustion.rs), which takes it.",
     "kind": {
         "standard": {
             "phases": [
@@ -14,15 +15,7 @@
                             {
                                 "effect": {
                                     "effect_id": "nat20_core::effect.spell.goodberry_sustained",
-                                    "lifetime": {
-                                        "turn_boundary": {
-                                            "entity": "applier",
-                                            "boundary": "start",
-                                            "duration": {
-                                                "time": "24 hours"
-                                            }
-                                        }
-                                    }
+                                    "lifetime": "permanent"
                                 }
                             }
                         ],

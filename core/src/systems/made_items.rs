@@ -19,12 +19,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     components::{
-        actions::action::{Action, ActionPayloadComponent},
+        actions::{
+            action::{Action, ActionPayloadComponent},
+            execution::ActionExecution,
+        },
         effects::{
             effect::{EffectInstance, EffectInstanceId},
             effect_manager::EffectManager,
         },
-        id::{ActionVariantId, EffectId, ItemId},
+        id::{EffectId, ItemId},
         items::inventory::Inventory,
     },
     engine::engine_state::EngineState,
@@ -42,32 +45,51 @@ pub struct BringsDefinition {
     pub count: u32,
 }
 
-/// Whether what the action makes, if it makes such a thing, can be made now
-pub fn can_bring(world: &World, action: &Action, variant: Option<&ActionVariantId>) -> bool {
+/// Whether what the action makes, if it makes such a thing, can be made now. Castings under way
+/// have spent their slots, and each has a free kind promised to it
+pub fn can_bring(world: &World, action: &Action) -> bool {
+    let Some(brings) = brought_by(action) else {
+        return true;
+    };
+    let promised = world
+        .query::<&Option<ActionExecution>>()
+        .iter()
+        .filter_map(|execution| execution.as_ref())
+        .filter(|execution| !execution.is_done())
+        .filter_map(|execution| systems::actions::get_action(&execution.action.action_id))
+        .filter(|under_way| brought_by(under_way) == Some(brings))
+        .count();
+    free_kinds(world, brings).count() > promised
+}
+
+fn brought_by(action: &Action) -> Option<&'static BringsDefinition> {
     action
         .kind
-        .phases(variant)
+        .phases(None)
         .iter()
         .flat_map(|phase| phase.payload.components())
-        .filter_map(|component| match component {
-            ActionPayloadComponent::Effect(template) => EffectsRegistry::get(&template.effect_id),
+        .find_map(|component| match component {
+            ActionPayloadComponent::Effect(template) => {
+                EffectsRegistry::get(&template.effect_id)?.brings.as_ref()
+            }
             _ => None,
         })
-        .filter_map(|effect| effect.brings.as_ref())
-        .all(|brings| free_kind(world, brings).is_some())
 }
 
 /// The kind a new effect of this id makes
 pub(crate) fn kind_for(world: &World, effect: &EffectId) -> Option<ItemId> {
-    free_kind(world, EffectsRegistry::get(effect)?.brings.as_ref()?)
+    let brings = EffectsRegistry::get(effect)?.brings.as_ref()?;
+    free_kinds(world, brings).next().cloned()
 }
 
-fn free_kind(world: &World, brings: &BringsDefinition) -> Option<ItemId> {
+fn free_kinds<'a>(
+    world: &'a World,
+    brings: &'a BringsDefinition,
+) -> impl Iterator<Item = &'a ItemId> {
     brings
         .one_of
         .iter()
-        .find(|kind| !is_anywhere(world, kind))
-        .cloned()
+        .filter(|kind| !is_anywhere(world, kind))
 }
 
 fn is_anywhere(world: &World, kind: &ItemId) -> bool {
