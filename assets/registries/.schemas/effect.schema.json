@@ -78,6 +78,17 @@
             "description": "The creature can't benefit from the Invisible condition (Starry Wisp, Faerie\nFire); see [`crate::systems::vision::invisible_to`]",
             "type": "boolean"
         },
+        "brings": {
+            "description": "Things the effect puts into its creature's pack, which are gone, wherever they\nare, when it ends (Goodberry: \"Uneaten berries disappear when the spell\nends\"): `{\"one_of\": [\"item.goodberry_1\", \"item.goodberry_2\"], \"count\": 10}`.\nOne effect makes one of the kinds. See [`crate::systems::made_items`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/BringsDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "cant_regain_hit_points": {
             "description": "While the effect lasts the creature can't regain Hit Points (the Mummy's\ncurse: \"While cursed, the target can't regain Hit Points\"; the Bearded\nDevil's Beard: \"Until this poison ends, the target can't regain Hit\nPoints\"): healing restores nothing and is logged as 0",
             "type": "boolean"
@@ -258,6 +269,10 @@
                 }
             ],
             "default": null
+        },
+        "nourishes": {
+            "description": "When true the creature has eaten all it needs that day (Goodberry: \"the berry\nprovides enough nourishment to sustain a creature for one day\"); the effect\nends with the day. See [`crate::systems::exhaustion`]",
+            "type": "boolean"
         },
         "on_action": {
             "type": "array",
@@ -1142,6 +1157,29 @@
                     }
                 }
             }
+        },
+        "BringsDefinition": {
+            "description": "What an effect brings its creature for as long as it lasts",
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "one_of": {
+                    "description": "The kinds it may make; one effect makes one of them",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ItemId"
+                    }
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "one_of",
+                "count"
+            ]
         },
         "ChargeDefinition": {
             "description": "How far the attacker must have moved straight toward the target right before\nthe hit, this turn.",

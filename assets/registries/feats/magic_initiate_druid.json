@@ -258,6 +258,19 @@
                     },
                     {
                         "spell": [
+                            "nat20_core::spell.goodberry",
+                            {
+                                "Granted": {
+                                    "source": {
+                                        "Feat": "nat20_core::feat.magic_initiate.druid"
+                                    },
+                                    "level": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "spell": [
                             "nat20_core::spell.healing_word",
                             {
                                 "Granted": {

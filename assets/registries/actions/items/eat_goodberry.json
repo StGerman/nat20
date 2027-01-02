@@ -1,0 +1,93 @@
+{
+    "id": "nat20_core::action.item.eat_goodberry",
+    "description": "As a Bonus Action, you eat one Goodberry. Eating it restores 1 Hit Point, and it provides enough nourishment to sustain a creature for one day.",
+    "summary": "Eat one berry: you regain 1 Hit Point, and you need no other food for a day.",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "healing": "1"
+                            },
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.goodberry_sustained",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "24 hours"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.goodberry_1"
+        },
+        {
+            "item": "nat20_core::item.goodberry_2"
+        },
+        {
+            "item": "nat20_core::item.goodberry_3"
+        },
+        {
+            "item": "nat20_core::item.goodberry_4"
+        },
+        {
+            "item": "nat20_core::item.goodberry_5"
+        },
+        {
+            "item": "nat20_core::item.goodberry_6"
+        },
+        {
+            "item": "nat20_core::item.goodberry_7"
+        },
+        {
+            "item": "nat20_core::item.goodberry_8"
+        },
+        {
+            "item": "nat20_core::item.goodberry_9"
+        },
+        {
+            "item": "nat20_core::item.goodberry_10"
+        },
+        {
+            "item": "nat20_core::item.goodberry_11"
+        },
+        {
+            "item": "nat20_core::item.goodberry_12"
+        },
+        {
+            "item": "nat20_core::item.goodberry_13"
+        },
+        {
+            "item": "nat20_core::item.goodberry_14"
+        },
+        {
+            "item": "nat20_core::item.goodberry_15"
+        },
+        {
+            "item": "nat20_core::item.goodberry_16"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

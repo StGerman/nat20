@@ -124,6 +124,7 @@
             "nat20_core::spell.faerie_fire",
             "nat20_core::spell.find_traps",
             "nat20_core::spell.flame_blade",
+            "nat20_core::spell.goodberry",
             "nat20_core::spell.guidance",
             "nat20_core::spell.healing_word",
             "nat20_core::spell.heat_metal",
