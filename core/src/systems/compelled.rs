@@ -477,6 +477,16 @@ pub fn refuses_action(
     (!allowed).then(|| "a compelled creature does only what it is compelled to".to_string())
 }
 
+/// Why a compelled creature can't spend its action on a check of its own choice
+/// ([`systems::d20::check_as_action`]), if it can't
+pub fn refuses_check(engine_state: &EngineState, entity: Entity) -> Option<String> {
+    if owes_resist(engine_state, entity).is_some() {
+        return Some("a compelled creature resists before anything else".to_string());
+    }
+    driven(engine_state, entity)
+        .map(|_| "a compelled creature does only what it is compelled to".to_string())
+}
+
 fn resource(name: &str) -> ResourceId {
     ResourceId::new("nat20_core", format!("resource.{name}"))
 }

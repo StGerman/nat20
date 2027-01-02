@@ -106,6 +106,17 @@ pub fn check_no_event(
     dc: &D20CheckDC,
     action: Option<&ActionId>,
 ) -> Result<D20CheckResult, ToolCheckError> {
+    roll(engine_state, entity, tool_id, dc, action, None)
+}
+
+fn roll(
+    engine_state: &EngineState,
+    entity: Entity,
+    tool_id: &ItemId,
+    dc: &D20CheckDC,
+    action: Option<&ActionId>,
+    advantage: Option<ModifierSource>,
+) -> Result<D20CheckResult, ToolCheckError> {
     let D20CheckDC::Skill { .. } = dc else {
         return Err(ToolCheckError::NotAnAbilityCheck);
     };
@@ -140,23 +151,28 @@ pub fn check_no_event(
     }
     systems::vision::apply_to_check(engine_state, entity, &mut check);
     systems::frightened::apply_to_check(engine_state, entity, &mut check);
+    if let Some(source) = advantage {
+        check.add_advantage(AdvantageType::Advantage, source);
+    }
 
     Ok(check
         .roll_dc(engine_state, entity, dc)
         .expect("the check is the DC's own skill check"))
 }
 
-/// [`check_no_event`], as the event the engine logs and processes
+/// [`check_no_event`], as the event the engine logs and processes. `advantage` gives the check
+/// Advantage this once, as [`systems::d20::CheckTerms::advantage`] does
 pub fn check(
     engine_state: &mut EngineState,
     entity: Entity,
     tool: &ItemId,
     dc: &D20CheckDC,
     action: Option<&ActionId>,
+    advantage: Option<ModifierSource>,
 ) -> Result<Event, ToolCheckError> {
     Ok(Event::new(EventKind::D20CheckPerformed {
         actor: EntityIdentifier::from_world(&engine_state.world, entity),
-        result: check_no_event(engine_state, entity, tool, dc, action)?,
+        result: roll(engine_state, entity, tool, dc, action, advantage)?,
         dc: dc.clone(),
     }))
 }

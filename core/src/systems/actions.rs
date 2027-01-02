@@ -406,11 +406,15 @@ fn incapacitated(
     actor: Entity,
     action_id: &ActionId,
 ) -> Option<String> {
+    (is_incapacitated(engine_state, actor) && !systems::compelled::is_answer(action_id))
+        .then(|| "an Incapacitated creature can't take any action".to_string())
+}
+
+/// Whether the creature is Incapacitated, by itself or through a condition that brings it
+pub fn is_incapacitated(engine_state: &EngineState, actor: Entity) -> bool {
     let incapacitated =
         crate::components::id::EffectId::new("nat20_core", "effect.condition.incapacitated");
-    (systems::effects::has_effect(engine_state, actor, &incapacitated)
-        && !systems::compelled::is_answer(action_id))
-    .then(|| "an Incapacitated creature can't take any action".to_string())
+    systems::effects::has_effect(engine_state, actor, &incapacitated)
 }
 
 /// Whether the items the action is used with are there: its charges, the thing carried, worn or
