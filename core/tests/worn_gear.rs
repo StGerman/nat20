@@ -387,6 +387,32 @@ fn the_antennae_take_what_there_is_and_want_metal() {
         .assert_perform_fails();
 }
 
+#[test]
+fn the_multiattack_is_one_bite_and_two_antennae() {
+    // "The rust monster makes one Bite attack and uses Antennae twice."
+    let mut scenario = fighter_and("monster.rust_monster");
+    by_hand(&mut scenario, "monster");
+    let parts = |scenario: &mut Scenario| {
+        antennae(scenario, "armor", D20CheckOutcome::Success);
+        let action = scenario.probe("monster").resource("resource.action");
+        assert_eq!(action, 0, "the first part spends the action");
+        hit(scenario, "monster", "fighter");
+        antennae(scenario, "weapon", D20CheckOutcome::Success);
+        // Nothing is left of it: no third Antennae, no second Bite
+        for action in [ANTENNAE, "action.melee_attack"] {
+            scenario.probe("monster").assert_action_unavailable(action);
+        }
+    };
+    parts(&mut scenario);
+    scenario.probe("monster").end_turn();
+    parts(&mut scenario);
+    scenario
+        .event_filter()
+        .actor("monster")
+        .action_performed(ANTENNAE)
+        .assert_event_count(4);
+}
+
 #[rstest]
 #[case("weapon", "greatsword")]
 #[case("armor", "chain_mail")]
