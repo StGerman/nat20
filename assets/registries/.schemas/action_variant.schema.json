@@ -212,6 +212,18 @@
                     ]
                 },
                 {
+                    "description": "An effect only a target that fails its save by `by` or more has, besides what every\nfailure does (the Pseudodragon's Sting: \"Failure by 5 or More\")",
+                    "type": "object",
+                    "properties": {
+                        "effect_if_failed_by": {
+                            "$ref": "#/definitions/EffectIfFailedBy"
+                        }
+                    },
+                    "required": [
+                        "effect_if_failed_by"
+                    ]
+                },
+                {
                     "type": "object",
                     "properties": {
                         "healing": {
@@ -1058,6 +1070,23 @@
             "description": "Registry id `[namespace::]effect.<name>`, e.g. `nat20_core::effect.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?effect[A-Za-z0-9_.]*$"
+        },
+        "EffectIfFailedBy": {
+            "type": "object",
+            "properties": {
+                "by": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "effect": {
+                    "$ref": "#/definitions/EffectInstanceTemplate"
+                }
+            },
+            "required": [
+                "by",
+                "effect"
+            ]
         },
         "EffectInstanceTemplate": {
             "type": "object",

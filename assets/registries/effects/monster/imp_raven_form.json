@@ -1,0 +1,8 @@
+{
+    "id": "nat20_core::effect.monster.imp_raven_form",
+    "kind": "buff",
+    "description": "The imp looks like a raven. It flies 60 feet.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Imp, Shape-Shift: \"The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed.\"",
+    "fly_speed_feet": 60.0,
+    "lasts_until_ended": true
+}

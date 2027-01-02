@@ -4,6 +4,7 @@
         "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
         "Rend": "nat20_core::item.quasit_rend",
         "Scare": "nat20_core::action.monster.quasit_scare",
+        "Invisibility": "spellcasting",
         "Darkvision": "nat20_core::effect.senses.darkvision_120",
         "Resistance: Cold": "nat20_core::effect.monster.cold_resistance",
         "Resistance: Fire": "nat20_core::effect.monster.fire_resistance",
@@ -12,7 +13,6 @@
         "Immunity: Poisoned": "condition_immunities.poisoned"
     },
     "dropped": {
-        "Invisibility": "own-hero",
         "Shape-Shift": "long-tail",
         "Magic Resistance / Non-spell Magical Effects": "long-tail"
     }

@@ -1,0 +1,59 @@
+{
+    "id": "nat20_core::monster.imp",
+    "name": "Imp",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Imp, a Tiny Fiend (Devil). AC 13 is 10 + Dex 3. Sting +5 and 1d6 + 3 Piercing from Dexterity (Finesse) and PB +2, with 2d6 Poison. Magic Resistance is effect.monster.magic_resistance. Invisibility is the spell, on itself alone, with Charisma. Shape-Shift is an action for each form, and the form changes its Fly Speed. Darkvision 120 ft., unimpeded by magical Darkness, is effect.senses.darkvision_120 and effect.monster.imp_devils_sight. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "fiend",
+    "challenge_rating": "1",
+    "hit_points": {
+        "average": 21,
+        "dice": "6d4 + 6"
+    },
+    "speed": "20 feet",
+    "fly_speed": "40 feet",
+    "abilities": {
+        "strength": 6,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 14
+    },
+    "skills": {
+        "deception": "proficient",
+        "insight": "proficient",
+        "stealth": "proficient"
+    },
+    "condition_immunities": [
+        "poisoned"
+    ],
+    "gear": [
+        "nat20_core::item.imp_sting"
+    ],
+    "actions": [
+        "nat20_core::action.monster.imp_rat_form",
+        "nat20_core::action.monster.imp_raven_form",
+        "nat20_core::action.monster.imp_spider_form",
+        "nat20_core::action.monster.imp_true_form"
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "spells": [
+            {
+                "id": "nat20_core::spell.invisibility",
+                "self_only": true
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.senses.darkvision_120",
+        "nat20_core::effect.monster.imp_devils_sight",
+        "nat20_core::effect.monster.magic_resistance",
+        "nat20_core::effect.monster.cold_resistance",
+        "nat20_core::effect.monster.fire_immunity",
+        "nat20_core::effect.monster.poison_immunity"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

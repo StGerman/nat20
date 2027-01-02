@@ -60,8 +60,9 @@ BOX = [
     # The long tail's (nat20-table).
     "Black Pudding", "Gelatinous Cube", "Gray Ooze", "Ochre Jelly", "Phase Spider",
     "Rust Monster",
-    # Summons' (nat20-table): what flies as a familiar.
+    # Summons' (nat20-table): what flies as a familiar, a Warlock's among them.
     "Bat", "Hawk", "Owl", "Raven",
+    "Imp", "Pseudodragon", "Sphinx of Wonder", "Sprite",
     # Tested in core before the seed.
     "Bandit", "Commoner", "Draft Horse", "Giant Rat", "Goblin Boss",
     "Goblin Warrior", "Guard", "Guard Captain", "Mastiff", "Noble", "Wolf",

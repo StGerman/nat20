@@ -1,0 +1,49 @@
+{
+    "id": "nat20_core::monster.sprite",
+    "name": "Sprite",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sprite, a Tiny Fey. AC 15 is 10 + Dex 4 + 1 (effect.monster.sprite_armor_class). Needle Sword +6 and 1d4 + 4 Piercing, and Enchanting Bow +6 and a flat 1 Piercing, from Dexterity and PB +2; a hit with the bow lays Charmed until the start of its next turn. Heart Sight is action.monster.sprite_heart_sight. Invisibility is the spell, on itself alone, with Charisma. Stealth +8 is expertise. Until core has flying, it moves up to its Fly Speed and is on the ground whenever it is not moving.",
+    "size": "tiny",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "hit_points": {
+        "average": 10,
+        "dice": "4d4"
+    },
+    "speed": "10 feet",
+    "fly_speed": "40 feet",
+    "abilities": {
+        "strength": 3,
+        "dexterity": 18,
+        "constitution": 10,
+        "intelligence": 14,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skills": {
+        "perception": "proficient",
+        "stealth": "expertise"
+    },
+    "gear": [
+        "nat20_core::item.sprite_needle_sword",
+        "nat20_core::item.sprite_enchanting_bow"
+    ],
+    "actions": [
+        "nat20_core::action.monster.sprite_heart_sight"
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "spells": [
+            {
+                "id": "nat20_core::spell.invisibility",
+                "self_only": true
+            }
+        ]
+    },
+    "effects": [
+        "nat20_core::effect.monster.sprite_armor_class",
+        "nat20_core::effect.monster.sprite_enchanting_bow_charmed"
+    ],
+    "factions": [
+        "nat20_core::faction.monsters"
+    ]
+}

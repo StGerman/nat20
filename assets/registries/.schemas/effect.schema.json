@@ -193,6 +193,14 @@
             "description": "The spell that lays the effect \"ends early if you cast it again\": an earlier\ncast's, by the same caster, ends on whatever creature it is (Magic Weapon)",
             "type": "boolean"
         },
+        "fly_speed_feet": {
+            "description": "The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it\nshape-shifts into that flies faster or not at all (the Imp's raven and rat)",
+            "type": [
+                "number",
+                "null"
+            ],
+            "format": "float"
+        },
         "form": {
             "description": "The Beast stat block whose form the creature takes while the effect lasts\n(Wild Shape: \"Your game statistics are replaced by the Beast's stat block,\nbut you retain your creature type; Hit Points; Hit Point Dice;\nIntelligence, Wisdom, and Charisma scores; class features; languages; and\nfeats\"); the creature is itself again when the effect ends, and it ends\nwhen the creature is Incapacitated or dies. See\n[`crate::components::effects::form`]",
             "anyOf": [

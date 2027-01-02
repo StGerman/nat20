@@ -1,0 +1,27 @@
+{
+    "id": "nat20_core::action.monster.burst_of_ingenuity",
+    "description": "Trigger: The sphinx or another creature within 30 feet makes an ability check or a saving throw. Response: The sphinx adds 2 to the roll.",
+    "summary": "You or a friend within 30 feet failed an ability check or a saving throw: spend one of two uses a day and your Reaction to add 2 to the roll.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sphinx of Wonder, Burst of Ingenuity (2/Day). Offered when the roll of the sphinx or of a friend fails: nobody would spend it on a roll that succeeds, or on an enemy's.",
+    "kind": {
+        "reaction": {
+            "body": "nat20_core::script.action.monster.burst_of_ingenuity"
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.monster.burst_of_ingenuity": 1,
+        "nat20_core::resource.reaction": 1
+    },
+    "targeting": "self",
+    "reaction_trigger": {
+        "script": "nat20_core::script.action.monster.burst_of_ingenuity",
+        "events": [
+            "d20_check_performed"
+        ],
+        "targets": "reactor"
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.2
+    }
+}

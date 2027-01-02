@@ -1,0 +1,17 @@
+{
+    "id": "nat20_core::effect.monster.burst_of_ingenuity",
+    "kind": "buff",
+    "description": "Twice a day, when you or another creature within 30 feet makes an ability check or a saving throw, you can take a Reaction to add 2 to the roll.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sphinx of Wonder, Burst of Ingenuity (2/Day): the two uses and the Reaction.",
+    "modifiers": [
+        {
+            "resource": "nat20_core::resource.monster.burst_of_ingenuity",
+            "amount": 2
+        }
+    ],
+    "actions": [
+        {
+            "id": "nat20_core::action.monster.burst_of_ingenuity"
+        }
+    ]
+}

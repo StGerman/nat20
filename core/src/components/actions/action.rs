@@ -641,6 +641,12 @@ pub enum ActionPayloadComponent {
         drops_to_zero_at_most: Option<u32>,
     },
     Effect(EffectInstanceTemplate),
+    /// An effect only a target that fails its save by this much or more has (the Pseudodragon's
+    /// Sting: "Failure by 5 or More")
+    EffectIfFailedBy {
+        by: u32,
+        effect: EffectInstanceTemplate,
+    },
     Healing(Arc<HealingFunction>),
     Reaction(ReactionBody),
     Displacement(Arc<DisplacementFunction>),
@@ -658,6 +664,22 @@ pub enum ActionPayloadComponent {
     /// Calls a creature to the actor's side
     Summon(Arc<Summon>),
     Script(ScriptId),
+}
+
+impl ActionPayloadComponent {
+    /// The effect the target of an action that went this way has, if it has one
+    pub fn effect_laid(
+        &self,
+        resolution: &ActionConditionResolution,
+    ) -> Option<&EffectInstanceTemplate> {
+        match self {
+            ActionPayloadComponent::Effect(effect) => resolution.is_success().then_some(effect),
+            ActionPayloadComponent::EffectIfFailedBy { by, effect } => {
+                (resolution.save_failed_by() >= Some(*by)).then_some(effect)
+            }
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -819,6 +841,15 @@ impl ActionConditionResolution {
                 _ => result.is_success(dc),
             },
         }
+    }
+
+    /// How much the target missed the DC of its saving throw by; none when it saved, or made none
+    pub fn save_failed_by(&self) -> Option<u32> {
+        let ActionConditionResolution::Conditional { dc, result } = self else {
+            return None;
+        };
+        (matches!(dc, D20CheckDC::SavingThrow { .. }) && !result.is_success(dc))
+            .then(|| dc.total().saturating_sub(result.total()).max(0) as u32)
     }
 
     pub fn is_attack_roll(&self) -> bool {

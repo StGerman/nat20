@@ -1,0 +1,19 @@
+{
+    "id": "nat20_core::effect.monster.sprite_enchanting_bow_charmed",
+    "kind": "buff",
+    "description": "If the Enchanting Bow hits, the target has the Charmed condition until the start of the sprite's next turn.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Sprite, Enchanting Bow: \"Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.\" No saving throw: every hit lays it, and the sprite is the charmer.",
+    "attack_rider": {
+        "weapon": "nat20_core::item.sprite_enchanting_bow",
+        "effect": "nat20_core::effect.condition.charmed",
+        "lifetime": {
+            "turn_boundary": {
+                "entity": "applier",
+                "boundary": "start",
+                "duration": {
+                    "turns": 1
+                }
+            }
+        }
+    }
+}

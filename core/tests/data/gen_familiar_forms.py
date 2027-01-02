@@ -25,7 +25,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3] / "assets/registries"
 COMMENT = "Written by core/tests/data/gen_familiar_forms.py from the monster registry."
-CHAIN = ["quasit", "skeleton", "venomous_snake"]
+CHAIN = [
+    "imp",
+    "pseudodragon",
+    "quasit",
+    "skeleton",
+    "sphinx_of_wonder",
+    "sprite",
+    "venomous_snake",
+]
 # What only swims: its Speed on land is 5 feet or less
 LEAST_SPEED = 10
 

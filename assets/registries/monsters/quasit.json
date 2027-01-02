@@ -1,7 +1,7 @@
 {
     "id": "nat20_core::monster.quasit",
     "name": "Quasit",
-    "_comment": "SRD 5.2.1 (CC-BY-4.0), Quasit, a Tiny Fiend (Demon). AC 13 is 10 + Dex 3 with no Gear. Rend +5 and 1d4 + 3 Slashing from Dexterity (Finesse) and PB +2; a hit lays Poisoned until the start of the quasit's next turn (effect.monster.quasit_rend_poisoned). Scare (1/Day, DC 10 Wisdom, Frightened with a repeat save at the end of each of the target's turns, 1 minute at most) is action.monster.quasit_scare. Magic Resistance is effect.monster.magic_resistance. Invisibility (the spell on itself) and Shape-Shift (a bat, centipede or toad with other speeds) are dropped. Resistance to Cold, Fire and Lightning and Immunity to Poison damage are effects; it is immune to the Poisoned condition. Stealth +5 is proficient. Darkvision 120 ft. is effect.senses.darkvision_120.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Quasit, a Tiny Fiend (Demon). AC 13 is 10 + Dex 3 with no Gear. Rend +5 and 1d4 + 3 Slashing from Dexterity (Finesse) and PB +2; a hit lays Poisoned until the start of the quasit's next turn (effect.monster.quasit_rend_poisoned). Scare (1/Day, DC 10 Wisdom, Frightened with a repeat save at the end of each of the target's turns, 1 minute at most) is action.monster.quasit_scare. Magic Resistance is effect.monster.magic_resistance. Invisibility is the spell, on itself alone, with Charisma. Shape-Shift (a bat, centipede or toad with other speeds) is dropped. Resistance to Cold, Fire and Lightning and Immunity to Poison damage are effects; it is immune to the Poisoned condition. Stealth +5 is proficient. Darkvision 120 ft. is effect.senses.darkvision_120.",
     "size": "tiny",
     "creature_type": "fiend",
     "challenge_rating": "1",
@@ -30,6 +30,15 @@
     "actions": [
         "nat20_core::action.monster.quasit_scare"
     ],
+    "spellcasting": {
+        "ability": "charisma",
+        "spells": [
+            {
+                "id": "nat20_core::spell.invisibility",
+                "self_only": true
+            }
+        ]
+    },
     "effects": [
         "nat20_core::effect.senses.darkvision_120",
         "nat20_core::effect.monster.magic_resistance",

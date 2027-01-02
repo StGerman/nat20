@@ -1,0 +1,24 @@
+{
+    "_comment": "Monster weapon: the Sprite's Needle Sword (SRD 5.2.1, CC-BY-4.0), which uses Dexterity and deals 1d4 Piercing damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.sprite_needle_sword",
+        "name": "Needle Sword",
+        "description": "A sword the length of a needle.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1d4",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

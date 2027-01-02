@@ -207,6 +207,10 @@ pub struct Effect {
     /// into ([`crate::components::effects::form`])
     pub size: Option<crate::components::species::CreatureSize>,
 
+    /// The Fly Speed, in feet, the creature has while the effect lasts, 0 for none: a form it
+    /// shape-shifts into ([`crate::systems::movement::speed`])
+    pub fly_speed_feet: Option<f32>,
+
     /// The categories up, or down when negative, the creature's size is stepped while the
     /// effect lasts ([`crate::systems::size`])
     pub size_step: i32,
@@ -319,6 +323,7 @@ impl Effect {
             turn_start_aura: None,
             initiative_aura: None,
             size: None,
+            fly_speed_feet: None,
             size_step: 0,
             form: None,
             adhesive: None,

@@ -1,0 +1,16 @@
+{
+    "source": "pseudodragon",
+    "entries": {
+        "Magic Resistance": "nat20_core::effect.monster.magic_resistance",
+        "Multiattack": "nat20_core::effect.extra_attack",
+        "Bite": "nat20_core::item.pseudodragon_bite",
+        "Sting": "nat20_core::action.monster.pseudodragon_sting",
+        "Darkvision": "nat20_core::effect.senses.darkvision_60",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Magic Resistance / Non-spell Magical Effects": "long-tail",
+        "Blindsight": "own-hero",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}
