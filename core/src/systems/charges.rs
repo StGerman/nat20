@@ -184,7 +184,12 @@ fn become_ordinary(engine_state: &mut EngineState, entity: Entity, item: &ItemId
         .iter()
         .any(|action| uses_left(engine_state, item, action) != Some(0));
     if !any_left {
-        destroy(engine_state, entity, item);
+        // The one worn is the one used, whatever lies in the pack
+        if take_off(engine_state, entity, item) {
+            engine_state.item_charges.start_afresh(item);
+        } else {
+            destroy(engine_state, entity, item);
+        }
         systems::inventory::add_item(&mut engine_state.world, entity, ordinary);
     }
 }
@@ -196,15 +201,21 @@ pub fn destroy(engine_state: &mut EngineState, entity: Entity, item: &ItemId) {
         systems::inventory::use_up_item(&mut engine_state.world, entity, item);
         systems::attunement::sync_carried(engine_state, entity);
     } else {
-        let slot = EquipmentSlot::iter().find(|slot| {
-            systems::loadout::loadout(&engine_state.world, entity).item_in_slot(slot) == Some(item)
-        });
-        if let Some(slot) = slot {
-            systems::channel_divinity::leaves_the_hand(engine_state, entity, &slot);
-            systems::loadout::unequip(engine_state, entity, &slot);
-        }
+        take_off(engine_state, entity, item);
     }
     engine_state.item_charges.start_afresh(item);
+}
+
+/// Takes the item from where the creature wears or holds it, if it does
+fn take_off(engine_state: &mut EngineState, entity: Entity, item: &ItemId) -> bool {
+    let slot = EquipmentSlot::iter().find(|slot| {
+        systems::loadout::loadout(&engine_state.world, entity).item_in_slot(slot) == Some(item)
+    });
+    if let Some(slot) = &slot {
+        systems::channel_divinity::leaves_the_hand(engine_state, entity, slot);
+        systems::loadout::unequip(engine_state, entity, slot);
+    }
+    slot.is_some()
 }
 
 /// Dawn: each item with charges spent that regains some at dawn rolls for them,

@@ -247,6 +247,8 @@ fn the_other_patches_are_4d4_and_each_gives_what_its_row_says() {
 #[test]
 fn with_its_last_patch_gone_the_robe_is_an_ordinary_one() {
     let mut scenario = robed();
+    // One more in the pack, which is not the one being used up
+    scenario.probe("hero").give_item(ROBE);
     for item in NAMED {
         take(&mut scenario, named(item));
         take(&mut scenario, named(item));
@@ -262,8 +264,8 @@ fn with_its_last_patch_gone_the_robe_is_an_ordinary_one() {
     let hero = scenario.entity("hero");
     let loadout = systems::loadout::loadout(&scenario.engine_state.world, hero);
     assert_eq!(loadout.item_in_slot(&EquipmentSlot::Cloak), None);
-    assert_eq!(count(&scenario, ROBE), 0);
-    // The next one found has all its patches
+    assert_eq!(count(&scenario, ROBE), 1);
+    // The other one has all its patches
     assert_eq!(left(&scenario, ROBE, named("rope")), Some(2));
     assert_eq!(left(&scenario, ROBE, PATCH), None);
 }
