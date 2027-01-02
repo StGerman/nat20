@@ -1073,6 +1073,7 @@ impl UserData for EngineState {
         position_methods(methods);
         turn_methods(methods);
         gear_methods(methods);
+        hand_methods(methods);
         channel_divinity_methods(methods);
         effect_methods(methods);
         harm_methods(methods);
@@ -1462,7 +1463,10 @@ fn gear_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     methods.add_method("martial_arts", |_, this, entity: ScriptEntity| {
         Ok(systems::martial_arts::active(&this.world, entity.into()))
     });
+}
 
+/// What an entity holds
+fn hand_methods<M: UserDataMethods<EngineState>>(methods: &mut M) {
     methods.add_method("has_shield", |_, this, entity: ScriptEntity| {
         Ok(systems::loadout::loadout(&this.world, entity.into())
             .shield()

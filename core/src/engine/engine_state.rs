@@ -9,7 +9,7 @@ use crate::{
     components::{
         actions::targeting::EntityFilter,
         activity::{Activity, ActivityError, ActivityState},
-        d20::D20CheckDC,
+        d20::{D20CheckDC, D20CheckResult},
         effects::effect_manager::EffectManager,
         health::life_state::LifeState,
         id::{EntityIdentifier, Name},
@@ -660,6 +660,35 @@ impl EngineState {
 
     // TODO: I guess this is where the event actually "does" something? New name?
     // TODO: Maybe this function should live in the events
+    /// What a check is made against once the reactions to its roll are over: an attack's Armor
+    /// Class is worked out again, in case one of them changed it
+    fn dc_after_reactions(&self, result: &D20CheckResult, dc: &D20CheckDC) -> D20CheckDC {
+        // TODO: Do we ever need to recalculate DCs for saving throws or skills?
+        let D20CheckDC::AttackRoll {
+            target,
+            source,
+            armor_class: against,
+        } = dc
+        else {
+            return dc.clone();
+        };
+        // An attack on a web is made against the web's
+        let armor_class = result
+            .check
+            .action()
+            .and_then(|action| {
+                crate::components::effects::web::armor_class(&self.world, action, target.id())
+            })
+            .unwrap_or_else(|| {
+                systems::loadout::armor_class(self, target.id()).with_reactions(against)
+            });
+        D20CheckDC::AttackRoll {
+            target: target.clone(),
+            source: *source,
+            armor_class,
+        }
+    }
+
     fn advance_event(&mut self, event: Event, process_pending_events: bool) {
         match &event.kind {
             EventKind::ActionRequested { action } => {
@@ -715,39 +744,7 @@ impl EngineState {
             }
 
             EventKind::D20CheckPerformed { actor, result, dc } => {
-                let dc = match dc {
-                    // TODO: Do we ever need to recalculate DCs for saving throws or skills?
-                    D20CheckDC::SavingThrow { .. }
-                    | D20CheckDC::Skill { .. }
-                    | D20CheckDC::Ability { .. } => dc.clone(),
-                    D20CheckDC::AttackRoll {
-                        target,
-                        source,
-                        armor_class: against,
-                    } => {
-                        // Recalculate AC in case it changed due to reactions; an
-                        // attack on a web is made against the web's
-                        let armor_class = result
-                            .check
-                            .action()
-                            .and_then(|action| {
-                                crate::components::effects::web::armor_class(
-                                    &self.world,
-                                    action,
-                                    target.id(),
-                                )
-                            })
-                            .unwrap_or_else(|| {
-                                systems::loadout::armor_class(self, target.id())
-                                    .with_reactions(against)
-                            });
-                        D20CheckDC::AttackRoll {
-                            target: target.clone(),
-                            source: *source,
-                            armor_class,
-                        }
-                    }
-                };
+                let dc = self.dc_after_reactions(result, dc);
                 // A hit may strike one of Mirror Image's duplicates instead
                 let result = systems::mirror_image::divert(self, actor.id(), result, &dc)
                     .unwrap_or_else(|| result.clone());
