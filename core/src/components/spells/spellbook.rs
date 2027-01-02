@@ -1021,6 +1021,19 @@ impl Spellbook {
         );
         (AttackSource::Spell, attack_roll)
     }
+
+    /// An attack with the bonus its source states ("+5 to hit"), in place of the creature's
+    /// ability and Proficiency Bonus
+    pub fn stated_attack_roll(
+        &self,
+        source: ModifierSource,
+        bonus: i32,
+    ) -> (AttackSource, D20Check) {
+        let mut attack_roll = self.attack_roll.clone();
+        attack_roll.clear_proficiency_from(&ModifierSource::Base);
+        attack_roll.add_modifier(source, bonus);
+        (AttackSource::Spell, attack_roll)
+    }
 }
 
 impl AttackRollProvider for Spellbook {
@@ -1036,17 +1049,13 @@ impl AttackRollProvider for Spellbook {
             .as_ref()
             .expect("Action context must contain spell metadata");
 
-        let mut attack_roll = self.attack_roll.clone();
-
-        // An item that states its attack bonus ("+5 to hit") gives it in place of
-        // the caster's ability and proficiency
+        // An item that states its attack bonus gives it in place of the caster's
         if let Some((item, entry)) = systems::item_spells::cast_of(context)
             && let Some(bonus) = entry.attack_bonus
         {
-            attack_roll.clear_proficiency_from(&ModifierSource::Base);
-            attack_roll.add_modifier(ModifierSource::Item(item), bonus);
-            return (AttackSource::Spell, attack_roll);
+            return self.stated_attack_roll(ModifierSource::Item(item), bonus);
         }
+        let mut attack_roll = self.attack_roll.clone();
 
         if let Some(spellcasting_ability) =
             self.casting_ability(world, entity, &spell_context.source)

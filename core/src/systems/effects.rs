@@ -928,6 +928,7 @@ pub fn remove_effect(
             });
 
         systems::compelled::log_end(engine_state, entity, &effect_instance);
+        systems::things::log_end(engine_state, entity, &effect_instance);
 
         // A grapple has no duration but its end is news, as is what was tied to it
         // and so is a web's (destroyed), an injury's (healed), and that of an effect that ended with its

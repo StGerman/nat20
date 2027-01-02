@@ -624,6 +624,8 @@ const NOT_A_SPELL: &[&str] = &[
     "hex_reapply",
     "hunters_mark_move",
     "produce_flame_hurl",
+    "flaming_sphere_roll",
+    "spiritual_weapon_strike",
 ];
 
 /// The Spell Scroll table's row for a level: save DC, attack bonus, rarity

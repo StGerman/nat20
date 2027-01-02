@@ -12,17 +12,17 @@
         "dragons_breath_poison",
         "fiendish_vigor",
         "flame_blade_strike",
+        "flaming_sphere_roll",
         "heat_metal_again",
         "hex_reapply",
         "hunters_mark_move",
-        "produce_flame_hurl"
+        "produce_flame_hurl",
+        "spiritual_weapon_strike"
     ],
     "held": {
         "Entangle": "wings",
         "Find Familiar": "summons",
         "Find Steed": "summons",
-        "Flaming Sphere": "summons",
-        "Floating Disk": "summons",
         "Fog Cloud": "wings",
         "Grease": "wings",
         "Gust of Wind": "wings",
@@ -33,7 +33,6 @@
         "Silence": "wings",
         "Spider Climb": "climb-and-jump",
         "Spike Growth": "wings",
-        "Spiritual Weapon": "summons",
         "Web": "wings"
     }
 }

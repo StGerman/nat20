@@ -522,6 +522,17 @@
             "description": "The creature is a swarm (the Swarm of Rats' Swarm trait: \"The swarm can\noccupy another creature's space and vice versa [...] The swarm can't regain\nHit Points or gain Temporary Hit Points\"). Moving through an opening large\nenough for one of its Tiny creatures is not modelled",
             "type": "boolean"
         },
+        "thing": {
+            "description": "The effect is a thing with a place on the map, which its creature moves (Spiritual\nWeapon's force, Flaming Sphere); see [`crate::systems::things`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ThingDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "turn_start_aura": {
             "description": "The save action the creature forces on another creature as that one\nstarts its turn, with this creature as its actor and that one as its\ntarget; the action's range, line of sight and target filters say whom it\nreaches (the Sea Hag's Vile Appearance: \"any Beast or Humanoid that starts\nits turn within 30 feet of the hag and can see the hag's true form\"); see\n[`crate::components::effects::aura`]",
             "anyOf": [
@@ -2157,6 +2168,16 @@
                     "const": "called_gone"
                 },
                 {
+                    "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
+                    "type": "string",
+                    "const": "thing_moved"
+                },
+                {
+                    "description": "A thing with a place is gone",
+                    "type": "string",
+                    "const": "thing_gone"
+                },
+                {
                     "description": "An immunity kept a condition off a creature that somebody else tried to lay on it: the\ncreature's own, or one an effect on it gives",
                     "type": "string",
                     "const": "condition_immune"
@@ -2912,6 +2933,156 @@
                     ]
                 }
             }
+        },
+        "ThingDefinition": {
+            "description": "What a thing with a place does. Every distance to it is measured from its side.",
+            "type": "object",
+            "properties": {
+                "at_turn_end": {
+                    "description": "What it does to a creature that ends its turn near it",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ThingTurnEnd"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "diameter_feet": {
+                    "description": "How wide it is (\"a 5-foot-diameter sphere of fire\"); 0 for what takes no room",
+                    "type": "integer",
+                    "format": "uint32",
+                    "default": 0,
+                    "minimum": 0
+                },
+                "hunts": {
+                    "description": "It goes after the creature it was set on, by itself",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ThingHunt"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "light": {
+                    "description": "The light it sheds",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/LightRadius"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "moved_by": {
+                    "description": "The action its owner moves it with",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ThingMove"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            }
+        },
+        "ThingHunt": {
+            "description": "An attack the thing makes by itself at the end of each of its owner's turns",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "$ref": "#/definitions/ActionId"
+                },
+                "lost_on_1": {
+                    "description": "Its magic is lost when it attacks with a natural 1",
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/ThingLost"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "action"
+            ]
+        },
+        "ThingLost": {
+            "description": "An item that is another once its magic is gone",
+            "type": "object",
+            "properties": {
+                "becomes": {
+                    "description": "What is left of it",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ItemId"
+                        }
+                    ]
+                },
+                "item": {
+                    "$ref": "#/definitions/ItemId"
+                }
+            },
+            "required": [
+                "item",
+                "becomes"
+            ]
+        },
+        "ThingMove": {
+            "description": "An action that moves the thing first, and does the rest only if the thing gets there",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "$ref": "#/definitions/ActionId"
+                },
+                "feet": {
+                    "description": "How far it goes at a time",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "stops_within_feet": {
+                    "description": "It stops this near the creature it is sent at: 5 for a weapon that strikes from there,\n0 for a sphere that rolls into its space",
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "action",
+                "feet",
+                "stops_within_feet"
+            ]
+        },
+        "ThingTurnEnd": {
+            "description": "A save a creature makes as it ends its turn near the thing (\"Any creature that ends its turn\nwithin 5 feet of the sphere makes a Dexterity saving throw\")",
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "Made by the thing's owner, for nothing, at the level the spell was cast",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ActionId"
+                        }
+                    ]
+                },
+                "within_feet": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "within_feet",
+                "action"
+            ]
         },
         "TimeDurationDefinition": {
             "anyOf": [

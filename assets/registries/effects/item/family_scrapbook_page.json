@@ -102,6 +102,11 @@
             "uses": "nat20_core::resource.item.family_scrapbook_page"
         },
         {
+            "id": "nat20_core::spell.floating_disk",
+            "level": 1,
+            "uses": "nat20_core::resource.item.family_scrapbook_page"
+        },
+        {
             "id": "nat20_core::spell.goodberry",
             "level": 1,
             "uses": "nat20_core::resource.item.family_scrapbook_page"
