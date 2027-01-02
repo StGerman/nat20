@@ -752,6 +752,9 @@ pub enum PhaseTargets {
 pub struct ActionPhaseSpec {
     pub requires: PhaseRequirement,
     pub condition: ActionCondition,
+    /// Only an unwilling target takes the condition's saving throw: a friend of the actor is
+    /// willing and the payload simply applies
+    pub unwilling_only: bool,
     pub payload: ActionPayload,
     pub targets: PhaseTargets,
 }

@@ -576,6 +576,11 @@ pub struct ActionPhaseDefinition {
     pub requires: PhaseRequirement,
     #[serde(default)]
     pub condition: Option<ActionConditionDefinition>,
+    /// Only an unwilling target takes the condition's saving throw (Enlarge/Reduce: "If the
+    /// target is an unwilling creature, it can make a Constitution saving throw"). A target
+    /// whose attitude to the actor is friendly, the actor included, is willing
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unwilling_only: bool,
     pub payload: ActionPayloadDefinition,
     #[serde(default)]
     pub targets: PhaseTargetsDefinition,
@@ -599,6 +604,7 @@ impl From<ActionPhaseDefinition> for ActionPhaseSpec {
         ActionPhaseSpec {
             requires: value.requires,
             condition: value.condition.map_or(ActionCondition::None, Into::into),
+            unwilling_only: value.unwilling_only,
             payload: payload.unwrap(),
             targets: value.targets.into(),
         }

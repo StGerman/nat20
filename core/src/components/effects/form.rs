@@ -4,8 +4,8 @@
 //! each form").
 //!
 //! The form is an effect that lasts until an action ends it. One with a `size`
-//! sets the creature's size while it lasts: applying it keeps the true size
-//! ([`TrueSize`]), removing it gives that size back.
+//! sets the creature's size while it lasts; removing it gives the true size back
+//! ([`systems::size`]).
 //!
 //! A Beast's form (SRD 5.2.1, Druid, Wild Shape: "Your game statistics are
 //! replaced by the Beast's stat block, but you retain your creature type; Hit
@@ -43,7 +43,6 @@ use crate::{
         proficiency::Proficiency,
         saving_throw::{SavingThrowKind, SavingThrowSet},
         skill::SkillSet,
-        species::CreatureSize,
         speed::Speed,
     },
     engine::engine_state::EngineState,
@@ -55,32 +54,6 @@ const INCAPACITATED: &str = "nat20_core::effect.condition.incapacitated";
 
 /// The physical abilities a Beast's form replaces; the mental ones stay
 const FORM_ABILITIES: [Ability; 3] = [Ability::Strength, Ability::Dexterity, Ability::Constitution];
-
-/// The size a creature had before a form changed it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TrueSize(pub CreatureSize);
-
-/// Sets `entity`'s size to `size`, keeping its true size.
-pub fn take_size(engine_state: &mut EngineState, entity: Entity, size: CreatureSize) {
-    let Ok(current) = engine_state
-        .world
-        .get::<&CreatureSize>(entity)
-        .map(|size| (*size).clone())
-    else {
-        return;
-    };
-    if engine_state.world.get::<&TrueSize>(entity).is_err() {
-        let _ = engine_state.world.insert_one(entity, TrueSize(current));
-    }
-    systems::helpers::set_component::<CreatureSize>(&mut engine_state.world, entity, size);
-}
-
-/// Gives `entity` back its true size.
-pub fn return_to_true_size(engine_state: &mut EngineState, entity: Entity) {
-    if let Ok(TrueSize(size)) = engine_state.world.remove_one::<TrueSize>(entity) {
-        systems::helpers::set_component::<CreatureSize>(&mut engine_state.world, entity, size);
-    }
-}
 
 /// What a creature set aside to take a Beast's form, given back when the form
 /// ends.
@@ -197,7 +170,7 @@ pub fn take_beast_form(
     };
     let _ = world.insert_one(entity, form);
 
-    take_size(engine_state, entity, block.size.clone());
+    systems::size::take_form_size(engine_state, entity, block.size.clone());
     // What it carried does nothing now
     systems::attunement::sync_carried(engine_state, entity);
     // Its attacks, then its traits and senses
@@ -272,7 +245,7 @@ pub fn leave_beast_form(engine_state: &mut EngineState, entity: Entity, effect: 
                 .clear_proficiency_from(&source);
         }
     }
-    return_to_true_size(engine_state, entity);
+    systems::size::leave_form_size(engine_state, entity);
 
     for (slot, item) in form.equipped {
         let _ = systems::loadout::equip_in_slot(engine_state, entity, &slot, &item);

@@ -9,7 +9,7 @@ use crate::{
     components::{
         actions::{
             action::{
-                ActionCondition, ActionConditionKind, ActionConditionResolution, ActionPayload,
+                ActionCondition, ActionConditionKind, ActionConditionResolution,
                 ActionPayloadComponent, ActionPhaseSpec, ActionResult, ActionResultComponent,
                 DamageFunction, DamageOnFailure, DamageResult, EffectResult, EffectResultKind,
                 HealingResult, LifeStateResult, NarratedResult, PayloadDelivery, PhaseOutcomes,
@@ -22,6 +22,7 @@ use crate::{
         d20::D20CheckDC,
         damage::DamageRollResult,
         effects::effect::EffectInstanceTemplate,
+        faction::Attitude,
         health::life_state::LifeStateChange,
         id::{EffectId, EntityIdentifier},
         modifier::{ModifierKindResult, ModifierMap, ModifierResult, ModifierSource},
@@ -205,7 +206,7 @@ impl PhaseState {
 
         let steps = targets
             .iter()
-            .map(|entity| StepState::new(*entity, &phase.condition, &phase.payload))
+            .map(|entity| StepState::new(*entity, phase))
             .collect();
 
         Self {
@@ -417,6 +418,8 @@ pub enum PhasePerformResult {
 pub struct StepState {
     pub target: Entity,
     condition: ActionCondition,
+    /// A willing target doesn't make the saving throw
+    unwilling_only: bool,
     pub resolution: Awaitable<ActionConditionResolution>,
     components: Vec<StepComponent>,
     /// Set once the payload has been applied and its result reported, so a
@@ -426,10 +429,12 @@ pub struct StepState {
 }
 
 impl StepState {
-    pub fn new(target: Entity, condition: &ActionCondition, payload: &ActionPayload) -> Self {
+    pub fn new(target: Entity, phase: &ActionPhaseSpec) -> Self {
+        let payload = &phase.payload;
         Self {
             target,
-            condition: condition.clone(),
+            condition: phase.condition.clone(),
+            unwilling_only: phase.unwilling_only,
             resolution: Awaitable::NotRequested,
             components: payload
                 .components()
@@ -445,6 +450,12 @@ impl StepState {
         self.applied
     }
 
+    /// Whether the target lets the actor do this to it: it is the actor or its friend
+    fn is_willing(&self, engine_state: &EngineState, action: &ActionData) -> bool {
+        systems::factions::attitude_from_to(&engine_state.world, self.target, action.actor.id())
+            == Attitude::Friendly
+    }
+
     /// Returns false while waiting on an event round-trip
     fn resolve_condition(&mut self, engine_state: &mut EngineState, action: &ActionData) -> bool {
         if self.resolution.is_ready() {
@@ -452,7 +463,9 @@ impl StepState {
         }
 
         if matches!(self.resolution, Awaitable::NotRequested) {
-            if matches!(self.condition, ActionCondition::None) {
+            if matches!(self.condition, ActionCondition::None)
+                || (self.unwilling_only && self.is_willing(engine_state, action))
+            {
                 debug!("No condition to resolve, marking as automatically successful");
                 self.resolution = Awaitable::Ready(ActionConditionResolution::Unconditional);
                 return true;

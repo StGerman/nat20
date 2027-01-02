@@ -1,0 +1,12 @@
+{
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Growth. Potion, Uncommon. Used up when drunk. The SRD gives no price: 400 GP is the value core gives an Uncommon item; a potion weighs what a Potion of Healing does.",
+    "item": {
+        "id": "nat20_core::item.potion_of_growth",
+        "name": "Potion of Growth",
+        "description": "A clear liquid in which a tiny red bead swells until it colors everything around it, then shrinks again; shaking the bottle doesn't stop it. Whoever drinks it is one size larger for ten minutes.",
+        "weight": "8 oz",
+        "value": "400 GP",
+        "rarity": "uncommon"
+    },
+    "action": "nat20_core::action.item.drink_potion_of_growth"
+}

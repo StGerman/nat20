@@ -283,12 +283,12 @@ impl UserData for DamageRollResult {
 
         methods.add_method_mut(
             "reduce",
-            |_, this, (dice, bonus, source): (String, i64, String)| {
+            |_, this, (dice, bonus, source, floor): (String, i64, String, Option<i32>)| {
                 let dice: DiceSet = dice
                     .parse()
                     .map_err(|e| LuaError::RuntimeError(format!("Invalid dice '{dice}': {e:?}")))?;
                 let source = parse_source(&source)?;
-                Ok(this.reduce(dice.roll(), bonus as i32, source))
+                Ok(this.reduce(dice.roll(), bonus as i32, source, floor.unwrap_or(0)))
             },
         );
 

@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::action.item.drink_potion_of_growth",
+    "description": "As a Bonus Action, you drink a Potion of Growth. For 10 minutes you gain the \"enlarge\" effect of the Enlarge/Reduce spell, with no Concentration: your size increases by one category, you have Advantage on Strength checks and Strength saving throws, and your attacks with weapons and Unarmed Strikes deal an extra 1d4 damage on a hit.",
+    "summary": "Drink it: for 10 minutes you are one size larger, with Advantage on Strength checks and saves and 1d4 more damage with your weapons.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Magic Items, Potion of Growth. Drinking a potion is a Bonus Action (SRD 5.2.1, Rules Glossary, Potion).",
+    "kind": {
+        "standard": {
+            "phases": [
+                {
+                    "payload": {
+                        "components": [
+                            {
+                                "effect": {
+                                    "effect_id": "nat20_core::effect.spell.enlarge_reduce.enlarge",
+                                    "lifetime": {
+                                        "turn_boundary": {
+                                            "entity": "applier",
+                                            "boundary": "start",
+                                            "duration": {
+                                                "time": "10 min"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "delivery": "immediate"
+                    }
+                }
+            ]
+        }
+    },
+    "contexts": [
+        {
+            "item": "nat20_core::item.potion_of_growth"
+        }
+    ],
+    "resource_cost": {
+        "nat20_core::resource.bonus_action": 1
+    },
+    "targeting": "self",
+    "timeline": {
+        "perform_time": 0.5,
+        "total_duration": 1.0
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "id": "nat20_core::spell.enlarge_reduce",
+    "description": "For the duration, the spell enlarges or reduces a creature or an object you can see within range (see the chosen effect below). A targeted object must be neither worn nor carried. If the target is an unwilling creature, it can make a Constitution saving throw. On a successful save, the spell has no effect. Enlarge: The target's size increases by one category, and it has Advantage on Strength checks and Strength saving throws. Its attacks with its enlarged weapons or Unarmed Strikes deal an extra 1d4 damage on a hit. Reduce: The target's size decreases by one category, and it has Disadvantage on Strength checks and Strength saving throws. Its attacks with its reduced weapons or Unarmed Strikes deal 1d4 less damage on a hit (this can't reduce the damage below 1).",
+    "summary": "Make a creature you can see within 30 feet one size larger and stronger, or one size smaller and weaker. An unwilling one makes a Constitution save. Concentration, up to 1 minute.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0). Who is a friend of the caster is willing and makes no save. The size is core's systems/size.rs: the larger creature needs room where it stands, which the SRD does not say. Advantage and Disadvantage on Strength checks are on Athletics, as Enhance Ability's. An object is told, not targeted; a dropped or thrown thing has no size of its own in core.",
+    "base_level": 2,
+    "school": "transmutation",
+    "flags": [
+        "verbal",
+        "somatic",
+        "concentration"
+    ],
+    "kind": {
+        "variant": {
+            "variants": [
+                "nat20_core::variant.enlarge_reduce.enlarge",
+                "nat20_core::variant.enlarge_reduce.reduce"
+            ]
+        }
+    },
+    "resource_cost": {
+        "nat20_core::resource.action": 1
+    },
+    "targeting": {
+        "kind": "single",
+        "range": "30 feet",
+        "line_of_sight": {
+            "trajectory": "ray"
+        },
+        "allowed_targets": [
+            {
+                "tag": "seen_by_actor"
+            },
+            {
+                "life_states": [
+                    "dead"
+                ],
+                "invert": true
+            }
+        ]
+    },
+    "timeline": {
+        "total_duration": 1.0,
+        "perform_time": 0.5
+    }
+}

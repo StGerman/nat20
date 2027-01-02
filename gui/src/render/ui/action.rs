@@ -404,6 +404,7 @@ impl ImguiRenderable for ActionUsabilityError {
             // TODO: Not sure if you can realistically hit any of these errors in the UI
             ActionUsabilityError::ActionNotKnown { .. }
             | ActionUsabilityError::NotEnoughCharges { .. }
+            | ActionUsabilityError::NoRoom(_)
             | ActionUsabilityError::ReactionError(_)
             | ActionUsabilityError::VariantError(_) => {
                 TextSegment::new(format!("{:#?}", self), TextKind::Red)

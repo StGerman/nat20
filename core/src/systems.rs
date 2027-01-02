@@ -51,6 +51,7 @@ pub mod resources;
 pub mod sanctuary;
 pub mod scripts;
 pub mod shove;
+pub mod size;
 pub mod sleep;
 pub mod smites;
 pub mod species;

@@ -1,0 +1,20 @@
+{
+    "id": "nat20_core::effect.spell.enlarge_reduce.reduce",
+    "kind": "debuff",
+    "description": "You are one size smaller. You have Disadvantage on Strength checks and Strength saving throws, and your attacks with weapons and Unarmed Strikes deal 1d4 less damage, never below 1.",
+    "stacking_policy": "replace",
+    "size_step": -1,
+    "modifiers": [
+        {
+            "skill": "athletics disadvantage"
+        },
+        {
+            "saving_throw": "strength disadvantage"
+        }
+    ],
+    "post_damage_roll": [
+        {
+            "script": "nat20_core::script.effect.spell.enlarge_reduce_reduce"
+        }
+    ]
+}

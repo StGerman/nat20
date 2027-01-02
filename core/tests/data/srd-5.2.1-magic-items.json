@@ -538,8 +538,7 @@
       "attunement": false,
       "charges": null,
       "regains_at_dawn": null,
-      "last_charge_destroyed_on": null,
-      "held": "size change"
+      "last_charge_destroyed_on": null
     },
     {
       "name": "Potion of Healing",

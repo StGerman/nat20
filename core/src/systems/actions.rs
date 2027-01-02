@@ -232,6 +232,9 @@ pub enum ActionUsabilityError {
         item: crate::components::id::ItemId,
         left: u32,
     },
+    /// The action would make the target larger, and there is no room for it where it stands
+    /// ([`systems::size::has_room_for`])
+    NoRoom(Entity),
     /// The item casts the spell once a day, and has cast it since the last dawn
     SpellCastToday {
         item: crate::components::id::ItemId,
@@ -645,6 +648,11 @@ pub(crate) fn targets_allowed(
         .collect();
     let target_usability = get_action(action_id).and_then(|action| action.target_usability.clone());
     for entity in targeted {
+        if get_action(action_id).is_some_and(|action| {
+            !systems::size::has_room_for(engine_state, entity, action, variant_id)
+        }) {
+            return Err(ActionUsabilityError::NoRoom(entity));
+        }
         if let Some(reason) = target_usability
             .as_ref()
             .and_then(|usable| usable(engine_state, actor, entity, action_id, context))

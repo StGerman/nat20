@@ -5,7 +5,7 @@ use nat20_core::{
     components::{
         actions::targeting::TargetInstance,
         d20::{D20CheckDC, D20CheckKind},
-        id::EntityIdentifier,
+        id::{EntityIdentifier, ItemId},
         spells::concentration::ConcentrationInstance,
         time::TurnBoundary,
     },

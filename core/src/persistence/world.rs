@@ -59,6 +59,7 @@ use crate::{
         combat::CombatState,
         entities::EntityKind,
         geometry::Pose,
+        size::ChangedSize,
         time::{LongRestFinished, RestKind},
     },
 };
@@ -231,6 +232,7 @@ saved_components! {
     "condition_immunities" => ConditionImmunities(ConditionImmunities),
     "stated_experience" => StatedExperience(StatedExperience),
     "size" => Size(CreatureSize),
+    "changed_size" => ChangedSize(ChangedSize),
     "creature_type" => CreatureType(CreatureType),
     "speed" => Speed(Speed),
     "background" => Background(BackgroundId),

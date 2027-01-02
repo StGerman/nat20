@@ -120,6 +120,7 @@
             "nat20_core::spell.druidcraft",
             "nat20_core::spell.elementalism",
             "nat20_core::spell.enhance_ability",
+            "nat20_core::spell.enlarge_reduce",
             "nat20_core::spell.faerie_fire",
             "nat20_core::spell.find_traps",
             "nat20_core::spell.flame_blade",

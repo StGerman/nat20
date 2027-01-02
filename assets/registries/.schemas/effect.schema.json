@@ -479,6 +479,11 @@
                 }
             ]
         },
+        "size_step": {
+            "description": "The categories up, or down when negative, the creature's size is stepped while the\neffect lasts, on top of any form's size (Enlarge/Reduce: \"The target's size increases\nby one category—from Medium to Large, for example\"). An action whose effect steps a\ncreature up is refused when the creature has no room to grow. See\n[`crate::systems::size`]",
+            "type": "integer",
+            "format": "int32"
+        },
         "stacking_policy": {
             "allOf": [
                 {

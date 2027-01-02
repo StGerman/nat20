@@ -383,6 +383,13 @@ pub struct EffectDefinition {
     /// ends. See [`crate::components::effects::form`]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<crate::components::species::CreatureSize>,
+    /// The categories up, or down when negative, the creature's size is stepped while the
+    /// effect lasts, on top of any form's size (Enlarge/Reduce: "The target's size increases
+    /// by one category—from Medium to Large, for example"). An action whose effect steps a
+    /// creature up is refused when the creature has no room to grow. See
+    /// [`crate::systems::size`]
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub size_step: i32,
     /// The Beast stat block whose form the creature takes while the effect lasts
     /// (Wild Shape: "Your game statistics are replaced by the Beast's stat block,
     /// but you retain your creature type; Hit Points; Hit Point Dice;
@@ -469,6 +476,7 @@ impl From<EffectDefinition> for Effect {
         effect.actions = definition.actions;
         effect.end_conditions = definition.end_conditions;
         effect.size = definition.size;
+        effect.size_step = definition.size_step;
         effect.form = definition.form;
         effect.adhesive = definition.adhesive;
         effect.corrosive_form = definition.corrosive_form;
@@ -555,7 +563,7 @@ impl EffectDefinition {
                     if let Some(inner) = &inner {
                         inner(engine_state, entity, context);
                     }
-                    crate::components::effects::form::take_size(engine_state, entity, size.clone());
+                    systems::size::take_form_size(engine_state, entity, size.clone());
                 },
             ));
             let inner = effect.on_unapply.take();
@@ -564,7 +572,32 @@ impl EffectDefinition {
                     if let Some(inner) = &inner {
                         inner(engine_state, entity);
                     }
-                    crate::components::effects::form::return_to_true_size(engine_state, entity);
+                    systems::size::leave_form_size(engine_state, entity);
+                },
+            ));
+        }
+
+        // A step of the size: taken on apply, taken back on unapply
+        if self.size_step != 0 {
+            let steps = self.size_step;
+            let inner = effect.on_apply.take();
+            effect.on_apply = Some(Arc::new(
+                move |engine_state: &mut EngineState,
+                      entity: Entity,
+                      context: Option<&ActionContext>| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity, context);
+                    }
+                    systems::size::step(engine_state, entity, steps);
+                },
+            ));
+            let inner = effect.on_unapply.take();
+            effect.on_unapply = Some(Arc::new(
+                move |engine_state: &mut EngineState, entity: Entity| {
+                    if let Some(inner) = &inner {
+                        inner(engine_state, entity);
+                    }
+                    systems::size::step(engine_state, entity, -steps);
                 },
             ));
         }
