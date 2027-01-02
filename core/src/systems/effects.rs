@@ -852,6 +852,20 @@ pub fn replace_with(
     }
 }
 
+/// Whether a log tells that `instance` ended. A grapple has no duration but its end is news, as
+/// is what was tied to it, and so is a web's (destroyed), an injury's (healed), and that of an
+/// effect that ended with its child (the Death Dog's poison)
+fn end_is_news(instance: &EffectInstance) -> bool {
+    let effect = instance.effect();
+    instance.is_parent()
+        && (!instance.is_permanent()
+            || instance.grapple.is_some()
+            || effect.web.is_some()
+            || effect.ends_at_full_hit_points
+            || effect.requires_children
+            || !effect.requires.is_empty())
+}
+
 pub fn remove_effect(
     engine_state: &mut EngineState,
     entity: Entity,
@@ -938,17 +952,7 @@ pub fn remove_effect(
             systems::exhaustion::breathe(engine_state, entity);
         }
 
-        // A grapple has no duration but its end is news, as is what was tied to it
-        // and so is a web's (destroyed), an injury's (healed), and that of an effect that ended with its
-        // child (the Death Dog's poison)
-        if (!effect_instance.is_permanent()
-            || effect_instance.grapple.is_some()
-            || effect.web.is_some()
-            || effect.ends_at_full_hit_points
-            || effect.requires_children
-            || !effect.requires.is_empty())
-            && effect_instance.is_parent()
-        {
+        if end_is_news(&effect_instance) {
             let mut effects = systems::effects::effect_id_and_children(&effect_instance.effect_id);
             if let Some(grapple) = &effect_instance.grapple {
                 effects.extend(grapple.tied.iter().cloned());
