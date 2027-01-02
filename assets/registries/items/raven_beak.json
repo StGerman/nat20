@@ -1,0 +1,25 @@
+{
+    "_comment": "Natural weapon: the Raven's Beak (SRD 5.2.1, CC-BY-4.0), which uses Dexterity and deals a flat 1 Piercing damage. Only a monster stat block equips it; it is not loot.",
+    "item": {
+        "id": "nat20_core::item.raven_beak",
+        "name": "Beak",
+        "description": "The raven's beak.",
+        "weight": "0 lb",
+        "value": "0 GP",
+        "rarity": "common"
+    },
+    "category": "simple",
+    "kind": "melee",
+    "not_held": true,
+    "properties": [
+        "Finesse"
+    ],
+    "damage": [
+        [
+            "1",
+            "piercing"
+        ]
+    ],
+    "extra_weapon_actions": [],
+    "effects": []
+}

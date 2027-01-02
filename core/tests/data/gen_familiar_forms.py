@@ -16,8 +16,7 @@ in `assets/registries/monsters/` the script writes two files:
 It also writes the lists of variants in `spells/find_familiar.json`,
 `actions/warlock/pact_of_the_chain.json` and the two `actions/druid/wild_companion*.json`.
 
-A swarm is no form, and neither is a Beast that flies while the engine has no Fly Speed, or one
-that only swims. `familiars.rs` fails when an eligible Beast has no form: run this again after a
+A swarm is no form, and neither is a Beast that only swims. `familiars.rs` fails when an eligible Beast has no form: run this again after a
 Beast is added.
 """
 
@@ -49,7 +48,7 @@ def beasts():
             continue
         if path.stem.startswith("swarm_of_"):
             continue
-        if int(block["speed"].split()[0]) < LEAST_SPEED:
+        if "fly_speed" not in block and int(block["speed"].split()[0]) < LEAST_SPEED:
             continue
         found.append((path.stem, block["name"]))
     return found

@@ -1,0 +1,11 @@
+{
+    "id": "nat20_core::effect.monster.flyby",
+    "kind": "buff",
+    "description": "The creature doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+    "_comment": "SRD 5.2.1 (CC-BY-4.0), Owl. A permanent Disengage, as effect.monster.agile: a creature with a Fly Speed always moves at it while core has no flying, so all of its movement is free movement, which provokes no Opportunity Attack.",
+    "modifiers": [
+        {
+            "free_movement": 1.0
+        }
+    ]
+}

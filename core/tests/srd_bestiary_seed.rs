@@ -348,6 +348,7 @@ fn reachable(definition: &MonsterDefinition) -> Vec<String> {
                 .iter()
                 .map(|_| "spellcasting".to_string()),
         )
+        .chain(definition.fly_speed.iter().map(|_| "fly_speed".to_string()))
         .collect()
 }
 

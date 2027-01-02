@@ -36,6 +36,11 @@ pub struct MonsterDefinition {
     pub experience: Option<u32>,
     pub hit_points: MonsterHitPoints,
     pub speed: LengthExpressionDefinition,
+    /// The Fly Speed. Until core has flying, the monster moves up to the larger of its two speeds
+    /// and is on the ground whenever it isn't moving; only the blocks that lose little by it have
+    /// one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fly_speed: Option<LengthExpressionDefinition>,
     pub abilities: MonsterAbilityScores,
     /// Skill proficiencies, e.g. `"stealth": "expertise"`.
     #[serde(default)]

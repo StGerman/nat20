@@ -16,8 +16,10 @@ use nat20_core::{
         id::{ActionId, EntityIdentifier, MonsterId, ResourceId, SpeciesId, SpellId},
         items::equipment::weapon::WeaponKind,
         level::ChallengeRating,
+        modifier::ModifierSource,
         resource::{RechargeRule, ResourceAmount, ResourceAmountMap, ResourceMap},
         species::CreatureType,
+        speed::Speed,
         spells::spellbook::{GrantedSpellSource, SpellSource},
     },
     engine::{command::PlayerId, event::EventKind},
@@ -34,7 +36,10 @@ use nat20_core::{
     test_utils::scenario::{Operator, Scenario},
 };
 use rstest::rstest;
-use uom::si::{f32::Length, length::foot};
+use uom::si::{
+    f32::Length,
+    length::{foot, meter},
+};
 use uuid::Uuid;
 
 const FIND_FAMILIAR: &str = "action.find_familiar";
@@ -269,8 +274,7 @@ fn a_familiar_with_no_room_is_refused() {
     assert!(!room(0.0));
 }
 
-/// Every Beast of Challenge Rating 0 is a form, but a swarm, one that flies, or one that only
-/// swims
+/// Every Beast of Challenge Rating 0 is a form, but a swarm or one that only swims
 #[test]
 fn every_beast_of_rating_0_is_a_form() {
     let eligible: BTreeSet<String> = MonstersRegistry::keys()
@@ -309,6 +313,50 @@ fn every_beast_of_rating_0_is_a_form() {
             .map(String::from)
             .into()
     );
+}
+
+// -- V1: what flies, before core has flying --
+
+/// Only the blocks that lose little by standing on the ground have a Fly Speed: the other monsters
+/// that fly wait for flying itself
+#[test]
+fn only_the_forms_of_a_familiar_fly() {
+    let flyers: BTreeSet<String> = MonstersRegistry::keys()
+        .filter(|id| MonstersRegistry::get(id).unwrap().fly_speed.is_some())
+        .map(|id| id.id().trim_start_matches("monster.").to_string())
+        .collect();
+    assert_eq!(
+        flyers,
+        ["bat", "hawk", "owl", "raven"].map(String::from).into()
+    );
+}
+
+/// An owl walks 5 feet and flies 60, and a foe it leaves gets no Opportunity Attack; a hawk's
+/// leaving is a moment for one
+#[rstest]
+#[case::owl("owl", false)]
+#[case::hawk("hawk", true)]
+fn a_flyer_goes_as_far_as_it_flies(#[case] form: &str, #[case] provokes: bool) {
+    let mut scenario = of_the_chain(5.0);
+    let familiar = take_form(&mut scenario, CHAIN, form);
+    begin(&mut scenario);
+    let speed = systems::movement::speed(&scenario.engine_state, familiar);
+    assert_eq!(speed.total_speed().get::<foot>().round(), 60.0);
+
+    let free = speed.free_movement_remaining().get::<foot>().round();
+    assert_eq!(free, if provokes { 0.0 } else { 60.0 });
+}
+
+/// What slows it slows its flight as much: a Speed 10 feet lower leaves the owl 50
+#[test]
+fn a_flyer_is_slowed_as_it_flies() {
+    let mut scenario = of_the_chain(5.0);
+    let owl = take_form(&mut scenario, CHAIN, "owl");
+    let source = ModifierSource::Custom("mud".to_string());
+    systems::helpers::get_component_mut::<Speed>(&mut scenario.engine_state.world, owl)
+        .add_flat_modifier(source, -Length::new::<foot>(10.0).get::<meter>());
+    let speed = systems::movement::speed(&scenario.engine_state, owl);
+    assert_eq!(speed.total_speed().get::<foot>().round(), 50.0);
 }
 
 // -- F2: it does not attack --

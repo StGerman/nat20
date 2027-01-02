@@ -1,0 +1,10 @@
+{
+    "source": "hawk",
+    "entries": {
+        "Talons": "nat20_core::item.hawk_talons",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}

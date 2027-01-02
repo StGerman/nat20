@@ -45,7 +45,7 @@ def beasts():
         rating = str(block["challenge_rating"])
         if block["creature_type"] != "beast" or rating not in RATINGS:
             continue
-        if path.stem.startswith("swarm_of_"):
+        if path.stem.startswith("swarm_of_") or "fly_speed" in block:
             continue
         found.append((path.stem, block["name"], RATINGS[rating]))
     order = {name: i for i, name in enumerate(RECOMMENDED)}

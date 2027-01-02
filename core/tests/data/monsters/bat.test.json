@@ -1,0 +1,11 @@
+{
+    "source": "bat",
+    "entries": {
+        "Bite": "nat20_core::item.bat_bite",
+        "Fly Speed": "fly_speed"
+    },
+    "dropped": {
+        "Blindsight": "own-hero",
+        "Fly Speed / Staying off the ground": "wings"
+    }
+}
