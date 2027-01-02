@@ -110,7 +110,10 @@ pub fn add_effect_template(
         for instance in effect_instances.values_mut() {
             instance.spell = context.and_then(|context| context.spell.clone());
             instance.item =
-                systems::enchanted_items::object(&engine_state.world, target, &instance.effect_id);
+                systems::enchanted_items::object(&engine_state.world, target, &instance.effect_id)
+                    .or_else(|| {
+                        systems::made_items::kind_for(&engine_state.world, &instance.effect_id)
+                    });
             instance.place =
                 systems::phantasm::place(&engine_state.world, target, &instance.effect_id);
             instance.ward =
@@ -648,6 +651,7 @@ fn apply_and_replace(
     if let Some(on_apply) = &effect.on_apply {
         on_apply(engine_state, entity, context);
     }
+    systems::made_items::bring(engine_state, entity, effect_instance);
 
     for action in &effect.actions {
         debug!(
@@ -866,6 +870,7 @@ pub fn remove_effect(
         if let Some(on_unapply) = &effect.on_unapply {
             on_unapply(engine_state, entity);
         }
+        systems::made_items::on_end(engine_state, &effect_instance);
 
         for action in &effect.actions {
             debug!(

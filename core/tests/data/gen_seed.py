@@ -70,7 +70,6 @@ BOX = [
 HELD_BY_DECISION = {
     "Black Pudding": "waits on a rule core lacks: Split, and the damage whoever hits it in melee takes",
     "Gelatinous Cube": "waits on rules core lacks: Engulf and suffocating",
-    "Ochre Jelly": "waits on a rule core lacks: Split",
     "Phase Spider": "waits on a rule core lacks: the Ethereal Plane",
 }
 

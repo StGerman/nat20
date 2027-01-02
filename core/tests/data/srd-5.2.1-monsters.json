@@ -7509,8 +7509,7 @@
             "saves": [],
             "escape_dcs": [],
             "check_dcs": [],
-            "spell_save_dcs": [],
-            "held": "waits on a rule core lacks: Split"
+            "spell_save_dcs": []
         },
         {
             "id": "ogre",

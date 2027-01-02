@@ -223,6 +223,14 @@ pub struct Effect {
     /// down ([`crate::systems::wear`])
     pub corrosive_form: bool,
 
+    /// The creature splits in two when it is cut or Bloodied ([`crate::systems::split`])
+    pub split: Option<crate::systems::split::SplitDefinition>,
+    /// Things the effect makes, which are gone when it ends ([`crate::systems::made_items`])
+    pub brings: Option<crate::systems::made_items::BringsDefinition>,
+
+    /// While the effect lasts its creature has eaten for the day ([`crate::systems::exhaustion`])
+    pub nourishes: bool,
+
     /// The effect compels the creature: whoever laid it makes its decisions on its turn
     /// ([`crate::systems::compelled`])
     pub compelled: Option<crate::components::effects::compelled::CompelledDefinition>,
@@ -311,6 +319,9 @@ impl Effect {
             form: None,
             adhesive: None,
             corrosive_form: false,
+            split: None,
+            brings: None,
+            nourishes: false,
             compelled: None,
             curse: None,
             condition_immunities: Vec::new(),

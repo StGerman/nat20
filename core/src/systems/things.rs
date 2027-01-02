@@ -12,8 +12,11 @@
 //!
 //! A thing is an effect on its owner ([`ThingDefinition`]) whose instance says where it is, so it
 //! goes when the effect does. It has no Hit Points and no turn, takes up nobody's space, and
-//! nothing targets it. It goes along the ground, around walls, past the creatures in its way, and
-//! an attack it makes is its owner's: made with the owner's numbers and sight.
+//! nothing targets it. It goes along the ground and around walls, past the creatures in its way
+//! unless it rolls into them (an enemy gets what the one it was sent at would, a friend stops it
+//! short), and an attack it makes is its owner's: made with the owner's numbers and sight.
+
+use std::borrow::Cow;
 
 use hecs::{Entity, World};
 use parry3d::na::Point3;
@@ -39,6 +42,8 @@ use crate::{
             effect_manager::EffectManager,
             thing::{Thing, ThingDefinition, ThingHunt, ThingLost},
         },
+        faction::Attitude,
+        health::hit_points::HitPoints,
         id::{ActionId, EffectId, EntityIdentifier},
         resource::ResourceAmountMap,
         spells::spell::SpellFlag,
@@ -250,9 +255,13 @@ pub(crate) fn log_end(engine_state: &mut EngineState, owner: Entity, effect: &Ef
 
 // -- Moving it --
 
-/// Before an action's phases: if the action moves a thing of its maker's, moves it. Whether the
-/// action goes on: a thing that did not get to the creature it was sent at does nothing there
-pub(crate) fn get_there(engine_state: &mut EngineState, action: &ActionData) -> bool {
+/// Before an action's phases: if the action moves a thing of its maker's, moves it. The action as
+/// it goes on, which is against somebody else when the thing ran into them first; `None` when the
+/// thing did not get to the creature it was sent at, and does nothing there
+pub(crate) fn get_there<'a>(
+    engine_state: &mut EngineState,
+    action: &'a ActionData,
+) -> Option<Cow<'a, ActionData>> {
     let owner = action.actor.id();
     let moved = things_of(&engine_state.world, owner)
         .into_iter()
@@ -261,63 +270,130 @@ pub(crate) fn get_there(engine_state: &mut EngineState, action: &ActionData) -> 
             (moved_by.action == action.action_id).then_some((placed, moved_by))
         });
     let (Some((placed, moved_by)), Some(target)) = (moved, action.targets.first()) else {
-        return true;
+        return Some(Cow::Borrowed(action));
     };
-    go(
-        engine_state,
-        &placed,
-        target,
-        Some(moved_by.feet),
-        moved_by.stops_within_feet,
-    )
+    let way = Way {
+        feet: Some(moved_by.feet),
+        within: moved_by.stops_within_feet,
+        runs_into: moved_by.stops_within_feet == 0,
+    };
+    match go(engine_state, &placed, target, &way) {
+        Arrival::There => Some(Cow::Borrowed(action)),
+        Arrival::RanInto(entity) => {
+            let entity = EntityIdentifier::from_world(&engine_state.world, entity);
+            let mut action = action.clone();
+            action.targets = vec![TargetInstance::entity(entity)];
+            Some(Cow::Owned(action))
+        }
+        Arrival::Short => None,
+    }
 }
 
-/// Takes the thing up to `feet` of the way to `target`, no nearer to a creature than `within`
-/// feet. Whether it got there
+/// How a thing goes
+struct Way {
+    /// The farthest it goes; `None`: as far as it takes
+    feet: Option<u32>,
+    /// It stops this near the creature it is sent at
+    within: u32,
+    /// Whether it stops in the space of whoever is in its way. One with a friend in it stops
+    /// short of them, since its owner needs not roll it on
+    runs_into: bool,
+}
+
+enum Arrival {
+    There,
+    /// In the space of a creature it was not sent at
+    RanInto(Entity),
+    Short,
+}
+
+/// Takes the thing along its way to `target`
 fn go(
     engine_state: &mut EngineState,
     placed: &Placed,
     target: &TargetInstance,
-    feet: Option<u32>,
-    within: u32,
-) -> bool {
+    way: &Way,
+) -> Arrival {
+    let world = &engine_state.world;
     let from = placed.thing.at;
-    let Some(goal) = aimed_point(&engine_state.world, target) else {
-        return false;
+    let Some(goal) = aimed_point(world, target) else {
+        return Arrival::Short;
     };
-    let shape = match target {
-        TargetInstance::Entity { entity, .. } => {
-            systems::geometry::get_shape(&engine_state.world, entity.id())
-        }
+    let sent_at = match target {
+        TargetInstance::Entity { entity, .. } => Some(entity.id()),
         TargetInstance::Point(_) => None,
     };
     let diameter = placed.definition().diameter_feet;
-    let is_there = |point: &Point3<f32>| {
-        shape
-            .as_ref()
-            .is_some_and(|shape| feet_between(shape, point, diameter) <= within as f32 + SLACK_FEET)
+    let reaches = |entity: Entity, point: &Point3<f32>, within: u32| {
+        systems::geometry::get_shape(world, entity).is_some_and(|shape| {
+            feet_between(&shape, point, diameter) <= within as f32 + SLACK_FEET
+        })
     };
-    if is_there(&from) {
-        return true;
+    if sent_at.is_some_and(|entity| reaches(entity, &from, way.within)) {
+        return Arrival::There;
     }
     let Some(mut path) = systems::geometry::path_point_point(&engine_state.geometry, from, goal)
     else {
-        return false;
+        return Arrival::Short;
     };
-    if let Some(feet) = feet {
+    if let Some(feet) = way.feet {
         path = path.trim_to_length(Length::new::<foot>(feet as f32));
     }
-    let arrival = along(&path).find(|point| is_there(point));
-    let there = arrival.is_some() || shape.is_none();
-    let Some(at) = arrival.or(path.end().copied()) else {
-        return false;
+    let others: Vec<Entity> = if way.runs_into {
+        // It leaves a space it is in already
+        in_the_world(world)
+            .into_iter()
+            .filter(|entity| Some(*entity) != sent_at && !reaches(*entity, &from, 0))
+            .collect()
+    } else {
+        Vec::new()
     };
+
+    let mut at = from;
+    let mut arrival = if sent_at.is_none() {
+        Arrival::There
+    } else {
+        Arrival::Short
+    };
+    for point in along(&path) {
+        let met = others.iter().find(|entity| reaches(**entity, &point, 0));
+        if met.is_some_and(|entity| is_friend(world, placed.owner, *entity)) {
+            arrival = Arrival::Short;
+            break;
+        }
+        at = point;
+        if let Some(entity) = met {
+            arrival = Arrival::RanInto(*entity);
+            break;
+        }
+        if sent_at.is_some_and(|entity| reaches(entity, &point, way.within)) {
+            arrival = Arrival::There;
+            break;
+        }
+    }
     let thing = Thing {
         at,
         set_on: placed.thing.set_on,
     };
     put(engine_state, placed.owner, &placed.instance, thing);
-    there
+    arrival
+}
+
+/// Everyone who is not dead, in the same order each time
+fn in_the_world(world: &World) -> Vec<Entity> {
+    let mut creatures: Vec<Entity> = world
+        .query::<(Entity, &HitPoints)>()
+        .iter()
+        .map(|(entity, _)| entity)
+        .filter(|entity| systems::health::is_alive(world, *entity))
+        .collect();
+    creatures.sort_by_key(|entity| EntityIdentifier::from_world(world, *entity).uid());
+    creatures
+}
+
+fn is_friend(world: &World, owner: Entity, entity: Entity) -> bool {
+    owner == entity
+        || systems::factions::mutual_attitude(world, owner, entity) == Attitude::Friendly
 }
 
 /// The points a thing passes on its way, its end the last
@@ -361,7 +437,12 @@ fn strike(engine_state: &mut EngineState, placed: &Placed, hunt: &ThingHunt) {
         return;
     };
     let target = TargetInstance::entity(EntityIdentifier::from_world(&engine_state.world, quarry));
-    if go(engine_state, placed, &target, None, 0) {
+    let way = Way {
+        feet: None,
+        within: 0,
+        runs_into: false,
+    };
+    if matches!(go(engine_state, placed, &target, &way), Arrival::There) {
         act(
             engine_state,
             placed,
@@ -480,8 +561,13 @@ fn deal(
         actor: action.actor,
         result: roll.clone(),
     }));
-    let (damage_taken, new_life_state) =
-        systems::health::damage(engine_state, target, &mut roll, None, Some(resolution));
+    let (damage_taken, new_life_state) = systems::health::damage(
+        engine_state,
+        target,
+        &mut roll,
+        Some(action),
+        Some(resolution),
+    );
     engine_state.process_event(Event::new(EventKind::ActionResult {
         result: ActionResult {
             target: EntityIdentifier::from_world(&engine_state.world, target),

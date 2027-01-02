@@ -78,6 +78,17 @@
             "description": "The creature can't benefit from the Invisible condition (Starry Wisp, Faerie\nFire); see [`crate::systems::vision::invisible_to`]",
             "type": "boolean"
         },
+        "brings": {
+            "description": "Things the effect puts into its creature's pack, which are gone, wherever they\nare, when it ends (Goodberry: \"Uneaten berries disappear when the spell\nends\"): `{\"one_of\": [\"item.goodberry_1\", \"item.goodberry_2\"], \"count\": 10}`.\nOne effect makes one of the kinds. See [`crate::systems::made_items`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/BringsDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "cant_regain_hit_points": {
             "description": "While the effect lasts the creature can't regain Hit Points (the Mummy's\ncurse: \"While cursed, the target can't regain Hit Points\"; the Bearded\nDevil's Beard: \"Until this poison ends, the target can't regain Hit\nPoints\"): healing restores nothing and is logged as 0",
             "type": "boolean"
@@ -258,6 +269,10 @@
                 }
             ],
             "default": null
+        },
+        "nourishes": {
+            "description": "When true the creature has eaten all it needs that day (Goodberry: \"the berry\nprovides enough nourishment to sustain a creature for one day\"); the effect\nends with the day. See [`crate::systems::exhaustion`]",
+            "type": "boolean"
         },
         "on_action": {
             "type": "array",
@@ -483,6 +498,17 @@
             "description": "The categories up, or down when negative, the creature's size is stepped while the\neffect lasts, on top of any form's size (Enlarge/Reduce: \"The target's size increases\nby one category—from Medium to Large, for example\"). An action whose effect steps a\ncreature up is refused when the creature has no room to grow. See\n[`crate::systems::size`]",
             "type": "integer",
             "format": "int32"
+        },
+        "split": {
+            "description": "The creature splits in two, as its Reaction, when it becomes Bloodied or is\ndealt damage of one of these types, while it is Large or Medium and has 10 or\nmore Hit Points (the Ochre Jelly's Split): `{\"into\": \"monster.ochre_jelly\",\n\"on_damage\": [\"lightning\", \"slashing\"]}`. See [`crate::systems::split`]",
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/SplitDefinition"
+                },
+                {
+                    "type": "null"
+                }
+            ]
         },
         "stacking_policy": {
             "allOf": [
@@ -1153,6 +1179,29 @@
                     }
                 }
             }
+        },
+        "BringsDefinition": {
+            "description": "What an effect brings its creature for as long as it lasts",
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "one_of": {
+                    "description": "The kinds it may make; one effect makes one of them",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ItemId"
+                    }
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "one_of",
+                "count"
+            ]
         },
         "ChargeDefinition": {
             "description": "How far the attacker must have moved straight toward the target right before\nthe hit, this turn.",
@@ -2130,6 +2179,11 @@
                     "const": "called_gone"
                 },
                 {
+                    "description": "The creature splits into new ones ([`crate::systems::split`]). Logged while it is still in\nthe world, and the last of it: nobody has defeated it",
+                    "type": "string",
+                    "const": "creature_split"
+                },
+                {
                     "description": "A thing with a place came into the world, or went to another\n([`crate::systems::things`]).",
                     "type": "string",
                     "const": "thing_moved"
@@ -2835,6 +2889,32 @@
             "description": "Registry id `[namespace::]spell.<name>`, e.g. `nat20_core::spell.example`. The namespace defaults to `nat20_core`.",
             "type": "string",
             "pattern": "^([A-Za-z0-9_]+::)?spell[A-Za-z0-9_.]*$"
+        },
+        "SplitDefinition": {
+            "description": "How a creature splits, as an effect on it says",
+            "type": "object",
+            "properties": {
+                "into": {
+                    "description": "The stat block of the two pieces",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/MonsterId"
+                        }
+                    ]
+                },
+                "on_damage": {
+                    "description": "The damage that splits it, besides its becoming Bloodied",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DamageType"
+                    }
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "into",
+                "on_damage"
+            ]
         },
         "SubsequentFailureDefinition": {
             "description": "What a failed save does to a target that already has a rider's effect.",

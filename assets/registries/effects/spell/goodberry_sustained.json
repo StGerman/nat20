@@ -1,0 +1,7 @@
+{
+    "id": "nat20_core::effect.spell.goodberry_sustained",
+    "kind": "buff",
+    "description": "You have eaten a Goodberry, which is all the food you need for one day.",
+    "stacking_policy": "replace",
+    "nourishes": true
+}
